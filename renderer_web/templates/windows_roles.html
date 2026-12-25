@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>windows_roles</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/windows_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {frames: [{id, src}]}; events: run (none: one window after the other lights up while the eye climbs the house).
+  import {paintBlind, throwShadow} from "../kit/windows_blinds.mjs";
+  import {ROLE_SPOTS, SPOTS, WINDOW, findLamp, makeWay} from "../kit/windows_plan.mjs";
+  import {findSceneEnd, loadPicture, openWindowsScene} from "../kit/windows_scene.mjs";
+
+  const FAR = 50, STREET = 31, TOP = 110, FIRST_AT = 0.35, REST = 0.9;     // the eye's distance, its lowest and highest place; the first light, and the seconds the last one is seen
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const {frames} = timeline.data, runEvent = timeline.events.find((event) => event.action === "run"), start = runEvent ? kit.findEventStart(timeline, runEvent) : 0;
+    const run = Math.min(findSceneEnd(timeline) - start, runEvent ? kit.readEventSeconds(runEvent, 6) : 6), step = (run - FIRST_AT - REST) / (frames.length - 1);
+    const spotList = frames.length < ROLE_SPOTS.length ? ["low", "first", ...ROLE_SPOTS.slice(-(frames.length - 2))] : ROLE_SPOTS, pictureList = await Promise.all(frames.map(({src}) => loadPicture(src)));
+    const lightList = frames.map((frame, n) => ({spot: spotList[n], at: start + FIRST_AT + n * step}));
+
+    await openWindowsScene({timeline, kit, toolName: "windows_roles", prepare: ({duration}) => ({
+      pictures: Object.fromEntries(pictureList.map((picture, n) => [spotList[n], paintBlind(throwShadow(picture))])),
+      lay: ({windows}) => {
+        const findEye = makeWay([{t: start, eye: [0, STREET, FAR], look: [0, STREET, 0]}, {t: start + run - 0.6, eye: [0, TOP, FAR], look: [0, TOP, 0]}]), mark = document.getElementById("picture");
+        return {
+          findEye, momentDict: {run: Math.min(duration - 0.1, start + run)},
+          moveAll: (time) => {
+            for (const {spot, at} of lightList) windows[spot].light(findLamp([[at, duration + 1]], time));
+            const high = findEye(time).eye[1], now = lightList.reduce((best, {spot, at}, n) => (time >= at && Math.abs(SPOTS[spot][1] + WINDOW.high / 2 - high) < Math.abs(SPOTS[lightList[best].spot][1] + WINDOW.high / 2 - high) ? n : best), 0);
+            kit.markField(mark, `frames.${now}`, `frames.${now}.src`);     // a click opens the window in the frame's middle
+          },
+        };
+      },
+    })});
+  });
+</script>
+</body>
+</html>

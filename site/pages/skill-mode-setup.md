@@ -22,9 +22,10 @@ talking presenter on an NVIDIA card" in [Installation](~/installation/)). A draf
 shows the presenter as a still portrait and needs no presenter model, so a setup without the presenter
 (`voice-pictures` or smaller) is enough until you want the final version.
 
-The program itself needs a small base kit, 0.25 GB in all: the fonts, the icon library, the cut-out model,
-the rivers that the map draws, the stone, metal and sky pictures of the highway look, and the cloth, wood and leather
-pictures of the poker table look. The wizard downloads it when it is missing.
+The program itself needs a small base kit, 0.30 GB in all: the fonts, the icon library, the cut-out model,
+the rivers that the map draws, the stone, metal and sky pictures of the highway look, the cloth, wood and leather
+pictures of the poker table look, and the brick, stone and sky pictures of the lit windows look. The wizard downloads
+it when it is missing.
 
 ## Which setup should I choose?
 
@@ -33,11 +34,11 @@ same time, a card needs the memory of the largest one.
 
 | Setup | What you get | Download |
 | --- | --- | --- |
-| `least` | English narration and pictures from the libraries and photo search. No presenter. | 0.37 GB |
-| `voice` | Narration in every language, pictures from the libraries and photo search. No presenter. | 3.58 GB |
-| `voice-pictures` | The voice and drawn pictures. No presenter. | 9.05 GB |
-| `standard` | The voice, drawn pictures, and the presenter. | 33.72 GB |
-| `small-nvidia` | The voice, small pictures, and the presenter, for an NVIDIA card of 6 or 8 GB. | 30.01 GB |
+| `least` | English narration and pictures from the libraries and photo search. No presenter. | 0.42 GB |
+| `voice` | Narration in every language, pictures from the libraries and photo search. No presenter. | 3.63 GB |
+| `voice-pictures` | The voice and drawn pictures. No presenter. | 9.11 GB |
+| `standard` | The voice, drawn pictures, and the presenter. | 33.78 GB |
+| `small-nvidia` | The voice, small pictures, and the presenter, for an NVIDIA card of 6 or 8 GB. | 30.07 GB |
 | `second-machine` | Pictures and the presenter only, for a computer that works for another. | 30.14 GB |
 
 In `small-nvidia`, SDXS-512 (1.77 GB) draws one thing at a time in place of klein. A scene that

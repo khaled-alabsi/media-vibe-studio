@@ -1,0 +1,51 @@
+{
+  "template": "windows_door",
+  "hint": "Somebody leaves the family's house: the door shuts behind a suitcase, and the window above it goes dark",
+  "use_for": "the moment a person leaves the home of their family for good in the lit windows look (to act, to marry, to go abroad), and what it did to the ones who stayed: the front door of a brick house stands open at dusk, the hall is lit, a suitcase stands on the step; at `year` the year comes in gold on the glass over the door, at `home` the family's window above it lights up, at `shut` the door shuts and the hall goes dark, and at `dark` the family's window goes dark too. No photo is needed. Tall video only. Fits only a story in which a source tells that the person left, once in a video",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 15},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person left, for the gold letters on the glass over the door; give it only when the voice says that year in this scene"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "year": {
+      "hint": "The year comes in gold over the door",
+      "targets": "none",
+      "does": "the year comes in gold letters on the glass over the door within 0.7 seconds and stays. Put it on the word that says the year"
+    },
+    "home": {
+      "hint": "The family's window lights up",
+      "targets": "none",
+      "does": "the window above the door lights up behind its blind: the ones who live there. Put it on the words that name the family or the home, at least 1 second before `shut`; without it the window burns from the scene's start when the scene has a `dark`"
+    },
+    "shut": {
+      "hint": "The door shuts, and the hall goes dark",
+      "targets": "none",
+      "does": "the door shuts within 0.8 seconds behind the suitcase on the step, and the light of the hall goes out just after it. Put it on the words that say the person left; every scene of this tool needs it"
+    },
+    "dark": {
+      "hint": "The family's window goes dark",
+      "targets": "none",
+      "does": "the light in the window above the door goes out. Put it on the words that say what the leaving did (they did not speak, they never met again), at least 1 second after `shut`"
+    }
+  },
+  "design_notes": [
+    "Use the events in the order the story had them: the year, the family, the leaving, the silence.",
+    "Leave no more than about 8 seconds between two events: the picture stands still between them.",
+    "Give it to a home the person left for a reason the voice says in this scene, never to an ordinary move."
+  ],
+  "example": {
+    "data": {"year": 1931},
+    "events": [
+      {"animation": 1, "action": "year", "targets": []},
+      {"animation": 2, "action": "home", "targets": []},
+      {"animation": 3, "action": "shut", "targets": []},
+      {"animation": 4, "action": "dark", "targets": []}
+    ]
+  }
+}

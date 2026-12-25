@@ -1,0 +1,73 @@
+{
+  "template": "windows_farewell",
+  "hint": "A person's death in the lit windows look: every window goes dark but theirs, with name and years on brass",
+  "use_for": "the moment the voice tells that the person the video is about died, in the lit windows look: the whole brick house stands at dusk with all its windows lit, the person's photo on the highest blind; at the words of the death (`remember`) one window after the other goes dark until only the person's burns, the eye goes up to it, and a brass plate with the name and the years (born to died) comes over it; up to two more photos (somebody the person helped, the family) may follow, each in a window that lights up again at its `show`. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only the death of the video's own person, once in a video; in the poker table look use `poker_farewell`, in the highway look `highway_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 15},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "name", "died"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A calm photo of the person with the face in its upper half",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person, taller than wide (about 2 to 3), at least 500 x 700 pixels, the face whole in its upper half with room on both sides"
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 28, "hint": "For example Ada Example", "description": "the person's name as the video calls them"},
+      "born": {"title": "Year of birth", "type": "integer", "minimum": 1000, "maximum": 2100, "less_than": "died", "description": "the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},
+      "died": {"title": "Year of death", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person died, as the voice says it in this scene"},
+      "photos": {
+        "title": "Photos of what came after",
+        "comes_with": "show", "said_by": "show", "pull_hint": "",
+        "item_name": {"word": "Photo"},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2,
+        "shown_text": "id",
+        "description": "up to two photos for the sentences after the death, in the order they come",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "Its window lights up again",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, taller than wide (about 2 to 3), at least 500 x 700 pixels, every face whole in its upper half"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "remember": {
+      "hint": "The windows go dark but the person's, and name and years come",
+      "silent_seconds": {"rest": 3.5},
+      "targets": "none",
+      "does": "the windows go dark one after the other within 1.9 seconds, the eye goes up to the one that still burns, and after 2.6 seconds the brass plate with the name and the years comes over it; it stays until the eye goes on. Put it on the words of the death, early in the scene, and leave at least 5.4 seconds after it"
+    },
+    "show": {
+      "hint": "Another window lights up again with its photo",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the window beside the person's lights up with the named photo on its blind, and the eye goes there. Put it on the word that starts what the photo shows, at least 5.4 seconds after `remember`; the page refuses one that comes sooner"
+    }
+  },
+  "design_notes": [
+    "Choose a calm photo with the face in its upper half: the window's wood runs across the photo's middle, and a photo with a face there is refused.",
+    "Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.",
+    "Use it once in a video, for the death of the video's own person. A window that lights up again fits somebody who goes on with what the person began."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "name": "Ada Example", "born": 1931, "died": 2019,
+             "photos": [{"id": "friend", "src": "sample:example-later.jpg"}]},
+    "events": [{"animation": 1, "action": "remember", "targets": []}, {"animation": 3, "action": "show", "targets": ["friend"]}]
+  }
+}

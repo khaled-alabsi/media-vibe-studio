@@ -1,0 +1,7 @@
+/* The lit windows look's pages: one canvas holds the whole picture; the words in #texts are the same ones at the same place, unseen, for the
+   page's checks and for a click in the Studio. */
+@font-face { font-family: "Playfair Display"; src: url("../../assets/downloaded/fonts/PlayfairDisplay-Variable.ttf"); font-weight: 400 900; }
+#room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #14100f; }
+#picture, #texts { position: absolute; left: 0; top: 0; }
+.window-words { position: absolute; white-space: pre; color: transparent; line-height: 1; visibility: hidden; font-family: "Playfair Display"; font-weight: 800; }
+.window-print { position: absolute; }

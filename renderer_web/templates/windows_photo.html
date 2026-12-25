@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>windows_photo</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/windows_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {photos: [{id, src, caption?}]}; events: show (one photo: its window lights up and the eye goes there), caption (one photo: its brass plate).
+  import {makePlate, placePlate} from "../kit/windows_house.mjs";
+  import {findLamp, lookAtWindow, makeWay} from "../kit/windows_plan.mjs";
+  import {between, smooth} from "../kit/poker_plan.mjs";
+  import {openWindowsScene} from "../kit/windows_scene.mjs";
+
+  const PHOTO_SPOTS = ["own", "fourth", "third"], COME = 31, FAR = 27, NEAR = 25.4;     // the windows in the order they light up; the eye's distances
+  const FIRST_LIGHT = 0.15, TRAVEL = 1.2, PLATE_SECONDS = 0.35, SHORTEST_STAND = 2.6;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const {photos} = timeline.data, findStart = (action, id) => { const event = timeline.events.find((one) => one.action === action && one.targets[0] === id); return event ? kit.findEventStart(timeline, event) : null; };
+    const rowList = photos.map((photo, n) => ({...photo, field: `photos.${n}`, at: n ? findStart("show", photo.id) : FIRST_LIGHT, plateAt: photo.caption ? findStart("caption", photo.id) : null})).filter(({at}) => at !== null).sort((one, other) => one.at - other.at);
+    for (const [n, photo] of rowList.entries()) if (n && photo.at < rowList[n - 1].at + SHORTEST_STAND) throw new Error(`windows_photo: the photo ${photo.id} comes too soon after the one before: put its \`show\` at least ${SHORTEST_STAND} seconds later, or leave a photo out`);
+
+    await openWindowsScene({timeline, kit, toolName: "windows_photo", photoList: rowList, prepare: ({photoList, duration}) => {
+      const spotList = photoList.map((photo, n) => ({photo, spot: PHOTO_SPOTS[n], from: n ? photo.at + 0.8 : 0, until: n + 1 < photoList.length ? photoList[n + 1].at : duration + 1}));
+      return {
+        pictures: Object.fromEntries(spotList.map(({photo, spot}) => [spot, photo.blind])),
+        lay: ({windows}) => {
+          const plateList = spotList.filter(({photo}) => photo.plateAt !== null).map((one) => ({...one, plate: makePlate([one.photo.caption.toUpperCase()])}));
+          const keyList = spotList.flatMap(({photo, spot, until}, n) => [{t: n ? photo.at + TRAVEL : 0, ...lookAtWindow(spot, n ? FAR : COME)}, ...(n ? [] : [{t: 1.6, ...lookAtWindow(spot, FAR)}]), {t: Math.min(until, duration), ...lookAtWindow(spot, NEAR)}]);
+          return {
+            thingList: plateList.map(({plate}) => plate), findEye: makeWay(keyList),
+            momentDict: Object.fromEntries([...spotList.map(({photo}, n) => [`show:${photo.id}`, n ? photo.at + TRAVEL + 0.2 : 1.7]), ...plateList.map(({photo}) => [`caption:${photo.id}`, photo.plateAt + PLATE_SECONDS + 0.2])]),
+            standList: spotList.map(({photo, spot, from, until}) => ({photo, window: windows[spot], from, until})),
+            wordList: plateList.map(({photo, plate, until}) => ({id: `plate-${photo.id}`, text: photo.caption.toUpperCase(), field: `${photo.field}.caption`, thing: plate, box: {x: 0, ...plate.lineList[0]}, from: photo.plateAt + PLATE_SECONDS, until})),
+            moveAll: (time) => {
+              for (const {photo, spot} of spotList) windows[spot].light(findLamp([[photo.at, duration + 1]], time));
+              for (const {photo, spot, plate} of plateList) placePlate(plate, spot, smooth(between(time, photo.plateAt, photo.plateAt + PLATE_SECONDS)));
+            },
+          };
+        },
+      };
+    }});
+  });
+</script>
+</body>
+</html>

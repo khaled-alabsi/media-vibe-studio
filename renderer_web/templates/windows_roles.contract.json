@@ -1,0 +1,61 @@
+{
+  "template": "windows_roles",
+  "hint": "A person's best known roles with no words: shadows on lit blinds of a brick house at dusk",
+  "use_for": "the opening run over a person's best known roles in the lit windows look, with no words and only the music: the eye climbs the front of an old brick house at dusk, and one window after the other lights up, each with the shadow of the thing of one role on its blind; the best known role is the last and highest one. Tall video only. Needs four or five pictures as the request's pictures (`resource:<file>`), each one thing as a black shape on plain white, with no person. One animation with empty words; in the poker table look use `poker_roles`, in the highway look `highway_roles`, in the jewel case look `jewel_roles`, in a light look `role_run`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 15},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The windows, in the order they light up",
+        "item_name": {"word": "Window"}, "pull_hint": "",
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 5,
+        "shown_text": "id",
+        "description": "the windows from the street up, the best known role last",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The shape",
+              "type": "string",
+              "hint": "The thing of one role, black on white; its shadow falls on the blind",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, one thing of the role as a black shape on plain white, seen from the side, its foot at the picture's lower edge, about 900 x 900 pixels"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "run": {
+      "hint": "The eye climbs the house, and window after window lights up",
+      "silent_seconds": {"rest": 1},
+      "targets": "none",
+      "does": "the windows light up at an even pace over the run's seconds while the eye climbs from the street to the top; the last one then stays in the frame to the scene's end. With five windows and 6 seconds one comes about every 1.2 seconds",
+      "event_fields": {"seconds": {"title": "How long the whole climb takes", "type": "number", "minimum": 5, "maximum": 9, "default": 6}}
+    }
+  },
+  "design_notes": [
+    "A window shows one thing of the role a viewer names from its outline alone: a cooking pot, a hound, a typewriter. A thing that needs its colour or its inside to be known makes a black patch.",
+    "Give the thing alone, with no ground and no second thing far from it: the page puts it on the window's ledge.",
+    "Put the best known role last: its window is the highest one, and the eye rests before it."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "cook", "src": "sample:example-photo.jpg"},
+      {"id": "hunter", "src": "sample:example-young.jpg"},
+      {"id": "traveller", "src": "sample:example-later.jpg"},
+      {"id": "writer", "src": "sample:example-photo.jpg"}
+    ]},
+    "events": [{"animation": 1, "action": "run", "targets": []}]
+  }
+}
