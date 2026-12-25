@@ -139,7 +139,7 @@
   "scenes": [
     {
       "id": "s01-words",
-      "title": "The words, on the sleeve of the person's own record",
+      "title": "The words, on the sleeve of the record",
       "titleIsDefault": true,
       "context": "The first seconds: the person's own record plays, and their words come up on its sleeve, nothing before them.",
       "turn": "from an unknown voice, to words the viewer wants explained",
@@ -177,7 +177,7 @@
     },
     {
       "id": "s02-song-stops",
-      "title": "The gramophone: who the person was, and the moment the song stops",
+      "title": "The gramophone: the song stops",
       "titleIsDefault": true,
       "context": "The words were just heard; now who said them, and the blow at which the needle is lifted.",
       "turn": "from words with no owner, to a person whose life has broken off",
@@ -487,7 +487,7 @@
     },
     {
       "id": "s05-after",
-      "title": "Full screen: that day, what it taught, and the years after",
+      "title": "Full screen: that day, and the years after",
       "titleIsDefault": true,
       "context": "The song plays again; full screen photos and a film tell that day, what it taught the person, and what they did later.",
       "turn": "from a person who cannot go on, to one who does",
