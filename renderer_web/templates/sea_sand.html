@@ -89,7 +89,8 @@
       if (open <= 0) {
         context.drawImage(photoSheet, 0, 0);
       } else {
-        const values = {shore: mix(SHORE.closed, SHORE.open, open), seconds: time};
+        const lowestFace = Math.max(0, ...full.faceList.map((face) => now.top + (face.y + face.h) * now.height));
+        const values = {shore: mix(SHORE.closed, SHORE.open, open), seconds: time, chin: 1 - lowestFace / height};
         const share = wordsEvent ? clamp((time - wordsEvent.start) / wordsSeconds) : 0;
         context.drawImage(sea.draw("sand", {textures: {photo: {source: photoSheet}, pressed: {source: pressedWords, isStill: true}}, values: {...values, share}}), 0, 0);
         const whoShare = clamp((time - (findPrint("who")?.start ?? Infinity)) / WHO_SECONDS);

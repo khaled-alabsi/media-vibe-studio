@@ -90,9 +90,10 @@ void main() {
 
   // Pale sand in low morning sun with words pressed into it, and, above the waterline `shore` (from the lower edge, in shares of the height), a photo
   // whose lowest part lies under a thin sheet of clear water. `share` presses the letters one after the other; a `shore` of 2 is sand alone.
+  // `chin` is where the lowest face ends, from the lower edge: foam and water stay under it.
   const SAND = `${SHARED}
 uniform sampler2D photo, pressed;
-uniform float share, shore;
+uniform float share, shore, chin;
 vec2 readPress(vec2 spot) {
   vec4 one = texture2D(pressed, spot);
   float come = smoothstep(one.g * 0.86, one.g * 0.86 + 0.14, share);
@@ -122,13 +123,14 @@ void main() {
   sand += damp * 0.10 * pow(max(dot(normal, normalize(sun + vec3(0.0, 0.0, 1.0))), 0.0), 40.0);
 
   float sea = -inland;
-  vec2 push = 0.010 * smoothstep(0.16, 0.0, sea) * vec2(cloud(place * 9.0 + seconds * 0.4) - 0.5, cloud(place * 9.0 - seconds * 0.35 + 40.0) - 0.5) * 2.0;
+  float wet = smoothstep(chin, chin - 0.03, at.y);                          // nothing of the water reaches over the chin
+  vec2 push = 0.010 * wet * smoothstep(0.16, 0.0, sea) * vec2(cloud(place * 9.0 + seconds * 0.4) - 0.5, cloud(place * 9.0 - seconds * 0.35 + 40.0) - 0.5) * 2.0;
   vec3 seen = texture2D(photo, clamp(at + push, 0.0, 1.0)).rgb;
-  float over = smoothstep(0.13, 0.02, sea);
+  float over = wet * smoothstep(0.13, 0.02, sea);
   seen = mix(seen, seen * vec3(0.42, 0.80, 0.80) + vec3(0.02, 0.13, 0.14), over * 0.8);
   vec3 colour = mix(seen, sand, smoothstep(-0.001, 0.0015, inland));
   float lip = smoothstep(-0.003, 0.003, sea) * smoothstep(0.018 + 0.02 * cloud(place * 16.0), 0.004, sea);
-  float web = lace(pullLace(place) * 38.0) * smoothstep(0.11, 0.01, sea) * step(0.0, sea) * smoothstep(0.36, 0.62, cloud(place * vec2(9.0, 7.0)) + 0.16);
+  float web = wet * lace(pullLace(place) * 38.0) * smoothstep(0.11, 0.01, sea) * step(0.0, sea) * smoothstep(0.36, 0.62, cloud(place * vec2(9.0, 7.0)) + 0.16);
   colour *= 1.0 - 0.25 * smoothstep(0.012, 0.0, inland) * step(0.0, inland);
   colour = mix(colour, vec3(1.0, 1.0, 0.985), clamp(lip * 0.96 + web * 0.8, 0.0, 1.0));
   gl_FragColor = vec4(colour, 1.0);

@@ -26,6 +26,13 @@ READ_MIDDLE = (
     "const {data} = document.getElementById('picture').getContext('2d').getImageData(540, 700, 1, 1);"
     "return {red: data[0], green: data[1], blue: data[2]};"
 )
+# how far any point of the lowest 80 rows of the face is from the plain photo's colour
+READ_CHIN = (
+    "const {faceBoxes: [face], shoreY} = window.seaState;"
+    "const {data} = document.getElementById('picture').getContext('2d').getImageData(Math.ceil(face.left), Math.floor(face.bottom) - 80, Math.floor(face.right - face.left), 80);"
+    "const farthest = data.reduce((most, value, place) => place % 4 === 3 ? most : Math.max(most, Math.abs(value - [190, 150, 120][place % 4])), 0);"
+    "return {farthest, chin: face.bottom, shoreY};"
+)
 
 
 @lru_cache(maxsize=None)
@@ -115,6 +122,16 @@ def test_a_face_near_the_edge_stays_whole_on_a_print_and_above_the_shore():
     harness.check("the print holds the whole face", box["left"] >= -1 and box["right"] <= inner["width"] + 1 and box["top"] >= -1 and box["bottom"] <= inner["height"] + 1, f"{box} {inner}")
     box = sand["sea"]["faceBoxes"][0]
     harness.check("the face stands whole above the shore", box["left"] >= -1 and box["right"] <= 1081 and box["top"] >= -1 and box["bottom"] <= sand["sea"]["shoreY"], str(box))
+
+
+def test_the_foam_of_a_quote_ends_under_the_chin_defect():
+    # The defect: thin lines of foam and the water's colour ran up over the chin of the portrait above a quote.
+    # The fix: the sand page tells its drawing where the chin stands, and foam and water end there.
+    photo = _write_photo(1200, 2100)
+    case = _make_case("sea_sand", {"src": photo, "words": "I would do it all again."}, [(1, _event("open")), (2, _event("print", "words"))], READ_CHIN, faces={photo: [{"x": 0.25, "y": 0.2, "w": 0.5, "h": 0.4}]})
+    [found] = page_probe.probe([case])
+    harness.check("the chin of this photo stands near the water", found["shoreY"] - found["chin"] < 200, str(found))
+    harness.check("the lowest part of the face has the photo's own colour", found["farthest"] <= 8, str(found))
 
 
 def test_a_night_photo_is_dark_until_its_dawn_and_shows_its_own_colours_after_it():
