@@ -1,0 +1,89 @@
+{
+  "template": "sea_prints",
+  "hint": "Printed photos on a beach, their titles pressed into the sand",
+  "use_for": "a singer's best-known songs or works, or two or three moments with a title each, in the sea-and-daylight look: a printed photograph with a white border lies on pale sand, and its title is pressed into the sand under it letter after letter (`title`), then a smaller line (`foot`); at each `show` the camera goes on over the sand to the next print beside it. Shows no record award. Tall video only. Needs one to five photos as the request's pictures (`resource:<file>`). Other looks have `sound_wave`, `poster_wall`, and in the dark `gold_disc_wall`, which shows gold records",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 12},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["prints"],
+    "properties": {
+      "prints": {
+        "title": "The prints",
+        "comes_with": "show", "said_by": "show, title, foot", "pull_hint": "",
+        "item_name": {"word": "Print", "boxes": ["title", "foot"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5,
+        "shown_text": "id",
+        "description": "the prints in the order the voice tells them; the first lies on the sand from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "Printed with a white border",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, at least 800 px wide and 960 px tall"
+            },
+            "aim": {
+              "title": "What stands in the middle",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y"],
+              "description": "the point of the photo wanted in the print's middle, in shares of its width and height; every face is kept whole. Left out: the largest face",
+              "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+            },
+            "title": {"title": "The title", "type": "string", "maxLength": 30, "hint": "For example Home Again", "description": "the song, the work or the name the voice says over this print; it needs its own `title` event"},
+            "foot": {"title": "A smaller line", "type": "string", "maxLength": 26, "hint": "For example Number one", "description": "a year or a few words the voice says; it needs its own `foot` event"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"print": "prints[].id"},
+  "actions": {
+    "show": {
+      "hint": "The camera goes on to this print",
+      "targets": "one print id",
+      "target_ids": "print",
+      "does": "the camera goes on over the sand to the named print in a little over a second. The first print lies there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action"
+    },
+    "title": {
+      "hint": "The title is pressed into the sand",
+      "targets": "one print id",
+      "target_ids": "print",
+      "does": "the named print's title is pressed into the sand under it letter after letter in about a second and stays with its print. Put it on the word that says it"
+    },
+    "foot": {
+      "hint": "The smaller line is pressed into the sand",
+      "targets": "one print id",
+      "target_ids": "print",
+      "does": "the named print's smaller line is pressed into the sand under its title and stays with its print. Put it on its word"
+    }
+  },
+  "design_notes": [
+    "One print to a song or a moment; a print that lies longer than about 8 seconds needs its title or its smaller line in between.",
+    "Put a `title` at least 1.5 seconds after its `show`, so the camera rests before the letters come.",
+    "A song that holds a gold record is shown as a photo here, never as an award: tell the award in another look's tool."
+  ],
+  "example": {
+    "data": {
+      "prints": [
+        {"id": "first", "src": "sample:example-young.jpg", "title": "Home Again", "foot": "1962"},
+        {"id": "second", "src": "sample:example-later.jpg", "title": "The Long Road", "foot": "1964"}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "title", "targets": ["first"]},
+      {"animation": 2, "action": "foot", "targets": ["first"]},
+      {"animation": 3, "action": "show", "targets": ["second"]},
+      {"animation": 3, "action": "title", "targets": ["second"], "at": 0.6},
+      {"animation": 3, "action": "foot", "targets": ["second"], "at": 0.8}
+    ]
+  }
+}

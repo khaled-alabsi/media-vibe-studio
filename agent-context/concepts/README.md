@@ -158,6 +158,10 @@ designs so far; it is read first and kept up to date.
 - `configuration`: one local model set up on one machine setting by setting, getting to the point at once and ending
   on the setup to copy; styles `local-model-configuration` (a desktop PC) and `laptop-card-trials` (one laptop
   graphics card, with trials of real work on the laptop's screen).
+- `what-if`: an imagined situation that never happened, such as a fight between two fighters of different times,
+  argued from sourced facts about two real subjects and shown with invented, drawn characters; its workflow
+  (`what-if.workflow.json`) adds the premise, its research, the outcome argument, the turns and the imagined drawings;
+  style `what-if-fight`.
 - `live`: a very active video carried by talking avatars, the screen changing around who speaks; no style yet.
 - `recording`: the owner's own game or app recording, his words made clearer and spoken by his cloned voice and
   his avatar in a small circle over the game film; no style yet.

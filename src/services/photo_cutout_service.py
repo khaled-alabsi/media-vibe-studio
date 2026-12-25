@@ -17,7 +17,7 @@ from PIL import ImageOps
 import config
 from services import image_cutout_service
 
-__all__ = ["CUTOUT_DIR", "CUTOUT_TOOLS", "UNANSWERED_KEY_SET", "add_person_cutout", "list_floating_head_refusals"]
+__all__ = ["CUTOUT_DIR", "CUTOUT_TOOLS", "UNANSWERED_KEY_SET", "add_person_cutout", "list_floating_head_refusals", "make_solid_cutout"]
 
 CUTOUT_DIR = config.PLAYBOOK_ROOT / ".cache" / "cutouts"      # one PNG for each photo and remover, named by the photo's content
 CUTOUT_TOOLS = ("depth_photo",)                                # the tools whose page draws the person over the photo it was cut out of
@@ -41,13 +41,23 @@ def _build_solid_alpha(alpha_array: np.ndarray) -> Image.Image:
     return Image.fromarray(solid_array)
 
 
-def _keep_cutout(cutout: Image.Image | None,
-                 target: Path) -> Path | None:
-    """Write the cut-out whole under its name; None, and nothing written, when it holds no person."""
+def _make_solid(cutout: Image.Image | None) -> Image.Image | None:
+    """Give me the cut-out with a solid inside; None when it holds no person."""
 
     if cutout is None or not (np.asarray(cutout.getchannel("A")) > SUBJECT_ALPHA).any():
         return None
     cutout.putalpha(_build_solid_alpha(alpha_array=np.asarray(cutout.getchannel("A"))))
+
+    return cutout
+
+
+def _keep_cutout(cutout: Image.Image | None,
+                 target: Path) -> Path | None:
+    """Write the cut-out whole under its name; None, and nothing written, when it holds no person."""
+
+    cutout = _make_solid(cutout=cutout)
+    if cutout is None:
+        return None
     target.parent.mkdir(parents=True, exist_ok=True)
     handle, half_written = tempfile.mkstemp(suffix=".png", dir=target.parent)      # a name of its own: two drawings can make the same cut-out at once
     os.close(handle)
@@ -55,6 +65,12 @@ def _keep_cutout(cutout: Image.Image | None,
     os.replace(half_written, target)
 
     return target
+
+
+def make_solid_cutout(image: Image.Image) -> Image.Image | None:
+    """Give me the picture's person on a clear ground, cut out by the program's own small model; None when it finds nobody."""
+
+    return _make_solid(cutout=image_cutout_service.build_cutout_image(image=image, is_cropped=False))
 
 
 def _find_person_cutout(photo: Path) -> Path | None:

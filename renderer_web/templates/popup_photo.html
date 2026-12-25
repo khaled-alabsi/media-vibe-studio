@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>popup_photo</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/popup_kit.css">
+<style>
+  /* Photos on a pull-tab page of a pop-up book: a page falls, and on it stands one large photo card. A paper tab beside it is pulled, and
+     the card's slats turn over one after the other until the next photo stands there. A name stands up on a paper ribbon before the card. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #f4e7cf; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/popup_kit.js"></script>
+<script>
+  // data: {photos: [{id, src, caption}]}, in the order they come; the first stands on the page as the scene starts.
+  // events: show (one photo: the tab is pulled and the slats turn to it), caption (one photo: its ribbon stands up).
+  const {LETTER_FACE, RED, CREAM, WHITE, CARD_EDGE_PX, findShare, mix, smoothstep, standUp, paper, shape, findScenery, loadPicture, listFaces, makeCanvas, makeFigure, coverArea, makeRibbon, makeBook,
+         measureShares, isCrossing, loadLetters} = PopupKit;
+  const CARD = {width: 860, height: 1000, depth: 130, lift: 70};    // as in the draft the owner accepted
+  const SLAT_COUNT = 10;
+  const SLAT_SECONDS = 0.42;                         // one slat turns in this long ...
+  const SLAT_STEP_SECONDS = 0.05;                    // ... and the next one starts this much later
+  const COME_SECONDS = SLAT_SECONDS + SLAT_STEP_SECONDS * (SLAT_COUNT - 1);
+  const TAB = {width: 270, height: 130};
+  const TAB_IN_PX = -226;                            // the tab at rest stands this far in, so that its word stays off the band a phone's player cuts off ...
+  const TAB_OUT_PX = 80;                             // ... once it is pulled this far out
+  const TAB_BACK_SECONDS = 1.2;                      // and slides back in this long before the next photo
+  const FIRST_START = -0.4;                          // the page is half down in the first picture
+  const RIBBON_DEPTH = 430;
+  const RIBBON_SECONDS = 0.8;                        // a ribbon stands still this long after its `caption`
+  const GROUND_LIST = [["#5d7f99", "#6b8ca5"], ["#f2795a", "#f58b6e"], ["#4f9d8c", "#5fae9d"], ["#e0a93b", "#e9b850"], ["#8d6bb0", "#9c7cbd"], ["#c8574f", "#d5685f"]];      // the dotted paper behind a cut-out person
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. The photos' sides of the card: a whole photo fills its side, a cut-out person stands on dotted paper.
+    const makeSide = ({picture, faceList, name, number}) => {
+      const side = makeCanvas(CARD.width, CARD.height);
+      const context = side.getContext("2d");
+      context.imageSmoothingQuality = "high";
+      if (!picture.isCut) {
+        const place = coverArea({picture, faceList, name, width: CARD.width, height: CARD.height});
+        context.drawImage(picture.image, place.left, place.top, place.width, place.height);
+
+        return {side, place};
+      }
+      const [ground, dots] = GROUND_LIST[number % GROUND_LIST.length];
+      context.fillStyle = ground;
+      context.fillRect(0, 0, CARD.width, CARD.height);
+      context.fillStyle = dots;
+      for (let row = 0; row < 12; row += 1) {
+        for (let column = 0; column < 11; column += 1) {
+          context.beginPath();
+          context.arc(column * 86 + (row % 2) * 43, row * 90, 13, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
+      // as large as the card allows, its foot at the card's lower edge
+      const scale = Math.min((CARD.width - CARD_EDGE_PX * 2) / picture.width, (CARD.height - 90) / picture.height, 2);
+      const [width, height] = [picture.width * scale, picture.height * scale];
+      const place = {left: (CARD.width - width) / 2, top: CARD.height - height, width, height};
+      context.drawImage(makeFigure(picture, width, height), place.left, place.top);
+
+      return {side, place};
+    };
+    const photoList = [];
+    for (const [number, photo] of data.photos.entries()) {
+      const picture = await loadPicture(photo.src);
+      const faceList = listFaces(data, photo.src);
+      const {side, place} = makeSide({picture, faceList, name: `the photo ${photo.id}`, number});
+      const faceBoxList = faceList.map((face) => ({left: (place.left + face.x * place.width) / CARD.width, top: (place.top + face.y * place.height) / CARD.height,
+                                                   right: (place.left + (face.x + face.w) * place.width) / CARD.width, bottom: (place.top + (face.y + face.h) * place.height) / CARD.height}));
+      photoList.push({...photo, number, side, faceBoxList, start: number === 0 ? -Infinity : Infinity, captionAt: Infinity});
+    }
+    const photoById = new Map(photoList.map((photo) => [photo.id, photo]));
+    for (const event of timeline.events) {
+      const photo = photoById.get(event.targets[0]);
+      if (event.action === "caption") {
+        photo.captionAt = kit.findEventStart(timeline, event);
+      } else if (photo !== photoList[0]) {
+        photo.start = kit.findEventStart(timeline, event);          // the first photo stands there from the start, whatever word its `show` stands on
+      }
+    }
+    const shownList = photoList.filter((photo) => photo.start < Infinity).sort((one, other) => one.start - other.start);
+    shownList.forEach((photo, number) => { photo.end = shownList[number + 1]?.start ?? sceneEnd + COME_SECONDS; });
+
+    // 2. The card, drawn anew at every moment, and the papers before it.
+    const card = makeCanvas(CARD.width, CARD.height);
+    const context = card.getContext("2d");
+    const findShown = (time) => shownList.reduce((found, photo, number) => (photo.start <= time ? number : found), 0);
+    const drawCard = (time) => {
+      const number = findShown(time);
+      const [now, before] = [shownList[number], shownList[number - 1]];
+      const high = CARD.height / SLAT_COUNT;
+      context.fillStyle = "#33272d";
+      context.fillRect(0, 0, CARD.width, CARD.height);
+      for (let slat = 0; slat < SLAT_COUNT; slat += 1) {
+        const share = before ? smoothstep(findShare(time, now.start + slat * SLAT_STEP_SECONDS, SLAT_SECONDS)) : 1;
+        const open = Math.abs(Math.cos(share * Math.PI));
+        const top = slat * high;
+        context.drawImage((share < 0.5 ? before : now).side, 0, top, CARD.width, high, 0, top + high * (1 - open) / 2, CARD.width, high * open);
+        if (share > 0 && share < 1) {
+          context.fillStyle = `rgba(20,10,20,${0.5 * (1 - open)})`;
+          context.fillRect(0, top, CARD.width, high);
+        }
+      }
+      context.strokeStyle = WHITE;
+      context.lineWidth = 34;
+      context.strokeRect(17, 17, CARD.width - 34, CARD.height - 34);
+    };
+    const cardPaper = paper(CARD.depth, 0, CARD.width, CARD.height, card, () => `translateY(${-CARD.lift}px)`);
+    const findTabOut = (time) => {
+      const next = shownList.find((photo) => photo.start > time - TAB_BACK_SECONDS && photo.start > -Infinity);
+      const pulled = next ? smoothstep(findShare(time, next.start - 0.1, 0.6)) : 0;
+      const last = shownList.at(-1);
+
+      return last.start > -Infinity && time >= last.start + 0.5 ? 1 : pulled;
+    };
+    const tabPaper = paper(CARD.depth + 5, 485, TAB.width, TAB.height,
+                           shape("M0 20H190l70 45l-70 45H0Z", RED) + `<text id="pull" x="82" y="85" font-family="${LETTER_FACE}" font-size="54" fill="${CREAM}" text-anchor="middle">PULL</text>`,
+                           (since, time) => `translateY(-975px) translateX(${mix(TAB_IN_PX, TAB_IN_PX + TAB_OUT_PX, findTabOut(time))}px)`);
+    const layerList = [cardPaper, ...(shownList.length > 1 ? [tabPaper] : [])];
+    for (const photo of shownList.filter((one) => one.caption && one.captionAt < one.end)) {
+      const ribbon = makeRibbon(photo.caption);
+      const item = paper(RIBBON_DEPTH, 0, ribbon.w, ribbon.h, ribbon.node, (since, time) => (time < photo.end ? standUp(time, photo.captionAt) : null));
+      layerList.push(item);
+      Object.assign(photo, {ribbon, item});
+      kit.registerText(`caption-${photo.id}`, ribbon.word);
+      kit.markField(ribbon.word, `photos.${photo.number}`, `photos.${photo.number}.caption`);
+    }
+
+    const scenery = findScenery("sunburst");
+    const book = await makeBook({parent: document.getElementById("room"), spreadList: [{start: FIRST_START, wall: scenery.wall, floor: scenery.floor, layerList}], end: sceneEnd});
+
+    // 3. No ribbon stands on a face: looked at once it stands.
+    for (const photo of shownList.filter((one) => one.ribbon)) {
+      book.seek(Math.min(photo.captionAt + RIBBON_SECONDS, sceneEnd));
+      const words = photo.ribbon.node.getBoundingClientRect();
+      if (measureShares(cardPaper.node, photo.faceBoxList).some((face) => isCrossing(face, words))) {
+        throw new Error(`popup_photo: the ribbon "${photo.caption}" would stand on a face of ${photo.id}; choose a photo with room under the face, or leave its caption out`);
+      }
+    }
+
+    // 4. One moment.
+    const drawMoment = (time) => {
+      drawCard(time);
+      book.seek(time);
+      const photo = shownList[findShown(time)];
+      kit.markField(card, `photos.${photo.number}`, `photos.${photo.number}.src`);
+      const isNamed = Boolean(photo.ribbon) && time > photo.captionAt;
+      const words = isNamed ? photo.ribbon.word.getBoundingClientRect() : null;
+      const box = cardPaper.node.getBoundingClientRect();
+      // what a test or a reviewer reads off the page
+      window.popupPhotoState = {time, photoId: photo.id, came: findShare(time, photo.start, COME_SECONDS), words: words && {left: words.left, top: words.top, right: words.right, bottom: words.bottom, text: photo.caption},
+                                card: {left: box.left, top: box.top, right: box.right, bottom: box.bottom}, faceBoxList: measureShares(cardPaper.node, photo.faceBoxList), frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`popup_photo: ${shownList.length} of ${photoList.length} photos shown`);
+
+    // 5. The layout report looks at the page once each photo is whole and once each ribbon stands.
+    for (const event of timeline.events) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, kit.findEventStart(timeline, event) + (event.action === "show" ? COME_SECONDS : RIBBON_SECONDS) + 0.1));
+    }
+    if (timeline.events.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.6));
+    }
+  });
+</script>
+</body>
+</html>

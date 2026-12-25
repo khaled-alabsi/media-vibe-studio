@@ -1,0 +1,74 @@
+{
+  "template": "popup_farewell",
+  "hint": "A person's death in the pop-up book look: the paper trees fold away, and a sign with the name stands up",
+  "use_for": "the moment the voice tells that the person the video is about died, in the pop-up book look: the person stands on an evening page between paper trees under the moon; at the words of the death (`remember`) the trees and the hills fold away, and a paper sign with the name, the years (born to died) and the place stands up before them; after that up to two more photos (the funeral, a friend, the grave) may stand up as cards in the person's place at their `show`, while the sign stays. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), whole or cut out, with room under the chin. Fits only the death of the video's own person, once in a video; in the comic look use `comic_farewell`, in the jewel case look `jewel_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "name", "died"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A photo of the person with room under the chin",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, the person cut out on a clear (see-through) ground as a PNG of at least 420 x 480 pixels, who then stands on the page as a paper figure, or a whole photo of at least 400 x 450 pixels, which stands there as a card"
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 40, "hint": "For example Ada Example", "description": "the person's name as the video calls them"},
+      "born": {"title": "Year of birth", "type": "integer", "minimum": 1000, "maximum": 2100, "less_than": "died", "description": "the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},
+      "died": {"title": "Year of death", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person died, as the voice says it in this scene"},
+      "place": {"title": "Place", "type": "string", "maxLength": 28, "hint": "For example Hamburg", "description": "where the person died, when the voice says it"},
+      "photos": {
+        "title": "Photos of what came after",
+        "comes_with": "show", "said_by": "show", "pull_hint": "",
+        "item_name": {"word": "Photo"},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2,
+        "shown_text": "id",
+        "description": "up to two photos for the sentences after the death, in the order they come",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "It stands up as a card",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a little taller than wide, at least 400 x 450 pixels; what it shows stands in its upper three quarters"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "remember": {
+      "hint": "The paper trees fold away, and the sign with the name stands up",
+      "silent_seconds": {"rest": 1.6},
+      "targets": "none",
+      "does": "the paper trees fold away, then the hills behind them, until the person stands alone under the moon; then a sign with the name, the years and the place stands up before them and stays to the scene's end. Put it on the words of the death; before it the person stands between the trees. The sign comes in the last third of its seconds, so leave at least 3 seconds of the scene after it",
+      "event_fields": {"seconds": {"title": "How long the scenery takes to fold away", "type": "number", "minimum": 1.2, "maximum": 5, "default": 3.2}}
+    },
+    "show": {
+      "hint": "Another photo stands up in the person's place",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the paper that stands there folds down and the named photo stands up in its place as a card, while the sign stays. Put it on the word that starts what the photo shows, after the `remember` has ended; the page refuses one that comes sooner"
+    }
+  },
+  "design_notes": [
+    "Choose a calm photo with the chest under the face: the sign stands before the lowest part of it, and a face that reaches down there is refused.",
+    "Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.",
+    "Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "name": "Ada Example", "born": 1931, "died": 2019, "place": "Lisbon",
+             "photos": [{"id": "friend", "src": "sample:example-later.jpg"}]},
+    "events": [{"animation": 1, "action": "remember", "targets": []}, {"animation": 2, "action": "show", "targets": ["friend"]}]
+  }
+}

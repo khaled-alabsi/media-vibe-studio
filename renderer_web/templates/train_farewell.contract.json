@@ -1,0 +1,75 @@
+{
+  "template": "train_farewell",
+  "hint": "A person's death in the night train look: the train enters a tunnel and its lamps go out",
+  "use_for": "the moment the voice tells that the person the video is about died, in the night train look: the train rolls into a dark tunnel for two seconds, one more lamp brings the last photo; at the words of the death (`remember`) the colours leave the photo and the carriage's three lamps go out one after the other while the face stays in the light, and in the dark under it the name, the years (born to died) and the place come; after that up to two more photos (the funeral, a friend, the grave) may come at their `show`, while the name stays. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin. Fits only the death of the video's own person, once in a video; in the jewel case look use `jewel_farewell`, in the comic look `comic_farewell`, in a light look `memorial_fade`, in a dark look with no train `memorial_photo`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "name", "died"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A photo of the person with room under the chin",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person that fills the tall frame, the face in its upper part: the photo stays in the light in the upper half of the frame"
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 40, "hint": "For example Ada Example", "description": "the person's name as the video calls them"},
+      "born": {"title": "Year of birth", "type": "integer", "minimum": 1000, "maximum": 2100, "less_than": "died", "description": "the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},
+      "died": {"title": "Year of death", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person died, as the voice says it in this scene"},
+      "place": {"title": "Place", "type": "string", "maxLength": 28, "hint": "For example Hamburg", "description": "where the person died, when the voice says it"},
+      "photos": {
+        "title": "Photos of what came after",
+        "comes_with": "show", "said_by": "show", "pull_hint": "",
+        "item_name": {"word": "Photo"},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2,
+        "shown_text": "id",
+        "description": "up to two photos for the sentences after the death, in the order they come",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "Its upper half stays in the light",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, large enough to fill the tall frame (at least 540 x 960); what it shows stands in its upper half"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "remember": {
+      "hint": "The colours go, the lamps go out one after the other, and the name and years come",
+      "silent_seconds": {"rest": 1.6},
+      "targets": "none",
+      "does": "the colours leave the photo and the dark rises from below while the carriage's three lamps go out one after the other; then the name, the years and the place come one after the other and stay to the scene's end. Put it on the words of the death; the scene's first three seconds belong to the tunnel and the photo's coming, so one that stands sooner waits for them. The words come in the last third of its seconds, so leave at least 3 seconds of the scene after them",
+      "event_fields": {"seconds": {"title": "How long the light takes to go", "type": "number", "minimum": 1.2, "maximum": 5, "default": 3.2}}
+    },
+    "show": {
+      "hint": "Another photo comes over the first one",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the named photo comes over the photo before it, grey as that one, in the light of one more lamp, while the name and the years stay. Put it on the word that starts what the photo shows, after the `remember` has ended; the page refuses one that comes sooner"
+    }
+  },
+  "design_notes": [
+    "Choose a photo with the face in its upper half and the chest under it: the photo stays in the light only down to the middle of the frame, and a chin below that is refused.",
+    "Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.",
+    "Start the scene with a few words that lead to the death, so the tunnel is seen under them and `remember` stands about three seconds in.",
+    "Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "name": "Ada Example", "born": 1931, "died": 2019, "place": "Lisbon",
+             "photos": [{"id": "friend", "src": "sample:example-later.jpg"}]},
+    "events": [{"animation": 1, "action": "remember", "targets": []}, {"animation": 3, "action": "show", "targets": ["friend"]}]
+  }
+}

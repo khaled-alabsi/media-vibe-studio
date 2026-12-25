@@ -1,0 +1,1076 @@
+{
+ "name": "Who is Roy Orbison (Atlas of Everything, German subtitles)",
+ "burnSubtitles": true,
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "language": "en",
+ "style": "black",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "roy-orbison-longing-strings",
+ "thread": "Roy Orbison wanted to sing, and he kept carrying on after he had lost his wife, two sons and his audience; he was wanted again in the last weeks of his life, and his best-selling album came out after his death.",
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Roy Orbison's face",
+   "titleIsDefault": true,
+   "context": "The first seconds: his face, the song he is known for, how the dark glasses came about, and his name.",
+   "turn": "from a song and a pair of glasses everybody knows, to a man with a name",
+   "template": "stage_bar",
+   "data": {
+    "src": "resource:1965-on-stage-pretty-woman.jpg",
+    "face": {
+     "x": 0.33,
+     "y": 0.06,
+     "w": 0.3,
+     "h": 0.34
+    },
+    "genre": "rock",
+    "kicker": "Known for",
+    "song": "Oh, Pretty Woman",
+    "name": "Roy Orbison",
+    "shots": [
+     {
+      "src": "resource:1976-cincinnati-gardens.jpg",
+      "from": {
+       "x": 0.4,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.48,
+       "y": 0.4
+      }
+     },
+     {
+      "src": "resource:2014-rock-hall-glasses-wide.jpg",
+      "from": {
+       "x": 0.53,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.54,
+       "y": 0.5
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "You know the song Oh, Pretty Woman. On stage, its singer first put on dark glasses by mistake.",
+     "subtitle": "Du kennst das Lied Oh, Pretty Woman. Sein Sänger setzte die dunkle Brille auf der Bühne zuerst aus Versehen auf.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "bar",
+       "targets": [],
+       "at": 0.05
+      },
+      {
+       "action": "print",
+       "targets": [
+        "song"
+       ],
+       "at": 0.24
+      }
+     ]
+    },
+    {
+     "words": "His other pair had stayed on a plane. His name was Roy Orbison.",
+     "subtitle": "Seine andere Brille war in einem Flugzeug geblieben. Er hieß Roy Orbison.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "by mistake"
+     },
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "name"
+       ],
+       "at": 0.76
+      }
+     ],
+     "hold": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s02-boy",
+   "title": "The boy",
+   "titleIsDefault": true,
+   "context": "The opening left open who the man behind the glasses was; now where he came from, how early he sang, and where it led him.",
+   "turn": "from a boy who wants to sing, to a singer with a band and a wife",
+   "template": "tour_photos",
+   "data": {
+    "genre": "rock",
+    "stops": [
+     {
+      "id": "texas",
+      "src": "resource:1939-san-augustine-4x.png",
+      "year": 1936,
+      "place": "Texas",
+      "from": {
+       "x": 0.35,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.65,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "radio",
+      "src": "resource:1940s-rca-microphone.jpg",
+      "from": {
+       "x": 0.55,
+       "y": 0.6
+      },
+      "to": {
+       "x": 0.7,
+       "y": 0.3
+      }
+     },
+     {
+      "id": "band",
+      "src": "resource:1965-mgm-portrait-4x.png",
+      "from": {
+       "x": 0.55,
+       "y": 0.6
+      },
+      "to": {
+       "x": 0.42,
+       "y": 0.4
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Roy was born in Texas in the year nineteen thirty-six.",
+     "subtitle": "Roy kam 1936 in Texas zur Welt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His name was Roy Orbison"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "texas"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He wanted to sing. At eight, he was on the radio already.",
+     "subtitle": "Er wollte singen. Mit acht Jahren war er schon im Radio.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Roy was born in Texas"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "radio"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "Later, he sang in a band. At one of its dances, he met Claudette, his wife.",
+     "subtitle": "Später sang er in einer Band. Bei einem ihrer Tanzabende lernte er Claudette kennen, seine Frau.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He wanted to sing"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "band"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-hit",
+   "title": "The first big song",
+   "titleIsDefault": true,
+   "context": "He sang in a band and had a wife; the viewer wonders what came of his singing: a song he wrote with a partner.",
+   "turn": "from a singer in a band, to a singer with a hit of his own",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1960-blue-angel-ad-page.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1956-elvis-presley.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": []
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "With Joe Melson, he wrote the song Only the Lonely, about a man who lost his love.",
+     "subtitle": "Mit Joe Melson schrieb er Only the Lonely, über einen Mann, der seine Liebe verloren hat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he sang in a band"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Elvis Presley did not record it, so Roy had the hit.",
+     "subtitle": "Elvis Presley nahm das Lied nicht, also hatte Roy den Hit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he wrote the song Only the Lonely"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s04-songs",
+   "title": "The songs",
+   "titleIsDefault": true,
+   "context": "Only the Lonely was his hit; now the next one, which began with his wife going to town.",
+   "turn": "from a remark at home, to the song everybody knows",
+   "template": "gold_disc_wall",
+   "data": {
+    "genre": "rock",
+    "artist": "Roy Orbison",
+    "records": [
+     {
+      "id": "lonely",
+      "title": "Only the Lonely",
+      "year": 1960,
+      "certified": "none"
+     },
+     {
+      "id": "pretty",
+      "title": "Oh, Pretty Woman",
+      "year": 1964,
+      "certified": "gold"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Another big hit began when Claudette was going to town. Roy asked her whether she needed money.",
+     "subtitle": "Ein weiterer großer Hit begann, als Claudette in die Stadt wollte. Roy fragte sie, ob sie Geld brauche.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Roy had the hit"
+     },
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "lonely"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Bill Dees, his co-writer, said that a pretty woman never needs money. So they wrote Oh, Pretty Woman.",
+     "subtitle": "Bill Dees, der mit ihm Lieder schrieb, sagte, eine hübsche Frau brauche nie Geld. So schrieben sie Oh, Pretty Woman.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "whether she needed money"
+     },
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "pretty"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "In the song, a man tries to win a woman in the street.",
+     "subtitle": "In dem Lied will ein Mann auf der Straße eine Frau für sich gewinnen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "they wrote Oh, Pretty Woman"
+     },
+     "events": [],
+     "hold": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s05-losses",
+   "title": "The losses",
+   "titleIsDefault": true,
+   "context": "The song tells of a man who tries to win a woman; now what became of the woman it began with, and of their sons.",
+   "turn": "from a couple that finds together again, to a man who has lost his wife and two sons",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "touring",
+      "kind": "photo",
+      "src": "resource:1965-arrival-schiphol-tall.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.25
+     },
+     {
+      "id": "again",
+      "kind": "photo",
+      "src": "resource:1965-arrival-schiphol.jpg",
+      "move": "push_in",
+      "x": 0.48,
+      "y": 0.42
+     },
+     {
+      "id": "motorcycle",
+      "kind": "photo",
+      "src": "resource:1965-motorcycle-tall.jpg",
+      "move": "pull_out",
+      "x": 0.45,
+      "y": 0.35
+     },
+     {
+      "id": "stage",
+      "kind": "photo",
+      "src": "resource:1965-on-stage-guitar-cut.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.4
+     },
+     {
+      "id": "lake",
+      "kind": "photo",
+      "src": "resource:2009-lake-4x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "alone",
+      "kind": "photo",
+      "src": "resource:1960-cash-box-cover.png",
+      "move": "push_in",
+      "x": 0.53,
+      "y": 0.2
+     }
+    ],
+    "texts": [
+     {
+      "id": "home",
+      "text": "Hendersonville, Tennessee",
+      "place": "bottom"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But Roy was often on tour without Claudette. Both were unfaithful, and they divorced.",
+     "subtitle": "Aber Roy war oft ohne Claudette auf Tournee. Beide waren untreu, und sie ließen sich scheiden.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "tries to win a woman"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "touring"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Even so, they married again, with three sons.",
+     "subtitle": "Trotzdem heirateten sie noch einmal, mit drei Söhnen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "they divorced"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "again"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-six, the two rode home on motorcycles. A truck hit Claudette, and she died.",
+     "subtitle": "1966 fuhren die beiden auf Motorrädern nach Hause. Ein Lastwagen erfasste Claudette, und sie starb.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "they married again"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "motorcycle"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "Roy went on touring. While he was in England in nineteen sixty-eight, his house burned down.",
+     "subtitle": "Roy ging weiter auf Tournee. Als er 1968 in England war, brannte sein Haus nieder.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "lake"
+       ],
+       "at": 0.72
+      },
+      {
+       "action": "text",
+       "targets": [
+        "home"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "The youngest, Wesley, survived. The older boys, Roy and Anthony, died in the fire. Their father later called his losses a devastating blow.",
+     "subtitle": "Wesley, der Jüngste, überlebte. Die älteren Jungen, Roy und Anthony, starben im Feuer. Ihr Vater nannte seine Verluste später einen verheerenden Schlag.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "his house burned down"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "alone"
+       ],
+       "at": 0.62
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-barbara",
+   "title": "Barbara",
+   "titleIsDefault": true,
+   "context": "The losses left open how he went on; now the woman who gave him faith, and the audience that stayed away.",
+   "turn": "from a man alone with his losses, to a father again whose audience has gone",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1965-ride-away-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1965-pretty-woman-trade-ad.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1976-cincinnati-gardens.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "singer",
+      "x": 0.4,
+      "y": 0.1,
+      "w": 0.18,
+      "h": 0.6,
+      "person": true,
+      "named_by": "his concerts there"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Roy said that Barbara, a woman from Germany, gave him faith.",
+     "subtitle": "Roy sagte, Barbara, eine Frau aus Deutschland, habe ihm Zuversicht gegeben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a devastating blow"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They married and had two sons, Alexander and Roy Junior.",
+     "subtitle": "Die beiden heirateten und bekamen zwei Söhne, Alexander und Roy Junior.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "gave him faith"
+     },
+     "events": []
+    },
+    {
+     "words": "He had a new family, but no more hits in America. By the seventies, his concerts there were mostly empty.",
+     "subtitle": "Er hatte eine neue Familie, aber in Amerika keine Hits mehr. In den Siebzigern waren seine Konzerte dort meist leer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "They married and had two sons"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "singer"
+       ],
+       "at": 0.62,
+       "seconds": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07-wanted",
+   "title": "Wanted again",
+   "titleIsDefault": true,
+   "context": "His concerts were mostly empty, and the viewer wonders whether anybody would want him again; now the honour, the band and the new album.",
+   "turn": "from a singer before empty seats, to a man other stars want to sing with",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "guitar",
+      "kind": "photo",
+      "src": "resource:2014-rock-hall-guitar.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "harrison",
+      "kind": "photo",
+      "src": "resource:1974-george-harrison.jpg",
+      "move": "push_in",
+      "x": 0.48,
+      "y": 0.42
+     },
+     {
+      "id": "dylan",
+      "kind": "photo",
+      "src": "resource:1984-bob-dylan-barcelona.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.3
+     },
+     {
+      "id": "newyork",
+      "kind": "photo",
+      "src": "resource:1987-new-york-4x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "singing",
+      "kind": "photo",
+      "src": "resource:1984-albany-stage-4.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "hall",
+      "text": "Rock and Roll Hall of Fame",
+      "place": "bottom"
+     },
+     {
+      "id": "george",
+      "text": "George Harrison",
+      "place": "bottom"
+     },
+     {
+      "id": "bob",
+      "text": "Bob Dylan",
+      "place": "bottom"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But in nineteen eighty-seven, the Rock and Roll Hall of Fame took him in.",
+     "subtitle": "Doch 1987 nahm ihn die Rock and Roll Hall of Fame auf.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "mostly empty"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "guitar"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "hall"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "George Harrison of the Beatles, Bob Dylan and others recorded a song with him. It was so good that they made an album.",
+     "subtitle": "George Harrison von den Beatles, Bob Dylan und andere nahmen mit ihm ein Lied auf. Es war so gut, dass sie ein Album machten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "took him in"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "harrison"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "george"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "dylan"
+       ],
+       "at": 0.31
+      },
+      {
+       "action": "text",
+       "targets": [
+        "bob"
+       ],
+       "at": 0.32
+      }
+     ]
+    },
+    {
+     "words": "Roy also finished his own album. On it, he sang You Got It.",
+     "subtitle": "Roy stellte auch sein eigenes Album fertig. Darauf sang er You Got It.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "they made an album"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "newyork"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In that song, a man promises his love anything she wants. Barbara later said it was for her.",
+     "subtitle": "In diesem Lied verspricht ein Mann seiner Liebsten alles, was sie will. Barbara sagte später, das Lied sei für sie selbst gewesen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he sang You Got It"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "singing"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s08-words",
+   "title": "His words",
+   "titleIsDefault": true,
+   "context": "He was wanted again, and the viewer wonders what had kept him going; now his own words to new singers, weeks before his death.",
+   "turn": "from a comeback, to what had kept him going until then",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "Just keep carrying on. Go ahead, because you could stop one day short of the good thing that's gonna happen.",
+    "author": "Roy Orbison",
+    "face": {
+     "src": "resource:1984-albany-stage-2.jpg",
+     "focus": 10
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Before the album came out, he gave Rolling Stone magazine his advice to new singers.",
+     "subtitle": "Bevor das Album erschien, gab er in der Zeitschrift Rolling Stone neuen Sängern einen Rat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Barbara later said it was for her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "\"Just keep carrying on. Go ahead, because you could stop one day short of the good thing that's gonna happen.\"",
+     "subtitle": "„Mach einfach immer weiter. Nur zu, denn du könntest einen Tag vor dem Guten aufhören, das noch kommt.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his advice to new singers"
+     },
+     "events": [
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.1
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s09-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "He had told others that a good thing may be one day away; now his death, and the good thing he did not see.",
+   "turn": "from a man who is wanted again, to a success he did not see",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:1977-orbison-4x.png",
+    "face": {
+     "x": 0.33,
+     "y": 0.1,
+     "w": 0.33,
+     "h": 0.29
+    },
+    "name": "Roy Orbison",
+    "died": 1988
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In December of nineteen eighty-eight, Roy died of a heart attack.",
+     "subtitle": "Im Dezember 1988 starb Roy an einem Herzinfarkt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the good thing that's gonna happen"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.5,
+       "seconds": 4
+      }
+     ]
+    },
+    {
+     "words": "Weeks later, his album came out and became his best seller.",
+     "subtitle": "Wochen später erschien sein Album und wurde sein meistverkauftes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "died of a heart attack"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer has seen how he kept carrying on; after a pause over a last photo of him, the video asks what they kept doing.",
+   "turn": "",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1979-orbison-alone-4x.png",
+    "face": {
+     "x": 0.08,
+     "y": 0.13,
+     "w": 0.48,
+     "h": 0.4
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What did you go on doing when others would have stopped?",
+     "subtitle": "Womit hast du weitergemacht, als andere aufgehört hätten?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 3.4
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "1965-on-stage-pretty-woman.jpg",
+   "prompt": "Roy Orbison with his guitar, facing the camera, Amsterdam 1965",
+   "credit": "Jack de Nijs / Anefo | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Roy_Orbison_in_1965.jpg"
+  },
+  {
+   "file": "2014-rock-hall-glasses-wide.jpg",
+   "prompt": "A pair of Roy Orbison's dark glasses in the Rock and Roll Hall of Fame",
+   "credit": "Sam Howzit | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Roy_Orbison%27s_Glasses_-_Rock_and_Roll_Hall_of_Fame_(2014-12-30_12.17.09_by_Sam_Howzit).jpg"
+  },
+  {
+   "file": "1976-cincinnati-gardens.jpg",
+   "prompt": "Roy Orbison on stage in white with his band, Cincinnati Gardens, 1976",
+   "credit": "David Shoenfelt | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Roy_Orbison.jpg"
+  },
+  {
+   "file": "1939-san-augustine-4x.png",
+   "prompt": "Schoolchildren waiting in line, San Augustine, Texas, April 1939",
+   "credit": "Russell Lee, Library of Congress | No known restrictions | https://commons.wikimedia.org/wiki/File:Schoolchildren_waiting_in_line_to_go_to_the_movies,_San_Augustine,_Texas_(LOC)_(55385327983).jpg"
+  },
+  {
+   "file": "1940s-rca-microphone.jpg",
+   "prompt": "An RCA 44-BX radio microphone",
+   "credit": "Roadside Guitars | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:RCA_44-BX_Bi-Directional_Velocity_Microphone.jpg"
+  },
+  {
+   "file": "1965-mgm-portrait-4x.png",
+   "prompt": "Roy Orbison with an acoustic guitar, 1965",
+   "credit": "MGM Records | Public domain | https://commons.wikimedia.org/wiki/File:1965_Roy_Orbison.jpg"
+  },
+  {
+   "file": "1960-blue-angel-ad-page.jpg",
+   "prompt": "Billboard advert of September 1960 naming Roy Orbison and Joe Melson, writers of Only the Lonely",
+   "credit": "Monument Records | Public domain | https://commons.wikimedia.org/wiki/File:Blue_Angel_-_Today%27s_Teardrops_-_Billboard_ad_1960.jpg"
+  },
+  {
+   "file": "1956-elvis-presley.jpg",
+   "prompt": "Elvis Presley, publicity portrait, 1956",
+   "credit": "Edward Roth | Public domain | https://commons.wikimedia.org/wiki/File:Elvis_Presley_Publicity_Photo,_1956.jpg"
+  },
+  {
+   "file": "1965-arrival-schiphol-tall.jpg",
+   "prompt": "Roy Orbison on the aircraft steps in Amsterdam, 25 March 1965",
+   "credit": "Jack de Nijs / Anefo | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Aankomst_Roy_Orbinson_(Amerikaanse_zanger)_op_Schiphol_Roy_Orbinson,_Bestanddeelnr_917-5745.jpg"
+  },
+  {
+   "file": "1965-arrival-schiphol.jpg",
+   "prompt": "Roy Orbison laughing with his arms open at the aircraft door, 25 March 1965",
+   "credit": "Jack de Nijs / Anefo | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Aankomst_Roy_Orbinson_(Amerikaanse_zanger)_op_Schiphol,_Bestanddeelnr_917-5740.jpg"
+  },
+  {
+   "file": "1965-motorcycle-tall.jpg",
+   "prompt": "Roy Orbison on a motorcycle, 1965",
+   "credit": "MGM Records | Public domain | https://commons.wikimedia.org/wiki/File:Roy_Orbison_on_motorcycle_1965.jpg"
+  },
+  {
+   "file": "1965-on-stage-guitar-cut.jpg",
+   "prompt": "Roy Orbison on stage with his guitar, Amsterdam 1965",
+   "credit": "Jack de Nijs / Anefo | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Roy_Orbinson_ontving_gouden_plaat_voor_Pretty_Woman_in_Singel_concertzaal,_Roy,_Bestanddeelnr_917-5750.jpg"
+  },
+  {
+   "file": "2009-lake-4x.png",
+   "prompt": "Old Hickory Lake in Hendersonville, where his house stood",
+   "credit": "dan-holland | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Sunrise_on_Old_Hickory_Lake_in_Hendersonville.jpg"
+  },
+  {
+   "file": "1960-cash-box-cover.png",
+   "prompt": "Roy Orbison on a chair, his head on his hand, 1960",
+   "credit": "Monument Records | Public domain | https://commons.wikimedia.org/wiki/File:Roy_Orbison_-_Cash_Box_1960.png"
+  },
+  {
+   "file": "1965-ride-away-4x.png",
+   "prompt": "Roy Orbison smiling, 1965",
+   "credit": "MGM Records | Public domain | https://commons.wikimedia.org/wiki/File:Roy_Orbison_1965.jpg"
+  },
+  {
+   "file": "1965-pretty-woman-trade-ad.png",
+   "prompt": "Roy Orbison in a black suit and clear glasses",
+   "credit": "Monument Records | Public domain | https://commons.wikimedia.org/wiki/File:Roy_Orbison_1965_(2).png"
+  },
+  {
+   "file": "2014-rock-hall-guitar.jpg",
+   "prompt": "His guitar and glasses in the Rock and Roll Hall of Fame",
+   "credit": "Sam Howzit | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Roy_Orbison%27s_Guitar_-_Rock_and_Roll_Hall_of_Fame_(2014-12-30_12.16.55_by_Sam_Howzit).jpg"
+  },
+  {
+   "file": "1974-george-harrison.jpg",
+   "prompt": "George Harrison at the White House, 1974",
+   "credit": "David Hume Kennerly, White House | Public domain | https://commons.wikimedia.org/wiki/File:George_Harrison_1974.jpg"
+  },
+  {
+   "file": "1984-bob-dylan-barcelona.jpg",
+   "prompt": "Bob Dylan on stage in Barcelona, 1984",
+   "credit": "Stoned59 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Bob_Dylan_Barcelona.jpg"
+  },
+  {
+   "file": "1987-new-york-4x.png",
+   "prompt": "Roy Orbison singing in New York, 1987",
+   "credit": "Ronzoni | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Orbison1987.jpg"
+  },
+  {
+   "file": "1984-albany-stage-4.jpg",
+   "prompt": "Roy Orbison singing, his head lifted, 1984",
+   "credit": "Bruce Tuten | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Roy_in_1984_-_PICT0005_filtered.jpg"
+  },
+  {
+   "file": "1984-albany-stage-2.jpg",
+   "prompt": "Roy Orbison looking into the camera over his guitar, 1984",
+   "credit": "Bruce Tuten | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Roy_Orbison_at_Nigra_in_1984_-_PICT0026.jpg"
+  },
+  {
+   "file": "1977-orbison-4x.png",
+   "prompt": "Roy Orbison with a microphone in his hands, 1977",
+   "credit": "CBS Television | Public domain | https://commons.wikimedia.org/wiki/File:Carl_Perkins_Roy_Orbison_Johnny_Cash_Jerry_Lee_Lewis_1977.jpg"
+  },
+  {
+   "file": "1979-orbison-alone-4x.png",
+   "prompt": "Roy Orbison backstage, 1979",
+   "credit": "RockLobster | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Backstage_Photo_with_Bruce_Johnston_%26_Carl_Wilson_with_Roy_Orbison_1979.jpg"
+  }
+ ],
+ "taste": "stage-and-records",
+ "tasteReason": "His story is great loss, empty halls, a comeback and a death at its height, and this design is a concert evening about what the fame cost and a death that ends a great career"
+}

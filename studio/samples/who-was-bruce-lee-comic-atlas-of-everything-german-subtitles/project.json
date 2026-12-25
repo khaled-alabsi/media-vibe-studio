@@ -1,0 +1,1489 @@
+{
+ "name": "Who was Bruce Lee (comic, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "comic",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "bruce-lee-determination",
+ "drawingLook": "comic",
+ "thread": "Hollywood gave Bruce Lee a masked driver's part and then little else; he promised himself on paper to be its star, became one in Hong Kong, and died a month before the film that kept the promise.",
+ "pictures": [
+  {
+   "file": "role-1-car.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "A large dark teal car seen from the front at night, its two round headlights lit; a pale grey driver's cap with a yellow badge and a red eye mask lie side by side on its bonnet; black tower blocks with lit windows behind it and a yellow moon; nobody is there.",
+   "review": {
+    "critic_saw": "a masked hero's driver and his car",
+    "accepted": true,
+    "prompt_passes": [
+     "A masked driver's car.",
+     "A masked driver's car of the 1940s or 1950s in an American city at night.",
+     "A large dark teal car seen from the front at night, its two round headlights lit; a pale grey driver's cap with a yellow badge and a red eye mask lie side by side on its bonnet; black tower blocks with lit windows behind it and a yellow moon; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a masked driver's car at night, his cap and mask on it",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a printed comic panel with ink outlines and print dots",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "readable for a simple drawing",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a masked hero's driver",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-ice.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "Three large blocks of ice on a teal floor, two below and one on top, the top one gripped at its two sides by the pointed ends of a pair of iron tongs that hang from a rope; a hot yellow background with red print dots; nobody is there.",
+   "review": {
+    "critic_saw": "ice tongs carrying blocks of ice",
+    "accepted": true,
+    "prompt_passes": [
+     "The ice factory.",
+     "The ice factory of a hot country.",
+     "Three large blocks of ice on a teal floor, two below and one on top, the top one gripped at its two sides by the pointed ends of a pair of iron tongs that hang from a rope; a hot yellow background with red print dots; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "blocks of ice held by iron tongs",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a printed comic panel with ink outlines and print dots",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "work in an ice factory",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-sign.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "A blank framed wooden sign broken into two halves by a red and yellow burst, three white pointed strokes showing the way of the kick from the lower left, jagged splinters flying outward; behind it a wall of paper screens with wooden bars, below it a dark teal mat floor; nobody is there.",
+   "review": {
+    "critic_saw": "a board broken by a karate kick",
+    "accepted": true,
+    "prompt_passes": [
+     "A wooden sign is kicked in two.",
+     "A blank wooden sign is kicked in two in an East Asian martial arts hall.",
+     "A blank framed wooden sign broken into two halves by a red and yellow burst, three white pointed strokes showing the way of the kick from the lower left, jagged splinters flying outward; behind it a wall of paper screens with wooden bars, below it a dark teal mat floor; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a wooden sign kicked in two in a martial arts hall",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a printed comic panel with ink outlines and print dots",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "readable for a simple drawing",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a kick in a martial arts hall",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-arena.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "The Colosseum by day with three rows of dark arches; on the sand before it a red and yellow burst where two blows meet, black and white speed lines running into it from the left and from the right, broken pieces of stone below; nobody is there.",
+   "review": {
+    "critic_saw": "a clash at the Colosseum",
+    "accepted": true,
+    "prompt_passes": [
+     "A fight in the Colosseum.",
+     "A fight in the Colosseum of Rome, by day.",
+     "The Colosseum by day with three rows of dark arches; on the sand before it a red and yellow burst where two blows meet, black and white speed lines running into it from the left and from the right, broken pieces of stone below; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "two blows meet before the Colosseum",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a printed comic panel with ink outlines and print dots",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a fight at the Colosseum",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-tower.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "A tower of five floors with curved red roofs on a teal hill at night, the windows of its three lower floors lit yellow, and at one window of each of these three floors a small red and yellow burst of a blow; the two upper floors dark; a pale moon beside its top; nobody is there.",
+   "review": {
+    "critic_saw": "a pagoda under attack, a martial arts film fought floor by floor",
+    "accepted": true,
+    "prompt_passes": [
+     "A tower that is fought floor by floor.",
+     "An East Asian tower of five floors, fought floor by floor at night.",
+     "A tower of five floors with curved red roofs on a teal hill at night, the windows of its three lower floors lit yellow, and at one window of each of these three floors a small red and yellow burst of a blow; the two upper floors dark; a pale moon beside its top; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a tower with a blow bursting out of floor after floor",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a printed comic panel with ink outlines and print dots",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a fight up a tower",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-tournament.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "A large golden gong in a red wooden frame, just struck, stands behind a square red fighting mat on a stone platform; behind it a dark teal sea with a small sailing ship with red sails, and an island with a white walled fortress of three red-roofed towers; a yellow sky with a pale sun; nobody is there.",
+   "review": {
+    "critic_saw": "a gong by the sea, a martial arts tournament film",
+    "accepted": true,
+    "prompt_passes": [
+     "The tournament on the crime lord's island.",
+     "The tournament at the crime lord's fortress on an island in the sea near Hong Kong.",
+     "A large golden gong in a red wooden frame, just struck, stands behind a square red fighting mat on a stone platform; behind it a dark teal sea with a small sailing ship with red sails, and an island with a white walled fortress of three red-roofed towers; a yellow sky with a pale sun; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a gong and a fighting mat before an island fortress",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a printed comic panel with ink outlines and print dots",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a tournament on an island",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "life-rooftop.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "A large white tooth in a red and yellow burst of a blow over a flat roof with a low wall; behind the wall tall narrow houses full of small windows; above them two shirts and two pairs of trousers hang by pegs on a washing line; nobody is there.",
+   "review": {
+    "critic_saw": "a tooth knocked out on a rooftop",
+    "accepted": true,
+    "prompt_passes": [
+     "A tooth is knocked out in a fight on a roof.",
+     "A tooth is knocked out in a fight on a flat roof in Hong Kong in the 1950s.",
+     "A large white tooth in a red and yellow burst of a blow over a flat roof with a low wall; behind the wall tall narrow houses full of small windows; above them two shirts and two pairs of trousers hang by pegs on a washing line; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a tooth knocked out over a city's rooftop",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a printed comic panel with ink outlines and print dots",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a rooftop fight that costs a tooth",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "life-spine.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "A drawn human spine with ribs and hip bones, seen from the front on teal rays; its lowest bones are coloured light red, with one red and yellow burst of pain behind them that ends at the hip bones; nobody else is there.",
+   "review": {
+    "critic_saw": "lower back injury",
+    "accepted": true,
+    "prompt_passes": [
+     "A hurt back.",
+     "The lower end of a person's spine hurts.",
+     "A drawn human spine with ribs and hip bones, seen from the front on teal rays; its lowest bones are coloured light red, with one red and yellow burst of pain behind them that ends at the hip bones; nobody else is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a spine with a burst of pain low down",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a printed comic panel with ink outlines and print dots",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "bones only, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a hurt back",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "life-notebooks.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "An open notebook with six small stick figures in kicks and punches and red arrows for their movements lies on the red checked blanket of a bed, a teal and yellow pen across its corner, a pile of closed notebooks behind it, and at the top a white pillow on a pale blue sheet; no writing; nobody is there.",
+   "review": {
+    "critic_saw": "someone's notebook of kung fu moves",
+    "accepted": true,
+    "prompt_passes": [
+     "A notebook full of fighting moves.",
+     "A notebook full of drawn fighting moves lies on a bed.",
+     "An open notebook with six small stick figures in kicks and punches and red arrows for their movements lies on the red checked blanket of a bed, a teal and yellow pen across its corner, a pile of closed notebooks behind it, and at the top a white pillow on a pale blue sheet; no writing; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a notebook full of drawn fighting moves on a bed",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a printed comic panel with ink outlines and print dots",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "stick figures on the page only, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "notes on fighting made in bed",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "1971-portrait.jpg",
+   "credit": "Bruce Lee, 1971 (cut), National General Pictures, public domain, https://commons.wikimedia.org/wiki/File:Bruce_Lee_1971_National_General_Pictures_publicity_photo.jpg"
+  },
+  {
+   "file": "1941-baby.jpg",
+   "credit": "Bruce Lee as a baby in Golden Gate Girl, 1941 (cut), Golden Gate Film, public domain, https://commons.wikimedia.org/wiki/File:Golden_Gate_Girl_1941.jpg"
+  },
+  {
+   "file": "ip-man.jpg",
+   "credit": "Ip Man (cut), Newphysics5632, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Yip_Man_%26_Leung.jpg"
+  },
+  {
+   "file": "1959-street.jpg",
+   "credit": "Bruce Lee in America, 1959 (cut, without its colour), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Bruce_Lee_in_1959_in_America.jpg"
+  },
+  {
+   "file": "seattle-1959.jpg",
+   "credit": "Washington Street, Seattle, 1959 (cut), Seattle Municipal Archives, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Seattle_-_Washington_Street,_1959_(51714277705).jpg"
+  },
+  {
+   "file": "linda.jpg",
+   "credit": "Linda Lee Cadwell, 1998 (cut), Steve Durgin, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Linda_Lee_Cadwell.jpg"
+  },
+  {
+   "file": "with-brandon.jpg",
+   "credit": "Bruce Lee with his son Brandon, about 1966 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Bruce_Lee_-_son.jpg"
+  },
+  {
+   "file": "1967-jacket.jpg",
+   "credit": "Bruce Lee, 1967 (cut), ABC Television, restored by BevinKacon, public domain, https://commons.wikimedia.org/wiki/File:Bruce_Lee_as_Kato_1967.jpg"
+  },
+  {
+   "file": "green-hornet.jpg",
+   "credit": "Bruce Lee as Kato in The Green Hornet, 1966 (cut), ABC Television, public domain, https://commons.wikimedia.org/wiki/File:Van_Williams_and_Bruce_Lee_in_The_Green_Hornet_1966.jpg"
+  },
+  {
+   "file": "hong-kong-1971.jpg",
+   "credit": "Hong Kong, 1971 (cut), wilford peloquin, CC BY 2.0, https://commons.wikimedia.org/wiki/File:554a_Hong_Kong_1971_(51320896051).jpg"
+  },
+  {
+   "file": "big-boss.jpg",
+   "credit": "Bruce Lee in The Big Boss, 1971 (cut), National General Pictures, public domain, https://commons.wikimedia.org/wiki/File:Bruce_Lee_as_Cheng_Chao-an.jpg"
+  },
+  {
+   "file": "cinema-1972.jpg",
+   "credit": "A cinema in Aberdeen, Hong Kong, 1972 (cut), Lookchard, public domain, https://commons.wikimedia.org/wiki/File:1972香港仔香島戲院.jpg"
+  },
+  {
+   "file": "colosseum.jpg",
+   "credit": "The Colosseum, Rome, 2020 (cut), FeaturedPics, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg"
+  },
+  {
+   "file": "1971-closer.jpg",
+   "credit": "Bruce Lee, 1971 (cut closer), National General Pictures, public domain, https://commons.wikimedia.org/wiki/File:Bruce_Lee_1971_National_General_Pictures_publicity_photo.jpg"
+  },
+  {
+   "file": "enter-the-dragon.jpg",
+   "credit": "Bruce Lee in Enter the Dragon, 1973 (cut), Warner Bros., public domain, https://commons.wikimedia.org/wiki/File:Bruce_Lee_in_Enter_the_Dragon_(1973).jpg"
+  },
+  {
+   "file": "star.jpg",
+   "credit": "Bruce Lee's star on the Hollywood Walk of Fame, 2006 (cut), Witchblue, public domain, https://commons.wikimedia.org/wiki/File:Bruce_Lee_Walk_of_fame.jpg"
+  },
+  {
+   "file": "brandon-wide.jpg",
+   "credit": "Bruce Lee with his son Brandon, about 1966 (cut wider), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Bruce_Lee_-_son.jpg"
+  },
+  {
+   "file": "graves.jpg",
+   "credit": "The graves of Bruce and Brandon Lee, Seattle, 2018 (cut), Andy Li, CC0, https://commons.wikimedia.org/wiki/File:Bruce_and_Brandon_Lee's_gravesite_2018.jpg"
+  },
+  {
+   "file": "1973-close.jpg",
+   "credit": "Bruce Lee, 1973 (cut), Associated Press, public domain, https://commons.wikimedia.org/wiki/File:Photo_of_Bruce_Lee_distributed_by_the_Associated_Press_after_his_death.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of his roles land as the panels of a comic page, the island tournament last.",
+   "template": "comic_roles",
+   "data": {
+    "frames": [
+     {
+      "id": "car",
+      "src": "resource:role-1-car.png"
+     },
+     {
+      "id": "ice",
+      "src": "resource:role-2-ice.png"
+     },
+     {
+      "id": "sign",
+      "src": "resource:role-3-sign.png"
+     },
+     {
+      "id": "arena",
+      "src": "resource:role-4-arena.png"
+     },
+     {
+      "id": "tower",
+      "src": "resource:role-5-tower.png"
+     },
+     {
+      "id": "tournament",
+      "src": "resource:role-6-tournament.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the fighter who danced",
+   "titleIsDefault": true,
+   "context": "After the roles: the face of the man from the last drawing's film, the dancer he was at eighteen, then his name.",
+   "turn": "from the famous fighter to a young man who dances",
+   "template": "comic_photo",
+   "data": {
+    "photos": [
+     {
+      "id": "face",
+      "src": "resource:1971-portrait.jpg",
+      "caption": "Bruce Lee"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In Enter the Dragon, you know him as the fighter. He was a cha-cha champion at eighteen. His name is Bruce Lee.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "face"
+       ],
+       "at": 0.91
+      }
+     ],
+     "hold": 3,
+     "subtitle": "Aus „Der Mann mit der Todeskralle“ kennst du ihn als den Kämpfer. Mit achtzehn war er Cha-Cha-Champion. Sein Name ist Bruce Lee."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left a famous fighter who once danced; the life now says where he came from and how he got to the screen.",
+   "turn": "from a bullied boy to an actor behind a mask",
+   "template": "comic_page",
+   "data": {
+    "frames": [
+     {
+      "id": "baby",
+      "src": "resource:1941-baby.jpg",
+      "year": 1940
+     },
+     {
+      "id": "ip-man",
+      "src": "resource:ip-man.jpg",
+      "caption": "Ip Man"
+     },
+     {
+      "id": "rooftop",
+      "src": "resource:life-rooftop.png"
+     },
+     {
+      "id": "america",
+      "src": "resource:1959-street.jpg"
+     },
+     {
+      "id": "seattle",
+      "src": "resource:seattle-1959.jpg",
+      "caption": "Seattle"
+     },
+     {
+      "id": "linda",
+      "src": "resource:linda.jpg",
+      "caption": "Linda Emery"
+     },
+     {
+      "id": "brandon",
+      "src": "resource:with-brandon.jpg",
+      "year": 1965
+     },
+     {
+      "id": "television",
+      "src": "resource:1967-jacket.jpg"
+     },
+     {
+      "id": "kato",
+      "src": "resource:green-hornet.jpg",
+      "caption": "Kato"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He was born in San Francisco in nineteen forty, during his father's opera tour.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His name is Bruce Lee"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "baby"
+       ],
+       "at": 0.41
+      }
+     ],
+     "subtitle": "Er kam 1940 in San Francisco zur Welt, während sein Vater mit einer Oper auf Tournee war."
+    },
+    {
+     "words": "At home in Hong Kong, he was bullied. So Master Ip Man gave him kung fu lessons.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his father's opera tour"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ip-man"
+       ],
+       "at": 0.47
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "ip-man"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Zu Hause in Hongkong wurde er schikaniert. Also gab ihm Meister Ip Man Kung-Fu-Unterricht."
+    },
+    {
+     "words": "He knocked out a boy's tooth in a rooftop fight. He got into so many fights that the police threatened him with jail.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "gave him kung fu lessons"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rooftop"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Bei einem Kampf auf einem Dach schlug er einem Jungen einen Zahn aus. Er prügelte sich so oft, dass ihm die Polizei mit Gefängnis drohte."
+    },
+    {
+     "words": "So his mother proposed that he return to America.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "threatened him with jail"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "america"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Also schlug seine Mutter vor, dass er nach Amerika zurückkehrt."
+    },
+    {
+     "words": "In Seattle, he worked for restaurant owner Ruby Chow, and taught kung fu in garages.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "return to America"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "seattle"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "seattle"
+       ],
+       "at": 0.14
+      }
+     ],
+     "subtitle": "In Seattle arbeitete er für die Restaurantbesitzerin Ruby Chow und unterrichtete Kung-Fu in Garagen."
+    },
+    {
+     "words": "His student Linda Emery became his wife. Her family had tried to prevent the interracial marriage.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "taught kung fu"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "linda"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "linda"
+       ],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "Seine Schülerin Linda Emery wurde seine Frau. Lindas Familie hatte versucht, diese interethnische Ehe zu verhindern."
+    },
+    {
+     "words": "In nineteen sixty-five, their son Brandon was born. A week later, Lee's father died of a heart attack. Lee flew to the funeral.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the interracial marriage"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "brandon"
+       ],
+       "at": 0.19
+      }
+     ],
+     "subtitle": "1965 kam ihr Sohn Brandon zur Welt. Eine Woche später starb Lees Vater an einem Herzinfarkt. Lee flog zur Beerdigung."
+    },
+    {
+     "words": "The next year, the young father got a television part from producer William Dozier, who had seen his kung fu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "their son Brandon was born"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "television"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Im nächsten Jahr bekam der junge Vater eine Fernsehrolle vom Produzenten William Dozier, der sein Kung-Fu gesehen hatte."
+    },
+    {
+     "words": "In The Green Hornet, he is Kato, the masked driver of a crime fighter. He got more fan letters than the star.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a television part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "kato"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "kato"
+       ],
+       "at": 0.25
+      }
+     ],
+     "subtitle": "In „The Green Hornet“ ist er Kato, der maskierte Fahrer eines Verbrecherjägers. Er bekam mehr Fanpost als der Star."
+    },
+    {
+     "words": "But after the show, Hollywood offered him only small parts. To producers, a Chinese lead was too risky.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "more fan letters than the star"
+     },
+     "events": [
+      {
+       "action": "whole",
+       "targets": [],
+       "at": 0.04
+      }
+     ],
+     "subtitle": "Doch nach der Serie bot ihm Hollywood nur kleine Rollen an. Ein chinesischer Hauptdarsteller war den Produzenten zu riskant."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-promise",
+   "title": "The promise",
+   "titleIsDefault": true,
+   "context": "Hollywood has just given him only small parts; now he answers with a promise to himself on paper.",
+   "turn": "from a man who gets small parts to one who promises himself the biggest",
+   "template": "comic_quote",
+   "data": {
+    "src": "resource:enter-the-dragon.jpg",
+    "text": "I, Bruce Lee, will be the first highest paid Oriental super star in the United States."
+   },
+   "animations": [
+    {
+     "words": "In nineteen sixty-nine, he still put this promise on paper. \"I, Bruce Lee, will be the first highest paid Oriental super star in the United States.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "only small parts"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.41,
+       "seconds": 4.5
+      }
+     ],
+     "hold": 2,
+     "subtitle": "1969 brachte er trotzdem dieses Versprechen zu Papier: „Ich, Bruce Lee, werde der erste höchstbezahlte orientalische Superstar in den Vereinigten Staaten sein.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-way-back",
+   "title": "The way back",
+   "titleIsDefault": true,
+   "context": "He has just promised himself to be a star; the next year an injury stands in the way of that promise.",
+   "turn": "from a man who may never fight again to the star he promised to be",
+   "template": "comic_page",
+   "data": {
+    "frames": [
+     {
+      "id": "back",
+      "src": "resource:life-spine.png"
+     },
+     {
+      "id": "notebooks",
+      "src": "resource:life-notebooks.png"
+     },
+     {
+      "id": "hong-kong",
+      "src": "resource:hong-kong-1971.jpg",
+      "caption": "Hong Kong"
+     },
+     {
+      "id": "boss",
+      "src": "resource:big-boss.jpg",
+      "caption": "The Big Boss"
+     },
+     {
+      "id": "cinema",
+      "src": "resource:cinema-1972.jpg"
+     },
+     {
+      "id": "rome",
+      "src": "resource:colosseum.jpg",
+      "caption": "Rome"
+     },
+     {
+      "id": "fight",
+      "src": "resource:1973-close.jpg"
+     },
+     {
+      "id": "dragon",
+      "src": "resource:enter-the-dragon.jpg",
+      "caption": "Enter the Dragon"
+     },
+     {
+      "id": "star",
+      "src": "resource:star.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But the next year, he injured his back in training. He would never fight again, doctors said.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "put this promise on paper"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "back"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch im nächsten Jahr verletzte er sich beim Training am Rücken. Er werde nie wieder kämpfen, sagten ihm die Ärzte."
+    },
+    {
+     "words": "He lay in bed and filled notebooks about fighting. Six months later, he was training again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He would never fight again"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "notebooks"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Er lag im Bett und füllte Notizbücher über das Kämpfen. Sechs Monate später trainierte er wieder."
+    },
+    {
+     "words": "Hong Kong already knew him as Kato. When he visited, crowds mobbed him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he was training again"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hong-kong"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "hong-kong"
+       ],
+       "at": 0.14
+      }
+     ],
+     "subtitle": "In Hongkong kannte man ihn schon als Kato. Als er zu Besuch kam, umringten ihn Menschenmengen."
+    },
+    {
+     "words": "So Raymond Chow signed him for The Big Boss. Lee plays a worker who promised not to fight, and breaks his word.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "crowds mobbed him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boss"
+       ],
+       "at": 0.14
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "boss"
+       ],
+       "at": 0.28
+      }
+     ],
+     "subtitle": "Also nahm ihn Raymond Chow für „Die Todesfaust des Cheng Li“ unter Vertrag. Lee spielt einen Arbeiter, der versprochen hat, nicht zu kämpfen, und sein Wort bricht."
+    },
+    {
+     "words": "The film set a new box office record in Hong Kong.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The Big Boss"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cinema"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Der Film stellte in Hongkong einen neuen Kassenrekord auf."
+    },
+    {
+     "words": "Lee wrote and directed The Way of the Dragon himself. In it, he fights Chuck Norris.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a new box office record"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rome"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "rome"
+       ],
+       "at": 0.17
+      },
+      {
+       "action": "show",
+       "targets": [
+        "fight"
+       ],
+       "at": 0.73
+      }
+     ],
+     "subtitle": "„Die Todeskralle schlägt wieder zu“ schrieb und drehte Lee selbst. Darin kämpft er gegen Chuck Norris."
+    },
+    {
+     "words": "His fame reached Hollywood. In Enter the Dragon, he is a spy at a crime lord's tournament.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Lee wrote and directed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dragon"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "dragon"
+       ],
+       "at": 0.34
+      }
+     ],
+     "subtitle": "Sein Ruhm erreichte Hollywood. In „Der Mann mit der Todeskralle“ ist er ein Spion beim Turnier eines Verbrecherbosses."
+    },
+    {
+     "words": "With this film, he became the star he had promised to be. But he died one month before its opening.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "In Enter the Dragon"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "whole",
+       "targets": [],
+       "at": 0.59
+      }
+     ],
+     "hold": 1.6,
+     "subtitle": "Mit diesem Film wurde er der Star, der er zu werden versprochen hatte. Doch er starb einen Monat vor dem Kinostart."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "He died a month before the film that made him a star; now the video says how, and who mourned him.",
+   "turn": "from the man to his children",
+   "template": "comic_farewell",
+   "data": {
+    "src": "resource:1967-jacket.jpg",
+    "name": "Bruce Lee",
+    "born": 1940,
+    "died": 1973,
+    "photos": [
+     {
+      "id": "graves",
+      "src": "resource:graves.jpg"
+     },
+     {
+      "id": "son",
+      "src": "resource:brandon-wide.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Bruce Lee died of a swelling of the brain in nineteen seventy-three.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he died one month before its opening"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.26,
+       "seconds": 2.4
+      }
+     ],
+     "hold": 0.4,
+     "subtitle": "Bruce Lee starb 1973 an einer Hirnschwellung."
+    },
+    {
+     "words": "At the grave, actor James Coburn said it was an honor to know him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Bruce Lee died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "graves"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Am Grab sagte der Schauspieler James Coburn, es sei eine Ehre gewesen, Bruce Lee zu kennen."
+    },
+    {
+     "words": "Lee left two children, Brandon and Shannon. Years later, a prop gun killed Brandon during filming.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "At the grave"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "son"
+       ],
+       "at": 0.45
+      }
+     ],
+     "subtitle": "Lee hinterließ zwei Kinder, Brandon und Shannon. Jahre später wurde Brandon bei Dreharbeiten durch eine Requisitenwaffe getötet."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his death: his calm face, close, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1971-closer.jpg",
+    "face": {
+     "x": 0.1069,
+     "y": 0.1842,
+     "w": 0.7818,
+     "h": 0.5767
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which Bruce Lee film do you like best?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6,
+     "subtitle": "Welcher Film mit Bruce Lee gefällt dir am besten?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true,
+ "tasteReason": "the owner accepted this comic design for him: a fighter the studios turned away who came back stronger"
+}

@@ -1,0 +1,96 @@
+# Taste: night train
+
+Style: `who-is-actor`
+
+Changes: the look and the tools of five scenes. The whole video is one journey by night train: the roles stand as real things in the
+lit windows of a carriage that rolls past, every photo is a station outside the window that a passing lamp lights, the train itself
+rides through another country between two events, the quote is printed on a paper ticket, and before the death the train goes into a
+tunnel. The flow of the scenes, the words, the voice and the music stay the style's.
+
+Atmosphere: a night train under steam. Dark blue country outside, a warm lit carriage, wet platforms, lamps that come near and stay
+behind: quiet, wide and always on the way.
+
+Feeling: the pull of going far from home, and at the end the stillness when the lamps go out.
+
+Look: a real-looking steam engine with red carriages in a night country, photos that come in the light of a lamp behind glass, blue
+enamel station signs, a cream paper ticket; dark blue, warm lamp yellow, dark red and brass.
+
+Themes: an actor who came from far, moved between countries or between stage and film, left home early, fled a home or a war, or came
+late to the part everybody knows; a life of long waits, new starts and arrivals.
+
+Not for: an actor who stayed in one town and one kind of part, a life of glamour and jewels, a clown, or somebody killed or hurt by a
+train.
+
+Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
+else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
+
+Start a new video of this taste as a copy of its template when `agent-context/styles/examples/who-is-actor/tastes/night-train/`
+holds one, and before that as a copy of the film set taste's template with the tools below in its scenes.
+
+The owner, of the draft this taste was built from: "Yes". Of the drafts before it: "Try less and more random water drops", "this same
+water drop image sliding is boring , and let you wonder about the meaning", "Make the water drop reflection of the image less and
+blurry", and of a train drawn in flat shapes: "The train is very cheap".
+
+## For every worker
+
+- The project's `style` is `black`, and the colours are the tools' own. Set no other colours.
+- Between two events the viewer sees the train in a country, and no country comes twice in a video. The tunnel stands only before the
+  death. Never bring one mood picture back between scenes.
+- Every main thing on the screen is a real-looking solid thing with material, light and shadow: the train, and each role's thing. Never
+  put a flat drawing in a window.
+- Raindrops are there once, on the opening's first photo: few, uneven, and gone as the glass clears.
+- Words on the screen are few: a year, a place, a name, the quote.
+- Never speak of the train, the journey or the stations as a picture of the life: the look says it, the voice tells the life. A train the
+  person really took is told like any other fact.
+
+## Story
+
+- The scenes are the style's, in its order: the roles (4 seconds, no words), the opening on the actor's photo, the life in
+  time order, the quote, the death, the closing question. The first scene is a `train_roles`, which takes the place of the
+  style's film strip.
+- Tell the life on journeys of 2 to 8 events. A longer life goes on two of them, one before the quote and one after it.
+- Let each event say where it happened, since the viewer sees the train on its way there: a move to another town or country, a new stage, a
+  first day.
+- When a film or a recording of the actor may be used, it plays on the style's TV (`screen_recording` with `layout` tv),
+  between two of these scenes.
+
+## Scene plan
+
+- The roles: `train_roles`. Four to eight things of the best known roles, the best known one last; one animation with `words` "" and
+  one `run` of 4 seconds.
+- The opening on the actor's photo: `train_photo`. One photo of the face, and the name's sign at the very word that says the name. When
+  the opening is spoken over more than about 8 seconds, a second photo from another occasion comes at the surprising fact.
+- The life: `train_life`. One photo to an event, `show` on the word that starts the event, each with the year the voice says over it and
+  a `caption` with its place or a name. End the sentence before each `show` with a `hold` of about 1 second, so the train is seen in the
+  pause. Choose each `ride` by the way to that place: `mills` for an English or an old factory town, `valley` for hills, `river` for a town
+  on water, `palms` for a warm coast such as California, `city` for a big city such as New York or London, `desert`, `snow`. Write
+  every country the video uses in one list and give none twice, over two journeys too. A photo that stands for less than about 4.5
+  seconds gets no ride, so give an event at least two sentences.
+- The quote: `train_quote`. A photo with the speaker's face in its upper half and room under the chin. The lead-in and the quote are one
+  animation, with `show` at the lead-in's last words, so the ticket slides up as the words begin.
+- The death: `train_farewell`. A calm photo with the chest under the face; `remember` on the words of the death, and after it one photo
+  for each sentence that follows (a friend who spoke of the person, the grave), at most two. A video about a living person has no such
+  scene, and no tunnel.
+- The closing question: `depth_photo`, as the concept and the style say.
+- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this taste, and no tool of the comic, the jewel case or the pop-up
+  book look: they read as another video.
+- The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this taste.
+
+## Draw sketches
+
+- Every role's thing is in the look `solid-thing`: `mvs pick-drawing-look <project.json>` writes it into the project and prints its look
+  sentence, which opens every prompt (the picture protocol's part 2). It takes the place of the style's film negative.
+- Draw a role by one thing alone, with nobody in it, in 3D: `Blender -b -P scripts/night-train/piece.py -- <thing> <picture.png>` draws
+  one thing of `scripts/night-train/role_things.py`, lit as the window is, on a clear ground. A role with no thing there gets a function
+  of its own in that file, built of solid parts. Never draw the work's own design (its ship, its costume, its emblem).
+- Look at each thing in its window, about 300 pixels wide: a thing you cannot name there is built more simply, or another thing of the
+  role takes its place.
+- Any other drawing of the video stands outside the window like a photo. Plan one only when no real photo is found, as the concept says.
+- These things are seen as they are, so each goes to the protocol's critics and carries its review.
+
+## Scene review
+
+- Refuse as `major` a first scene that is not a `train_roles` of at least four things resting on the best known role, a thing a viewer
+  cannot name or one that looks flat, a country the video shows twice, a tunnel anywhere but before the death, a sign or a ticket over a
+  face, a year on a sign the voice does not say, a sign that runs in before its photo is there, and a ticket with any words but the
+  speaker's own.

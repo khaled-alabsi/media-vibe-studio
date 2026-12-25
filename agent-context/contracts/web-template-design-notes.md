@@ -113,6 +113,21 @@
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.
 - The depth shows best on a photo with a room, a crowd or a stage behind the person; on a plain black background only the person's step forward shows.
 
+## `duel_files`
+
+- `tag` stands over every page: it says the fight is imagined while the real people are shown.
+- Every fact is from the research, sourced, and about the real person in the past: nothing about the imagined fight stands on these pages.
+
+## `duel_poster`
+
+- A real person's photo goes in as it is: never a cut-out, never a weapon or a background added. The tool never cuts it.
+- A scene of the closing question holds the two drawings and only the question.
+
+## `duel_strip`
+
+- Each beat follows from the one before and turns something: say in its label what it turns, and move `lead` with it.
+- No gore, nothing that hurts badly: a fighter drops to a knee at most.
+
 ## `face_tour`
 
 - Open the photo's file and look at it before you write a box: every face box is read off the picture, never guessed. `x` and `y` are the top left corner of the head, `w` and `h` its width and height, all as shares of the whole photo (0.5 is half way). A head is the hair, the face and the chin, and a face box that holds a neighbour's shoulder or a wall makes the camera zoom on the wrong thing and the card stand beside it.
@@ -303,6 +318,41 @@
 - The photo at the end shows the place on the ground; it is a picture of this scene only (constitution rule 28).
 - A closing scene that goes back to where the video began gives the same pictures and one `rise` step at its first word: the camera rises from the closest picture to the earth while the closing line is spoken.
 
+## `popup_farewell`
+
+- Choose a calm photo with the chest under the face: the sign stands before the lowest part of it, and a face that reaches down there is refused.
+- Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
+- Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death.
+
+## `popup_life`
+
+- One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a page of another year.
+- Choose each event's `scenery` for where the event happened, never for the look alone: a film set in space on `space`, a childhood in the north on `snow`, a theatre on `stage`.
+- Cut the person out when the photo's own background says nothing: a figure standing in paper scenery is what makes this tool. Keep the whole photo as a card when its background is the event (a place, a crowd). A person cut off at the waist is right, since the front papers cover the cut.
+- Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the page a `caption` instead. A photo taken in another year than its event is not shown with that event.
+- Leave each page at least 2 seconds before the next one falls, and tell an event the voice stays on for more than about 8 seconds as two events with two photos.
+- Neither sign nor ribbon ever stands on a face: a portrait so close that the chin reaches the sign is refused, so choose one with the chest under the face.
+
+## `popup_photo`
+
+- For a person's opening, give the photo the first words speak of and one from another occasion that shows the surprise, and put the name's `caption` on the very word that says the name.
+- A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.
+- Two photos of the same size of face make the turn strongest: the eye sees one face change.
+- The ribbon stands before the card's lowest part: a photo whose face reaches down there is refused, so choose one with the chest under the face.
+
+## `popup_quote`
+
+- Give the exact words of the source, at most about 25 words: the letters grow smaller with a longer quote, and one that does not fit is refused.
+- The tall card carries the lead-in, which says who said the words, when and to whom. Keep it on the screen at most about 6 seconds. Speak the lead-in in the same animation as the quote, with `show` at the lead-in's last words: a scene's first animation with no event is refused.
+- Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail.
+
+## `popup_roles`
+
+- Give each page about 1.5 seconds: under 1 second the page falls before its thing has acted. Four roles take 6 seconds.
+- A thing is one object of the role, drawn large and simple in flat colours: a flying saucer, an ocean liner, a police car. No person, no letters, and nothing that only the film's own poster shows.
+- Let the act tell the joke or the danger of the role: an ocean liner that rolls over, an airliner that loops.
+- Give neighbouring pages different sceneries, so that each fall changes the whole picture.
+
 ## `poster_column`
 
 - Give a black and white photo a tint and each photo that follows it another one; keep a colour photo natural. A tint is the look of the print and says nothing about the photo.
@@ -386,6 +436,43 @@
 - A recording of a game is played with its own sound: set `film_sound` to true on the scene's content and give the scene few words. While the scene lasts the project's background music fades out (half a second before the scene) and comes back after it, the recording's own sound plays, levelled to sit a little under the voice and ducking under it, and the voice stays on top. The sound follows the picture: it starts at `clip_start`, plays at `speed` (pitch kept), stops while a `pause` holds the recording, jumps with a `play`'s `jump_to`, and a clip that comes in with `next` brings its own sound in place of the one before it. `film_sound_level_db` makes it quieter (below 0) or louder (above 0) than the usual level, never past the voice's own peak. A recording with no sound track leaves the music on. Leave `film_sound` out for every other scene.
 - An interview, a talk or a film clip (never a game or an app) plays on a TV with `layout` tv: the TV stands in a dark room lit by its own screen, the clip whole on its screen. At the first `play` the TV's volume bar shows on the screen and fills, and the clip's sound rises from silent to full with it over 1.5 seconds; over the scene's last 1.5 seconds the bar empties and the sound goes down to silent with it, so the next scene comes after the TV was turned down and never cuts the clip off. Give the clip `film_sound` true, start it at the start of a sentence, let it play on about 3 seconds past the last words you want so the turning down falls after them and the person is never cut off, and let the scene's wordless animations last as long as the clip plays. When the clip's sound comes from a line's `recording:` cut instead and that line ends the scene, the program plays the person on for 2 seconds past the cut while the sound fades to silent, and the clip's picture plays on with it.
 - The camera follows the words in a wide video: in a Short a zoom leaves the whole film as it is and the circle or the arrow on the place does the pointing. `zoom` onto the place the words name, `zoom` onto the next place as the words move on, `zoom` with no target when the words need the whole picture. The scene's last 2 seconds hold the whole recording still; when the last event left the view zoomed in, the scene zooms back out by itself before them.
+
+## `sea_dawn`
+
+- Keep a night short: a photo in moonlight gets its `dawn`, or gives way to a photo in daylight, within about 8 seconds.
+- Mark a photo `night` only where the words speak of a night or of work before the morning, never to make a sad part darker.
+- One photo to a sentence, or two to a long one.
+
+## `sea_farewell`
+
+- The wave has one meaning here, the life that is gone and what stays: use it once in a video, and use no other wave near it.
+- Put `wave` at least 5.5 seconds after `remember`, so the name and the years can be read, and end the scene at least 5 seconds after it, so the wet sand is seen.
+- Choose a calm portrait a family could put on the funeral card.
+
+## `sea_prints`
+
+- One print to a song or a moment; a print that lies longer than about 8 seconds needs its title or its smaller line in between.
+- Put a `title` at least 1.5 seconds after its `show`, so the camera rests before the letters come.
+- A song that holds a gold record is shown as a photo here, never as an award: tell the award in another look's tool.
+
+## `sea_sand`
+
+- The words come only after `open`, and the whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.
+- Put `open` close before the words: the sand under the photo is empty until they come.
+- Words of up to about 70 characters stand large, longer ones grow small.
+- Only words that say something special go into the sand: a belief, a wish, a turning point. The scene before tells the story they belong to.
+
+## `sea_shore`
+
+- Choose portraits whose chin stands above the middle of the photo: the sand begins a little under the frame's middle and never covers a face.
+- One portrait to a sentence. One song and one name stand in the sand, whichever portrait they belong to.
+- The wave comes by itself, once, and has gone before the first word: add no other wave in the scenes after it but the farewell's.
+
+## `sea_steps`
+
+- One photo to a sentence, or two to a long one: a photo that lies longer than about 8 seconds needs another after it.
+- The walk to the next photo takes about two seconds: put `show` at least 3 seconds after the one before it, and a `place` or a `year` at least 2 seconds after its `show`.
+- Give a `place` and a `year` only where the voice says them.
 
 ## `set_take`
 
@@ -477,6 +564,43 @@
 - The pass stays about three seconds and never past its stop's end: leave each stop at least three seconds before the next `stop`.
 - Aim each stop's camera along the photo's own subject (down a building, across a stage), ending on the face when there is one; never move the camera off the person.
 - Name the kind of music once for the video, the same one every singer tool takes.
+
+## `train_farewell`
+
+- Choose a photo with the face in its upper half and the chest under it: the photo stays in the light only down to the middle of the frame, and a chin below that is refused.
+- Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
+- Start the scene with a few words that lead to the death, so the tunnel is seen under them and `remember` stands about three seconds in.
+- Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death.
+
+## `train_life`
+
+- One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it.
+- The ride covers the last two seconds before each `show`. End the sentence before with a `hold` of about 1 second, so the train is seen in the pause and not over words about the photo.
+- No country comes twice in a video: when a life goes on two of these scenes, name every `ride` of the second one, and take none the first one showed.
+- Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the station a `caption` instead. A photo taken in another year than its event is not shown with that event.
+- No sign ever hangs over a face: a portrait so close that no height is free is refused, so cut such a photo wider round the person.
+- An event the voice stays on for more than about 8 seconds is told as two events with two photos.
+
+## `train_photo`
+
+- For a person's opening, give one photo of the face or two, and put the name's `caption` on the very word that says the name.
+- The raindrops belong to the scene's first photo only, so use the tool once in a video for the opening and `train_life` for the events.
+- A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.
+- The sign never hangs over a face: a portrait so close that the face fills every height is refused, so cut such a photo wider or give it no caption.
+
+## `train_quote`
+
+- Give the exact words of the source, at most about 25 words: the letters grow smaller with a longer quote, and one that does not fit is refused.
+- The photo alone carries the lead-in, which says who said the words, when and to whom. Keep it alone on the screen at most about 6 seconds. Speak the lead-in in the same animation as the quote, with `show` at the lead-in's last words: a scene's first animation with no event is refused.
+- A chin that would lie under the ticket is refused: choose a photo with the chest under the face.
+- Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail.
+
+## `train_roles`
+
+- A thing is one real object of the role, solid, with material and shadow, never a flat sign: scales for a judge, a wheelchair, a dagger, a candle. No person, no letters, and nothing that only the film's own poster shows.
+- Draw a thing with `scripts/night-train/piece.py`, which lights it as the carriage is lit; a new thing gets a function of its own in `role_things.py`.
+- Each thing must be told apart from the others at a glance, so give no two of them the same outline.
+- Put the best known role last: its window is the one the viewer looks at longest. With eight windows, give the run 5 seconds.
 
 ## `transcript_quote`
 

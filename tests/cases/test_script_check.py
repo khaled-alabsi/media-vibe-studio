@@ -27,7 +27,7 @@ LEFT OPEN: what does she do now?
 
 ## Scene 2: the night (1962)
 
-3. So she trained at night with Paul. (E2) · cause: "only men flew there"
+3. So she trained at night with Paul. (E2) · cause: "only men flew there" · because: she lost her chance, since "only men flew there"
 4. "He caught me every time, and I never once thought of what would happen if one day he did not catch me." (E2) · goes_on: "with Paul"
 
 TURN: from a closed door, to a partner.
@@ -95,6 +95,18 @@ def test_three_lines_in_a_row_that_only_go_on_are_named():
                      script_check_service.find_script_faults(script_text=changed), "Scene 2: the night (1962), line 2")
 
 
+def test_a_cause_with_no_spoken_reason_is_named_defect():
+    # Defect: "The boy's parents went to the police. So his mother suggested America." passed as a cause, and the viewer never heard
+    # what the police had to do with America.
+    # Fix: a line with a `cause` link quotes, after `because:`, the spoken words that say what somebody wanted, feared, got or lost.
+    reason = ' · because: she lost her chance, since "only men flew there"'
+    _check_one_fault("a cause with no reason", _find_faults(reason, ""), "has no `because:`")
+    _check_one_fault("a reason nobody says", _find_faults(reason, ' · because: she wanted "to be paid"'), "'to be paid'")
+    _check_one_fault("a reason with no person", _find_faults(reason, ' · because: "only men flew there"'), "has no `because:`")
+    _check_one_fault("a reason said only two lines before", _find_faults(reason, ' · because: she wanted "joined a circus"'),
+                     "'joined a circus'")
+
+
 def test_two_lines_in_a_row_that_open_on_a_time_are_named():
     both_list = _find_faults("1. She joined", "1. In nineteen sixty, she joined")
     harness.check("one time alone is no fault", both_list == [], str(both_list))
@@ -143,7 +155,7 @@ def test_a_short_cut_into_many_lines_is_too_long_defect():
     head = ("THREAD: she wanted to fly.\nPEAK: E2\nCHOICE: none in the note\n\n## Scene 1: the night\n\n"
             "TURN: from a wish, to a partner.\n")
     link_list = [""] + [' · goes_on: "with Paul"'] * 39
-    link_list[2::2] = [' · cause: "with Paul"'] * len(link_list[2::2])                          # never three goes_on in a row
+    link_list[2::2] = [' · cause: "with Paul" · because: she got "Paul"'] * len(link_list[2::2])   # never three goes_on in a row
     many_text = "\n".join(f"{number}. {sentence} (E2){link}" for number, link in enumerate([*link_list, link_list[-1]], start=1))
     few_text = "\n".join(f"{number}. {sentence} {sentence} (E2){link}" for number, link in enumerate(link_list[:20], start=1))
     _check_one_fault("369 words in 41 lines are too long", script_check_service.find_script_faults(script_text=head + many_text),

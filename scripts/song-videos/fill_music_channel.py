@@ -13,7 +13,8 @@ Usage, from the program folder:
       may run beside an upload.
   .venv/bin/python scripts/song-videos/fill_music_channel.py upload [--count 10] [--first "<song>"]
       Uploads the next videos of the list, those of the song named with --first before all others, each pair planned 6 hours after the last planned one, and writes each link into
-      the list the moment YouTube gives it. It stops at YouTube's first refusal.
+      the list the moment YouTube gives it. It stops at YouTube's first refusal. A song whose file the PC still draws waits
+      with both its videos, and the next song goes up.
   .venv/bin/python scripts/song-videos/fill_music_channel.py finish
       Gives every uploaded video its thumbnail and its two playlists, only what is still missing. Uploads are counted apart
       from everything else at YouTube, so a day can allow the uploads and refuse this: run it again the next day.
@@ -55,7 +56,9 @@ CHANNELS_PATH = PROGRAM_FOLDER / "agent-context" / "youtube" / "channels.json"
 PROGRESS_PATH =PROGRAM_FOLDER / "output" / "ready-to-upload" / "pj-absi-music-channel" / "TASK.md"
 OWNER_ZONE = upload_schedule.ZoneInfo("Europe/Berlin")
 PC_FOLDER_LIST =["D:/song-videos-8k", "D:/song-visualizer-out", "D:/song-visualizer-films"]  # the best copy of a video first
-DROPPED_SONG_LIST = ["break-the-cage"]                       # the owner does not like the song and deleted its videos
+PC_FFPROBE = "C:/Users/Khale/AppData/Local/Microsoft/WinGet/Links/ffprobe.exe"
+SSH_FAILED_CODE = 255                                        # what ssh itself answers when it did not reach the machine
+DROPPED_SONG_LIST =["break-the-cage"]                       # the owner does not like the song and deleted its videos
 PAIR_GAP = timedelta(hours=6)                                # the owner's choice for this channel: one pair every 6 hours
 THUMBNAIL_BYTES = 2_000_000                                  # YouTube refuses a larger thumbnail
 LETTER_DICT = {"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}
@@ -207,10 +210,20 @@ def build_description(row: dict) -> str:
     return re.sub(r"^Fonts:[ \t]*\n", "", text, flags=re.MULTILINE)
 
 
+def is_8k_file(row: dict) -> bool:
+    return "-8k" in row["file"]
+
+
+def build_title(row: dict) -> str:
+    """The song and the artist, and 8K for an 8K file, since people search for it."""
+
+    return f"{row['song']} - PJ ABSI (8K)" if is_8k_file(row=row) else f"{row['song']} - PJ ABSI"
+
+
 def build_tag_text(row: dict,
                    song_type_dict: dict[str, str]) -> str:
     tag_list = [song_type_dict[row["song"]].lower(), "music video", "music visualizer", "PJ ABSI", row["song"]]
-    if "-8k" in row["file"]:
+    if is_8k_file(row=row):
         tag_list.append("8K")
 
     return ", ".join(tag_list)
@@ -227,6 +240,19 @@ def read_pc_paths() -> list[str]:
         path_list += [f"{folder}/{name.strip()}" for name in answer.stdout.splitlines() if name.strip()]
 
     return path_list
+
+
+def is_file_whole(path: str) -> bool:
+    """Whether the PC can read the video: a file it still draws has no length yet."""
+
+    answer = subprocess.run(["ssh", "-n", "-o", "ConnectTimeout=15", "pc", f"{PC_FFPROBE} -v error -show_entries format=duration -of csv=p=0 {path}"],
+                            capture_output=True,
+                            text=True,
+                            check=False)
+    if answer.returncode == SSH_FAILED_CODE:
+        raise SystemExit(f"STOPPED: the PC was not reached: {answer.stderr.strip()}")
+
+    return answer.returncode == 0 and bool(answer.stdout.strip())
 
 
 def load_rows() -> list[dict]:
@@ -346,7 +372,7 @@ def upload_row(row: dict,
 
     setting_list = [f"YT_CHANNEL={CHANNEL_NAME}", "YT_STYLE=song", "YT_CHECKED=yes", "YT_ARCHIVE=no",
                     f"YT_TAGS={build_tag_text(row=row, song_type_dict=song_type_dict)}"]
-    argument_list = [f"pc:{row['file']}", f"{row['song']} - PJ ABSI", build_description(row=row), "private", public_at]
+    argument_list = [f"pc:{row['file']}", build_title(row=row), build_description(row=row), "private", public_at]
     answer = subprocess.run(["env", *setting_list, "bash", "-c", UPLOAD_SHELL_LINE, "upload", *argument_list],
                             cwd=PROGRAM_FOLDER,
                             capture_output=True,
@@ -375,11 +401,18 @@ def upload_next(video_count: int,
         raise SystemExit(f"STOPPED: the list has no song {first_song!r}")
     song_type_dict = song_playlists.load_song_types()
     times_dict = json.loads(upload_schedule.TIMES_PATH.read_text(encoding="utf-8"))
-    for _ in range(video_count):
+    unfinished_video_list = []
+    uploaded_count = 0
+    while uploaded_count < video_count:
         row_list = load_rows()
-        row = find_next_row(row_list=row_list, first_song=first_song)
+        ready_row_list = [row for row in row_list if row["video"] not in unfinished_video_list]
+        row = find_next_row(row_list=ready_row_list, first_song=first_song)
         if row is None:
             break
+        if not is_file_whole(path=row["file"]):
+            unfinished_video_list.append(row["video"])       # its long and short video go public together, so both wait
+            print(f"WAITS: {row['song']}, the PC cannot read {row['file']} yet", flush=True)
+            continue
         public_at = find_next_public_time(row_list=row_list,
                                           row=row,
                                           times_dict=times_dict,
@@ -387,6 +420,7 @@ def upload_next(video_count: int,
         video_id = upload_row(row=row, public_at=public_at, song_type_dict=song_type_dict)
         update_row(row=row, change_dict={"video_id": video_id, "public_at": public_at})  # at once: a stop later must not upload it twice
         print(f"{row['song']} ({row['shape']}) https://www.youtube.com/watch?v={video_id} public at {public_at}", flush=True)
+        uploaded_count += 1
     row_list = [row for row in load_rows() if is_for_this_channel(row=row)]
     print(f"UPLOADS ENDED: {sum(row['video_id'] is not None for row in row_list)} of {len(row_list)} videos are up")
 

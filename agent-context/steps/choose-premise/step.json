@@ -1,0 +1,9 @@
+{
+  "short": "the premise of a what-if video, chosen by tests it must pass",
+  "does": "Proposes pairs or situations that never happened, tests each against the concept's conditions (a real question, opposite strengths, enough sourced facts, free pictures) and writes down the one chosen, the two passed over and why.",
+  "runner": "tools",
+  "tools": ["web-search", "image-search", "write-file"],
+  "reads": ["request"],
+  "writes": ["premise"],
+  "parts": ["Premise"]
+}

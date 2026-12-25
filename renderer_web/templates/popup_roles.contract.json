@@ -1,0 +1,62 @@
+{
+  "template": "popup_roles",
+  "hint": "A person's best known roles with no words: pages of a pop-up book fall, and a paper thing acts on each",
+  "use_for": "the opening run over a person's best known roles in the pop-up book look, with no words and only the music: one page after the other falls towards the viewer and lies down as the ground, paper scenery stands up on it, and one paper thing of the role does something in it (it flies, rolls over, loops, drives in); the last page, the best known role, stays to the scene's end. Tall video only. Needs three to eight paper things made for this video as the request's pictures (`resource:<file>`), each on a clear ground, the best known role last. One animation with empty words; in a light look with film stills use `role_run`, in the comic look `comic_roles`, in the jewel case look `jewel_roles`, in a dark look `sketch_strip`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The paper things, in the order their pages fall",
+        "item_name": {"word": "Page"}, "pull_hint": "",
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 8,
+        "shown_text": "id",
+        "description": "the roles in the order their pages fall, the best known role last",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The picture",
+              "type": "string",
+              "hint": "One thing of the role, cut out, with nothing round it",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a PNG of about 900 x 600 pixels with one thing of the role as a flat paper cut-out on a clear (see-through) ground, made for this video; a picture with no clear ground stands on its page as a card instead"
+            },
+            "scenery": {"title": "Where it plays", "type": "string", "enum": ["space", "west", "city", "night", "sea", "sky", "country", "snow", "stage"], "hint": "The paper scenery round it", "description": "the paper scenery of the page: space is a strange planet, west a desert town, city a street by day, night a street by night, sea waves, sky mountains and clouds, country hills and a fence, snow white mountains, stage a theatre with red curtains; left out, each page takes the next one"},
+            "act": {"title": "What it does", "type": "string", "enum": ["fly", "roll", "loop", "drive", "jump", "shake"], "hint": "How the paper thing moves", "description": "what the thing does on its page: fly hovers in the air, roll turns upside down and stays so, loop flies one full circle, drive comes in from the left, jump hops, shake trembles; left out, each page takes the next one"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "run": {
+      "hint": "Every page falls once, and the last one stays",
+      "silent_seconds": {"rest": 1},
+      "targets": "none",
+      "does": "the pages fall one after the other in their order, each in about 0.7 seconds, its scenery stands up and its thing acts; the first is almost down as the scene starts, and the last one stays while its thing goes on moving. With four pages and 6 seconds one falls every 1.5 seconds",
+      "event_fields": {"seconds": {"title": "How long the whole run takes", "type": "number", "minimum": 3, "maximum": 12, "default": 6}}
+    }
+  },
+  "design_notes": [
+    "Give each page about 1.5 seconds: under 1 second the page falls before its thing has acted. Four roles take 6 seconds.",
+    "A thing is one object of the role, drawn large and simple in flat colours: a flying saucer, an ocean liner, a police car. No person, no letters, and nothing that only the film's own poster shows.",
+    "Let the act tell the joke or the danger of the role: an ocean liner that rolls over, an airliner that loops.",
+    "Give neighbouring pages different sceneries, so that each fall changes the whole picture."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "first", "src": "sample:example-photo.jpg", "scenery": "space"},
+      {"id": "second", "src": "sample:example-young.jpg", "scenery": "sea"},
+      {"id": "third", "src": "sample:example-later.jpg", "scenery": "night", "act": "shake"}
+    ]},
+    "events": [{"animation": 1, "action": "run", "targets": []}]
+  }
+}

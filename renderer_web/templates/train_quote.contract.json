@@ -1,0 +1,39 @@
+{
+  "template": "train_quote",
+  "hint": "A person's own words printed on a train ticket under their photo",
+  "use_for": "the person's own words in the night train look: their photo fills the window in a station's light while the voice leads into the quote; at `show` a printed paper ticket slides up from the sill, the conductor's hole is punched, and the words come on it line by line, the face above it. Tall video only. Needs the exact words and one photo of the person who said them as one of the request's pictures (`resource:<file>`), the face in its upper half with room under the chin. In the jewel case look use `jewel_quote`, in the comic look `comic_quote`; for words with no photo, or in another look, `text_card`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "text"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A photo of the person who said the words",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person who said the words, large enough to fill the tall frame (at least 540 x 960), the chest under the face: the ticket covers the frame's lower half"
+      },
+      "text": {"title": "Words of the quote", "type": "string", "minLength": 8, "maxLength": 180, "description": "the person's exact words, without quotation marks: the ticket writes them itself"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "show": {
+      "hint": "The ticket slides up and the words come line by line",
+      "targets": "none",
+      "does": "the ticket slides up from the window's sill, is punched, and from about 0.7 seconds on the words come in line by line over the event's seconds; all stay to the scene's end. Put it on the lead-in's last words, just before the quote is spoken, and give `seconds` about the time the quote takes to be spoken",
+      "event_fields": {"seconds": {"title": "How long the lines take to come in", "type": "number", "minimum": 0.5, "maximum": 8, "default": 2.4}}
+    }
+  },
+  "design_notes": [
+    "Give the exact words of the source, at most about 25 words: the letters grow smaller with a longer quote, and one that does not fit is refused.",
+    "The photo alone carries the lead-in, which says who said the words, when and to whom. Keep it alone on the screen at most about 6 seconds. Speak the lead-in in the same animation as the quote, with `show` at the lead-in's last words: a scene's first animation with no event is refused.",
+    "A chin that would lie under the ticket is refused: choose a photo with the chest under the face.",
+    "Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "text": "I never learned to stand still, and I never wanted to."},
+    "events": [{"animation": 1, "action": "show", "targets": []}]
+  }
+}

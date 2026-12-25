@@ -76,7 +76,9 @@ What the narration says and what facts appear.
    real person would have lived, died or fallen ill, never about a death by suicide, anyone's guilt, or what somebody
    felt or wanted, and never in a news video. It stands over the real photo of that moment; no drawing, film or map
    shows what did not happen. ❌ "If he had said no, the film would have failed." ✅ "If he had kept saying no, he
-   would never have played that part."
+   would never have played that part." Only a video of the concept `what-if` imagines a situation that never happened,
+   at length and in drawings, as its concept says: between invented characters of its own, said to be imagined from its
+   first words. It too never says or shows what a real person would have done or suffered.
 
 2. **A title names the thing as it is, and nothing is a teaser.** The owner's rule: you cannot make a teaser, so you
    never try. A teaser is a part or a line made to catch the viewer before anything is said (a question only there to
@@ -354,6 +356,11 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     **The wind effect comes at most once in a whole video.** It is the fast, blurred sideways sweep to the next photo: each
     `stop` of `tour_photos` after the first is one, so a tour of three photos has one too many. Only `who-is-singer`'s life
     scene may have more; the program refuses the rest.
+    **An effect comes only where it means something in the story, and a thing from nature acts as it does in life.** Write in the
+    scene plan, beside each effect (a wave, a storm, a flash), what it says of the story at that word, and leave it out where you can
+    write nothing; it is never the way every photo changes to the next. Water, wind, fire and snow leave their trace on what they
+    touch: a wave runs back and leaves dark wet sand. The owner, of a wave at every change of photo: "I don't understand the waves /
+    And why so much / Where is the sand and sand effects after a wave".
 
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:

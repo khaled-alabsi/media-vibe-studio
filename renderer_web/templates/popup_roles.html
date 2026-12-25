@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>popup_roles</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/popup_kit.css">
+<style>
+  /* A person's best known roles as pages of a pop-up book, with no words: each page falls towards the viewer, its paper scenery stands up,
+     and one paper thing of the role does something in it: it flies, rolls over, loops, drives in. The last page, the best known role, stays. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #f4e7cf; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/popup_kit.js"></script>
+<script>
+  // data: {frames: [{id, src, scenery, act}]}, in the order the pages fall, the best known role last.
+  // events: run (none: every page falls once). Its seconds are the time from the first page to the last one standing.
+  const {TURN_SECONDS, clamp, mix, findShare, smoothstep, spring, shake, turnRound, paper, findScenery, loadPicture, listFaces, makePerson, makeBook} = PopupKit;
+  const THING_ROOM = {width: 820, height: 640};      // a role's paper thing is as large as this room allows ...
+  const PICTURE_CARD = {width: 800, height: 960};    // ... and a whole picture stands as a card of this size
+  const THING_DEPTH = 250;                           // its distance from the fold, between the scenery behind and in front
+  const AIR_LIFT_PX = 460;                           // a thing that flies or loops hangs this high over the ground
+  const FIRST_START = -0.68;                         // the first page is almost down in the first picture
+  const ACT_ORDER = ["fly", "roll", "loop", "drive"];
+  const SECONDS = {run: 6};                          // how long `run` takes when its event gives no length
+  const MIN_SECONDS = {run: 3};
+  const MAX_SECONDS = {run: 12};
+  // what each act does by the seconds since its page stands; `height` is the thing's own
+  const ACTS = {
+    fly: (since) => `translateY(${-AIR_LIFT_PX + Math.sin(since * 5) * 26}px) rotate(${Math.sin(since * 6) * 9}deg)`,
+    roll: (since, height) => `translateY(${mix(-60, -130, findShare(since, 0.42, 0.3)) + Math.sin(since * 4) * 8}px) ${turnRound(height, 180 * spring(since, 0.42, 10, 5))}`,
+    loop: (since, height) => `translateY(${-AIR_LIFT_PX + shake(since, 0.1, 40)}px) ${turnRound(height, -8 - 360 * smoothstep(findShare(since, 0.2, 0.85)))}`,
+    drive: (since) => `translateX(${mix(-1100, 0, spring(since, 0.02, 7, 5))}px) rotate(${shake(since, 0.3, 4)}deg)`,
+    jump: (since) => `translateY(${-Math.abs(Math.sin(since * 4.4)) * 170 * Math.exp(-0.5 * since)}px)`,
+    shake: (since) => `rotate(${shake(since, 0.15, 10) + Math.sin(since * 3) * 1.5}deg)`,
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. When each page falls.
+    const run = timeline.events.filter((event) => event.action === "run")
+      .map((event) => ({start: kit.findEventStart(timeline, event), event,
+                        duration: clamp(kit.readEventSeconds(event, SECONDS.run), MIN_SECONDS.run, MAX_SECONDS.run)}))[0]
+      || {start: 0, duration: SECONDS.run, event: null};
+    const pageSeconds = run.duration / data.frames.length;
+    const findStart = (number) => (number === 0 ? run.start + FIRST_START : run.start + pageSeconds * number);
+
+    // 2. The pages: each role's thing between the papers behind it and those in front.
+    const spreadList = [];
+    for (const [number, frame] of data.frames.entries()) {
+      const picture = await loadPicture(frame.src);
+      const thing = makePerson({picture, faceList: listFaces(data, frame.src), name: `the picture of ${frame.id}`, room: THING_ROOM, card: PICTURE_CARD});
+      const act = ACTS[frame.act || (picture.isCut ? ACT_ORDER[number % ACT_ORDER.length] : "shake")];
+      const scenery = findScenery(frame.scenery, number);
+      const layer = paper(THING_DEPTH, 0, thing.width, thing.height, thing.canvas, (since) => act(Math.max(0, since), thing.height));
+      spreadList.push({id: frame.id, start: findStart(number), wall: scenery.wall, floor: scenery.floor, thing: layer, isCut: picture.isCut,
+                       layerList: [...scenery.back, layer, ...scenery.front].sort((one, other) => one.d - other.d)});
+    }
+    const book = await makeBook({parent: document.getElementById("room"), spreadList, end: sceneEnd});
+    spreadList.forEach((spread, number) => kit.markField(spread.thing.node, `frames.${number}`, `frames.${number}.src`));
+
+    // 3. One moment.
+    const drawMoment = (time) => {
+      book.seek(time);
+      const spread = book.findSpread(time);
+      const box = spread.thing.node.getBoundingClientRect();
+      // what a test or a reviewer reads off the page
+      window.popupRolesState = {time, shownId: spread.id, isCut: spread.isCut, pageSeconds, thing: {left: box.left, top: box.top, right: box.right, bottom: box.bottom}, frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`popup_roles: ${spreadList.length} pages, one falls every ${pageSeconds.toFixed(2)} s`);
+
+    // 4. The second each page stands: the Studio shows it while that picture is edited.
+    spreadList.forEach((spread, number) => {
+      const at = Math.max(0, spread.start) + Math.min(TURN_SECONDS + 0.3, pageSeconds - 0.05);
+      kit.addFieldMoment(`frames.${number}`, (timeline.animations.find((one) => at < one.end) || timeline.animations.at(-1)).index, at);
+    });
+
+    // 5. The layout report looks at the last page once it stands.
+    kit.addLayoutMoment((run.event || {animation: timeline.animations[0].index}).animation, Math.min(sceneEnd - 0.1, spreadList.at(-1).start + TURN_SECONDS + 0.4));
+  });
+</script>
+</body>
+</html>

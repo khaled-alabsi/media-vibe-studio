@@ -1,0 +1,51 @@
+{
+  "template": "duel_verdict",
+  "hint": "Who wins and why, then the card turns to who wins under other rules",
+  "use_for": "the decision of a what-if fight: at `crown` the winner's drawing swings onto a card in turning light under a title, at each `reason` a reason plate slides in under it, and at `turn` the card turns over to the other fighter under a title that names other rules, with one line saying why. Tall video only. Needs two drawings of the invented fighters (`resource:<file>`), 7:9. For the fight itself use `duel_strip`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["title", "winner", "reasons", "other_title", "other", "other_text"],
+    "properties": {
+      "title": {"title": "Title over the winner", "type": "string", "maxLength": 22},
+      "winner": {"title": "The winner", "type": "object", "additionalProperties": false, "required": ["src"],
+                 "properties": {"src": {"title": "The winner's drawing", "type": "string", "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}], "description": "`resource:<file>`"}}},
+      "reasons": {
+        "title": "Why",
+        "item_name": {"word": "Reason"},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 3,
+        "shown_text": "text",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "text"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "text": {"title": "Reason", "type": "string", "maxLength": 30}
+          }
+        }
+      },
+      "other_title": {"title": "Title under other rules", "type": "string", "maxLength": 22},
+      "other": {"title": "The other fighter", "type": "object", "additionalProperties": false, "required": ["src"],
+                "properties": {"src": {"title": "The other drawing", "type": "string", "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}], "description": "`resource:<file>`"}}},
+      "other_text": {"title": "The line there", "type": "string", "maxLength": 30}
+    }
+  },
+  "ids": {"reason": "reasons[].id"},
+  "actions": {
+    "crown": {"hint": "The winner's card swings in", "plays_once": true, "targets": "none", "does": "the winner's drawing swings in on its card with the title. Put it on the word that names the winner"},
+    "reason": {"hint": "A reason slides in", "targets": "one reason id", "target_ids": "reason", "does": "the named reason's plate slides in under the card. Put it on the words that give that reason"},
+    "turn": {"hint": "The card turns to the other fighter", "plays_once": true, "targets": "none", "does": "the card turns over to the other fighter, the title changes to `other_title`, the reasons leave and `other_text` comes. Put it on the words that change the rules"}
+  },
+  "example": {
+    "data": {"title": "Fast wins", "winner": {"src": "sample:example-young-tall.jpg"}, "reasons": [{"id": "legs", "text": "Kicks reach further"}],
+             "other_title": "In a ring", "other": {"src": "sample:example-later-tall.jpg"}, "other_text": "Tall wins"},
+    "events": [
+      {"animation": 1, "action": "crown", "targets": []},
+      {"animation": 1, "action": "reason", "targets": ["legs"]},
+      {"animation": 2, "action": "turn", "targets": []}
+    ]
+  }
+}

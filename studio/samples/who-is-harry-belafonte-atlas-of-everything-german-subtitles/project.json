@@ -1,0 +1,1188 @@
+{
+ "name": "Who is Harry Belafonte (Atlas of Everything, German subtitles)",
+ "burnSubtitles": true,
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "language": "en",
+ "style": "whiteboard",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "harry-belafonte-warm-courage",
+ "thread": "Harry Belafonte's mother told him as a poor boy never to let injustice go by unchallenged; singing gave him fame and money, and he used both to challenge it, once at the risk of his life.",
+ "pictures": [
+  {
+   "file": "1970-rio-airport.jpg",
+   "prompt": "Harry Belafonte smiling, Rio de Janeiro, 1970",
+   "credit": "Correio da Manhã | Public domain | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_no_Galeão_(RJ),_1970.tif"
+  },
+  {
+   "file": "1930-harlem-leapfrog.jpg",
+   "prompt": "Children playing leapfrog in a Harlem street, about 1930",
+   "credit": "National Archives | Public domain | https://commons.wikimedia.org/wiki/File:Black_children_playing_leap_frog_in_a_Harlem_street,_ca._1930_-_NARA_-_541880.jpg"
+  },
+  {
+   "file": "1943-harlem-newsboy.jpg",
+   "prompt": "A newsboy in Harlem, May 1943",
+   "credit": "Gordon Parks, Library of Congress | Public domain | https://commons.wikimedia.org/wiki/File:Harlem-newsboy-May-1943.jpg"
+  },
+  {
+   "file": "2011-berlin-cap.jpg",
+   "prompt": "Harry Belafonte in a UNICEF cap, looking down, Berlin 2011",
+   "credit": "Siebbi | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_(Berlin_Film_Festival_2011)_4.jpg"
+  },
+  {
+   "file": "1940s-janitors.jpg",
+   "prompt": "Janitors of an aircraft factory in Kansas City with their brooms, 1940s",
+   "credit": "National Archives | Public domain | https://catalog.archives.gov/id/535801"
+  },
+  {
+   "file": "1936-harlem-theatre-tall.jpg",
+   "prompt": "A crowd in front of the Lafayette Theatre in Harlem, 1936",
+   "credit": "Federal Theatre Project | Public domain | https://commons.wikimedia.org/wiki/File:Lafayette-Theatre-Macbeth-1936-1.jpg"
+  },
+  {
+   "file": "1944-paul-robeson.jpg",
+   "prompt": "Paul Robeson on stage as Othello, 1944",
+   "credit": "Public domain | https://commons.wikimedia.org/wiki/File:Robeson_Hagen_Othello.jpg"
+  },
+  {
+   "file": "1957-with-nat-king-cole.jpg",
+   "prompt": "Harry Belafonte with Nat King Cole, 1957",
+   "credit": "Gerald Smith, NBC | Public domain | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_and_Nat_King_Cole_1957.jpg"
+  },
+  {
+   "file": "1983-singing.jpg",
+   "prompt": "Harry Belafonte singing on stage, 1983",
+   "credit": "Heinz Hirndorf, Bundesarchiv | CC BY-SA 3.0 DE | https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-1983-1025-052,_Berlin,_Konzert_mit_Harry_Belfonte.jpg"
+  },
+  {
+   "file": "1900s-loading-bananas.jpg",
+   "prompt": "Workers loading bananas onto boats, Montego Bay, Jamaica, early 1900s",
+   "credit": "Public domain | https://commons.wikimedia.org/wiki/File:%22Loading_Bananas_on_Lighters,_Montego_Bay,_Jamaica%22_early_20th_century_(imp-cswc-GB-237-CSWC47-LS12-017).jpg"
+  },
+  {
+   "file": "1965-drums.jpg",
+   "prompt": "Harry Belafonte playing the drums, 1965",
+   "credit": "Los Angeles Times | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_plays_the_drums.jpg"
+  },
+  {
+   "file": "1964-king.jpg",
+   "prompt": "Martin Luther King, 1964",
+   "credit": "Dick DeMarsico, New York World-Telegram and Sun | Public domain | https://commons.wikimedia.org/wiki/File:Martin_Luther_King_Jr_NYWTS.jpg"
+  },
+  {
+   "file": "1956-rosa-parks-bus.jpg",
+   "prompt": "Rosa Parks on a bus in Montgomery, December 1956",
+   "credit": "UPI | Public domain | https://commons.wikimedia.org/wiki/File:Rosa_Parks_1956.jpg"
+  },
+  {
+   "file": "1965-montgomery-with-king.jpg",
+   "prompt": "Martin Luther King and Harry Belafonte in Montgomery, 1965",
+   "credit": "American Jewish Historical Society | No known restrictions | https://commons.wikimedia.org/wiki/File:Martin_Luther_King,_Jr._and_Harry_Belafonte_near_podium_at_Montgomery_March_(8388548852).jpg"
+  },
+  {
+   "file": "1964-volunteers-outside.jpg",
+   "prompt": "A meeting of the Freedom Summer in front of a wooden house in Mississippi, 1964",
+   "credit": "Foner (Thomas) Freedom Summer Papers, Mississippi Department of Archives and History | No restrictions | https://commons.wikimedia.org/wiki/File:Foner_(Thomas)_Freedom_Summer_papers._(9066408805).jpg"
+  },
+  {
+   "file": "1964-burnt-car.jpg",
+   "prompt": "The burnt car of the murdered civil rights workers Chaney, Goodman and Schwerner, June 1964",
+   "credit": "Federal Bureau of Investigation | Public domain | https://commons.wikimedia.org/wiki/File:Chaney,_Goodman,_Schwerner_station_wagon,_1964.jpg"
+  },
+  {
+   "file": "1963-march-close-up.jpg",
+   "prompt": "Harry Belafonte speaking into a microphone at the March on Washington, 1963",
+   "credit": "US Information Agency, National Archives | Public domain | https://commons.wikimedia.org/wiki/File:Civil_Rights_March_on_Washington,_D.C._(Close-up_view_of_Actor_and_Vocalist_Harry_Belafonte.)_-_NARA_-_542075.tif"
+  },
+  {
+   "file": "1963-plane.jpg",
+   "prompt": "Harry Belafonte and other actors arriving by plane, 1963",
+   "credit": "Marion S. Trikosko, Library of Congress | No known restrictions | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_and_other_Hollywood_actors_arrive_by_chartered_plane.jpg"
+  },
+  {
+   "file": "1967-sidney-poitier.jpg",
+   "prompt": "Sidney Poitier, 1967",
+   "credit": "CBS | Public domain | https://commons.wikimedia.org/wiki/File:Sidney_Poitier_1967_CBS_portrait.jpg"
+  },
+  {
+   "file": "1963-march-with-poitier.jpg",
+   "prompt": "Sidney Poitier and Harry Belafonte at the March on Washington, 1963",
+   "credit": "US Information Agency | Public domain | https://commons.wikimedia.org/wiki/File:Poitier_Belafonte_Heston_Civil_Rights_March_1963.jpg"
+  },
+  {
+   "file": "1964-volunteers-cheering.jpg",
+   "prompt": "Young people cheering at a meeting of the Freedom Summer in Mississippi, 1964",
+   "credit": "Foner (Thomas) Freedom Summer Papers, Mississippi Department of Archives and History | No restrictions | https://commons.wikimedia.org/wiki/File:Foner_(Thomas)_Freedom_Summer_papers._(9068631780).jpg"
+  },
+  {
+   "file": "1964-king-press-conference.jpg",
+   "prompt": "Martin Luther King at a press conference, leaning on a lectern, March 1964",
+   "credit": "Marion S. Trikosko, Library of Congress | Public domain | https://commons.wikimedia.org/wiki/File:Martin_Luther_King_press_conference_01269u_edit.jpg"
+  },
+  {
+   "file": "1964-coretta-king.jpg",
+   "prompt": "Coretta Scott King, 1964",
+   "credit": "Herman Hiller, New York World-Telegram and Sun | Public domain | https://commons.wikimedia.org/wiki/File:Coretta_Scott_King_1964.jpg"
+  },
+  {
+   "file": "1984-michael-jackson.jpg",
+   "prompt": "Michael Jackson at the White House, May 1984",
+   "credit": "White House Photo Office | Public domain | https://commons.wikimedia.org/wiki/File:Michael_Jackson_1984.jpg"
+  },
+  {
+   "file": "1985-with-quincy-jones.jpg",
+   "prompt": "Quincy Jones and Harry Belafonte with the poster of USA for Africa, 1985",
+   "credit": "Randy Leffingwell, Los Angeles Times | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Quincy_Jones_Harry_Belafonte.jpg"
+  },
+  {
+   "file": "2011-tribeca-party.jpg",
+   "prompt": "Harry Belafonte, portrait, New York 2011",
+   "credit": "David Shankbone | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_2011_Shankbone.JPG"
+  },
+  {
+   "file": "2011-vienna.jpg",
+   "prompt": "Harry Belafonte in a dark suit, Vienna 2011",
+   "credit": "Manfred Werner | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_Viennale2011b.jpg"
+  },
+  {
+   "file": "1996-baltimore.jpg",
+   "prompt": "Harry Belafonte smiling, 1996",
+   "credit": "John Mathew Smith | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_1996.jpg"
+  },
+  {
+   "file": "1963-hollywood-roundtable.mp4",
+   "prompt": "Harry Belafonte at the Hollywood round table after the March on Washington, August 1963",
+   "credit": "US Information Agency | Public domain | https://archive.org/details/yt_1u27coFlGXg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Harry Belafonte's face",
+   "titleIsDefault": true,
+   "context": "The first seconds: his face, the song everybody dances to, what he called it, and his name.",
+   "turn": "from a song everybody dances to, to a man with a name",
+   "template": "sea_shore",
+   "data": {
+    "photos": [
+     {
+      "id": "young",
+      "src": "resource:1970-rio-airport.jpg",
+      "song": "Day-O",
+      "name": "Harry Belafonte"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "The song Day-O makes people dance.",
+     "subtitle": "Zum Lied Day-O tanzen die Leute gern.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "song",
+       "targets": [
+        "young"
+       ],
+       "at": 0.24
+      }
+     ]
+    },
+    {
+     "words": "Harry Belafonte, who sang it, called it a song of rebellion.",
+     "subtitle": "Harry Belafonte, der es sang, nannte es ein Lied der Rebellion.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "makes people dance"
+     },
+     "events": [
+      {
+       "action": "name",
+       "targets": [
+        "young"
+       ],
+       "at": 0.02
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s02-mother",
+   "title": "His mother's words",
+   "titleIsDefault": true,
+   "context": "The song of rebellion left open what he rebelled against; now the poor boy and the rule his mother gave him.",
+   "turn": "from a boy in a poor family, to a boy with a rule for his life",
+   "template": "sea_steps",
+   "data": {
+    "photos": [
+     {
+      "id": "street",
+      "src": "resource:1930-harlem-leapfrog.jpg",
+      "place": "New York",
+      "year": 1927,
+      "aim": {
+       "x": 0.33,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "boy",
+      "src": "resource:1943-harlem-newsboy.jpg",
+      "place": "A boy in Harlem"
+     },
+     {
+      "id": "harry",
+      "src": "resource:2011-berlin-cap.jpg"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Harry was born in New York in nineteen twenty-seven, to poor immigrants.",
+     "subtitle": "Harry kam 1927 in New York zur Welt, als Kind armer Einwanderer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Harry Belafonte, who sang it"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "street"
+       ],
+       "at": 0.22
+      },
+      {
+       "action": "year",
+       "targets": [
+        "street"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "One day, his mother came home without work. Fighting back tears, she gave him a rule for life.",
+     "subtitle": "Eines Tages kam seine Mutter ohne Arbeit nach Hause. Den Tränen nahe gab sie ihm eine Regel fürs Leben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "poor immigrants"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "place",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "\"Don't ever let injustice go by unchallenged.\"",
+     "subtitle": "„Lass Unrecht niemals einfach durchgehen.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a rule for life"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "harry"
+       ],
+       "at": 0.0
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s03-theatre",
+   "title": "The theatre",
+   "titleIsDefault": true,
+   "context": "The rule left open how a poor boy could challenge injustice; now the man who mops halls and gets theatre tickets.",
+   "turn": "from a man who mops halls, to a man on a stage",
+   "template": "sea_prints",
+   "data": {
+    "prints": [
+     {
+      "id": "halls",
+      "src": "resource:1940s-janitors.jpg",
+      "title": "Mopping halls",
+      "aim": {
+       "x": 0.45,
+       "y": 0.6
+      }
+     },
+     {
+      "id": "tickets",
+      "src": "resource:1936-harlem-theatre-tall.jpg",
+      "title": "Theatre tickets"
+     },
+     {
+      "id": "stage",
+      "src": "resource:1944-paul-robeson.jpg"
+     },
+     {
+      "id": "jazz",
+      "src": "resource:1957-with-nat-king-cole.jpg"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Harry was still poor after the war and mopped halls. For a repair, a tenant gave him theatre tickets.",
+     "subtitle": "Nach dem Krieg war Harry noch immer arm und wischte Flure. Für eine Reparatur bekam er im Haus Theaterkarten geschenkt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "injustice go by unchallenged"
+     },
+     "events": [
+      {
+       "action": "title",
+       "targets": [
+        "halls"
+       ],
+       "at": 0.33
+      },
+      {
+       "action": "show",
+       "targets": [
+        "tickets"
+       ],
+       "at": 0.56
+      },
+      {
+       "action": "title",
+       "targets": [
+        "tickets"
+       ],
+       "at": 0.88
+      }
+     ]
+    },
+    {
+     "words": "He loved the theatre and studied acting. Later, short of money, he sang jazz.",
+     "subtitle": "Er liebte das Theater und studierte Schauspiel. Später fehlte ihm Geld, und er sang Jazz.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "theatre tickets"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.27
+      },
+      {
+       "action": "show",
+       "targets": [
+        "jazz"
+       ],
+       "at": 0.66
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s04-songs",
+   "title": "The songs",
+   "titleIsDefault": true,
+   "context": "He sang jazz only for the money, and the viewer wonders what he would really sing about; now the songs of the islands' workers.",
+   "turn": "from a young man on a stage, to the voice of the workers of the islands",
+   "template": "sea_dawn",
+   "data": {
+    "photos": [
+     {
+      "id": "singing",
+      "src": "resource:1983-singing.jpg",
+      "aim": {
+       "x": 0.62,
+       "y": 0.45
+      }
+     },
+     {
+      "id": "bananas",
+      "src": "resource:1900s-loading-bananas.jpg",
+      "night": true,
+      "place": "Day-O",
+      "aim": {
+       "x": 0.55,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "drums",
+      "src": "resource:1965-drums.jpg",
+      "place": "Calypso",
+      "aim": {
+       "x": 0.62,
+       "y": 0.5
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But he gave up jazz for songs that showed Black life with dignity.",
+     "subtitle": "Doch er gab den Jazz auf, für Lieder, die das Leben der Schwarzen mit Würde zeigten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he sang jazz"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "singing"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In Day-O, badly paid men load bananas. Harry sings their plea for an honest count.",
+     "subtitle": "In Day-O verladen schlecht bezahlte Männer Bananen. Harry singt ihre Bitte, ehrlich zu zählen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Black life with dignity"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bananas"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "place",
+       "targets": [
+        "bananas"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "dawn",
+       "targets": [
+        "bananas"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "His record company had doubts about his album of such songs, Calypso. It sold a million copies.",
+     "subtitle": "Seine Plattenfirma zweifelte an seinem Album mit solchen Liedern, Calypso. Es verkaufte sich eine Million Mal.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Harry sings their plea"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "drums"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "place",
+       "targets": [
+        "drums"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-king",
+   "title": "Martin Luther King",
+   "titleIsDefault": true,
+   "context": "The album made him rich and famous, and the viewer wonders what he would do with it; now the preacher who asks him for help.",
+   "turn": "from a famous singer, to a man in the service of Martin Luther King",
+   "template": "sea_prints",
+   "data": {
+    "prints": [
+     {
+      "id": "king",
+      "src": "resource:1964-king.jpg",
+      "title": "Martin Luther King",
+      "foot": "1956"
+     },
+     {
+      "id": "bus",
+      "src": "resource:1956-rosa-parks-bus.jpg",
+      "aim": {
+       "x": 0.65,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "both",
+      "src": "resource:1965-montgomery-with-king.jpg",
+      "aim": {
+       "x": 0.62,
+       "y": 0.5
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "That same year, nineteen fifty-six, Martin Luther King asked him to back a bus boycott.",
+     "subtitle": "Im selben Jahr, 1956, bat Martin Luther King Harry um Hilfe für einen Busboykott.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his album of such songs"
+     },
+     "events": [
+      {
+       "action": "foot",
+       "targets": [
+        "king"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "title",
+       "targets": [
+        "king"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "show",
+       "targets": [
+        "bus"
+       ],
+       "at": 0.78
+      }
+     ]
+    },
+    {
+     "words": "The two met for almost four hours, and Harry chose to serve him.",
+     "subtitle": "Die beiden trafen sich fast vier Stunden lang, und Harry beschloss, King zu dienen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "asked him to back a bus boycott"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "both"
+       ],
+       "at": 0.3
+      }
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s06-own-voice",
+   "title": "His own voice",
+   "titleIsDefault": true,
+   "context": "He had chosen to serve King, and the viewer wonders why he was so sure; now he says himself where his fight came from.",
+   "turn": "from a promise to King, to where it came from",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1963-hollywood-roundtable.mp4",
+    "recording_width": 640,
+    "recording_height": 480,
+    "layout": "tv",
+    "clip_start": 369,
+    "speed": 1,
+    "film_sound": false
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "On television in nineteen sixty-three, Harry explained his civil rights fight.",
+     "subtitle": "Im Fernsehen erklärte Harry 1963 seinen Kampf für die Bürgerrechte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Harry chose to serve him"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "I got it from my mother and my father, and they got it from their mother and their fathers.",
+     "subtitle": "„Ich habe das von meiner Mutter und meinem Vater, und die hatten es von ihrer Mutter und ihren Vätern.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his civil rights fight"
+     },
+     "recording": "resource:1963-hollywood-roundtable.mp4@369-375",
+     "events": [
+      {
+       "action": "clear",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 1.2
+    }
+   ]
+  },
+  {
+   "id": "s07-mississippi",
+   "title": "The night in Mississippi",
+   "titleIsDefault": true,
+   "context": "His fight came from his family, and the viewer wonders how far he would go for it; now the night he risks his life.",
+   "turn": "from money raised in safety, to two friends who carry it through the night",
+   "template": "sea_dawn",
+   "data": {
+    "photos": [
+     {
+      "id": "mississippi",
+      "src": "resource:1964-volunteers-outside.jpg",
+      "place": "Mississippi",
+      "year": 1964,
+      "aim": {
+       "x": 0.6,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "car",
+      "src": "resource:1964-burnt-car.jpg",
+      "aim": {
+       "x": 0.42,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "phone",
+      "src": "resource:1963-march-close-up.jpg"
+     },
+     {
+      "id": "plane",
+      "src": "resource:1963-plane.jpg",
+      "aim": {
+       "x": 0.42,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "sidney",
+      "src": "resource:1967-sidney-poitier.jpg"
+     },
+     {
+      "id": "friends",
+      "src": "resource:1963-march-with-poitier.jpg",
+      "night": true
+     },
+     {
+      "id": "cheering",
+      "src": "resource:1964-volunteers-cheering.jpg",
+      "aim": {
+       "x": 0.35,
+       "y": 0.5
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In nineteen sixty-four, this fight took him to Mississippi. Three civil rights workers had been murdered there. Their colleagues phoned him for money.",
+     "subtitle": "1964 führte ihn dieser Kampf nach Mississippi. Dort waren drei Bürgerrechtler ermordet worden. Deren Kollegen baten ihn am Telefon um Geld.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I got it from my mother"
+     },
+     "events": [
+      {
+       "action": "year",
+       "targets": [
+        "mississippi"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "place",
+       "targets": [
+        "mississippi"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "show",
+       "targets": [
+        "car"
+       ],
+       "at": 0.53
+      },
+      {
+       "action": "show",
+       "targets": [
+        "phone"
+       ],
+       "at": 0.77
+      }
+     ]
+    },
+    {
+     "words": "Harry collected seventy thousand dollars. He had to bring it himself, despite those murders.",
+     "subtitle": "Harry sammelte 70.000 Dollar. Er musste das Geld selbst bringen, trotz dieser Morde.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "phoned him for money"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "plane"
+       ],
+       "at": 0.48
+      }
+     ]
+    },
+    {
+     "words": "His friend, actor Sidney Poitier, went with him.",
+     "subtitle": "Sein Freund, der Schauspieler Sidney Poitier, fuhr mit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "bring it himself"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sidney"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That night, Klansmen tried to ram their car off the road.",
+     "subtitle": "In der Nacht versuchten Männer des Ku-Klux-Klans, das Auto der beiden von der Straße zu rammen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "went with him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "friends"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Civil rights workers drove up, and took them to cheering volunteers.",
+     "subtitle": "Da kamen Bürgerrechtler angefahren und brachten die Freunde zu jubelnden Freiwilligen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "off the road"
+     },
+     "events": [
+      {
+       "action": "dawn",
+       "targets": [
+        "friends"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cheering"
+       ],
+       "at": 0.66
+      }
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s08-family-and-hungry",
+   "title": "King's family and the hungry",
+   "titleIsDefault": true,
+   "context": "The two friends were through, and the viewer wonders whether King would be safe; now the insurance, King's death, and the next people Harry helps.",
+   "turn": "from one family he helped, to help for a whole country",
+   "template": "sea_steps",
+   "data": {
+    "photos": [
+     {
+      "id": "king",
+      "src": "resource:1964-king-press-conference.jpg",
+      "aim": {
+       "x": 0.6,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "coretta",
+      "src": "resource:1964-coretta-king.jpg"
+     },
+     {
+      "id": "star",
+      "src": "resource:1984-michael-jackson.jpg",
+      "place": "Michael Jackson",
+      "year": 1984
+     },
+     {
+      "id": "poster",
+      "src": "resource:1985-with-quincy-jones.jpg",
+      "place": "We Are the World"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "King was in danger as well. Harry paid for King's life insurance.",
+     "subtitle": "Auch King war in Gefahr. Harry bezahlte Kings Lebensversicherung.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "took them to cheering volunteers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "king"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "King was shot dead in nineteen sixty-eight. The insurance helped his family.",
+     "subtitle": "1968 wurde King erschossen. Die Versicherung half Kings Familie.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "King's life insurance"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "coretta"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "Harry went on helping, and in nineteen eighty-four asked stars to help starving Ethiopians.",
+     "subtitle": "Harry half weiter und bat 1984 Stars um Hilfe für hungernde Menschen in Äthiopien.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "helped his family"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "year",
+       "targets": [
+        "star"
+       ],
+       "at": 0.38
+      },
+      {
+       "action": "place",
+       "targets": [
+        "star"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "The stars' song, We Are the World, set a sales record.",
+     "subtitle": "Das Lied der Stars, We Are the World, stellte einen Verkaufsrekord auf.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "asked stars to help"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "poster"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "place",
+       "targets": [
+        "poster"
+       ],
+       "at": 0.22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s09-words",
+   "title": "His words",
+   "titleIsDefault": true,
+   "context": "He had helped a movement, a family and a country, and the viewer wonders when the singer became a fighter; now his own answer.",
+   "turn": "from what he did, to who he had been all along",
+   "template": "sea_sand",
+   "data": {
+    "src": "resource:2011-tribeca-party.jpg",
+    "words": "I was long an activist before I became an artist.",
+    "who": "Harry Belafonte"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "People asked Harry when he had become an activist. In twenty eleven, he answered them.",
+     "subtitle": "Man fragte Harry, wann er zum Aktivisten geworden sei. 2011 antwortete Harry.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "set a sales record"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "\"I was long an activist before I became an artist.\"",
+     "subtitle": "„Ich war schon lange Aktivist, bevor ich Künstler wurde.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "when he had become an activist"
+     },
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "words"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "print",
+       "targets": [
+        "who"
+       ],
+       "at": 0.72
+      }
+     ],
+     "hold": 2.6
+    }
+   ]
+  },
+  {
+   "id": "s10-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "He had said that he was an activist first; now how long he stayed one, and what he left.",
+   "turn": "from a man who kept his mother's rule, to what stays of him",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2011-vienna.jpg",
+    "face": {
+     "x": 0.34,
+     "y": 0.14,
+     "w": 0.21,
+     "h": 0.44
+    },
+    "name": "Harry Belafonte",
+    "born": 1927,
+    "died": 2023
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Harry, still an activist, died of heart failure in twenty twenty-three.",
+     "subtitle": "Harry, noch immer Aktivist, starb 2023 an Herzversagen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I was long an activist"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.32,
+       "seconds": 5
+      }
+     ]
+    },
+    {
+     "words": "He left behind four children, and a song that still asks for an honest count.",
+     "subtitle": "Er hinterließ vier Kinder und ein Lied, das noch immer darum bittet, ehrlich zu zählen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "died of heart failure"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s11-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "His song still asks for justice; after a pause over a new photo of him, the video asks the viewer about an injustice of their own.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1996-baltimore.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.18,
+     "w": 0.48,
+     "h": 0.6
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When did you last speak out against something unfair?",
+     "subtitle": "Wann hast du zuletzt etwas gegen eine Ungerechtigkeit gesagt?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.2
+    }
+   ]
+  }
+ ],
+ "taste": "sea-and-daylight",
+ "tasteReason": "A singer who fights for others: his best-known song waits for the daylight after a night of loading boats, his family came from the islands, and he outlives one dangerous night in Mississippi."
+}

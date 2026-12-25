@@ -164,7 +164,10 @@ when it is relevant to your work. The constitution's opening says what this file
   Its `link` on a line can be filled in without mending the words: cover the field, read the two lines aloud, and mend the
   words when you do not hear the link. A rule that no line of the script file showed was skipped again and again, so
   the script file holds `THREAD:`, `PEAK:`, `CHOICE:`, `IF:`, and on each scene `TURN:` and `LEFT OPEN:`: fill each
-  from the research before the first spoken sentence, never after.
+  from the research before the first spoken sentence, never after. It came back a seventh time inside a link marked `cause` ("The
+  boy's parents went to the police. So his mother suggested America."), which the checker had passed: the step between stood in the
+  research note, everybody who had read the note supplied it, and the owner heard "no relationship". A word budget takes such a
+  step out first. After each cut, read every "so" with the line before it to somebody who has not read the note.
 - A bare event slips through a script that was checked sentence by sentence: "he had dinner with twelve soldiers"
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write
@@ -344,6 +347,10 @@ when it is relevant to your work. The constitution's opening says what this file
   with another picture of the same land by its colours (a 2002 and a 2021 picture of one sea), and a crop to another
   part of it passes. A long sentence that needs a second change often has it already: a new photo at its
   start is one change, a move on it is the second.
+- A design named after one thing (a sea, a train, a storm) uses that thing for every change of photo, since each tool of the design was
+  built around it: a singer Short had a wave in scene after scene, every scene passed its own check, and the owner asked what the waves
+  mean and why there are so many. Before the first tool of a new design is built, count over the whole planned video how often its main
+  thing moves, and write what it means each time; after the build, look at the video once for that thing alone.
 - The brush came back in video after video, each time under a smaller allowance (a tenth of the video, one circle), until
   the owner: "Dont ever use the fucking bruch". An allowance does not carry a "no": when he sends a tool back a second
   time, take it out of the styles, their templates and the build. A project copied from an older video still holds its

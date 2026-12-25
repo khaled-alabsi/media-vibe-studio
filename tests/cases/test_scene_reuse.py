@@ -2,9 +2,17 @@
 timing, resource files, template page, renderer code and look are the same as in an earlier build of the project is
 copied from that build, and the build's log says which one."""
 
+import os
+import struct
+import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
+
+try:
+    import fcntl                      # Windows has none, and there the copy is a plain one
+except ImportError:
+    fcntl = None
 
 from support import harness
 
@@ -14,6 +22,8 @@ from services import scene_render_service
 from validators import scene_validator
 
 SLUG = "s03-the-test"
+MAC_READ_PLACE_COMMAND = 49           # F_LOG2PHYS of macOS: where on the disk the file's bytes lie
+PLACE_ANSWER = struct.Struct("=Iqq")  # its answer: flags, length, place
 PAGE_WITHOUT_SEED = "<p>a page that draws from its data only</p>"
 PAGE_WITH_SCENE_NAME = "<p>mark.stroke = BrushKit.buildUnderlineStroke(mark.box, brushWidth, `${timeline.scene}:${order}`);</p>"
 PAGE_WITH_SEED = "<p>const boardRandom = makeRandom(`board:${timeline.videoSeed || \"\"}`);</p>"
@@ -169,6 +179,42 @@ def test_a_clip_made_before_the_cache_named_its_build_says_so():
         scene_build_service.RENDER_CACHE_DIR = real_cache_dir
     harness.check("an entry with no build name is reused as an earlier build's",
                   (outcome["fromCache"], outcome["reusedFrom"]) == (True, "an earlier build"), str(outcome))
+
+
+def _read_place_on_disk(path: Path) -> int:
+    """Give me the place on the Mac's disk where the file's first bytes lie; two files that share their space have the same."""
+
+    with open(path, "rb") as file:
+        os.fsync(file.fileno())
+        answer = fcntl.fcntl(file.fileno(), MAC_READ_PLACE_COMMAND, bytes(PLACE_ANSWER.size))
+
+    return PLACE_ANSWER.unpack(answer)[2]
+
+
+def test_a_reused_scene_takes_no_second_place_on_the_disk_defect():
+    # Defect: every drawn scene lay twice on the disk, in the video's folder and in the cache; the disk ran full, and a
+    # build that had drawn all its scenes stopped while it put them together.
+    # Fix: on a Mac the cache and the video's folder share the scene's space; elsewhere the copy is a plain one.
+    real_cache_dir = scene_build_service.RENDER_CACHE_DIR
+    scene_build_service.RENDER_CACHE_DIR = Path(tempfile.mkdtemp())
+    try:
+        scene_dir = Path(tempfile.mkdtemp()) / "video-20" / "05_scenes" / SLUG
+        scene_dir.mkdir(parents=True)
+        timeline = {"template": "screen_recording", "scene": SLUG}
+        entry = scene_build_service.RENDER_CACHE_DIR / scene_build_service._build_cache_key(timeline=timeline, custom_code=None)
+        entry.mkdir(parents=True)
+        (entry / "video.mp4").write_bytes(os.urandom(1_000_000))
+        (entry / scene_validator.LAYOUT_REPORT_FILE).write_text("{}", encoding="utf-8")
+        scene_build_service._render_with_cache(scene_dir=scene_dir, timeline=timeline, custom_code=None)
+    finally:
+        scene_build_service.RENDER_CACHE_DIR = real_cache_dir
+
+    kept, copy = entry / "video.mp4", scene_dir / "video.mp4"
+    harness.check("the copy is the same clip", copy.read_bytes() == kept.read_bytes(), "")
+    if sys.platform == "darwin":
+        harness.check("both lie at one place", _read_place_on_disk(path=copy) == _read_place_on_disk(path=kept), "")
+    copy.write_bytes(b"drawn again")
+    harness.check("a change of the copy leaves the kept clip alone", kept.stat().st_size == 1_000_000, str(kept.stat().st_size))
 
 
 def test_no_file_outside_a_template_page_reads_the_video_name():

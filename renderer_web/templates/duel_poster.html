@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>duel_poster</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/duel_kit.css">
+<style>
+  /* Two fighters face each other on a fight poster: each in a frame of the picture's own shape at opposite corners, the name
+     beside it, and between them a torn seam with "VS". */
+  #seam { position: absolute; left: 0; top: 0; }
+  .duel-name { position: absolute; width: 380px; }
+  .duel-name .duel-lettering { font-size: 100px; }
+  .duel-name .duel-small { margin-top: 18px; font-size: 34px; color: var(--duel-ink); }
+  #versus { position: absolute; left: 440px; width: 200px; text-align: center; font-size: 118px; color: #fffdf7;
+            -webkit-text-stroke: 4px var(--duel-ink); paint-order: stroke fill; text-shadow: 0 8px 0 var(--duel-ink); }
+  #tag { position: absolute; left: 0; width: 1080px; top: 250px; text-align: center; }
+  #tag span { display: inline-block; padding: 14px 34px; background: var(--duel-ink); color: var(--duel-gold); font-size: 40px; border-radius: 40px; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room" class="duel-room duel-paper"><svg id="seam" width="1080" height="1920"></svg></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/duel_kit.js"></script>
+<script>
+  // data: {tag, fighters: [{id, src, name, note}, {id, src, name, note}]}
+  // events: show (one fighter's id: the frame and the name fly in), clash (none: the seam splits the poster and VS slams in).
+  const {clamp, mix, findShare, smoothstep, slam, loadPicture, fitInside, makeFrame, makeElement, fitLine, loadFonts, listEvents} = DuelKit;
+  const TAG_HEIGHT_PX = 90;          // the tag's row under the player's top bar
+  const PHOTO_WIDTH_PX = 500;        // the widest a frame may be, so the name keeps its column
+  const PHOTO_HEIGHT_PX = 580;       // the highest, so both frames and the seam's gap stand above the subtitles
+  const SIDE_PX = 130;               // the frames and names stay inside the band a phone cuts off each side
+  const FIRST_TOP_PX = 360;
+  const SEAM_PX = 1035;              // the seam's middle row: VS stands on it and touches neither photo
+  const SECOND_TOP_PX = 1110;
+  const FLY_SECONDS = 0.6;
+  const CLASH_SECONDS = 0.45;
+  const PUSH_SHARE = 0.03;           // each frame comes closer by this much over the scene, the smallest push
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadFonts();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const room = document.getElementById("room");
+    const pictureList = await Promise.all(data.fighters.map((fighter) => loadPicture(fighter.src)));
+
+    // 1. Two frames at opposite corners, each the shape of its own picture, and the name in the free column beside it.
+    const partList = data.fighters.map((fighter, number) => {
+      const size = fitInside(pictureList[number], PHOTO_WIDTH_PX, PHOTO_HEIGHT_PX);
+      const isFirst = number === 0;
+      const box = {left: isFirst ? SIDE_PX : 1080 - SIDE_PX - size.width, top: isFirst ? FIRST_TOP_PX : SECOND_TOP_PX, width: size.width, height: size.height};
+      const frame = makeFrame(room, pictureList[number], box);
+      const columnLeft = isFirst ? box.left + box.width + 24 : SIDE_PX;
+      const columnWidth = isFirst ? 1080 - SIDE_PX - columnLeft : box.left - SIDE_PX - 24;
+      const holder = makeElement(room, "duel-name", "", {left: `${columnLeft}px`, width: `${columnWidth}px`, top: `${box.top + box.height * 0.3}px`,
+                                                          textAlign: isFirst ? "left" : "right"});
+      const wordList = fighter.name.split(" ");
+      wordList.forEach((word) => {
+        const line = makeElement(holder, "duel-lettering", word, {color: isFirst ? "var(--duel-teal)" : "var(--duel-ember)"});
+        fitLine(line, columnWidth, 100, 60, "duel_poster");
+      });
+      const note = makeElement(holder, "duel-small", fighter.note || "");
+      if (fighter.note) {
+        fitLine(note, columnWidth, 34, 34, "duel_poster");
+      }
+      kit.registerText(`fighter-${fighter.id}`, holder);
+      kit.markField(frame, `fighters.${number}.src`, `fighters.${number}.src`);
+      kit.markField(holder, `fighters.${number}.name`, `fighters.${number}.name`);
+
+      return {frame, holder, box, isFirst, id: fighter.id};
+    });
+
+    // 2. The torn seam between them and the word VS.
+    const svg = document.getElementById("seam");
+    const zigzag = Array.from({length: 19}, (_, step) => `${step * 60},${SEAM_PX + (step % 2 ? 34 : -34) + (step % 3 ? 0 : 18)}`).join(" ");
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    Object.entries({points: zigzag, fill: "none", stroke: "var(--duel-ink)", "stroke-width": 16, "stroke-linejoin": "miter"}).forEach(([key, value]) => line.setAttribute(key, value));
+    svg.append(line);
+    const length = line.getTotalLength();
+    const versus = makeElement(room, "duel-lettering", "VS", {top: `${SEAM_PX - 58}px`});
+    versus.id = "versus";
+    kit.registerText("versus", versus);
+    let tag = null;
+    if (data.tag) {
+      tag = makeElement(room, "", "");
+      tag.id = "tag";
+      const words = document.createElement("span");
+      words.className = "duel-small";
+      words.textContent = data.tag;
+      tag.append(words);
+      kit.registerText("tag", words);
+      kit.markField(words, "tag", "tag");
+    }
+
+    const showList = listEvents(timeline, kit, "show");
+    const clash = listEvents(timeline, kit, "clash")[0];
+
+    const drawMoment = (time) => {
+      partList.forEach((part) => {
+        const show = showList.find((event) => event.target === part.id);
+        const share = show ? slam(findShare(time, show.start, FLY_SECONDS)) : 0;
+        const from = part.isFirst ? -900 : 900;
+        const push = 1 + PUSH_SHARE * findShare(time, 0, sceneEnd);
+        const isShown = Boolean(show) && time >= show.start;
+        part.frame.style.visibility = isShown ? "visible" : "hidden";
+        part.holder.style.visibility = isShown ? "visible" : "hidden";
+        part.frame.style.transform = `translateX(${mix(from, 0, share)}px) rotate(${part.isFirst ? -2 : 2}deg) scale(${push})`;
+        part.holder.style.transform = `translateX(${mix(-from, 0, share)}px)`;
+      });
+      const clashShare = clash ? findShare(time, clash.start, CLASH_SECONDS) : 0;
+      line.style.strokeDasharray = `${length}`;
+      line.style.strokeDashoffset = `${length * (1 - smoothstep(clashShare))}`;
+      versus.style.visibility = clashShare > 0 ? "visible" : "hidden";
+      versus.style.transform = `scale(${clashShare > 0 ? mix(2.6, 1, slam(clashShare)) : 1})`;
+      if (tag) {
+        tag.style.opacity = String(findShare(time, 0, 0.35));
+      }
+      window.duelPosterState = {time, clashShare, frameList: partList.map((part) => ({id: part.id, ...part.box}))};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    kit.addLayoutMoment((clash || showList[showList.length - 1]).event.animation, Math.min(sceneEnd - 0.1, (clash ? clash.start : showList[showList.length - 1].start) + 1));
+  });
+</script>
+</body>
+</html>

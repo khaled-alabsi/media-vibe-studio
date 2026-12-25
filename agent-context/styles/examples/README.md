@@ -26,9 +26,10 @@ made from it, both in this folder, in the same change that keeps the video.
 | techno | none | none yet: its first clip becomes it | none, by the owner's word for music videos |
 | title-fight | none | none | none |
 | video-model-clip | `video-model-clip/` | three stills, as inspiration | none, by the owner's word for music videos |
-| who-is-actor | `who-is-actor/` | the sample `studio/samples/who-is-patrick-stewart-v4/`; the taste film set has its own | `who-is-actor/template/`, and `tastes/film-set/template/` |
+| what-if-fight | `what-if-fight/` | none yet: the first video the owner approves becomes it | `what-if-fight/template/` |
+| who-is-actor | `who-is-actor/` | the sample `studio/samples/who-is-patrick-stewart-v4/`; the taste film set has its own; the taste comic: the sample `studio/samples/who-is-bruce-lee/` | `who-is-actor/template/`, `tastes/film-set/template/` and `tastes/comic/template/` |
 | who-is-actor_long_15 | none | the project `who-is-patrick-stewart-long`, kept as the sample `studio/samples/who-is-patrick-stewart-long/` | none |
 | who-is-place | `who-is-place/` | the samples of the Lake Nyos and Bikini Atoll Shorts in `studio/samples/` | one per taste, `who-is-place/tastes/<taste>/template/` |
 | who-is-place_long_15 | none | the project `who-is-place-bikini-atoll-long`, kept as the sample `studio/samples/who-is-place-bikini-atoll-long/` | none |
 | who-is-politician | none | none: the style is empty until its first video | none |
-| who-is-singer | `who-is-singer/` | the taste concert poster: the sample `studio/samples/who-is-mike-love-concert-posters/`; the taste sound picture: the sample `studio/samples/who-is-bob-weir-sound-picture/`; the taste stage and records: the draft its style file names | `tastes/concert-poster/template/`, `tastes/sound-picture/template/`; none for stage and records |
+| who-is-singer | `who-is-singer/` | the taste concert poster: the sample `studio/samples/who-is-mike-love-concert-posters/`; the taste sound picture: the sample `studio/samples/who-is-bob-weir-sound-picture/`; the taste sea and daylight: the sample `studio/samples/who-is-harry-belafonte/`; the taste stage and records: the draft its style file names | `tastes/concert-poster/template/`, `tastes/sound-picture/template/`, `tastes/sea-and-daylight/template/`; none for stage and records |

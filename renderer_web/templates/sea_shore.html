@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sea_shore</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+<link rel="stylesheet" href="../kit/sea_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script src="../kit/sea_kit.js"></script>
+<script>
+  // A singer's opening: the portrait stands half buried in a beach. A wave that came in before the scene runs back and leaves the sand smooth, dark and
+  // wet; into it the song and the name are pressed. The next portrait takes the first one's place softly. The one wave clears the sand for the first words.
+  // data: {photos: [{id, src, aim, song, name}]}; events: show, song, name (each names one photo).
+  const {SAFE, PRINT_SECONDS, clamp, ease, makeCanvas} = PosterKit;
+  const {loadFont, makeBeach, makePress, pressLetters, layWords, placeAboveShore, WAVE_SECONDS} = SeaKit;
+  const SHORE = 0.418;                     // where the sand begins, from the lower edge, in shares of the frame's height
+  const PHOTO_HEIGHT = 1156;               // the photo's part of the page, its lower edge under the sand
+  const LOWEST_CHIN = 1010;
+  const PUSH_SHARE = 0.05;
+  const CHANGE_SECONDS = 1.0;
+  const WAVE = {start: -0.9, reach: 0.372, clearSeconds: WAVE_SECONDS.up + 1.55};   // it has left the place of the words after `clearSeconds`
+  const WORDS = {top: 1178, mostSize: 215, smallSize: 116};
+  const PRESS_SECONDS = {song: 0.8, name: 0.9};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    await loadFont();
+    const beach = await makeBeach({width, height});
+    const room = document.getElementById("room");
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const context = canvas.getContext("2d");
+    const photoSheet = makeCanvas(width, height);
+    const photoPage = photoSheet.getContext("2d");
+    const press = makePress({width, height});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const findStart = (action, id) => eventList.find((entry) => entry.event.action === action && entry.event.targets[0] === id)?.start;
+
+    // 1. The portraits, each above the sand with its chin clear of it.
+    const runList = [];
+    for (const [index, photo] of data.photos.entries()) {
+      const start = index === 0 ? -CHANGE_SECONDS : findStart("show", photo.id);
+      if (start === undefined) {
+        kit.sayNote(`The photo "${photo.id}" is never shown: give it a "show" on the word it belongs to.`);
+        continue;
+      }
+      const picture = await PosterKit.makePhoto({kit, data, src: photo.src, aim: photo.aim, width, height: PHOTO_HEIGHT, push: PUSH_SHARE, printPhoto: () => {}});
+      runList.push({photo, index, start, picture, place: placeAboveShore({picture, width, areaHeight: PHOTO_HEIGHT, lowestChin: LOWEST_CHIN})});
+    }
+    runList.sort((one, other) => one.start - other.start);
+    const placeAt = (run, time) => {
+      const larger = 1 + PUSH_SHARE * clamp((time - run.start) / (sceneEnd - run.start));
+      const {left, top, width: wide, height: high} = run.place;
+
+      return {left: width / 2 + (left - width / 2) * larger, top: top * larger, width: wide * larger, height: high * larger};
+    };
+
+    // 2. The song and the name, pressed into the sand the wave has left.
+    const findWord = (key) => {
+      const {photo, index} = runList.find((run) => run.photo[key] !== undefined && findStart(key, run.photo.id) !== undefined) ?? {};
+
+      return photo ? {text: photo[key], key, field: `photos.${index}.${key}`, id: `${photo.id}:${key}`, start: findStart(key, photo.id)} : null;
+    };
+    const wordList = layWords({room, wordDict: {main: findWord("song"), small: findWord("name")}, left: SAFE.side, wide: width - 2 * SAFE.side, top: WORDS.top, bottom: SAFE.bottom, mostSize: WORDS.mostSize, smallSize: WORDS.smallSize});
+    wordList.forEach((word, row) => {
+      kit.registerText(`${word.id}:${row + 1}`, word.line.element);
+      kit.markField(word.line.element, word.field, word.field);
+      pressLetters({press, text: word.text, size: word.line.size, left: word.left, top: word.top, start: word.start, seconds: PRESS_SECONDS[word.key]});
+    });
+    const firstWord = Math.min(...wordList.map((word) => word.start), Infinity);
+    const wave = {start: Math.min(WAVE.start, firstWord - WAVE.clearSeconds), reach: WAVE.reach};
+
+    // 3. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const drawMoment = (time) => {
+      const number = Math.max(0, runList.findLastIndex((run) => time >= run.start));
+      const run = runList[number];
+      const drawRun = (one) => {
+        const place = placeAt(one, time);
+        photoPage.drawImage(one.picture.canvas, place.left, place.top, place.width, place.height);
+      };
+      photoPage.globalAlpha = 1;
+      if (number > 0) {
+        drawRun(runList[number - 1]);
+        photoPage.globalAlpha = ease((time - run.start) / CHANGE_SECONDS);
+      }
+      drawRun(run);
+      context.drawImage(beach.draw({photo: photoSheet, press: press.paint(time), shore: SHORE, wave, isErasing: false, time}), 0, 0);
+      wordList.forEach(({line, start}) => line.setShown((time - start) / PRINT_SECONDS));
+      kit.markField(canvas, `photos.${run.index}`, `photos.${run.index}.src`);
+      const now = placeAt(run, time);
+      window.seaState = {time, shown: run.photo.id, sandTop: height * (1 - SHORE), waterTop: height * (1 - SeaKit.findWaterTop(wave, time)), waveGone: wave.start + WAVE.clearSeconds, firstWord,
+                         faceBoxes: run.picture.faceList.map((face) => ({left: now.left + face.x * now.width, right: now.left + (face.x + face.w) * now.width, top: now.top + face.y * now.height, bottom: now.top + (face.y + face.h) * now.height}))};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+
+    // 4. The layout report looks at each portrait once it stands and at each word once it is pressed.
+    for (const {event, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + (event.action === "show" ? CHANGE_SECONDS : PRESS_SECONDS[event.action]) + 0.1));
+    }
+  });
+</script>
+</body>
+</html>

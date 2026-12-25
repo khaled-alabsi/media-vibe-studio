@@ -1,0 +1,22 @@
+/* The night train look's letters, its enamel station sign and its ticket's words, for the pages that load train_kit.js. */
+@font-face { font-family: "Limelight"; src: url("../../assets/downloaded/fonts/Limelight-Regular.ttf"); }
+@font-face { font-family: "Playfair Display"; src: url("../../assets/downloaded/fonts/PlayfairDisplay-Variable.ttf"); font-weight: 400 900; }
+
+#room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #04060c; }
+#room > canvas { position: absolute; inset: 0; }
+
+/* an enamel sign of a railway station: dark blue with a cream edge and four screws; train_kit.js runs it in with the train */
+.train-sign { position: absolute; left: 0; top: 0; box-sizing: border-box; min-width: 420px; padding: 0.2em 0.44em 0.24em; border: 12px solid #f6ecd2; border-radius: 28px; white-space: nowrap;
+              text-align: center; line-height: 1.08; letter-spacing: 0.015em; color: #f6ecd2; font-family: "Limelight", "Inter", serif; visibility: hidden; will-change: transform;
+              background: radial-gradient(circle at 24px 24px, #f6ecd2 6px, transparent 7px), radial-gradient(circle at calc(100% - 24px) 24px, #f6ecd2 6px, transparent 7px),
+                          radial-gradient(circle at 24px calc(100% - 24px), #f6ecd2 6px, transparent 7px), radial-gradient(circle at calc(100% - 24px) calc(100% - 24px), #f6ecd2 6px, transparent 7px),
+                          linear-gradient(135deg, #2a5b98 0%, #15355f 35%, #0e2646 100%);
+              box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7), inset 0 0 22px rgba(0, 0, 0, 0.45); }
+/* the two iron rods a sign hangs on, up to the frame's top edge */
+.train-sign.is-hung::before, .train-sign.is-hung::after { content: ""; position: absolute; bottom: calc(100% + 10px); width: 16px; height: 420px;
+              background: linear-gradient(90deg, #0d0e11, #4a4e58 40%, #15171b); }
+.train-sign.is-hung::before { left: 56px; }
+.train-sign.is-hung::after { right: 56px; }
+
+/* cream letters on the dark, for the name and the years in the tunnel */
+.train-words { font-family: "Limelight", "Inter", serif; line-height: 1.14; white-space: nowrap; color: #f6ecd2; text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9); }

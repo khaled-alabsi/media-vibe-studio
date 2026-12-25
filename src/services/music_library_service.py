@@ -42,7 +42,9 @@ MP3_BITRATE = "192k"                                          # as the library's
 SILENT_WINDOW_S = 2.0                                       # a gap this long is heard as the music stopping under a voice
 SILENT_STEP_S = 0.25                                          # how far the window moves on, so a gap is found wherever it starts
 SILENT_BELOW_DB = -45.0                                       # the quietest 2 s of the library's good tracks measured -43 dB and up, a gap -47 and down
-MIN_KEPT_SHARE = 0.75                                         # a track that loses more than a quarter to its silent ends is made again; a choice, not measured
+STOPPED_WINDOW_S = 1.0                                        # a whole second with no sound at all is heard as the music stopping
+STOPPED_BELOW_DB = -60.0                                      # no sound at all: the held pauses of the library's piano tracks measured -51 dB and up
+MIN_KEPT_SHARE = 0.75                                        # a track that loses more than a quarter to its silent ends is made again; a choice, not measured
 MAX_TRIES = 3                                               # each try makes other music from the same words; a choice, not measured
 FFMPEG_TIMEOUT_S = 600
 
@@ -93,12 +95,13 @@ def add_entry_to_index_text(index_text: str,
     return added_text
 
 
-def _is_silent(samples: np.ndarray) -> bool:
-    """Tell me whether this piece of the sound is so quiet that it is heard as no music."""
+def _is_silent(samples: np.ndarray,
+               below_db: float = SILENT_BELOW_DB) -> bool:
+    """Tell me whether this piece of the sound is quieter than `below_db`, so that it is heard as no music."""
 
     loudness = float(np.sqrt(np.mean(samples ** 2)))          # the piece's mean loudness, 1.0 the loudest a file holds
 
-    return 20 * np.log10(max(loudness, 1e-9)) < SILENT_BELOW_DB
+    return 20 * np.log10(max(loudness, 1e-9)) < below_db
 
 
 def _cut_silent_ends(sound_file: Path) -> float:
@@ -118,13 +121,14 @@ def _cut_silent_ends(sound_file: Path) -> float:
 
 
 def _find_silent_second(sound_file: Path) -> float | None:
-    """Give me the second a silent stretch of the sound starts at, or None when it has none."""
+    """Give me the second a silent stretch of the sound starts at, two quiet seconds or one with no sound at all, or None."""
 
     samples, rate = soundfile.read(file=str(sound_file), dtype="float32", always_2d=True)
-    window_length = int(SILENT_WINDOW_S * rate)
-    for start in range(0, len(samples) - window_length + 1, int(SILENT_STEP_S * rate)):
-        if _is_silent(samples=samples[start:start + window_length]):
-            return start / rate
+    for window_seconds, below_db in ((SILENT_WINDOW_S, SILENT_BELOW_DB), (STOPPED_WINDOW_S, STOPPED_BELOW_DB)):
+        window_length = int(window_seconds * rate)
+        for start in range(0, len(samples) - window_length + 1, int(SILENT_STEP_S * rate)):
+            if _is_silent(samples=samples[start:start + window_length], below_db=below_db):
+                return start / rate
 
     return None
 

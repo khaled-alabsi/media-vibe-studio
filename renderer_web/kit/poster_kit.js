@@ -26,6 +26,7 @@
   const LABEL_GAP_PX = 36;                // between a place and a year on one line
   const CHIN_ROOM_PX = 40;                // the room kept free under a large face's chin
   const SMALLEST_LABEL_SHARE = 0.59;      // a place or a year shrinks to this much of its size at most, to stand clear of a face
+  const HAIR_SHARE = 0.4;               // the hair over a face, as a share of the face's height: words above a face stand clear of it where they can
 
   const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
   const ease = (value) => {
@@ -208,6 +209,7 @@
     labelList: [{key: "place", px: LABEL_PX.place}, {key: "year", px: LABEL_PX.year, alonePx: LABEL_PX.yearAlone, className: "is-yellow"}],
     labelSeconds: LABEL_SECONDS,
     firstShare: 0.45,                      // how far the change to the first photo has come as the scene starts; 1: the photo stands there
+    isCentred: false,                      // true: the words stand in the frame's middle, else at the safe frame's left edge
     isAlwaysDrawn: false,                  // true: `drawChange` draws a standing photo too, with a share of 1
     loadFont: (data) => loadLettering(data.genre),
     printPhoto: (canvas, photo) => printTint(canvas, photo.tint),
@@ -217,7 +219,7 @@
 
   // The page of a tool that shows one photo after the other. data: {genre, photos: [{id, src, tint, aim, place, year}]}; events: show, and one for each
   // word of the look's `labelList` (each names one photo). `drawChange({context, width, height, drawBelow, drawTop, share, number, time, faceBoxes})` draws
-  // the moment one photo gives way to the next: `drawTop` draws the photo that was there (the bare paper before the first one), `drawBelow` the one that
+  // the moment one photo gives way to the next (`photo` is the one that comes, `photoBefore` the one that was there): `drawTop` draws the photo that was there (the bare paper before the first one), `drawBelow` the one that
   // comes, `share` runs from 0 to 1, `faceBoxes` ({top, below}) are the faces on both.
   function definePhotoRun({toolName, changeSeconds, drawChange, look = POSTER_LOOK, prepare = () => {}}) {
     D2V.defineTemplate(async ({timeline, kit}) => {
@@ -230,7 +232,7 @@
       const canvas = Object.assign(document.getElementById("picture"), {width, height});
       const context = canvas.getContext("2d");
       const grain = look.makeGrain?.(width, height);
-      prepare({timeline, width, height});
+      prepare({timeline, width, height, kit});
 
       // 1. The photos in the order they are shown: the first one from the scene's start, each other one from its `show`.
       const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
@@ -266,30 +268,34 @@
         }
         const boxList = [0, 0.5, 1].flatMap((share) => run.picture.listFaceBoxes(share));
         // the words stand as large as the room beside the faces lets them
-        const findTop = (blockWidth, blockHeight) => [SAFE.bottom - blockHeight, SAFE.top].find((top) => boxList.every(
-          (box) => box.bottom < top || box.top > top + blockHeight || box.left > SAFE.side + blockWidth || box.right < SAFE.side));
+        const findLeft = (blockWidth) => (look.isCentred ? Math.round((width - blockWidth) / 2) : SAFE.side);
+        const findTop = (blockWidth, blockHeight, hairShare) => [SAFE.bottom - blockHeight, SAFE.top].find((top) => boxList.every(
+          (box) => box.bottom < top || box.top - hairShare * (box.bottom - box.top) > top + blockHeight || box.left > findLeft(blockWidth) + blockWidth || box.right < findLeft(blockWidth)));
         const heightList = () => lineList.map((line) => line.height);
         const widthList = () => lineList.map((line) => line.width);
         const sum = (list) => list.reduce((total, one) => total + one, 0);
         // one under the other, or, with less room, side by side on one line
-        const findPlace = () => {
-          const stackedTop = findTop(Math.max(...widthList()), sum(heightList()));
+        const findPlace = (hairShare) => {
+          const stackedTop = findTop(Math.max(...widthList()), sum(heightList()), hairShare);
           if (stackedTop !== undefined) {
             return {top: stackedTop, isRow: false};
           }
           const rowWidth = sum(widthList()) + LABEL_GAP_PX * (lineList.length - 1);
-          const rowTop = rowWidth > width - 2 * SAFE.side ? undefined : findTop(rowWidth, Math.max(...heightList()));
+          const rowTop = rowWidth > width - 2 * SAFE.side ? undefined : findTop(rowWidth, Math.max(...heightList()), hairShare);
 
           return rowTop === undefined ? null : {top: rowTop, isRow: true};
         };
         const fullSizeList = lineList.map((line) => line.size);
-        let place = findPlace();
-        for (let share = 0.9; !place && share >= SMALLEST_LABEL_SHARE; share -= 0.1) {
-          lineList.forEach((line, number) => {
-            line.element.style.fontSize = `${Math.floor(fullSizeList[number] * share)}px`;
-            Object.assign(line, {height: line.element.offsetHeight, width: line.element.offsetWidth});
-          });
-          place = findPlace();
+        let place = null;
+        // first clear of the hair at every size, then, where no size fits so, clear of the faces alone
+        for (const hairShare of [HAIR_SHARE, 0]) {
+          for (let share = 1; !place && share >= SMALLEST_LABEL_SHARE; share -= 0.1) {
+            lineList.forEach((line, number) => {
+              line.element.style.fontSize = `${Math.floor(fullSizeList[number] * share)}px`;
+              Object.assign(line, {height: line.element.offsetHeight, width: line.element.offsetWidth});
+            });
+            place = findPlace(hairShare);
+          }
         }
         if (!place) {
           throw new Error(`${toolName}: the photo "${run.id}" leaves no place for its words beside the face. Choose a photo with the face higher up, or leave its place and year out.`);
@@ -298,9 +304,10 @@
         const isLast = run === runList[runList.length - 1];
         const leaveAt = Math.min(isLast ? Infinity : run.end - changeSeconds + 0.15,Math.max(...lineList.map((line) => line.start)) + look.labelSeconds);
         let {top} = place;
-        let left = SAFE.side;
+        let left = findLeft(sum(widthList()) + LABEL_GAP_PX * (lineList.length - 1));
         const rowHeight = Math.max(...heightList());
         for (const line of lineList) {
+          left = place.isRow ? left : findLeft(line.width);
           const lineTop = place.isRow ? place.top + rowHeight - line.height : top;
           Object.assign(line.element.style, {left: `${left}px`, top: `${lineTop}px`});
           labelList.push({...line, runId: run.id, leaveAt, top: lineTop, left});
@@ -324,7 +331,7 @@
         if (share >= 1 && !look.isAlwaysDrawn) {
           drawRun();
         } else {
-          drawChange({context, width, height, share, number, time, drawBelow: drawRun, drawTop: () => (before ? before.picture.draw(context, readPush(before, time)) : drawPaper()),
+          drawChange({context, width, height, share, number, time, photo: run, photoBefore: before, drawBelow: drawRun, drawTop: () => (before ? before.picture.draw(context, readPush(before, time)) : drawPaper()),
                       faceBoxes: {below: run.picture.listFaceBoxes(readPush(run, time)), top: before ? before.picture.listFaceBoxes(readPush(before, time)) : []}});
         }
         if (grain) {

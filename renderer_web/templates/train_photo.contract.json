@@ -1,0 +1,71 @@
+{
+  "template": "train_photo",
+  "hint": "Photos through a night train's window, lit by a passing lamp, with a name on a station sign",
+  "use_for": "one to six photos that each fill the tall frame in the night train look, the opening on the person's face above all: a lamp comes near in the dark, its light crosses the wet glass from right to left, the few raindrops go and the photo stands clear, then it comes slowly closer; the next photo comes in the light of the next lamp at its `show`; a name or a place runs in as an enamel station sign at its `caption`. Tall video only. Needs photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a life's events in time order use `train_life`; for a photo that a part of needs a closer look, `spotlight_photo`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["photos"],
+    "properties": {
+      "photos": {
+        "title": "The photos",
+        "comes_with": "show, caption", "said_by": "show, caption", "pull_hint": "",
+        "item_name": {"word": "Photo", "boxes": ["caption"]},
+        "adds_line": {"words": "Add a name", "box": "caption"},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 6,
+        "shown_text": "id",
+        "description": "the photos in the order they come; the first comes as the scene starts",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "It fills the whole picture",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, large enough to fill the tall frame (at least 540 x 960); a wide photo is cut tall around its subject first"
+            },
+            "caption": {"title": "Name or place", "type": "string", "maxLength": 22, "hint": "For example Ada Example", "description": "a name or a place for the photo's station sign, as the voice says it; it shows only at its own `caption` event"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "show": {
+      "hint": "The photo comes in the light of the next lamp",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "a lamp passes from right to left and its light brings the named photo over the photo before it, first behind a misted glass, clear after about two seconds. The first photo comes as the scene starts; its `show` stands on the scene's first word. Put it on the word that starts what the photo shows"
+    },
+    "caption": {
+      "hint": "The photo's name runs in on a station sign",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "an enamel station sign with the named photo's name or place runs in from the right with the train's last metres and stands until the next photo comes; it stands low in the frame, above the subtitles, or higher when a face stands there. Put it on the word that says the name"
+    }
+  },
+  "design_notes": [
+    "For a person's opening, give one photo of the face or two, and put the name's `caption` on the very word that says the name.",
+    "The raindrops belong to the scene's first photo only, so use the tool once in a video for the opening and `train_life` for the events.",
+    "A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.",
+    "The sign never hangs over a face: a portrait so close that the face fills every height is refused, so cut such a photo wider or give it no caption."
+  ],
+  "example": {
+    "data": {"photos": [
+      {"id": "young", "src": "sample:example-young.jpg"},
+      {"id": "later", "src": "sample:example-later.jpg", "caption": "Ada Example"}
+    ]},
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["young"]},
+      {"animation": 2, "action": "show", "targets": ["later"]},
+      {"animation": 3, "action": "caption", "targets": ["later"]}
+    ]
+  }
+}

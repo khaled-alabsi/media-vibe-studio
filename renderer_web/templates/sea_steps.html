@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sea_steps</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+<link rel="stylesheet" href="../kit/sea_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script src="../kit/sea_kit.js"></script>
+<script>
+  // A part of a life as a walk along a beach: photographs lie on the sand one behind the other, and bare footprints go on beside them, step after step, to
+  // the next one. A place and a year are pressed into the sand under their photograph.
+  // data: {photos: [{id, src, aim, place, year}]}; events: show, place, year (each names one photo).
+  SeaKit.defineBeachRun({toolName: "sea_steps", listKey: "photos", mainKey: "place", smallKey: "year", direction: "up", hasSteps: true, travelSeconds: 1.9, print: {width: 766, height: 1070, middleY: 652}});
+</script>
+</body>
+</html>

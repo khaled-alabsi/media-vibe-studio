@@ -609,6 +609,55 @@ Actions:
 {"template":"dialogue","header":"Dialogue","web_data":{"characters":[{"id":"mia","name":"Mia","side":"left"},{"id":"sam","name":"Sam","side":"right"}],"lines":[{"id":"q","by":"mia","text":"Why is the site slow on Mondays?"},{"id":"a","by":"sam","text":"Everyone logs in at nine."}]},"animations":[{"animation":1,"events":[{"action":"enter","targets":["mia","sam"]}]},{"animation":2,"events":[{"action":"say","targets":["q"]}]},{"animation":3,"events":[{"action":"say","targets":["a"]}]}]}
 ```
 
+## `duel_files`
+
+Use for: the real facts of each fighter before an imagined fight, in one scene: a page for each, coming in from the right one after the other, with the name in the fighter's colour, one or two real photos that keep their own shape and are never cut, and up to four fact plates (a label and a value) that slide in as they are said; a third page with the closest real test keeps the colour of neither. Tall video only. Needs free photos as the request's pictures (`resource:<file>`). For the two together use `duel_poster`.
+
+`web_data` shape:
+
+```json
+{"required":["tag","pages"],"properties":{"tag":{"type":"string","minLength":1,"maxLength":22},"pages":{"type":"array","minItems":1,"maxItems":4,"description":"the pages in the order they come in","items":{"required":["id","name","side","photos"],"properties":{"id":"<id>","name":{"type":"string","minLength":1,"maxLength":20},"side":{"type":"string","enum":["first","second","evidence"]},"photos":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","src"],"properties":{"id":"<id>","src":{"type":"string","description":"`resource:<file>`: one of the request's pictures"}}}},"facts":{"type":"array","maxItems":4,"items":{"required":["id","label","value"],"properties":{"id":"<id>","label":{"type":"string","maxLength":14},"value":{"type":"string","maxLength":20}}}}}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<id>`: `{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24}`
+
+Ids:
+- page: pages[].id
+- photo: pages[].photos[].id
+- fact: pages[].facts[].id
+
+Actions:
+- `open` (targets: one page id): the named page slides in and the one before leaves to the left; its first photo stands with it. Put it on the word that names that fighter, the first page on the scene's first word
+- `photo` (targets: one photo id): the named photo of the open page rises over the one before. Put it on the words that speak of what it shows
+- `fact` (targets: one fact id): the named fact's plate slides in under the photo and stays. Put it on the word that says the value
+
+```json
+{"template":"duel_files","header":"Duel files","web_data":{"tag":"Imagined fight","pages":[{"id":"one","name":"Ada Fast","side":"first","photos":[{"id":"a","src":"sample:example-young.jpg"}],"facts":[{"id":"h","label":"Height","value":"170 cm"}]},{"id":"two","name":"Bo Tall","side":"second","photos":[{"id":"b","src":"sample:example-later.jpg"}],"facts":[{"id":"r","label":"Reach","value":"198 cm"}]}]},"animations":[{"animation":1,"events":[{"action":"open","targets":["one"]},{"action":"fact","targets":["h"]}]},{"animation":2,"events":[{"action":"open","targets":["two"]},{"action":"fact","targets":["r"]}]}]}
+```
+
+## `duel_poster`
+
+Use for: the opening and the closing question of a what-if fight: two pictures at opposite corners of the tall frame, the first top left and the second bottom right, each frame the shape of its picture so a real photo is never cut, its name beside it in the fighter's colour (teal, ember), a tag at the top (for example `Imagined fight`), and at `clash` a torn seam crosses the middle and VS slams in. Tall video only. Needs two pictures as the request's pictures (`resource:<file>`), each about 3:4 or taller; in the opening two real free photos in fighting poses, in the closing two drawings of the invented fighters. For facts about each fighter use `duel_files`.
+
+`web_data` shape:
+
+```json
+{"required":["fighters"],"properties":{"tag":{"type":"string","maxLength":22},"fighters":{"type":"array","minItems":2,"maxItems":2,"description":"the first stands top left, the second bottom right","items":{"required":["id","src","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, about 3:4 or taller"},"name":{"type":"string","minLength":1,"maxLength":18},"note":{"type":"string","maxLength":18}}}}}}
+```
+
+Ids:
+- fighter: fighters[].id
+
+Actions:
+- `show` (targets: one fighter id): the named fighter's frame flies in from its side with the name beside it, and stays. Put it on the word that names that fighter, the first one on the scene's first word
+- `clash` (targets: none): a torn seam draws across the middle and VS slams in. Put it on the word that sets the two against each other
+
+```json
+{"template":"duel_poster","header":"Duel poster","web_data":{"tag":"Imagined fight","fighters":[{"id":"one","src":"sample:example-young-tall.jpg","name":"Ada Fast","note":"Real photo"},{"id":"two","src":"sample:example-later-tall.jpg","name":"Bo Tall","note":"Real photo"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["one"]},{"action":"show","targets":["two"]}]},{"animation":2,"events":[{"action":"clash","targets":[]}]}]}
+```
+
 ## `duel_rows`
 
 Use for: two contenders compared row by row on one split screen, the left half blue and the right half orange: each row is a bar growing out from the middle (a number: hours, requirements, faults) or a tile (full, partly or broken); the row's name stands on the middle line.
@@ -629,6 +678,50 @@ Actions:
 
 ```json
 {"template":"duel_rows","header":"Duel rows","web_data":{"left":{"name":"Qwen3.8 27B"},"right":{"name":"Inkling 2 Mini"},"rows":[{"id":"build","label":"First build","left_value":7,"right_value":0,"left_text":"7 of 14","right_text":"0 of 14"},{"id":"round","label":"After round 1","left_value":13,"right_value":6,"left_text":"13 of 14","right_text":"6 of 14"}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"reveal"}]},{"animation":3,"events":[{"action":"highlight","targets":["round"]}]}]}
+```
+
+## `duel_strip`
+
+Use for: the drawn what-if fight told beat by beat in one long scene: the poster paper tears open onto a night, each beat is one drawing in a lit frame with a short label under it, at `show` the camera glides down to it, at `label` its label comes in, at `hit` the frame shakes and flashes, and a bar at the top moves towards whoever is ahead after that beat. Tall video only. Needs one drawing for each beat (`resource:<file>`), 7:9, of the invented fighters alone, with no words in it.
+
+`web_data` shape:
+
+```json
+{"required":["names","panels"],"properties":{"names":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string","minLength":1,"maxLength":12}},"panels":{"type":"array","minItems":3,"maxItems":14,"items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, about 896 x 1152"},"label":{"type":"string","maxLength":26},"lead":{"type":"number","minimum":-1,"maximum":1}}}}}}
+```
+
+Ids:
+- panel: panels[].id
+
+Actions:
+- `show` (targets: one beat id): the camera glides down to the named drawing and the bar moves to its `lead`.The first beat's `show` stands on the scene's first word. Put each on the word that starts the beat
+- `label` (targets: one beat id): the label under the named drawing comes in. Put it on the word the label repeats or sums up, so it is never read before it is said
+- `hit` (targets: one beat id): the frame shakes and flashes once. Put it on the word that names the blow, only where a blow lands
+
+```json
+{"template":"duel_strip","header":"Duel strip","web_data":{"names":["Fast","Tall"],"panels":[{"id":"one","src":"sample:example-young-tall.jpg","label":"They meet","lead":0},{"id":"two","src":"sample:example-later-tall.jpg","label":"The reach holds","lead":0.6},{"id":"three","src":"sample:example-young-tall.jpg","label":"Speed answers","lead":-0.4}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["one"]},{"action":"label","targets":["one"]}]},{"animation":2,"events":[{"action":"show","targets":["two"]},{"action":"label","targets":["two"]}]},{"animation":3,"events":[{"action":"show","targets":["three"]},{"action":"hit","targets":["three"]}]}]}
+```
+
+## `duel_verdict`
+
+Use for: the decision of a what-if fight: at `crown` the winner's drawing swings onto a card in turning light under a title, at each `reason` a reason plate slides in under it, and at `turn` the card turns over to the other fighter under a title that names other rules, with one line saying why. Tall video only. Needs two drawings of the invented fighters (`resource:<file>`), 7:9. For the fight itself use `duel_strip`.
+
+`web_data` shape:
+
+```json
+{"required":["title","winner","reasons","other_title","other","other_text"],"properties":{"title":{"type":"string","maxLength":22},"winner":{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`"}}},"reasons":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","maxLength":30}}}},"other_title":{"type":"string","maxLength":22},"other":{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`"}}},"other_text":{"type":"string","maxLength":30}}}
+```
+
+Ids:
+- reason: reasons[].id
+
+Actions:
+- `crown` (targets: none): the winner's drawing swings in on its card with the title. Put it on the word that names the winner
+- `reason` (targets: one reason id): the named reason's plate slides in under the card. Put it on the words that give that reason
+- `turn` (targets: none): the card turns over to the other fighter, the title changes to `other_title`, the reasons leave and `other_text` comes. Put it on the words that change the rules
+
+```json
+{"template":"duel_verdict","header":"Duel verdict","web_data":{"title":"Fast wins","winner":{"src":"sample:example-young-tall.jpg"},"reasons":[{"id":"legs","text":"Kicks reach further"}],"other_title":"In a ring","other":{"src":"sample:example-later-tall.jpg"},"other_text":"Tall wins"},"animations":[{"animation":1,"events":[{"action":"crown","targets":[]},{"action":"reason","targets":["legs"]}]},{"animation":2,"events":[{"action":"turn","targets":[]}]}]}
 ```
 
 ## `face_off`
@@ -1791,6 +1884,109 @@ Actions:
 {"template":"place_dive","header":"Place dive","web_data":{"name":"Santorini","country":"Greece","lat":36.4,"lon":25.43,"pictures":[{"id":"region","src":"sample:example-space-region.jpg","width_km":150},{"id":"island","src":"sample:example-space-place.jpg","width_km":60}]},"animations":[{"animation":1,"events":[{"action":"country","targets":[]}]},{"animation":2,"events":[{"action":"map","targets":[]},{"action":"zoom","targets":["region"]}]},{"animation":3,"events":[{"action":"zoom","targets":["island"]},{"action":"name","targets":[]}]}]}
 ```
 
+## `popup_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the pop-up book look: the person stands on an evening page between paper trees under the moon; at the words of the death (`remember`) the trees and the hills fold away, and a paper sign with the name, the years (born to died) and the place stands up before them; after that up to two more photos (the funeral, a friend, the grave) may stand up as cards in the person's place at their `show`, while the sign stays. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), whole or cut out, with room under the chin. Fits only the death of the video's own person, once in a video; in the comic look use `comic_farewell`, in the jewel case look `jewel_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person cut out on a clear (see-through) ground as a PNG of at least 420 x 480 pixels, who then stands on the page as a paper figure, or a whole photo of at least 400 x 450 pixels, which stands there as a card"},"name":{"type":"string","maxLength":40,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"place":{"type":"string","maxLength":28,"description":"where the person died, when the voice says it"},"photos":{"type":"array","minItems":1,"maxItems":2,"description":"up to two photos for the sentences after the death, in the order they come","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a little taller than wide, at least 400 x 450 pixels; what it shows stands in its upper three quarters"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `remember` (targets: none): the paper trees fold away, then the hills behind them, until the person stands alone under the moon; then a sign with the name, the years and the place stands up before them and stays to the scene's end. Put it on the words of the death; before it the person stands between the trees. The sign comes in the last third of its seconds, so leave at least 3 seconds of the scene after it Event settings, optional: `seconds` (how long the scenery takes to fold away, 3.2 s without it).
+- `show` (targets: one photo id): the paper that stands there folds down and the named photo stands up in its place as a card, while the sign stays. Put it on the word that starts what the photo shows, after the `remember` has ended; the page refuses one that comes sooner
+
+```json
+{"template":"popup_farewell","header":"Popup farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"place":"Lisbon","photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":2,"events":[{"action":"show","targets":["friend"]}]}]}
+```
+
+## `popup_life`
+
+Use for: the events of a life or of one part of it in time order, one photo to an event, in the pop-up book look: at each `show` a page falls towards the viewer and lies down as the ground, paper scenery stands up on it (a street, a desert town, the sea, a stage), the person stands in it as a cut-out paper figure or as a photo card, and the year stands up on a paper sign; at `caption` a ribbon with a place or a name stands up, and at `whole` the last page falls with every event on it as a small card. Tall video only. Needs two to nine photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one. In a light look use `year_ruler`, in the comic look `comic_page`, in the jewel case look `jewel_necklace`, in a dark look `film_reel`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":2,"maxItems":9,"description":"the photos in time order, one to an event; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person of this event cut out on a clear (see-through) ground as a PNG of at least 430 x 520 pixels, who then stands in the scenery as a paper figure, or a whole photo of at least 400 x 490 pixels, a little taller than wide, which stands there as a card"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year of the event the voice tells over this photo, as the voice says it; left out when the voice says no year there, and the page then has no year"},"caption":{"type":"string","maxLength":22,"description":"a place or a name of this event for its ribbon: one the voice says over this photo or leaves out, never the sentence's own words"},"scenery":{"type":"string","enum":["space","west","city","night","sea","sky","country","snow","stage"],"description":"the paper scenery of this event's page: space is a strange planet, west a desert town, city a street by day, night a street by night, sea waves, sky mountains and clouds, country hills and a fence, snow white mountains, stage a theatre with red curtains; left out, each page takes the next one"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `show` (targets: one frame id): a page falls towards the viewer in about 0.7 seconds, the page before folds away under it, and the named event stands up on it with its scenery; the sign with its year stands up right after. Put it on the word that starts the event. The first event's page is there from the scene's start; a `show` on it brings its year in at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said)
+- `caption` (targets: one frame id): a paper ribbon with the named event's place or name stands up at the page's front edge and leaves with its page. Put it on the word that names the place or the person
+- `whole` (targets: none): the last page falls, and every event stands up on it as a small card, in rows and in time order, each with its year. Use it once, on the scene's last sentence, which sums the events up or leads on from them; leave at least 3 seconds after it
+
+```json
+{"template":"popup_life","header":"Popup life","web_data":{"frames":[{"id":"start","src":"sample:example-photo.jpg","year":1958,"caption":"Lisbon","scenery":"sea"},{"id":"break","src":"sample:example-young.jpg","year":1967,"scenery":"stage"},{"id":"later","src":"sample:example-later.jpg","year":1972,"caption":"Rome","scenery":"city"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["start"]},{"action":"caption","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["break"]},{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"whole","targets":[]}]}]}
+```
+
+## `popup_photo`
+
+Use for: one to six photos in the pop-up book look, the opening on the person's face above all: a page falls, and on it stands one large photo card before paper sun rays; at each `show` a paper tab beside the card is pulled and the card's slats turn over one after the other until the next photo stands there; a name or a place stands up on a paper ribbon at its `caption`. Made for a turn from one side of a person to the other: the serious face, then the laughing one. Tall video only. Needs photos as the request's pictures (`resource:<file>`), whole photos or people cut out on a clear ground. For a life's events in time order use `popup_life`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":6,"description":"the photos in the order they come; the first stands on the page as the scene starts","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of at least 430 x 500 pixels, a little taller than wide, or a person cut out on a clear (see-through) ground as a PNG, who then stands on dotted paper"},"caption":{"type":"string","maxLength":22,"description":"a name or a place for the photo's ribbon, as the voice says it; it shows only at its own `caption` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the paper tab beside the card slides out and the card's ten slats turn over from the top down until the named photo stands there, in about 0.9 seconds. The first photo stands there as the scene starts; its `show` stands on the scene's first word. Put it on the word that starts what the photo shows
+- `caption` (targets: one photo id): a paper ribbon with the named photo's name or place stands up before the card's lower edge and stays until the next photo comes. Put it on the word that says the name
+
+```json
+{"template":"popup_photo","header":"Popup photo","web_data":{"photos":[{"id":"young","src":"sample:example-young.jpg"},{"id":"later","src":"sample:example-later.jpg","caption":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["young"]}]},{"animation":2,"events":[{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"caption","targets":["later"]}]}]}
+```
+
+## `popup_quote`
+
+Use for: the person's own words in the pop-up book look: the photo stands on its page as one tall card while the voice leads into the quote; at `show` the card draws up, and a strip of paper folds open downward under it, one fold for each line of the words. Tall video only. Needs the exact words and one whole photo of the person who said them as one of the request's pictures (`resource:<file>`), the face in its upper half. In the comic look use `comic_quote`, in the jewel case look `jewel_quote`; for words with no photo, or in another look, `text_card`.
+
+`web_data` shape:
+
+```json
+{"required":["src","text"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person who said the words, at least 430 x 580 pixels, taller than wide, with room round the face: once the strip hangs under it, the card shows a part of it that is wider than high"},"text":{"type":"string","minLength":8,"maxLength":180,"description":"the person's exact words, without quotation marks: the strip writes them itself"}}}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): the photo card draws up into the upper half, and from about half a second on the paper strip folds open under it, one fold for each line of the words, over the event's seconds; all stay to the scene's end. Put it on the lead-in's last words, just before the quote is spoken, and give `seconds` about the time the quote takes to be spoken Event settings, optional: `seconds` (how long the strip takes to fold open, 3 s without it).
+
+```json
+{"template":"popup_quote","header":"Popup quote","web_data":{"src":"sample:example-photo.jpg","text":"I never learned to stand still, and I never wanted to."},"animations":[{"animation":1,"events":[{"action":"show","targets":[]}]}]}
+```
+
+## `popup_roles`
+
+Use for: the opening run over a person's best known roles in the pop-up book look, with no words and only the music: one page after the other falls towards the viewer and lies down as the ground, paper scenery stands up on it, and one paper thing of the role does something in it (it flies, rolls over, loops, drives in); the last page, the best known role, stays to the scene's end. Tall video only. Needs three to eight paper things made for this video as the request's pictures (`resource:<file>`), each on a clear ground, the best known role last. One animation with empty words; in a light look with film stills use `role_run`, in the comic look `comic_roles`, in the jewel case look `jewel_roles`, in a dark look `sketch_strip`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":3,"maxItems":8,"description":"the roles in the order their pages fall, the best known role last","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a PNG of about 900 x 600 pixels with one thing of the role as a flat paper cut-out on a clear (see-through) ground, made for this video; a picture with no clear ground stands on its page as a card instead"},"scenery":{"type":"string","enum":["space","west","city","night","sea","sky","country","snow","stage"],"description":"the paper scenery of the page: space is a strange planet, west a desert town, city a street by day, night a street by night, sea waves, sky mountains and clouds, country hills and a fence, snow white mountains, stage a theatre with red curtains; left out, each page takes the next one"},"act":{"type":"string","enum":["fly","roll","loop","drive","jump","shake"],"description":"what the thing does on its page: fly hovers in the air, roll turns upside down and stays so, loop flies one full circle, drive comes in from the left, jump hops, shake trembles; left out, each page takes the next one"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `run` (targets: none): the pages fall one after the other in their order, each in about 0.7 seconds, its scenery stands up and its thing acts; the first is almost down as the scene starts, and the last one stays while its thing goes on moving. With four pages and 6 seconds one falls every 1.5 seconds Event settings, optional: `seconds` (how long the whole run takes, 6 s without it).
+
+```json
+{"template":"popup_roles","header":"Popup roles","web_data":{"frames":[{"id":"first","src":"sample:example-photo.jpg","scenery":"space"},{"id":"second","src":"sample:example-young.jpg","scenery":"sea"},{"id":"third","src":"sample:example-later.jpg","scenery":"night","act":"shake"}]},"animations":[{"animation":1,"events":[{"action":"run","targets":[]}]}]}
+```
+
 ## `poster_column`
 
 Use for: a part of a life told over photos that fill the frame, in the concert-poster look: the photos are posters round an advertising column in the street, and at each `show` the column turns until the next one stands in front, flat and filling the frame; a place and a year are printed in poster letters under the face at their words and leave again (`place`, `year`). The calmest of the poster tools: fits several people, a family, a wedding, a loss. Tall video only. Needs one to six photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For the same in a dark look use `footage_mix`; the other poster tools change their photos in another way (`poster_fold`, `poster_tear`), so two scenes in a row never look alike.
@@ -2207,6 +2403,135 @@ Actions:
 {"template":"screen_recording","header":"Screen recording","web_data":{"src":"sample:screen-recording.mp4","clip_start":0,"speed":1,"marks":[{"id":"title-box","x":0.74,"y":0.18,"width":0.255,"height":0.09,"shape":"circle","kind":"strength","label":"The title counts its letters"},{"id":"make","x":0.88,"y":0.012,"width":0.083,"height":0.035,"shape":"arrow","kind":"fault","label":"Make sits far from the scenes"}],"texts":[{"id":"verdict","text":"Clear at first sight","place":"bottom_left","effect":"slide"}]},"animations":[{"animation":1,"events":[{"action":"title"},{"action":"play"}]},{"animation":2,"events":[{"action":"point","targets":["title-box"]},{"action":"zoom","targets":["title-box"]}]},{"animation":3,"events":[{"action":"zoom"},{"action":"point","targets":["make"]},{"action":"text","targets":["verdict"]}]}]}
 ```
 
+## `sea_dawn`
+
+Use for: a part of a story that goes from a night, a fear or hard work into the light, in the sea-and-daylight look: a photo marked `night` fills the frame in blue moonlight, and at its `dawn` the morning light climbs over it from below with rays of sun until it stands in its own colours; at each `show` a line of sunlight crosses the frame and leaves the next photo; a place and a year come up at their words and leave again (`place`, `year`). Fits work at night, a flight, a danger that ends well, a song about the morning. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a part of the story with no night use `sea_steps`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":8,"description":"the photos in the order the voice tells them; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"night":{"type":"boolean","description":"true for a photo that stands in blue moonlight until its `dawn`; only where the words speak of a night"},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): a line of sunlight crosses the frame from below and leaves the named photo behind it in about a second. Put it on the word the photo belongs to. The first photo stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `dawn` (targets: one photo id): the morning light climbs over the named photo from its lower edge in about three seconds, until it stands in its own colours. Only for a photo marked `night`; put it on the word that brings the morning, the help or the good end
+- `place` (targets: one photo id): the named photo's place comes up in foam-white letters under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it
+- `year` (targets: one photo id): the named photo's year comes up in the colour of sunlight, with its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year
+
+```json
+{"template":"sea_dawn","header":"Sea dawn","web_data":{"photos":[{"id":"harbour","src":"sample:example-photo.jpg","night":true},{"id":"later","src":"sample:example-later.jpg","place":"Lisbon","year":1947}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["harbour"]}]},{"animation":2,"events":[{"action":"dawn","targets":["harbour"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]},{"action":"place","targets":["later"],"at":0.4},{"action":"year","targets":["later"],"at":0.6}]}]}
+```
+
+## `sea_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the sea-and-daylight look: the photo lies large on the sand of a beach in its colours; at `remember` the camera draws back while the colours drain away, and the name and the years are pressed into the sand under it; at `wave` one wave runs up, takes the name along and runs back, and the photograph stays above dark wet sand. Tall video only, once in a video. Needs one photo of the person as the request's picture (`resource:<file>`), a calm portrait. Other light looks have `memorial_fade`, dark ones `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a calm portrait of at least 500 x 700 px; every face is kept whole"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"name":{"type":"string","maxLength":40,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"}}}
+```
+
+Ids:
+
+Actions:
+- `remember` (targets: none): the camera draws back from the photo in about two seconds, while its colours drain away; the name and the years are then pressed into the sand under it. Put it on the words of the death
+- `wave` (targets: none): one wave runs up over the name in under two seconds and back in about three; the photograph stays dry, and the sand under it is dark and wet with a last trace of the letters. Put it at least 5.5 seconds after `remember`, on the words of what stays of the person, and let the scene go on for at least 5 seconds
+
+```json
+{"template":"sea_farewell","header":"Sea farewell","web_data":{"src":"sample:example-later.jpg","name":"Ada Example","born":1931,"died":2019},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":3,"events":[{"action":"wave","targets":[]}]}]}
+```
+
+## `sea_prints`
+
+Use for: a singer's best-known songs or works, or two or three moments with a title each, in the sea-and-daylight look: a printed photograph with a white border lies on pale sand, and its title is pressed into the sand under it letter after letter (`title`), then a smaller line (`foot`); at each `show` the camera goes on over the sand to the next print beside it. Shows no record award. Tall video only. Needs one to five photos as the request's pictures (`resource:<file>`). Other looks have `sound_wave`, `poster_wall`, and in the dark `gold_disc_wall`, which shows gold records.
+
+`web_data` shape:
+
+```json
+{"required":["prints"],"properties":{"prints":{"type":"array","minItems":1,"maxItems":5,"description":"the prints in the order the voice tells them; the first lies on the sand from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, at least 800 px wide and 960 px tall"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the print's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"title":{"type":"string","maxLength":30,"description":"the song, the work or the name the voice says over this print; it needs its own `title` event"},"foot":{"type":"string","maxLength":26,"description":"a year or a few words the voice says; it needs its own `foot` event"}}}}}}
+```
+
+Ids:
+- print: prints[].id
+
+Actions:
+- `show` (targets: one print id): the camera goes on over the sand to the named print in a little over a second. The first print lies there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `title` (targets: one print id): the named print's title is pressed into the sand under it letter after letter in about a second and stays with its print. Put it on the word that says it
+- `foot` (targets: one print id): the named print's smaller line is pressed into the sand under its title and stays with its print. Put it on its word
+
+```json
+{"template":"sea_prints","header":"Sea prints","web_data":{"prints":[{"id":"first","src":"sample:example-young.jpg","title":"Home Again","foot":"1962"},{"id":"second","src":"sample:example-later.jpg","title":"The Long Road","foot":"1964"}]},"animations":[{"animation":1,"events":[{"action":"title","targets":["first"]}]},{"animation":2,"events":[{"action":"foot","targets":["first"]}]},{"animation":3,"events":[{"action":"show","targets":["second"]},{"action":"title","targets":["second"],"at":0.6},{"action":"foot","targets":["second"],"at":0.8}]}]}
+```
+
+## `sea_sand`
+
+Use for: a person's own words in the sea-and-daylight look: the photo fills the frame while the narrator leads in to the words; at `open` the sand of a beach comes up from the lower edge and buries the photo's lower part; at `print` the words are pressed into the sand letter after letter as the voice speaks them, then who said them. Tall video only. Needs one photo as the request's picture (`resource:<file>`). Other looks have `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words, alone or with the one they speak of"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle while the photo still fills the frame, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"words":{"type":"string","maxLength":120,"description":"the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks"},"who":{"type":"string","maxLength":30,"description":"the name of the person who said the words"}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the photo draws back in about two seconds until it stands in the upper half, and dry sand comes up over its lower edge. Put it on the last words before the quotation
+- `print` (targets: one of the names words and who): `words`: the words are pressed letter after letter over the time the voice speaks them, so put it at the start of the animation that speaks them; `who`: the name is pressed smaller under them
+
+```json
+{"template":"sea_sand","header":"Sea sand","web_data":{"src":"sample:example-photo.jpg","words":"I would do it all again.","who":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"print","targets":["words"]}]},{"animation":3,"events":[{"action":"print","targets":["who"]}]}]}
+```
+
+## `sea_shore`
+
+Use for: a singer's opening in the sea-and-daylight look: the portrait stands large in the sand of a beach from the first moment, while one wave runs back and leaves the sand under it smooth, dark and wet; into it the song (`song`) and the name (`name`) are pressed at their words and stay; at each `show` the next portrait comes softly in the first one's place. Tall video only. Needs one to three portraits as the request's pictures (`resource:<file>`), each face in the upper half. Other looks have `sound_bars`, `poster_print`, and in the dark `stage_bar`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":3,"description":"the portraits in the order the voice tells them; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame, the chin above its middle"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"song":{"type":"string","maxLength":22,"description":"the best-known song, said over this portrait; it needs its own `song` event"},"name":{"type":"string","maxLength":22,"description":"the singer's name, said over this portrait; it needs its own `name` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one portrait id): the named portrait comes softly in the place of the one before it, in a second; the words in the sand stay. The first portrait stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `song` (targets: one portrait id): the song is pressed in large letters into the sand the wave has left, letter after letter, and stays to the scene's end. Put it on the word that says it
+- `name` (targets: one portrait id): the name is pressed into the sand under the song, smaller, and stays. Put it on the word that says it
+
+```json
+{"template":"sea_shore","header":"Sea shore","web_data":{"photos":[{"id":"young","src":"sample:example-young.jpg","song":"Home Again"},{"id":"later","src":"sample:example-photo.jpg","name":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"song","targets":["young"]}]},{"animation":2,"events":[{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"name","targets":["later"]}]}]}
+```
+
+## `sea_steps`
+
+Use for: a part of a life told as a walk, in the sea-and-daylight look: large photographs lie one behind the other on the sand of a beach, and at each `show` bare footprints go on beside them, step after step, while the camera follows them to the next one; a place and a year are pressed into the sand under their photograph (`place`, `year`). Fits a beginning, a family, a meeting, a journey, the later years. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`). For a night or a danger that ends well use `sea_dawn`, for songs or works with a title `sea_prints`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":8,"description":"the photos in the order the voice tells them; the first lies on the sand from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, at least 720 px wide and 1020 px tall"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the photograph's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): bare footprints go on over the sand and the camera follows them to the named photo in about two seconds. Put it on the word the photo belongs to. The first photo lies there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `place` (targets: one photo id): the named photo's place is pressed into the sand under it letter after letter in about a second, and stays with its photo. Put it on the word that says it
+- `year` (targets: one photo id): the named photo's year is pressed into the sand, smaller under its place or alone in larger numerals, and stays with its photo. Put it on the first word of the year
+
+```json
+{"template":"sea_steps","header":"Sea steps","web_data":{"photos":[{"id":"start","src":"sample:example-photo.jpg","year":1947},{"id":"band","src":"sample:example-young.jpg","place":"Lisbon"},{"id":"later","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"year","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["band"]},{"action":"place","targets":["band"],"at":0.7}]},{"animation":3,"events":[{"action":"show","targets":["later"]}]}]}
+```
+
 ## `set_take`
 
 Use for: the opening on one photo of an actor, in a film set's own things: the photo fills the tall frame inside a camera viewfinder's corner marks with a red lamp, soft at first; the focus pulls sharp (`focus`); a white clapperboard comes up under the chin (`slate`), a marker writes one row at each sentence's own word (`write`), and the board claps and drops away (`clap`). Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with at least a third of the frame's height free under the chin, and the box of the face, which you read off the photo. The rows hold what the voice says in this scene and nothing else: the best known role, the surprising fact, the name. Leave `focus` out to show the photo sharp from the first frame, and give `slate` at the second sentence to let the photo stand whole and uncovered through the first.
@@ -2602,6 +2927,108 @@ Actions:
 
 ```json
 {"template":"tour_photos","header":"Tour photos","web_data":{"genre":"rock","stops":[{"id":"born","src":"sample:example-photo.jpg","year":1946,"place":"Lisbon","from":{"x":0.5,"y":0.35},"to":{"x":0.5,"y":0.55}},{"id":"band","src":"sample:example-photo.jpg","year":1970,"place":"London","from":{"x":0.45,"y":0.4},"to":{"x":0.5,"y":0.3}}]},"animations":[{"animation":1,"events":[{"action":"stop","targets":["born"]}]},{"animation":2,"events":[{"action":"stop","targets":["band"]}]}]}
+```
+
+## `train_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the night train look: the train rolls into a dark tunnel for two seconds, one more lamp brings the last photo; at the words of the death (`remember`) the colours leave the photo and the carriage's three lamps go out one after the other while the face stays in the light, and in the dark under it the name, the years (born to died) and the place come; after that up to two more photos (the funeral, a friend, the grave) may come at their `show`, while the name stays. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin. Fits only the death of the video's own person, once in a video; in the jewel case look use `jewel_farewell`, in the comic look `comic_farewell`, in a light look `memorial_fade`, in a dark look with no train `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person that fills the tall frame, the face in its upper part: the photo stays in the light in the upper half of the frame"},"name":{"type":"string","maxLength":40,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"place":{"type":"string","maxLength":28,"description":"where the person died, when the voice says it"},"photos":{"type":"array","minItems":1,"maxItems":2,"description":"up to two photos for the sentences after the death, in the order they come","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame (at least 540 x 960); what it shows stands in its upper half"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `remember` (targets: none): the colours leave the photo and the dark rises from below while the carriage's three lamps go out one after the other; then the name, the years and the place come one after the other and stay to the scene's end. Put it on the words of the death; the scene's first three seconds belong to the tunnel and the photo's coming, so one that stands sooner waits for them. The words come in the last third of its seconds, so leave at least 3 seconds of the scene after them Event settings, optional: `seconds` (how long the light takes to go, 3.2 s without it).
+- `show` (targets: one photo id): the named photo comes over the photo before it, grey as that one, in the light of one more lamp, while the name and the years stay. Put it on the word that starts what the photo shows, after the `remember` has ended; the page refuses one that comes sooner
+
+```json
+{"template":"train_farewell","header":"Train farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"place":"Lisbon","photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":3,"events":[{"action":"show","targets":["friend"]}]}]}
+```
+
+## `train_life`
+
+Use for: the events of a life or of one part of it in time order, one photo to an event, in the night train look: every event is a station whose photo fills the window in the light of its lamp, with its year on an enamel sign that hangs from above and its place on a second sign under it; before each `show` the train itself is seen on its way for about two seconds, a real-looking steam train, each time in another country (mills, a valley with a stone bridge, a river town, an ocean with palms, a big city, a desert, snow). Tall video only. Needs two to eight photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one. In the jewel case look use `jewel_necklace`, in a paper look `popup_life`, in a light look `year_ruler`, in the comic look `comic_page`, in a dark look with no train `film_reel`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":2,"maxItems":8,"description":"the photos in time order, one to an event; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of this event, large enough to fill the tall frame (at least 540 x 960); a wide photo is cut tall around its subject first"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year of the event the voice tells over this photo, as the voice says it; left out when the voice says no year there, and the station then has no year"},"caption":{"type":"string","maxLength":22,"description":"a place or a name of this event for its second sign: one the voice says over this photo or leaves out, never the sentence's own words"},"ride":{"type":"string","enum":["mills","valley","river","palms","city","desert","snow"],"description":"the country the train is seen in on its way to this station: one that fits the way there (`palms` before a life in California); left out, each station after the first takes the next one of this list that no station of the scene names. On the first station it opens the scene on the train"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `show` (targets: one frame id): the light of the station before stays behind, the train is seen on its way for about two seconds before this word, and at the word the named event's photo comes in the light of its lamp; its year's sign runs in right after. Put it on the word that starts the event. The first event's photo is there from the scene's start; a `show` on it brings its year in at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said). When the photo before has stood for less than about four and a half seconds, the new one follows it directly with no ride
+- `caption` (targets: one frame id): the named event's second sign with its place or name runs in under the year and leaves with the train. Put it on the word that names the place or the person
+
+```json
+{"template":"train_life","header":"Train life","web_data":{"frames":[{"id":"start","src":"sample:example-photo.jpg","year":1958,"caption":"Lisbon"},{"id":"break","src":"sample:example-young.jpg","year":1967},{"id":"later","src":"sample:example-later.jpg","year":1972,"caption":"Rome","ride":"river"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["start"]},{"action":"caption","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["break"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]},{"action":"caption","targets":["later"]}]}]}
+```
+
+## `train_photo`
+
+Use for: one to six photos that each fill the tall frame in the night train look, the opening on the person's face above all: a lamp comes near in the dark, its light crosses the wet glass from right to left, the few raindrops go and the photo stands clear, then it comes slowly closer; the next photo comes in the light of the next lamp at its `show`; a name or a place runs in as an enamel station sign at its `caption`. Tall video only. Needs photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a life's events in time order use `train_life`; for a photo that a part of needs a closer look, `spotlight_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":6,"description":"the photos in the order they come; the first comes as the scene starts","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame (at least 540 x 960); a wide photo is cut tall around its subject first"},"caption":{"type":"string","maxLength":22,"description":"a name or a place for the photo's station sign, as the voice says it; it shows only at its own `caption` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): a lamp passes from right to left and its light brings the named photo over the photo before it, first behind a misted glass, clear after about two seconds. The first photo comes as the scene starts; its `show` stands on the scene's first word. Put it on the word that starts what the photo shows
+- `caption` (targets: one photo id): an enamel station sign with the named photo's name or place runs in from the right with the train's last metres and stands until the next photo comes; it stands low in the frame, above the subtitles, or higher when a face stands there. Put it on the word that says the name
+
+```json
+{"template":"train_photo","header":"Train photo","web_data":{"photos":[{"id":"young","src":"sample:example-young.jpg"},{"id":"later","src":"sample:example-later.jpg","caption":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["young"]}]},{"animation":2,"events":[{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"caption","targets":["later"]}]}]}
+```
+
+## `train_quote`
+
+Use for: the person's own words in the night train look: their photo fills the window in a station's light while the voice leads into the quote; at `show` a printed paper ticket slides up from the sill, the conductor's hole is punched, and the words come on it line by line, the face above it. Tall video only. Needs the exact words and one photo of the person who said them as one of the request's pictures (`resource:<file>`), the face in its upper half with room under the chin. In the jewel case look use `jewel_quote`, in the comic look `comic_quote`; for words with no photo, or in another look, `text_card`.
+
+`web_data` shape:
+
+```json
+{"required":["src","text"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person who said the words, large enough to fill the tall frame (at least 540 x 960), the chest under the face: the ticket covers the frame's lower half"},"text":{"type":"string","minLength":8,"maxLength":180,"description":"the person's exact words, without quotation marks: the ticket writes them itself"}}}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): the ticket slides up from the window's sill, is punched, and from about 0.7 seconds on the words come in line by line over the event's seconds; all stay to the scene's end. Put it on the lead-in's last words, just before the quote is spoken, and give `seconds` about the time the quote takes to be spoken Event settings, optional: `seconds` (how long the lines take to come in, 2.4 s without it).
+
+```json
+{"template":"train_quote","header":"Train quote","web_data":{"src":"sample:example-photo.jpg","text":"I never learned to stand still, and I never wanted to."},"animations":[{"animation":1,"events":[{"action":"show","targets":[]}]}]}
+```
+
+## `train_roles`
+
+Use for: the opening run over a person's best known roles in the night train look, with no words and only the music: a red carriage rolls past a wet platform at night, in each lit window stands the thing of one role (a crown, a pair of scales, a rocket), the train slows, and it stands with the last window, the best known role, in the middle. Tall video only. Needs four to eight things made for this video as the request's pictures (`resource:<file>`), each a solid real-looking object on a clear ground, in the order their windows pass, the best known role last. One animation with empty words; in the jewel case look use `jewel_roles`, in a paper look `popup_roles`, in a light look `role_run`, in the comic look `comic_roles`, in a dark look `sketch_strip`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":4,"maxItems":8,"description":"the things in the order their windows pass, the best known role last: the train stands at its window","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a PNG of about 1200 x 1200 pixels with one solid thing of the role on a clear (see-through) ground, seen from the front and lit warm from above; the page cuts off the clear edge, sets the thing on the window's floor and puts the curtains in front of it"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `run` (targets: none): the scene comes out of the dark on the moving train, window after window passes from left to right, the train slows and stands with the last window in the middle when the run's seconds are over; the camera then comes to rest and the window stays to the scene's end. Six windows in 4 seconds is the pace the eye can follow Event settings, optional: `seconds` (how long until the train stands, 4 s without it).
+
+```json
+{"template":"train_roles","header":"Train roles","web_data":{"frames":[{"id":"first","src":"sample:example-photo.jpg"},{"id":"second","src":"sample:example-young.jpg"},{"id":"third","src":"sample:example-later.jpg"},{"id":"fourth","src":"sample:example-young.jpg"}]},"animations":[{"animation":1,"events":[{"action":"run","targets":[]}]}]}
 ```
 
 ## `transcript_quote`

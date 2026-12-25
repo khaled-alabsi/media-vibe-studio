@@ -83,6 +83,10 @@ ASSET_FILES = (
     AssetFileSpec("fonts/PlayfairDisplay-Variable.ttf",
                   "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf",
                   "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6"),
+    # the letters of the pop-up book look (`renderer_web/kit/popup_kit.css`), OFL-1.1
+    AssetFileSpec("fonts/LilitaOne-Regular.ttf",
+                  "https://github.com/google/fonts/raw/main/ofl/lilitaone/LilitaOne-Regular.ttf",
+                  "f5b641c45c69d772ee4eda687bc9fda411d5cad6b0b45371491da4580cbc8d59"),
     # the letters of an Arabic video's subtitles and on-screen words (Inter has none): Amiri (OFL-1.1, The Amiri Project
     # Authors), which holds every joined letter form the subtitle pictures are drawn with
     AssetFileSpec("fonts/Amiri-Regular.ttf",

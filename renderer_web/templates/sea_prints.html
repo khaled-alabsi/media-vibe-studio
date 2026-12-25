@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sea_prints</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+<link rel="stylesheet" href="../kit/sea_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script src="../kit/sea_kit.js"></script>
+<script>
+  // Large photographs side by side on a beach: the camera goes on over the sand from one to the next, and each one's title is pressed into the sand under it.
+  // data: {prints: [{id, src, aim, title, foot}]}; events: show, title, foot (each names one print).
+  SeaKit.defineBeachRun({toolName: "sea_prints", listKey: "prints", mainKey: "title", smallKey: "foot", direction: "right", travelSeconds: 1.3, print: {width: 900, height: 1070, middleY: 652}});
+</script>
+</body>
+</html>

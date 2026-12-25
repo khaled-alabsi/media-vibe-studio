@@ -1,0 +1,8 @@
+{
+  "short": "the imagined part as turns, each following from the one before",
+  "does": "Plans the imagined part turn by turn: what one does, what the other does, what has changed and which trait it comes from, with who leads after each.",
+  "runner": "worker",
+  "reads": ["feature-sheet", "outcome"],
+  "writes": ["turns"],
+  "parts": ["Turns"]
+}

@@ -43,8 +43,8 @@ def wanted_marks(data: dict, list_paths: list[str]) -> list[str]:
 
 
 # the second a line is read at where it is gone at the scene's end: a photo's pass is pulled up about three seconds after it came, and a
-# locket's plate closes when the camera goes on along the necklace
-LINE_MOMENTS = {"tour_photos": 2.0, "jewel_necklace": 2.0}
+# locket's plate closes when the camera goes on along the necklace, and a paper ribbon goes with its page
+LINE_MOMENTS = {"tour_photos": 2.0, "jewel_necklace": 2.0, "popup_life": 2.0}
 # tool: the lists and the single words its picture shows
 MARKED = {
     "agenda": ["stops"],
@@ -108,6 +108,16 @@ MARKED_AT_THE_END = {
     "jewel_necklace": ["frames.0", "frames.0.year", "frames.2", "frames.2.year"],
     "jewel_quote": ["src", "text"],
     "jewel_farewell": ["photos.0", "name", "born", "died", "place"],
+    "popup_roles": ["frames.2"],
+    "popup_photo": ["photos.1", "photos.1.caption"],
+    "popup_life": ["frames.0", "frames.0.year", "frames.2", "frames.2.year"],
+    "popup_quote": ["src", "text"],
+    "popup_farewell": ["photos.0", "name", "born", "died", "place"],
+    "train_roles": ["frames.3"],
+    "train_photo": ["photos.1", "photos.1.caption"],
+    "train_life": ["frames.2", "frames.2.year", "frames.2.caption"],
+    "train_quote": ["src", "text"],
+    "train_farewell": ["photos.0", "name", "born", "died", "place"],
     "poster_print": ["src", "song", "name"],
     "poster_fold": ["photos.2"],
     "poster_tear": ["photos.2"],
@@ -123,6 +133,12 @@ MARKED_AT_THE_END = {
     "sound_string": ["photos.2"],
     "sound_wave": ["songs.1", "songs.1.title", "songs.1.year"],
     "sound_quote": ["src", "words", "who"],
+    "sea_shore": ["photos.1", "photos.1.name"],
+    "sea_steps": ["photos.2"],
+    "sea_farewell": ["src"],
+    "sea_dawn": ["photos.1", "photos.1.place", "photos.1.year"],
+    "sea_prints": ["prints.1", "prints.1.title", "prints.1.foot"],
+    "sea_sand": ["src", "words", "who"],
 }
 
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out
@@ -237,8 +253,8 @@ def test_no_tool_leaves_its_picture_without_marks_defect():
     unmarked_list = []
     for contract_path in sorted(TEMPLATES.glob("*.contract.json")):
         page = (TEMPLATES / contract_path.name.replace(".contract.json", ".html")).read_text(encoding="utf-8")
-        # `definePhotoRun` is the whole page of three poster tools and marks what it draws
-        if not any(call in page for call in ("kit.markField(", "kit.makeMarkLayer(", "data-piece", "PosterKit.definePhotoRun(")):
+        # `definePhotoRun` and `defineBeachRun` are the whole page of some tools and mark what they draw
+        if not any(call in page for call in ("kit.markField(", "kit.makeMarkLayer(", "data-piece", "PosterKit.definePhotoRun(", "SeaKit.defineBeachRun(")):
             unmarked_list.append(contract_path.name.split(".")[0])
     harness.check("every tool marks the things on its picture", not unmarked_list, f"these mark nothing: {unmarked_list}")
 

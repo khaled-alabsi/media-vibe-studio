@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>train_photo</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/train_kit.css">
+</head>
+<body>
+<!-- Photos through the window of a night train: a station's lamp comes near in the dark, its light crosses the wet glass, the few drops go
+     and the photo fills the frame. The next photo comes in the light of the next lamp. A name runs in as an enamel station sign. -->
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/train_kit.js"></script>
+<script>
+  // data: {photos: [{id, src, caption}]}, in the order they come; the first comes as the scene starts.
+  // events: show (one photo: it comes in the light of the next lamp), caption (one photo: its sign runs in).
+  const {ARRIVE_SECONDS, COME_SECONDS, SIGN_COME_SECONDS, SIGN_GO_SECONDS, mix, findShare, loadStation, findFaceBoxes, makeJourney, makeDrops, drawDrops, drawGlass,
+         makeSign, placeSign, findFreeTop, loadLetters} = TrainKit;
+  const SIGN_PX = 128;                     // the sign's letters; a longer name is written smaller
+  const PLACE_COUNT = 9;                   // how many heights are tried for the sign, from low to high
+  const DROP_SEED = 23757;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const area = kit.contentArea();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const room = document.getElementById("room");
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+
+    // 1. The photos and when each one comes.
+    const photoList = [];
+    for (const photo of data.photos) {
+      const station = await loadStation({kit, data, source: photo.src, toolName: "train_photo", photoName: `the photo ${photo.id}`, width: FRAME_W, height: FRAME_H});
+      photoList.push({...photo, station, start: 0, captionAt: Infinity, ride: null});
+    }
+    const photoById = new Map(photoList.map((photo) => [photo.id, photo]));
+    for (const event of timeline.events) {
+      const photo = photoById.get(event.targets[0]);
+      if (event.action === "caption") {
+        photo.captionAt = kit.findEventStart(timeline, event);
+      } else if (event.action === "show" && photo !== photoList[0]) {
+        photo.start = kit.findEventStart(timeline, event);        // the first photo comes as the scene starts, whatever word its `show` stands on
+      }
+    }
+    const stopList = photoList.filter((photo, number) => number === 0 || photo.start > 0).sort((one, other) => one.start - other.start);
+    const journey = makeJourney({context, width: FRAME_W, height: FRAME_H, stopList, sceneEnd});
+    const drops = makeDrops(stopList[0].station, FRAME_W, FRAME_H, DROP_SEED);
+
+    // 2. The signs: each as low in the frame as no face lies under it while it stands.
+    for (const photo of stopList.filter((one) => one.caption && one.captionAt < one.end)) {
+      const sign = makeSign(room, photo.caption, SIGN_PX, area.width);
+      const box = {left: (FRAME_W - sign.offsetWidth) / 2, width: sign.offsetWidth, height: sign.offsetHeight};
+      const [highest, lowest] = [area.top, area.bottom - box.height];
+      const topList = Array.from({length: PLACE_COUNT}, (_, number) => mix(lowest, highest, number / (PLACE_COUNT - 1)));
+      const top = findFreeTop({station: photo.station, findPlaceAt: (time) => journey.findState(Math.min(time, photo.end - 0.001)).place, from: photo.captionAt,
+                               until: photo.end, box, topList});
+      if (top === undefined) {
+        throw new Error(`train_photo: the sign "${photo.caption}" would hang over a face at every height of ${photo.id}; choose a photo cut wider round the person, or leave its caption out`);
+      }
+      Object.assign(photo, {sign, signBox: {...box, top}});
+      kit.registerText(`caption-${photo.id}`, sign);
+      const field = `photos.${photoList.indexOf(photo)}`;
+      kit.markField(sign, field, `${field}.caption`);
+    }
+
+    // 3. One moment.
+    const drawMoment = async (time) => {
+      const state = await journey.draw(time);
+      const photo = state.stop;
+      const wet = state.number === 0 ? 1 - state.clear : 0;
+      if (wet > 0) {
+        drawDrops(context, drops, wet, time);
+      }
+      drawGlass(context, FRAME_W, FRAME_H, time, [1, 1, 1].map((lit) => lit * (state.number > 0 ? 1 : state.came)));
+      for (const one of stopList.filter((other) => other.sign)) {
+        placeSign(one.sign, {...one.signBox, come: findShare(time, one.captionAt, SIGN_COME_SECONDS),
+                             go: one.end < sceneEnd ? findShare(time, one.end - SIGN_GO_SECONDS, SIGN_GO_SECONDS) : 0, width: FRAME_W});
+      }
+      const field = `photos.${photoList.indexOf(photo)}`;
+      kit.markField(canvas, field, `${field}.src`);
+      // what a test or a reviewer reads off the page
+      window.trainPhotoState = {time, photoId: photo.id, came: state.came, clear: state.clear, wet, dropCount: drops.dropList.length,
+                                sign: photo.sign && time >= photo.captionAt ? {...photo.signBox, text: photo.caption} : null,
+                                faceBoxList: findFaceBoxes(photo.station.faceList, state.place), place: state.place, frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    await drawMoment(0);
+    console.log(`train_photo: ${stopList.length} of ${photoList.length} photos shown`);
+
+    // 4. The layout report looks at the picture once each photo is clear and once each sign stands.
+    for (const event of timeline.events) {
+      const seconds = event.action === "show" ? ARRIVE_SECONDS : SIGN_COME_SECONDS;
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, kit.findEventStart(timeline, event) + seconds + 0.1));
+    }
+    if (timeline.events.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, Math.max(ARRIVE_SECONDS, COME_SECONDS) + 0.1));
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+{
+  "template": "train_life",
+  "hint": "A life as a journey by night train: each event is a station, with another country between two",
+  "use_for": "the events of a life or of one part of it in time order, one photo to an event, in the night train look: every event is a station whose photo fills the window in the light of its lamp, with its year on an enamel sign that hangs from above and its place on a second sign under it; before each `show` the train itself is seen on its way for about two seconds, a real-looking steam train, each time in another country (mills, a valley with a stone bridge, a river town, an ocean with palms, a big city, a desert, snow). Tall video only. Needs two to eight photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one. In the jewel case look use `jewel_necklace`, in a paper look `popup_life`, in a light look `year_ruler`, in the comic look `comic_page`, in a dark look with no train `film_reel`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The events' photos",
+        "comes_with": "show, caption", "said_by": "show, caption", "pull_hint": "",
+        "item_name": {"word": "Event", "boxes": ["year", "caption"]},
+        "adds_line": {"words": "Add a place", "box": "caption"},
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 8,
+        "shown_text": "id",
+        "description": "the photos in time order, one to an event; the first is on screen from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "A photo of this event; it fills the whole picture",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a photo of this event, large enough to fill the tall frame (at least 540 x 960); a wide photo is cut tall around its subject first"
+            },
+            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year of the event the voice tells over this photo, as the voice says it; left out when the voice says no year there, and the station then has no year"},
+            "caption": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "For example Rome", "description": "a place or a name of this event for its second sign: one the voice says over this photo or leaves out, never the sentence's own words"},
+            "ride": {"title": "The country the train rides through before it", "type": "string", "enum": ["mills", "valley", "river", "palms", "city", "desert", "snow"], "hint": "Leave it out for a new country each time", "description": "the country the train is seen in on its way to this station: one that fits the way there (`palms` before a life in California); left out, each station after the first takes the next one of this list that no station of the scene names. On the first station it opens the scene on the train"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "show": {
+      "hint": "The train rides on and arrives at the event's station",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the light of the station before stays behind, the train is seen on its way for about two seconds before this word, and at the word the named event's photo comes in the light of its lamp; its year's sign runs in right after. Put it on the word that starts the event. The first event's photo is there from the scene's start; a `show` on it brings its year in at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said). When the photo before has stood for less than about four and a half seconds, the new one follows it directly with no ride"
+    },
+    "caption": {
+      "hint": "The event's second sign runs in",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the named event's second sign with its place or name runs in under the year and leaves with the train. Put it on the word that names the place or the person"
+    }
+  },
+  "design_notes": [
+    "One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it.",
+    "The ride covers the last two seconds before each `show`. End the sentence before with a `hold` of about 1 second, so the train is seen in the pause and not over words about the photo.",
+    "No country comes twice in a video: when a life goes on two of these scenes, name every `ride` of the second one, and take none the first one showed.",
+    "Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the station a `caption` instead. A photo taken in another year than its event is not shown with that event.",
+    "No sign ever hangs over a face: a portrait so close that no height is free is refused, so cut such a photo wider round the person.",
+    "An event the voice stays on for more than about 8 seconds is told as two events with two photos."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "start", "src": "sample:example-photo.jpg", "year": 1958, "caption": "Lisbon"},
+      {"id": "break", "src": "sample:example-young.jpg", "year": 1967},
+      {"id": "later", "src": "sample:example-later.jpg", "year": 1972, "caption": "Rome", "ride": "river"}
+    ]},
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["start"]},
+      {"animation": 1, "action": "caption", "targets": ["start"]},
+      {"animation": 2, "action": "show", "targets": ["break"]},
+      {"animation": 3, "action": "show", "targets": ["later"]},
+      {"animation": 3, "action": "caption", "targets": ["later"]}
+    ]
+  }
+}

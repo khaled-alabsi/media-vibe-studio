@@ -82,6 +82,35 @@ def test_no_sign_is_cut_by_the_edge_of_a_wide_frame_defect():
                   str(shown_text_list))
 
 
+def test_no_sign_is_cut_while_the_camera_of_a_wide_frame_moves_defect():
+    # Defect: on the camera's way from the whole wall to a picture, and from one picture to the next, signs that left the screen
+    # still showed their words, cut by its edge, and the build refused a scene whose first light came late in its sentence.
+    # Fix: a sign's words fade out before the edge reaches them, at every moment of the move.
+    photo = Path(tempfile.mkdtemp()) / "photo.png"
+    Image.new(mode="RGB", size=(1600, 1600), color=(150, 120, 90)).save(photo)
+    frame_list = [{"id": frame_name, "src": str(photo), "role": f"The {frame_name}", "year": "2017", "number": number}
+                  for number, frame_name in enumerate(FRAME_NAMES, start=1)]
+    event_list = [(1, {"action": "light", "targets": ["first"], "at": 0.6}), (2, {"action": "light", "targets": ["fourth"], "at": 0.1}),
+                  (3, {"action": "wide", "at": 0.1})]
+    read_shown = """return [...document.querySelectorAll(".lw-role, .lw-year")].filter((one) => getComputedStyle(one).visibility === "visible")
+        .map((one) => { const range = document.createRange(); range.selectNodeContents(one); const box = range.getBoundingClientRect();
+                        return {text: one.textContent, box: [box.left, box.top, box.right, box.bottom]}; });"""
+    moment_list = [step * 0.2 for step in range(45)]
+    case_list = [page_probe.make_case(template="lobby_wall",
+                                      data={"frames": frame_list},
+                                      event_list=event_list,
+                                      script=read_shown,
+                                      time=moment,
+                                      resolution=page_probe.WIDE) for moment in moment_list]
+    width = page_probe.WIDE[0]
+    cut_list, shown_count = [], 0
+    for moment, shown_list in zip(moment_list, page_probe.probe(case_list=case_list)):
+        shown_count += len(shown_list or [])
+        cut_list += [f"{moment:.1f} s: {one['text']} {one['box']}" for one in shown_list or [] if one["box"][0] < 0 or one["box"][2] > width]
+    harness.check("the wall shows its signs' words at the moments read", shown_count > 0, str(shown_count))
+    harness.check("no word is cut by the screen's edge at any moment", cut_list == [], f"{len(cut_list)}: {cut_list[:6]}")
+
+
 def test_a_tall_wall_keeps_its_small_camera_move():
     box = _read_lit_frame(name="first", resolution=page_probe.TALL)
     harness.check("tall: the lit frame stays about half the screen wide", box["width"] <= 0.5 * page_probe.TALL[0], str(box))

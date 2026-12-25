@@ -1,0 +1,111 @@
+{
+  "template": "duel_files",
+  "hint": "A page for each real fighter: the name, a whole photo and short facts",
+  "use_for": "the real facts of each fighter before an imagined fight, in one scene: a page for each, coming in from the right one after the other, with the name in the fighter's colour, one or two real photos that keep their own shape and are never cut, and up to four fact plates (a label and a value) that slide in as they are said; a third page with the closest real test keeps the colour of neither. Tall video only. Needs free photos as the request's pictures (`resource:<file>`). For the two together use `duel_poster`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["tag", "pages"],
+    "properties": {
+      "tag": {"title": "Line at the top", "type": "string", "minLength": 1, "maxLength": 22, "hint": "For example Imagined fight"},
+      "pages": {
+        "title": "The pages, in the order they are told",
+        "item_name": {"word": "Page"},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "shown_text": "name",
+        "description": "the pages in the order they come in",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "name", "side", "photos"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "name": {"title": "Heading", "type": "string", "minLength": 1, "maxLength": 20},
+            "side": {"title": "Whose page", "type": "string", "enum": ["first", "second", "evidence"]},
+            "photos": {
+              "title": "The photos",
+              "item_name": {"word": "Photo"},
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "shown_text": "id",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "src"],
+                "properties": {
+                  "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                  "src": {
+                    "title": "The photo",
+                    "type": "string",
+                    "hint": "Shown whole, never cut",
+                    "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+                    "description": "`resource:<file>`: one of the request's pictures"
+                  }
+                }
+              }
+            },
+            "facts": {
+              "title": "The facts",
+              "item_name": {"word": "Fact"},
+              "type": "array",
+              "maxItems": 4,
+              "shown_text": "value",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "label", "value"],
+                "properties": {
+                  "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                  "label": {"title": "What it is", "type": "string", "maxLength": 14, "hint": "For example Reach"},
+                  "value": {"title": "Value", "type": "string", "maxLength": 20, "hint": "For example 198 cm"}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"page": "pages[].id", "photo": "pages[].photos[].id", "fact": "pages[].facts[].id"},
+  "actions": {
+    "open": {
+      "hint": "The page comes in from the right",
+      "targets": "one page id",
+      "target_ids": "page",
+      "does": "the named page slides in and the one before leaves to the left; its first photo stands with it. Put it on the word that names that fighter, the first page on the scene's first word"
+    },
+    "photo": {
+      "hint": "Another photo of the page comes up",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the named photo of the open page rises over the one before. Put it on the words that speak of what it shows"
+    },
+    "fact": {
+      "hint": "A fact's plate slides in",
+      "targets": "one fact id",
+      "target_ids": "fact",
+      "does": "the named fact's plate slides in under the photo and stays. Put it on the word that says the value"
+    }
+  },
+  "design_notes": [
+    "`tag` stands over every page: it says the fight is imagined while the real people are shown.",
+    "Every fact is from the research, sourced, and about the real person in the past: nothing about the imagined fight stands on these pages."
+  ],
+  "example": {
+    "data": {"tag": "Imagined fight", "pages": [
+      {"id": "one", "name": "Ada Fast", "side": "first", "photos": [{"id": "a", "src": "sample:example-young.jpg"}],
+       "facts": [{"id": "h", "label": "Height", "value": "170 cm"}]},
+      {"id": "two", "name": "Bo Tall", "side": "second", "photos": [{"id": "b", "src": "sample:example-later.jpg"}],
+       "facts": [{"id": "r", "label": "Reach", "value": "198 cm"}]}
+    ]},
+    "events": [
+      {"animation": 1, "action": "open", "targets": ["one"]},
+      {"animation": 1, "action": "fact", "targets": ["h"]},
+      {"animation": 2, "action": "open", "targets": ["two"]},
+      {"animation": 2, "action": "fact", "targets": ["r"]}
+    ]
+  }
+}
