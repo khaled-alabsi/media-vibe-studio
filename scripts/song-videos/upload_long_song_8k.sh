@@ -1,6 +1,6 @@
 #!/bin/bash
-# Uploads a song's long video that the PC drew in 8K to Media Vibe Studios, planned for the next free day that keeps a week to every
-# other long song video, with its thumbnail and in its two playlists, "Music videos" and the one of its music type; then stores the raw 8K video on
+# Uploads a song's long video that the PC drew in 8K to Media Vibe Studios, planned for the next day that has no song yet,
+# with its thumbnail and in its two playlists, "Music videos" and the one of its music type; then stores the raw 8K video on
 # the home share server. Both videos are read from the PC over SSH while they go up: nothing is saved on this machine, and the PC keeps them.
 # Check the video on the PC first, and look at its pictures: fetch_8k_check_pictures.sh.
 # Usage: bash upload_long_song_8k.sh upload <song> <effect> "<song title>" "<tags, comma>"
