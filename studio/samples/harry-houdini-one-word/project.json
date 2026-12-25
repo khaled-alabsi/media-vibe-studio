@@ -1,0 +1,1107 @@
+{
+ "name": "Harry Houdini: one word from my loved departed (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "taste": "playing-cards",
+ "tasteReason": "He was a playful escape artist who called himself the King of Cards; a card leans for closeness, is turned face down at a death, and fourteen empty cards are the friends who never sent a word.",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "harry-houdini-longing-music-box-cello",
+ "thread": "He wanted one true word from his dead, and he knew how a false word is made; so he turned down the one word he was offered, and in the end his wife waited for a word from him.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Harry Houdini's words come up in ink on his own playing card, before anything is said about them.",
+   "turn": "from an unknown face, to a man who misses his dead",
+   "template": "card_quote",
+   "data": {
+    "src": "resource:h01-words.jpg",
+    "words": "I too would have parted gladly with a large share of my earthly possessions for the solace of one word from my loved departed ...",
+    "rank": "K",
+    "suit": "spade"
+   },
+   "animations": [
+    {
+     "words": "\"I too would have parted gladly with a large share of my earthly possessions for the solace of one word from my loved departed ...\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "print",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-mother",
+   "title": "His mother",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them and in which book, his mother in New York, and her death in 1913 while he was in Copenhagen.",
+   "turn": "from words with no owner, to a son who mourns",
+   "template": "card_table",
+   "data": {
+    "cards": [
+     {
+      "id": "chains",
+      "src": "resource:h02-chains.jpg",
+      "rank": "K",
+      "suit": "spade"
+     },
+     {
+      "id": "book",
+      "src": "resource:h03-book.jpg"
+     },
+     {
+      "id": "mother",
+      "src": "resource:h04-mother.jpg",
+      "rank": "Q",
+      "suit": "heart",
+      "face_down": true
+     },
+     {
+      "id": "son",
+      "src": "resource:h05-son.jpg",
+      "rank": "K",
+      "suit": "spade"
+     },
+     {
+      "id": "copenhagen",
+      "src": "resource:h06-copenhagen.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The escape artist Harry Houdini wrote these words in a book of nineteen twenty-four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I too would have parted"
+     },
+     "events": [
+      {
+       "action": "deal",
+       "targets": [
+        "chains"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "join",
+       "targets": [
+        "book"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Above all, he longed for one word from his mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "wrote these words"
+     },
+     "events": [
+      {
+       "action": "deal",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.76
+      }
+     ]
+    },
+    {
+     "words": "Home from tours, he wore only clothes she had given him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "longed for one word from his mother"
+     },
+     "events": [
+      {
+       "action": "join",
+       "targets": [
+        "son"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He laid his head on her breast, to hear her heart beat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she had given him"
+     },
+     "events": [
+      {
+       "action": "lean",
+       "targets": [
+        "son"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "But in nineteen thirteen, he sailed to Copenhagen. She asked him to bring back slippers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "laid his head on her breast"
+     },
+     "events": [
+      {
+       "action": "leave",
+       "targets": [
+        "son"
+       ],
+       "at": 0.28
+      },
+      {
+       "action": "join",
+       "targets": [
+        "copenhagen"
+       ],
+       "at": 0.44
+      },
+      {
+       "action": "look",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "While he was there, she died after a stroke. She was buried with the slippers he had bought.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "asked him to bring back"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.22
+      },
+      {
+       "action": "join",
+       "targets": [
+        "son"
+       ],
+       "at": 0.49
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-tricks",
+   "title": "The tricks and the escapes",
+   "titleIsDefault": true,
+   "context": "His mother's card was just turned face down; now the cards are left for full screen photos: the grieving people, the tricks he knew, his escapes, and a silent newsreel that shows one.",
+   "turn": "from a son who mourns, to a man no medium can fool",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "nice",
+      "kind": "photo",
+      "src": "resource:f07-nice.jpg",
+      "move": "push_in",
+      "y": 0.25
+     },
+     {
+      "id": "spirits",
+      "kind": "photo",
+      "src": "resource:f08-spirits.jpg",
+      "move": "across"
+     },
+     {
+      "id": "tricks",
+      "kind": "photo",
+      "src": "resource:f09-tricks.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "young",
+      "kind": "photo",
+      "src": "resource:f10-young.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "bridge",
+      "kind": "photo",
+      "src": "resource:f11-bridge.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.3
+     },
+     {
+      "id": "water-cell",
+      "kind": "photo",
+      "src": "resource:f12-water-cell.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "film",
+      "kind": "clip",
+      "src": "resource:houdini-straitjacket-newsreel.mp4",
+      "clip_start": 0.3,
+      "clip_end": 7.6,
+      "speed": 1
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "He could not get over her death. Grieving people went to mediums, who claimed to reach the dead.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "she died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "nice"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "spirits"
+       ],
+       "at": 0.58,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "But Houdini knew their tricks. As a young man, he had played the medium himself.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "claimed to reach the dead"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tricks"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.39,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "His escapes were different. He told audiences they were nothing supernatural.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "played the medium himself"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bridge"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "water-cell"
+       ],
+       "at": 0.37,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "This film shows him, upside down, freeing himself from a straitjacket.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "His escapes"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-friend",
+   "title": "The friend",
+   "titleIsDefault": true,
+   "context": "The film showed him free himself; now one photo of two men: the light falls on Houdini, then on the friend beside him, whose name comes next.",
+   "turn": "from a man no medium can fool, to a man who is offered a seance",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:f16-london.jpg",
+    "spots": [
+     {
+      "id": "houdini",
+      "x": 0.55,
+      "y": 0.295,
+      "w": 0.16,
+      "h": 0.115,
+      "person": true
+     },
+     {
+      "id": "friend",
+      "x": 0.265,
+      "y": 0.205,
+      "w": 0.16,
+      "h": 0.125,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But about the dead, he kept an open mind. In nineteen twenty-two, in Atlantic City, a friend offered him a seance.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "freeing himself"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "houdini"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "friend"
+       ],
+       "at": 0.73
+      }
+     ]
+    },
+    {
+     "words": "The friend was Sir Arthur Conan Doyle, who wrote Sherlock Holmes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a friend offered him"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.62
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-seance",
+   "title": "The seance",
+   "titleIsDefault": true,
+   "context": "The friend's card was just turned; now the seance in full screen photos: his wife who wrote, the letter, and Houdini's no.",
+   "turn": "from hope at the table, to the one word he turned down",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "doyle",
+      "kind": "photo",
+      "src": "resource:f14-doyle.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "lady-doyle",
+      "kind": "photo",
+      "src": "resource:f15-lady-doyle.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "houdini",
+      "kind": "photo",
+      "src": "resource:f13-houdini-1922.jpg",
+      "move": "push_in",
+      "x": 0.65,
+      "y": 0.3
+     },
+     {
+      "id": "page-152",
+      "kind": "photo",
+      "src": "resource:f17-page-152.jpg",
+      "move": "push_in",
+      "y": 0.1,
+      "boxes": [
+       {
+        "id": "willing",
+        "x": 0.05,
+        "y": 0.065,
+        "w": 0.9,
+        "h": 0.12,
+        "named_by": "I was willing to believe"
+       }
+      ]
+     },
+     {
+      "id": "writes",
+      "kind": "photo",
+      "src": "resource:f18-mrs-doyle.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "page-153",
+      "kind": "photo",
+      "src": "resource:f19-page-153.jpg",
+      "move": "push_in",
+      "y": 0.1,
+      "boxes": [
+       {
+        "id": "darling",
+        "x": 0.05,
+        "y": 0.115,
+        "w": 0.9,
+        "h": 0.12,
+        "named_by": "Oh, my darling, thank God"
+       }
+      ]
+     },
+     {
+      "id": "mother",
+      "kind": "photo",
+      "src": "resource:f04-mother.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "doyle-1923",
+      "kind": "photo",
+      "src": "resource:f20-doyle-1923.jpg",
+      "move": "push_in",
+      "y": 0.25
+     },
+     {
+      "id": "refuses",
+      "kind": "photo",
+      "src": "resource:f21-houdini.jpg",
+      "move": "push_in",
+      "y": 0.4
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Doyle believed the dead wrote through his wife's hand.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Sir Arthur Conan Doyle"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "doyle"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "lady-doyle"
+       ],
+       "at": 0.66,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "Houdini later wrote about sitting with the Doyles. \"I was willing to believe, even wanted to believe.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his wife's hand"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "houdini"
+       ],
+       "at": 0.02,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "page-152"
+       ],
+       "at": 0.46,
+       "how": "slide"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "willing"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "Lady Doyle's hand shook, and she wrote pages as his mother. \"Oh, my darling, thank God.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "sitting with the Doyles"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "writes"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "page-153"
+       ],
+       "at": 0.36,
+       "how": "slide"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "darling"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "But it was in English. His mother, he wrote, could not speak, read or write English.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she wrote pages"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.27,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "Doyle answered that a medium uses her own words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "it was in English"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "doyle-1923"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "Still, Houdini could not accept it as his mother's.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Doyle answered"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "refuses"
+       ],
+       "at": 0.1,
+       "how": "slide"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-pacts",
+   "title": "The pacts and the silence",
+   "titleIsDefault": true,
+   "context": "He just turned down the letter; now the cards come back, since only they can show fourteen friends who never sent a word, his own death, his wife's wait, and why he wrote the words.",
+   "turn": "from the one who waits for a word, to the one who is waited for, and back to his words",
+   "template": "card_table",
+   "data": {
+    "cards": [
+     {
+      "id": "refuses",
+      "src": "resource:h21-houdini.jpg",
+      "rank": "K",
+      "suit": "spade"
+     },
+     {
+      "id": "last-year",
+      "src": "resource:h22-last-year.jpg",
+      "rank": "K",
+      "suit": "spade"
+     },
+     {
+      "id": "bess",
+      "src": "resource:h23-bess.jpg",
+      "rank": "Q",
+      "suit": "club"
+     },
+     {
+      "id": "dedication",
+      "src": "resource:g24-dedication.jpg"
+     },
+     {
+      "id": "page-11",
+      "src": "resource:g25-page-11.jpg"
+     }
+    ],
+    "fan_count": 14
+   },
+   "animations": [
+    {
+     "words": "He had pacts with fourteen friends. Whoever died first would send a word.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "could not accept it"
+     },
+     "events": [
+      {
+       "action": "fan",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His book says no word had ever come.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "would send a word"
+     },
+     "events": [
+      {
+       "action": "reveal",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "In nineteen twenty-six, Houdini died, after his appendix had burst.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "no word had ever come"
+     },
+     "events": [
+      {
+       "action": "deal",
+       "targets": [
+        "last-year"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "last-year"
+       ],
+       "at": 0.54
+      }
+     ]
+    },
+    {
+     "words": "He had the same pact with his wife, Bess. She now waited for a word.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Houdini died"
+     },
+     "events": [
+      {
+       "action": "join",
+       "targets": [
+        "bess"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "look",
+       "targets": [
+        "bess"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "She kept a light burning over his picture for ten years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "waited for a word"
+     },
+     "events": [
+      {
+       "action": "join",
+       "targets": [
+        "refuses"
+       ],
+       "at": 0.44
+      }
+     ]
+    },
+    {
+     "words": "Then, in Hollywood, she held a last seance for him. \"He has not come,\" she said, and turned out the light.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "kept a light burning"
+     },
+     "events": [
+      {
+       "action": "join",
+       "targets": [
+        "bess"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "dim",
+       "targets": [],
+       "at": 0.79
+      }
+     ]
+    },
+    {
+     "words": "Houdini knew that silence from his mother. That is why he wrote those words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "He has not come"
+     },
+     "events": [
+      {
+       "action": "light",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "deal",
+       "targets": [
+        "dedication"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "deal",
+       "targets": [
+        "page-11"
+       ],
+       "at": 0.56
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he wrote the words; they lie on his card once more, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "card_quote",
+   "data": {
+    "src": "resource:h01-words.jpg",
+    "words": "I too would have parted gladly with a large share of my earthly possessions for the solace of one word from my loved departed ...",
+    "rank": "K",
+    "suit": "spade",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7,
+     "events": [
+      {
+       "action": "print",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the screen once more; now one question to the viewer about the same thing.",
+   "turn": "from his longing, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:h26-question.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.1,
+     "w": 0.32,
+     "h": 0.25
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Whose voice would you give a lot to hear once more?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "h01-words.jpg",
+   "credit": "Harry Houdini (cut), plate of his book \"Miracle Mongers and Their Methods\", 1920, public domain, https://archive.org/details/MiracleMongersAndTheirMethodsByHarryHoudini/page/n5"
+  },
+  {
+   "file": "h02-chains.jpg",
+   "credit": "Harry Houdini in chains, about 1899 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:HarryHoudini-1899.jpg"
+  },
+  {
+   "file": "h03-book.jpg",
+   "credit": "Title page of \"A Magician Among the Spirits\" by Harry Houdini, 1924 (cut), public domain, https://archive.org/details/magicianamongspi00houd/page/n6"
+  },
+  {
+   "file": "h04-mother.jpg",
+   "credit": "Cecilia Weiss, his mother, 1907 (cut out of a photo of three), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Harry_Houdini_with_his_wife_Beatrice_and_mother_Cecilia_Steiner_Weiss,_3c12416u.jpg"
+  },
+  {
+   "file": "h05-son.jpg",
+   "credit": "Harry Houdini, 1906 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Harry_Houdini,_half-length_portrait,_facing_front_LCCN96518797.jpg"
+  },
+  {
+   "file": "h06-copenhagen.jpg",
+   "credit": "Copenhagen, the town hall, about 1900 (cut), Peter Elfelt, public domain, https://commons.wikimedia.org/wiki/File:Københavns_Rådhus_og_rådhuspladsen_omkring_år_1900_(b).jpg"
+  },
+  {
+   "file": "f04-mother.jpg",
+   "credit": "Cecilia Weiss, his mother, 1907 (cut out of a photo of three), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Harry_Houdini_with_his_wife_Beatrice_and_mother_Cecilia_Steiner_Weiss,_3c12416u.jpg"
+  },
+  {
+   "file": "f07-nice.jpg",
+   "credit": "Harry and Bess Houdini in Nice, December 1913 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Harry_and_Beatrice_Houdini_in_Nice,_France,_full-length_portrait,_standing,_facing_front_LCCN96519227.jpg"
+  },
+  {
+   "file": "f08-spirits.jpg",
+   "credit": "A faked \"spirit photograph\" of Harry Houdini with Abraham Lincoln, made by Houdini in the 1920s to show how easily they are faked (cut), public domain, https://commons.wikimedia.org/wiki/File:Houdini_and_Lincoln.jpg"
+  },
+  {
+   "file": "f09-tricks.jpg",
+   "credit": "Harry Houdini shows how a spirit hand is made, 1923 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Houdini_makes_spirit_hands_LCCN96519247.jpg"
+  },
+  {
+   "file": "f10-young.jpg",
+   "credit": "Poster \"Harry Houdini, King of Cards\", 1895 (cut), National Printing and Engraving Company, public domain, https://commons.wikimedia.org/wiki/File:Harry_Houdini,_king_of_cards_LCCN2014636910.jpg"
+  },
+  {
+   "file": "f11-bridge.jpg",
+   "credit": "Harry Houdini before his jump from Harvard Bridge, Boston, 1908 (cut), John H. Thurston, public domain, https://commons.wikimedia.org/wiki/File:Harry_Houdini_jumps_from_Harvard_Bridge,_Boston,_Massachusetts,_1908_-_John_H._Thurston,_stereopticons_LCCN2015650990_-_restoration.jpg"
+  },
+  {
+   "file": "f12-water-cell.jpg",
+   "credit": "The Water Torture Cell, about 1913 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Houdini_performing_Water_Torture_Cell.jpg"
+  },
+  {
+   "file": "f13-houdini-1922.jpg",
+   "credit": "Harry Houdini, about 1922 (cut out of a photo of two), Smith, St. Louis, public domain, https://commons.wikimedia.org/wiki/File:Harry_Houdini_and_his_wife.jpg"
+  },
+  {
+   "file": "f14-doyle.jpg",
+   "credit": "Sir Arthur Conan Doyle (cut), Bain News Service, public domain, https://commons.wikimedia.org/wiki/File:Sir_A._Conan_Doyle_LCCN2014714303.jpg"
+  },
+  {
+   "file": "f15-lady-doyle.jpg",
+   "credit": "Lady Conan Doyle (cut), Bain News Service, public domain, https://commons.wikimedia.org/wiki/File:Lady_Conan_Doyle_LCCN2014714304.jpg"
+  },
+  {
+   "file": "f16-london.jpg",
+   "credit": "Sir Arthur Conan Doyle and Harry Houdini in London (cut), plate of \"A Magician Among the Spirits\", 1924, public domain, https://archive.org/details/magicianamongspi00houd/page/n5"
+  },
+  {
+   "file": "f17-page-152.jpg",
+   "credit": "Page 152 of \"A Magician Among the Spirits\" by Harry Houdini, 1924 (cut), public domain, https://archive.org/details/magicianamongspi00houd/page/n205"
+  },
+  {
+   "file": "f18-mrs-doyle.jpg",
+   "credit": "Lady Conan Doyle at a doorway (cut), Bain News Service, public domain, https://commons.wikimedia.org/wiki/File:Mrs._A._Conan_Doyle_LCCN2014697442.jpg"
+  },
+  {
+   "file": "f19-page-153.jpg",
+   "credit": "Page 153 of \"A Magician Among the Spirits\" by Harry Houdini, 1924 (cut), public domain, https://archive.org/details/magicianamongspi00houd/page/n206"
+  },
+  {
+   "file": "f20-doyle-1923.jpg",
+   "credit": "Sir Arthur Conan Doyle, 1923 (cut), unnamed press photographer, public domain, https://commons.wikimedia.org/wiki/File:Sir_A._Conan_Doyle_LCCN2014715846.jpg"
+  },
+  {
+   "file": "f21-houdini.jpg",
+   "credit": "Harry Houdini (cut), frontispiece of \"Houdini's Escapes and Magic\", 1930, public domain, https://archive.org/details/houdinisescapesm0000walt/page/n7"
+  },
+  {
+   "file": "h21-houdini.jpg",
+   "credit": "Harry Houdini (cut), frontispiece of \"Houdini's Escapes and Magic\", 1930, public domain, https://archive.org/details/houdinisescapesm0000walt/page/n7"
+  },
+  {
+   "file": "h22-last-year.jpg",
+   "credit": "\"Houdini, 1/20/26\" (cut), National Photo Company, public domain, https://commons.wikimedia.org/wiki/File:Houdini,_1-20-26_LCCN2016850759.jpg"
+  },
+  {
+   "file": "h23-bess.jpg",
+   "credit": "Bess Houdini, about 1922 (cut out of a photo of two), Smith, St. Louis, public domain, https://commons.wikimedia.org/wiki/File:Harry_Houdini_and_his_wife.jpg"
+  },
+  {
+   "file": "g24-dedication.jpg",
+   "credit": "Dedication of \"A Magician Among the Spirits\" by Harry Houdini, 1924 (cut), public domain, https://archive.org/details/magicianamongspi00houd/page/n8"
+  },
+  {
+   "file": "g25-page-11.jpg",
+   "credit": "Page xi of \"A Magician Among the Spirits\" by Harry Houdini, 1924 (cut), public domain, https://archive.org/details/magicianamongspi00houd/page/n14"
+  },
+  {
+   "file": "h26-question.jpg",
+   "credit": "Harry Houdini, 1913 (cut), Campbell-Gray, public domain, https://commons.wikimedia.org/wiki/File:Harry_Handcuff_Houdini.jpg"
+  },
+  {
+   "file": "houdini-straitjacket-newsreel.mp4",
+   "credit": "Harry Houdini frees himself from a straitjacket, newsreel (cut, enlarged), anonymous, public domain, https://archive.org/details/houdini-the-movie-star"
+  }
+ ]
+}

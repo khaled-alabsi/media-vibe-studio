@@ -1,0 +1,1039 @@
+{
+  "name": "Quotation, playing cards: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "concept": "who-is",
+  "videoStyle": "quotation",
+  "taste": "playing-cards",
+  "tasteReason": "",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, on the person's own card",
+      "titleIsDefault": true,
+      "context": "The first seconds: the person's own words come up in ink on their playing card, nothing before them.",
+      "turn": "from an unknown face, to words the viewer wants explained",
+      "template": "card_quote",
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "words": "The quotation, word for word: one word from somebody I lost.",
+        "rank": "K",
+        "suit": "spade"
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: one word from somebody I lost.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "print",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s02-two-people",
+      "title": "The cards: two people, and what happens between them",
+      "titleIsDefault": true,
+      "context": "The words were just heard; now who said them and where, and the first big moment between two people, each a card.",
+      "turn": "from words with no owner, to the person and somebody they love",
+      "template": "card_table",
+      "data": {
+        "cards": [
+          {
+            "id": "card-1",
+            "src": "resource:template-s02-two-people-1.jpg",
+            "rank": "K",
+            "suit": "spade"
+          },
+          {
+            "id": "card-2",
+            "src": "resource:template-s02-two-people-2.jpg"
+          },
+          {
+            "id": "card-3",
+            "src": "resource:template-s02-two-people-3.jpg",
+            "rank": "Q",
+            "suit": "heart",
+            "face_down": true
+          },
+          {
+            "id": "card-4",
+            "src": "resource:template-s02-two-people-4.jpg",
+            "rank": "K",
+            "suit": "spade"
+          },
+          {
+            "id": "card-5",
+            "src": "resource:template-s02-two-people-5.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who said these words, when and in which book or place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "deal",
+              "targets": [
+                "card-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "join",
+              "targets": [
+                "card-2"
+              ],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "Whom the words are about: a card lies face down and is turned at the name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "deal",
+              "targets": [
+                "card-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "turn",
+              "targets": [
+                "card-3"
+              ],
+              "at": 0.76
+            }
+          ]
+        },
+        {
+          "words": "The other person comes to lie beside.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "join",
+              "targets": [
+                "card-4"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What shows that the two are close: one card leans on the other.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "lean",
+              "targets": [
+                "card-4"
+              ],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "What takes one of them away, with the year and the place. What the other one asks for.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "leave",
+              "targets": [
+                "card-4"
+              ],
+              "at": 0.28
+            },
+            {
+              "action": "join",
+              "targets": [
+                "card-5"
+              ],
+              "at": 0.44
+            },
+            {
+              "action": "look",
+              "targets": [
+                "card-3"
+              ],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "What happens then: the card is turned face down at a death. What was left.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "card-3"
+              ],
+              "at": 0.22
+            },
+            {
+              "action": "join",
+              "targets": [
+                "card-4"
+              ],
+              "at": 0.49
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s03-full-screen",
+      "title": "Full screen: what the person does",
+      "titleIsDefault": true,
+      "context": "The cards are left for full screen photos that slide to the next, and a film of the person.",
+      "turn": "from somebody who lost, to what they can do",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-1.jpg",
+            "move": "push_in",
+            "y": 0.25
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-2.jpg",
+            "move": "across"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-3.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-4.jpg",
+            "move": "push_in"
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-5.jpg",
+            "move": "push_in",
+            "x": 0.6,
+            "y": 0.3
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-6.jpg",
+            "move": "pull_out"
+          },
+          {
+            "id": "shot-7",
+            "kind": "clip",
+            "src": "resource:template-s03-full-screen-7.mp4",
+            "clip_start": 0.3,
+            "clip_end": 7.6,
+            "speed": 1
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "What the loss did to the person. What others did in the same grief.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.58,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the person knew better. How they had learned it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.39,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the person was famous for, in two sentences.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.37,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the film shows, in one sentence.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s04-one-photo",
+      "title": "Full screen: one photo of two people",
+      "titleIsDefault": true,
+      "context": "One photo: the light falls on the person, then on the second one, whose name comes next.",
+      "turn": "from the person alone, to an offer",
+      "template": "spotlight_photo",
+      "data": {
+        "src": "resource:template-s04-one-photo-1.jpg",
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.55,
+            "y": 0.295,
+            "w": 0.16,
+            "h": 0.115,
+            "person": true
+          },
+          {
+            "id": "spot-2",
+            "x": 0.265,
+            "y": 0.205,
+            "w": 0.16,
+            "h": 0.125,
+            "person": true
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the person was open to. When and where somebody made an offer.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.12
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "spot-2"
+              ],
+              "at": 0.73
+            }
+          ]
+        },
+        {
+          "words": "Who that was, with the full name, and what they are known for.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.62
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s05-offer",
+      "title": "Full screen: the offer and the answer",
+      "titleIsDefault": true,
+      "context": "The second person was just named; now the offer, what was said and written, and the person's no.",
+      "turn": "from hope, to a no",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s05-offer-1.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s05-offer-2.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s05-offer-3.jpg",
+            "move": "push_in",
+            "x": 0.65,
+            "y": 0.3
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s05-offer-4.jpg",
+            "move": "push_in",
+            "y": 0.1,
+            "boxes": [
+              {
+                "id": "shot-4-part-1",
+                "x": 0.05,
+                "y": 0.065,
+                "w": 0.9,
+                "h": 0.12,
+                "named_by": "The words as they stand"
+              }
+            ]
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s05-offer-5.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s05-offer-6.jpg",
+            "move": "push_in",
+            "y": 0.1,
+            "boxes": [
+              {
+                "id": "shot-6-part-1",
+                "x": 0.05,
+                "y": 0.115,
+                "w": 0.9,
+                "h": 0.12,
+                "named_by": "The words as they stand"
+              }
+            ]
+          },
+          {
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s05-offer-7.jpg",
+            "move": "push_in",
+            "y": 0.4
+          },
+          {
+            "id": "shot-8",
+            "kind": "photo",
+            "src": "resource:template-s05-offer-8.jpg",
+            "move": "push_in",
+            "y": 0.25
+          },
+          {
+            "id": "shot-9",
+            "kind": "photo",
+            "src": "resource:template-s05-offer-9.jpg",
+            "move": "push_in",
+            "y": 0.4
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "What the second person believed.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.66,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the person wrote of it. \"The words as they stand on the page.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.02,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.46,
+              "how": "slide"
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "shot-4-part-1"
+              ],
+              "at": 0.58
+            }
+          ]
+        },
+        {
+          "words": "What happened then. \"The words as they stand on the page.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.36,
+              "how": "slide"
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "shot-6-part-1"
+              ],
+              "at": 0.66
+            }
+          ]
+        },
+        {
+          "words": "What was wrong with it, in one or two sentences.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.27,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the second person answered.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-8"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the person decided.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-9"
+              ],
+              "at": 0.1,
+              "how": "slide"
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s06-promise",
+      "title": "The cards again: a promise, a death, and the answer that never came",
+      "titleIsDefault": true,
+      "context": "The cards come back for the biggest moments: many people as an empty fan, a death, the one who waits, and why the words were said.",
+      "turn": "from the one who waits, to the one who is waited for, and back to the words",
+      "template": "card_table",
+      "data": {
+        "cards": [
+          {
+            "id": "card-1",
+            "src": "resource:template-s06-promise-1.jpg",
+            "rank": "K",
+            "suit": "spade"
+          },
+          {
+            "id": "card-2",
+            "src": "resource:template-s06-promise-2.jpg",
+            "rank": "K",
+            "suit": "spade"
+          },
+          {
+            "id": "card-3",
+            "src": "resource:template-s06-promise-3.jpg",
+            "rank": "Q",
+            "suit": "club"
+          },
+          {
+            "id": "card-4",
+            "src": "resource:template-s06-promise-4.jpg"
+          },
+          {
+            "id": "card-5",
+            "src": "resource:template-s06-promise-5.jpg"
+          }
+        ],
+        "fan_count": 14
+      },
+      "animations": [
+        {
+          "words": "What was promised, and with how many people: a fan of cards.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "fan",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What came of it: the cards are turned and are empty.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "reveal",
+              "targets": [],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "When and how the person died: the card is turned face down.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "deal",
+              "targets": [
+                "card-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "turn",
+              "targets": [
+                "card-2"
+              ],
+              "at": 0.54
+            }
+          ]
+        },
+        {
+          "words": "Who waited now.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "join",
+              "targets": [
+                "card-3"
+              ],
+              "at": 0.36
+            },
+            {
+              "action": "look",
+              "targets": [
+                "card-3"
+              ],
+              "at": 0.7
+            }
+          ]
+        },
+        {
+          "words": "What that one did for years.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "join",
+              "targets": [
+                "card-1"
+              ],
+              "at": 0.44
+            }
+          ]
+        },
+        {
+          "words": "The last attempt. \"Their words,\" and the light goes out.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "join",
+              "targets": [
+                "card-3"
+              ],
+              "at": 0.18
+            },
+            {
+              "action": "dim",
+              "targets": [],
+              "at": 0.79
+            }
+          ]
+        },
+        {
+          "words": "What the person had known. That is why they said the words of the opening.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "deal",
+              "targets": [
+                "card-4"
+              ],
+              "at": 0.05
+            },
+            {
+              "action": "deal",
+              "targets": [
+                "card-5"
+              ],
+              "at": 0.56
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s07-words-again",
+      "title": "The words again, still and silent",
+      "titleIsDefault": true,
+      "context": "The narrator has just said why the words were said; they lie on the card once more.",
+      "turn": "from the words as a riddle, to the words understood",
+      "template": "card_quote",
+      "data": {
+        "src": "resource:template-s07-words-again-1.jpg",
+        "words": "The quotation, word for word: one word from somebody I lost.",
+        "rank": "K",
+        "suit": "spade",
+        "still": true
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 7,
+          "events": [
+            {
+              "action": "print",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s08-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "turn": "from the person's life, to the viewer's own",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s08-question-1.jpg",
+        "face": {
+          "x": 0.3,
+          "y": 0.1,
+          "w": 0.32,
+          "h": 0.25
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    }
+  ],
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-two-people-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-two-people-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-two-people-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-two-people-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-two-people-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-7.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-one-photo-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-offer-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-offer-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-offer-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-offer-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-offer-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-offer-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-offer-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-offer-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-offer-9.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-promise-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-promise-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-promise-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-promise-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-promise-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ]
+}
