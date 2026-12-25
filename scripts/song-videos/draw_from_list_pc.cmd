@@ -1,5 +1,7 @@
 @echo off
-rem Draws the videos named in videos-to-draw.txt on the PC, one after the other: draw_from_list_pc.cmd <row name>
+rem Draws the videos named in videos-to-draw.txt on the PC, one after the other: draw_from_list_pc.cmd <row name> [5060 or 3060]
+rem With a card named the row takes only the lines of that card, so that both cards work at once. Never copy this file over the one a row runs from:
+rem cmd reads it line by line while it runs. Rows three and four run from a copy named draw_from_list_card_pc.cmd.
 rem Start it as a scheduled task, once per row; rows side by side share the list, and each video is drawn by one row only.
 rem A line of the list is <song>:<effect>:<wide or tall>:<5060 or 3060>. Add lines at any time: a row reads the list again after each video.
 rem Each video has its own log queue-<song>-<effect>[-tall].log, so fetch_drawn_video_sheet.sh takes the video's name as the queue's name.
@@ -9,6 +11,7 @@ setlocal enabledelayedexpansion
 cd /d C:\Users\Khale\song-visualizer
 if not exist claims mkdir claims
 set ROW=%1
+set CARD=%2
 set ROWLOG=row-%ROW%.log
 set IDLE=0
 echo row %ROW% started %date% %time% > %ROWLOG%
@@ -34,6 +37,7 @@ goto look
 set NAME=%1-%2
 if "%3"=="tall" set NAME=%1-%2-tall
 if exist out\%NAME%.json exit /b
+if defined CARD if not "%4"=="%CARD%" exit /b
 rem mkdir fails when another row has made the folder already, so only one row gets the video
 mkdir claims\%NAME% 2> nul || exit /b
 set VIDEO=%NAME%
