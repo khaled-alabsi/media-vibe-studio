@@ -26,7 +26,7 @@ made from it, both in this folder, in the same change that keeps the video.
 | techno | none | none yet: its first clip becomes it | none, by the owner's word for music videos |
 | title-fight | none | none | none |
 | video-model-clip | `video-model-clip/` | three stills, as inspiration | none, by the owner's word for music videos |
-| who-is-actor | `who-is-actor/` | the sample `studio/samples/who-is-patrick-stewart-v4/`; the taste film set has its own | `who-is-actor/template/`, and `tastes/film-set/template/` |
+| who-is-actor | `who-is-actor/` | the sample `studio/samples/who-is-patrick-stewart-v4/`; the taste film set has its own; the taste comic: the sample `studio/samples/who-is-bruce-lee/` | `who-is-actor/template/`, `tastes/film-set/template/` and `tastes/comic/template/` |
 | who-is-actor_long_15 | none | the project `who-is-patrick-stewart-long`, kept as the sample `studio/samples/who-is-patrick-stewart-long/` | none |
 | who-is-place | `who-is-place/` | the samples of the Lake Nyos and Bikini Atoll Shorts in `studio/samples/` | one per taste, `who-is-place/tastes/<taste>/template/` |
 | who-is-place_long_15 | none | the project `who-is-place-bikini-atoll-long`, kept as the sample `studio/samples/who-is-place-bikini-atoll-long/` | none |

@@ -1,0 +1,836 @@
+{
+  "name": "Who is actor, comic: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "concept": "who-is",
+  "videoStyle": "who-is-actor",
+  "taste": "comic",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "drawingLook": "comic",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s00-roles-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-9.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-way-back-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-way-back-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-way-back-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-way-back-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-way-back-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-way-back-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-way-back-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-way-back-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-way-back-9.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-death-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-death-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-death-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s00-roles",
+      "title": "Opening: the roles land as panels of a comic page",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "The video's first seconds: the roles a viewer may know the person from, the best known one last.",
+      "template": "comic_roles",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s00-roles-1.jpg"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s00-roles-2.jpg"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s00-roles-3.jpg"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s00-roles-4.jpg"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s00-roles-5.jpg"
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s00-roles-6.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 4,
+          "events": [
+            {
+              "action": "run",
+              "targets": [],
+              "seconds": 4
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s01-opening",
+      "title": "Opening: the person's photo in growing dots of ink",
+      "titleIsDefault": true,
+      "context": "After the roles: the person's face, with the best known role, the surprising fact and the name.",
+      "turn": "from a role everybody knows, to the person behind it",
+      "template": "comic_photo",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s01-opening-1.jpg",
+            "caption": "Full Name"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The best known role, by its name. The most surprising true fact. The person's full name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.85
+            }
+          ],
+          "hold": 1.8
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s02-life",
+      "title": "The life: one comic page, panel after panel",
+      "titleIsDefault": true,
+      "context": "Answers what the opening left open: where the person comes from, and how the work began.",
+      "turn": "from the beginning, to the thing that stands in the way",
+      "template": "comic_page",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s02-life-1.jpg",
+            "year": 1900
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s02-life-2.jpg",
+            "caption": "Place"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s02-life-3.jpg"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s02-life-4.jpg"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s02-life-5.jpg",
+            "caption": "Place"
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s02-life-6.jpg",
+            "caption": "Place"
+          },
+          {
+            "id": "frame-7",
+            "src": "resource:template-s02-life-7.jpg",
+            "year": 1900
+          },
+          {
+            "id": "frame-8",
+            "src": "resource:template-s02-life-8.jpg"
+          },
+          {
+            "id": "frame-9",
+            "src": "resource:template-s02-life-9.jpg",
+            "caption": "Place"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Where and when the person was born, joined to what the opening left open.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.45
+            }
+          ]
+        },
+        {
+          "words": "The first trouble, and who helped.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.49
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.64
+            }
+          ]
+        },
+        {
+          "words": "What the person did, and what came of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Where the person went, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the person lived from there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.1
+            }
+          ]
+        },
+        {
+          "words": "Who came into the person's life, and what stood in the way.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-6"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-6"
+              ],
+              "at": 0.27
+            }
+          ]
+        },
+        {
+          "words": "The family, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-7"
+              ],
+              "at": 0.1
+            }
+          ]
+        },
+        {
+          "words": "How the first part came, and who gave it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-8"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The first known role, what the work is about, and one detail of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-9"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-9"
+              ],
+              "at": 0.29
+            }
+          ]
+        },
+        {
+          "words": "What ended it, and what the studios thought.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "whole",
+              "targets": [],
+              "at": 0.05
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s03-quote",
+      "title": "A quote, in a speech balloon",
+      "titleIsDefault": true,
+      "context": "The story the quote belongs to was just told: say what it is about, when and where it was said.",
+      "turn": "from what happened, to what the person says to it",
+      "template": "comic_quote",
+      "data": {
+        "src": "resource:template-s03-quote-1.jpg",
+        "text": "The quote, word for word."
+      },
+      "animations": [
+        {
+          "words": "When and where the person said or wrote this, then the quote, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.3,
+              "seconds": 4.5
+            }
+          ],
+          "hold": 2
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s04-way-back",
+      "title": "The way back: the second comic page",
+      "titleIsDefault": true,
+      "context": "Takes up what the quote promised: what stands in its way, and how the person gets up again.",
+      "turn": "from the hardest blow, to the promise kept",
+      "template": "comic_page",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s04-way-back-1.jpg"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s04-way-back-2.jpg"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s04-way-back-3.jpg",
+            "caption": "Work or Place"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s04-way-back-4.jpg",
+            "caption": "Work or Place"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s04-way-back-5.jpg"
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s04-way-back-6.jpg",
+            "caption": "Work or Place"
+          },
+          {
+            "id": "frame-7",
+            "src": "resource:template-s04-way-back-7.jpg"
+          },
+          {
+            "id": "frame-8",
+            "src": "resource:template-s04-way-back-8.jpg",
+            "caption": "Work or Place"
+          },
+          {
+            "id": "frame-9",
+            "src": "resource:template-s04-way-back-9.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The blow, and what others believed after it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the person did against it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Where the luck turned.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.1
+            }
+          ]
+        },
+        {
+          "words": "The second known work, what it is about, and one detail of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.1
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.29
+            }
+          ]
+        },
+        {
+          "words": "What came of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The next work, and what the person did for it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-6"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-6"
+              ],
+              "at": 0.16
+            },
+            {
+              "action": "show",
+              "targets": [
+                "frame-7"
+              ],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "The best known work, and what it is about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-8"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-8"
+              ],
+              "at": 0.31
+            }
+          ]
+        },
+        {
+          "words": "How the promise was kept, and what came in between.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-9"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "whole",
+              "targets": [],
+              "at": 0.54
+            }
+          ],
+          "hold": 1.6
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s05-death",
+      "title": "The death, only when the person died",
+      "titleIsDefault": true,
+      "context": "The last event of the life; only the closing question's own scene may follow.",
+      "turn": "from the promise kept, to what the person left behind",
+      "template": "comic_farewell",
+      "data": {
+        "src": "resource:template-s05-death-1.jpg",
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000,
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s05-death-2.jpg"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s05-death-3.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "When and of what the person died.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.36,
+              "seconds": 2.4
+            }
+          ],
+          "hold": 0.4
+        },
+        {
+          "words": "What a friend or colleague said, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "Whom the person left behind, every child by name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.46
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s06-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "After the death: a pause on the person's last good photo, then the closing question alone.",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s06-question-1.jpg",
+        "face": {
+          "x": 0.1069,
+          "y": 0.1842,
+          "w": 0.7818,
+          "h": 0.5767
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question to the viewer for the comments, such as their favourite film of the person.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 2.6
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    }
+  ],
+  "tasteReason": ""
+}
