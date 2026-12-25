@@ -1,0 +1,73 @@
+{
+  "template": "highway_farewell",
+  "hint": "A person's death in the highway look: name and years on the last billboard, then a rider leaves into the evening",
+  "use_for": "the moment the voice tells that the person the video is about died, in the highway look: the viewer stands before a billboard with the person's photo in the last light of the evening; at the words of the death (`remember`) the name rises over it in metal letters and a brass plate with the years (born to died) turns up on its lower edge; up to two more photos (a friend, the grave) may follow on their own billboards at their `show`; in the scene's last 2.6 seconds the ride goes on, and another rider passes and leaves into the dusk. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only the death of the video's own person, once in a video; in the jewel case look use `jewel_farewell`, in the comic look `comic_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "name", "died"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A photo of the person with room under the chin",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person, a little taller than wide, at least 500 x 610 pixels, the face in its upper two thirds: the plate stands on the lower part"
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 40, "hint": "For example Ada Example", "description": "the person's name as the video calls them"},
+      "born": {"title": "Year of birth", "type": "integer", "minimum": 1000, "maximum": 2100, "less_than": "died", "description": "the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},
+      "died": {"title": "Year of death", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person died, as the voice says it in this scene"},
+      "photos": {
+        "title": "Photos of what came after",
+        "comes_with": "show", "said_by": "show", "pull_hint": "",
+        "item_name": {"word": "Photo"},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2,
+        "shown_text": "id",
+        "description": "up to two photos for the sentences after the death, in the order they come",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "It fills a billboard of its own",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a little taller than wide, at least 500 x 610 pixels"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "remember": {
+      "hint": "The name rises in metal letters, and the years come on a brass plate",
+      "silent_seconds": {"rest": 1.6},
+      "targets": "none",
+      "does": "the name rises over the billboard in metal letters, and half a second later the brass plate with the years turns up on the photo's lower part; both stay until the ride goes on. Put it on the words of the death, and leave at least 6 seconds of the scene after it: about 3 to read, then the ride goes on; in a shorter scene the ride stays"
+    },
+    "show": {
+      "hint": "The ride goes on to another photo's billboard",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the ride goes on to the named photo's billboard. Put it on the word that starts what the photo shows, at least 3 seconds after `remember`; the page refuses one that comes sooner"
+    }
+  },
+  "design_notes": [
+    "Choose a photo with the face in its upper two thirds: the plate stands low on the photo, right or left, and a photo with a face on both sides there is refused.",
+    "Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.",
+    "Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "name": "Ada Example", "born": 1931, "died": 2019,
+             "photos": [{"id": "friend", "src": "sample:example-later.jpg"}]},
+    "events": [{"animation": 1, "action": "remember", "targets": []}, {"animation": 3, "action": "show", "targets": ["friend"]}]
+  }
+}

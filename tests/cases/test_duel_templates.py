@@ -13,7 +13,7 @@ WIDE_PHOTO = "sample:example-young.jpg"
 
 SHOWN_BOXES_SCRIPT = """
 return [...document.querySelectorAll(SELECTOR)].filter((one) => getComputedStyle(one).visibility === "visible" && Number(getComputedStyle(one).opacity) > 0)
-  .map((one) => { const box = one.getBoundingClientRect(); return {left: box.left, right: box.right, width: one.offsetWidth, height: one.offsetHeight,
+  .map((one) => { const box = one.getBoundingClientRect(); return {left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: one.offsetWidth, height: one.offsetHeight,
                                                                   natural: one.naturalWidth ? one.naturalWidth / one.naturalHeight : 0}; });
 """
 
@@ -84,6 +84,15 @@ def test_strip_rests_on_one_drawing_inside_the_part_a_phone_shows() -> None:
     box_list = _probe_boxes("duel_strip", {"names": NAMES, "panels": panels}, events, ".duel-panel")
     harness.check("one drawing stands alone once the camera rests",
                   len(box_list) == 1 and box_list[0]["left"] >= SIDE_BAND_PX - 25 and box_list[0]["right"] <= 1080 - SIDE_BAND_PX + 25, str(box_list))
+
+
+def test_a_drawing_at_its_closest_leaves_its_label_whole_defect() -> None:
+    # Defect: the drawing's slow zoom grew it down over the top of its own label, whose round corners were gone.
+    # Fix: the label stands lower than the drawing reaches at its closest.
+    panels = [{"id": name, "src": PHOTO, "label": name.title(), "lead": 0} for name in ("one", "two", "three")]
+    events = [(1, {"action": "show", "targets": ["one"]}), (1, {"action": "label", "targets": ["one"]})]
+    box_list = _probe_boxes("duel_strip", {"names": NAMES, "panels": panels}, events, ".duel-panel, .duel-label span")
+    harness.check("the label starts below the drawing's lower edge", len(box_list) == 2 and box_list[1]["top"] >= box_list[0]["bottom"], str(box_list))
 
 
 def test_verdict_keeps_its_title_and_reasons_in_the_part_a_phone_shows() -> None:

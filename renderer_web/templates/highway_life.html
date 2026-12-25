@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>highway_life</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/highway/highway_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {frames: [{id, src, year?, caption?}], light?}; events: show (one frame: the ride goes on to its billboard, and its year turns to the rider),
+  // caption (one frame: its metal letters rise).
+  import {openHighway} from "../kit/highway/highway_scene.mjs";
+
+  const HOURS = {morning: ["morning", "noon"], afternoon: ["noon", "afternoon"], evening: ["sunset", "evening"]};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const findStart = (action, id) => {
+      const event = timeline.events.find((one) => one.action === action && one.targets[0] === id);
+      return event ? kit.findEventStart(timeline, event) : null;
+    };
+    const photoList = timeline.data.frames.map((frame, number) => ({frame, number, shownAt: findStart("show", frame.id)}))
+      .filter(({number, shownAt}) => number === 0 || shownAt !== null)
+      .map((one) => ({...one, word: one.number === 0 ? 0 : one.shownAt})).sort((one, other) => one.word - other.word)
+      .map(({frame, number, shownAt, word}) => {
+        const captionAt = frame.caption ? findStart("caption", frame.id) : null, field = `frames.${number}`;
+        return {id: frame.id, src: frame.src, field, word, year: frame.year === undefined || shownAt === null ? null : {text: frame.year, at: shownAt, field: `${field}.year`},
+                caption: captionAt === null ? null : {text: frame.caption, at: captionAt, field: `${field}.caption`}};
+      });
+    await openHighway({timeline, kit, toolName: "highway_life", photoList, light: HOURS[timeline.data.light ?? "morning"], isRollingIn: true});
+  });
+</script>
+</body>
+</html>

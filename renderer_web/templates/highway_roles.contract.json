@@ -1,0 +1,63 @@
+{
+  "template": "highway_roles",
+  "hint": "A person's best known roles with no words: a ride past yellow road signs, a thing of one role on each",
+  "use_for": "the opening run over a person's best known roles in the highway look, with no words and only the music: the viewer sits on a motorcycle on a desert road in the morning, both gloved hands on the grips, and rides past one large yellow road sign after the other, left and right in turn, with the thing of one role on each; then the ride pulls over and stops before the last sign, the best known role. Tall video only. Needs four to eight signs in the order of the ride, each with a real thing the tool has (`thing`) or a drawing made for this video on a clear ground (`src`). One animation with empty words; in the comic look use `comic_roles`, in the jewel case look `jewel_roles`, in a light look `role_run`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The signs, in the order of the ride",
+        "item_name": {"word": "Sign"}, "pull_hint": "",
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 8,
+        "shown_text": "id",
+        "description": "the signs in the order the ride passes them, the best known role last; each has either a `thing` or a `src`",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "thing": {"title": "A real thing", "type": "string", "enum": ["camera", "mask", "ball", "bus", "motorcycle"], "hint": "Or give a drawing instead", "description": "a solid thing that stands out of the sign: camera an old photo camera, mask an old gas mask, ball a basketball, bus a city bus, motorcycle a red chopper"},
+            "src": {
+              "title": "Or a drawing",
+              "type": "string",
+              "hint": "The thing of one role in black, with nothing round it",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a PNG of about 1000 x 1000 pixels made for this video, the thing of one role as a flat black shape on a clear (see-through) ground, painted onto the yellow sheet as on a real road sign"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "run": {
+      "hint": "The ride goes past every sign and stops before the last one",
+      "silent_seconds": {"rest": 1},
+      "targets": "none",
+      "does": "the ride goes past the signs at an even pace, then pulls over in the last third of the run's seconds and stops before the last sign, which then fills the frame's width to the scene's end. With six signs and 4 seconds one goes by about every 0.6 seconds",
+      "event_fields": {"seconds": {"title": "How long the whole ride takes", "type": "number", "minimum": 3, "maximum": 8, "default": 4}}
+    }
+  },
+  "design_notes": [
+    "A sign is one thing of the role, never a person, letters or what only the film's own poster shows: a basketball for a film about a basketball coach, a bus for a film on a bus.",
+    "Take a `thing` where one fits, since it is solid and catches the sun; a drawing is a flat black shape, as on a real road sign. Give no two signs the same thing.",
+    "Five or six signs in 4 seconds is the pace the eye can follow; with eight, give the run 6 seconds.",
+    "Put the best known role last: the ride stops before it."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "reporter", "thing": "camera"},
+      {"id": "coach", "thing": "ball"},
+      {"id": "driver", "thing": "bus"},
+      {"id": "biker", "thing": "motorcycle"}
+    ]},
+    "events": [{"animation": 1, "action": "run", "targets": []}]
+  }
+}

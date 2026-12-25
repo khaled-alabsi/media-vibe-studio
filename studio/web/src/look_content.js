@@ -252,7 +252,7 @@ const ITEM_LISTS = {
   lobby_wall: "frames", video_shelf: "boxes", film_archive: "cans", film_cans: "cans", record_crate: "records", gold_disc_wall: "records",
   film_reel: "frames", year_ruler: "frames", tour_photos: "stops", sketch_strip: "sketches", role_run: "frames", comic_page: "frames", comic_roles: "frames", comic_photo: "photos",
   jewel_necklace: "frames", jewel_roles: "frames", jewel_photo: "photos", popup_life: "frames", popup_roles: "frames", popup_photo: "photos",
-  train_life: "frames", train_roles: "frames", train_photo: "photos",
+  train_life: "frames", train_roles: "frames", train_photo: "photos", highway_life: "frames", highway_roles: "frames", highway_photo: "photos",
   poster_fold: "photos", poster_tear: "photos", poster_column: "photos", poster_wall: "posters", thread_cloth: "photos", book_pages: "pages", card_table: "cards",
   sound_bars: "photos", sound_rings: "photos", sound_string: "photos", sound_wave: "songs", spotlight_photo: "spots", brush_photo: "spots",
   sea_shore: "photos", sea_steps: "photos", sea_dawn: "photos", sea_prints: "prints", march_walk: "photos",
@@ -290,6 +290,9 @@ export function carryContent(scene, entry, exampleData, eventsByAnimation) {
     return null;
   }
   const read = from.read(scene.data, scene);
+  if (read.skippedNames?.length && !read.items.length) {
+    return null;                                 // nothing of the scene can stand in another look
+  }
   const content = {...read, items: markMoments(read.items ?? [], scene.animations)};
   const passed = bridge ? bridge(content) : content;
   const written = to.write(entry, passed, eventsByAnimation);

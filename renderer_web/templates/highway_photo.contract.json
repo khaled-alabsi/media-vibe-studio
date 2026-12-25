@@ -1,0 +1,72 @@
+{
+  "template": "highway_photo",
+  "hint": "Photos on tall roadside billboards, with a name in metal letters over them",
+  "use_for": "one to six photos on tall billboards beside a desert road in the highway look, the opening on the person's face above all: the viewer stands before the first billboard while its photo is rolled on in five strips of paper; at each `show` the ride goes on to the next billboard, seen from the motorcycle with both hands on the grips; at `caption` a name or a place rises over the photo in enamelled metal letters. Tall video only. Needs photos as the request's pictures (`resource:<file>`). For a life's events with their years use `highway_life`; in the jewel case look `jewel_photo`, in the comic look `comic_photo`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["photos"],
+    "properties": {
+      "photos": {
+        "title": "The photos",
+        "comes_with": "show, caption", "said_by": "show, caption", "pull_hint": "",
+        "item_name": {"word": "Photo", "boxes": ["caption"]},
+        "adds_line": {"words": "Add a name", "box": "caption"},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 6,
+        "shown_text": "id",
+        "description": "the photos in the order of the ride; the first one is pasted up as the scene starts",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "It fills a tall billboard",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a little taller than wide, at least 500 x 610 pixels; a wide photo is cut around its subject first"
+            },
+            "caption": {"title": "Name or place", "type": "string", "maxLength": 22, "hint": "For example Ada Example", "description": "a name or a place for the metal letters over the billboard, as the voice says it; it shows only at its own `caption` event"}
+          }
+        }
+      },
+      "light": {"title": "The time of day", "type": "string", "enum": ["morning", "afternoon", "evening"], "default": "morning", "hint": "The day goes on through the video", "description": "the light over the road: morning clear and blue, afternoon warmer, evening a red sky with the lamps lit. Let the day go on from scene to scene"}
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "show": {
+      "hint": "The ride goes on to the photo's billboard",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the ride leaves the billboard just before the word and stops before the named photo's one about 1.3 seconds after it. The first photo is there from the scene's start; its `show` stands on the scene's first word. Put it on the word that starts what the photo shows, at least 3 seconds after the `show` before"
+    },
+    "caption": {
+      "hint": "The photo's name rises in metal letters",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the named photo's name or place rises over the billboard's upper edge in metal letters within about half a second and stays until the ride goes on. Put it on the word that says the name"
+    }
+  },
+  "design_notes": [
+    "For a person's opening, give one photo of the face or two, and put the name's `caption` on the very word that says the name.",
+    "A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.",
+    "The letters stand over the photo, never on it, so any photo can carry a caption. Keep it short: a long one is written smaller to fit the billboard's width."
+  ],
+  "example": {
+    "data": {"photos": [
+      {"id": "young", "src": "sample:example-young.jpg"},
+      {"id": "later", "src": "sample:example-later.jpg", "caption": "Ada Example"}
+    ]},
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["young"]},
+      {"animation": 2, "action": "show", "targets": ["later"]},
+      {"animation": 3, "action": "caption", "targets": ["later"]}
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>highway_farewell</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/highway/highway_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {src, name, born?, died, photos?: [{id, src}]}; events: remember (none: the name in metal letters and the years on a brass plate), show (one of
+  // `photos`: the ride goes on to its billboard). In the last seconds the ride goes on, and another rider leaves into the evening.
+  import {openHighway} from "../kit/highway/highway_scene.mjs";
+
+  const PLATE_AFTER = 0.5;       // the plate with the years turns up this long after the name
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const {src, name, born, died, photos = []} = timeline.data, rememberEvent = timeline.events.find((event) => event.action === "remember");
+    if (!rememberEvent) {
+      throw new Error("highway_farewell: the scene has no `remember` event, so the name would never come: put one on the words of the death");
+    }
+    const rememberAt = kit.findEventStart(timeline, rememberEvent);
+    const later = photos.map((photo, number) => ({photo, number, event: timeline.events.find((event) => event.action === "show" && event.targets[0] === photo.id)})).filter(({event}) => event)
+      .map(({photo, number, event}) => ({id: photo.id, src: photo.src, field: `photos.${number}`, word: kit.findEventStart(timeline, event)})).sort((one, other) => one.word - other.word);
+    if (later.length && later[0].word < rememberAt + 3) {
+      throw new Error(`highway_farewell: the photo ${later[0].id} is shown before the name and the years could be read: put its \`show\` at least 3 seconds after \`remember\``);
+    }
+    await openHighway({timeline, kit, toolName: "highway_farewell", light: ["evening", "night"], rememberAt,
+                       photoList: [{src, field: "src", srcField: "src", word: 0, caption: {text: name, at: rememberAt, field: "name"},
+                                    plate: {text: born === undefined ? String(died) : `${born} – ${died}`, at: rememberAt + PLATE_AFTER, field: born === undefined ? "died" : "born"}}, ...later]});
+  });
+</script>
+</body>
+</html>

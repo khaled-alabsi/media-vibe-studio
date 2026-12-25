@@ -9,8 +9,9 @@ Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: `film-reel`, the
 is written here, on black with the film strip and the reel, `film-set`, a light look set on a film set in
 daylight, with its own tools for five scenes, `comic`, the life as a printed comic page, with its own tools for six
 scenes, `jewel-case`, the life as a necklace on violet velvet, with its own tools for six scenes, `pop-up-book`, the
-life as the falling pages of a paper book, with its own tools for six scenes, and `night-train`, the life as a journey by
-steam train through the night, with its own tools for five scenes (`agent-context/tastes/who-is-actor/`).
+life as the falling pages of a paper book, with its own tools for six scenes, `night-train`, the life as a journey by
+steam train through the night, with its own tools for five scenes, and `highway`, the life as a motorcycle ride past billboards in the
+desert, with its own tools for five scenes (`agent-context/tastes/who-is-actor/`).
 
 Choose the design of every new video as constitution rule 44 says, by the actor's character: the roles a viewer knows the actor by, how
 the actor lived, and the feeling the story's `thread` leaves. ✅ "She was the star the whole world photographed, and this design is about

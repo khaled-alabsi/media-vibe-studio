@@ -1299,6 +1299,108 @@ Actions:
 {"template":"heat_map","header":"Heat map","web_data":{"rows":["North","South"],"columns":["Jan","Jul"],"values":[[2,18],[9,27]],"unit":"°"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"highlight","targets":["South|Jul"]}]}]}
 ```
 
+## `highway_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the highway look: the viewer stands before a billboard with the person's photo in the last light of the evening; at the words of the death (`remember`) the name rises over it in metal letters and a brass plate with the years (born to died) turns up on its lower edge; up to two more photos (a friend, the grave) may follow on their own billboards at their `show`; in the scene's last 2.6 seconds the ride goes on, and another rider passes and leaves into the dusk. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only the death of the video's own person, once in a video; in the jewel case look use `jewel_farewell`, in the comic look `comic_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person, a little taller than wide, at least 500 x 610 pixels, the face in its upper two thirds: the plate stands on the lower part"},"name":{"type":"string","maxLength":40,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"photos":{"type":"array","minItems":1,"maxItems":2,"description":"up to two photos for the sentences after the death, in the order they come","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a little taller than wide, at least 500 x 610 pixels"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `remember` (targets: none): the name rises over the billboard in metal letters, and half a second later the brass plate with the years turns up on the photo's lower part; both stay until the ride goes on. Put it on the words of the death, and leave at least 6 seconds of the scene after it: about 3 to read, then the ride goes on; in a shorter scene the ride stays
+- `show` (targets: one photo id): the ride goes on to the named photo's billboard. Put it on the word that starts what the photo shows, at least 3 seconds after `remember`; the page refuses one that comes sooner
+
+```json
+{"template":"highway_farewell","header":"Highway farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":3,"events":[{"action":"show","targets":["friend"]}]}]}
+```
+
+## `highway_life`
+
+Use for: the events of a life or of one part of it in time order, one photo to an event, in the highway look: the ride comes up to the first billboard, stops before it, and at each `show` goes on down the desert road to the next event's billboard, fast, past rocks and telephone poles, the viewer's own gloved hands on the grips; the year of the event turns to the rider on a white route shield before the photo, and at `caption` a place or a name rises over it in metal letters. Tall video only. Needs two to seven photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one. In the comic look use `comic_page`, in the jewel case look `jewel_necklace`, in a light look `year_ruler`, in a dark look `film_reel`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":2,"maxItems":7,"description":"the photos in time order, one to an event, which is also their order along the road","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of this event, a little taller than wide, at least 500 x 610 pixels; a wide photo is cut around its subject first"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year of the event the voice tells over this photo, as the voice says it; left out when the voice says no year there, and the billboard then has no shield"},"caption":{"type":"string","maxLength":22,"description":"a place or a name of this event for its metal letters: one the voice says over this photo or leaves out, never the sentence's own words"}}}},"light":{"type":"string","enum":["morning","afternoon","evening"],"description":"the light over the road: morning clear and blue, afternoon warmer, evening a red sky with the lamps lit. Let the day go on from scene to scene"}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `show` (targets: one frame id): the ride leaves the billboard just before the word and stops before the named event's one about 1.3 seconds after it, where the shield with its year turns to the rider. The ride comes up to the first event as the scene starts; a `show` on it brings its year in at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said). Leave at least 3 seconds between two of them
+- `caption` (targets: one frame id): the named event's place or name rises over the billboard's upper edge in metal letters and stays until the ride goes on. Put it on the word that names the place or the person
+
+```json
+{"template":"highway_life","header":"Highway life","web_data":{"frames":[{"id":"start","src":"sample:example-photo.jpg","year":1958,"caption":"Lisbon"},{"id":"break","src":"sample:example-young.jpg","year":1967},{"id":"later","src":"sample:example-later.jpg","year":1972,"caption":"Rome"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["start"]},{"action":"caption","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["break"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]},{"action":"caption","targets":["later"]}]}]}
+```
+
+## `highway_photo`
+
+Use for: one to six photos on tall billboards beside a desert road in the highway look, the opening on the person's face above all: the viewer stands before the first billboard while its photo is rolled on in five strips of paper; at each `show` the ride goes on to the next billboard, seen from the motorcycle with both hands on the grips; at `caption` a name or a place rises over the photo in enamelled metal letters. Tall video only. Needs photos as the request's pictures (`resource:<file>`). For a life's events with their years use `highway_life`; in the jewel case look `jewel_photo`, in the comic look `comic_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":6,"description":"the photos in the order of the ride; the first one is pasted up as the scene starts","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a little taller than wide, at least 500 x 610 pixels; a wide photo is cut around its subject first"},"caption":{"type":"string","maxLength":22,"description":"a name or a place for the metal letters over the billboard, as the voice says it; it shows only at its own `caption` event"}}}},"light":{"type":"string","enum":["morning","afternoon","evening"],"description":"the light over the road: morning clear and blue, afternoon warmer, evening a red sky with the lamps lit. Let the day go on from scene to scene"}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the ride leaves the billboard just before the word and stops before the named photo's one about 1.3 seconds after it. The first photo is there from the scene's start; its `show` stands on the scene's first word. Put it on the word that starts what the photo shows, at least 3 seconds after the `show` before
+- `caption` (targets: one photo id): the named photo's name or place rises over the billboard's upper edge in metal letters within about half a second and stays until the ride goes on. Put it on the word that says the name
+
+```json
+{"template":"highway_photo","header":"Highway photo","web_data":{"photos":[{"id":"young","src":"sample:example-young.jpg"},{"id":"later","src":"sample:example-later.jpg","caption":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["young"]}]},{"animation":2,"events":[{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"caption","targets":["later"]}]}]}
+```
+
+## `highway_quote`
+
+Use for: the person's own words in the highway look: at dusk the ride comes up to the lit screen of a drive-in cinema in the desert with the person's photo on it while the voice leads into the quote; at `show` the photo draws up into the screen's upper half, and the words come line by line in warm light under it. Tall video only. Needs the exact words and one photo of the person who said them as one of the request's pictures (`resource:<file>`), with room round the face. In the jewel case look use `jewel_quote`, in the comic look `comic_quote`; for words with no photo, or in another look, `text_card`.
+
+`web_data` shape:
+
+```json
+{"required":["src","text"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person who said the words, a little taller than wide, at least 500 x 610 pixels, with room round the face: once the words stand there, the screen shows a part of it that is wider than high (about 1.6 to 1)"},"text":{"type":"string","minLength":8,"maxLength":180,"description":"the person's exact words, without quotation marks: the screen writes them itself"}}}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): the photo draws up into the screen's upper half in 0.7 seconds, and the words come in line by line under it over the event's seconds; all stay to the scene's end. Put it on the lead-in's last words, just before the quote is spoken, and give `seconds` about the time the quote takes to be spoken Event settings, optional: `seconds` (how long the lines take to come in, 2.4 s without it).
+
+```json
+{"template":"highway_quote","header":"Highway quote","web_data":{"src":"sample:example-photo.jpg","text":"I never learned to stand still, and I never wanted to."},"animations":[{"animation":1,"events":[{"action":"show","targets":[]}]}]}
+```
+
+## `highway_roles`
+
+Use for: the opening run over a person's best known roles in the highway look, with no words and only the music: the viewer sits on a motorcycle on a desert road in the morning, both gloved hands on the grips, and rides past one large yellow road sign after the other, left and right in turn, with the thing of one role on each; then the ride pulls over and stops before the last sign, the best known role. Tall video only. Needs four to eight signs in the order of the ride, each with a real thing the tool has (`thing`) or a drawing made for this video on a clear ground (`src`). One animation with empty words; in the comic look use `comic_roles`, in the jewel case look `jewel_roles`, in a light look `role_run`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":4,"maxItems":8,"description":"the signs in the order the ride passes them, the best known role last; each has either a `thing` or a `src`","items":{"required":["id"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"thing":{"type":"string","enum":["camera","mask","ball","bus","motorcycle"],"description":"a solid thing that stands out of the sign: camera an old photo camera, mask an old gas mask, ball a basketball, bus a city bus, motorcycle a red chopper"},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a PNG of about 1000 x 1000 pixels made for this video, the thing of one role as a flat black shape on a clear (see-through) ground, painted onto the yellow sheet as on a real road sign"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `run` (targets: none): the ride goes past the signs at an even pace, then pulls over in the last third of the run's seconds and stops before the last sign, which then fills the frame's width to the scene's end. With six signs and 4 seconds one goes by about every 0.6 seconds Event settings, optional: `seconds` (how long the whole ride takes, 4 s without it).
+
+```json
+{"template":"highway_roles","header":"Highway roles","web_data":{"frames":[{"id":"reporter","thing":"camera"},{"id":"coach","thing":"ball"},{"id":"driver","thing":"bus"},{"id":"biker","thing":"motorcycle"}]},"animations":[{"animation":1,"events":[{"action":"run","targets":[]}]}]}
+```
+
 ## `hosts`
 
 Use for: the video's two hosts talking to each other and to the viewer in a dark studio with glowing rings: the people Ada (the host: short, a black bun with a yellow pencil through it, a blue top) and Milo (the curious learner: tall, copper curls, big round glasses, a mustard T-shirt), or the robots Bit (small, white with a teal chest, a cyan screen face, one antenna with a pink ball: the cheeky one) and Byte (tall, silver with an orange chest, an amber screen face, two antennas: the proud show-off), or the cyberpunk-retro crew Vex (a street punk: a glowing pink mohawk, a cyan visor, black clothes with neon rings), Nova (a silver comic-book android: big glowing cyan eyes, a cyan crest, a white suit and a red hero's cape) and Pixel (an 80s arcade gamer: an electric-blue bob, big yellow goggles, a yellow jacket). Pick the robots for a topic about AI, robots or computers, or a playful, funny video; pick the cyberpunk-retro crew for a neon, retro-gaming or comic-book video, on the `synthwave`, `arcade` or `comic` stage; pick Ada and Milo for every other topic. Each animation's speaker moves the mouth with the real voice; the hosts can dance (`dance`, and `robot-dance`, the arms snapping from one stiff robot pose to the next on every beat) for a funny opening, a celebration or an ending; and a host can raise a hand and open a glowing hologram that shows the point: a rocket launching, a booster landing, refuelling in orbit, the planets lining up, a ship on its way to Mars, a landing on Mars, Earth or Mars turning. Choose it when the request asks for hosts, presenters, robots or a dialogue that explains, and the script gives the animations to the characters `ada` and `milo` or `bit` and `byte`; never for a scene of numbers, a diagram or a process the hologram shows do not cover.

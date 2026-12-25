@@ -1,0 +1,9 @@
+/* The highway look's pages: one canvas holds the whole picture; the words in #texts are the same ones at the same place, unseen, for the
+   page's checks and for a click in the Studio. */
+@font-face { font-family: "Rye"; src: url("../../../assets/downloaded/fonts/Rye-Regular.ttf"); }
+@font-face { font-family: "Bebas"; src: url("../../../assets/downloaded/fonts/BebasNeue-Regular.ttf"); }
+#room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #6b4a38; }
+#picture, #texts { position: absolute; left: 0; top: 0; }
+.highway-words { position: absolute; white-space: pre; color: transparent; line-height: 1; visibility: hidden; font-family: "Rye"; }
+.highway-words.year { font-family: "Bebas"; }
+.highway-print { position: absolute; }

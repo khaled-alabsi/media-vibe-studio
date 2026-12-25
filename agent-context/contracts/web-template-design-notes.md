@@ -232,6 +232,39 @@
 - Set `unit_gb` so a block has between 8 and 48 cells (1 for a card of 8 to 16 GB, 2 to 4 for a main memory of 48 to 64 GB); a part smaller than one cell is drawn as a partly filled cell and its exact number stands under the block, so say the numbers, never the cells.
 - Order of the animations: `show` the blocks (what is already used comes with them), then one `fill` for the model, one for the context, so the viewer sees them take memory in turn; a `callout` on a block says what its number means. Use `parts` for every measured machine and `file` only for a plain file-fills-memory lesson.
 
+## `highway_farewell`
+
+- Choose a photo with the face in its upper two thirds: the plate stands low on the photo, right or left, and a photo with a face on both sides there is refused.
+- Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
+- Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death.
+
+## `highway_life`
+
+- One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it. An event no `show` names is not on the road at all.
+- Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give a `caption` instead. A photo taken in another year than its event is not shown with that event.
+- The ride takes about 2 seconds, so each event needs at least 3 seconds of words; one the voice stays on for more than about 8 seconds is told as two events with two photos.
+- The shield stands low before the photo, left or right of the faces the program finds; leave the caption out on a crowd, and the year stands over the billboard instead.
+- Set `light` so the day goes on through the video: morning in the first life scene, afternoon in the next, evening in the last one before the quote.
+
+## `highway_photo`
+
+- For a person's opening, give one photo of the face or two, and put the name's `caption` on the very word that says the name.
+- A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.
+- The letters stand over the photo, never on it, so any photo can carry a caption. Keep it short: a long one is written smaller to fit the billboard's width.
+
+## `highway_quote`
+
+- Give the exact words of the source, at most about 25 words: the letters grow smaller with a longer quote, and one that does not fit is refused.
+- The photo alone carries the lead-in, which says who said the words, when and to whom. Keep it at most about 6 seconds, in the same animation as the quote, with `show` at the lead-in's last words: a scene's first animation with no event is refused.
+- Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail.
+
+## `highway_roles`
+
+- A sign is one thing of the role, never a person, letters or what only the film's own poster shows: a basketball for a film about a basketball coach, a bus for a film on a bus.
+- Take a `thing` where one fits, since it is solid and catches the sun; a drawing is a flat black shape, as on a real road sign. Give no two signs the same thing.
+- Five or six signs in 4 seconds is the pace the eye can follow; with eight, give the run 6 seconds.
+- Put the best known role last: the ride stops before it.
+
 ## `hosts`
 
 - A `hosts` scene is a conversation filmed in a studio. The speaker of each animation moves the mouth by itself; you give the faces and the cuts. Give each host a `feeling` where the animation's mood or words change it (Milo `thinking` or `doubtful` when he asks or doubts, `surprised` at a big number, `happy` when it clicks; Ada `happy` when she answers; the robots the same way, their screens show each feeling), `look` `camera` when a host speaks to the viewer, and a `head` `nod` when one agrees.

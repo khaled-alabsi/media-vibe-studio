@@ -17,6 +17,8 @@ import {parseArgs} from "node:util";
 
 import {chromium} from "playwright";
 
+import {listBrowserFlags} from "../../renderer_web/browser_flags.mjs";
+
 // Everything a viewer sees of a stage that no font changes: shown as a list, one entry per element.
 const SNAPSHOT_SOURCE = `() => {
   const colourNames = ["color", "backgroundColor", "fill", "stroke", "strokeWidth", "strokeOpacity", "fontSize",
@@ -78,7 +80,8 @@ async function runJob(browser, job) {
 async function main() {
   const options = parseArguments();
   const jobList = JSON.parse(await readFile(options["jobs"], "utf8"));
-  const browser = await chromium.launch({args: ["--allow-file-access-from-files"]});
+  const templateList = [...new Set(jobList.map((job) => job.timeline.template))];
+  const browser = await chromium.launch({args: await listBrowserFlags(jobList[0].templatesDir, templateList)});
   const resultList = [];
   try {
     for (const job of jobList) {

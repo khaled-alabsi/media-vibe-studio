@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>highway_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/highway/highway_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {src, text}; events: show (none: the photo draws up on the drive-in's screen and the words come line by line under it).
+  import {openHighway} from "../kit/highway/highway_scene.mjs";
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const {src, text} = timeline.data, showEvent = timeline.events.find((event) => event.action === "show");
+    if (!showEvent) {
+      throw new Error("highway_quote: the scene has no `show` event, so its words would never come: put one on the lead-in's last words");
+    }
+    const quote = {text, at: kit.findEventStart(timeline, showEvent), seconds: kit.readEventSeconds(showEvent, 2.4), field: "text"};
+    await openHighway({timeline, kit, toolName: "highway_quote", photoList: [{src, field: "src", srcField: "src", word: 0, kind: "screen", quote}], light: ["sunset", "evening"], isRollingIn: true});
+  });
+</script>
+</body>
+</html>
