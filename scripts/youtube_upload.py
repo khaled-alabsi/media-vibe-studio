@@ -26,6 +26,7 @@ A Short goes into the playlist its channel keeps for its style (`shorts_playlist
 An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or old for the lists in
 scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
+A song on another channel than the music channel gets that channel's `advertising_line` (channels.json) as its text's first line.
 An 8K video is refused when its title or its tags do not say 8K ("Endless Door - PJ ABSI (8K)").
 A list of chapters is refused when YouTube would not show it: not from 0:00 on, a chapter under 10 seconds, fewer than three.
 An upload or an update is refused when its title or description holds "#Shorts" or its tags hold "Shorts". The owner:
@@ -239,12 +240,34 @@ def _require_checked_description(title: str,
         raise SystemExit(f"TITLE\n{title}\n\nDESCRIPTION\n{description}\n\n{CHECK_LIST}")
 
 
+def add_advertising_line(channel: str,
+                         style: str,
+                         description: str,
+                         description_before: str = "",
+                         channel_file: Path = CHANNEL_LIST_FILE) -> str:
+    """Give me the description opened with the `advertising_line` of each other channel that takes this style. A new text for
+    a video whose text had the line (`description_before`) keeps it, whatever the style."""
+
+    channel_dict = json.loads(channel_file.read_text(encoding="utf-8"))
+    for other_channel, setting_dict in channel_dict.items():
+        line = setting_dict.get("advertising_line")
+        if other_channel == channel or not line or line in description:
+            continue
+        if style in (setting_dict.get("styles") or []) or line in description_before:
+            description = f"{line}\n\n{description}"
+
+    return description
+
+
 def update(video_id: str, title: str, description: str) -> None:
     youtube = build("youtube", "v3", credentials=read_credentials())
     current = youtube.videos().list(part="snippet", id=video_id).execute()["items"][0]["snippet"]
     # the video's own tags are kept unless YT_TAGS names new ones: the default list belongs to an older video
     tags = TAGS if os.environ.get("YT_TAGS") else current.get("tags", [])
-    full_description = read_description(description)
+    full_description = add_advertising_line(channel=CHANNEL or FIRST_CHANNEL_NAME,
+                                            style=VIDEO_STYLE,
+                                            description=read_description(description),
+                                            description_before=current["description"])
     require_no_shorts_label(title=title,
                             description=full_description,
                             tag_list=tags)
@@ -465,7 +488,9 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
     require_video_free_for_channel(channel=CHANNEL or FIRST_CHANNEL_NAME, title=title)
     if not TAGS:
         raise SystemExit('refused: the video has no tags; give its own search words as YT_TAGS="word, word"')
-    description = read_description(description)
+    description = add_advertising_line(channel=CHANNEL or FIRST_CHANNEL_NAME,
+                                       style=VIDEO_STYLE,
+                                       description=read_description(description))
     # The owner: "Have you added a credit for the voice engine? If not, that is very bad. You need also to make it
     # to make a rule for that, to make a check." A video with no narrator writes "Narrator voice: none".
     if "Narrator voice:" not in description:

@@ -195,7 +195,8 @@ def find_next_public_time(row_list: list[dict],
         slot_time = upload_schedule.calculate_slot_time(times_dict=times_dict,
                                                         channel_name=CHANNEL_NAME,
                                                         video_kind="long",
-                                                        day=now.astimezone(zone).date())
+                                                        day=now.astimezone(zone).date(),
+                                                        is_song=True)
     while slot_time < earliest_time:
         slot_time += PAIR_GAP
 
