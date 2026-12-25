@@ -91,6 +91,8 @@ Mountain all are very cheap", and "Missing hands that drives the bike".
 ## Assembly
 
 - Build the video on a machine whose graphics card is free: each of the five tools takes about a minute of drawing for a second of video.
+  When other machines have a free card too, let each draw scenes of its own with `scripts/draw_scenes_elsewhere.py`: its first lines say
+  how, and the next build takes the finished scenes.
 
 ## Scene review
 
