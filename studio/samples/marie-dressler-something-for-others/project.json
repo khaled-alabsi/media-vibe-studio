@@ -123,8 +123,8 @@
    "credit": "Marie Dressler and Anne Morgan (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler,_Anne_Morgan_%26_Jules_Bache_LOC_30024718515.jpg"
   },
   {
-   "file": "f27-street-1917.jpg",
-   "credit": "Marie Dressler at a stall, 1917 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler,_G.T._Kirby_LOC_17969023415.jpg"
+   "file": "oscar-1930.jpg",
+   "credit": "An Oscar statuette beside Frank Borzage, 1929 (cut), Academy of Motion Picture Arts and Sciences, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Frank_Borzage_Best_Dramatic_Director_1929.jpg"
   }
  ],
  "scenes": [
@@ -1103,21 +1103,21 @@
      },
      {
       "id": "award",
-      "src": "resource:f27-street-1917.jpg",
+      "src": "resource:oscar-1930.jpg",
       "way": "right",
       "items": [
        {
         "id": "prize",
-        "kind": "rays",
-        "x": 0.6,
-        "y": 0.31
+        "kind": "star",
+        "x": 0.25,
+        "y": 0.27
        },
        {
         "id": "y1931",
         "kind": "stitched",
         "text": "1931",
-        "x": 0.28,
-        "y": 0.54
+        "x": 0.29,
+        "y": 0.45
        }
       ]
      },
@@ -1444,21 +1444,21 @@
        "targets": [
         "award"
        ],
-       "at": 0.0
+       "at": 0.28
       },
       {
        "action": "sew",
        "targets": [
         "prize"
        ],
-       "at": 0.3
+       "at": 0.42
       },
       {
        "action": "sew",
        "targets": [
         "y1931"
        ],
-       "at": 0.6
+       "at": 0.64
       }
      ]
     },

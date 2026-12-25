@@ -1096,16 +1096,16 @@
             "items": [
               {
                 "id": "item-15",
-                "kind": "rays",
-                "x": 0.6,
-                "y": 0.31
+                "kind": "star",
+                "x": 0.25,
+                "y": 0.27
               },
               {
                 "id": "item-16",
                 "kind": "stitched",
                 "text": "1900",
-                "x": 0.28,
-                "y": 0.54
+                "x": 0.29,
+                "y": 0.45
               }
             ]
           },
@@ -1392,21 +1392,21 @@
               "targets": [
                 "photo-10"
               ],
-              "at": 0.0
+              "at": 0.28
             },
             {
               "action": "sew",
               "targets": [
                 "item-15"
               ],
-              "at": 0.3
+              "at": 0.42
             },
             {
               "action": "sew",
               "targets": [
                 "item-16"
               ],
-              "at": 0.6
+              "at": 0.64
             }
           ]
         },
