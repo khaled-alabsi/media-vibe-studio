@@ -1,0 +1,262 @@
+"""Uploads every finished song video on the PC to the owner's music channel, PJ ABSI, one going public a day.
+
+Usage, from the program folder:
+  .venv/bin/python scripts/song-videos/fill_music_channel.py plan
+      Reads the PC's folders and adds each song's long and short video to the list, once; a song the owner dropped stays out.
+      A long video still waiting takes its 8K file as soon as the PC has one.
+  .venv/bin/python scripts/song-videos/fill_music_channel.py upload [--count 10]
+      Uploads the next videos of the list, each planned for the first day after the last planned one, and writes each link
+      into the list the moment YouTube gives it. It stops at YouTube's first refusal.
+  .venv/bin/python scripts/song-videos/fill_music_channel.py finish
+      Gives every uploaded video its thumbnail and its two playlists, only what is still missing. Uploads are counted apart
+      from everything else at YouTube, so a day can allow the uploads and refuse this: run it again the next day.
+  .venv/bin/python scripts/song-videos/fill_music_channel.py list
+      Prints the list.
+The list is internal/works/song-visualizer/music-channel-uploads.json. The videos go up without a watermark: the one they have
+on the PC names another channel.
+"""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+PROGRAM_FOLDER = next(folder for folder in Path(__file__).resolve().parents if (folder / "scripts" / "tiktok_post.mjs").is_file())
+WORKS_FOLDER = PROGRAM_FOLDER / "internal" / "works"
+sys.path[:0] = [str(WORKS_FOLDER / "song-library"), str(WORKS_FOLDER / "upload-schedule")]
+
+import song_playlists  # noqa: E402  (its folder is on the search path only now)
+import upload_schedule  # noqa: E402
+
+CHANNEL_NAME = "pj-absi"
+TEXT_FOLDER = WORKS_FOLDER / "song-visualizer" / "youtube"
+LIST_PATH = WORKS_FOLDER / "song-visualizer" / "music-channel-uploads.json"
+PC_FOLDER_LIST = ["D:/song-videos-8k", "D:/song-visualizer-out", "D:/song-visualizer-films"]  # the best copy of a video first
+DROPPED_SONG_LIST = ["break-the-cage"]                       # the owner does not like the song and deleted its videos
+SHORT_SHIFT = 10                                             # our choice: a song's short goes up about 10 songs after its long one
+LETTER_DICT = {"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}
+VIDEO_ID_PATTERN = re.compile(r"watch\?v=([A-Za-z0-9_-]{11})")
+UPLOAD_SHELL_LINE = ('. scripts/song-videos/use_pc_videos.sh && prepare_pc_reader && '
+                     'exec .venv/bin/python scripts/youtube_upload.py upload "$@"')
+
+
+def build_song_slug(song_title: str) -> str:
+    """The song's name as its files carry it: "Über den Zaun" gives ueber-den-zaun."""
+
+    plain_title = song_title.lower()
+    for letter, spelling in LETTER_DICT.items():
+        plain_title = plain_title.replace(letter, spelling)
+
+    return re.sub(r"[^a-z0-9]+", "-", plain_title).strip("-")
+
+
+def find_song_title(video_name: str,
+                    song_type_dict: dict[str, str]) -> str | None:
+    """The song a file such as never-kneel-bull belongs to, the longest name that fits; None for a file of no song."""
+
+    matching_list = [title for title in song_type_dict if video_name.startswith(build_song_slug(song_title=title) + "-")]
+
+    return max(matching_list, key=len, default=None)
+
+
+def build_row_list(path_list: list[str],
+                   song_type_dict: dict[str, str]) -> list[dict]:
+    """One row per song and shape, with the first file of the PC's folders that shows the whole song."""
+
+    row_dict = {}
+    for path in path_list:
+        file_name = path.rsplit("/", 1)[-1].removesuffix(".mp4")
+        match = re.fullmatch(r"(.+?)(-tall|-8k)?", file_name)
+        video_name, ending = match.group(1), match.group(2)
+        if re.search(r"-(mvs|tiktok|before|sample)\b", file_name) or not (TEXT_FOLDER / f"{video_name}.txt").is_file():
+            continue
+        song_title = find_song_title(video_name=video_name, song_type_dict=song_type_dict)
+        if song_title is None or build_song_slug(song_title=song_title) in DROPPED_SONG_LIST:
+            continue
+        shape = "short" if ending == "-tall" else "long"
+        row_dict.setdefault((video_name, shape), {"video": video_name,
+                                                  "song": song_title,
+                                                  "shape": shape,
+                                                  "file": path,
+                                                  "public_at": None,
+                                                  "video_id": None,
+                                                  "has_thumbnail": False,
+                                                  "has_playlists": False})
+
+    return list(row_dict.values())
+
+
+def order_rows(row_list: list[dict]) -> list[dict]:
+    """A long video, then another song's short, and so on, so no song comes twice in a row; the long ones in 8K first."""
+
+    long_list = sorted([row for row in row_list if row["shape"] == "long"], key=lambda row: "-8k" not in row["file"])
+    place_dict = {row["video"]: number for number, row in enumerate(long_list)}
+    short_list = [row for row in row_list if row["shape"] == "short"]
+    short_list.sort(key=lambda row: place_dict.get(row["video"], len(long_list)))
+    short_list = short_list[-SHORT_SHIFT:] + short_list[:-SHORT_SHIFT]
+    ordered_list = []
+    for number in range(max(len(long_list), len(short_list))):
+        ordered_list += long_list[number:number + 1] + short_list[number:number + 1]
+
+    return ordered_list
+
+
+def merge_rows(old_row_list: list[dict],
+               new_row_list: list[dict]) -> list[dict]:
+    """The list with the videos it did not have yet at its end; a video not uploaded yet takes its newest file."""
+
+    new_row_dict = {(row["video"], row["shape"]): row for row in new_row_list}
+    merged_list = []
+    for row in old_row_list:
+        new_row = new_row_dict.pop((row["video"], row["shape"]), None)
+        is_file_newer = new_row is not None and row["video_id"] is None
+        merged_list.append({**row, "file": new_row["file"]} if is_file_newer else row)
+
+    return merged_list + [row for row in new_row_list if (row["video"], row["shape"]) in new_row_dict]
+
+
+def find_next_public_time(row_list: list[dict],
+                          shape: str,
+                          times_dict: dict,
+                          now: datetime) -> str:
+    """The best hour of the first day after the last planned video, today when nothing is planned and the hour is still ahead."""
+
+    zone = upload_schedule.ZoneInfo(times_dict["channels"][CHANNEL_NAME]["audience_zone"])
+    planned_list = [upload_schedule.parse_utc(text=row["public_at"]).astimezone(zone).date() for row in row_list if row["public_at"]]
+    today = now.astimezone(zone).date()
+    day = max([today] + [planned_day + timedelta(days=1) for planned_day in planned_list])
+    slot_time = upload_schedule.calculate_slot_time(times_dict=times_dict, channel_name=CHANNEL_NAME, video_kind=shape, day=day)
+    if slot_time - now < upload_schedule.UPLOAD_LEAD:
+        slot_time = upload_schedule.calculate_slot_time(times_dict=times_dict,
+                                                        channel_name=CHANNEL_NAME,
+                                                        video_kind=shape,
+                                                        day=day + timedelta(days=1))
+
+    return upload_schedule.format_utc(moment=slot_time)
+
+
+def build_description(row: dict) -> str:
+    """The video's own text; its line on the watermark's font leaves the watermark out, since this copy has none."""
+
+    ending = "-short.txt" if row["shape"] == "short" else ".txt"
+
+    return (TEXT_FOLDER / f"{row['video']}{ending}").read_text(encoding="utf-8").replace(", in the watermark", "")
+
+
+def build_tag_text(row: dict,
+                   song_type_dict: dict[str, str]) -> str:
+    tag_list = [song_type_dict[row["song"]].lower(), "music video", "music visualizer", "PJ ABSI", row["song"]]
+    if "-8k" in row["file"]:
+        tag_list.append("8K")
+
+    return ", ".join(tag_list)
+
+
+def read_pc_paths() -> list[str]:
+    path_list = []
+    for folder in PC_FOLDER_LIST:
+        windows_folder = folder.replace("/", "\\")
+        answer = subprocess.run(["ssh", "-n", "-o", "ConnectTimeout=15", "pc", f"dir /b {windows_folder}\\*.mp4"],
+                                capture_output=True,
+                                text=True,
+                                check=True)
+        path_list += [f"{folder}/{name.strip()}" for name in answer.stdout.splitlines() if name.strip()]
+
+    return path_list
+
+
+def load_rows() -> list[dict]:
+    return json.loads(LIST_PATH.read_text(encoding="utf-8")) if LIST_PATH.is_file() else []
+
+
+def save_rows(row_list: list[dict]) -> None:
+    LIST_PATH.write_text(json.dumps(row_list, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def upload_row(row: dict,
+               public_at: str,
+               song_type_dict: dict[str, str]) -> str:
+    """Upload one video and give its id; stop the program with YouTube's own words when it gave none."""
+
+    setting_list = [f"YT_CHANNEL={CHANNEL_NAME}", "YT_STYLE=song", "YT_CHECKED=yes", "YT_ARCHIVE=no",
+                    f"YT_TAGS={build_tag_text(row=row, song_type_dict=song_type_dict)}"]
+    argument_list = [f"pc:{row['file']}", f"{row['song']} - PJ ABSI", build_description(row=row), "private", public_at]
+    answer = subprocess.run(["env", *setting_list, "bash", "-c", UPLOAD_SHELL_LINE, "upload", *argument_list],
+                            cwd=PROGRAM_FOLDER,
+                            capture_output=True,
+                            text=True,
+                            check=False)
+    match = VIDEO_ID_PATTERN.search(answer.stdout)
+    if match is None:
+        raise SystemExit(f"STOPPED at {row['video']} ({row['shape']}): {(answer.stdout + answer.stderr)[-900:]}")
+
+    return match.group(1)
+
+
+def upload_next(video_count: int) -> None:
+    row_list = load_rows()
+    song_type_dict = song_playlists.load_song_types()
+    times_dict = json.loads(upload_schedule.TIMES_PATH.read_text(encoding="utf-8"))
+    for row in [row for row in row_list if row["video_id"] is None][:video_count]:
+        public_at = find_next_public_time(row_list=row_list,
+                                          shape=row["shape"],
+                                          times_dict=times_dict,
+                                          now=datetime.now(tz=timezone.utc))
+        row["video_id"] = upload_row(row=row, public_at=public_at, song_type_dict=song_type_dict)
+        row["public_at"] = public_at
+        save_rows(row_list=row_list)                         # at once: a stop later must not upload this one twice
+        print(f"{row['song']} ({row['shape']}) https://www.youtube.com/watch?v={row['video_id']} public at {public_at}", flush=True)
+    print(f"UPLOADS ENDED: {sum(row['video_id'] is not None for row in row_list)} of {len(row_list)} videos are up")
+
+
+def finish_rows() -> None:
+    row_list = load_rows()
+    youtube = upload_schedule.open_youtube(channel_name=CHANNEL_NAME, program_folder=PROGRAM_FOLDER)
+    for row in [row for row in row_list if row["video_id"]]:
+        ending = "-tall-cover.png" if row["shape"] == "short" else "-thumbnail.jpg"
+        picture_path = TEXT_FOLDER / f"{row['video']}{ending}"
+        if not row["has_thumbnail"] and picture_path.is_file():
+            subprocess.run(["env", f"YT_CHANNEL={CHANNEL_NAME}", ".venv/bin/python", "scripts/youtube_upload.py",
+                            "thumbnail", row["video_id"], str(picture_path)],
+                           cwd=PROGRAM_FOLDER,
+                           check=True)
+            row["has_thumbnail"] = True
+            save_rows(row_list=row_list)
+        if not row["has_playlists"]:
+            song_playlists.place_video(youtube=youtube, video_id=row["video_id"], song_title=row["song"], shape=row["shape"])
+            row["has_playlists"] = True
+            save_rows(row_list=row_list)
+        if not row["has_thumbnail"]:
+            print(f"no picture for {row['video']} ({row['shape']}): {picture_path.name} is missing")
+    done_count = sum(row["has_thumbnail"] and row["has_playlists"] for row in row_list)
+    print(f"FINISHED: {done_count} of {len(row_list)} videos have their thumbnail and playlists")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    command_parsers = parser.add_subparsers(dest="command", required=True)
+    command_parsers.add_parser("plan")
+    upload_parser = command_parsers.add_parser("upload")
+    upload_parser.add_argument("--count", type=int, default=10)
+    command_parsers.add_parser("finish")
+    command_parsers.add_parser("list")
+    arguments = parser.parse_args()
+
+    if arguments.command == "plan":
+        new_row_list = build_row_list(path_list=read_pc_paths(), song_type_dict=song_playlists.load_song_types())
+        save_rows(row_list=merge_rows(old_row_list=load_rows(), new_row_list=order_rows(row_list=new_row_list)))
+    elif arguments.command == "upload":
+        upload_next(video_count=arguments.count)
+        return
+    elif arguments.command == "finish":
+        finish_rows()
+        return
+    for number, row in enumerate(load_rows(), start=1):
+        print(number, row["song"], row["shape"], row["file"], row["public_at"] or "waits", row["video_id"] or "")
+
+
+if __name__ == "__main__":
+    main()

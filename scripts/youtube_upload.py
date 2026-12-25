@@ -444,7 +444,9 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
                   f'youtube_upload.py playlist {response["id"]} "{playlist_name}"')
     # The owner's rule: every uploaded video is kept on the home share server too. The upload itself is done here, so a
     # server that does not answer must not fail this command: a caller retrying on the failure uploaded the same video
-    # twice.
+    # twice. YT_ARCHIVE=no leaves the copy out, for a video whose same file is stored there under another channel's upload.
+    if os.environ.get("YT_ARCHIVE") == "no":
+        return
     try:
         archive(response["id"], video)
     except (OSError, LookupError, KeyError, ValueError) as error:  # urllib's errors are OSError too
