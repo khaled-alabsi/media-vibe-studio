@@ -15,21 +15,31 @@ MIN_COLOUR_SATURATION = 25         # mean saturation (of 255) below which a phot
 # Brightness (of 255) from which a pixel's colour is measured: four enlarged black-and-white portraits had a mean saturation of
 # 64 to 83 with their black areas counted, and 1.2 to 2.7 without them.
 MIN_COLOUR_BRIGHTNESS = 32
+# A black-and-white photo toned brown or yellow has one hue: its pixels' hues point the same way (1 is all in one direction). Measured on
+# 1,239 photos of the Studio projects: toned prints 0.9956 and more, the first colour portrait 0.990. Three different old prints toned alike
+# were refused as one shoot.
+ONE_HUE_SHARE = 0.995
 MEASURE_SIDE_PX = 128              # a photo's side for the colour count
 COLOUR_BINS = (12, 4, 4)           # hue, saturation and brightness steps of the colour count
 PHOTO_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")
 
 
 def _measure_colours(path: Path) -> np.ndarray | None:
-    """Give me the share of the photo's pixels in each colour step, None for a grey photo or a file that is not there."""
+    """Give me the share of the photo's pixels in each colour step, None for a grey photo, one toned in a single hue, or a file that is
+    not there."""
 
     if not path.is_file():
         return None
     with Image.open(path) as image:
         pixel_array = np.asarray(image.convert("RGB").resize((MEASURE_SIDE_PX, MEASURE_SIDE_PX)).convert("HSV"))
     # a black pixel a hair off grey reads as strong colour, though a viewer sees black
-    visible_saturation_array = pixel_array[:, :, 1][pixel_array[:, :, 2] >= MIN_COLOUR_BRIGHTNESS]
+    is_visible_array = pixel_array[:, :, 2] >= MIN_COLOUR_BRIGHTNESS
+    visible_saturation_array = pixel_array[:, :, 1][is_visible_array].astype(float)
     if visible_saturation_array.size == 0 or visible_saturation_array.mean() < MIN_COLOUR_SATURATION:
+        return None
+    hue_angle_array = pixel_array[:, :, 0][is_visible_array] / 256 * 2 * np.pi
+    one_hue_share = abs((visible_saturation_array * np.exp(1j * hue_angle_array)).sum()) / visible_saturation_array.sum()
+    if one_hue_share >= ONE_HUE_SHARE:
         return None
     count_array, _ = np.histogramdd(sample=pixel_array.reshape(-1, 3), bins=COLOUR_BINS, range=((0, 256),) * 3)
 
