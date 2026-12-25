@@ -1,6 +1,6 @@
 {
   "template": "train_farewell",
-  "hint": "A person's death in the night train look: the train enters a tunnel, the lamps go out, the name stays",
+  "hint": "A person's death in the night train look: the train enters a tunnel and its lamps go out",
   "use_for": "the moment the voice tells that the person the video is about died, in the night train look: the train rolls into a dark tunnel for two seconds, one more lamp brings the last photo; at the words of the death (`remember`) the colours leave the photo and the carriage's three lamps go out one after the other while the face stays in the light, and in the dark under it the name, the years (born to died) and the place come; after that up to two more photos (the funeral, a friend, the grave) may come at their `show`, while the name stays. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin. Fits only the death of the video's own person, once in a video; in the jewel case look use `jewel_farewell`, in the comic look `comic_farewell`, in a light look `memorial_fade`, in a dark look with no train `memorial_photo`",
   "data_schema": {
     "type": "object",

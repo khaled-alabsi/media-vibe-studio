@@ -1,6 +1,6 @@
 {
   "template": "train_roles",
-  "hint": "A person's best known roles with no words: a night train rolls past, one role's thing in each lit window",
+  "hint": "A person's best known roles: a night train rolls past with one role's thing in each lit window",
   "use_for": "the opening run over a person's best known roles in the night train look, with no words and only the music: a red carriage rolls past a wet platform at night, in each lit window stands the thing of one role (a crown, a pair of scales, a rocket), the train slows, and it stands with the last window, the best known role, in the middle. Tall video only. Needs four to eight things made for this video as the request's pictures (`resource:<file>`), each a solid real-looking object on a clear ground, in the order their windows pass, the best known role last. One animation with empty words; in the jewel case look use `jewel_roles`, in a paper look `popup_roles`, in a light look `role_run`, in the comic look `comic_roles`, in a dark look `sketch_strip`",
   "data_schema": {
     "type": "object",
