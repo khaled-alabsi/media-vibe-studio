@@ -6,7 +6,7 @@ from pathlib import Path
 
 from support import harness
 
-from services import studio_project_service
+from services import named_award_service, studio_project_service
 
 PROJECT = {
     "concept": "who-is", "videoStyle": "quotation", "taste": "red-thread", "kind": "short",
@@ -56,6 +56,12 @@ def test_a_won_award_over_a_portrait_is_refused_defect():
         refusal_list = _list_refusals(_build_project_without_statuette(words))
         harness.check(f"refused once, with the award and the scene: {words}",
                       len(refusal_list) == 1 and award in refusal_list[0] and "The prize" in refusal_list[0], str(refusal_list))
+
+
+def test_a_statuette_the_scene_does_not_show_does_not_count():
+    project = _build_project_without_statuette("The film won her an Oscar.")
+    refusal_list = named_award_service.list_refusals(project)
+    harness.check("the project keeps the statuette's file and no scene shows it", len(refusal_list) == 1, str(refusal_list))
 
 
 def test_a_nomination_a_ceremony_and_a_name_are_no_won_award():
