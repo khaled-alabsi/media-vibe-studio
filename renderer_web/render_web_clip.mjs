@@ -20,6 +20,18 @@ const WHOLE_LAYOUT_MIN_ZOOM = 0.85;           // a picture laid out on the whole
 const CROSSING_STEP = 5;                     // frames between two crossing checks: 6 a second at 30 fps
 const FRAME_JPEG_QUALITY = 95;                // each frame's capture before the video encode
 
+// A tool whose contract says `graphics.needs_graphics_card` is drawn on this machine's graphics card: headless Chromium draws 3D in software
+// otherwise, many times slower. A machine without one still draws it, slowly.
+const GRAPHICS_CARD_FLAGS = {win32: ["--use-angle=d3d11"], darwin: ["--use-angle=metal"], linux: ["--use-angle=vulkan", "--enable-features=Vulkan"]};
+
+async function listBrowserFlags(template) {
+  const contract = JSON.parse(await readFile(path.join(TEMPLATES_DIR, `${template}.contract.json`), "utf8"));
+  const cardFlags = contract.graphics?.needs_graphics_card
+    ? [...(GRAPHICS_CARD_FLAGS[process.platform] || []), "--enable-gpu", "--ignore-gpu-blocklist", "--force_high_performance_gpu", "--enable-unsafe-swiftshader"] : [];
+
+  return ["--allow-file-access-from-files", ...cardFlags];
+}
+
 function parseArguments() {
   const {values} = parseArgs({options: {"timeline": {type: "string"},
                                         "style-file": {type: "string"},
@@ -107,7 +119,7 @@ async function main() {
 
   // 1. Open the template's page at the frame's size and build the scene from the timeline.
   // a page reads its data files (map shapes) from disk next to it, which Chromium refuses for file pages by default
-  const browser = await chromium.launch({args: ["--allow-file-access-from-files"]});
+  const browser = await chromium.launch({args: await listBrowserFlags(timeline.template)});
   const page = await browser.newPage({viewport: {width, height}, deviceScaleFactor: 1});
   // the caller's limit on the whole render is the only one: the browser's own 30 s refused a scene on a loaded Mac, where
   // one screenshot took longer than that

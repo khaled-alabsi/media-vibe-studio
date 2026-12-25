@@ -1,0 +1,107 @@
+{
+  "template": "book_pages",
+  "hint": "A story read in an old book: its pages turn at the words, and one can be torn",
+  "use_for": "a part of a story told over photos, in the book look: a real old book lies open on a wooden table in the daylight of a window. Each page holds one photo as a print, or two side by side, and under it the sentence the voice reads, in book type. At each `turn` a hand's pull lifts the page, it bends, falls over and the next one lies open; at a `tear` the outer half of the page is torn off, for a parting or a loss (with two photos side by side the one on the right goes). A page may be empty, for a silence or somebody who is gone. No subtitles are burned over this scene: the pages hold the words. Tall video only. One scene can hold a whole story, up to 32 pages. Needs one or more photos as the request's pictures (`resource:<file>`). For a film clip use `footage_mix`; for photos in no book use `footage_mix` or `year_ruler`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["pages"],
+    "properties": {
+      "title": {
+        "title": "The book's name, over the pages",
+        "type": "string",
+        "maxLength": 40,
+        "hint": "For example: The Story of My Life",
+        "description": "the line at the head of each page, the same as in the opening: the name of the person's own book when the words stand in one, else the person's name"
+      },
+      "first_page": {
+        "title": "Number of the first page",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 999,
+        "default": 1,
+        "description": "the number printed on the scene's first page; each next page counts on by two, as the right-hand pages of a book do. Left out: 1"
+      },
+      "pages": {
+        "title": "The pages",
+        "comes_with": "turn", "said_by": "turn, tear", "pull_hint": "",
+        "item_name": {"word": "Page", "boxes": ["text"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 32,
+        "shown_text": "text",
+        "description": "the pages in the order the voice tells them; the first lies open from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "Laid into the page as a print",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures; a wide one stands whole, a tall one loses at most a quarter of its height, and the face is kept whole. Leave it out for a page of words alone or an empty page"
+            },
+            "second_src": {
+              "title": "A second photo beside it",
+              "type": "string",
+              "hint": "Two people, side by side",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: a second picture on the right of the first, for two people of one sentence; when the page tears, this one goes with the torn half"
+            },
+            "text": {
+              "title": "The words on the page",
+              "type": "string",
+              "maxLength": 190,
+              "hint": "For example: In 1864 she married an older painter.",
+              "description": "the words the voice reads while this page lies open, as a book prints them: the same words, a year in figures (1864). Leave it out on an empty page"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"page": "pages[].id"},
+  "actions": {
+    "turn": {
+      "hint": "The book is turned to this page",
+      "targets": "one page id",
+      "target_ids": "page",
+      "does": "the page before is lifted, bends and falls over in 1.75 seconds, starting a second before the word, so the named page lies nearly open when its word is said. Put it on the first word of the page. At least two seconds between two turns. The first page is open from the scene's start; name it in a `turn` of the first animation, since a scene's first animation needs an action"
+    },
+    "tear": {
+      "hint": "The page is torn in two",
+      "targets": "one page id",
+      "target_ids": "page",
+      "does": "the outer half of the open page is torn off from the top to the foot in 1.7 seconds and taken away; the next page shows under it. Put it on the word that says who parted or what was lost, at least a second after the page's `turn` and 2.7 seconds before the next one"
+    }
+  },
+  "design_notes": [
+    "One page holds one sentence or two short ones, and its photo shows what they say. Turn the page at nearly every sentence: a page that lies open for more than about 6 seconds needs a second page or a shorter sentence.",
+    "Every word the voice says in this scene stands on its page, word for word, a year in figures: the viewer reads along, and there are no subtitles.",
+    "Nothing is underlined here. The pencil belongs to the person's own words at the start of the video.",
+    "Tear at most one or two pages in a video, only where the sentence says that two people parted or that something ended, and never a page the viewer has not seen whole.",
+    "An empty page is strong once in a video: for a silence, or for somebody who is suddenly gone.",
+    "Put two photos side by side only for two people of one sentence, the one who leaves on the right."
+  ],
+  "example": {
+    "data": {
+      "title": "Ada Example",
+      "first_page": 3,
+      "pages": [
+        {"id": "start", "src": "sample:example-young-tall.jpg", "text": "At sixteen, she left home."},
+        {"id": "both", "src": "sample:example-later-tall.jpg", "second_src": "sample:example-young-tall.jpg", "text": "Two friends, and then they parted."},
+        {"id": "gone", "text": "Nobody heard from her."}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "turn", "targets": ["start"]},
+      {"animation": 2, "action": "turn", "targets": ["both"]},
+      {"animation": 2, "action": "tear", "targets": ["both"], "at": 0.6},
+      {"animation": 3, "action": "turn", "targets": ["gone"], "at": 0.6}
+    ]
+  }
+}

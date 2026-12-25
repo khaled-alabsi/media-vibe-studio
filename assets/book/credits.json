@@ -1,0 +1,12 @@
+{
+  "about": "The pictures the old book of the `book_quote` and `book_pages` web templates is drawn with (renderer_web/kit/book_kit.mjs).",
+  "files": [
+    {"file": "old-paper.jpg", "what": "the paper of an old page with no print on it", "source": "scan of a page of The Story of My Life by Ellen Terry (1908)", "source_url": "https://archive.org", "licence": "public domain",
+     "changed": "the print taken out, the tone evened"},
+    {"file": "print-behind-paper.jpg", "what": "the print of the other side as it shows through a page, too faint to read", "source": "the same scan", "source_url": "https://archive.org", "licence": "public domain", "changed": "blurred and mirrored"},
+    {"file": "table-colour.jpg", "what": "the wooden table: its colours", "source": "Poly Haven, Wood Table Worn", "source_url": "https://polyhaven.com/a/wood_table_worn", "licence": "CC0 1.0", "changed": "saved smaller"},
+    {"file": "table-bumps.jpg", "what": "the wooden table: its grain's height", "source": "Poly Haven, Wood Table Worn", "source_url": "https://polyhaven.com/a/wood_table_worn", "licence": "CC0 1.0", "changed": "saved smaller"},
+    {"file": "table-shine.jpg", "what": "the wooden table: how dull it is", "source": "Poly Haven, Wood Table Worn", "source_url": "https://polyhaven.com/a/wood_table_worn", "licence": "CC0 1.0", "changed": "saved smaller"},
+    {"file": "reading-room.hdr", "what": "the light of the room round the book", "source": "Poly Haven, Combination Room", "source_url": "https://polyhaven.com/a/combination_room", "licence": "CC0 1.0", "changed": null}
+  ]
+}

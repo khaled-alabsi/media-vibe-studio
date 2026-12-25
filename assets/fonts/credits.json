@@ -30,6 +30,20 @@
       "credit": null
     },
     {
+      "file": "LibreCaslonText.ttf",
+      "name": "Libre Caslon Text",
+      "kind": "a TrueType font of one variable weight, drawn after the Caslon types old English books are set in",
+      "author": "The Libre Caslon Text Project Authors (https://github.com/thundernixon/Libre-Caslon)",
+      "derived_from": null,
+      "licence": "SIL Open Font License 1.1 (LibreCaslonText-OFL.txt)",
+      "licence_url": "http://scripts.sil.org/OFL",
+      "source_url": "https://fonts.google.com/specimen/Libre+Caslon+Text",
+      "covers": "Latin letters with the accents of English, German, French and Spanish, digits and punctuation",
+      "used_by": "the `book_quote` and `book_pages` web templates: the print of the old book",
+      "changed": null,
+      "credit": null
+    },
+    {
       "file": "geometry-signs/DejaVuSansBold-geometry.ttf",
       "name": "DejaVu Sans Bold, cut down to 28 maths signs",
       "kind": "a TrueType font holding only the signs a maths figure writes next to its angles and lengths, so the angle sign is drawn at the size of the letters round it on every machine instead of falling back to a small sign of another font",

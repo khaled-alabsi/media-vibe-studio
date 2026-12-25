@@ -14,3 +14,4 @@ class WebTemplateSpec:
     actions: dict[str, dict]                                  # action -> {"targets": what it names, "does": what happens}
     example: dict                                             # {"data": ..., "events": [...]}, checked by the suite
     design_notes: tuple[str, ...] = ()                        # how to design a scene in it, for its scene designer only
+    render_seconds_per_second: float = 0.0                    # how long one second of its video may take to draw; 0: the run's own limit alone

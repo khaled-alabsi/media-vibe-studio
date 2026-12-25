@@ -24,15 +24,15 @@ def add_pick_design_arguments(parser: argparse.ArgumentParser) -> None:
 
 def _print_design_list(style_name: str,
                        design_name_list: list[str]) -> None:
-    """Print every design with its atmosphere and the stories it fits, and how to take one."""
+    """Print every design with its description, and how to take one."""
 
     for design_name in design_name_list:
         theme_dict = video_design_service.load_design_themes(context_dir=config.AGENT_CONTEXT_DIR,
                                                              style=style_name,
                                                              design_name=design_name)
-        print(f"{design_name}\n  atmosphere: {theme_dict['atmosphere']}\n  themes: {theme_dict['themes']}\n  not for: {theme_dict['not_for']}\n")
-    print("choose the one whose atmosphere and themes fit the video's story, then run this command again with "
-          "--project <project.json> --design <name> --why \"<what of the story it fits>\"")
+        print(f"{design_name}\n" + "".join(f"  {name.replace('_', ' ')}: {text}\n" for name, text in theme_dict.items()))
+    print("choose the one that fits the video's main character or main topic and the feeling of its story, then run this command again with "
+          "--project <project.json> --design <name> --why \"<what of the character or the topic it fits>\"")
 
 
 def cmd_pick_design(args: argparse.Namespace) -> int:

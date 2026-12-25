@@ -10,6 +10,11 @@ The flow of the scenes, the words, the voice and the music stay the style's.
 Atmosphere: a printed comic on warm paper. Slanted panels, thick ink, yellow boxes and print dots: fast, bold and playful, with
 a blow in every picture.
 
+Feeling: excitement and fun; the viewer cheers for somebody who gets up again.
+
+Look: photos in slanted panels on one large page the camera walks over, growing dots of ink, thick black lines, yellow boxes, a speech
+balloon; ink, warm paper, yellow, red and teal.
+
 Themes: fighters, action and adventure heroes, masked heroes; a life full of blows, falls and comebacks; somebody the big
 studios turned away who came back stronger.
 

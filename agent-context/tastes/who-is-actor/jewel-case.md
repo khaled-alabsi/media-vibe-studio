@@ -10,6 +10,11 @@ after the other. The flow of the scenes, the words, the voice and the music stay
 Atmosphere: a jewel case opened at night. Violet velvet, gold, pearls and light that runs over cut stones: precious, close and
 glamorous, with a sadness under it.
 
+Feeling: wonder at so much beauty, and a quiet pity for the one who wore it.
+
+Look: roles as cut stones, photos that come together out of facets, one long necklace of lockets the camera follows, engraved gold words;
+violet, gold, pearl and the six stones, with light that glides over them.
+
 Themes: the great stars of the studio years, their beauty and their fame; a life of loves, marriages and partings; wealth,
 jewels, gowns and premieres, and what they were worth in the end; somebody the whole world looked at, who used that look for
 others.

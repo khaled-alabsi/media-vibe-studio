@@ -9,6 +9,7 @@ or publish an asset, or a video that shows one.
 
 Folder                Licences                                   Credits per item
 assets/boards/        CC0 1.0                                    assets/boards/index.json
+assets/book/          CC0 1.0, public domain                     assets/book/credits.json
 assets/fonts/         SIL Open Font License 1.1; Bitstream Vera  assets/fonts/credits.json
                       licence (DejaVu changes public domain)
 assets/hosts/         CC0 1.0                                    assets/hosts/catalog.json

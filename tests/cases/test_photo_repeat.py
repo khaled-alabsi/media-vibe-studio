@@ -73,6 +73,22 @@ def test_two_uses_other_shoots_grey_photos_and_drawings_are_left_alone() -> None
     assert _list_refusals(file_list=["talk-left.png", "talk-middle.png", "talk-right.png"], picture_list=drawn_list) == []
 
 
+def test_different_old_prints_toned_in_one_brown_are_different_photos_defect() -> None:
+    # The defect: three black-and-white photos (a woman in a cloak, an old woman, a house) toned in the same brown were refused as "the same
+    # photo comes 3 times", since their colour counts are alike. The fix reads a photo of one single hue as grey.
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        for name, head_left in (("one.png", 20), ("two.png", 70), ("three.png", 130)):
+            image = Image.new(mode="RGB", size=(200, 200), color=(133, 120, 104))
+            draw = ImageDraw.Draw(im=image)
+            draw.rectangle(xy=(40, 100, 160, 200), fill=(69, 61, 53))
+            draw.ellipse(xy=(head_left, 30, head_left + 50, 100), fill=(190, 173, 150))
+            image.save(fp=media_dir / name)
+        project = _build_project(file_list=["one.png", "two.png", "three.png"], picture_list=[])
+
+        assert studio_project_service.list_repeated_photo_refusals(project=project, media_dir=media_dir) == []
+
+
 def test_pictures_from_space_of_one_fall_are_each_their_own_picture_defect() -> None:
     # The defect: a place video's fall from space through four pictures of one lake (48, 24, 12 and 6 km wide) was
     # refused as "the same photo comes 5 times", since the land round the lake gives every picture the same colours.

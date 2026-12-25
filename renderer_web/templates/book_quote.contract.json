@@ -1,0 +1,76 @@
+{
+  "template": "book_quote",
+  "hint": "A person's own words on a page of an old book, underlined by a pencil while they are spoken",
+  "use_for": "the opening of a video that starts on a person's own words, in the book look: a real old book lies open on a wooden table in the daylight of a window; its page holds the person's photo as a print and under it the words in large book type, there from the first moment. From `mark` on, a pencil line runs under each word while the voice says it, and one to three words (`marked_words`) are underlined in red. No subtitles are burned over this scene, so the words stand once on the screen. Tall video only. Needs one tall photo of the person as one of the request's pictures (`resource:<file>`) and the words as they are spoken. In any other look use `transcript_quote`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "words"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A .jpg or .png file, laid into the page as a print",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a tall photo of the person who said the words; the page prints it with the face whole"
+      },
+      "words": {
+        "title": "The person's words",
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 170,
+        "hint": "For example: I never wanted to be famous. I wanted to be great.",
+        "description": "the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"
+      },
+      "title": {
+        "title": "The book's name, over the page",
+        "type": "string",
+        "maxLength": 40,
+        "hint": "For example: The Story of My Life",
+        "description": "the line at the head of each page: the name of the person's own book when the words stand in one, else the person's name"
+      },
+      "marked_words": {
+        "title": "The words underlined in red",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 3,
+        "description": "one to three single words that carry the quotation (very \"happy\" or very \"miserable\"): their pencil line is red. Leave it out when no word does",
+        "items": {"type": "string", "maxLength": 24}
+      },
+      "still": {
+        "title": "All the words at once, with no voice",
+        "type": "boolean",
+        "hint": "For the end of the video, where the words come back once",
+        "description": "true for the page that brings the words back at the end of the video: it lies there as the reader left it after the opening, nothing moves, and the narrator says nothing. Leave it out for the opening"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "mark": {
+      "hint": "The pencil starts to underline the words",
+      "targets": "none",
+      "plays_once": true,
+      "does": "a pencil line runs under the person's words one by one, as they are spoken, to the scene's last line; it stays to the scene's end. Put it on the quote's first word"
+    }
+  },
+  "design_notes": [
+    "The pencil belongs to this scene alone: it underlines the person's own words at the start of the video, and no later page is underlined.",
+    "Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.",
+    "Give `marked_words` only when one, two or three words carry the quotation, never to decorate.",
+    "Never write where or when the words were said here: the next page says it, at the sentence that names it.",
+    "Use it for the opening, and once more at the end with `still` true: the same `src`, `words`, `title` and `marked_words`, one animation with `words` \"\", `seconds` 5 (7 for 80 characters or more) and `mark` at 0."
+  ],
+  "example": {
+    "data": {
+      "src": "sample:example-young-tall.jpg",
+      "words": "I never wanted to be famous. I wanted to be great.",
+      "title": "Ada Example",
+      "marked_words": ["great"]
+    },
+    "events": [
+      {"animation": 1, "action": "mark", "targets": []}
+    ]
+  }
+}

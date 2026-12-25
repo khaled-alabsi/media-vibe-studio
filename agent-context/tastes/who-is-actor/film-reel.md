@@ -9,6 +9,11 @@ and the death as a framed portrait on a dark wall. It has a name so that it can 
 Atmosphere: a dark cinema with an old projector. Black, warm flickering light, film grain, a light that falls on a face:
 quiet, serious and close.
 
+Feeling: unease and closeness; the viewer sits in the dark and learns what nobody was told.
+
+Look: black pages, a film strip and a rolling reel, a warm projector's beam with dust and grain, one spotlight, a framed portrait on a
+dark wall.
+
 Themes: actors of dark, frightening or old films; villains and haunted men; a hidden or lonely life; a secret, a war or a
 loss that a career covered up.
 

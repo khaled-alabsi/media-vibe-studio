@@ -1,4 +1,5 @@
-"""The design of a video: the tastes of its style that are designs of the whole video, chosen by the theme of its story."""
+"""The design of a video: the tastes of its style that are designs of the whole video, chosen by its main character or its main topic
+(constitution rule 44)."""
 
 from __future__ import annotations
 
@@ -14,6 +15,8 @@ REASON_KEY = "tasteReason"                                    # why the design f
 SMALLEST_REASON_WORDS = 8                                     # "it fits" is no reason: it names something of the story and of the design
 TEMPLATE_PROJECT = "styles/examples/{style}/tastes/{design}/template/project.json"   # a design's template, under `agent-context/`
 THEME_LINES = {"atmosphere": re.compile(r"^Atmosphere: (.+?)(?:\n\n|\Z)", re.M | re.S),   # each up to the blank line after it
+               "feeling": re.compile(r"^Feeling: (.+?)(?:\n\n|\Z)", re.M | re.S),
+               "look": re.compile(r"^Look: (.+?)(?:\n\n|\Z)", re.M | re.S),
                "themes": re.compile(r"^Themes: (.+?)(?:\n\n|\Z)", re.M | re.S),
                "not_for": re.compile(r"^Not for: (.+?)(?:\n\n|\Z)", re.M | re.S)}
 
@@ -49,7 +52,8 @@ def list_design_names(context_dir: Path,
 def load_design_themes(context_dir: Path,
                        style: str,
                        design_name: str) -> dict[str, str]:
-    """Give me what the design feels like (`atmosphere`), the stories it fits (`themes`) and those it does not (`not_for`)."""
+    """Give me the design's description: the place one feels to be in (`atmosphere`), what it leaves in the viewer (`feeling`), its colours,
+    materials and movement (`look`), the characters and topics it fits (`themes`) and those it does not (`not_for`)."""
 
     design_text = (context_dir / "tastes" / style / f"{design_name}.md").read_text(encoding="utf-8")
     theme_dict = {}
@@ -89,7 +93,7 @@ def list_refusals(project: dict,
                   design_name_list: list[str]) -> list[str]:
     """Give me what a new video's project lacks about its design, when its style has several, one sentence each."""
 
-    command = f"`mvs pick-design {project.get('videoStyle')}` lists each design with its atmosphere and themes"
+    command = f"`mvs pick-design {project.get('videoStyle')}` lists each design with its atmosphere, feeling, look and themes"
     design_name = str(project.get(TASTE_KEY) or "")
     if design_name not in design_name_list:
         return [f"nobody chose a design for this video: its style has {', '.join(design_name_list)}, and {command}; "

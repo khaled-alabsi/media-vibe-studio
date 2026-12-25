@@ -15,6 +15,23 @@
 - To show how each game turned out, give the game a `result` (`good` or `bad`) and name it in a `judge` event when the words give the verdict, with the menu on the screen (after a `back`): its name lights green with a check mark or amber with a cross and stays lit to the end of the scene, so the menu ends as a list of verdicts. A game with no `result` is never lit. A `judge` with no target lights every game that has a result, one after another.
 - `colour` is the sign's, the screen frame's and the side stripes' colour; the machine itself is black like the real ones, in a dark room. A video about several games can give each opening scene the same colour.
 
+## `book_pages`
+
+- One page holds one sentence or two short ones, and its photo shows what they say. Turn the page at nearly every sentence: a page that lies open for more than about 6 seconds needs a second page or a shorter sentence.
+- Every word the voice says in this scene stands on its page, word for word, a year in figures: the viewer reads along, and there are no subtitles.
+- Nothing is underlined here. The pencil belongs to the person's own words at the start of the video.
+- Tear at most one or two pages in a video, only where the sentence says that two people parted or that something ended, and never a page the viewer has not seen whole.
+- An empty page is strong once in a video: for a silence, or for somebody who is suddenly gone.
+- Put two photos side by side only for two people of one sentence, the one who leaves on the right.
+
+## `book_quote`
+
+- The pencil belongs to this scene alone: it underlines the person's own words at the start of the video, and no later page is underlined.
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- Give `marked_words` only when one, two or three words carry the quotation, never to decorate.
+- Never write where or when the words were said here: the next page says it, at the sentence that names it.
+- Use it for the opening, and once more at the end with `still` true: the same `src`, `words`, `title` and `marked_words`, one animation with `words` "", `seconds` 5 (7 for 80 characters or more) and `mark` at 0.
+
 ## `brush_photo`
 
 - Use this when the voice says more than the photo shows and you would otherwise hold one still for many seconds: put a mark on each thing the words point at, so something is drawn in the photo about every 3 to 4 seconds. Never mark for the sake of it: a mark that points at nothing the voice says is noise.

@@ -200,6 +200,46 @@ Actions:
 {"template":"board_path","header":"Board path","web_data":{"stops":[{"id":"build","label":"Build","note":"the whole app"},{"id":"check","label":"Check","note":"14 requirements"},{"id":"repair","label":"Repair","note":"only the faults"},{"id":"score","label":"Score"}],"pieces":[{"id":"big","name":"27B","colour":"#2563eb"},{"id":"small","name":"Inkling","colour":"#ea580c"}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"move","targets":["big","check"]},{"action":"move","targets":["small","check"]}]}]}
 ```
 
+## `book_pages`
+
+Use for: a part of a story told over photos, in the book look: a real old book lies open on a wooden table in the daylight of a window. Each page holds one photo as a print, or two side by side, and under it the sentence the voice reads, in book type. At each `turn` a hand's pull lifts the page, it bends, falls over and the next one lies open; at a `tear` the outer half of the page is torn off, for a parting or a loss (with two photos side by side the one on the right goes). A page may be empty, for a silence or somebody who is gone. No subtitles are burned over this scene: the pages hold the words. Tall video only. One scene can hold a whole story, up to 32 pages. Needs one or more photos as the request's pictures (`resource:<file>`). For a film clip use `footage_mix`; for photos in no book use `footage_mix` or `year_ruler`.
+
+`web_data` shape:
+
+```json
+{"required":["pages"],"properties":{"title":{"type":"string","maxLength":40,"description":"the line at the head of each page, the same as in the opening: the name of the person's own book when the words stand in one, else the person's name"},"first_page":{"type":"integer","minimum":1,"maximum":999,"description":"the number printed on the scene's first page; each next page counts on by two, as the right-hand pages of a book do. Left out: 1"},"pages":{"type":"array","minItems":1,"maxItems":32,"description":"the pages in the order the voice tells them; the first lies open from the scene's start","items":{"required":["id"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures; a wide one stands whole, a tall one loses at most a quarter of its height, and the face is kept whole. Leave it out for a page of words alone or an empty page"},"second_src":{"type":"string","description":"`resource:<file>`: a second picture on the right of the first, for two people of one sentence; when the page tears, this one goes with the torn half"},"text":{"type":"string","maxLength":190,"description":"the words the voice reads while this page lies open, as a book prints them: the same words, a year in figures (1864). Leave it out on an empty page"}}}}}}
+```
+
+Ids:
+- page: pages[].id
+
+Actions:
+- `turn` (targets: one page id): the page before is lifted, bends and falls over in 1.75 seconds, starting a second before the word, so the named page lies nearly open when its word is said. Put it on the first word of the page. At least two seconds between two turns. The first page is open from the scene's start; name it in a `turn` of the first animation, since a scene's first animation needs an action
+- `tear` (targets: one page id): the outer half of the open page is torn off from the top to the foot in 1.7 seconds and taken away; the next page shows under it. Put it on the word that says who parted or what was lost, at least a second after the page's `turn` and 2.7 seconds before the next one
+
+```json
+{"template":"book_pages","header":"Book pages","web_data":{"title":"Ada Example","first_page":3,"pages":[{"id":"start","src":"sample:example-young-tall.jpg","text":"At sixteen, she left home."},{"id":"both","src":"sample:example-later-tall.jpg","second_src":"sample:example-young-tall.jpg","text":"Two friends, and then they parted."},{"id":"gone","text":"Nobody heard from her."}]},"animations":[{"animation":1,"events":[{"action":"turn","targets":["start"]}]},{"animation":2,"events":[{"action":"turn","targets":["both"]},{"action":"tear","targets":["both"],"at":0.6}]},{"animation":3,"events":[{"action":"turn","targets":["gone"],"at":0.6}]}]}
+```
+
+## `book_quote`
+
+Use for: the opening of a video that starts on a person's own words, in the book look: a real old book lies open on a wooden table in the daylight of a window; its page holds the person's photo as a print and under it the words in large book type, there from the first moment. From `mark` on, a pencil line runs under each word while the voice says it, and one to three words (`marked_words`) are underlined in red. No subtitles are burned over this scene, so the words stand once on the screen. Tall video only. Needs one tall photo of the person as one of the request's pictures (`resource:<file>`) and the words as they are spoken. In any other look use `transcript_quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a tall photo of the person who said the words; the page prints it with the face whole"},"words":{"type":"string","minLength":2,"maxLength":170,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"title":{"type":"string","maxLength":40,"description":"the line at the head of each page: the name of the person's own book when the words stand in one, else the person's name"},"marked_words":{"type":"array","minItems":1,"maxItems":3,"description":"one to three single words that carry the quotation (very \"happy\" or very \"miserable\"): their pencil line is red. Leave it out when no word does","items":{"type":"string","maxLength":24}},"still":{"type":"boolean","description":"true for the page that brings the words back at the end of the video: it lies there as the reader left it after the opening, nothing moves, and the narrator says nothing. Leave it out for the opening"}}}
+```
+
+Ids:
+
+Actions:
+- `mark` (targets: none): a pencil line runs under the person's words one by one, as they are spoken, to the scene's last line; it stays to the scene's end. Put it on the quote's first word
+
+```json
+{"template":"book_quote","header":"Book quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great.","title":"Ada Example","marked_words":["great"]},"animations":[{"animation":1,"events":[{"action":"mark","targets":[]}]}]}
+```
+
 ## `breakdown`
 
 Use for: one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top, a line runs down to each part, and each part is a card with a name, a short note and up to three small points. Leave the icons out: a video shows none. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only.

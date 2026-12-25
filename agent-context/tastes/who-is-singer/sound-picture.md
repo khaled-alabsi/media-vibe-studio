@@ -10,6 +10,11 @@ letters jump up one after the other. The order of the scenes, the words, the voi
 Atmosphere: music made visible in clear daylight. Violet, mint, sky blue and pink, round letters that jump up one by one, rings
 that spread and strings that swing: bright, gentle and warm, and light enough to carry a sad part without getting dark.
 
+Feeling: hope and tenderness; the viewer feels that somebody is slowly being heard.
+
+Look: photos in columns, rings and sound waves on clear plain pages, a plucked string in three colours, round heavy letters, soft and
+calm movement.
+
 Themes: a voice or an instrument at the heart of the story; somebody who finds the voice he or she did not trust; a friendship
 made through music; a search for a parent, a home or a name; one song that outlives the singer; a personal story told quietly.
 

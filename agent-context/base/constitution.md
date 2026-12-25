@@ -359,6 +359,24 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:
     "this undertitle where you write London, that is not needed. Why you are showing London two times?"
 
+44. **Choose among several designs by the main character or the main topic, never at random.** When the video's style has more than one
+    design (`video_designs` in its workflow), choose one when the story is written, before the scene plan, and never because the last
+    video had it or had another. The owner: "it's not random to select: the worker selects depending on the main character or the main
+    topic."
+    1. Run `mvs pick-design <style>`. It prints each design's atmosphere, feeling, look, the themes it fits and the stories it is not for.
+    2. Write two sentences: who the main character is or what the main topic is (loud or quiet, proud or modest, on stage or at
+       home), and which feeling the story leaves.
+    3. Take the design whose atmosphere and feeling are the story's and whose themes hold that character or topic, and none whose
+       "Not for" names it. ❌ "The last video was sewn, so this one is cinema."
+    4. Run `mvs pick-design <style> --project <project.json> --design <name> --why "<what of the character or the topic it fits>"`, and
+       read that design's file with the style's. The build refuses a new video with no design or no reason.
+
+    When the owner names a design, take that one, and write that as the reason. A new version of a finished video keeps the design it has.
+    Save a new design only when the owner has accepted it: then it gets its file, its template and its example, joins `video_designs`,
+    and is described so well that a worker who never saw it can decide, on five lines of its file: `Atmosphere:` (the place and the light
+    one feels to be in), `Feeling:` (what it leaves in the viewer), `Look:` (the colours, the materials and how things move),
+    `Themes:` (the characters and topics it fits) and `Not for:`, with themes no other design of the style names.
+
 ## Camera
 
 How the camera moves.

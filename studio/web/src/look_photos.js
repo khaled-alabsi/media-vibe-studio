@@ -148,6 +148,15 @@ const CLOTH_RUN = {
   },
 };
 
+// The book prints the year and the place of a photo as the words of its page.
+const BOOK_RUN = {
+  read: readLife("pages", (one) => ({label: one.text, src: one.src ?? NO_PICTURE})),            // a page may hold words alone
+  write: (entry, content) => {
+    const pages = writeItems(listLimits(entry, "pages"), content.items, (item) => ({src: item.src, text: [item.label, item.year].filter(Boolean).join(", ")}), sparePicture);
+    return {data: {pages}, events: placeOneByOne(pages, content.items, (one) => [{action: "turn", targets: [one.id]}])};
+  },
+};
+
 // The comic look and the jewel case look tell a life with the same data: events with years that end on the whole page or necklace, a run of
 // roles with no words, and photos with a name.
 const YEARS_THEN_WHOLE = {
@@ -175,6 +184,7 @@ const LIFE = {
   jewel_photo: NAMED_PHOTOS,
   role_run: ROLES_RUN,
   thread_cloth: CLOTH_RUN,
+  book_pages: BOOK_RUN,
   poster_fold: PHOTO_RUN,
   poster_tear: PHOTO_RUN,
   poster_column: PHOTO_RUN,
@@ -316,6 +326,11 @@ const WORDS = {
     read: (data) => ({src: data.src, items: [], words: data.words}),
     write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
     settings: ["still"],
+  },
+  book_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.words}),
+    write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
+    settings: ["title", "still"],
   },
   sound_quote: {
     read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),

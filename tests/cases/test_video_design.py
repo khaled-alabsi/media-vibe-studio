@@ -45,14 +45,14 @@ def test_every_design_of_the_singer_style_says_its_atmosphere_and_its_themes():
     harness.check("no two designs fit the same stories", len({theme_dict["themes"] for theme_dict in theme_list}) == len(name_list), "")
 
 
-def test_a_quotation_video_has_two_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
+def test_a_quotation_video_has_three_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
     name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style="quotation")
-    harness.check("the first design and the sewn one are there to choose from", set(name_list) == {"cinema", "red-thread"}, str(name_list))
+    harness.check("the three accepted designs are there to choose from", set(name_list) == {"cinema", "red-thread", "book"}, str(name_list))
     theme_list = [video_design_service.load_design_themes(context_dir=config.AGENT_CONTEXT_DIR, style="quotation", design_name=name)
                   for name in name_list]
     thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]
     harness.check("each one says its atmosphere, its stories and those it is not for", thin_list == [], str(thin_list))
-    harness.check("the two do not feel the same", len({theme_dict["atmosphere"] for theme_dict in theme_list}) == len(name_list), "")
+    harness.check("no two feel or look the same", all(len({theme_dict[line] for theme_dict in theme_list}) == len(name_list) for line in ("atmosphere", "feeling", "look")), "")
     project = {"concept": "who-is", "videoStyle": "quotation", "name": "Bärbel: a kind word", "scenes": [{"id": "words"}]}
     with tempfile.TemporaryDirectory() as folder:
         bare_list = studio_project_service.list_design_choice_refusals(project=project, project_dir=Path(folder))
@@ -87,8 +87,9 @@ def test_the_command_lists_the_designs_and_chooses_none_by_itself():
         project_file.write_text(json.dumps(SINGER_PROJECT, ensure_ascii=False), encoding="utf-8")
         exit_code, printed_text = _run_pick_design(project_file=project_file)
         name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style=STYLE)
-        harness.check("every design is listed with its themes",
-                      exit_code == 0 and all(name in printed_text for name in name_list) and printed_text.count("  themes: ") == len(name_list),
+        harness.check("every design is listed with its whole description",
+                      exit_code == 0 and all(name in printed_text for name in name_list)
+                      and all(printed_text.count(f"  {line}: ") == len(name_list) for line in ("atmosphere", "feeling", "look", "themes", "not for")),
                       printed_text)
         harness.check("the project got no design", json.loads(project_file.read_text(encoding="utf-8")) == SINGER_PROJECT, "")
 
@@ -125,7 +126,7 @@ def test_a_design_without_its_themes_is_refused_by_name():
     with tempfile.TemporaryDirectory() as folder:
         design_file = Path(folder) / "tastes" / STYLE / "plain.md"
         design_file.parent.mkdir(parents=True)
-        design_file.write_text("# Taste: plain\n\nAtmosphere: quiet and still.\n\n## Scene plan\n", encoding="utf-8")
+        design_file.write_text("# Taste: plain\n\nAtmosphere: quiet and still.\n\nFeeling: calm.\n\nLook: white.\n\n## Scene plan\n", encoding="utf-8")
         refused_text = ""
         try:
             video_design_service.load_design_themes(context_dir=Path(folder), style=STYLE, design_name="plain")
