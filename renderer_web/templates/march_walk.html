@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>march_walk</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/march_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script type="module">
+  // A part of a life as signs carried past a wall: photo after photo comes in from the right while the one before goes on to the left; a place and a year
+  // are smaller signs raised under their photo.
+  // data: {photos: [{id, src, aim?, place?, year?}]}; events: show, place, year (each names one photo).
+  import {carry, ease, openMarch, raise, share} from "../kit/march_kit.mjs";
+  import {isQuickView, makePhotoSign, makeWordSign, WALK_PX} from "../kit/march_signs.mjs";
+
+  const PHOTO = {x: 540, y: 575, width: 880, height: 1040}, GAP_PX = 1200, PASS_SECONDS = 1.25;
+  const ROW_LIST = [{x: 490, y: 1206, width: 690, height: 196, z: 0.05, turn: 0.02, lathList: [-210]}, {x: 585, y: 1408, width: 690, height: 178, z: 0.09, turn: -0.014, lathList: [230]}];
+  const TONES = {place: ["blue", "white", "red"], year: ["yellow", "red", "white"]}, TILT_LIST = [-0.012, 0.014, -0.008, 0.01];
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), data = timeline.data;
+    const march = await openMarch({canvas: Object.assign(document.getElementById("picture"), {width, height}), width, height, isQuick: isQuickView(timeline)});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const findStart = (action, id) => eventList.find((one) => one.event.action === action && one.event.targets[0] === id)?.start;
+
+    // 1. The photos in the order they come past, and the words raised under each.
+    const stopList = [];
+    for (const [index, photo] of data.photos.entries()) {
+      const start = index === 0 ? -PASS_SECONDS : findStart("show", photo.id);
+      if (start === undefined) {
+        kit.sayNote(`The photo "${photo.id}" is never shown: give it a "show" on the word it belongs to.`);
+        continue;
+      }
+      const saidList = ["place", "year"].filter((key) => photo[key] !== undefined && findStart(key, photo.id) !== undefined).map((key) => ({key, start: findStart(key, photo.id)}))
+        .sort((one, other) => one.start - other.start);
+      stopList.push({photo, index, start, saidList});
+    }
+    stopList.sort((one, other) => one.start - other.start);
+    for (const [number, stop] of stopList.entries()) {
+      stop.sign = await makePhotoSign({march, kit, data, src: stop.photo.src, aim: stop.photo.aim, ...PHOTO, field: `photos.${stop.index}`});
+      stop.wordList = stop.saidList.map(({key, start}, row) => ({start, side: row ? -1 : 1, ...makeWordSign({march, kit, id: `${stop.photo.id}:${key}`, text: String(stop.photo[key]), field: `photos.${stop.index}.${key}`,
+                                                                                                             tone: TONES[key][number % 3], ...ROW_LIST[row]})}));
+    }
+
+    // 2. Drawing one moment: how many photos have gone past, a whole number while one stands in the frame.
+    const findPassed = (moment) => stopList.slice(1).reduce((sum, stop) => sum + ease(share(moment, stop.start, stop.start + PASS_SECONDS)), 0);
+    kit.onSeek((time) => {
+      march.draw(time, (moment) => {
+        const passed = findPassed(moment);
+        stopList.forEach(({sign: {sign}, wordList}, number) => {
+          const aside = (number - passed) * GAP_PX, isNear = Math.abs(aside) < GAP_PX - 1;
+          sign.setPose(isNear ? carry({x: PHOTO.x + aside, y: PHOTO.y, turn: TILT_LIST[number % 4]}, moment, sign.seed) : null);
+          wordList.forEach((word) => {
+            const now = isNear ? raise({...word.pose, x: word.pose.x + aside}, moment, word.start, {side: word.side}) : null;
+            word.sign.setPose(now && carry(now, moment, word.sign.seed));
+          });
+        });
+
+        return {walked: WALK_PX * moment + 0.35 * GAP_PX * passed};
+      });
+      const passed = findPassed(time), number = Math.round(passed), stop = stopList[number];
+      stopList.forEach(({wordList}, one) => wordList.forEach((word) => word.setShown(one === number && Math.abs(passed - number) < 0.02 && time > word.start)));
+      stop.sign.mark(kit);
+      window.marchState = {time, shown: stop.photo.id, faceBoxes: stop.sign.listFaceBoxes(), wordTop: ROW_LIST[0].y - ROW_LIST[0].height / 2};
+    });
+    eventList.forEach(({event, start}) => kit.addLayoutMoment(event.animation, Math.min(timeline.duration - 0.1, start + PASS_SECONDS + 0.1)));
+  });
+</script>
+</body>
+</html>

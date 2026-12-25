@@ -1,0 +1,7 @@
+/* The pages of the march look. The page draws the letters on the signs; the words in #texts are the same ones at the same place, unseen, for the
+   page's checks and for a click in the studio. */
+/* the unseen words are as high as the printed capitals: the font's own room above and below them would read as words that touch */
+@font-face { font-family: "Anton Signs"; src: url("../../assets/downloaded/fonts/Anton-Regular.ttf"); ascent-override: 88%; descent-override: 12%; line-gap-override: 0%; }
+#room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #7a4a3a; }
+#picture, #texts { position: absolute; left: 0; top: 0; }
+.march-words { position: absolute; visibility: hidden; color: transparent; font-family: "Anton Signs"; white-space: pre; text-align: center; line-height: 1.02; }

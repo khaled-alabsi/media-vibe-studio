@@ -1,0 +1,81 @@
+{
+  "template": "march_farewell",
+  "hint": "A person's death: their sign is set down, and others raise theirs",
+  "use_for": "the moment the voice tells that the person the video is about died, in the march look: the person's photo is a sign held up before a wide morning sky; at `remember` it is set down against a low wall, stands still and loses its colours, and the name and the years are printed on its foot; at `join` other people's signs are raised behind the wall and stay up, and at `sign` one with words of what the person left. Tall video only, once in a video. Needs one photo of the person as the request's picture (`resource:<file>`), a calm portrait. Other light looks have `memorial_fade`, dark ones `memorial_photo`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 14},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "name", "died"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A calm portrait",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a calm portrait of at least 500 x 500 px; every face is kept whole"
+      },
+      "aim": {
+        "title": "What stands in the middle",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y"],
+        "description": "the point of the photo wanted in the middle, in shares of its width and height; every face is kept whole. Left out: the largest face",
+        "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 40, "hint": "For example Anna Berg", "description": "the person's name as the video calls them"},
+      "born": {"title": "Year of birth", "type": "integer", "minimum": 1000, "maximum": 2100, "less_than": "died", "description": "the year the person was born; give it only when the video has said it (a year on the screen is a year the voice says)"},
+      "died": {"title": "Year of death", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person died, as the voice says it in this scene"},
+      "signs": {
+        "title": "Words on the others' signs",
+        "comes_with": "sign", "said_by": "sign", "pull_hint": "",
+        "item_name": {"word": "Sign", "boxes": ["text"]},
+        "type": "array",
+        "maxItems": 2,
+        "shown_text": "text",
+        "description": "what the person left, in the voice's own words: at most two signs, the second one wider",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "text"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "text": {"title": "The words", "type": "string", "maxLength": 18, "hint": "For example Home Again", "description": "words the voice says in this scene; it needs its own `sign` event"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"sign": "signs[].id"},
+  "actions": {
+    "remember": {
+      "hint": "The sign is set down, turns grey, and gets name and years",
+      "targets": "none",
+      "does": "the sign is lowered and leaned against the wall in under two seconds, while its colours drain away; the name and the years are then printed on its foot, and it moves no more. Put it on the words of the death"
+    },
+    "join": {
+      "hint": "Other people raise their signs behind the wall",
+      "targets": "none",
+      "does": "nine signs seen from behind are raised one after the other in about two seconds and are carried on. Put it on the first words of what stays of the person"
+    },
+    "sign": {
+      "hint": "A sign with words is raised behind the wall",
+      "targets": "one sign id",
+      "target_ids": "sign",
+      "does": "the named sign is raised above the person's photo in a second and stays. Put it on the word that says it"
+    }
+  },
+  "design_notes": [
+    "The others raise their signs behind the wall: no sign ever passes before the person's face.",
+    "Give the scene at least 2 seconds after the last sign, so its words can be read.",
+    "Choose a calm portrait a family could put on the funeral card."
+  ],
+  "example": {
+    "data": {"src": "sample:example-later.jpg", "name": "Ada Example", "born": 1931, "died": 2019, "signs": [{"id": "song", "text": "Home Again"}]},
+    "events": [
+      {"animation": 1, "action": "remember", "targets": []},
+      {"animation": 2, "action": "join", "targets": []},
+      {"animation": 3, "action": "sign", "targets": ["song"]}
+    ]
+  }
+}

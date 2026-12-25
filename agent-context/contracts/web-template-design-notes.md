@@ -273,6 +273,27 @@
 - The sign shows the role and the year so the voice need not say them: write nothing on the screen that the voice says at that moment, and give the scene no title.
 - The tool keeps the bottom of the tall frame (row 1500 and below) free of everything but the wall's dark panelling: the burnt subtitles stand there.
 
+## `march_farewell`
+
+- The others raise their signs behind the wall: no sign ever passes before the person's face.
+- Give the scene at least 2 seconds after the last sign, so its words can be read.
+- Choose a calm portrait a family could put on the funeral card.
+
+## `march_quote`
+
+- The words come only after `open`, and the whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.
+- Four signs of two to four words read best; no sign holds a single small word such as `the`.
+
+## `march_rise`
+
+- The signs under the portrait are carried by other people: each is raised at its own word, never before.
+- Use this look for a person whose life was about standing up for others, never for a singer who once sang about a street.
+
+## `march_walk`
+
+- One photo to a sentence, or two to a long one: a photo that stays longer than about 8 seconds needs another after it.
+- A place and a year come at least 2 seconds before the next `show`, so they can be read.
+
 ## `memorial_fade`
 
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.

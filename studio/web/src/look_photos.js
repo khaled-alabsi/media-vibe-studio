@@ -226,6 +226,7 @@ const LIFE = {
   sea_shore: NAMED_PORTRAITS,
   sea_steps: PHOTO_RUN,
   sea_dawn: PHOTO_RUN,
+  march_walk: PHOTO_RUN,
   film_reel: {
     read: readLife("frames", (one) => ({year: one.year, label: one.caption, keep: one.keep})),
     write: (entry, {items}) => {
@@ -372,8 +373,35 @@ const WORDS = {
     read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),
     write: (entry, content) => ({data: {src: content.src, words: content.words, who: content.who || NEW_WORDS}, events: null}),
   },
+  march_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.lines.join(" "), who: data.who}),
+    write: (entry, content) => ({data: {src: content.src, lines: cutIntoSigns(content.words, entry.dataSchema.properties.lines), who: content.who || NEW_WORDS}, events: null}),
+  },
 };
+// a quotation cut into as few signs of even length as hold it, at most as many as the tool takes; the user moves a word on where a breath falls elsewhere
+function cutIntoSigns(words, {maxItems, items: {maxLength}}) {
+  const wordList = words.split(/\s+/).filter(Boolean);
+  for (let most = Math.min(16, maxLength); ; most += 1) {
+    const lineList = [];
+    for (const word of wordList) {
+      const longer = `${lineList.at(-1)} ${word}`;
+      if (lineList.length && longer.length <= most) {
+        lineList[lineList.length - 1] = longer;
+      } else {
+        lineList.push(word);
+      }
+    }
+    if (lineList.length <= maxItems) {
+      return lineList;
+    }
+  }
+}
 
+// an opening that finds the face by itself brings no box: the next look starts with one the user moves onto the face
+const writeFaceOrStart = (entry, {src, face}) => {
+  const faceSchema = entry.dataSchema.properties.face;
+  return {src, face: face ?? buildStartPlace(faceSchema, findPlaceKeys(faceSchema))};
+};
 const WHO = {
   set_take: {
     read: (data) => {
@@ -385,21 +413,25 @@ const WHO = {
       const rows = [...(content.known ? [{id: "role", label: content.kicker || "Known for", text: content.known}] : []), {id: "name", label: "Name", text: content.name, big: true}];
       const events = [[{action: "focus", targets: []}, {action: "slate", targets: []}, {action: "write", targets: [rows[0].id]}],
                       [...rows.slice(1).map((row) => ({action: "write", targets: [row.id]})), {action: "clap", targets: []}]];
-      return {data: {...writeFace(content), rows}, events};
+      return {data: {...writeFaceOrStart(entry, content), rows}, events};
     },
   },
   stage_bar: {
     read: (data) => ({...readFace(data), items: [], name: data.name, kicker: data.kicker, known: data.song}),
     write: (entry, content) => {
       const [{from, to}] = entry.example.data.shots;
-      return {data: {...writeFace(content), kicker: content.kicker, song: content.known || NEW_WORDS, name: content.name, shots: [{src: content.src, from, to}]}, events: null};
+      return {data: {...writeFaceOrStart(entry, content), kicker: content.kicker, song: content.known || NEW_WORDS, name: content.name, shots: [{src: content.src, from, to}]}, events: null};
     },
     settings: ["genre"],
   },
   poster_print: {
     read: (data) => ({...readFace(data), items: [], name: data.name, known: data.song}),
-    write: (entry, content) => ({data: {...writeFace(content), song: content.known || NEW_WORDS, name: content.name}, events: null}),
+    write: (entry, content) => ({data: {...writeFaceOrStart(entry, content), song: content.known || NEW_WORDS, name: content.name}, events: null}),
     settings: ["genre"],
+  },
+  march_rise: {
+    read: (data) => ({src: data.src, items: [], name: data.name, known: data.song}),
+    write: (entry, content) => ({data: {src: content.src, song: content.known || NEW_WORDS, name: content.name}, events: null}),
   },
 };
 
@@ -426,5 +458,6 @@ export const PHOTO_LOOKS = {
   ...withJob("memorial", {memorial_photo: {read: readMemorial, write: writeMemorial}, memorial_fade: {read: readMemorial, write: writeMemorial},
                           comic_farewell: {read: readMemorial, write: writeFarewell}, jewel_farewell: {read: readMemorial, write: writeFarewell},
                           popup_farewell: {read: readMemorial, write: writeFarewell}, train_farewell: {read: readMemorial, write: writeFarewell},
-                          sea_farewell: {read: readMemorial, write: writeSandFarewell}}),
+                          sea_farewell: {read: readMemorial, write: writeSandFarewell},
+                          march_farewell: {read: ({signs, ...data}) => readMemorial(data), write: writeSandFarewell}}),
 };

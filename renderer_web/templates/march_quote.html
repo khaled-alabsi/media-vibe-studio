@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>march_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/march_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script type="module">
+  // Somebody's own words as signs of a march: the photo is one large sign; at `open` its carrier steps back and holds it higher, and each part of the words is
+  // a sign of its own that is raised as the voice speaks it.
+  // data: {src, aim?, lines: [..], who?}; events: open; print (words, who).
+  import {carry, ease, mix, openMarch, printWords, raise, share} from "../kit/march_kit.mjs";
+  import {addTexts, isQuickView, makePhotoSign, makeWordSign, WALK_PX} from "../kit/march_signs.mjs";
+
+  const PHOTO = {width: 890, height: 1290, footHeight: 130}, NEAR = {x: 540, y: 770}, HIGH = {x: 540, y: 443}, FULL = 0.665, STEP_BACK_SECONDS = 1.6;
+  const WORDS = {top: 890, bottom: 1500, gap: 14, width: 790}, TONE_LIST = ["white", "red", "white", "blue"], MOST_ROW_PX = 190, LATH_LIST = [-170, 150, 40, -90];
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), data = timeline.data;
+    const march = await openMarch({canvas: Object.assign(document.getElementById("picture"), {width, height}), width, height, isQuick: isQuickView(timeline)});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const openStart = eventList.find((one) => one.event.action === "open")?.start ?? Infinity;
+    const findPrint = (target) => eventList.find((one) => one.event.action === "print" && one.event.targets[0] === target);
+
+    // 1. The photo's sign, near and large first. Its lower edge is white card, for the name.
+    const photo = await makePhotoSign({march, kit, data, src: data.src, aim: data.aim, ...NEAR, ...PHOTO, field: ""});
+    const whoStart = findPrint("who")?.start ?? Infinity;
+    let isNamed = false;
+    const setNamed = (isNow) => {
+      if (isNow === isNamed) {
+        return;
+      }
+      isNamed = isNow;
+      photo.sign.pen.drawImage(photo.sign.paper, 0, 0);
+      photo.drawPhoto(photo.sign.pen);
+      if (isNow) {
+        printWords(photo.sign.pen, {text: data.who, box: photo.foot, ink: "#1a191b", mostRows: 1});
+      }
+      photo.sign.texture.needsUpdate = true;
+    };
+    // 2. Each part of the words on a sign of its own, raised when the voice comes to it.
+    const said = findPrint("words"), spoken = said ? timeline.animations.find((one) => one.index === said.event.animation) : null;
+    const letterCount = data.lines.join(" ").length, rowHigh = Math.min(MOST_ROW_PX, (WORDS.bottom - WORDS.top - WORDS.gap * (data.lines.length - 1)) / data.lines.length);
+    const seconds = said ? Math.max(1, 0.62 * (spoken.end - said.start)) : 0;
+    let before = 0;
+    const wordList = !said ? [] : data.lines.map((text, row) => {
+      const start = said.start + seconds * before / letterCount;
+      before += text.length + 1;
+      return {start, side: row % 2 ? -1 : 1, ...makeWordSign({march, kit, id: `line-${row + 1}`, text, field: `lines.${row}`, tone: TONE_LIST[row % 4], x: 540 + (row % 2 ? 26 : -26), y: WORDS.top + rowHigh / 2 + row * (rowHigh + WORDS.gap),
+                                                            z: 0.03 * (row + 1), turn: row % 2 ? -0.012 : 0.014, lathList: [LATH_LIST[row % 4]], width: Math.min(WORDS.width, 150 + 0.62 * rowHigh * text.length), height: rowHigh})};
+    });
+    const smaller = {left: 540 - PHOTO.width * FULL / 2 + photo.foot.left * FULL, top: HIGH.y - PHOTO.height * FULL / 2 + photo.foot.top * FULL, width: photo.foot.width * FULL, height: photo.foot.height * FULL};
+    const setWhoShown = data.who && whoStart < Infinity ? addTexts({kit, id: "who", text: data.who, field: "who", box: smaller, mostRows: 1}) : () => {};
+
+    // 3. Drawing one moment. The carrier steps back, so the sign is seen smaller.
+    const findPlace = (moment) => {
+      const part = ease(share(moment, openStart, openStart + STEP_BACK_SECONDS)), size = mix(1, FULL, part), middle = {x: 540, y: mix(NEAR.y, HIGH.y, part)};
+
+      return {pose: {...middle, size}, middle, size};
+    };
+    kit.onSeek((time) => {
+      setNamed(time > whoStart);
+      march.draw(time, (moment) => {
+        photo.sign.setPose(carry(findPlace(moment).pose, moment, 1));
+        wordList.forEach(({sign, pose, start, side}) => {
+          const now = raise(pose, moment, start, {side, seconds: 0.65});
+          sign.setPose(now && carry(now, moment, sign.seed));
+        });
+
+        return {walked: WALK_PX * moment};
+      });
+      wordList.forEach((word) => word.setShown(time > word.start));
+      setWhoShown(time > whoStart);
+      photo.mark(kit);
+      const {middle, size} = findPlace(time);
+      const faceBoxes = photo.listFaceBoxes({x: 0, y: 0}).map((box) => ({left: middle.x + size * box.left, right: middle.x + size * box.right, top: middle.y + size * box.top, bottom: middle.y + size * box.bottom}));
+      window.marchState = {time, faceBoxes, wordTop: WORDS.top};
+    });
+    eventList.forEach(({event, start}) => kit.addLayoutMoment(event.animation, Math.min(timeline.duration - 0.1, start + (event.action === "open" ? STEP_BACK_SECONDS : 1) + 0.1)));
+  });
+</script>
+</body>
+</html>

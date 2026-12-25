@@ -1592,6 +1592,91 @@ Actions:
 {"template":"map","header":"Map","web_data":{"places":[{"id":"fra","label":"Frankfurt","lon":8.68,"lat":50.11},{"id":"nyc","label":"New York","lon":-74.0,"lat":40.71}],"routes":[{"id":"atlantic","from":"fra","to":"nyc"}],"shades":[{"country":"Germany","style":"primary"}]},"animations":[{"animation":1,"events":[{"action":"mark","targets":["fra","nyc"]},{"action":"shade","targets":["Germany"]}]},{"animation":2,"events":[{"action":"route","targets":["atlantic"]}]}]}
 ```
 
+## `march_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the march look: the person's photo is a sign held up before a wide morning sky; at `remember` it is set down against a low wall, stands still and loses its colours, and the name and the years are printed on its foot; at `join` other people's signs are raised behind the wall and stay up, and at `sign` one with words of what the person left. Tall video only, once in a video. Needs one photo of the person as the request's picture (`resource:<file>`), a calm portrait. Other light looks have `memorial_fade`, dark ones `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a calm portrait of at least 500 x 500 px; every face is kept whole"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"name":{"type":"string","maxLength":40,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"signs":{"type":"array","maxItems":2,"description":"what the person left, in the voice's own words: at most two signs, the second one wider","items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","maxLength":18,"description":"words the voice says in this scene; it needs its own `sign` event"}}}}}}
+```
+
+Ids:
+- sign: signs[].id
+
+Actions:
+- `remember` (targets: none): the sign is lowered and leaned against the wall in under two seconds, while its colours drain away; the name and the years are then printed on its foot, and it moves no more. Put it on the words of the death
+- `join` (targets: none): nine signs seen from behind are raised one after the other in about two seconds and are carried on. Put it on the first words of what stays of the person
+- `sign` (targets: one sign id): the named sign is raised above the person's photo in a second and stays. Put it on the word that says it
+
+```json
+{"template":"march_farewell","header":"March farewell","web_data":{"src":"sample:example-later.jpg","name":"Ada Example","born":1931,"died":2019,"signs":[{"id":"song","text":"Home Again"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":2,"events":[{"action":"join","targets":[]}]},{"animation":3,"events":[{"action":"sign","targets":["song"]}]}]}
+```
+
+## `march_quote`
+
+Use for: a person's own words in the march look: the person's photo is one large sign before a brick wall while the narrator leads in to the words; at `open` its carrier steps back with it; at `print` each part of the words is a sign of its own that is raised as the voice speaks it, until they stand under each other, then the name is printed under the photo. Tall video only. Needs one photo as the request's picture (`resource:<file>`). Other looks have `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote.
+
+`web_data` shape:
+
+```json
+{"required":["src","lines"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words, at least 950 x 1100 px; every face is kept whole"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the sign's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"lines":{"type":"array","minItems":1,"maxItems":5,"description":"the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks, cut where a speaker would take a breath: two to four words to a sign","items":{"type":"string","maxLength":26}},"who":{"type":"string","maxLength":30,"description":"the name of the person who said the words"}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the photo's carrier steps back in under two seconds, so it stands smaller in the upper half with room for the words under it. Put it on the last words before the quotation
+- `print` (targets: one of the names words and who): `words`: one sign after the other is raised over the time the voice speaks them, so put it at the start of the animation that speaks them; `who`: the name is printed on the white foot of the photo
+
+```json
+{"template":"march_quote","header":"March quote","web_data":{"src":"sample:example-photo.jpg","lines":["I would do","it all again."],"who":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"print","targets":["words"]}]},{"animation":3,"events":[{"action":"print","targets":["who"]}]}]}
+```
+
+## `march_rise`
+
+Use for: the opening of a video about somebody who stood up for others, in the march look: the portrait is a large printed card on a wooden lath, held up before a brick wall in low sun and carried along; the song (`song`) and the name (`name`) are signs in block letters that are raised under it at their words and stay. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `sound_bars`, `poster_print`, and in the dark `stage_bar`.
+
+`web_data` shape:
+
+```json
+{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, at least 950 x 970 px; every face is kept whole"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the sign's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"song":{"type":"string","maxLength":22,"description":"the best-known song or work; it needs its own `song` event"},"name":{"type":"string","maxLength":22,"description":"the person's name; it needs its own `name` event"}}}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): nothing moves: the portrait is held up from the scene's start. Put it in the first animation when no word comes there, since a scene's first animation needs an action
+- `song` (targets: none): a red sign with the song in large letters is raised from below in under a second and stays. Put it on the word that says it
+- `name` (targets: none): a yellow sign with the name is raised under the song in under a second and stays. Put it on the word that says it
+
+```json
+{"template":"march_rise","header":"March rise","web_data":{"src":"sample:example-young.jpg","song":"Home Again","name":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"song","targets":[]}]},{"animation":2,"events":[{"action":"name","targets":[]}]}]}
+```
+
+## `march_walk`
+
+Use for: a part of a life told in photos, in the march look: each photo is a large printed card on a wooden lath before a brick wall; at each `show` its carrier goes on to the left and the next one comes in from the right; a place and a year are smaller signs raised under their photo (`place`, `year`). Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`). Other looks have `sound_rings`, `poster_fold`, and in the dark `tour_photos`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":8,"description":"the photos in the order the voice tells them; the first is held up from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, at least 700 px wide and tall"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the sign's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the sign before it is carried out to the left while the named photo comes in from the right, in a little over a second. Put it on the word the photo belongs to. The first photo is there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `place` (targets: one photo id): a sign with the named photo's place is raised under it in under a second, and goes on with its photo. Put it on the word that says it
+- `year` (targets: one photo id): a sign with the named photo's year is raised under it in under a second, and goes on with its photo. Put it on the first word of the year
+
+```json
+{"template":"march_walk","header":"March walk","web_data":{"photos":[{"id":"home","src":"sample:example-young.jpg","place":"Rome","year":1931},{"id":"later","src":"sample:example-photo.jpg","year":1958}]},"animations":[{"animation":1,"events":[{"action":"year","targets":["home"]}]},{"animation":2,"events":[{"action":"place","targets":["home"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]},{"action":"year","targets":["later"],"at":0.7}]}]}
+```
+
 ## `matrix`
 
 Use for: a 2 x 2 matrix: two axes, four named quadrants (urgent and important, effort and value, risk and impact) and items placed by where they score on both axes; an item can move to another quadrant. Not a matrix of numbers: a matrix that bends the plane (linear algebra) is `transform_plane`.
