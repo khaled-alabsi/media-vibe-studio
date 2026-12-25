@@ -133,6 +133,10 @@ mistakes.
   in the audiences who love them."
 - The actor's children are all named, with their number. ❌ "Their daughter Emily grew up to be an actress." for a
   man with two. ✅ "They had two daughters, Emily and Daisy, and both grew up to be actresses."
+- Everybody the actor married is named in the sentence of the marriage. ❌ "When she married at eighteen, her studio used the wedding to
+  advertise a film. But the groom, Nicky Hilton, drank." and "Both were married to others". The owner: "She married to what?" ✅ "When
+  she married Nicky Hilton at eighteen, her studio used the wedding to advertise a film." and "She was married to the singer Eddie
+  Fisher".
 - An advert is shown by its own product or by the other person in it. ❌ A plain cup of coffee for the Gold Blend
   adverts.
 - A film says what it is about, and a no says why. ❌ "Years later came Alien, with no director and little money,

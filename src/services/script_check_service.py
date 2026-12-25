@@ -29,6 +29,11 @@ TIME_WORD = (r"(?:eighteen|nineteen|twenty|two thousand|january|february|march|a
 TIME_OPENING = re.compile(rf"^(?:(?:but|and|so|still),? )?(?:(?:in|by|on|since|until|before|after|back in|that|the next|early) "
                           rf"(?:[\w'-]+ ){{0,3}}?{TIME_WORD}\b|(?:[\w'-]+ ){{1,3}}{TIME_WORD} (?:later|earlier|before|after)\b|then\b|later\b)",
                           re.I)
+TITLE_LINE = re.compile(r"^# Script: (?P<person>[^(,]+)")      # `# Script: James Garner (style `who-is-actor`), draft 6`
+MARRIAGE_WORD = re.compile(r"\b(?:married|marries|marry|remarried|husbands?|wife|wives|bride|groom|weddings?)\b", re.I)
+CAPITAL_WORD = re.compile(r"\b[A-Z][a-z]+")
+SENTENCE_OPENERS = frozenset("A After An And As At Before Both But By For From He Her His In It Later Next No Of On Once One So Still That The Their "
+                             "Then They This To Two Until When While With".split())   # capital letters that are no name
 NAME_BEFORE_TOO = re.compile(r"\b([A-Z][a-z]+) too\b")       # "Keanu too ethnic" was heard as "Keanu II ethnic", three times of three
 MAX_SENTENCE_WORDS = 15                                      # about 6 s of speech, the longest one picture is held
 WORDS_PER_SECOND = 2.2                                       # the whole narration, its pauses included
@@ -45,9 +50,11 @@ def _read_script(script_text: str) -> dict:
     """Give me the script as a project holds it (`thread`, and `scenes` with their `turn` and spoken `animations`), each scene with
     `is_left_open`, each animation with the `source` its line names."""
 
-    script = {"thread": "", "peak": "", "choice": None, "scenes": []}
+    script = {"person": "", "thread": "", "peak": "", "choice": None, "scenes": []}
     for line in script_text.splitlines():
-        if heading := SCENE_HEADING.match(line):
+        if title := TITLE_LINE.match(line):
+            script["person"] = title.group("person").strip()
+        elif heading := SCENE_HEADING.match(line):
             script["scenes"].append({"id": heading.group(1), "turn": "", "is_left_open": False, "animations": []})
         elif thread := THREAD_LINE.match(line):
             script["thread"] = thread.group(1)
@@ -86,6 +93,19 @@ def _find_line_faults(words: str,
                           f"{words!r}")
 
     return fault_list
+
+
+def _find_unnamed_marriages(words: str,
+                            person: str,
+                            label: str) -> list[str]:
+    """Give me each sentence that speaks of a marriage, a husband or a wife and names nobody but the video's own person."""
+
+    no_name_set = SENTENCE_OPENERS | set(CAPITAL_WORD.findall(person))
+    unnamed_list = [sentence for sentence in SENTENCE_BREAK.split(QUOTED_WORDS.sub("", words))
+                    if MARRIAGE_WORD.search(sentence) and not set(CAPITAL_WORD.findall(sentence)) - no_name_set]
+
+    return [f"{label} speaks of a marriage and does not say with whom: put the husband's or wife's name into this very sentence: "
+            f"{sentence!r}" for sentence in unnamed_list]
 
 
 def _find_reason_faults(animation: dict,
@@ -130,7 +150,8 @@ def _find_story_faults(peak_event: str,
     return fault_list
 
 
-def _find_scene_faults(scene_list: list[dict]) -> list[str]:
+def _find_scene_faults(scene_list: list[dict],
+                       person: str) -> list[str]:
     """Give me what is wrong with the lines of each scene, and each scene that leaves nothing open for the next."""
 
     fault_list: list[str] = []
@@ -141,6 +162,7 @@ def _find_scene_faults(scene_list: list[dict]) -> list[str]:
             label = f"{scene['id']}, line {number}"
             words = animation["words"]
             fault_list += _find_line_faults(words=words, source=animation["source"], label=label)
+            fault_list += _find_unnamed_marriages(words=words, person=person, label=label)
             fault_list += _find_reason_faults(animation=animation, words_before=words_before, label=label)
             if TIME_OPENING.match(words) and TIME_OPENING.match(words_before):
                 fault_list.append(f"{label} opens on a time, as the line before it does: turn one of them round: {words!r}")
@@ -193,4 +215,4 @@ def find_script_faults(script_text: str,
     fault_list += script_validation_service.list_refusals({"thread": script["thread"], "scenes": scene_list})
     fault_list += _find_story_faults(peak_event=script["peak"], choice_words=script["choice"], scene_list=scene_list)
 
-    return fault_list + _find_scene_faults(scene_list)
+    return fault_list + _find_scene_faults(scene_list=scene_list, person=script["person"])

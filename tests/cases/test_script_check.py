@@ -127,6 +127,20 @@ def test_a_name_followed_by_too_is_heard_as_a_king_defect():
     harness.check("a year after 'In' is none", year_list == [], str(year_list))
 
 
+def test_a_marriage_with_nobody_named_is_named_defect():
+    # Defect: "When she married at eighteen, her studio used the wedding to advertise a film." passed, and the viewer asked: married to whom?
+    # Fix: a sentence that speaks of a marriage, a husband or a wife names that person itself, not the sentence after it.
+    title = ("# Script draft 1", "# Script: Ann Example (style `who-is-actor`), draft 1")
+    for sentence in ("When she married at eighteen, only men flew there.", "Both were married to others.", "Ann had a husband.",
+                     "Only men flew there. Her last wedding came."):
+        changed = SCRIPT.replace(*title).replace("But only men flew there.", f"{sentence} But only men flew there.")
+        _check_one_fault(f"{sentence!r} is refused", script_check_service.find_script_faults(script_text=changed), "does not say with whom")
+    for sentence in ("At eighteen, she married Paul.", "Paul's wife left.", "Their marriage ended.", 'She said "I had a husband."'):
+        changed = SCRIPT.replace(*title).replace("But only men flew there.", f"{sentence} But only men flew there.")
+        fault_list = script_check_service.find_script_faults(script_text=changed)
+        harness.check(f"{sentence!r} passes", fault_list == [], str(fault_list))
+
+
 def test_the_dots_of_a_cut_quotation_are_no_word_defect():
     # Defect: a script of 374 spoken words, the most that fit, was refused for 375, since the "..." of its quotation was counted.
     fault_list = _find_faults("to fly.", "to ... fly.", narration_seconds=5)

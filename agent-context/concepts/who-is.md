@@ -441,6 +441,10 @@ you found: the scene, the old words, what was wrong, the new words.
   Studio projects each went to the words rule check with eight or nine sentences over 6 seconds, and each cost a
   whole critic round.
 - Say how and when a thing started, with the year, never only that it happened.
+- Name the husband or wife in the very sentence that speaks of a marriage, a wedding, a husband or a wife, and at the first time
+  with a word on who that is. "Married to others" names nobody: say to whom, or leave the marriage out. ❌ "He married at twenty. But
+  the bride, Clara Holm, left him." ✅ "At twenty he married Clara Holm, a dancer. But Clara left him." ❌ "Both were married to
+  others." ✅ "She was still married to the painter Karl Brandt." The owner, of such lines: "She married to what?"
 - A quote is word for word from the research note and said to be one, in a whole sentence before it ("These are his
   words about that day."), then the words in their own sentence inside quotation marks.
 - A quote comes right after the story it belongs to, in the same scene or the next, and the sentence before it says
@@ -1027,6 +1031,8 @@ you found: the scene, the old words, what was wrong, the new words.
   It lists every person who does something for, to or with the video's person (sends, gives, buys, refuses, calls, visits), and
   writes beside each, from the spoken words alone, who it was and why they did it. It refuses as `major` one with an empty place
   while the note holds the answer, a "somebody" or "someone" above all.
+  It lists every sentence that speaks of a marriage, a wedding, a husband or a wife, writes beside each to whom, from that sentence
+  alone, and refuses as `major` one that gives no name, also when the next sentence gives it.
   It refuses as `major` a death told in a word a listener may not know, or in a softer word, or with a circumstance in the place
   of the reason: it says in its own words what a listener who hears the line once believes happened, and why.
 - It lists every spoken "so", "because", "that is why" and every line whose link is `cause`, and tells each pair of lines back to
