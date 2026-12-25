@@ -54,7 +54,7 @@ prepare_pc_reader || stop "the PC does not answer"
 for file in "$name.mp4" "$name-tall.mp4" "$name-tall-mvs.mp4"; do is_on_pc "$videos/$file" || stop "$file is not on the PC"; done
 
 # 2. The short video, on the next free song day
-days="$(.venv/bin/python "$schedule" free-day --kind short --song --plan media-vibe-studios:0,tiktok:0)"
+days="$(.venv/bin/python "$schedule" free-day --kind short --song --plan media-vibe-studios:0)"
 printf '%s\n' "$days"
 public_at="$(printf '%s\n' "$days" | grep '^media-vibe-studios' | grep -oE '20[0-9-]+T[0-9:]+Z')"
 [ -n "$public_at" ] || stop "no free day for the short video"
