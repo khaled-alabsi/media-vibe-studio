@@ -270,7 +270,7 @@ function findPose(card, time) {
   if (!move) {
     return null;
   }
-  const part = clamp((time - move.from) / SECONDS[move.kind]), {start, end} = move;
+  const part = clamp((time - move.from) / (move.seconds || SECONDS[move.kind])), {start, end} = move;
   if (part >= 1) {
     return move.kind === "take" ? null : {...end, z: levelHeight(end.level), bend: card.warp};
   }
@@ -311,11 +311,11 @@ function addCloth(scene, tone) {
   scene.add(cloth);
 }
 
-// cardList: [{id, src?, faceList?, rank?, suit?, textList?, momentList?, moveList: [{kind, from, start, end}]}]; viewList: [{from, x, y, far}] (the camera's places).
+// cardList: [{id, src?, faceList?, rank?, suit?, textList?, momentList?, moveList: [{kind, from, start, end, seconds?}]}]; viewList: [{from, x, y, far}] (the camera's places).
 export async function openCards({canvas, width, height, cardList: specList, viewList, dimList = [], cloth = "#8fa08c", isQuick = false}) {
   document.fonts.add(await new FontFace(FONT, `url(${FONT_FILE})`, {weight: "400 700"}).load());
   const renderer = openRenderer(canvas, width, height), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(27, width / height, 0.1, 30);
-  const {sun, moveSun} = await lightRoom(scene, renderer, {target: [0.1, 0, 0], power: 105, angle: 0.4});
+  const {sun, moveSun} = await lightRoom(scene, renderer, {target: [0.05, 0.1, 0], power: 105, angle: 0.52});
   addCloth(scene, cloth);
   const full = {sun: sun.intensity, room: scene.environmentIntensity};
   // The day goes and comes back: 1 is full light, 0 the last light of an evening.
