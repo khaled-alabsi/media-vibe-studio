@@ -124,6 +124,7 @@
     Object.assign(seam.style, {top: `${bandHeight}px`, height: `${SEAM_HEIGHT_PX}px`});
 
     // 2. The frames: each photo covers the photo area (constitution rule 4); the kit refuses one that would be enlarged too far.
+    const coveredShare = PhotoCameraKit.findCoveredShare({band: kit.findFilmBand(0), areaTop, areaHeight});      // the rows of drawn-in subtitles
     const frameList = [];
     for (const frame of data.frames) {
       const image = new Image();
@@ -137,7 +138,7 @@
       const shownAt = (scale) => ({x: Math.min(1, FRAME_W / (image.naturalWidth * scale)), y: Math.min(1, areaHeight / (image.naturalHeight * scale))});
       const held = PhotoCameraKit.holdFacesWhole({toolName: "year_ruler", photoName: `the photo of ${frame.id}`, move: {from: REST_MIDDLE, to: REST_MIDDLE},
                                                   faceList: faceEntry ? faceEntry.faces : [], wideShown: shownAt(baseScale),
-                                                  closeShown: shownAt(baseScale * (1 + PUSH_IN_SHARE))});
+                                                  closeShown: shownAt(baseScale * (1 + PUSH_IN_SHARE)), coveredShare});
       frameList.push({...frame, image, baseScale, restMiddle: held.to, faceList: faceEntry ? faceEntry.faces : [], edgeColour: findEdgeColour(image), start: 0, captionAt: Infinity,
                       focusStepList: []});
     }

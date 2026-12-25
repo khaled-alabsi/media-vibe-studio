@@ -362,12 +362,15 @@
                                           scale: entry.coverScale * Math.min(entry.maxZoom, zoomCap, zoom * drift),
                                           middleX: x, middleY: y, areaWidth: placeW, areaHeight: placeH});
       };
-      let place = placeView(state, moveEnd, Infinity, Infinity);
       // the faces the program found on this photo (`photo_faces`, shares of the photo): a focus whose box covers part of one, or whose
       // view would cut one beside the box, comes only as close as keeps it whole, and the drift after it stops there (constitution rule 12)
       const faceEntry = (data.photo_faces || []).find((one) => one.src === item.src);
       const faceList = faceEntry ? faceEntry.faces : [];
       const shownAt = (zoom) => ({x: Math.min(1, placeW / (entry.width * entry.coverScale * zoom)), y: Math.min(1, placeH / (entry.height * entry.coverScale * zoom))});
+      // drawn-in subtitles cover the place's lowest rows: a photo with a face there stands higher, at one middle for the whole move
+      const coveredShare = PhotoCameraKit.findCoveredShare({band, areaTop: 0, areaHeight: placeH});
+      state.y = PhotoCameraKit.raiseFacesAbove({middleY: state.y, faceList, shownY: shownAt(1 + entry.moveShare).y, coveredShare});
+      let place = placeView(state, moveEnd, Infinity, Infinity);
       for (const focus of shot.focusList) {
         if (time < focus.start) {
           break;
@@ -397,7 +400,7 @@
                                                               pushInShare: DRIFT_PER_SECOND * FACE_DRIFT_SECONDS});
           faceZoomCap = target.zoom * (1 + DRIFT_PER_SECOND * FACE_DRIFT_SECONDS);
           const held = PhotoCameraKit.holdFacesWhole({toolName: "footage_mix", photoName: `the photo ${item.id}`, move: aim, faceList,
-                                                      wideShown: shownAt(target.zoom), closeShown: shownAt(faceZoomCap)});
+                                                      wideShown: shownAt(target.zoom), closeShown: shownAt(faceZoomCap), coveredShare});
           target.x = held.to.x;
           target.y = held.to.y;
         }

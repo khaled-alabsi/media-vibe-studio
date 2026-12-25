@@ -26,6 +26,7 @@
   const DRIFT_SHARE = 0.025;               // after the pop the background drifts one way and the person the other, this share of the frame's width
   const HAIR_ROOM_SHARE = 0.4;             // the head reaches this share of the face box's height above it, for the hair
   const CHIN_ROOM_SHARE = 0.15;            // and this share below it
+  const RAISED_HAIR_SHARE = 0.15;          // a photo moved up for the subtitles keeps this share of the face's height above it
   const ERASE_REACH_SHARE = 0.012;         // the person is taken out of the background with an edge this wide round them, as a share of the photo's width
   const ERASE_DIRECTIONS = 12;
   const FILL_REPEATS = 12;                 // a soft copy drawn this often over itself has no see-through part left where it has any colour
@@ -133,6 +134,14 @@
       const [highest, lowest] = [(faceMiddleY - headTop) * largestScale, part.height - (headBottom - faceMiddleY) * largestScale];
       if (highest <= lowest) {
         anchorY = clamp(anchorY, highest, lowest);
+      }
+      // drawn-in subtitles cover the lowest rows: the photo goes up until the chin stands above them, a little hair still in view
+      const band = kit.findFilmBand(0);
+      const faceBottom = Math.min(1, headFace.y + headFace.h) * photoH;
+      const hairTop = Math.max(0, headFace.y - RAISED_HAIR_SHARE * headFace.h) * photoH;
+      if (band.hasCaptionStrip) {
+        const aboveWords = band.top + band.height - part.top - (faceBottom - faceMiddleY) * largestScale;
+        anchorY = Math.min(anchorY, Math.max(aboveWords, (faceMiddleY - hairTop) * largestScale));
       }
     };
     aimAt(face);
