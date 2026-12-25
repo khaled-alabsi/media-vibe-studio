@@ -135,7 +135,8 @@
   const WIDE_CAMERA_ZOOM = 1.6;            // the same in a wide frame, at most: at 1.06 the lit picture filled a fifth of the screen (constitution rule 4)
   const WIDE_EDGE_PX = 40;                 // ... where the lit frame, its light and its sign keep this far from the frame's top and from the captions
   const HIDDEN_WORD_SHARE = 0.02;          // a sign's words fainter than this are hidden, so the scene check does not read them
-  const CAMERA_FOLLOW = 0.85;             // how much of the way to the lit frame the camera moves; in a wide frame all of it
+  const WORD_FADE_PX = 24;                 // a wide frame's sign loses its words over this last way to the screen's edge
+  const CAMERA_FOLLOW = 0.85;            // how much of the way to the lit frame the camera moves; in a wide frame all of it
   const CAMERA_PUSH = 0.02;                // the camera is this much closer at the scene's end than at its start
   const OPEN_SECONDS = 0.8;                // the room comes up out of the dark in this long
   const SECONDS = {light: 0.9, wide: 1.2};
@@ -395,8 +396,12 @@
         hang.bulb.style.opacity = String(glow);
         hang.pool.style.opacity = String(glow);
         hang.image.style.transform = `scale(${1 + PHOTO_PUSH * pushShare})`;
-        // the closer a wide frame's camera is, the less the signs beside the lit frame show: the screen's edge would cut their words
-        const wordShare = Math.max(lit, 1 - closenessOf(state));
+        // the closer a wide frame's camera is, the less the signs beside the lit frame show, and a sign on its way past the screen's edge
+        // has lost its words before the edge would cut them
+        const signReach = camera.zoom * (1 + POP) * hang.width / 2;
+        const signX = camera.x + camera.zoom * hang.centreX;
+        const edgeRoom = Math.min(signX - signReach, FRAME_W - signX - signReach);
+        const wordShare = isTall ? 1 : Math.max(lit, 1 - closenessOf(state)) * clamp(edgeRoom / WORD_FADE_PX, 0, 1);
         hang.wordList.forEach((word) => {
           word.style.opacity = String(wordShare);
           word.style.visibility = wordShare < HIDDEN_WORD_SHARE ? "hidden" : "visible";
