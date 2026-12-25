@@ -1269,6 +1269,36 @@ def test_a_scene_keeps_its_cached_clip_when_another_templates_page_or_a_contract
         scene_build_service.WEB_RENDERER_DIR = old_dir
 
 
+def test_a_scene_keeps_its_cached_clip_when_a_kit_only_other_pages_use_is_added_or_changes_defect():
+    # Defect: the kit files of a new design landed while a video was made, and the program drew all its 11 scenes again
+    # although no page of the video uses that kit: a scene's key covered every kit file.
+    # Fix: a kit that other pages name counts for a scene only when the scene's page names it, itself or through a kit.
+    old_dir = scene_build_service.WEB_RENDERER_DIR
+    web_dir = Path(tempfile.mkdtemp())
+    (web_dir / "templates").mkdir()
+    (web_dir / "kit").mkdir()
+    (web_dir / "templates" / "sea_wave.html").write_text('<script src="../kit/sea_kit.js"></script>', encoding="utf-8")
+    (web_dir / "kit" / "sea_kit.js").write_text('import "./water.js";', encoding="utf-8")
+    (web_dir / "kit" / "water.js").write_text("const water = 1;", encoding="utf-8")
+    (web_dir / "kit" / "runner_words.js").write_text("const words = 1;", encoding="utf-8")      # no page names it
+    scene_build_service.WEB_RENDERER_DIR = web_dir
+    try:
+        before = scene_build_service._compute_renderer_hash("sea_wave")
+        (web_dir / "kit" / "train_kit.js").write_text("const train = 1;", encoding="utf-8")
+        (web_dir / "templates" / "train_life.html").write_text(
+            '<script src="../kit/train_kit.js"></script><script src="../kit/water.js"></script>', encoding="utf-8")
+        harness.check("a new design's kit leaves the sea scene's key as it was",
+                      scene_build_service._compute_renderer_hash("sea_wave") == before)
+        for name, text in (("sea_kit.js", 'import "./water.js"; // calmer'), ("water.js", "const water = 2;"),
+                           ("runner_words.js", "const words = 2;")):
+            earlier = scene_build_service._compute_renderer_hash("sea_wave")
+            (web_dir / "kit" / name).write_text(text, encoding="utf-8")
+            harness.check(f"a change of {name} changes the sea scene's key",
+                          scene_build_service._compute_renderer_hash("sea_wave") != earlier)
+    finally:
+        scene_build_service.WEB_RENDERER_DIR = old_dir
+
+
 def test_a_caption_leaves_with_its_animation_unless_the_next_animation_brings_one_defect():
     # Defect: a caption stayed on screen through the later animations, under narration it no longer matched. Fix: an animation with
     # no caption of its own clears the one before.

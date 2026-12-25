@@ -47,6 +47,7 @@ RENDER_CACHE_DIR = config.PLAYBOOK_ROOT / ".cache" / "render"  # one folder per 
 WEB_RENDERER_DIR = config.PLAYBOOK_ROOT / "renderer_web"      # the web side: runner, page kit, templates
 WEB_RENDERER_SUFFIXES = {".mjs", ".js", ".css", ".html", ".json"}  # the files that change what a web scene draws
 WEB_TEMPLATES_DIR_NAME = "templates"                           # under the web side: one page and one contract for each template
+WEB_KIT_DIR_NAME = "kit"                                       # under the web side: the code and looks that several pages share
 ATTEMPT_FILES = ("timeline.json", "custom_scene.py", "video.mp4", "render.log", scene_validator.COMPILE_REPORT_FILE,
                  scene_validator.RENDER_REPORT_FILE, scene_validator.LAYOUT_REPORT_FILE, scene_validator.REVIEW_FILE,
                  scene_validator.CASTING_FILE, animation_cue_check_service.TIMES_FILE)
@@ -68,16 +69,39 @@ def build_scene_dir(ctx: RunContext,
     return ctx.paths.output_root / output_contract.SCENES_DIR_NAME / slug
 
 
+def _list_web_files_of_template(template_name: str,
+                                web_files: list[Path]) -> list[Path]:
+    """Give me the web files the template's picture can depend on: its own page and every shared file, without the kits that
+    only other pages name. A kit counts when the page names it, or a file that counts names it."""
+
+    templates_dir = WEB_RENDERER_DIR / WEB_TEMPLATES_DIR_NAME
+    page = templates_dir / f"{template_name}.html"
+    shared_list = [path for path in web_files if templates_dir not in path.parents]
+    if not page.is_file():
+        return shared_list
+    other_page_list = [path for path in web_files if path.suffix == ".html" and templates_dir in path.parents and path != page]
+    other_page_text = "\n".join(path.read_text(encoding="utf-8") for path in other_page_list)
+    left_out_list = [path for path in shared_list if path.parent.name == WEB_KIT_DIR_NAME and path.name in other_page_text]
+    counted_list = [page, *(path for path in shared_list if path not in left_out_list)]
+    for counted in counted_list:                              # grows while it is read: a kit that counts can name another
+        text = counted.read_text(encoding="utf-8")
+        named_list = [path for path in left_out_list if path.name in text]
+        counted_list.extend(named_list)
+        left_out_list = [path for path in left_out_list if path not in named_list]
+
+    return counted_list
+
+
 def _compute_renderer_hash(template_name: str = "") -> str:
     # every file that draws: the Manim side and the web side (runner, page kit, templates). With the web side left
     # out, a fixed template kept serving its old render from the cache, and a scene was refused for a fault already
-    # fixed in the code. A scene of a named template depends on that template's page only: another template's page and
-    # every contract file (the words the director reads) never change its picture, so editing them leaves its clip valid.
+    # fixed in the code. A scene of a named template depends on that template's page and the kits it uses only: another
+    # template's page, a kit only other pages use and every contract file (the words the director reads) never change its
+    # picture, so editing them leaves its clip valid.
     digest = hashlib.sha256()
     web_files = [path for path in WEB_RENDERER_DIR.rglob("*") if path.suffix in WEB_RENDERER_SUFFIXES]
     if template_name:
-        templates_dir = WEB_RENDERER_DIR / WEB_TEMPLATES_DIR_NAME
-        web_files = [path for path in web_files if templates_dir not in path.parents or path.name == f"{template_name}.html"]
+        web_files = _list_web_files_of_template(template_name=template_name, web_files=web_files)
     for path in sorted([*scene_render_service.RENDERER_DIR.glob("*.py"), *web_files]):
         digest.update(path.read_bytes())
 
