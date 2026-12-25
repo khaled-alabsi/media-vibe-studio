@@ -1,5 +1,5 @@
 """The list of song videos for the music channel: each song's long and short video once, the 8K file when there is one, no dropped
-song, one video a day."""
+song, a song's two videos public together and one such pair every 6 hours."""
 
 import importlib.util
 import tempfile
@@ -63,19 +63,52 @@ def test_an_uploaded_video_keeps_its_row_and_a_waiting_one_takes_its_8k_file():
                   found_list == [("a.mp4", "up"), ("b-8k.mp4", None), ("c-8k.mp4", None)], str(found_list))
 
 
-def test_each_video_goes_public_a_day_after_the_last_planned_one():
+def test_a_song_s_two_videos_go_public_together_and_the_next_pair_6_hours_later():
     script = _load_script()
     if script is None:
         return
     now = datetime(2026, 12, 25, 1, 0, tzinfo=timezone.utc)
-    late = datetime(2026, 12, 25, 16, 0, tzinfo=timezone.utc)
-    planned_list = [{"public_at": "2026-12-25T17:00:00Z"}, {"public_at": None}]
+    planned_list = [{"video": "a", "public_at": "2026-12-25T17:00:00Z"}, {"video": "a", "public_at": None}, {"video": "b", "public_at": None}]
 
-    next_time = script.find_next_public_time(row_list=planned_list, shape="short", times_dict=TIMES_DICT, now=now)
-    late_time = script.find_next_public_time(row_list=[], shape="long", times_dict=TIMES_DICT, now=late)
+    partner_time = script.find_next_public_time(row_list=planned_list, row=planned_list[1], times_dict=TIMES_DICT, now=now)
+    next_time = script.find_next_public_time(row_list=planned_list, row=planned_list[2], times_dict=TIMES_DICT, now=now)
 
-    harness.check("the day after the planned one, at a Short's hour", next_time == "2026-12-27T00:00:00Z", next_time)
-    harness.check("an hour too close moves to the next day", late_time == "2026-12-26T17:00:00Z", late_time)
+    harness.check("the short at its long video's time", partner_time == "2026-12-25T17:00:00Z", partner_time)
+    harness.check("the next pair 6 hours later", next_time == "2026-12-25T23:00:00Z", next_time)
+
+
+def test_a_time_already_passed_is_never_planned():
+    script = _load_script()
+    if script is None:
+        return
+    late = datetime(2026, 12, 26, 1, 0, tzinfo=timezone.utc)
+    planned_list = [{"video": "a", "public_at": "2026-12-25T17:00:00Z"}, {"video": "a", "public_at": None}, {"video": "b", "public_at": None}]
+    earliest_time = script.upload_schedule.format_utc(moment=late + script.upload_schedule.UPLOAD_LEAD)
+
+    first_time = script.find_next_public_time(row_list=[], row={"video": "a"}, times_dict=TIMES_DICT,
+                                              now=datetime(2026, 12, 25, 10, 0, tzinfo=timezone.utc))
+    partner_time = script.find_next_public_time(row_list=planned_list, row=planned_list[1], times_dict=TIMES_DICT, now=late)
+    next_time = script.find_next_public_time(row_list=planned_list, row=planned_list[2], times_dict=TIMES_DICT, now=late)
+
+    harness.check("the first pair of all takes the day's best hour", first_time == "2026-12-25T17:00:00Z", first_time)
+    harness.check("a late short goes public as soon as possible", partner_time == earliest_time, partner_time)
+    harness.check("a missed time moves on in steps of 6 hours", next_time == "2026-12-26T05:00:00Z", next_time)
+
+
+def test_each_long_video_stands_right_before_its_short_and_a_begun_pair_first():
+    script = _load_script()
+    if script is None:
+        return
+    row_list = [{"video": "plain", "shape": "long", "file": "plain.mp4", "video_id": None},
+                {"video": "sharp", "shape": "short", "file": "sharp-tall.mp4", "video_id": None},
+                {"video": "begun", "shape": "short", "file": "begun-tall.mp4", "video_id": None},
+                {"video": "sharp", "shape": "long", "file": "sharp-8k.mp4", "video_id": None},
+                {"video": "begun", "shape": "long", "file": "begun.mp4", "video_id": "up"}]
+
+    found_list = [(row["video"], row["shape"]) for row in script.order_rows(row_list=row_list)]
+
+    wanted_list = [("begun", "long"), ("begun", "short"), ("sharp", "long"), ("sharp", "short"), ("plain", "long")]
+    harness.check("the begun pair, the 8K pair, the other video", found_list == wanted_list, str(found_list))
 
 
 def test_the_description_names_no_watermark():

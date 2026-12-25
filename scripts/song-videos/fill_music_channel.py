@@ -1,12 +1,13 @@
-"""Uploads every finished song video on the PC to the owner's music channel, PJ ABSI, one going public a day.
+"""Uploads every finished song video on the PC to the owner's music channel, PJ ABSI. A song's long video and its short go
+public together, one such pair every 6 hours.
 
 Usage, from the program folder:
   .venv/bin/python scripts/song-videos/fill_music_channel.py plan
       Reads the PC's folders and adds each song's long and short video to the list, once; a song the owner dropped stays out.
       A long video still waiting takes its 8K file as soon as the PC has one.
   .venv/bin/python scripts/song-videos/fill_music_channel.py upload [--count 10]
-      Uploads the next videos of the list, each planned for the first day after the last planned one, and writes each link
-      into the list the moment YouTube gives it. It stops at YouTube's first refusal.
+      Uploads the next videos of the list, each pair planned 6 hours after the last planned one, and writes each link into
+      the list the moment YouTube gives it. It stops at YouTube's first refusal.
   .venv/bin/python scripts/song-videos/fill_music_channel.py finish
       Gives every uploaded video its thumbnail and its two playlists, only what is still missing. Uploads are counted apart
       from everything else at YouTube, so a day can allow the uploads and refuse this: run it again the next day.
@@ -36,7 +37,7 @@ TEXT_FOLDER = WORKS_FOLDER / "song-visualizer" / "youtube"
 LIST_PATH = WORKS_FOLDER / "song-visualizer" / "music-channel-uploads.json"
 PC_FOLDER_LIST = ["D:/song-videos-8k", "D:/song-visualizer-out", "D:/song-visualizer-films"]  # the best copy of a video first
 DROPPED_SONG_LIST = ["break-the-cage"]                       # the owner does not like the song and deleted its videos
-SHORT_SHIFT = 10                                             # our choice: a song's short goes up about 10 songs after its long one
+PAIR_GAP = timedelta(hours=6)                                # the owner's choice for this channel: one pair every 6 hours
 LETTER_DICT = {"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}
 VIDEO_ID_PATTERN = re.compile(r"watch\?v=([A-Za-z0-9_-]{11})")
 UPLOAD_SHELL_LINE = ('. scripts/song-videos/use_pc_videos.sh && prepare_pc_reader && '
@@ -90,18 +91,15 @@ def build_row_list(path_list: list[str],
 
 
 def order_rows(row_list: list[dict]) -> list[dict]:
-    """A long video, then another song's short, and so on, so no song comes twice in a row; the long ones in 8K first."""
+    """Each long video with its short right after it: the pairs already begun first, then the ones in 8K, then the others."""
 
-    long_list = sorted([row for row in row_list if row["shape"] == "long"], key=lambda row: "-8k" not in row["file"])
-    place_dict = {row["video"]: number for number, row in enumerate(long_list)}
-    short_list = [row for row in row_list if row["shape"] == "short"]
-    short_list.sort(key=lambda row: place_dict.get(row["video"], len(long_list)))
-    short_list = short_list[-SHORT_SHIFT:] + short_list[:-SHORT_SHIFT]
-    ordered_list = []
-    for number in range(max(len(long_list), len(short_list))):
-        ordered_list += long_list[number:number + 1] + short_list[number:number + 1]
+    pair_dict = {}
+    for row in row_list:
+        pair_dict.setdefault(row["video"], []).append(row)
+    pair_list = sorted(pair_dict.values(),
+                       key=lambda pair: (all(row["video_id"] is None for row in pair), all("-8k" not in row["file"] for row in pair)))
 
-    return ordered_list
+    return [row for pair in pair_list for row in sorted(pair, key=lambda row: row["shape"] != "long")]
 
 
 def merge_rows(old_row_list: list[dict],
@@ -119,21 +117,28 @@ def merge_rows(old_row_list: list[dict],
 
 
 def find_next_public_time(row_list: list[dict],
-                          shape: str,
+                          row: dict,
                           times_dict: dict,
                           now: datetime) -> str:
-    """The best hour of the first day after the last planned video, today when nothing is planned and the hour is still ahead."""
+    """The time of the pair's other video, or 6 hours after the last planned pair; the first pair of all takes the day's best hour."""
 
-    zone = upload_schedule.ZoneInfo(times_dict["channels"][CHANNEL_NAME]["audience_zone"])
-    planned_list = [upload_schedule.parse_utc(text=row["public_at"]).astimezone(zone).date() for row in row_list if row["public_at"]]
-    today = now.astimezone(zone).date()
-    day = max([today] + [planned_day + timedelta(days=1) for planned_day in planned_list])
-    slot_time = upload_schedule.calculate_slot_time(times_dict=times_dict, channel_name=CHANNEL_NAME, video_kind=shape, day=day)
-    if slot_time - now < upload_schedule.UPLOAD_LEAD:
+    earliest_time = now + upload_schedule.UPLOAD_LEAD
+    partner_time_list = [upload_schedule.parse_utc(text=other["public_at"]) for other in row_list
+                         if other["video"] == row["video"] and other["public_at"]]
+    if partner_time_list:                                    # its other video may be public already: then as soon as possible
+        return upload_schedule.format_utc(moment=max(partner_time_list[0], earliest_time))
+
+    planned_list = [upload_schedule.parse_utc(text=other["public_at"]) for other in row_list if other["public_at"]]
+    if planned_list:
+        slot_time = max(planned_list) + PAIR_GAP
+    else:
+        zone = upload_schedule.ZoneInfo(times_dict["channels"][CHANNEL_NAME]["audience_zone"])
         slot_time = upload_schedule.calculate_slot_time(times_dict=times_dict,
                                                         channel_name=CHANNEL_NAME,
-                                                        video_kind=shape,
-                                                        day=day + timedelta(days=1))
+                                                        video_kind="long",
+                                                        day=now.astimezone(zone).date())
+    while slot_time < earliest_time:
+        slot_time += PAIR_GAP
 
     return upload_schedule.format_utc(moment=slot_time)
 
@@ -204,7 +209,7 @@ def upload_next(video_count: int) -> None:
     times_dict = json.loads(upload_schedule.TIMES_PATH.read_text(encoding="utf-8"))
     for row in [row for row in row_list if row["video_id"] is None][:video_count]:
         public_at = find_next_public_time(row_list=row_list,
-                                          shape=row["shape"],
+                                          row=row,
                                           times_dict=times_dict,
                                           now=datetime.now(tz=timezone.utc))
         row["video_id"] = upload_row(row=row, public_at=public_at, song_type_dict=song_type_dict)
@@ -249,7 +254,7 @@ def main() -> None:
 
     if arguments.command == "plan":
         new_row_list = build_row_list(path_list=read_pc_paths(), song_type_dict=song_playlists.load_song_types())
-        save_rows(row_list=merge_rows(old_row_list=load_rows(), new_row_list=order_rows(row_list=new_row_list)))
+        save_rows(row_list=order_rows(row_list=merge_rows(old_row_list=load_rows(), new_row_list=new_row_list)))
     elif arguments.command == "upload":
         upload_next(video_count=arguments.count)
         return
