@@ -1,6 +1,6 @@
 """What a program can count in a finished script, before anybody reads it: its thread, peak, choice, turns and open ends, each
-line's source and link, sentences too long for one breath, two in a row that open on a time, three in a row that only go on, and
-the length of the whole narration."""
+line's source and link, the spoken reason of each cause, sentences too long for one breath, two in a row that open on a time, three
+in a row that only go on, and the length of the whole narration."""
 
 from __future__ import annotations
 
@@ -14,9 +14,12 @@ TURN_LINE = re.compile(r"^TURN:\s*(\S.*)$")
 OPEN_LINE = re.compile(r"^LEFT OPEN:\s*\S")
 PEAK_LINE = re.compile(r"^PEAK:\s*(\S+)")
 CHOICE_LINE = re.compile(r'^CHOICE:\s*(?:["“](?P<words>.+)["”]|(?P<none>none in the note))\s*$')
-# `7. She trained at night. (E4, BBC) · cause: "only men flew there"`, with a note such as `(after a pause)` allowed before the words
+# `7. She trained at night. (E4, BBC) · cause: "only men flew there" · because: she lost her chance, since "only men flew there"`, with a note such as
+# `(after a pause)` allowed before the words
 SPOKEN_LINE = re.compile(r"""^\d+\.\s+(?:\([^)]*\)\s+)?(?P<words>.+?)(?:\s+\((?P<source>[^·]*)\))?"""
-                         r"""(?:\s+·\s+(?P<kind>\w+):\s*"(?P<picked>.*)")?$""")
+                         r"""(?:\s+·\s+(?P<kind>\w+):\s*"(?P<picked>.*?)"(?:\s+·\s+because:\s*(?P<reason>.*))?)?$""")
+REASON_LINE = re.compile(r'^\w[^"]*"[^"]+"')                 # who wanted, feared, got or lost, then the spoken words that say it
+QUOTED_WORDS = re.compile(r'"([^"]+)"')
 SENTENCE_BREAK = re.compile(r"(?<=[.?!])\s+")
 SPOKEN_WORD = re.compile(r"\S*\w\S*")                        # the "..." that marks a cut in a quotation is no word
 RECORDED_SECONDS = re.compile(r"\brecording (?P<start>\d+(?:\.\d+)?) to (?P<end>\d+(?:\.\d+)?)")   # `(film 2015, recording 39.6 to 46.4)`
@@ -61,7 +64,7 @@ def _read_script(script_text: str) -> dict:
         elif spoken := SPOKEN_LINE.match(line):
             link = {"kind": spoken.group("kind"), "picksUp": spoken.group("picked")} if spoken.group("kind") else {}
             script["scenes"][-1]["animations"].append({"words": spoken.group("words"), "source": spoken.group("source") or "",
-                                                       "link": link})
+                                                       "link": link, "reason": spoken.group("reason") or ""})
 
     return script
 
@@ -83,6 +86,24 @@ def _find_line_faults(words: str,
                           f"{words!r}")
 
     return fault_list
+
+
+def _find_reason_faults(animation: dict,
+                        words_before: str,
+                        label: str) -> list[str]:
+    """Give me what is missing between a line and the line that is said to cause it."""
+
+    if animation["link"].get("kind") != "cause":
+        return []
+    if not REASON_LINE.match(animation["reason"]):
+        return [f"{label} has no `because:` after its `cause` link: write who wanted, feared, got or lost what, and quote the spoken words "
+                "that say it (`because: she feared \"...\"`); when no spoken words say it, the step is missing from the script: "
+                f"{animation['words']!r}"]
+    heard_words = f"{words_before} {animation['words']}".casefold()
+    unsaid_list = [quoted for quoted in QUOTED_WORDS.findall(animation["reason"]) if quoted.casefold() not in heard_words]
+
+    return [f"{label} gives as its reason {quoted!r}, which neither this line nor the one before it says: say it, from the note"
+            for quoted in unsaid_list]
 
 
 def _find_story_faults(peak_event: str,
@@ -120,6 +141,7 @@ def _find_scene_faults(scene_list: list[dict]) -> list[str]:
             label = f"{scene['id']}, line {number}"
             words = animation["words"]
             fault_list += _find_line_faults(words=words, source=animation["source"], label=label)
+            fault_list += _find_reason_faults(animation=animation, words_before=words_before, label=label)
             if TIME_OPENING.match(words) and TIME_OPENING.match(words_before):
                 fault_list.append(f"{label} opens on a time, as the line before it does: turn one of them round: {words!r}")
             goes_on_count = goes_on_count + 1 if animation["link"].get("kind") == "goes_on" else 0

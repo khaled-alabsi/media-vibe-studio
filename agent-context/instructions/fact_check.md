@@ -88,8 +88,9 @@ tickets"). A small word of the paragraphs that the animation drops ("partly", "a
 - **Check that every reason is whole and every cause reaches its effect.** A line that says why someone did something
   in one word or phrase ("because of the money", "for personal reasons"), with nothing on who else was involved, the
   numbers or what the person wanted, is a `missing_step` and `major`. Stop at every "so", "so ... that" and "because",
-  and write for yourself how the first part makes the second. When your note needs something the sentence never says,
-  it is the same fault: "She was so nervous that she called her question the silliest ever." leaves out that the
+  and write for yourself how the first part makes the second: who did the second thing, and which spoken words say what the
+  first one threatened, gave or took from that person. When your note needs something the words never say,
+  it is the same fault: "Her landlord heard the piano. So she moved to Vienna." never says what the landlord did to her, and "She was so nervous that she called her question the silliest ever." leaves out that the
   question came out wrong. So is a cause whose outcome is never told. The `fix` gives the sentences with the missing
   step and the outcome, from the sources. Two events joined by time alone that a listener takes for cause and effect
   ("her brother died, and six months later she died") are the same fault when no source says one led to the other: the

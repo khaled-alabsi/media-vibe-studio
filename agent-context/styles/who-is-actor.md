@@ -115,6 +115,9 @@ mistakes.
   for words written straight into a Studio project too: read the script writer's rules before the first sentence.
   ❌ "Another new friend, the director Robert Altman, became his teacher." "Another" says an order, not how the actor
   came to him; say what brought the two together, from the research.
+- A move to another country says what drove the actor there. ❌ "He knocked out a boy's tooth. The boy's parents went to the police. So
+  his mother suggested America." The owner: "No relationship between the broken teeth and going to usa". ✅ "He knocked out a boy's
+  tooth. He fought so often that the police threatened to jail him. So his mother suggested he go back to America."
 - Who got the actor the part is named. ❌ "Two filmmakers saw him on stage, and put him in War Hunt." The owner: "Who
   are those filmmakers? ... this is important information and you just omitted it." ✅ "The brothers Denis and Terry
   Sanders happened to see him in a community play, and asked him to be in their war film." The names were in the

@@ -164,7 +164,10 @@ when it is relevant to your work. The constitution's opening says what this file
   Its `link` on a line can be filled in without mending the words: cover the field, read the two lines aloud, and mend the
   words when you do not hear the link. A rule that no line of the script file showed was skipped again and again, so
   the script file holds `THREAD:`, `PEAK:`, `CHOICE:`, `IF:`, and on each scene `TURN:` and `LEFT OPEN:`: fill each
-  from the research before the first spoken sentence, never after.
+  from the research before the first spoken sentence, never after. It came back a seventh time inside a link marked `cause` ("The
+  boy's parents went to the police. So his mother suggested America."), which the checker had passed: the step between stood in the
+  research note, everybody who had read the note supplied it, and the owner heard "no relationship". A word budget takes such a
+  step out first. After each cut, read every "so" with the line before it to somebody who has not read the note.
 - A bare event slips through a script that was checked sentence by sentence: "he had dinner with twelve soldiers"
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write

@@ -344,7 +344,12 @@ do you tell me this now?" or could stop watching.
   one, those after a death too, and write beside each the person, wish or thing of the first scenes it answers. The strongest
   pair is how the thread comes back. A family or a work that is only named again answers nothing.
 - For every spoken sentence but the first: which words of the sentence before does it take up, and how? One of these:
-  - `cause`: the sentence before brings this one about;
+  - `cause`: the sentence before brings this one about. Write after it, in the script file, who wanted, feared, got or lost what,
+    and quote the spoken words that say it: `· because: she feared "a week to sell it"`. The words stand in this line or the one
+    before. When you can quote none, the viewer hears two events and not why the first made the second: say the step between
+    them, from the note. ❌ "Her landlord heard the piano. So she moved to Vienna." (what has the landlord to do with Vienna?) ✅
+    "Her landlord heard the piano, and gave her a week to sell it. So she moved to her aunt in Vienna, who had room for it."
+    The owner, of such a jump: "No relationship between the broken teeth and going to usa";
   - `question`: the sentence before makes the viewer ask, and this one answers;
   - `contrast`: this one goes against the sentence before, as the facts do;
   - `goes_on`: the same person or thing goes on, for a reason the viewer knows.
@@ -365,7 +370,7 @@ do you tell me this now?" or could stop watching.
 - For every death: do the words say plainly that the person died, and why ("Script technique")?
 
 Then run `mvs check-script <the script file>`. It counts what a program can count: the thread, peak, choice, turn and open
-lines, a source for every line, link words that do not stand in the line before, sentences over 15 words, two lines in a row
+lines, a source for every line, link words that do not stand in the line before, a `cause` with no `because:`, sentences over 15 words, two lines in a row
 that open on a time, three `goes_on` links in a row, the length, and each line that another finished video of the same person
 says too. Mend until it names nothing. **Why:** 13 rounds of the words rule check on two scripts found 67 broken rules, and 41 were
 of four kinds: a claim stronger than its source (17), what a program can count (11), reported words with no word on when they
@@ -1024,6 +1029,11 @@ you found: the scene, the old words, what was wrong, the new words.
   while the note holds the answer, a "somebody" or "someone" above all.
   It refuses as `major` a death told in a word a listener may not know, or in a softer word, or with a circumstance in the place
   of the reason: it says in its own words what a listener who hears the line once believes happened, and why.
+- It lists every spoken "so", "because", "that is why" and every line whose link is `cause`, and tells each pair of lines back to
+  somebody who has heard nothing else: who did the second thing, and what did the first thing threaten, give or take from that
+  person? It answers from the spoken words alone, with the script's `because:` covered. When the answer needs a step it had to
+  think of itself, or read in the note, it refuses the line as `major`, and the fix says that step in the words. ❌ "Her landlord
+  heard the piano. So she moved to Vienna."
 - It tests the script validation's answers, never trusts them: it covers each line's `link`, reads the line and the one before
   it, and says for itself how the second follows. It refuses as `major` a link that holds only in the `link` field and not in
   the words a listener hears, a link the research note does not hold, a fact with no job in the story, a thread the spoken words
