@@ -174,10 +174,11 @@ def test_a_photo_a_camera_kept_on_its_side_is_cut_out_as_the_page_shows_it():
 
 def _list_head_refusals(person_share: float,
                         template: str = "depth_photo",
-                        face: dict | None = None) -> list[str]:
+                        face: dict | None = None,
+                        is_server_named: bool = True) -> list[str]:
     """Give me the check's refusals of a scene whose photo's cut-out holds the person from the top down to this share of the photo."""
 
-    with _use_removers() as (removers, photo):
+    with _use_removers(is_server_named=is_server_named) as (removers, photo):
         removers.person_share = person_share
         scene_list = [{"id": "s09-question", "template": template, "data": {"src": f"resource:{photo.name}", "face": face or FACE}}]
 
@@ -196,6 +197,17 @@ def test_a_cut_out_of_a_head_with_no_body_is_refused_before_the_voice_defect():
     harness.check("a close portrait that ends at the chin has no body to miss", close_list == [], str(close_list))
     other_list = _list_head_refusals(person_share=0.48, template="spotlight_photo")
     harness.check("a tool that cuts nobody out is not looked at", other_list == [], str(other_list))
+
+
+def test_a_head_with_no_body_names_the_model_server_as_the_first_way_out_defect():
+    # The defect: a closing photo was refused with "choose a photo whose clothes stand out", while a model server's remover kept his whole suit.
+    # The fix: when no server is named, the refusal says first how to name one.
+    own_list = _list_head_refusals(person_share=0.48, is_server_named=False)
+    harness.check("with the small model alone, the server is the first way out",
+                  len(own_list) == 1 and 0 < own_list[0].find("PB_PROVIDERS__BACKGROUND_REMOVAL__URL") < own_list[0].find("choose a photo"), str(own_list))
+    server_list = _list_head_refusals(person_share=0.48)
+    harness.check("with a server named, only another photo helps",
+                  len(server_list) == 1 and "PB_PROVIDERS__BACKGROUND_REMOVAL__URL" not in server_list[0], str(server_list))
 
 
 def test_no_other_tool_gets_a_cut_out():

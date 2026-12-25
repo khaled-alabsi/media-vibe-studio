@@ -47,8 +47,8 @@ Mountain all are very cheap", and "Missing hands that drives the bike".
 - The scenes are the style's, in its order: the roles (4 seconds, no words), the opening on the actor's photo, the life in
   time order, the quote, the death, the closing question. The first scene is a `highway_roles`, which takes the place of the
   style's film strip.
-- Tell the life on rides of 2 to 7 events, at most two of them in a video, and never two in a row: a part of the life that stands between
-  two rides goes on another tool (the style's TV, a `spotlight_photo`, a `highway_photo`).
+- Ride only where the story is on the road or on the way back: a journey, a film of the road, a return. The rest of the life stands on full
+  screen photos ("Scene plan"). A ride holds 2 to 8 events, and no two rides follow each other.
 - Give each event at least two sentences. The ride to it takes about 2 seconds, and a photo that stands for less than a second is
   no photo.
 - When a film or a recording of the actor may be used, it plays on the style's TV (`screen_recording` with `layout` tv),
@@ -71,6 +71,8 @@ Mountain all are very cheap", and "Missing hands that drives the bike".
   one photo for each sentence that follows (a friend who spoke of the person, the grave), at most two. Leave the scene 2.6 seconds
   after its last word, so the other rider is seen leaving.
 - The closing question: `depth_photo`, as the concept and the style say.
+- The ride opens the video and comes back at specific moments. The scenes between them are full screen photos that slide to the next
+  (`footage_mix` with `how` `slide`), as constitution rule 44, step 5, says.
 - Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this taste, and no tool of the comic, the jewel case, the pop-up book
   or the night train look: they read as another video.
 - The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this taste.
@@ -91,6 +93,8 @@ Mountain all are very cheap", and "Missing hands that drives the bike".
 ## Assembly
 
 - Build the video on a machine whose graphics card is free: each of the five tools takes about a minute of drawing for a second of video.
+  When other machines have a free card too, let each draw scenes of its own with `scripts/draw_scenes_elsewhere.py`: its first lines say
+  how, and the next build takes the finished scenes.
 
 ## Scene review
 

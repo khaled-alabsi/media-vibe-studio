@@ -52,8 +52,9 @@ The owner, of the draft this taste was built from and of its first whole video: 
   the quote's first word, `who` at the name.
 - A film or an interview: `screen_recording` with `layout` tv, as the style says.
 - The death: `memorial_fade`. The closing question: `depth_photo`, as the concept says.
-- Use no `stage_bar`, `tour_photos`, `footage_mix`, `spotlight_photo`, `memorial_photo` or `text_card` in this taste: their dark
-  pages read as another video.
+- The posters open the video and come back at specific moments. The scenes between them are full screen photos (`footage_mix` with
+  `how` `slide`, `tour_photos`, `spotlight_photo`), as constitution rule 44, step 5, says.
+- Use no `stage_bar`, `memorial_photo` or `text_card` in this taste: they belong to another design.
 - Your own look at the built video refuses as `major` a first scene that is not a `poster_print`, two neighbouring scenes that change their photos the same way,
   a face cut by the edge of a poster on the wall, printed words over a face, and a photo that stands dark and dull between the
   coloured ones because it has no `tint`.

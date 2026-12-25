@@ -118,7 +118,8 @@
           const share = smoothstep(findShare(time, photoStart, PHOTO_SECONDS));
           const isShown = number === shownPhoto || (number === shownPhoto - 1 && share < 1);
           const push = 1 + 0.04 * findShare(time, photoStart, Math.max(4, sceneEnd - photoStart));
-          photo.frame.style.visibility = isShown ? "visible" : "hidden";
+          // "inherit", never "visible": a visible part shows even inside a hidden page
+          photo.frame.style.visibility = isShown ? "inherit" : "hidden";
           photo.frame.style.zIndex = number === shownPhoto ? "2" : "1";
           photo.frame.style.transform = number === shownPhoto && number > 0
             ? `translateY(${(1 - share) * 1400}px) rotate(${(1 - share) * 6}deg) scale(${push})` : `scale(${push})`;
@@ -126,7 +127,7 @@
         page.factList.forEach((fact) => {
           const event = factEvents.find((one) => one.target === fact.id);
           const share = event ? findShare(time, event.start, FACT_SECONDS) : 0;
-          fact.plate.style.visibility = event && time >= event.start ? "visible" : "hidden";
+          fact.plate.style.visibility = event && time >= event.start ? "inherit" : "hidden";
           fact.plate.style.transform = `translateX(${(1 - slam(share)) * -1100}px)`;
         });
       });

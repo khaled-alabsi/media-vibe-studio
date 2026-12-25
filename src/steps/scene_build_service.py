@@ -168,6 +168,12 @@ def _build_cache_key(timeline: dict,
     return hashlib.sha256(key_source.encode("utf-8")).hexdigest()[:24]
 
 
+def find_drawing_folder(timeline: dict) -> Path:
+    """Give me the folder where the next build looks for this scene's finished drawing, for a scene drawn by a web page."""
+
+    return RENDER_CACHE_DIR / _build_cache_key(timeline=timeline, custom_code=None)
+
+
 def _open_scene_page(scene_dir: Path,
                      timeline: dict) -> dict:
     """Give me whether the scene's page takes the scene, with nothing drawn: `ok`, and the page's own words in `error` when it

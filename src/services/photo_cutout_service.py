@@ -27,7 +27,10 @@ SOFT_EDGE_SHARE = 0.01                                         # of the photo's 
 RESOURCE_PREFIX = "resource:"                                  # a photo of the project, which can be cut out before the build
 LEAST_BODY_SHARE = 0.35                                        # of 14 closing photos, the 12 with a body held 0.62 or more, the two floating heads 0.09 or less
 LEAST_ROOM_SHARE = 0.25                                        # a photo that ends sooner than this share of the face's height under it shows no body
-KEY_CHARS = 20                                                # of the content's hash: enough that no two photos share a name
+SERVER_WAY_OUT = ("the program's own small model loses dark clothes on a dark background, so first name a model server that serves a "
+                  "background remover (`PB_PROVIDERS__BACKGROUND_REMOVAL__URL=<its address>/v1`) for this check and for the build; "
+                  "when the body is still missing, ")
+KEY_CHARS = 20                                               # of the content's hash: enough that no two photos share a name
 UNANSWERED_KEY_SET: set[str] = set()                           # photos the server gave nothing for: this process does not ask it again at each drawing
 
 
@@ -151,6 +154,7 @@ def list_floating_head_refusals(scene_list: list[dict],
                                 media_dir: Path) -> list[str]:
     """Give me every scene whose person is cut out of the photo in `media_dir` as a head with no body under it, one sentence each."""
 
+    way_out = "" if image_cutout_service.is_server_named() else SERVER_WAY_OUT
     refusal_list = []
     for scene in scene_list:
         data = scene.get("data") or {}
@@ -166,6 +170,6 @@ def list_floating_head_refusals(scene_list: list[dict],
         if body_share is not None and body_share < LEAST_BODY_SHARE:
             refusal_list.append(f"the scene {scene.get('id')!r}: only the head is cut out of {name!r}, so it would float over the photo "
                                 f"with no body (the cut-out {cutout} holds {body_share:.0%} of the place under the face, and needs "
-                                f"{LEAST_BODY_SHARE:.0%}): choose a photo whose clothes stand out from the background")
+                                f"{LEAST_BODY_SHARE:.0%}): {way_out}choose a photo whose clothes stand out from the background")
 
     return refusal_list

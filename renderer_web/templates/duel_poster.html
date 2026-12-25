@@ -16,6 +16,11 @@
             -webkit-text-stroke: 4px var(--duel-ink); paint-order: stroke fill; text-shadow: 0 8px 0 var(--duel-ink); }
   #tag { position: absolute; left: 0; width: 1080px; top: 250px; text-align: center; }
   #tag span { display: inline-block; padding: 14px 34px; background: var(--duel-ink); color: var(--duel-gold); font-size: 40px; border-radius: 40px; }
+  /* The other side of the paper: the drawn world alone, whole, across the whole width, with the night above it. */
+  #drawn > img { position: absolute; left: 0; bottom: 0; width: 1080px; }
+  .side-name { position: absolute; top: 350px; padding: 8px 30px; border-radius: 16px; font-size: 84px; color: #fffdf7; }
+  .side-rule { position: absolute; left: 0; width: 1080px; top: 466px; text-align: center; }
+  .side-rule span { display: inline-block; padding: 8px 30px; background: var(--duel-gold); color: var(--duel-ink); font-size: 36px; border-radius: 30px; }
 </style>
 </head>
 <body>
@@ -24,8 +29,10 @@
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/duel_kit.js"></script>
 <script>
-  // data: {tag, fighters: [{id, src, name, note}, {id, src, name, note}]}
-  // events: show (one fighter's id: the frame and the name fly in), clash (none: the seam splits the poster and VS slams in).
+  // data: {tag, fighters: [{id, src, name, note}, {id, src, name, note}], back: {src, names: [{id, text}, {id, text}], rule}}
+  // events: show (one fighter's id: the frame and the name fly in), clash (none: the seam splits the poster and VS slams in),
+  // turn (none: the paper turns to `back`, the drawing alone), name (a `back` name's id comes in), rule (none: the rule plate),
+  // win (a `back` name's id grows and the other steps back).
   const {clamp, mix, findShare, smoothstep, slam, loadPicture, fitInside, makeFrame, makeElement, fitLine, loadFonts, listEvents} = DuelKit;
   const TAG_HEIGHT_PX = 90;          // the tag's row under the player's top bar
   const PHOTO_WIDTH_PX = 500;        // the widest a frame may be, so the name keeps its column
@@ -37,6 +44,10 @@
   const FLY_SECONDS = 0.6;
   const CLASH_SECONDS = 0.45;
   const PUSH_SHARE = 0.03;           // each frame comes closer by this much over the scene, the smallest push
+  const TURN_SECONDS = 0.8;
+  const WIN_SECONDS = 0.5;
+  const WIN_GROWTH = 0.25;           // the winner's name grows by this much, the other's shrinks by STEP_BACK
+  const STEP_BACK = 0.2;
 
   D2V.defineTemplate(async ({timeline, kit}) => {
     kit.keepWholeFrame();
@@ -82,9 +93,46 @@
     const versus = makeElement(room, "duel-lettering", "VS", {top: `${SEAM_PX - 58}px`});
     versus.id = "versus";
     kit.registerText("versus", versus);
+    // 3. The other side: the drawing alone, the two invented names, the rule of the place.
+    const stage = document.getElementById("stage");
+    const sideNames = [];
+    let drawn = null;
+    let rule = null;
+    if (data.back) {
+      drawn = makeElement(stage, "duel-room duel-night", "");
+      drawn.id = "drawn";
+      drawn.append((await loadPicture(data.back.src)).image);
+      kit.markField(drawn, "back.src", "back.src");
+      data.back.names.forEach((name, number) => {
+        const colour = number === 0 ? "var(--duel-teal)" : "var(--duel-ember)";
+        const place = number === 0 ? {left: `${SIDE_PX}px`, transformOrigin: "left center"} : {right: `${SIDE_PX}px`, transformOrigin: "right center"};
+        const element = makeElement(drawn, "duel-lettering side-name", name.text, {...place, background: colour});
+        kit.registerText(`side-${name.id}`, element);
+        kit.markField(element, `back.names.${number}`, `back.names.${number}.text`);
+        sideNames.push({id: name.id, element});
+      });
+      if (data.back.rule) {
+        rule = makeElement(drawn, "side-rule", "");
+        const words = document.createElement("span");
+        words.className = "duel-small";
+        words.textContent = data.back.rule;
+        rule.append(words);
+        kit.registerText("side-rule", words);
+        kit.markField(words, "back.rule", "back.rule");
+      }
+    }
+    const turn = listEvents(timeline, kit, "turn")[0];
+    const nameEvents = listEvents(timeline, kit, "name");
+    const ruleEvent = listEvents(timeline, kit, "rule")[0];
+    const win = listEvents(timeline, kit, "win")[0];
+    if (!data.back && (turn || nameEvents.length || ruleEvent || win)) {
+      throw new Error("duel_poster: turn, name, rule and win need `back`, the other side of the poster");
+    }
+
     let tag = null;
     if (data.tag) {
-      tag = makeElement(room, "", "");
+      // on the stage, over both sides
+      tag = makeElement(stage, "", "");
       tag.id = "tag";
       const words = document.createElement("span");
       words.className = "duel-small";
@@ -116,12 +164,37 @@
       versus.style.transform = `scale(${clashShare > 0 ? mix(2.6, 1, slam(clashShare)) : 1})`;
       if (tag) {
         tag.style.opacity = String(findShare(time, 0, 0.35));
+        tag.style.zIndex = "5";
+      }
+      if (drawn) {
+        // the paper turns: one side is gone before the other shows, so no photo and drawing ever stand side by side
+        const turned = turn ? smoothstep(findShare(time, turn.start, TURN_SECONDS)) : 0;
+        room.style.display = turned < 0.5 ? "block" : "none";
+        drawn.style.display = turned < 0.5 ? "none" : "block";
+        room.style.transform = `perspective(2600px) rotateY(${turned * 180}deg)`;
+        drawn.style.transform = `perspective(2600px) rotateY(${(turned - 1) * 180}deg)`;
+        const wonShare = win ? smoothstep(findShare(time, win.start, WIN_SECONDS)) : 0;
+        sideNames.forEach((name) => {
+          const said = nameEvents.find((event) => event.target === name.id);
+          const share = said ? findShare(time, said.start, 0.4) : 0;
+          const isWinner = win && win.target === name.id;
+          name.element.style.visibility = said && time >= said.start ? "inherit" : "hidden";
+          name.element.style.transform = `scale(${mix(1.6, 1, slam(share)) * (1 + (isWinner ? WIN_GROWTH : -STEP_BACK) * wonShare)})`;
+          name.element.style.opacity = String(isWinner ? 1 : 1 - 0.45 * wonShare);
+        });
+        if (rule) {
+          rule.style.visibility = ruleEvent && time >= ruleEvent.start ? "inherit" : "hidden";
+        }
       }
       window.duelPosterState = {time, clashShare, frameList: partList.map((part) => ({id: part.id, ...part.box}))};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
     kit.addLayoutMoment((clash || showList[showList.length - 1]).event.animation, Math.min(sceneEnd - 0.1, (clash ? clash.start : showList[showList.length - 1].start) + 1));
+    const lastOnBack = [turn, ruleEvent, win, ...nameEvents].filter(Boolean).sort((first, second) => first.start - second.start).pop();
+    if (lastOnBack) {
+      kit.addLayoutMoment(lastOnBack.event.animation, Math.min(sceneEnd - 0.1, lastOnBack.start + TURN_SECONDS + 0.2));
+    }
   });
 </script>
 </body>

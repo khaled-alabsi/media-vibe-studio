@@ -6,10 +6,9 @@ export const BOARD = { width: 7.7, height: 9.4, foot: 1.3, stop: 11.7 };
 export const FOCAL_PX = 1500;
 export const REST_HORIZON = 1500;     // the horizon's row while the ride rests before a board
 export const LANE = 1.6;              // the middle of the right lane; every board stands on the right, where the rider pulls over
-export const MOST_BOARDS = 7;         // the road is built for a ride past this many
 const ROLL_IN = { seconds: 1.1, metres: 22, speed: 25 };               // a scene that opens on the road comes up to its first board in this
 const RIDE = { before: 0.9, after: 1.3, least: 1.5, usual: 2.2 };      // a ride starts this long before the word that names the next board and rests this long after it
-const LEAST_REST = 0.6, BOARD_GAP = 110, FIRST_BOARD = 150, LAST_BOARD = 850;
+const LEAST_REST = 0.6, BOARD_GAP = 100, FIRST_BOARD = 150, LAST_BOARD = 850;
 const SIGN = { side: 5.9, gap: 16, seen: 12, stop: 8.6, horizon: 1250 };
 const LEAVE_SECONDS = 2.6;            // the farewell's last seconds: the ride goes on and the other rider leaves
 

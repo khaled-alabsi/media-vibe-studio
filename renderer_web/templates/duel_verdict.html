@@ -78,6 +78,18 @@
     kit.registerText("other-text", other.plate);
     kit.markField(other.plate, "other_text", "other_text");
 
+    let rulePlate = null;
+    if (data.other_rule) {
+      rulePlate = makeReason(data.other_rule, 0, "var(--duel-gold)");
+      rulePlate.words.style.color = "var(--duel-ink)";
+      kit.registerText("other-rule", rulePlate.plate);
+      kit.markField(rulePlate.plate, "other_rule", "other_rule");
+    }
+    const ruleEvent = listEvents(timeline, kit, "rule")[0];
+    if (ruleEvent && !rulePlate) {
+      throw new Error("duel_verdict: the event rule needs `other_rule`, the rule where the other one wins");
+    }
+
     const crown = listEvents(timeline, kit, "crown")[0];
     const reasonEvents = listEvents(timeline, kit, "reason");
     const turn = listEvents(timeline, kit, "turn")[0];
@@ -99,6 +111,10 @@
         reason.plate.style.visibility = event && time >= event.start && turned < 0.5 ? "visible" : "hidden";
         reason.plate.style.transform = `translateX(${(1 - slam(share)) * -1100}px)`;
       });
+      if (rulePlate) {
+        rulePlate.plate.style.visibility = ruleEvent && time >= ruleEvent.start && turned >= 0.5 ? "visible" : "hidden";
+        rulePlate.plate.style.transform = `translateX(${(1 - slam(ruleEvent ? findShare(time, ruleEvent.start, 0.45) : 0)) * -1100}px)`;
+      }
       // the line that says who wins there waits for the words that say it, never only for the card to turn
       other.plate.style.visibility = result && time >= result.start ? "visible" : "hidden";
       other.plate.style.transform = `translateY(${(1 - smoothstep(findShare(time, result ? result.start : 0, 0.5))) * 700}px)`;
@@ -106,7 +122,7 @@
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
-    const last = [...reasonEvents, result || turn || crown].sort((first, second) => first.start - second.start).pop();
+    const last = [...reasonEvents, result || ruleEvent || turn || crown].sort((first, second) => first.start - second.start).pop();
     kit.addLayoutMoment(last.event.animation, Math.min(sceneEnd - 0.1, last.start + TURN_SECONDS + 0.2));
   });
 </script>

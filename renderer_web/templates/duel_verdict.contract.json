@@ -30,6 +30,7 @@
       "other_title": {"title": "Title under other rules", "type": "string", "maxLength": 22},
       "other": {"title": "The other fighter", "type": "object", "additionalProperties": false, "required": ["src"],
                 "properties": {"src": {"title": "The other drawing", "type": "string", "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}], "description": "`resource:<file>`"}}},
+      "other_rule": {"title": "The rule there", "type": "string", "maxLength": 22},
       "other_text": {"title": "The line there", "type": "string", "maxLength": 30}
     }
   },
@@ -38,6 +39,7 @@
     "crown": {"hint": "The winner's card swings in", "plays_once": true, "targets": "none", "does": "the winner's drawing swings in on its card with the title. Put it on the word that names the winner"},
     "reason": {"hint": "A reason slides in", "targets": "one reason id", "target_ids": "reason", "does": "the named reason's plate slides in under the card. Put it on the words that give that reason"},
     "turn": {"hint": "The card turns to the other fighter", "plays_once": true, "targets": "none", "does": "the card turns over to the other fighter, the title changes to `other_title` and the reasons leave. Put it on the words that change the rules"},
+    "rule": {"hint": "The rule there comes", "plays_once": true, "targets": "none", "does": "`other_rule` slides in under the turned card. Put it, after `turn`, on the words that give that rule"},
     "result": {"hint": "The line under the other fighter comes", "plays_once": true, "targets": "none", "does": "`other_text` comes in under the other fighter. Put it, after `turn`, on the word that says who wins there, so it is never read before it is said"}
   },
   "example": {

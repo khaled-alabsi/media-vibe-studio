@@ -34,7 +34,12 @@ right. He should never have to repeat himself.
   introduction looks like a PowerPoint slide ... do not show the user such a design".
 - The design of a video about a person comes from who that person was, as constitution rule 44 says (steps 2 and 3). Before a
   draft goes out, cover the name and the photos on one frame and ask what kind of person this video is about: when the frame
-  suggests another kind (a sailor for an activist), the design goes back to its plan.
+  suggests another kind (a sailor for an activist), the design goes back to its plan. Take its main thing from what happened in
+  the person's own life, never from a part an actor played, and let what happens to that thing tell the story: write in one
+  sentence what the design tells the viewer about this person, and send the sentence with the draft. ❌ A poker table for an
+  actor who played a gambler: beautiful, and it says nothing of the boy nobody took care of. ✅ The window of a mother's house
+  that goes dark when her daughter leaves to act, and lights up when the daughter answers her. The owner, of that poker table:
+  "I don't know if it is fit for the character ... I'm not sure what the design want to tell us."
 - A scene that fills the whole frame with its own design prints no headline of its own and has no empty slide before its
   first picture.
 - A number says what it counts. A label never overlaps another or runs off the frame.

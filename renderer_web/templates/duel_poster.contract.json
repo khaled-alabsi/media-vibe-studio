@@ -33,10 +33,36 @@
             "note": {"title": "Line under the name", "type": "string", "maxLength": 18, "hint": "For example Real photo"}
           }
         }
+      },
+      "back": {
+        "title": "The other side of the poster",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["src", "names"],
+        "properties": {
+          "src": {"title": "The drawing", "type": "string", "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}], "description": "`resource:<file>`: one drawing of the two invented fighters, 7:9, shown whole across the frame"},
+          "names": {
+            "title": "The two invented names",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "shown_text": "text",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "text"],
+              "properties": {
+                "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                "text": {"title": "Name", "type": "string", "minLength": 1, "maxLength": 9}
+              }
+            }
+          },
+          "rule": {"title": "The rule of the place", "type": "string", "maxLength": 28}
+        }
       }
     }
   },
-  "ids": {"fighter": "fighters[].id"},
+  "ids": {"fighter": "fighters[].id", "side_name": "back.names[].id"},
   "actions": {
     "show": {
       "hint": "The fighter's frame and name fly in",
@@ -49,6 +75,31 @@
       "plays_once": true,
       "targets": "none",
       "does": "a torn seam draws across the middle and VS slams in. Put it on the word that sets the two against each other"
+    },
+    "turn": {
+      "hint": "The poster turns over to the drawing",
+      "plays_once": true,
+      "targets": "none",
+      "does": "the paper turns over and its other side shows `back`'s drawing alone, so no photo and drawing stand side by side; the tag stays. Put it on the words that leave our world for the imagined one"
+    },
+    "name": {
+      "hint": "An invented name comes in",
+      "targets": "one side name id",
+      "target_ids": "side_name",
+      "does": "the named one of `back.names` comes in, the first one teal on the left, the second ember on the right. Put it, after `turn`, on the word that says the name"
+    },
+    "rule": {
+      "hint": "The rule of the place comes in",
+      "plays_once": true,
+      "targets": "none",
+      "does": "`back.rule` comes in under the names. Put it, after `turn`, on the words that give the rule"
+    },
+    "win": {
+      "hint": "The winner's name grows",
+      "plays_once": true,
+      "targets": "one side name id",
+      "target_ids": "side_name",
+      "does": "the named one grows and the other steps back. Put it, after its `name`, on the words that say who wins"
     }
   },
   "design_notes": [

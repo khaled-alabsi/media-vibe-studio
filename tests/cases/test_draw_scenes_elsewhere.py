@@ -1,0 +1,93 @@
+"""A scene drawn on another machine: its pictures are named by their place there, and the drawing that comes back is taken by the next build."""
+
+import io
+import json
+import sys
+import tarfile
+import tempfile
+from pathlib import Path, PureWindowsPath
+
+from support import harness
+
+import config
+
+sys.path.insert(0, str(config.PLAYBOOK_ROOT / "scripts"))
+
+import draw_scenes_elsewhere  # noqa: E402
+from steps import scene_build_service  # noqa: E402
+from validators import scene_validator  # noqa: E402
+
+REMOTE_SCENE = PureWindowsPath("D:\\draw\\jobs\\s01")
+
+
+def _make_scene(root: Path) -> tuple[Path, dict]:
+    """A scene's folder as a build leaves it after it opened the page, with one picture; give me the folder and the timeline."""
+
+    scene_dir = root / "video-1" / "05_scenes" / "s01-the-ride"
+    scene_dir.mkdir(parents=True)
+    picture = root / "face.jpg"
+    picture.write_bytes(b"a picture")
+    timeline = {"template": "highway_photo", "scene": "s01-the-ride", "duration": 2.0,
+                "data": {"photos": [{"id": "face", "src": str(picture), "caption": "Dennis Hopper"}]}}
+    (scene_dir / "web-timeline.json").write_text(json.dumps({**timeline, "openOnly": True}), encoding="utf-8")
+    (scene_dir / "web-style.json").write_text("{}", encoding="utf-8")
+
+    return scene_dir, timeline
+
+
+def test_a_packed_scene_names_its_pictures_by_their_place_on_the_other_machine():
+    with tempfile.TemporaryDirectory() as folder:
+        scene_dir, _ = _make_scene(Path(folder))
+        packed = draw_scenes_elsewhere._pack_scene(scene_dir=scene_dir, remote_scene=REMOTE_SCENE)
+    with tarfile.open(fileobj=io.BytesIO(packed)) as archive:
+        sent = json.loads(archive.extractfile("web-timeline.json").read())
+        photo = sent["data"]["photos"][0]
+        picture_name = PureWindowsPath(photo["src"]).name
+        picture_bytes = archive.extractfile(picture_name).read()
+
+    harness.check("the picture is named in the scene's folder there", PureWindowsPath(photo["src"]).parent == REMOTE_SCENE, photo["src"])
+    harness.check("the picture itself is sent", picture_bytes == b"a picture", str(picture_bytes))
+    harness.check("words stay as they are", photo["caption"] == "Dennis Hopper", photo["caption"])
+    harness.check("the scene is drawn, not only opened", "openOnly" not in sent, str(sent))
+
+
+def test_the_other_machine_gets_the_libraries_the_pages_load_defect():
+    # Defect: every scene failed on a machine whose folder held Playwright alone ("gsap is not defined").
+    # Fix: the first call sends each library a page names, beside the fonts and surfaces.
+    real_asset_list = draw_scenes_elsewhere.ASSET_FOLDER_LIST
+    draw_scenes_elsewhere.ASSET_FOLDER_LIST = []
+    try:
+        packed = draw_scenes_elsewhere._pack_program(is_with_assets=True)
+        packed_plain = draw_scenes_elsewhere._pack_program(is_with_assets=False)
+    finally:
+        draw_scenes_elsewhere.ASSET_FOLDER_LIST = real_asset_list
+    with tarfile.open(fileobj=io.BytesIO(packed)) as archive:
+        name_set = set(archive.getnames())
+    with tarfile.open(fileobj=io.BytesIO(packed_plain)) as archive:
+        plain_name_set = set(archive.getnames())
+
+    for library_file in ("node_modules/gsap/dist/gsap.min.js", "node_modules/three/build/three.module.js"):
+        harness.check(f"{library_file} is sent with the assets", library_file in name_set, f"{len(name_set)} files")
+        harness.check(f"{library_file} is not sent again without them", library_file not in plain_name_set, f"{len(plain_name_set)} files")
+
+
+def test_the_next_build_takes_the_drawing_that_came_back():
+    real_cache_dir = scene_build_service.RENDER_CACHE_DIR
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w") as archive:
+        draw_scenes_elsewhere._add_text(archive=archive, name=scene_validator.LAYOUT_REPORT_FILE, text="{}")
+        draw_scenes_elsewhere._add_text(archive=archive, name="video.mp4", text="the drawn clip")
+    with tempfile.TemporaryDirectory() as folder:
+        scene_build_service.RENDER_CACHE_DIR = Path(folder) / "render"
+        try:
+            scene_dir, timeline = _make_scene(Path(folder))
+            draw_scenes_elsewhere._keep_drawing(target=scene_build_service.find_drawing_folder(timeline),
+                                                archive_bytes=buffer.getvalue(),
+                                                build_name="video-1")
+            outcome = scene_build_service._render_with_cache(scene_dir=scene_dir, timeline=timeline, custom_code=None)
+            clip = (scene_dir / "video.mp4").read_text(encoding="utf-8")
+        finally:
+            scene_build_service.RENDER_CACHE_DIR = real_cache_dir
+
+    harness.check("the build draws nothing and takes it", outcome.get("reusedFrom") == "video-1", str(outcome))
+    harness.check("the clip is the one that came back", clip == "the drawn clip", clip)

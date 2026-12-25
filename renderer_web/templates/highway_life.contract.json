@@ -1,7 +1,7 @@
 {
   "template": "highway_life",
   "hint": "A life as a ride: one billboard to an event, its year on a road shield",
-  "use_for": "the events of a life or of one part of it in time order, one photo to an event, in the highway look: the ride comes up to the first billboard, stops before it, and at each `show` goes on down the desert road to the next event's billboard, fast, past rocks and telephone poles, the viewer's own gloved hands on the grips; the year of the event turns to the rider on a white route shield before the photo, and at `caption` a place or a name rises over it in metal letters. Tall video only. Needs two to seven photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one. In the comic look use `comic_page`, in the jewel case look `jewel_necklace`, in a light look `year_ruler`, in a dark look `film_reel`",
+  "use_for": "the events of a life or of one part of it in time order, one photo to an event, in the highway look: the ride comes up to the first billboard, stops before it, and at each `show` goes on down the desert road to the next event's billboard, fast, past rocks and telephone poles, the viewer's own gloved hands on the grips; the year of the event turns to the rider on a white route shield before the photo, and at `caption` a place or a name rises over it in metal letters. Tall video only. Needs two to eight photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one. In the comic look use `comic_page`, in the jewel case look `jewel_necklace`, in a light look `year_ruler`, in a dark look `film_reel`",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
   "data_schema": {
     "type": "object",
@@ -15,7 +15,7 @@
         "adds_line": {"words": "Add a place", "box": "caption"},
         "type": "array",
         "minItems": 2,
-        "maxItems": 7,
+        "maxItems": 8,
         "shown_text": "id",
         "description": "the photos in time order, one to an event, which is also their order along the road",
         "items": {

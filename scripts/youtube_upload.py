@@ -27,6 +27,7 @@ An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or ol
 scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
 An 8K video is refused when its title or its tags do not say 8K ("Endless Door - PJ ABSI (8K)").
+A list of chapters is refused when YouTube would not show it: not from 0:00 on, a chapter under 10 seconds, fewer than three.
 An upload or an update is refused when its title or description holds "#Shorts" or its tags hold "Shorts". The owner:
 "when we want to publish a video we add tags. But one of the tags is short, which I find is stupid. Because if we're
 publishing the video as a short, why we need to tag it as a short? It takes a place." YouTube makes a tall video under
@@ -199,6 +200,29 @@ def require_8k_label(width: int,
         raise SystemExit(f"refused: the title or a tag says 8K, and the video is {width} x {height}. Take 8K out, or upload the 8K file.")
 
 
+CHAPTER_PATTERN = re.compile(r"^(?:(\d+):)?(\d{1,2}):(\d\d)\s", re.MULTILINE)   # a line that opens on a time, "1:04 The storm"
+CHAPTER_MIN_SECONDS = 10                                                        # YouTube's shortest chapter
+CHAPTER_MIN_COUNT = 3                                                           # YouTube's fewest chapters
+
+
+def require_chapters_youtube_shows(description: str) -> None:
+    """Refuse a list of times YouTube would show as no chapters at all: one that does not start at 0:00, has a step
+    under 10 seconds or fewer than three times."""
+
+    start_list = [int(hours or 0) * 3600 + int(minutes) * 60 + int(seconds)
+                  for hours, minutes, seconds in CHAPTER_PATTERN.findall(description)]
+    if not start_list:
+        return
+    if start_list[0] != 0:
+        raise SystemExit("refused: the first chapter does not start at 0:00, so YouTube shows no chapters. Begin the list at 0:00.")
+    if len(start_list) < CHAPTER_MIN_COUNT:
+        raise SystemExit(f"refused: the description lists {len(start_list)} times; YouTube shows chapters only from {CHAPTER_MIN_COUNT} on.")
+    for start, following in zip(start_list, start_list[1:]):
+        if following - start < CHAPTER_MIN_SECONDS:
+            raise SystemExit(f"refused: the chapter at {start // 60}:{start % 60:02d} lasts {following - start} seconds; YouTube shows no "
+                             f"chapters when one lasts under {CHAPTER_MIN_SECONDS} seconds. Join it with the next one.")
+
+
 def _require_checked_description(title: str,
                                  description: str) -> None:
     """The owner's rule: nothing goes up before its description, disclaimer and legal lines were read. Without
@@ -210,6 +234,7 @@ def _require_checked_description(title: str,
     if len(description) > DESCRIPTION_MAX_CHARS:            # YouTube answers only "invalid video description", after the upload
         raise SystemExit(f"refused: the description, disclaimer included, is {len(description)} characters; YouTube "
                          f"takes at most {DESCRIPTION_MAX_CHARS}. Shorten it (credits by file name, not by full link).")
+    require_chapters_youtube_shows(description=description)
     if os.environ.get("YT_CHECKED") != "yes":
         raise SystemExit(f"TITLE\n{title}\n\nDESCRIPTION\n{description}\n\n{CHECK_LIST}")
 

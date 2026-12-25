@@ -121,12 +121,34 @@
     return clamp(fittingZoom, 1, wantedZoom);
   }
 
+  const RAISED_HAIR_SHARE = 0.25;          // a photo moved up for the subtitles keeps this share of the hair's room over each face
+
+  // The share of an area, `areaHeight` high from the row `areaTop` of the frame, that the subtitles drawn into the picture cover: 0 when
+  // the video draws none. `band` is the page kit's `findFilmBand(0)`.
+  function findCoveredShare({band, areaTop, areaHeight}) {
+    return band.hasCaptionStrip ? clamp((areaTop + areaHeight - (band.top + band.height)) / areaHeight, 0, 1) : 0;
+  }
+
+  // The middle of the camera down the photo, `middleY`, moved on down the photo (so the photo goes up on the screen) until every chin of
+  // `faceList` stands above the lowest `coveredShare` of the area, never so far that a forehead with a little hair leaves the area at its
+  // top; `shownY` is the share of the photo's height the area shows.
+  function raiseFacesAbove({middleY, faceList, shownY, coveredShare}) {
+    if (coveredShare === 0 || faceList.length === 0) {
+      return middleY;
+    }
+    const neededY = findRoomBox(faceList, 0).bottom - shownY * (0.5 - coveredShare);
+    const mostY = findRoomBox(faceList, RAISED_HAIR_SHARE).top + shownY / 2;
+
+    return Math.max(middleY, Math.min(neededY, mostY));
+  }
+
   // The camera's middle points of one photo's move (`from`, `to`, shares of the photo) moved as little as needed so no face is
   // ever cut by the frame while the camera travels and pushes in: every face whole when the frame holds them all; else the
   // face nearest the point the plan aims the camera at (`move.from`) whole, and each other face whole or wholly out, so the
   // plan, never a face's size, decides whose face is shown. `wideShown` and `closeShown` are the shares of the photo the
-  // frame shows at the move's start and end ({x, y}). When no such place exists, {problem} says why, for a person to read.
-  function findFaceHold({move, faceList, wideShown, closeShown}) {
+  // frame shows at the move's start and end ({x, y}); the kept faces stand above the lowest `coveredShare` of the frame, where drawn-in
+  // subtitles lie, as far as `raiseFacesAbove` can. When no such place exists, {problem} says why, for a person to read.
+  function findFaceHold({move, faceList, wideShown, closeShown, coveredShare = 0}) {
     if (faceList.length === 0) {
       return {from: move.from, to: move.to};
     }
@@ -172,24 +194,33 @@
                        + "with fewer faces round it"};
     }
     const {shareKeptBox, partList} = findPartList(fittingShare);
-    // 2. Down the photo: the kept box whole.
+    // 2. Down the photo: the kept box whole, its chins above the subtitles.
     const lowY = shareKeptBox.bottom - closeShown.y / 2;
     const highY = shareKeptBox.top + closeShown.y / 2;
+    const keptFaceList = isAllHeld ? faceList : [aimed];
+    // every face of the photo above the subtitles when one place does it, else the kept ones alone
+    const findY = (wantedY) => {
+      const middleY = clamp(wantedY, lowY, highY);
+      const allRaisedY = raiseFacesAbove({middleY, faceList, shownY: closeShown.y, coveredShare});
+      const isAllAbove = findRoomBox(faceList, 0).bottom - closeShown.y * (0.5 - coveredShare) <= allRaisedY;
+
+      return isAllAbove ? allRaisedY : raiseFacesAbove({middleY, faceList: keptFaceList, shownY: closeShown.y, coveredShare});
+    };
     // 3. Both points in the one part nearest the wanted start, so the travel between them never crosses a cut face.
     const nearestOf = (value) => partList.reduce((found, part) => {
       const distance = Math.abs(clamp(value, part[0], part[1]) - value);
       return !found || distance < found.distance ? {part, distance} : found;
     }, null).part;
     const part = nearestOf(move.from.x);
-    const hold = (point) => ({x: clamp(point.x, part[0], part[1]), y: clamp(point.y, lowY, highY)});
+    const hold = (point) => ({x: clamp(point.x, part[0], part[1]), y: findY(point.y)});
 
     return {from: hold(move.from), to: hold(move.to)};
   }
 
   // `findFaceHold` for a tool that moves its camera: a photo whose kept face the frame cannot hold whole is refused by name,
   // `toolName` and `photoName` saying which.
-  function holdFacesWhole({toolName, photoName, move, faceList, wideShown, closeShown}) {
-    const {from, to, problem} = findFaceHold({move, faceList, wideShown, closeShown});
+  function holdFacesWhole({toolName, photoName, move, faceList, wideShown, closeShown, coveredShare = 0}) {
+    const {from, to, problem} = findFaceHold({move, faceList, wideShown, closeShown, coveredShare});
     if (problem) {
       throw new Error(`${toolName}: ${photoName}: ${problem}`);
     }
@@ -211,5 +242,6 @@
     return {x: face.x + face.w / 2, y: face.y + face.h / 2};
   }
 
-  window.PhotoCameraKit = {placeAxis, placePhoto, mixPlaces, findScaleForChin, placeWithChinAbove, pullPhotoSideways, glideEvenly, holdFacesWhole, aimAtFaces, findZoomThatHoldsFace, ROOM_STEP_LIST};
+  window.PhotoCameraKit = {placeAxis, placePhoto, mixPlaces, findScaleForChin, placeWithChinAbove, pullPhotoSideways, glideEvenly, holdFacesWhole, aimAtFaces, findZoomThatHoldsFace,
+                           findCoveredShare, raiseFacesAbove, ROOM_STEP_LIST};
 })();

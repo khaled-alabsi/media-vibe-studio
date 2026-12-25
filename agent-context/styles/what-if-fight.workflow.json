@@ -1,5 +1,6 @@
 {
   "settings": {
-    "design": {"closing_question_tool": "duel_poster", "longest_video_seconds": 170}
+    "design": {"closing_question_tool": "duel_poster", "longest_video_seconds": 170, "main_scene_tool": "duel_fight",
+               "main_scene_least_share": 0.5}
   }
 }

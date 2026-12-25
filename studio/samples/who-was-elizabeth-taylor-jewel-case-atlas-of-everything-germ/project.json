@@ -1,0 +1,1296 @@
+{
+ "name": "Who was Elizabeth Taylor (jewel case, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "jewel-case",
+ "tasteReason": "the owner accepted this design for her: the star the whole world photographed, her marriages and jewels, and the fame she used against AIDS",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "elizabeth-taylor-bittersweet-waltz",
+ "drawingLook": "gold-sign",
+ "thread": "Fame took Elizabeth Taylor's weddings and even her grief, and she resented it, until she turned that same fame into money and attention for people with AIDS.",
+ "pictures": [
+  {
+   "file": "role-horseshoe.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "One large gold horseshoe, its open end down, with eight dark nail holes, four along each side; nobody is there.",
+   "review": {
+    "critic_saw": "a horseshoe; it suggests luck, horses or riding",
+    "accepted": true,
+    "prompt_passes": [
+     "A horseshoe.",
+     "A plain horseshoe, the same in England of the 1920s as today.",
+     "One large gold horseshoe, its open end down, with eight dark nail holes, four along each side; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a gold horseshoe",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: the open end is down and the eight holes are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a jeweller's gold sign with a dark violet outline",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close and in the look, four nail holes on each side",
+      "passed": true,
+      "score": 10
+     },
+     {
+      "pass": "real",
+      "critic_saw": "clean and unbroken",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "it names horses and riding, which fits National Velvet",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-boat.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "One gold rowing boat seen from the side, its two oars resting on its edge, a handle inside the boat and a broad blade outside near the water on each side; a single gold wave line under it and a round gold sun above it on the right; nobody is there.",
+   "review": {
+    "critic_saw": "a rowing boat on the water, with two oars and a sun",
+    "accepted": true,
+    "prompt_passes": [
+     "A rowing boat on a lake.",
+     "A small wooden rowing boat of the 1950s on a lake.",
+     "One gold rowing boat seen from the side, its two oars resting on its edge, a handle inside the boat and a broad blade outside near the water on each side; a single gold wave line under it and a round gold sun above it on the right; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a rowing boat with its two oars on the water",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: boat, two oars, wave and sun are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a jeweller's gold sign with a dark violet outline",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close and in the look; the first drawing failed for its bare rods in place of oars",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the oars now read as oars and the sun has its outline",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a rowing boat on water under a sun, which fits A Place in the Sun",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-derrick.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "One tall gold oil derrick, narrow at its top, with crossed beams between its two legs; thick oil gushes out of its top, one jet straight up and one falling to each side, with two drops below each falling end; nobody is there.",
+   "review": {
+    "critic_saw": "an oil well, striking oil; it suggests oil money and Texas",
+    "accepted": true,
+    "prompt_passes": [
+     "An oil derrick.",
+     "An open lattice oil derrick of Texas in the 1920s, as the oil breaks out.",
+     "One tall gold oil derrick, narrow at its top, with crossed beams between its two legs; thick oil gushes out of its top, one jet straight up and one falling to each side, with two drops below each falling end; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an oil derrick as the oil breaks out",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: tower, beams, three jets and four drops are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a jeweller's gold sign with a dark violet outline",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close and in the look",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the jets are thick and nothing is broken; the first drawing failed for its thin jets",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an oil derrick gushing, which fits Giant",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-telephone.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "One large gold desk telephone seen from the front, its curved receiver lying across the top, a dark round dial with a ring of pale finger holes on its body, no numbers on the dial; nobody is there.",
+   "review": {
+    "critic_saw": "an old telephone with a dial, of the middle of the 20th century",
+    "accepted": true,
+    "prompt_passes": [
+     "A telephone.",
+     "A desk telephone of about 1960, with a round dial and its receiver lying across the top.",
+     "One large gold desk telephone seen from the front, its curved receiver lying across the top, a dark round dial with a ring of pale finger holes on its body, no numbers on the dial; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an old desk telephone",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: receiver, body and dial are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a jeweller's gold sign with a dark violet outline",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters or numbers",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close and in the look, no numbers",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "it reads at once as a telephone",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an old dial telephone fits BUtterfield 8",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-glass.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "A tall gold bottle on the left with a blank label between two dark bands; a wide low glass on the right, half filled with a darker gold drink, with two pale ice cubes in it; nobody is there.",
+   "review": {
+    "critic_saw": "a whisky bottle and a glass with ice; it suggests alcohol",
+    "accepted": true,
+    "prompt_passes": [
+     "A bottle and a glass of strong drink.",
+     "A bottle of strong drink and a tumbler with ice, as in an American living room of the 1960s.",
+     "A tall gold bottle on the left with a blank label between two dark bands; a wide low glass on the right, half filled with a darker gold drink, with two pale ice cubes in it; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a bottle of strong drink and a glass with ice",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: a dark band on the bottle's neck is added",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a jeweller's gold sign with a dark violet outline",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters on the label",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close and in the look",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "no letters, the cubes read as ice",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "it reads as hard drink, for the couple of Who's Afraid of Virginia Woolf?",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-diadem.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "Two gold pyramids, a small one on the left behind a large one with its right side in shadow; a round gold sun above them on the left and a single gold wave line of a river below; nobody is there.",
+   "review": {
+    "critic_saw": "the pyramids of Egypt beside the Nile, in ancient times",
+    "accepted": true,
+    "prompt_passes": [
+     "The pyramids of Egypt.",
+     "The pyramids of Egypt beside the Nile, as they stood in Cleopatra's time.",
+     "Two gold pyramids, a small one on the left behind a large one with its right side in shadow; a round gold sun above them on the left and a single gold wave line of a river below; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the pyramids beside a river",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: three lines on the large pyramid are added",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a jeweller's gold sign with a dark violet outline",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close and in the look",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "nothing is broken",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "pyramids, Egypt, which leads to Cleopatra",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "friend-doctor.jpg",
+   "credit": "Elizabeth Taylor in Dallas, 1987 (cut, enlarged), SMU Central University Libraries, no known copyright restrictions, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_at_Neiman_Marcus_store,_Dallas.jpg"
+  },
+  {
+   "file": "opening-cleopatra.jpg",
+   "credit": "Elizabeth Taylor as Cleopatra, 1963 (cut, enlarged), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_Cleopatra_1963.JPG"
+  },
+  {
+   "file": "opening-portrait.jpg",
+   "credit": "Elizabeth Taylor, 1952 (cut), Philippe Halsman, public domain, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_-_1952_portrait.jpg"
+  },
+  {
+   "file": "life-london.jpg",
+   "credit": "Elizabeth Taylor with her mother, 1934 (cut, enlarged), Francis Taylor (attributed), public domain, https://commons.wikimedia.org/wiki/File:Two-year_old_Elizabeth_Taylor,_mother_Sara_Sothern,_and_brother_Howard,_1934.jpg"
+  },
+  {
+   "file": "life-race.jpg",
+   "credit": "Mickey Rooney and Elizabeth Taylor in National Velvet, 1944 (cut), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:National-Velvet-1.jpg"
+  },
+  {
+   "file": "life-velvet.jpg",
+   "credit": "Elizabeth Taylor, costume test for National Velvet, 1943 (cut), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_(National_Velvet_costume_test_-_Nov._8,_1943).jpg"
+  },
+  {
+   "file": "life-bride.jpg",
+   "credit": "Elizabeth Taylor and Spencer Tracy, publicity photo for Father of the Bride, 1950 (cut, enlarged), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Father_of_the_bride_1950_promo.jpg"
+  },
+  {
+   "file": "life-hilton.jpg",
+   "credit": "Elizabeth Taylor, 1950 or before (cut), Bob Beerman, public domain, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_by_Bob_Beerman,_1950_or_before.jpg"
+  },
+  {
+   "file": "life-sons.jpg",
+   "credit": "Elizabeth Taylor with her sons Christopher and Michael, 1956 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_and_Michael_Wilding_with_their_children_Christopher_Edward_Wilding_and_Michael_Wilding,_Jr.,_1956.jpg"
+  },
+  {
+   "file": "life-todd.jpg",
+   "credit": "Elizabeth Taylor, Mike Todd and Liza Todd, 1957 (cut), Toni Frissell, public domain, https://commons.wikimedia.org/wiki/File:Liz_Taylor,_Liza_Todd_and_Mike_Todd_by_Toni_Frissell,_1957.jpg"
+  },
+  {
+   "file": "life-funeral.jpg",
+   "credit": "Elizabeth Taylor on the set of Cat on a Hot Tin Roof, 1958 (cut), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Richard_Brooks_%26_Liz_Taylor_on_set_(1958).jpg"
+  },
+  {
+   "file": "cleopatra-price.jpg",
+   "credit": "Elizabeth Taylor, publicity photo for Suddenly, Last Summer, 1959 (cut), Columbia Pictures, public domain, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_in_Suddenly,_Last_Summer_(1959).jpg"
+  },
+  {
+   "file": "cleopatra-burton.jpg",
+   "credit": "Richard Burton and Elizabeth Taylor, publicity photo for Cleopatra, early 1960s (cut), 20th Century Fox, public domain, https://commons.wikimedia.org/wiki/File:Taylor_and_Burton_Cleopatra.jpg"
+  },
+  {
+   "file": "cleopatra-condemned.jpg",
+   "credit": "Elizabeth Taylor, March 1961 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Liz_Taylor_March_1961.jpg"
+  },
+  {
+   "file": "friend-married.jpg",
+   "credit": "Elizabeth Taylor and Richard Burton at Schiphol, 1965 (cut), Joop van Bilsen for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Liz_Taylor_en_Richard_Burton_tijdens_persconferentie_op_Schiphol_betreft_film_,_Bestanddeelnr_917-6937.jpg"
+  },
+  {
+   "file": "friend-woolf.jpg",
+   "credit": "Richard Burton and Elizabeth Taylor in a hotel bar in the Netherlands, 1965 (cut), Joop van Bilsen for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_en_Richard_Burton_in_Nederland,_aan_de_bar_in_Hotel_Huis_ter_Du,_Bestanddeelnr_917-6849.jpg"
+  },
+  {
+   "file": "friend-oscar.jpg",
+   "credit": "An Oscar statuette, 1956 (cut), Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Grace_Kelly_%26_Ernest_Borgnine_1956.jpg"
+  },
+  {
+   "file": "friend-divorced.jpg",
+   "credit": "Elizabeth Taylor arrives in Israel, 1975 (cut), Yosi Rot, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Famous_American_actress_Elizabeth_Taylor_arrived_in_Israel_(FL45753225).jpg"
+  },
+  {
+   "file": "friend-loved.jpg",
+   "credit": "Elizabeth Taylor and Richard Burton, publicity photo for The Sandpiper, 1965 (cut), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Taylor-Burton-Sandpiper.jpg"
+  },
+  {
+   "file": "friend-dinner.jpg",
+   "credit": "Elizabeth Taylor in Deauville, September 1985 (cut), Roland Godefroy, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor36.JPG"
+  },
+  {
+   "file": "friend-hudson.jpg",
+   "credit": "Elizabeth Taylor and Rock Hudson, publicity photo for Giant, 1956 (cut, enlarged), Warner Brothers, public domain, https://commons.wikimedia.org/wiki/File:Taylor_-_Hudson_-_Giant.jpg"
+  },
+  {
+   "file": "friend-hudson-home.jpg",
+   "credit": "Rock Hudson at his home in Los Angeles, 1974 (cut), Reed Saxon, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Actor_Rock_Hudson_lounging_on_couch_at_his_home_in_Los_Angeles,_Calif.,_1974.jpg"
+  },
+  {
+   "file": "quote.jpg",
+   "credit": "Elizabeth Taylor on a ship of the United States Navy, 1986 (cut), PH1 Blakemore, public domain, https://commons.wikimedia.org/wiki/File:BobHopeElizabethTaylorUSOMay1986.jpg"
+  },
+  {
+   "file": "farewell.jpg",
+   "credit": "Elizabeth Taylor speaks to the House Budget Committee on AIDS funding, 1990 (cut, enlarged), Nancy Pelosi, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Nancy_Pelosi_and_Elizabeth_Taylor_Testifying_Before_the_House_Budget_Committee_on_HIV-AIDS_Funding_(5978837887).jpg"
+  },
+  {
+   "file": "question.jpg",
+   "credit": "Elizabeth Taylor at the Kennedy Center Honors, 2002 (cut), John Mathew Smith, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_with_Kennedy_award.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of her roles land as cut stones in a jewel case, the queen of Egypt last.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "jewel_roles",
+   "data": {
+    "frames": [
+     {
+      "id": "horse",
+      "src": "resource:role-horseshoe.png",
+      "stone": "ruby",
+      "cut": "cushion"
+     },
+     {
+      "id": "boat",
+      "src": "resource:role-boat.png",
+      "stone": "sapphire",
+      "cut": "oval"
+     },
+     {
+      "id": "derrick",
+      "src": "resource:role-derrick.png",
+      "stone": "topaz",
+      "cut": "emerald"
+     },
+     {
+      "id": "telephone",
+      "src": "resource:role-telephone.png",
+      "stone": "amethyst",
+      "cut": "round"
+     },
+     {
+      "id": "glass",
+      "src": "resource:role-glass.png",
+      "stone": "diamond",
+      "cut": "hexagon"
+     },
+     {
+      "id": "egypt",
+      "src": "resource:role-diadem.png",
+      "stone": "emerald",
+      "cut": "emerald"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the queen and her fame",
+   "titleIsDefault": true,
+   "context": "After the roles, whose last sign was Egypt: her face as that queen, then her own face with her name.",
+   "turn": "from a queen of film to a woman who resents her fame",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "jewel_photo",
+   "data": {
+    "photos": [
+     {
+      "id": "queen",
+      "src": "resource:opening-cleopatra.jpg"
+     },
+     {
+      "id": "face",
+      "src": "resource:opening-portrait.jpg",
+      "caption": "Elizabeth Taylor"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In Cleopatra, you know her as the queen. Elizabeth Taylor resented her fame, until she found a way to use it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "queen"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.38
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "face"
+       ],
+       "at": 0.47
+      }
+     ],
+     "hold": 0.8,
+     "subtitle": "Aus „Cleopatra“ kennst du sie als die Königin. Elizabeth Taylor war ihr Ruhm zuwider, bis sie einen Weg fand, ihn zu nutzen."
+    }
+   ]
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left a star who resents her fame; the life now says where that fame came from and what it took from her.",
+   "turn": "from a child on a horse to a widow whom a crowd tears at",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "jewel_necklace",
+   "data": {
+    "frames": [
+     {
+      "id": "london",
+      "src": "resource:life-london.jpg",
+      "year": 1932
+     },
+     {
+      "id": "race",
+      "src": "resource:life-race.jpg"
+     },
+     {
+      "id": "velvet",
+      "src": "resource:life-velvet.jpg",
+      "caption": "National Velvet"
+     },
+     {
+      "id": "bride",
+      "src": "resource:life-bride.jpg"
+     },
+     {
+      "id": "hilton",
+      "src": "resource:life-hilton.jpg"
+     },
+     {
+      "id": "sons",
+      "src": "resource:life-sons.jpg"
+     },
+     {
+      "id": "todd",
+      "src": "resource:life-todd.jpg",
+      "caption": "Mike Todd"
+     },
+     {
+      "id": "funeral",
+      "src": "resource:life-funeral.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She was born in London in nineteen thirty-two. Her American parents moved with her to California.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Elizabeth Taylor"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "london"
+       ],
+       "at": 0.13
+      }
+     ],
+     "subtitle": "Sie kam 1932 in London zur Welt. Ihre amerikanischen Eltern zogen mit ihr nach Kalifornien."
+    },
+    {
+     "words": "There, at the age of twelve, she played a girl who enters a dangerous horse race.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "to California"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "race"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Dort spielte sie mit zwölf Jahren ein Mädchen, das bei einem gefährlichen Pferderennen antritt."
+    },
+    {
+     "words": "That film, National Velvet, made her a star. A fall during filming hurt her back for life.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "she played a girl"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "velvet"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "velvet"
+       ],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "Dieser Film, „Kleines Mädchen, großes Herz“, machte sie zum Star. Ein Sturz beim Dreh schädigte ihren Rücken fürs Leben."
+    },
+    {
+     "words": "When she married at eighteen, the studio used her wedding to promote a film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "made her a star"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bride"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Als sie mit achtzehn heiratete, warb das Studio mit ihrer Hochzeit für einen Film."
+    },
+    {
+     "words": "But her husband, Nicky Hilton, drank, gambled and abused her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "used her wedding to promote a film"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hilton"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch ihr Mann, Nicky Hilton, trank, spielte und misshandelte sie."
+    },
+    {
+     "words": "With Michael Wilding, her second husband, she had two sons, Michael and Christopher.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her husband, Nicky Hilton"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sons"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Mit Michael Wilding, ihrem zweiten Mann, bekam sie zwei Söhne, Michael und Christopher."
+    },
+    {
+     "words": "Her third husband, Mike Todd, died in a plane crash. Their daughter, Liza, was a baby. At the funeral, people tore out Taylor's hair, and she became hysterical.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her second husband"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "todd"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "todd"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "funeral"
+       ],
+       "at": 0.54
+      },
+      {
+       "action": "whole",
+       "targets": [],
+       "at": 0.89
+      }
+     ],
+     "hold": 3,
+     "subtitle": "Ihr dritter Mann, Mike Todd, starb bei einem Flugzeugabsturz. Ihre gemeinsame Tochter Liza war noch ein Baby. Bei der Beerdigung rissen Leute Taylor Haare aus, und sie wurde hysterisch."
+    }
+   ]
+  },
+  {
+   "id": "s03-cleopatra",
+   "title": "Cleopatra",
+   "titleIsDefault": true,
+   "context": "At her husband's funeral the fame turned against her; now the video shows what the same fame was worth.",
+   "turn": "from a widow to the most condemned woman in the papers",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "jewel_photo",
+   "data": {
+    "photos": [
+     {
+      "id": "price",
+      "src": "resource:cleopatra-price.jpg"
+     },
+     {
+      "id": "burton",
+      "src": "resource:cleopatra-burton.jpg",
+      "caption": "Richard Burton"
+     },
+     {
+      "id": "condemned",
+      "src": "resource:cleopatra-condemned.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Her fame was worth a fortune. Half joking, she asked a million dollars for Cleopatra. The studio said yes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "people tore out Taylor's hair"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "price"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Ihr Ruhm war ein Vermögen wert. Halb im Scherz verlangte sie für „Cleopatra“ eine Million Dollar. Das Studio sagte Ja."
+    },
+    {
+     "words": "As the queen, she loves Mark Antony. Richard Burton played him, and the two fell in love.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "The studio said yes"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "burton"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "burton"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Als Königin liebt sie Marcus Antonius. Ihn spielte Richard Burton, und die beiden verliebten sich."
+    },
+    {
+     "words": "Both were married to other people, and the Vatican's newspaper condemned her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the two fell in love"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "condemned"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Beide waren mit anderen verheiratet, und die Zeitung des Vatikans verurteilte Taylor."
+    }
+   ]
+  },
+  {
+   "id": "s04-friend",
+   "title": "The friend",
+   "titleIsDefault": true,
+   "context": "She and Burton fell in love and were condemned for it; now comes what became of the two, and what stayed with her.",
+   "turn": "from a star whose marriage ends to one who puts her fame to use",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "jewel_necklace",
+   "data": {
+    "frames": [
+     {
+      "id": "married",
+      "src": "resource:friend-married.jpg"
+     },
+     {
+      "id": "woolf",
+      "src": "resource:friend-woolf.jpg"
+     },
+     {
+      "id": "oscar",
+      "src": "resource:friend-oscar.jpg"
+     },
+     {
+      "id": "divorced",
+      "src": "resource:friend-divorced.jpg"
+     },
+     {
+      "id": "loved",
+      "src": "resource:friend-loved.jpg"
+     },
+     {
+      "id": "dinner",
+      "src": "resource:friend-dinner.jpg",
+      "year": 1985
+     },
+     {
+      "id": "hudson",
+      "src": "resource:friend-hudson-home.jpg",
+      "caption": "Rock Hudson"
+     },
+     {
+      "id": "doctor",
+      "src": "resource:friend-doctor.jpg"
+     },
+     {
+      "id": "embrace",
+      "src": "resource:friend-hudson.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The two married and adopted a girl, Maria. They play a bitter couple in Who's Afraid of Virginia Woolf?",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "married to other people"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "married"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "woolf"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Die beiden heirateten und adoptierten ein Mädchen, Maria. In „Wer hat Angst vor Virginia Woolf?“ spielen sie ein verbittertes Paar."
+    },
+    {
+     "words": "She put on weight for it and won an Oscar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "They play a bitter couple"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Dafür nahm sie zu und gewann einen Oscar."
+    },
+    {
+     "words": "But they divorced, married again, and divorced again. She still loved him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "won an Oscar"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "divorced"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "loved"
+       ],
+       "at": 0.73
+      }
+     ],
+     "subtitle": "Doch sie ließen sich scheiden, heirateten wieder und ließen sich erneut scheiden. Sie liebte Burton trotzdem."
+    },
+    {
+     "words": "Her fame remained. In nineteen eighty-five, she used it to invite stars to a dinner against AIDS.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "divorced again"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dinner"
+       ],
+       "at": 0.2
+      }
+     ],
+     "subtitle": "Ihr Ruhm blieb. 1985 nutzte sie ihn, um Stars zu einem Dinner gegen Aids einzuladen."
+    },
+    {
+     "words": "Some said no. Then news came that Rock Hudson, her old friend, was dying of AIDS.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "used it to invite stars"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hudson"
+       ],
+       "at": 0.17
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "hudson"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Einige sagten Nein. Dann kam die Nachricht, dass Rock Hudson, ihr alter Freund, an Aids starb."
+    },
+    {
+     "words": "Nobody was very clear about AIDS then. She asked his doctor whether she could safely touch him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "was dying of AIDS"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "doctor"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Niemand wusste damals so recht über Aids Bescheid. Sie fragte Hudsons Arzt, ob sie ihn gefahrlos berühren könne."
+    },
+    {
+     "words": "The doctor said yes. She went in, kissed his cheek, hugged him and sat on his bed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "She asked his doctor"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "embrace"
+       ],
+       "at": 0.26
+      }
+     ],
+     "subtitle": "Der Arzt sagte Ja. Sie ging hinein, küsste Hudson auf die Wange, umarmte ihn und setzte sich auf sein Bett."
+    },
+    {
+     "words": "The dinner raised a million dollars for the sick.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "She went in"
+     },
+     "events": [
+      {
+       "action": "whole",
+       "targets": [],
+       "at": 0.08
+      }
+     ],
+     "hold": 1.6,
+     "subtitle": "Das Dinner brachte eine Million Dollar für die Kranken ein."
+    }
+   ]
+  },
+  {
+   "id": "s05-quote",
+   "title": "The quote",
+   "titleIsDefault": true,
+   "context": "Her dinner has just raised a million dollars for the sick; now her own words say why she stopped running from fame.",
+   "turn": "from running from the papers to using them",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "jewel_quote",
+   "data": {
+    "src": "resource:quote.jpg",
+    "text": "I wanted to retire, but the tabloids wouldn't let me. So I thought, If you're going to screw me over, I'll use you."
+   },
+   "animations": [
+    {
+     "words": "In nineteen ninety-two, she told a magazine why she no longer fled fame. \"I wanted to retire, but the tabloids wouldn't let me. So I thought, If you're going to screw me over, I'll use you.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The dinner raised a million dollars"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.38,
+       "seconds": 6
+      }
+     ],
+     "hold": 1.6,
+     "subtitle": "1992 erzählte sie einer Zeitschrift, warum sie nicht mehr vor dem Ruhm floh: „Ich wollte mich zurückziehen, aber die Klatschblätter ließen mich nicht. Also dachte ich: Wenn ihr mich fertigmachen wollt, benutze ich euch.“"
+    }
+   ]
+  },
+  {
+   "id": "s06-death",
+   "title": "Her death",
+   "titleIsDefault": true,
+   "context": "She said that she would use the papers; now comes the last wedding she sold to them, and her death.",
+   "turn": "from a wedding sold for a studio's gain to a wedding sold for the sick",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "jewel_farewell",
+   "data": {
+    "src": "resource:farewell.jpg",
+    "name": "Elizabeth Taylor",
+    "born": 1932,
+    "died": 2011
+   },
+   "animations": [
+    {
+     "words": "She sold the photos of her last wedding for a million dollars. With it, she founded an AIDS charity. She died of heart failure in twenty eleven. Her four children were with her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I'll use you"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.57,
+       "seconds": 2.6
+      }
+     ],
+     "subtitle": "Die Fotos ihrer letzten Hochzeit verkaufte sie für eine Million Dollar. Mit dem Geld gründete sie eine Aids-Stiftung. 2011 starb sie an Herzversagen. Ihre vier Kinder waren bei ihr.",
+     "hold": 1
+    }
+   ]
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After her death: her smiling face, close, a pause, then the closing question alone.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:question.jpg",
+    "face": {
+     "x": 0.186,
+     "y": 0.3018,
+     "w": 0.5969,
+     "h": 0.4698
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which Elizabeth Taylor film do you like best?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6,
+     "subtitle": "Welcher Film mit Elizabeth Taylor gefällt dir am besten?"
+    }
+   ]
+  }
+ ],
+ "burnSubtitles": true
+}
