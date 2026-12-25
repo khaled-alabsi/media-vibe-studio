@@ -31,7 +31,9 @@ poster, their fact pages, their names, their costumes and the bar that shows who
 
 Five scenes, each with its tool:
 
-1. The poster (`duel_poster`): both photos, both names, "Imagined fight", then the two meet at "VS". About 8 seconds.
+1. The poster (`duel_poster`): both photos, both names, "Imagined fight", then the two meet at "VS". Where the words
+   leave our world, the paper turns to one drawing of the two invented fighters alone, their names come in, then the
+   rule of the place, and the winner's name grows. About 23 seconds.
 2. Our world (`duel_files`): a page for each real fighter with their photos and their measures and skills as short
    rows, then a page for the real test that came closest. About 40 seconds.
 3. The fight (`duel_strip`): the drawn fighters by their own names, 8 to 12 panels, one for each turn, with the bar
@@ -61,7 +63,11 @@ Five scenes, each with its tool:
   lands a blow, on no other word.
 - Give the fact pages the same `tag` as the poster.
 - Give each name on the bar a `name` event on the word that first says it, and write no fighter's name on a label.
-- On the decision card, put `result` on the word that says who wins under the other rules.
+- On the opening poster, give `back` a drawing from the fight, and put `turn` on the first words about the invented
+  fighters, each `name` on the word that says it, `rule` on the words of the rule and `win` on the words that say who
+  wins.
+- On the decision card, put `rule` on the words that give the other rules (`other_rule`), and `result` on the word that
+  says who wins there.
 - One reason plate for each reason the voice gives, on its word.
 
 ## Voice

@@ -692,15 +692,20 @@ Use for: the opening and the closing question of a what-if fight: two pictures a
 `web_data` shape:
 
 ```json
-{"required":["fighters"],"properties":{"tag":{"type":"string","maxLength":22},"fighters":{"type":"array","minItems":2,"maxItems":2,"description":"the first stands top left, the second bottom right","items":{"required":["id","src","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, about 3:4 or taller"},"name":{"type":"string","minLength":1,"maxLength":18},"note":{"type":"string","maxLength":18}}}}}}
+{"required":["fighters"],"properties":{"tag":{"type":"string","maxLength":22},"fighters":{"type":"array","minItems":2,"maxItems":2,"description":"the first stands top left, the second bottom right","items":{"required":["id","src","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, about 3:4 or taller"},"name":{"type":"string","minLength":1,"maxLength":18},"note":{"type":"string","maxLength":18}}}},"back":{"required":["src","names"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one drawing of the two invented fighters, 7:9, shown whole across the frame"},"names":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","minLength":1,"maxLength":9}}}},"rule":{"type":"string","maxLength":28}}}}}
 ```
 
 Ids:
 - fighter: fighters[].id
+- side_name: back.names[].id
 
 Actions:
 - `show` (targets: one fighter id): the named fighter's frame flies in from its side with the name beside it, and stays. Put it on the word that names that fighter, the first one on the scene's first word
 - `clash` (targets: none): a torn seam draws across the middle and VS slams in. Put it on the word that sets the two against each other
+- `turn` (targets: none): the paper turns over and its other side shows `back`'s drawing alone, so no photo and drawing stand side by side; the tag stays. Put it on the words that leave our world for the imagined one
+- `name` (targets: one side name id): the named one of `back.names` comes in, the first one teal on the left, the second ember on the right. Put it, after `turn`, on the word that says the name
+- `rule` (targets: none): `back.rule` comes in under the names. Put it, after `turn`, on the words that give the rule
+- `win` (targets: one side name id): the named one grows and the other steps back. Put it, after its `name`, on the words that say who wins
 
 ```json
 {"template":"duel_poster","header":"Duel poster","web_data":{"tag":"Imagined fight","fighters":[{"id":"one","src":"sample:example-young-tall.jpg","name":"Ada Fast","note":"Real photo"},{"id":"two","src":"sample:example-later-tall.jpg","name":"Bo Tall","note":"Real photo"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["one"]},{"action":"show","targets":["two"]}]},{"animation":2,"events":[{"action":"clash","targets":[]}]}]}
@@ -759,7 +764,7 @@ Use for: the decision of a what-if fight: at `crown` the winner's drawing swings
 `web_data` shape:
 
 ```json
-{"required":["title","winner","reasons","other_title","other","other_text"],"properties":{"title":{"type":"string","maxLength":22},"winner":{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`"}}},"reasons":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","maxLength":30}}}},"other_title":{"type":"string","maxLength":22},"other":{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`"}}},"other_text":{"type":"string","maxLength":30}}}
+{"required":["title","winner","reasons","other_title","other","other_text"],"properties":{"title":{"type":"string","maxLength":22},"winner":{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`"}}},"reasons":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","maxLength":30}}}},"other_title":{"type":"string","maxLength":22},"other":{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`"}}},"other_rule":{"type":"string","maxLength":22},"other_text":{"type":"string","maxLength":30}}}
 ```
 
 Ids:
@@ -769,6 +774,7 @@ Actions:
 - `crown` (targets: none): the winner's drawing swings in on its card with the title. Put it on the word that names the winner
 - `reason` (targets: one reason id): the named reason's plate slides in under the card. Put it on the words that give that reason
 - `turn` (targets: none): the card turns over to the other fighter, the title changes to `other_title` and the reasons leave. Put it on the words that change the rules
+- `rule` (targets: none): `other_rule` slides in under the turned card. Put it, after `turn`, on the words that give that rule
 - `result` (targets: none): `other_text` comes in under the other fighter. Put it, after `turn`, on the word that says who wins there, so it is never read before it is said
 
 ```json

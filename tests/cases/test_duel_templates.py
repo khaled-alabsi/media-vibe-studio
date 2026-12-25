@@ -12,7 +12,7 @@ PHOTO = "sample:example-young-tall.jpg"
 WIDE_PHOTO = "sample:example-young.jpg"
 
 SHOWN_BOXES_SCRIPT = """
-return [...document.querySelectorAll(SELECTOR)].filter((one) => getComputedStyle(one).visibility === "visible" && Number(getComputedStyle(one).opacity) > 0)
+return [...document.querySelectorAll(SELECTOR)].filter((one) => getComputedStyle(one).visibility === "visible" && Number(getComputedStyle(one).opacity) > 0 && one.getClientRects().length > 0)
   .map((one) => { const box = one.getBoundingClientRect(); return {left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: one.offsetWidth, height: one.offsetHeight,
                                                                   natural: one.naturalWidth ? one.naturalWidth / one.naturalHeight : 0}; });
 """
@@ -84,6 +84,42 @@ def test_strip_rests_on_one_drawing_inside_the_part_a_phone_shows() -> None:
     box_list = _probe_boxes("duel_strip", {"names": NAMES, "panels": panels}, events, ".duel-panel")
     harness.check("one drawing stands alone once the camera rests",
                   len(box_list) == 1 and box_list[0]["left"] >= SIDE_BAND_PX - 25 and box_list[0]["right"] <= 1080 - SIDE_BAND_PX + 25, str(box_list))
+
+
+TURNING_POSTER = {"tag": "Imagined fight", "fighters": [{"id": "one", "src": PHOTO, "name": "Ada Fast"}, {"id": "two", "src": WIDE_PHOTO, "name": "Bo Tall"}],
+                  "back": {"src": PHOTO, "names": [{"id": "quick", "text": "Sparrow"}, {"id": "high", "text": "Tower"}], "rule": "Open yard, kicks allowed"}}
+BOTH_SHOWN = [(1, {"action": "show", "targets": ["one"]}), (1, {"action": "show", "targets": ["two"]})]
+
+
+def test_a_turned_poster_shows_its_drawing_and_no_real_photo() -> None:
+    before = _probe_boxes("duel_poster", TURNING_POSTER, BOTH_SHOWN, ".duel-frame, #drawn img")
+    after = _probe_boxes("duel_poster", TURNING_POSTER, BOTH_SHOWN + [(2, {"action": "turn", "targets": []})], ".duel-frame, #drawn img")
+    harness.check("the first side holds the two real photos, the turned side the drawing alone, across the whole width",
+                  len(before) == 2 and len(after) == 1 and after[0]["width"] == 1080, f"{before} / {after}")
+    tag = _probe_boxes("duel_poster", TURNING_POSTER, BOTH_SHOWN + [(2, {"action": "turn", "targets": []})], "#tag span")
+    harness.check("the line that says the fight is imagined stays on the turned side", len(tag) == 1, str(tag))
+
+
+def test_the_turned_poster_brings_names_rule_and_winner_at_their_words() -> None:
+    turned = BOTH_SHOWN + [(2, {"action": "turn", "targets": []})]
+    silent = _probe_boxes("duel_poster", TURNING_POSTER, turned, ".side-name, .side-rule")
+    named = turned + [(2, {"action": "name", "targets": ["quick"]}), (2, {"action": "name", "targets": ["high"]})]
+    said = _probe_boxes("duel_poster", TURNING_POSTER, named, ".side-name, .side-rule")
+    harness.check("the turned side shows no name and no rule before their words, then the two names", not silent and len(said) == 2, f"{silent} / {said}")
+    won = named + [(2, {"action": "rule", "targets": []}), (3, {"action": "win", "targets": ["quick"]})]
+    box_list = _probe_boxes("duel_poster", TURNING_POSTER, won, ".side-name, .side-rule span, #tag span")
+    harness.check("the rule comes at its own event, the winner's name grows past the other's, all inside the part a phone shows",
+                  len(box_list) == 4 and box_list[0]["right"] - box_list[0]["left"] > (box_list[1]["right"] - box_list[1]["left"]) * 1.3
+                  and all(box["left"] >= SIDE_BAND_PX and box["right"] <= 1080 - SIDE_BAND_PX for box in box_list), str(box_list))
+
+
+def test_the_turned_card_says_the_rule_there_before_who_wins() -> None:
+    data = {"title": "Fast wins", "winner": {"src": PHOTO}, "reasons": [{"id": "a", "text": "Kicks"}], "other_title": "In a ring",
+            "other": {"src": PHOTO}, "other_rule": "No kicks", "other_text": "Tall wins"}
+    turned = [(1, {"action": "crown", "targets": []}), (1, {"action": "turn", "targets": []})]
+    silent = _probe_boxes("duel_verdict", data, turned, ".duel-reason")
+    ruled = _probe_boxes("duel_verdict", data, turned + [(1, {"action": "rule", "targets": []})], ".duel-reason")
+    harness.check("the rule there waits for its words, and comes without the result", not silent and len(ruled) == 1, f"{silent} / {ruled}")
 
 
 def test_a_drawing_at_its_closest_leaves_its_label_whole_defect() -> None:
