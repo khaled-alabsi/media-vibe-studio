@@ -136,9 +136,18 @@ def test_a_gap_of_two_and_a_half_seconds_inside_the_track_is_refused_and_a_short
     with _open_library(answer_list=[_build_wav(silent_from=8, silent_seconds=2.5), _build_wav()]) as (server_url, _):
         exit_code, printed = _run(server_url, *WORDS, "--seconds", str(SECONDS))
         harness.check("the track with the gap is made again", exit_code == 0 and len(_StandInHandler.body_list) == 2, printed)
-    with _open_library(answer_list=[_build_wav(silent_from=8, silent_seconds=1.0)]) as (server_url, _):
+    with _open_library(answer_list=[_build_wav(silent_from=8, silent_seconds=0.75)]) as (server_url, _):
         exit_code, printed = _run(server_url, *WORDS, "--seconds", str(SECONDS))
-        harness.check("a pause of one second is kept", exit_code == 0 and len(_StandInHandler.body_list) == 1, printed)
+        harness.check("a pause of three quarters of a second is kept", exit_code == 0 and len(_StandInHandler.body_list) == 1, printed)
+
+
+def test_a_track_whose_sound_stops_wholly_for_more_than_a_second_is_made_again_defect():
+    # The defect: a tuba tune went into the library with no sound at all for 1.2 seconds in its middle, since only a gap of two
+    # seconds counted.
+    # The fix: a second window looks for one whole second with no sound.
+    with _open_library(answer_list=[_build_wav(silent_from=8, silent_seconds=1.25), _build_wav()]) as (server_url, _):
+        exit_code, printed = _run(server_url, *WORDS, "--seconds", str(SECONDS))
+        harness.check("the track with the stop is made again", exit_code == 0 and len(_StandInHandler.body_list) == 2, printed)
 
 
 def test_a_track_silent_only_at_its_start_or_end_is_kept_without_its_silent_ends_defect():
