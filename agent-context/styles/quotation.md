@@ -7,10 +7,11 @@ words are ones the person really said and quotation sites do not list. Not for a
 stuff that never shown as quotation. That is our goal. And then we try to find the story behind it and then go deeper
 in the character."
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: three designs of the whole video
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: four designs of the whole video
 (`agent-context/tastes/quotation/`), `cinema`, the look this file describes, with photos that fill the screen, a film reel and
-real film; `red-thread`, photos printed on linen and sewn together, on which one red thread shows what each sentence tells; and
-`book`, the story read in a real old book on a table, whose pages turn and tear.
+real film; `red-thread`, photos printed on linen and sewn together, on which one red thread shows what each sentence tells;
+`book`, the story read in a real old book on a table, whose pages turn and tear; and `playing-cards`, for a playful character, whose
+people are real playing cards on a cloth that are dealt, lean on each other and are turned face down.
 The scene plan chooses one of them by the person and the story.
 
 A project of this style names it (`"videoStyle": "quotation"`). Follow the concept's rules for every worker first;

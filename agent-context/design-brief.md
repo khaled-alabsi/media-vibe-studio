@@ -44,7 +44,10 @@ right. He should never have to repeat himself.
   first picture.
 - A number says what it counts. A label never overlaps another or runs off the frame.
 - A design set in a real place or built round a real thing (a road, a mountain, a motorcycle, a train) shows it as solid as a
-  film does: photographed surfaces, one sun, shadows, haze with distance, 3D or real photos. Lay a full-size frame beside a
+  film does: photographed surfaces, one sun, shadows, haze with distance, 3D or real photos. A thing that lies or stands on
+  another shows depth on every frame: it is bent or uneven as a used one is, its edge has a thickness, it throws a long soft
+  shadow, and the ground is dark right under it. The owner, of cards that lay flat on a cloth: "can still enhance it. Like some
+  3D effect, shadow, and make it more real". Lay a full-size frame beside a
   real photo of the same thing before the first draft goes out. Only a design whose own material is flat (a printed comic, a
   paper book) is drawn flat. The owner, of a desert highway in flat shapes: "Nice concept / Cheap drawing", then "Road and
   [bike] [and] Mountain all are very cheap".
