@@ -149,7 +149,9 @@ WORKER_TOOL_ADVICE_DICT = {                                    # what an agent d
     "brush_photo": "the brush is never used (constitution rule 37). Move the camera to the part the words name with `spotlight_photo` or "
                    "`footage_mix`, show the events on a `year_ruler`, or bring the person forward with `depth_photo`",
 }
-GOODBYE_SETTING = "goodbye_line"                             # a style's design setting: false, the video ends on its story with no thanks and no goodbye
+MAIN_TOOL_SETTING = "main_scene_tool"                         # a style's design setting: the tool whose scenes are what the video is for (an imagined fight's `duel_fight`)
+MAIN_SHARE_SETTING = "main_scene_least_share"                 # a style's design setting: the least share of the video's seconds those scenes hold
+GOODBYE_SETTING = "goodbye_line"                           # a style's design setting: false, the video ends on its story with no thanks and no goodbye
 GOODBYE_PHRASES = ("goodbye", "good bye", "thank you for watching", "thanks for watching", "see you next time",
                    "see you in the next")                     # how a line says goodbye, in small letters
 FILMS_FILL_SETTING = "films_fill_the_frame"                   # a style's design setting: a film played over the whole video has the video's shape
@@ -1022,6 +1024,17 @@ def list_concept_design_refusals(project: dict) -> list[str]:
                             f"{setting_source_dict[WELCOME_SETTING]} asks for none in every video of it: take that "
                             f"`{WELCOME_TOOL}` scene out, and say whose story this is in one sentence as the last part of "
                             f"the introduction, with no greeting and no list of what the video will show")
+    main_tool = workflow.design.get(MAIN_TOOL_SETTING)
+    if main_tool:
+        least_share = float(workflow.design[MAIN_SHARE_SETTING])
+        main_seconds = sum(_estimate_seconds(scene) for scene in scene_list if scene.get("template") == main_tool)
+        all_seconds = sum(_estimate_seconds(scene) for scene in scene_list)
+        share = main_seconds / all_seconds if all_seconds else 0.0
+        if share < least_share:
+            refusal_list.append(f"the `{main_tool}` scenes hold {share:.0%} of the video (about {main_seconds:.0f} of "
+                                f"{all_seconds:.0f} s), while {setting_source_dict[MAIN_TOOL_SETTING]} asks for at least "
+                                f"{least_share:.0%}: show more of it, move by move and with wordless exchanges, and cut the "
+                                f"telling around it")
     for tool in workflow.design.get(TOOLS_LEFT_OUT_SETTING) or []:
         left_out_id_list = [str(scene.get("id")) for scene in scene_list if scene.get("template") == tool]
         if left_out_id_list:

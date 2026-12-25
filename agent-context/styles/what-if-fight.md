@@ -9,8 +9,8 @@ Concept: `what-if` (`agent-context/concepts/what-if.md`). Tastes: none yet.
 Example and template: `agent-context/styles/examples/what-if-fight/`. Start a new video from its
 `template/project.json`.
 
-The video is a fight poster that comes alive: paper with torn edges, two corner colours, heavy comic lettering and
-panels that hit. The two colours hold for the whole video: the first fighter is teal, the second ember orange, on the
+The video is a fight poster that comes alive: paper with torn edges, two corner colours, heavy comic lettering, and two
+invented 3D fighters who fight move by move in a 3D yard. The two colours hold for the whole video: the first fighter is teal, the second ember orange, on the
 poster, their fact pages, their names, their costumes and the bar that shows who leads.
 
 ## For every worker

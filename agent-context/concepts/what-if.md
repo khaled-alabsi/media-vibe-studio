@@ -87,11 +87,16 @@ A project of this concept names its style in `videoStyle`.
 
 ## Turns
 
+- The video is made for the imagined part: the characters are invented so that they can act, and the viewer watches them
+  do it. The owner: "the whole idea for re using imagination and im imaginative character to make 'em fighting to show how
+  they fight". A narrator explaining over still pictures has failed.
+- Show it move by move, and give it most of the video's seconds: each move is seen starting and seen landing, one after
+  the other in shots of one to three seconds, and the one it hits is seen to take it. Never tell a blow over two people
+  standing, or show only what is left after it.
 - Tell the imagined part in turns, each a beat of at most one blow or move: what one does, what the other does, what has
   changed after it.
 - Each turn follows from the one before (the other's answer, or the same one pressing what worked), and each changes who
-  is ahead, how they stand or what they know. A turn after which nothing changed is cut. The words say what causes a
-  turn (what tempts or forces the one who acts) and whose blow each one is.
+  is ahead, how they stand or what they know. A turn after which nothing changed is cut.
 - Every reason given for the result was shown by a turn, and the rules that would turn it round are given with why they
   change it.
 - Each turn comes from a trait of the feature sheet; write the trait beside it.
@@ -109,6 +114,10 @@ A project of this concept names its style in `videoStyle`.
   crossing ("from here on it is imagined"), the turns, the decision and its reasons, what turns it round, and one
   question to the viewer. The video has no greeting and no goodbye.
 - Facts about our world are in the past tense with one number a sentence; the imagined turns are in the present tense.
+- Over the imagined part, explain each attack while it happens: what it is, why it is thrown and what it does to the one
+  it hits.
+- Say a fact of our world where a turn needs it, in one short sentence or two, never all of them before the action
+  starts.
 - Where you bring in the invented characters, say in one line each whose way it has ("the Tower boxes the way
   Muhammad Ali boxed"). No other imagined line names a real person or points back at what happened to one.
 - Tell a real meeting or test with what it was, who met whom, why it went that way and under which rules, each from the
@@ -121,11 +130,20 @@ A project of this concept names its style in `videoStyle`.
 Read the finished script from the first word to the last as somebody who knows neither subject. Each sentence of our
 world is led to by the one before it and sets up a trait that the imagined part uses; each turn answers the turn before
 it. A fact that no turn and no reason uses is cut. Write `thread` as the question the video answers and what decides
-it, each scene's `turn` as what it changes, and each line's `link`.
+it, each scene's `turn` as what it changes, and each line's `link`. Then read it as the viewer watches it, each line
+beside what the screen shows then, and mend every fault of "Words rule check" about the imagined part.
 
 ## Words rule check
 
-Run this on the finished script, before any voice is made: one line per fault, ending with "Rules broken: <count>".
+Run this on the finished script, before any voice is made: one line per fault, ending with "Rules broken: <count>". Judge
+the words beside the pictures: write for each line what the screen shows while it is said and for how many seconds (the
+plan's pictures of the turns, or the built video when there is one), and count the seconds of the imagined action.
+
+- The video is watched, not listened to. Each of these breaks a rule, as `major`: the imagined action holds under half of
+  the video's seconds; a move is told and not seen (two people standing while the words name a blow, only its result, a
+  blow that never reaches the other); one picture of the action stands for more than 3 seconds with nobody moving; an
+  attack passes with no words that explain it; a label writes again what the voice says; our world is told for so long
+  before the action that the viewer waits for it.
 
 - Every sentence about a real person has a line of the feature sheet behind it, and says no more than it.
 - Every imagined sentence speaks of the invented characters alone, except the line that says whose way each one has, and

@@ -1038,6 +1038,29 @@ def test_a_long_actor_video_with_a_welcome_scene_after_its_introduction_is_refus
                   "")
 
 
+def test_an_imagined_fight_told_over_stills_with_little_fight_is_refused_defect():
+    # Defect: a What If draft was a narrator explaining over still pictures, its fight a third of the video; the owner:
+    # "It's not entertainment". Fix: the style `what-if-fight` asks for at least half of the video in `duel_fight`
+    # scenes, counted from the words and the wordless exchanges, and the build refuses a video with less.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    scene = project["scenes"][0]
+    words = "He steps in and the other one steps back again."                      # ten words
+    talk_scene = {**scene, "id": "s01-facts", "template": "duel_files", "animations": [{"words": words, "events": []}]}
+    short_fight = {**scene, "id": "s02-fight", "template": "duel_fight", "animations": [{"words": "He jabs.", "events": []}]}
+    long_fight = {**short_fight, "animations": [{"words": "He jabs.", "events": []}, {"words": "", "seconds": 4, "events": []}]}
+    fight_project = {**project, "concept": "what-if", "videoStyle": "what-if-fight", "music": "x"}
+    refusal_list = studio_project_service.list_concept_design_refusals({**fight_project, "scenes": [talk_scene, short_fight]})
+    harness.check("a video whose fight is under half of its length is refused, naming the tool, the share and the style",
+                  any("duel_fight" in refusal and "16%" in refusal and "50%" in refusal and "what-if-fight" in refusal
+                      for refusal in refusal_list),
+                  str(refusal_list))
+    refusal_list = studio_project_service.list_concept_design_refusals({**fight_project, "scenes": [talk_scene, long_fight]})
+    harness.check("a video whose fight, its wordless exchange counted, is over half of its length passes",
+                  not any("duel_fight" in refusal for refusal in refusal_list),
+                  str(refusal_list))
+
+
 def test_a_place_video_speaks_in_its_first_second_defect():
     # Defect: every video waited the program's 2 s of silence before its first word, a place Short too, whose style asks
     # for the voice in the first second; its first fact came after 3 s. Fix: a style sets its own `lead_in_seconds`, which
