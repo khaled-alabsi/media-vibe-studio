@@ -17,6 +17,7 @@ from models.validation_report import ValidationReport
 from schemas.visual_spec import VisualSpec
 from services import timeline_compile_service
 from services import web_template_contract_service
+from validators import scene_validator
 
 PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "year_ruler.html"
 SCALE_TOLERANCE = 0.002                                       # a drawn scale may pass the limit by this much (rounding)
@@ -128,6 +129,19 @@ def test_the_year_is_whole_and_readable_in_a_wide_frame_and_a_dark_style_defect(
         found = page_probe.probe([page_probe.make_case("year_ruler", data, event_list, script, resolution=resolution)])[0]
         harness.check(f"{name}: the whole year stands inside the frame", found is not None and found["top"] >= 0, str(found))
         harness.check(f"{name}: the year stands out from its band at least 4.5 to 1", found is not None and found["contrast"] >= 4.5, str(found))
+
+
+def test_the_build_accepts_the_years_place_in_a_wide_frame_defect():
+    # Defect: a wide scene was refused with "'1955' is cut by the frame edge": the box the build reads stood 7 px under the frame's
+    # top, and the build asks for 8. Fix: the band of a wide frame is a little higher, so the year stands clear of the edge.
+    data = {"frames": [{"id": "early", "src": str(_write_photos() / "tall.png"), "year": 1955}, {"id": "late", "src": str(_write_photos() / "late.png"), "year": 1955}]}
+    event_list = [(1, {"action": "show", "targets": ["early"]}), (2, {"action": "show", "targets": ["late"]})]
+    case = page_probe.make_case("year_ruler", data, event_list, "return window.D2V.measureLayout().texts;", resolution=page_probe.WIDE)
+    found = page_probe.probe([case])[0]
+    year_list = [text for text in found or [] if text["text"] == "1955"]
+    harness.check("the year is on screen", len(year_list) == 1, str(found))
+    fault = scene_validator._find_frame_fault(box=year_list[0]["box"], width=page_probe.WIDE[0], height=page_probe.WIDE[1])
+    harness.check("the build finds the year whole inside the frame", fault == "", f"{fault}: {year_list}")
 
 
 def test_a_focus_moves_the_camera_in_on_the_part_of_a_photo_the_voice_stays_on_defect():

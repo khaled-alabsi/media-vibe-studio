@@ -3,7 +3,7 @@ does not hide the names on it. Each page is read from its own picture. Set `D2V_
 were to see each test fail on them."""
 
 from support import harness
-from support.page_probe import TALL, WIDE, make_case, probe, probe_results
+from support.page_probe import TALL, WIDE, make_case, probe, probe_results, theme
 
 GERMANY = [5.5, 47.0, 15.5, 55.5]
 PLACES = [{"id": "ham", "label": "Hamburg", "lon": 9.99, "lat": 53.55},
@@ -101,6 +101,28 @@ def test_a_region_map_in_a_wide_frame_runs_its_sea_to_every_edge_defect():
         left, top, right, bottom = found["sea"]
         harness.check("the sea of a wide map reaches every edge of the 1920 x 1080 frame",
                       left <= 0 and top <= 0 and right >= 1920 and bottom >= 1080, str(found["sea"]))
+
+
+def test_a_map_in_the_black_look_has_no_blue_sea_and_its_names_read_on_a_phone_defect():
+    # Defect: in a video in the look `black`, whose colours hold no blue, every map came up as a blue sheet, and in a wide frame
+    # the places' names were 30 px. Fix: the sea of that look is its own black, on the corner map too, and the names are 44 px.
+    script = """
+      const stage = document.getElementById("stage");
+      const canvas = document.createElement("canvas").getContext("2d", {willReadFrequently: true});
+      const readColour = (element) => { canvas.fillStyle = getComputedStyle(element).fill; canvas.fillRect(0, 0, 1, 1);
+        return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      return {seas: [...stage.querySelectorAll('svg g[clip-path="url(#map-box)"] > rect, svg g[clip-path="url(#locator-box)"] > rect:first-of-type')].map(readColour),
+              land: readColour(stage.querySelector('svg g[clip-path="url(#map-box)"] > path')),
+              nameSize: parseFloat(getComputedStyle(stage.querySelector(".place-label")).fontSize)};"""
+    data = {"view": SMALL_REGION, "places": SMALL_PLACES}
+    events = [(1, {"action": "mark", "targets": ["place", "city"]})]
+    black = {**theme.STYLES["black"], "NAME": "black"}
+    found = probe([make_case("map", data, events, script, resolution=WIDE, style=black)])[0]
+    if found:
+        harness.check("both seas are read", len(found["seas"]) == 2, str(found))
+        harness.check("no sea of the black look is blue", all(blue - red <= 4 for red, _, blue in found["seas"]), str(found))
+        harness.check("the land stands out from the sea", found["land"][0] - found["seas"][0][0] >= 20, str(found))
+        harness.check("a place's name is at least 44 px in a wide frame", found["nameSize"] >= 44, str(found))
 
 
 def test_a_pin_lies_over_the_routes_that_end_at_it_defect():

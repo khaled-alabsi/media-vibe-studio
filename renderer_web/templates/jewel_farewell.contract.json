@@ -69,6 +69,6 @@
   "example": {
     "data": {"src": "sample:example-photo.jpg", "name": "Ada Example", "born": 1931, "died": 2019, "place": "Lisbon",
              "photos": [{"id": "friend", "src": "sample:example-later.jpg"}]},
-    "events": [{"animation": 1, "action": "remember", "targets": []}, {"animation": 3, "action": "show", "targets": ["friend"]}]
+    "events": [{"animation": 1, "action": "remember", "targets": []}, {"animation": 2, "action": "show", "targets": ["friend"]}]
   }
 }

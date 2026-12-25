@@ -746,6 +746,25 @@ def test_a_recording_that_follows_on_a_tv_plays_on_the_tvs_screen_defect() -> No
         assert _check_films(state["layout"], code="FILM_TOO_SMALL") == [], "a film on a TV is small on purpose"
 
 
+def test_a_tv_fills_most_of_a_wide_frame_defect() -> None:
+    # The defect: in a wide video the TV's screen took 58% of the frame's height, with a dark empty room round it, so the
+    # person speaking on it stood small. The fix gives a wide frame's TV its own larger share; a Short's TV is as before.
+    data = {"src": _read_example()["data"]["src"], "layout": "tv", "recording_width": 1280, "recording_height": 720}
+    set_box = ("() => { const read = (name) => { const rect = document.querySelector(name).getBoundingClientRect(); "
+               "return [rect.left, rect.top, rect.right, rect.bottom]; }; return {screen: read('.rec-frame'), set: read('.rec-tv-set')}; }")
+    events = [{"animation": 1, "action": "play"}]
+
+    job_list = [_build_job(data=data, events=events, seek=1.0, expression=set_box, resolution=frame) for frame in (RESOLUTION, TALL_FRAME, RESOLUTION)]
+    caption_top = subtitle_image_service.find_caption_strip_top(video_format.LANDSCAPE)
+    job_list[2]["timeline"]["captionStrip"] = {"top": caption_top}
+    wide, tall, captioned = _probe(job_list)
+
+    assert 0.7 * RESOLUTION[1] <= captioned["screen"][3] <= caption_top, f"burnt captions never lie on the TV's screen: {captioned}"
+    assert wide["screen"][3] - wide["screen"][1] >= 0.72 * RESOLUTION[1], f"the TV's screen fills the wide frame's height: {wide}"
+    assert wide["set"][1] >= 8 and wide["set"][3] <= RESOLUTION[1] - 8, f"the whole set stands inside the frame: {wide}"
+    assert abs((tall["screen"][2] - tall["screen"][0]) - 0.86 * TALL_FRAME[0]) <= 2, f"a Short's TV is as wide as before: {tall}"
+
+
 def test_a_pause_holds_the_recording_that_follows_until_the_next_play_defect() -> None:
     # The defect: a film brought in by `next` ran on from that second whatever `pause` and `play` said, so a person on a TV moved
     # his lips under the narrator and was seconds ahead of his own voice when it came. The fix lets the plays and pauses after

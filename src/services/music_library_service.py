@@ -4,6 +4,7 @@ video, so no video plays the track of another one."""
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
 import re
@@ -41,7 +42,8 @@ MP3_BITRATE = "192k"                                          # as the library's
 SILENT_WINDOW_S = 2.0                                       # a gap this long is heard as the music stopping under a voice
 SILENT_STEP_S = 0.25                                          # how far the window moves on, so a gap is found wherever it starts
 SILENT_BELOW_DB = -45.0                                       # the quietest 2 s of the library's good tracks measured -43 dB and up, a gap -47 and down
-MAX_TRIES = 3                                                 # each try makes other music from the same words; a choice, not measured
+MIN_KEPT_SHARE = 0.75                                         # a track that loses more than a quarter to its silent ends is made again; a choice, not measured
+MAX_TRIES = 3                                               # each try makes other music from the same words; a choice, not measured
 FFMPEG_TIMEOUT_S = 600
 
 
@@ -91,15 +93,37 @@ def add_entry_to_index_text(index_text: str,
     return added_text
 
 
+def _is_silent(samples: np.ndarray) -> bool:
+    """Tell me whether this piece of the sound is so quiet that it is heard as no music."""
+
+    loudness = float(np.sqrt(np.mean(samples ** 2)))          # the piece's mean loudness, 1.0 the loudest a file holds
+
+    return 20 * np.log10(max(loudness, 1e-9)) < SILENT_BELOW_DB
+
+
+def _cut_silent_ends(sound_file: Path) -> float:
+    """Cut the silence before the music's first sound and after its last one off the file: give me the seconds that are left."""
+
+    samples, rate = soundfile.read(file=str(sound_file), dtype="float32", always_2d=True)
+    step_length = int(SILENT_STEP_S * rate)
+    sounding_start_list = [start for start in range(0, len(samples), step_length)
+                           if not _is_silent(samples=samples[start:start + step_length])]
+    if not sounding_start_list:
+        return 0.0
+    kept_samples = samples[sounding_start_list[0]:sounding_start_list[-1] + step_length]
+    if len(kept_samples) < len(samples):
+        soundfile.write(file=str(sound_file), data=kept_samples, samplerate=rate)
+
+    return len(kept_samples) / rate
+
+
 def _find_silent_second(sound_file: Path) -> float | None:
     """Give me the second a silent stretch of the sound starts at, or None when it has none."""
 
     samples, rate = soundfile.read(file=str(sound_file), dtype="float32", always_2d=True)
     window_length = int(SILENT_WINDOW_S * rate)
     for start in range(0, len(samples) - window_length + 1, int(SILENT_STEP_S * rate)):
-        window = samples[start:start + window_length]
-        loudness = float(np.sqrt(np.mean(window ** 2)))       # the window's mean loudness, 1.0 the loudest a file holds
-        if 20 * np.log10(max(loudness, 1e-9)) < SILENT_BELOW_DB:
+        if _is_silent(samples=samples[start:start + window_length]):
             return start / rate
 
     return None
@@ -118,8 +142,9 @@ def _write_even_track(raw_file: Path,
 
 def make_track(endpoint: ModelEndpointSpec,
                track: LibraryTrackSpec) -> Path:
-    """Make the track on the server and put it into the library: give me its file. A try with a silent stretch is made
-    again, MAX_TRIES times in all; then SilentTrackError. ModelEndpointError when the server cannot make music."""
+    """Make the track on the server and put it into the library, its silent start and end cut off: give me its file. A try
+    with a silent stretch inside, or that keeps too little of its length, is made again, MAX_TRIES times in all; then
+    SilentTrackError. ModelEndpointError when the server cannot make music."""
 
     body = {"model": MUSIC_MODEL.name, "input": build_model_words(track=track), "seconds": track.seconds}
     track_file = music_bed_service.SOUND_DIR / "music" / f"{track.track_id}.mp3"
@@ -128,18 +153,22 @@ def make_track(endpoint: ModelEndpointSpec,
         raw_file = Path(work_name) / "raw.wav"
         for _ in range(MAX_TRIES):
             raw_file.write_bytes(model_endpoint_client.send_json_for_bytes(endpoint=endpoint, path=MUSIC_PATH, body=body))
+            kept_seconds = _cut_silent_ends(sound_file=raw_file)
             silent_second = _find_silent_second(sound_file=raw_file)
-            if silent_second is None:
+            if silent_second is None and kept_seconds >= MIN_KEPT_SHARE * track.seconds:
                 break
         else:
-            raise SilentTrackError(f"{MAX_TRIES} tries each had a silent stretch, the last one from second {silent_second:.0f}: "
+            fault = (f"held only {kept_seconds:.0f} seconds of music" if silent_second is None
+                     else f"had a silent stretch from second {silent_second:.0f}")
+            raise SilentTrackError(f"{MAX_TRIES} tries each fell silent for too long, the last one {fault}: "
                                    "ask for a sound that is held, such as strings, a pad or an organ under the melody")
+        kept_track = dataclasses.replace(track, seconds=round(kept_seconds, 2))    # the bed counts the repeats from this length
 
         # 2. The file first, then its entry, so the library never names a file that is not there
         _write_even_track(raw_file=raw_file, track_file=track_file)
     index_file = music_bed_service.INDEX_FILE
     half_written = index_file.with_name(index_file.name + ".part")
-    half_written.write_text(add_entry_to_index_text(index_text=index_file.read_text(encoding="utf-8"), track=track), encoding="utf-8")
+    half_written.write_text(add_entry_to_index_text(index_text=index_file.read_text(encoding="utf-8"), track=kept_track), encoding="utf-8")
     os.replace(half_written, index_file)                      # every video reads the index: it is never left half written
 
     return track_file
