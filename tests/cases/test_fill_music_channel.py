@@ -251,6 +251,21 @@ def test_a_video_public_on_another_channel_since_an_earlier_day_is_held_back_def
                   str(link_dict))
 
 
+def test_the_song_named_first_goes_up_before_the_others():
+    script = _load_script()
+    if script is None:
+        return
+    row_list = [{"song": song, "shape": shape, "video_id": video_id, "elsewhere": elsewhere}
+                for song, shape, video_id, elsewhere in (("Venom", "long", None, None), ("Freedom", "long", "up", None),
+                                                         ("Freedom", "short", None, None), ("Scream", "short", None, {"channel": "x"}))]
+
+    found_list = [script.find_next_row(row_list=row_list, first_song=song) for song in ("Freedom", "Scream", "")]
+
+    harness.check("the named song's waiting video, else the list's first; never one that stays elsewhere",
+                  [row["song"] for row in found_list] == ["Freedom", "Venom", "Venom"] and found_list[0]["shape"] == "short",
+                  str(found_list))
+
+
 def test_a_refused_thumbnail_keeps_no_video_out_of_its_playlists_defect():
     # Defect: YouTube refused the first thumbnail of the unverified channel, and no video got its playlists.
     # Fix: every video gets its playlists before the first thumbnail is sent.
