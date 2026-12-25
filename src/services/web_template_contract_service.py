@@ -59,7 +59,8 @@ def _read_contract(path: Path) -> WebTemplateSpec:
                            id_paths=raw["ids"],
                            actions=raw["actions"],
                            example=raw["example"],
-                           design_notes=tuple(raw.get("design_notes", [])))
+                           design_notes=tuple(raw.get("design_notes", [])),
+                           render_seconds_per_second=float(raw.get("graphics", {}).get("render_seconds_per_second", 0.0)))
 
 
 @lru_cache(maxsize=1)

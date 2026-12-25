@@ -7,9 +7,10 @@ words are ones the person really said and quotation sites do not list. Not for a
 stuff that never shown as quotation. That is our goal. And then we try to find the story behind it and then go deeper
 in the character."
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: two designs of the whole video
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: three designs of the whole video
 (`agent-context/tastes/quotation/`), `cinema`, the look this file describes, with photos that fill the screen, a film reel and
-real film; and `red-thread`, photos printed on linen and sewn together, on which one red thread shows what each sentence tells.
+real film; `red-thread`, photos printed on linen and sewn together, on which one red thread shows what each sentence tells; and
+`book`, the story read in a real old book on a table, whose pages turn and tear.
 The scene plan chooses one of them by the person and the story.
 
 A project of this style names it (`"videoStyle": "quotation"`). Follow the concept's rules for every worker first;
@@ -252,21 +253,8 @@ outside the card; when the sentence is only what happened, take the sentence the
 
 ## Scene plan
 
-Choose the design of every new video before you plan its first scene, by its person and the story, never at random and never because
-the last video had it or had another. The owner: "make the worker choose which design to use depending on the character".
-
-1. Run `mvs pick-design quotation`. It prints each design's atmosphere, the themes it fits and the stories it is not for.
-2. Write two sentences: what kind of person this was (loud or quiet, proud or modest, on stage or at home), and which feeling the
-   story leaves.
-3. Take the design whose atmosphere has that feeling and whose themes hold that person, and none whose "Not for" names the story.
-   ❌ "The last video was sewn, so this one is cinema." ✅ "She was a warm woman who wrapped a stranger in her own coat, and the
-   thread ties the two together."
-4. Run `mvs pick-design quotation --project <project.json> --design <name> --why "<what of the person and the story it fits>"`, and
-   read that taste's file with this one. The build refuses a new video with no design or no reason.
-
-When the owner names a design, take that one, and write that as the reason. A new version of a finished video keeps the design it
-has. A new design joins the list (`video_designs` in `quotation.workflow.json`) once the owner accepted its draft, with its own
-`Atmosphere:`, `Themes:` and `Not for:` lines.
+Before you plan the first scene, choose the video's design as constitution rule 44 says, by the one who said the words and what they were
+like. ✅ "She was a warm woman who wrapped a stranger in her own coat, and the thread ties the two together."
 
 ## Scriptwriter (replaces)
 

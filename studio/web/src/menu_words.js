@@ -101,6 +101,8 @@ const TOOL_ACTION_WORDS = {
   text_card: {show: "Show the card", author: "Show who said it", meaning: "Show the meaning", example: "Show the example", stamp: "Stamp it a myth", fact: "Show the fact", think: "Give time to think", reveal: "Show the right one"},
   thread_cloth: {show: "Go to a photo", sew: "Sew a thing", tear: "Tear the thread", shake: "Shake the line", fill: "Fill the heart"},
   thread_quote: {sew: "Stitch the words"},
+  book_quote: {mark: "Underline the words"},
+  book_pages: {turn: "Turn to a page", tear: "Tear the page"},
   tour_photos: {stop: "Next photo"},
   transcript_quote: {mark: "Bring the words in"},
   transform_plane: {hide: "Hide", stretch: "Stretch", squeeze: "Squeeze", shear: "Slant (shear)", rotate: "Turn", flip: "Mirror", project: "Press flat (project)", matrix: "Move by a matrix",

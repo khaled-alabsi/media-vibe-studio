@@ -143,6 +143,8 @@
             "bits",
             "board_mock",
             "board_path",
+            "book_pages",
+            "book_quote",
             "breakdown",
             "brush_photo",
             "chalkboard",

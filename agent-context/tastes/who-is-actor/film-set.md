@@ -11,6 +11,11 @@ its film strip and its reel on black, is the taste `film-reel`.
 Atmosphere: a film set in daylight. White pages, black ink, one red, photos that fill the frame and a ruler of years: clear,
 warm and plain.
 
+Feeling: friendly and at ease; the viewer gets to know a good colleague and is glad for the late success.
+
+Look: photos from edge to edge in their own colours, drawn roles, a ruler of years under the life, plain black letters with one red, a
+light room for the film clip, and paper that pales at the end.
+
 Themes: actors known for their craft, for comedy, or for warm and everyday parts; a life told over many years and many places;
 long work that was seen late; family, friends and colleagues.
 

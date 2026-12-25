@@ -11,8 +11,12 @@ Example and template: `agent-context/styles/examples/quotation/tastes/red-thread
 `template/` is the start of a new video).
 
 Atmosphere: an evening at home with a sewing box and a family album. Linen, soft old photos, navy letters and one red thread that a
-hand could have sewn: warm, tender and quiet, slow enough to look, with a small pain when the thread tears and comfort when it is
-tied again.
+hand could have sewn: warm, tender and quiet, slow enough to look.
+
+Feeling: comfort, as if a grandmother told it; a small pain when the thread tears, and relief when it is tied again.
+
+Look: photos printed on linen that fill the frame, seams between them, a needle that sews navy letters, one red thread that writes, ties
+and tears; the camera glides over the cloth from photo to photo.
 
 Themes: warm, generous, modest or motherly characters; kindness that comes back, a friendship, a parent and a child, somebody who
 helped and was helped; something lost and mended; a letter, a coat or another thing made or given by hand; a life of long ago that

@@ -115,6 +115,8 @@ MARKED_AT_THE_END = {
     "poster_wall": ["posters.0", "posters.0.title", "posters.0.year", "posters.0.foot", "posters.1", "posters.1.title", "posters.2", "posters.3"],
     "poster_quote": ["src", "words", "who"],
     "thread_quote": ["src", "words"],
+    "book_quote": ["src", "words"],
+    "book_pages": ["pages.2", "pages.2.text"],
     "thread_cloth": ["photos.2", "photos.2.src", "photos.2.items.0", "photos.2.items.0.text", "photos.2.items.1"],
     "sound_bars": ["photos.2", "photos.2.name"],
     "sound_rings": ["photos.2"],

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>book_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A person's own words on the first page of an old book. The page draws the letters; the words in #texts are the same ones at the same place, unseen,
+     for the page's checks and for a click in the studio. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #6a5a48; }
+  #picture, #texts { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {src, words, title?, marked_words?, still?}; events: mark (none: from there on the pencil runs under the words while they are spoken).
+  import {openBook} from "../kit/book_kit.mjs";
+  import {addPageTexts, isQuickView} from "../kit/book_page_texts.mjs";
+
+  const PAGE_ID = "words";
+  const toBareWord = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}'’-]/gu, "");
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data, isStill = data.still === true;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const textList = String(data.words).trim().split(/\s+/);
+    const strongList = (data.marked_words || []).map((marked) => {
+      const place = textList.findIndex((text) => toBareWord(text) === toBareWord(marked));
+      if (place < 0) {
+        throw new Error(`the word "${marked}" (marked_words) is not in the person's words: write it as it stands there`);
+      }
+      return place;
+    });
+
+    // The pencil runs under each word while the voice says it; on the still page it has run under all of them.
+    const markEvent = timeline.events.find((event) => event.action === "mark");
+    const momentList = isStill ? textList.map(() => ({from: -10, to: -9}))
+      : kit.findSpokenWordMoments(timeline, textList, markEvent ? kit.findEventStart(timeline, markEvent) : Infinity);
+    const faceList = (data.photo_faces || []).find((entry) => entry.src === data.src)?.faces || [];
+    const book = await openBook({canvas, width, height, title: data.title || "", sceneEnd, isStill, isQuick: isQuickView(timeline),
+                                 pageList: [{id: PAGE_ID, kind: "quote", photoList: [{src: data.src, faceList}], textList, momentList, strongList, from: 0}]});
+    const texts = addPageTexts({kit, parent: document.getElementById("texts"), book, pageId: PAGE_ID, field: "words", textField: "words"});
+    kit.markField(canvas, "src", "src");
+    texts.setShown(true);
+
+    kit.onSeek((time) => {
+      book.draw(time);
+      window.bookState = {...book.readState(time), markedCount: momentList.filter(({to}) => time >= to).length, wordCount: textList.length, ...texts.place};
+    });
+    book.draw(0);
+
+    // The layout report looks at the page once every word is marked.
+    const lastAnimation = timeline.animations.reduce((last, one) => (one.end > last.end ? one : last));
+    kit.addLayoutMoment(lastAnimation.index, Math.min(sceneEnd - 0.1, Math.max(0.1, momentList.at(-1).to + 0.1)));
+  });
+</script>
+</body>
+</html>

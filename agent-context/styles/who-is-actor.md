@@ -11,21 +11,9 @@ daylight, with its own tools for five scenes, `comic`, the life as a printed com
 scenes, and `jewel-case`, the life as a necklace on violet velvet, with its own tools for six scenes
 (`agent-context/tastes/who-is-actor/`).
 
-Choose the design of every new video by the actor's character, never at random and never because the last video had it or
-had another. The owner: "The worker can choose between each design depending on the character." Do it when the story is
-written, before the scene plan:
-
-1. Run `mvs pick-design who-is-actor`. It prints each design's atmosphere, the themes it fits and the stories it is not for.
-2. Write in one sentence the roles a viewer knows the actor by, how the actor lived, and the feeling the story's `thread` leaves.
-3. Take the design whose atmosphere has that feeling and whose themes hold that life, and none whose "Not for" names it.
-   ❌ "It has not been used for a while." ✅ "She was the star the whole world photographed, and this design is about glamour and
-   what it was worth."
-4. Run `mvs pick-design who-is-actor --project <project.json> --design <name> --why "<what of the life it fits>"`, and read
-   that taste's file with this one. The build refuses a new video with no design or no reason.
-
-When the owner names a design, take that one, and write that as the reason. A new version of a finished video keeps the design
-it has. A new design joins the list (`video_designs` in `who-is-actor.workflow.json`) once the owner accepted its draft, with
-its own `Atmosphere:`, `Themes:` and `Not for:` lines, which name stories no other design names.
+Choose the design of every new video as constitution rule 44 says, by the actor's character: the roles a viewer knows the actor by, how
+the actor lived, and the feeling the story's `thread` leaves. ✅ "She was the star the whole world photographed, and this design is about
+glamour and what it was worth."
 
 Default taste: `film-set`, only for a project that names none.
 

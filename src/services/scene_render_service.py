@@ -14,6 +14,7 @@ from pathlib import Path
 import config
 from services import screen_clip_service
 from services import screen_filter_service
+from services import web_template_contract_service
 
 RENDERER_DIR = config.PLAYBOOK_ROOT / "renderer"             # the Manim side, run only as a subprocess
 RENDER_ENTRY = RENDERER_DIR / "render_entry.py"               # its command line
@@ -46,12 +47,23 @@ def _build_command(timeline_path: Path,
     return sandbox + command + ["--custom-code", str(custom_code_path)]
 
 
+def _find_time_limit(timeline_path: Path) -> float:
+    """Give me how many seconds the scene may take to draw: the run's own limit, or more for a tool whose contract says that each
+    second of its video takes long (a real 3D book, many pictures to a frame)."""
+
+    timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
+    contract = web_template_contract_service.load_web_template_contracts().get(timeline.get("template"))
+    needed_s = contract.render_seconds_per_second * float(timeline.get("duration") or 0.0) if contract else 0.0
+
+    return max(config.settings.render.timeout_s, needed_s)
+
+
 def render_scene(timeline_path: Path,
                  scene_dir: Path,
                  custom_code_path: Path | None = None) -> dict:
     """Give me the render's outcome: whether `video.mp4` was made, how long it took, and the error's end if not."""
 
-    timeout_s = config.settings.render.custom_code_timeout_s if custom_code_path else config.settings.render.timeout_s
+    timeout_s = config.settings.render.custom_code_timeout_s if custom_code_path else _find_time_limit(timeline_path)
     # UTF-8 mode: the renderer reads and prints UTF-8 text on Windows too, where Python's default is the ANSI code page
     environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
     started = time.monotonic()

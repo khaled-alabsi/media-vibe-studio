@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>book_pages</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A story read in an old book. The page draws the letters; the words in #texts are the same ones at the same place, unseen, for the page's checks
+     and for a click in the studio. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #6a5a48; }
+  #picture, #texts { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {pages: [{id, src?, second_src?, text?}], title?, first_page?}
+  // events: turn (a page: it is turned to, and lies open a little after the word), tear (a page: its outer half is torn off).
+  // The first page lies open from the scene's start. Nothing is underlined here: that belongs to the person's own words alone (`book_quote`).
+  import {openBook} from "../kit/book_kit.mjs";
+  import {addPageTexts, isQuickView} from "../kit/book_page_texts.mjs";
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const findStart = (action, id) => eventList.find((entry) => entry.event.action === action && entry.event.targets[0] === id)?.start;
+    const readPhoto = (src) => ({src, faceList: (data.photo_faces || []).find((entry) => entry.src === src)?.faces || []});
+
+    // 1. The pages in the order they are turned to.
+    const pageList = [];
+    data.pages.forEach((page, index) => {
+      const from = index === 0 ? 0 : findStart("turn", page.id), before = pageList.at(-1);
+      if (from === undefined) {
+        kit.sayNote(`The book is never turned to the page "${page.id}": give it a "turn" on the word it belongs to.`);
+        return;
+      }
+      if (before && from <= before.from) {
+        throw new Error(`book_pages: the page "${page.id}" is turned to before "${before.id}", which stands before it in the book: put the pages in the order they are turned to`);
+      }
+      pageList.push({id: page.id, index, kind: "story", from, tearAt: findStart("tear", page.id), photoList: [page.src, page.second_src].filter(Boolean).map(readPhoto),
+                     textList: String(page.text || "").trim().split(/\s+/).filter(Boolean)});
+    });
+    const book = await openBook({canvas, width, height, title: data.title || "", firstNumber: data.first_page || 1, sceneEnd, isQuick: isQuickView(timeline), pageList});
+
+    // 2. The words of each page, read by the checks while it lies open and whole.
+    const textsBlock = document.getElementById("texts");
+    const textDict = new Map(pageList.map(({id, index}) => [id, addPageTexts({kit, parent: textsBlock, book, pageId: id, field: `pages.${index}`, textField: `pages.${index}.text`})]));
+    kit.onSeek((time) => {
+      book.draw(time);
+      const state = book.readState(time);
+      textDict.forEach((texts, id) => texts.setShown(id === state.id && !state.isMoving && !state.isTorn));
+      const {index, photoList} = pageList[state.number];
+      kit.markField(canvas, `pages.${index}`, photoList.length ? `pages.${index}.src` : null);
+      window.bookState = {...state, ...textDict.get(state.id).place};
+    });
+    book.draw(0);
+
+    // 3. The layout report looks at each page once it lies, never while one is turned or torn.
+    for (const {event, start} of eventList) {
+      const settledAt = event.action === "tear" ? start - 0.1 : Math.max(start, book.readState(start + 0.01).settledAt) + 0.1;
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, settledAt));
+    }
+    for (const animation of timeline.animations) {
+      // an animation that ends while the next page is already on its way is looked at just before that page moved
+      let second = animation.end;
+      while (second > animation.start + 0.2 && book.readState(second).isMoving) {
+        second -= 0.1;
+      }
+      kit.setMeasureMoment(animation.index, second);
+      kit.setAnimationMoment(animation.index, second);
+    }
+  });
+</script>
+</body>
+</html>

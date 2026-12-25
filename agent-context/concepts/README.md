@@ -63,8 +63,7 @@ search after it.
   style may sweep to every photo, which constitution rule 37 allows once elsewhere), `drawing_looks` (the looks of
   `agent-context/base/drawing-looks.json` a video of the level draws one from at random with `mvs pick-drawing-look`; the project
   names it in `drawingLook`), `video_designs` (the tastes of the style that are a design of the whole video, of which the worker
-  of a new video chooses one by the theme of its story: `mvs pick-design <style>` lists each with the `Atmosphere:`, `Themes:` and
-  `Not for:` lines of its file; the project names it in `taste` and the reason in `tasteReason`), `tools_left_out` (the tools no scene is made with) and
+  of a new video chooses one as constitution rule 44 says; the project names it in `taste` and the reason in `tasteReason`), `tools_left_out` (the tools no scene is made with) and
   `opening_film_strip` (the first scene is a `sketch_strip`).
 - **Reads:** `"reads": {"<step>": ["<run file>", ...]}` adds run files to what a step reads, for a level whose earlier
   steps write files the shared step does not know (who-is research reaches the planner and the scriptwriter this

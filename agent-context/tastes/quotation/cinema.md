@@ -9,6 +9,11 @@ reel, in a circle of light and in real film, and a ruler of years closes it.
 Atmosphere: an evening in the cinema with a serious film about somebody. Photos fill the screen, a film reel rolls on black, a light
 closes on one face, old film moves: close, clear, dramatic and a little solemn, with the person larger than life.
 
+Feeling: awe and tension; the viewer sits before a great face, follows a fight and wants to know how it ends.
+
+Look: full-screen photos under a slow camera, black round the film reel and the TV, a pale card for the words, real film that moves, a
+ruler of years; hard light and dark, and the photos' own colours.
+
 Themes: somebody who lived on stage, on the film set or in front of a camera, and is known by a face or a voice; strong, proud, funny
 or restless characters; a fight, a risk, an accident, an illness or a comeback; many events over many years; a story that real film or
 the person's own voice can carry.

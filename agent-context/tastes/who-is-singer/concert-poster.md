@@ -10,6 +10,11 @@ The order of the scenes, the words, the voice and the music stay the style's.
 Atmosphere: a sunny street full of printed posters. Cream, coral and yellow paper, bold printed letters, photos that fold, tear
 and turn: cheerful, loud and a little old-fashioned.
 
+Feeling: the good mood before a concert, and a light sting when a poster is torn off and somebody is gone.
+
+Look: portraits printed colour by colour, paper with folds and ragged white edges, a turning advertising column, flat inks in coral,
+yellow, navy and teal, thick poster letters.
+
 Themes: bands and their tours; summer, beach, dance and party songs; the pop, folk and rock and roll of the nineteen fifties to
 seventies; members who join, quarrel and leave, one torn off after the other; a career that happened in public, from the first
 small hall to the big one.

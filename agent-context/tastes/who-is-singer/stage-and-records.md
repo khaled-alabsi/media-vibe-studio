@@ -9,6 +9,11 @@ a red wall.
 Atmosphere: a concert evening. Dark pages, stage light on a face, red felt, heavy letters and fast slides from photo to photo:
 grand, serious and close to the stage.
 
+Feeling: power, and the loneliness behind it; the viewer admires the star and feels what the fame cost.
+
+Look: dark pages, one photo after the other in fast slides, backstage passes with the year and the place, gold records under a lamp on
+red felt, heavy letters.
+
 Themes: the star on the big stage and what the fame cost; rock, metal and soul with power and pain in them; a career measured in
 hit records and record awards; a rise and a fall, an addiction, a comeback; a death that ends a great career.
 
