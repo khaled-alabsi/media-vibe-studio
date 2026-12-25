@@ -1,0 +1,1095 @@
+{
+ "name": "Bert Williams: I'm not Bert Williams (quotation, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "bert-williams-wistful-stage-piano",
+ "taste": "cinema",
+ "tasteReason": "A man of the stage with his own voice on a record, proud and restless, whose story ends in an illness on the stage: film reel, old newspapers and photos that fill the screen carry it.",
+ "thread": "He wanted to make people cry as well as laugh, but the public knew him only for jokes; so his sad song made them roar, serious roles never came, and when he said on the stage that he was ill, they took it for one of his lines.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Bert Williams's words over his portrait, before anything is said about them.",
+   "turn": "from a famous name, to a man who is not free",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:b01-portrait-1902.jpg",
+    "face": {
+     "x": 0.18,
+     "y": 0.16,
+     "w": 0.6,
+     "h": 0.41
+    },
+    "words": "The public knows me for certain things. If I attempt anything outside of those things, I'm not Bert Williams."
+   },
+   "animations": [
+    {
+     "words": "\"The public knows me for certain things. If I attempt anything outside of those things, I'm not Bert Williams.\"",
+     "subtitle": "„Das Publikum kennt mich für bestimmte Dinge. Wenn ich etwas anderes versuche, bin ich nicht Bert Williams.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and the bridge",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, to whom and when, and which things the public knew him for.",
+   "turn": "from words with no owner, to a comedian with a wish",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "uniform",
+      "kind": "photo",
+      "src": "resource:b02-uniform-1916.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.35
+     },
+     {
+      "id": "smile",
+      "kind": "photo",
+      "src": "resource:b03-smile-1906.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "tree",
+      "kind": "photo",
+      "src": "resource:b11-tree.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.35
+     },
+     {
+      "id": "curtain",
+      "kind": "photo",
+      "src": "resource:t03-stage.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     }
+    ],
+    "texts": [
+     {
+      "id": "year",
+      "text": "1916",
+      "place": "bottom"
+     },
+     {
+      "id": "name",
+      "text": "Bert Williams",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen sixteen, the comedian Bert Williams said these words to a magazine.",
+     "subtitle": "Das sagte der Komiker Bert Williams 1916 einer Zeitschrift.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I'm not Bert Williams"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "uniform"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "year"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "The certain things were funny songs and jokes. He wanted people to cry too.",
+     "subtitle": "Die bestimmten Dinge waren lustige Lieder und Witze. Er wollte die Leute auch zum Weinen bringen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "smile"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "tree"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "This story explains why that was hard.",
+     "subtitle": "Warum das schwer war, erzählt diese Geschichte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "wanted people to cry"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "curtain"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-song",
+   "title": "The sad song",
+   "titleIsDefault": true,
+   "context": "He wanted people to cry too and that was hard; now his best-known song, on his own record of 1913, and what the audience did.",
+   "turn": "from a sad song, to a roaring house",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "phonograph",
+      "src": "resource:t01-phonograph.jpg"
+     },
+     {
+      "id": "singer",
+      "src": "resource:b05-smile-1922.jpg",
+      "keep": {
+       "x": 0.2,
+       "y": 0.05,
+       "w": 0.7,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "evening",
+      "src": "resource:b06-evening-dress.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.06,
+       "w": 0.76,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "record",
+      "src": "resource:t02-phonograph-close.jpg"
+     },
+     {
+      "id": "stage",
+      "src": "resource:t04-stage-box.jpg"
+     },
+     {
+      "id": "audience",
+      "src": "resource:t14-audience.jpg",
+      "keep": {
+       "x": 0.02,
+       "y": 0.2,
+       "w": 0.75,
+       "h": 0.7
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The title of his best-known song is Nobody. It is about a man who gets no help.",
+     "subtitle": "Sein bekanntestes Lied heißt „Nobody“, auf Deutsch „Niemand“. Es handelt von einem Mann, dem keiner hilft.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "why that was hard"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "phonograph"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "This is Williams himself, on a record of nineteen thirteen.",
+     "subtitle": "Das ist Williams selbst, auf einer Schallplatte von 1913.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his best-known song"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "singer"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "And me with hunger and cold feet, who says, here's twenty-five cents, go ahead and get something to eat? Nobody.",
+     "subtitle": "„Und wenn ich Hunger habe und kalte Füße, wer sagt da: Hier sind 25 Cent, geh und hol dir was zu essen? Niemand.“",
+     "mood": "neutral",
+     "recording": "resource:1913-nobody-columbia-1289.mp3@34.8-47.1",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "This is Williams himself"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "evening"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "record"
+       ],
+       "at": 0.54
+      }
+     ]
+    },
+    {
+     "words": "One writer heard gloom in his voice on stage. Yet the audience roared with laughter.",
+     "subtitle": "Ein Autor hörte auf der Bühne Schwermut in seiner Stimme. Doch das Publikum brüllte vor Lachen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "hunger and cold feet"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "audience"
+       ],
+       "at": 0.56
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-partner",
+   "title": "His partner",
+   "titleIsDefault": true,
+   "context": "The audience roared at his sad song; now the years when he was not even the funny one, and what he did for the partner who was.",
+   "turn": "from the partner of a joker, to the man who cares for him",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:b10-early-1896.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:w01-walker.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p2-not-without-him.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:p4-walker-notice.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "without",
+      "x": 0.145,
+      "y": 0.427,
+      "w": 0.71,
+      "h": 0.086,
+      "named_by": "Williams would not appear without him"
+     },
+     {
+      "id": "died",
+      "x": 0.145,
+      "y": 0.239,
+      "w": 0.71,
+      "h": 0.062,
+      "named_by": "Walker died"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He was not even the funny one in eighteen ninety-three.",
+     "subtitle": "1893 war er noch nicht einmal der Lustige.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "roared with laughter"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His partner, George Walker, made the jokes. Later the two changed places.",
+     "subtitle": "Die Witze machte sein Partner George Walker. Später tauschten die beiden die Rollen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "not even the funny one"
+     },
+     "events": []
+    },
+    {
+     "words": "Then Walker forgot his lines, because of an illness of the brain. Still, Williams would not appear without him.",
+     "subtitle": "Dann vergaß Walker wegen einer Gehirnkrankheit seinen Text. Trotzdem wollte Williams nicht ohne ihn auftreten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "changed places"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "without"
+       ],
+       "at": 0.61
+      }
+     ]
+    },
+    {
+     "words": "He also paid a sanitarium to care for Walker. In nineteen eleven, Walker died.",
+     "subtitle": "Er bezahlte auch Walkers Pflege in einem Sanatorium. 1911 starb Walker.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Williams would not appear without him"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "died"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-roles",
+   "title": "The roles that did not come",
+   "titleIsDefault": true,
+   "context": "Walker is dead and Williams stands alone; now whether the theatre let him show the other side.",
+   "turn": "from a star, to a star who may do one thing",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "theatre",
+      "kind": "photo",
+      "src": "resource:t13-theatre-door.jpg",
+      "move": "push_in",
+      "x": 0.62,
+      "y": 0.6
+     },
+     {
+      "id": "comic",
+      "kind": "photo",
+      "src": "resource:b03-smile-1906.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "never",
+      "kind": "photo",
+      "src": "resource:p3-never-seriously.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5,
+      "boxes": [
+       {
+        "id": "seriously",
+        "x": 0.145,
+        "y": 0.626,
+        "w": 0.71,
+        "h": 0.068,
+        "named_by": "would never take him seriously"
+       }
+      ]
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Without him, Williams was a star of a Broadway show, the Ziegfeld Follies.",
+     "subtitle": "Ohne ihn war Williams ein Star der Ziegfeld Follies, einer Show am Broadway.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Walker died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "theatre"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But he said in nineteen sixteen that he did only comic things.",
+     "subtitle": "Doch 1916 sagte er, er mache nur lustige Sachen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a star"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "comic"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Once, a friend suggested serious roles. Williams answered that the world would never take him seriously.",
+     "subtitle": "Einmal schlug ihm ein Freund ernste Rollen vor. Williams antwortete, die Welt würde ihn nie ernst nehmen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "only comic things"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "never"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "seriously"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-dog",
+   "title": "The song about the dog",
+   "titleIsDefault": true,
+   "context": "Serious roles never came; now the one song near the end of his life that was funny and sad at once.",
+   "turn": "from no chance, to a song that is funny and sad at once",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "curtain",
+      "src": "resource:t04-stage-box.jpg"
+     },
+     {
+      "id": "page",
+      "src": "resource:p7-song-page.jpg",
+      "keep": {
+       "x": 0.14,
+       "y": 0.3,
+       "w": 0.72,
+       "h": 0.4
+      }
+     },
+     {
+      "id": "pound",
+      "src": "resource:t06-pound.jpg",
+      "keep": {
+       "x": 0.25,
+       "y": 0.34,
+       "w": 0.65,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "porter",
+      "src": "resource:b11-tree.jpg",
+      "keep": {
+       "x": 0.3,
+       "y": 0.06,
+       "w": 0.55,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "dog",
+      "src": "resource:t07-dog.jpg",
+      "keep": {
+       "x": 0.2,
+       "y": 0.06,
+       "w": 0.7,
+       "h": 0.85
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But around nineteen twenty-one, his new play had a song with a hard choice.",
+     "subtitle": "Doch um 1921 gab es in seinem neuen Stück ein Lied über eine schwere Wahl.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never take him seriously"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "curtain"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In the song, a porter is paid by a lady to feed a stray dog. Her husband pays more to drown it.",
+     "subtitle": "In dem Lied bezahlt eine Dame einen Hausdiener, damit er einen streunenden Hund füttert. Ihr Mann zahlt ihm mehr, damit er den Hund ertränkt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a hard choice"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "page"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "pound"
+       ],
+       "at": 0.46
+      }
+     ]
+    },
+    {
+     "words": "Williams played that porter, and he said he ought to understand him. Then he added this.",
+     "subtitle": "Williams spielte diesen Hausdiener und sagte, er müsste ihn verstehen können. Dann fügte er hinzu:",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a porter is paid"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "porter"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"I think I ought to be able to understand how the dog feels, too.\"",
+     "subtitle": "„Ich glaube, ich müsste auch verstehen können, wie sich der Hund fühlt.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he added this"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "dog"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-detroit",
+   "title": "Detroit, 1922",
+   "titleIsDefault": true,
+   "context": "He sang of how the dog feels; now that play in Detroit in February 1922, and the night he told the audience he was ill.",
+   "turn": "from a line they laughed at, to his death",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:t09-detroit.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:b07-evening-dress-close.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:t03-stage.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:p5-one-of-his-lines.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:p6-dies-suddenly.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "detroit",
+      "x": 0.1,
+      "y": 0.2,
+      "w": 0.8,
+      "h": 0.4,
+      "note": "Detroit, 1922"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His play came to Detroit in February nineteen twenty-two.",
+     "subtitle": "Im Februar 1922 kam sein Stück nach Detroit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "understand how the dog feels"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "detroit"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "But Williams had been in bad health for a long time.",
+     "subtitle": "Doch Williams ging es schon lange nicht gut.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "His play came to Detroit"
+     },
+     "events": []
+    },
+    {
+     "words": "Soon after the curtain rose one night, he told the audience he was ill.",
+     "subtitle": "Eines Abends, kurz nachdem sich der Vorhang gehoben hatte, sagte er dem Publikum, dass er krank sei.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "in bad health"
+     },
+     "events": []
+    },
+    {
+     "words": "They thought it was one of his lines, until another actor took his part.",
+     "subtitle": "Sie hielten es für einen Satz aus seiner Rolle, bis ein anderer Schauspieler für ihn einsprang.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "told the audience"
+     },
+     "events": []
+    },
+    {
+     "words": "Williams died of pneumonia five days later.",
+     "subtitle": "Fünf Tage später starb Williams an einer Lungenentzündung.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "one of his lines"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why the words were said",
+   "titleIsDefault": true,
+   "context": "The audience laughed at the line about his illness and he died; now why he had said, six years before, that he was not Bert Williams.",
+   "turn": "from words about a stage, to words about a life",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "wish",
+      "src": "resource:b14-smile-1922-close.jpg",
+      "year": 1922
+     },
+     {
+      "id": "audience",
+      "src": "resource:t14-audience.jpg",
+      "year": 1922
+     },
+     {
+      "id": "said",
+      "src": "resource:b13-uniform-close.jpg",
+      "year": 1916
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He had wanted to give people laughter and tears. But they knew only the comedian.",
+     "subtitle": "Er hatte den Menschen Lachen und Tränen schenken wollen. Doch sie kannten nur den Komiker.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Williams died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wish"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "audience"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "That was behind what he said to the magazine.",
+     "subtitle": "Das steckte hinter dem, was er der Zeitschrift sagte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "they knew only the comedian"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "said"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said what was behind the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a remark, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:b01-portrait-1902.jpg",
+    "face": {
+     "x": 0.18,
+     "y": 0.16,
+     "w": 0.6,
+     "h": 0.41
+    },
+    "words": "The public knows me for certain things. If I attempt anything outside of those things, I'm not Bert Williams.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 8.0,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the screen once more; now one question to the viewer about the side nobody sees.",
+   "turn": "from his life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:b08-bowler.jpg",
+    "face": {
+     "x": 0.45,
+     "y": 0.0,
+     "w": 0.22,
+     "h": 0.18
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which side of you do people never see, because they know you for something else?",
+     "subtitle": "Welche Seite an Ihnen sieht nie jemand, weil man Sie nur von einer anderen kennt?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "b01-portrait-1902.jpg",
+   "credit": "Bert Williams, signed portrait, about 1902 (cut, handwriting on the wall removed), Morrison studio, J. Willis Sayre Collection, public domain, https://commons.wikimedia.org/wiki/File:Bert_Williams,_stage_actor_(SAYRE_11054).jpg"
+  },
+  {
+   "file": "b02-uniform-1916.jpg",
+   "credit": "Bert Williams in uniform, 1916 (cut), Underwood & Underwood, Library of Congress LCCN 96521643, public domain, https://www.loc.gov/item/96521643/"
+  },
+  {
+   "file": "b13-uniform-close.jpg",
+   "credit": "Bert Williams in uniform, 1916 (cut), Underwood & Underwood, Library of Congress LCCN 96521643, public domain, https://www.loc.gov/item/96521643/"
+  },
+  {
+   "file": "b03-smile-1906.jpg",
+   "credit": "Bert Williams, Theatre Magazine, August 1906 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), White Studio, public domain, https://archive.org/details/theatre-a-monthly-review-and-magazine_1906-08_6_66/page/n27"
+  },
+  {
+   "file": "b05-smile-1922.jpg",
+   "credit": "Bert Williams, Literary Digest, 25 March 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unnamed, public domain, https://archive.org/details/sim_literary-digest_1922-03-25_72_12/page/n30"
+  },
+  {
+   "file": "b14-smile-1922-close.jpg",
+   "credit": "Bert Williams, Literary Digest, 25 March 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unnamed, public domain, https://archive.org/details/sim_literary-digest_1922-03-25_72_12/page/n30"
+  },
+  {
+   "file": "b06-evening-dress.jpg",
+   "credit": "Bert Williams in evening dress (cut), White Studio, Harvard Theatre Collection, public domain, https://commons.wikimedia.org/wiki/File:Harvard_Theatre_Collection_-_Bert_Williams_TCS_1.1119.jpg"
+  },
+  {
+   "file": "b07-evening-dress-close.jpg",
+   "credit": "Bert Williams in evening dress (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), White Studio, Harvard Theatre Collection, public domain, https://commons.wikimedia.org/wiki/File:Harvard_Theatre_Collection_-_Bert_Williams_TCS_1.1119.jpg"
+  },
+  {
+   "file": "b08-bowler.jpg",
+   "credit": "Bert Williams, 1890s (cut), Bushnell studio, Harvard Theatre Collection, public domain, https://commons.wikimedia.org/wiki/File:Harvard_Theatre_Collection_-_Bert_Williams_TCS_1.1120.jpg"
+  },
+  {
+   "file": "b10-early-1896.jpg",
+   "credit": "Bert Williams, 1896 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unnamed, public domain, https://commons.wikimedia.org/wiki/File:BertWilliams1896.jpg"
+  },
+  {
+   "file": "b11-tree.jpg",
+   "credit": "Bert Williams sitting in a tree, 1910s (cut), Bain News Service, public domain, https://commons.wikimedia.org/wiki/File:BertWilliamsSittingInTreeBain.jpg"
+  },
+  {
+   "file": "w01-walker.jpg",
+   "credit": "George Walker, Theatre Magazine, August 1906 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), White Studio, public domain, https://archive.org/details/theatre-a-monthly-review-and-magazine_1906-08_6_66/page/n27"
+  },
+  {
+   "file": "t01-phonograph.jpg",
+   "credit": "A phonograph in a shop in Washington, 1921 or 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), National Photo Company, Library of Congress LCCN 2016823899, public domain, https://www.loc.gov/item/2016823899/"
+  },
+  {
+   "file": "t02-phonograph-close.jpg",
+   "credit": "A phonograph in a shop in Washington, 1921 or 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), National Photo Company, Library of Congress LCCN 2016823899, public domain, https://www.loc.gov/item/2016823899/"
+  },
+  {
+   "file": "t03-stage.jpg",
+   "credit": "The stage of the New Amsterdam Theatre, 1904 (cut), Hall, public domain, https://commons.wikimedia.org/wiki/File:New_Amsterdam_Theatre_proscenium_and_boxes.jpg"
+  },
+  {
+   "file": "t04-stage-box.jpg",
+   "credit": "The stage and boxes of the New Amsterdam Theatre, 1904 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Hall, public domain, https://commons.wikimedia.org/wiki/File:New_Amsterdam_Theatre_proscenium_and_boxes.jpg"
+  },
+  {
+   "file": "t06-pound.jpg",
+   "credit": "At the Tacoma city pound, 18 February 1922 (cut), Marvin D. Boland, public domain, https://commons.wikimedia.org/wiki/File:1922_Tacoma_City_Pound_Marvin_D_Boland_Collection_BOLANDB5355.jpg"
+  },
+  {
+   "file": "t07-dog.jpg",
+   "credit": "At the Tacoma city pound, 18 February 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Marvin D. Boland, public domain, https://commons.wikimedia.org/wiki/File:1922_Tacoma_City_Pound_Marvin_D_Boland_Collection_BOLANDB5355.jpg"
+  },
+  {
+   "file": "t09-detroit.jpg",
+   "credit": "Campus Martius in Detroit, 1910 to 1920 (cut), Detroit Publishing Company, public domain, https://commons.wikimedia.org/wiki/File:Campus_Martius,_Detroit,_MI.jpg"
+  },
+  {
+   "file": "p7-song-page.jpg",
+   "credit": "Ashton Stevens, Actorviews, 1923, page 230 (cut), public domain, https://archive.org/details/actorviews00asht/page/n248"
+  },
+  {
+   "file": "t13-theatre-door.jpg",
+   "credit": "The New Amsterdam Theatre, 1905 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Detroit Publishing Company, public domain, https://commons.wikimedia.org/wiki/File:New_Amsterdam_Theater_-_42nd_St._-_New_York_City_1905.jpg"
+  },
+  {
+   "file": "t14-audience.jpg",
+   "credit": "The audience at the opening of the Cine Pathe in Rio de Janeiro, 18 September 1907 (cut), photographer unnamed, Arquivo Nacional of Brazil, public domain, https://commons.wikimedia.org/wiki/File:Multitud_en_el_Cine_Pathé_el_18_de_septiembre_de_1907.jpg"
+  },
+  {
+   "file": "p2-not-without-him.jpg",
+   "credit": "O. O. McIntyre, Bits of New York Life, Atlanta Constitution, March 1922 (cut, lines lit), public domain, https://archive.org/details/per_tuskegee-institute-news-clippings-file_necrology_1922/page/n21"
+  },
+  {
+   "file": "p3-never-seriously.jpg",
+   "credit": "O. O. McIntyre, Bits of New York Life, Atlanta Constitution, March 1922 (cut, lines lit), public domain, https://archive.org/details/per_tuskegee-institute-news-clippings-file_necrology_1922/page/n21"
+  },
+  {
+   "file": "p4-walker-notice.jpg",
+   "credit": "Variety, 14 January 1911, page 18 (cut, lines lit), public domain, https://archive.org/details/sim_variety_1911-01-14_21_6/page/n17"
+  },
+  {
+   "file": "p5-one-of-his-lines.jpg",
+   "credit": "The Billboard, 11 March 1922 (cut, lines lit), public domain, https://archive.org/details/per_tuskegee-institute-news-clippings-file_necrology_1922/page/n18"
+  },
+  {
+   "file": "p6-dies-suddenly.jpg",
+   "credit": "The Billboard, 11 March 1922 (cut, lines lit), public domain, https://archive.org/details/per_tuskegee-institute-news-clippings-file_necrology_1922/page/n18"
+  },
+  {
+   "file": "1913-nobody-columbia-1289.mp3",
+   "credit": "Nobody, sung by Bert Williams, Columbia record, 1913, words by Alex Rogers, music by Bert Williams, public domain, https://archive.org/details/BertWilliams"
+  }
+ ]
+}
