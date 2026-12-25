@@ -39,6 +39,8 @@ mistakes.
   worker"); the `opening_image` you still write is not drawn in this style.
 - One operation a scene, simplest first (adding before scaling before multiplying), then a recap that writes one
   worked result per operation.
+- Before the recap, give one new sum of the same kind for the viewer to do alone: the voice says it, the board holds
+  about 3 seconds, then writes the answer step by step.
 - Give a scene with more steps more seconds: about 8 seconds a worked step, its pause included, and about 20 seconds
   more for each new operation's intuition (what it means and how to picture it, see the scriptwriter's part).
 
@@ -91,6 +93,7 @@ mistakes.
 
 - A worked step with no arrow showing which numbers it takes, bands of earlier sums still lit while a later sum is
   worked, an arrow that reads as pointing at the wrong number, or a step written before the voice says it: a fault.
+- A lesson with no new sum for the viewer to do alone before the recap is `missing_step`, `major`.
 - Check that the video has no agenda scene: a route of stops between the intro and the board is `other`, `major`.
 - Check the opening: a photo or a drawn picture behind the title, or the presenter big in the middle instead of in her
   round window at the top right, is `other`, `major`.

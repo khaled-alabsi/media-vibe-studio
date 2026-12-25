@@ -1,5 +1,6 @@
-"""What a program can count in a finished script, before anybody reads it: its thread, turns and open ends, each line's source and
-link, sentences too long for one breath, two in a row that open on a time, and the length of the whole narration."""
+"""What a program can count in a finished script, before anybody reads it: its thread, peak, choice, turns and open ends, each
+line's source and link, sentences too long for one breath, two in a row that open on a time, three in a row that only go on, and
+the length of the whole narration."""
 
 from __future__ import annotations
 
@@ -11,6 +12,8 @@ SCENE_HEADING = re.compile(r"^## (Scene \d+.*)$")
 THREAD_LINE = re.compile(r"^THREAD:\s*(\S.*)$")
 TURN_LINE = re.compile(r"^TURN:\s*(\S.*)$")
 OPEN_LINE = re.compile(r"^LEFT OPEN:\s*\S")
+PEAK_LINE = re.compile(r"^PEAK:\s*(\S+)")
+CHOICE_LINE = re.compile(r'^CHOICE:\s*(?:["“](?P<words>.+)["”]|(?P<none>none in the note))\s*$')
 # `7. She trained at night. (E4, BBC) · cause: "only men flew there"`, with a note such as `(after a pause)` allowed before the words
 SPOKEN_LINE = re.compile(r"""^\d+\.\s+(?:\([^)]*\)\s+)?(?P<words>.+?)(?:\s+\((?P<source>[^·]*)\))?"""
                          r"""(?:\s+·\s+(?P<kind>\w+):\s*"(?P<picked>.*)")?$""")
@@ -31,18 +34,24 @@ SPOKEN_WORDS_PER_SECOND = 2.73                               # speech alone, the
 PAUSE_S = 0.9                                                # what the build leaves after each line, and once more after each scene
 SILENT_S = 5.5                                               # the silent opening of 4 s and the pause before the closing question
 SHORT_LENGTH_S = 176.0                                       # the build refuses 180 s, and a voice's pace can differ by some seconds
+MIN_PEAK_LINES = 4                                           # the concept's "Story technique": the best event, step by step
+MAX_GOES_ON_IN_A_ROW = 2                                     # the concept's "Script validation": `goes_on` is the weakest link
 
 
 def _read_script(script_text: str) -> dict:
     """Give me the script as a project holds it (`thread`, and `scenes` with their `turn` and spoken `animations`), each scene with
     `is_left_open`, each animation with the `source` its line names."""
 
-    script = {"thread": "", "scenes": []}
+    script = {"thread": "", "peak": "", "choice": None, "scenes": []}
     for line in script_text.splitlines():
         if heading := SCENE_HEADING.match(line):
             script["scenes"].append({"id": heading.group(1), "turn": "", "is_left_open": False, "animations": []})
         elif thread := THREAD_LINE.match(line):
             script["thread"] = thread.group(1)
+        elif peak := PEAK_LINE.match(line):
+            script["peak"] = peak.group(1)
+        elif choice := CHOICE_LINE.match(line):
+            script["choice"] = choice.group("words") or ""                              # empty: the note holds no choice
         elif not script["scenes"]:
             continue
         elif turn := TURN_LINE.match(line):
@@ -76,11 +85,36 @@ def _find_line_faults(words: str,
     return fault_list
 
 
+def _find_story_faults(peak_event: str,
+                       choice_words: str | None,
+                       scene_list: list[dict]) -> list[str]:
+    """Give me what is wrong with the script's `PEAK:` and `CHOICE:` lines."""
+
+    animation_list = [animation for scene in scene_list for animation in scene["animations"]]
+    fault_list = []
+    if not peak_event:
+        fault_list.append("there is no `PEAK: <event id>` line under `THREAD:`: name the event told step by step")
+    else:
+        peak_pattern = re.compile(rf"\b{re.escape(peak_event)}\b")
+        peak_line_count = sum(bool(peak_pattern.search(animation["source"])) for animation in animation_list)
+        if peak_line_count < MIN_PEAK_LINES:
+            fault_list.append(f"the peak {peak_event} is told in {peak_line_count} lines, fewer than {MIN_PEAK_LINES}: tell it step "
+                              "by step, and pay with the events that score lowest")
+    if choice_words is None:
+        fault_list.append("there is no `CHOICE:` line under `THREAD:`: write `CHOICE: \"<what could be lost, as spoken>\"` or "
+                          "`CHOICE: none in the note`")
+    elif not any(choice_words.casefold() in animation["words"].casefold() for animation in animation_list):
+        fault_list.append(f"`CHOICE:` quotes {choice_words!r}, which no spoken line says: say what could be lost before the outcome")
+
+    return fault_list
+
+
 def _find_scene_faults(scene_list: list[dict]) -> list[str]:
     """Give me what is wrong with the lines of each scene, and each scene that leaves nothing open for the next."""
 
     fault_list: list[str] = []
     words_before = ""
+    goes_on_count = 0
     for scene in scene_list:
         for number, animation in enumerate(scene["animations"], start=1):
             label = f"{scene['id']}, line {number}"
@@ -88,6 +122,10 @@ def _find_scene_faults(scene_list: list[dict]) -> list[str]:
             fault_list += _find_line_faults(words=words, source=animation["source"], label=label)
             if TIME_OPENING.match(words) and TIME_OPENING.match(words_before):
                 fault_list.append(f"{label} opens on a time, as the line before it does: turn one of them round: {words!r}")
+            goes_on_count = goes_on_count + 1 if animation["link"].get("kind") == "goes_on" else 0
+            if goes_on_count == MAX_GOES_ON_IN_A_ROW + 1:
+                fault_list.append(f"{label} is the third `goes_on` link in a row: give one of the three a cause, a question or a "
+                                  f"contrast from the note, or take it out: {words!r}")
             words_before = words
         if not scene["is_left_open"] and scene is not scene_list[-1]:
             fault_list.append(f"{scene['id']} has no `LEFT OPEN:` line: write what the viewer wonders when it ends")
@@ -131,5 +169,6 @@ def find_script_faults(script_text: str,
         fault_list.append(f"the script lasts about {length_seconds:.0f} s with the pauses of its {line_count} lines, more than "
                           f"{SHORT_LENGTH_S:.0f} s: join two short lines into one, or take out the event with the lowest score")
     fault_list += script_validation_service.list_refusals({"thread": script["thread"], "scenes": scene_list})
+    fault_list += _find_story_faults(peak_event=script["peak"], choice_words=script["choice"], scene_list=scene_list)
 
     return fault_list + _find_scene_faults(scene_list)

@@ -152,8 +152,8 @@ Anti-patterns, never in any video of this style:
   5. **The turning point**: the one event that made the place what it is today: it was found, built, abandoned,
      flooded, protected or opened, or the thing happened that people still tell of.
   6. **Facts**: two or three surprising facts, one scene each.
-  7. **Going there**: whether a visitor may go, how to get there, the best time, what it costs, and what is
-     forbidden. For a place nobody may enter: why, and from where it can be seen.
+  7. **Going there**: at most two sentences: whether a visitor may go, and the one thing they would not expect. For a
+     place nobody may enter: why, and from where it can be seen.
   8. **Ending**: what the place is today, then the closing line in its own last scene: a pause of about 1.5 seconds
      with no words over a new picture of the place, not used before in the video, then one sentence that goes back to
      the opening's fact and says where it stands now. No question to the viewer.
@@ -259,7 +259,7 @@ Anti-patterns, never in any video of this style:
 - Plan the eight parts as scenes, in their order; part 6 is two or three scenes, part 8 two (what the place is
   today, then the closing line's own scene), every other part one.
 - Give the most time to parts 4 and 5, the story: about 60 seconds together. The hook takes about 8 seconds, "Where
-  it is" about 10, "Going there" about 20, the ending about 15.
+  it is" about 10, "Going there" about 8, the ending about 15.
 - Beside each scene, name the clip that carries it, with its seconds. A scene with no clip names the photo the
   camera moves through. Plan the opening cut from the moments the research marked for it.
 - Beside each scene, list the events and the facts of the note it tells, by their ids.
@@ -316,9 +316,9 @@ Anti-patterns, never in any video of this style:
   disaster: "first we explain the solution, then we explain why it work by showing the technical explanation".
 - A legend is told as what people tell, in a sentence that says who tells it, and the documented fact beside it
   comes in its own sentence.
-- "Going there" says what a visitor needs in the order they need it: whether it is open, how to get there, when,
-  what it costs. A place that is closed or unsafe is said to be so, with the reason, and the script never tells a
-  way in. The reason comes from the place's own story, never a danger of the region the story did not cause (Lake
+- "Going there" is at most two sentences: whether it is open, and the one thing a visitor would not expect (of the way
+  there, the time or the price). A place that is closed or unsafe is said to be so, with the reason, and the script
+  never tells a way in. The reason comes from the place's own story, never a danger of the region the story did not cause (Lake
   Nyos: the lake's own warning, never the region's armed fighting).
 - The ending is one closing sentence led to by the story: it goes back to the opening's fact and says where it stands
   now ("Seventy years after the last bomb, the lagoon is quiet again, and its people still cannot come home."). No

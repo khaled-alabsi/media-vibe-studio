@@ -68,6 +68,15 @@ What the narration says and what facts appear.
 1. **Never say what we do not know, did not do or did not measure.** Say what was measured or is known; leave the rest out
    without a word about it: no "not measured", "unknown", "no data", "we did not measure", "we do not know" or any other
    wording of a gap, in a scene, label, title or narration. A part with no number is still drawn when the style asks for it.
+   A "what if" is allowed only about a turn a source says nearly went the other way (an offer first refused, a near
+   miss). Say first what happened or nearly happened. Then one sentence with "if", whose outcome follows by itself from
+   those facts (who says no does not play the part), or is what a source says would have followed (an expert, an
+   inquiry, the person), told as theirs. Never guess what others would have done. A Short holds at most one, a long
+   video at most one a chapter, each one or two sentences under 8 seconds, never in the opening. Never about whether a
+   real person would have lived, died or fallen ill, never about a death by suicide, anyone's guilt, or what somebody
+   felt or wanted, and never in a news video. It stands over the real photo of that moment; no drawing, film or map
+   shows what did not happen. ❌ "If he had said no, the film would have failed." ✅ "If he had kept saying no, he
+   would never have played that part."
 
 2. **A title names the thing as it is, and nothing is a teaser.** The owner's rule: you cannot make a teaser, so you
    never try. A teaser is a part or a line made to catch the viewer before anything is said (a question only there to

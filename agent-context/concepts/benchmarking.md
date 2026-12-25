@@ -9,7 +9,8 @@ its own (`review`), not for a lesson that teaches a skill (`teaching`), not for 
 Every video of this concept:
 
 - Opens on the task every contender was given, said once, in plain words, before any result.
-- Then names the contenders and the ranking: the best and the worst by name, before any detail.
+- Then names the contenders and what is at stake. In a wide video the winner is named when the results have shown it; a
+  Short says it in its first 3 seconds (constitution rule 8).
 - Checks every contender against the same criteria, in the same order, so the viewer compares like with like.
 - Gives every contender a part of the same shape, so a contender added later looks like the ones before it.
 - Says only what the benchmark's notes say: the marks, the numbers, what was seen. Never invents a result, and never

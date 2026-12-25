@@ -114,10 +114,6 @@ mistakes.
   the strip's roles while it rolls. ✅ A silent strip, then "You know him as Dawson Leery, from Dawson's Creek", and a
   rail sentence that names two more works. The owner, of a Short with a spoken line over the strip: "No speaking in the
   intro film strip. Make the rule."
-- A hook names a film, then says more about the actor in a new sentence. ❌ "You know him as Colonel Kilgore of
-  Apocalypse Now, who loved the smell of napalm in the morning." ✅ "You know him as Colonel Kilgore of Apocalypse Now.
-  Kilgore is the man who loved the smell of napalm in the morning." The owner heard the first as a new sentence starting
-  at "Now, who loved".
 - A life on the reel is a story, never one fact per picture. ❌ "In nineteen fifty-one he joined the Air Force, for
   four years. He was so shy that he tried a play, just to get over it. In nineteen sixty-two came War Hunt." The owner:
   "it's not natural. It's just a throwing fact without a smooth transition". ✅ Each sentence starts from the one before
@@ -130,42 +126,20 @@ mistakes.
   are those filmmakers? ... this is important information and you just omitted it." ✅ "The brothers Denis and Terry
   Sanders happened to see him in a community play, and asked him to be in their war film." The names were in the
   actor's own interview.
-- A cause leads to its effect in words the viewer hears, and the outcome is told. ❌ "He met Sarah Fisher, and he was
-  so stunned that he called his pick-up line the worst ever." The owner: "what is the relation between getting stunned
-  and the feeling the pick-up line is bad". ❌ "His opening line came out badly, the worst pick-up line ever, he said
-  later. It still worked." The owner: "What?" ✅ "He met Sarah Fisher. He was so stunned by her that he made a mess of
-  his first words to her. He later called them the worst pick-up line ever. Even so, the two of them became a
-  couple."
 - No set phrase stands in for what happened. ❌ "The part cost him, because for eight years he was away from his
   daughters." The owner: "Bad wording". ✅ "His work as Giles kept him far from home. For eight years he was away from
   his daughters for months at a time, so he flew home every few weeks."
 - What the family said after the death comes with that occasion. ❌ "His daughters said his work will live on." The
   owner: "Said up on what?" ✅ "When they announced his death, his daughters said that he will live on in his shows and
   in the audiences who love them."
-- A death beside another death says one caused the other. ❌ "In December twenty twenty-five Sarah died suddenly, and
-  six months later Anthony Head died of pneumonia." The owner: "Where is the cause and effect and relationship?" ✅
-  Her death is told where her story is told, with what she was to him, and his death stands on its own.
 - The actor's children are all named, with their number. ❌ "Their daughter Emily grew up to be an actress." for a
   man with two. ✅ "They had two daughters, Emily and Daisy, and both grew up to be actresses."
 - An advert is shown by its own product or by the other person in it. ❌ A plain cup of coffee for the Gold Blend
   adverts.
-- Every sentence answers what and why. ❌ "In nineteen seventy he phoned Altman, and the next day he was in MASH."
-  The owner: "Someone called him and the other day he is in MASH. There is no context here. What is MASH? Why he is in
-  MASH?" ✅ "He had not seen the director Robert Altman for a couple of years. He was writing something, and phoned
-  Altman to hear what he thought of it. Altman was choosing the actors for MASH, a comedy about army surgeons in the
-  Korean War. The call reminded him of Skerritt, and the next day Skerritt had a part." The whole story was in the
-  actor's own interview, and the research had kept only the call and the part.
 - A film says what it is about, and a no says why. ❌ "Years later came Alien, with no director and little money,
   and he passed." The owner: "you didn't say what is alien ... what is about ... why did he pass? ... why the alien
   didn't have money or director." ✅ Say first that it is a film about a space crew hunted by a creature, then that the
   script looked like a cheap film to him, with no director yet, and what changed that.
-- A dinner or a meeting says how the actor came to be there and what came of it. ❌ "Away from the cameras, in
-  Seattle, he had dinner with twelve soldiers still troubled by war." The owner: "where is the context of that?" ✅
-  "He also ran a film school, which taught people to write stories. At a dinner he then met soldiers back from Iraq,
-  so hurt that they could hardly say hello, and he wondered whether writing could help them." The dinner was not in
-  Seattle: that was the school.
-- An offer is accepted or rejected. ❌ "... the money grew, and Skerritt said yes." The owner: "it's not marriage to
-  say yes or no." ✅ "... the money grew, and Skerritt accepted."
 - The actor's own clip says something worth hearing, and keeps its short introduction (what it is about, then the
   clip), which the owner called very good. ❌ A story of being invited to dinner by six women, "as long as I kept my
   mouth shut". ✅ What he told the room about every person: an experience that is theirs alone, and that has value.
@@ -177,9 +151,6 @@ mistakes.
   "Scriptwriter"). ❌ "That scene got him Hawkeye, the army surgeon in MASH. It made him a star in nineteen seventy." What
   MASH is about and what Hawkeye is like is never said, and the owner asked for it a second time. ✅ "MASH is a comedy about
   surgeons near the front of the Korean War. He was Hawkeye, who operates all day and jokes to stay sane. It made him a star."
-- No comparison in the narrator's voice. ❌ "So he followed the director like a puppy." The owner: "if it's not someone
-  said that, you never use it yourself". ✅ "He later said he followed the director like a puppy", only when the
-  research shows he said it.
 - Keep the personal stories: the few beers with friends before an actor joined the air force is what the owner liked
   ("There is more personal information which I like, like the beer stuff"). Tell each one linked and whole.
 - Never take a fact, a name, a year or a sentence from the example. The template's placeholder sentence of a scene
@@ -187,12 +158,12 @@ mistakes.
 - Tell how a known person described the actor, from the research note, positive words only: say who said it and
   when, in the narrator's words ("When he won the award, the director called him ..."). Put it on a quote card only
   when the words hold a moment a viewer remembers (constitution rule 43); a bare "he is great" stays in the narrator's
-  sentence. Never a negative or harmful description.
+  sentence. Never a negative or harmful description, and never one person's praise right after another's.
 
 ## Fact critic
 
-- Refuse as `major` a negative or harmful description of the actor by anyone, and a script that leaves out the
-  positive descriptions the research note holds.
+- Refuse as `major` a negative or harmful description of the actor by anyone, a script with no positive description at
+  all when the research note holds one, and more than one praise in a row.
 
 ## Scene plan
 

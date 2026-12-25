@@ -14,11 +14,13 @@ from services import script_check_service
 SCRIPT = """# Script draft 1
 
 THREAD: she wanted to fly, only men flew there, and it cost her a leg.
+PEAK: E2
+CHOICE: "He caught me every time"
 
 ## Scene 1: the circus (1960)
 
-1. She joined a circus to fly. (E1)
-2. But only men flew there. (E1, BBC) · contrast: "to fly"
+1. She joined a circus to fly. (E1, E2)
+2. But only men flew there. (E1, E2, BBC) · contrast: "to fly"
 
 TURN: from a wish, to a closed door.
 LEFT OPEN: what does she do now?
@@ -63,11 +65,34 @@ def test_faults_a_checker_found_by_reading_are_counted_by_the_program_defect():
     _check_one_fault("a scene with no turn", _find_faults("TURN: from a wish, to a closed door.\n", ""), "`turn`")
     _check_one_fault("no thread", _find_faults("THREAD: she", "She"), "`thread`")
     _check_one_fault("a link to words the line before does not say", _find_faults('contrast: "to fly"', 'contrast: "to swim"'), "to swim")
-    _check_one_fault("a line with no source", _find_faults("there. (E1, BBC) ·", "there. ·"), "names no event")
+    _check_one_fault("a line with no source", _find_faults(" (concept's ending)", ""), "names no event")
     _check_one_fault("a sentence over 15 words",
                      _find_faults("So she trained at night with Paul.", "So she trained at night with Paul, who had come to the circus from a "
                                   "small town in the north."), "20 words")
     _check_one_fault("more words than the time holds", _find_faults(narration_seconds=10), "more than the 22")
+
+
+def test_the_best_event_is_told_in_at_least_four_lines():
+    _check_one_fault("no peak named", _find_faults("PEAK: E2\n", ""), "`PEAK:")
+    _check_one_fault("a peak told in two lines", _find_faults("PEAK: E2", "PEAK: E1"), "2 lines")
+    _check_one_fault("E1 is not E12", _find_faults("PEAK: E2", "PEAK: E"), "0 lines")
+
+
+def test_the_choice_line_stands_in_the_spoken_words_or_says_the_note_holds_none():
+    _check_one_fault("no choice line", _find_faults('CHOICE: "He caught me every time"\n', ""), "`CHOICE:")
+    _check_one_fault("words no line says", _find_faults('CHOICE: "He caught me every time"', 'CHOICE: "she could lose a leg"'),
+                     "she could lose a leg")
+    none_list = _find_faults('CHOICE: "He caught me every time"', "CHOICE: none in the note")
+    harness.check("a note with no choice passes", none_list == [], str(none_list))
+
+
+def test_three_lines_in_a_row_that_only_go_on_are_named():
+    two_list = _find_faults('cause: "only men flew there"', 'goes_on: "only men flew there"')
+    harness.check("two in a row are no fault", two_list == [], str(two_list))
+    changed = (SCRIPT.replace('contrast: "to fly"', 'goes_on: "to fly"')
+               .replace('cause: "only men flew there"', 'goes_on: "only men flew there"'))
+    _check_one_fault("the third is named, across the change of scene",
+                     script_check_service.find_script_faults(script_text=changed), "Scene 2: the night (1962), line 2")
 
 
 def test_two_lines_in_a_row_that_open_on_a_time_are_named():
@@ -115,8 +140,10 @@ def test_a_short_cut_into_many_lines_is_too_long_defect():
     # after each line and each scene was not counted.
     # Fix: the check adds the pauses, so the same number of words passes in few lines and is named in many.
     sentence = "She trained at night with Paul over the ring."                                     # 9 words
-    head = "THREAD: she wanted to fly.\n\n## Scene 1: the night\n\nTURN: from a wish, to a partner.\n"
+    head = ("THREAD: she wanted to fly.\nPEAK: E2\nCHOICE: none in the note\n\n## Scene 1: the night\n\n"
+            "TURN: from a wish, to a partner.\n")
     link_list = [""] + [' · goes_on: "with Paul"'] * 39
+    link_list[2::2] = [' · cause: "with Paul"'] * len(link_list[2::2])                          # never three goes_on in a row
     many_text = "\n".join(f"{number}. {sentence} (E2){link}" for number, link in enumerate([*link_list, link_list[-1]], start=1))
     few_text = "\n".join(f"{number}. {sentence} {sentence} (E2){link}" for number, link in enumerate(link_list[:20], start=1))
     _check_one_fault("369 words in 41 lines are too long", script_check_service.find_script_faults(script_text=head + many_text),

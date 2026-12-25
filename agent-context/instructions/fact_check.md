@@ -59,6 +59,13 @@ tickets"). A small word of the paragraphs that the animation drops ("partly", "a
 - **Check the order of two events against their days.** At each "after", "then", "later" and "before", hold the days of both
   events side by side, also when they stand in two scenes. "After those prizes" is a `wrong_fact` and `major` when one of the
   prizes came later in that year; the `fix` leaves the order out.
+- **Check that measured numbers are not read out as a table.** Three sentences in a row that each only read a measured
+  value, with nothing on what it changes for the viewer, are `other` and `major`; the `fix` keeps the value the viewer
+  can feel and leaves the rest on the screen.
+- **Check every "if", "would", "could" and "might"** that tells what did not happen (constitution rule 1). Name the
+  source line of the real turn, and why the outcome follows by itself or which source says it would have followed. When
+  you cannot, or a ban of rule 1 holds, or the video has more of them than rule 1 allows, it is `wrong_fact` and
+  `major`.
 - **Check that a measured comparison names what was held fixed.** In a video of measurements, an animation that
   compares two settings (one card against two) without saying the settings both ran with (the main memory size, the
   build) is a `missing_step` and `major` when the records hold that comparison at more than one value of them. A

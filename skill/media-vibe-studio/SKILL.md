@@ -144,9 +144,10 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
      the person before the photos, and give a found one a sentence of the story it shows:
      `flow/research-enhancement.md` holds `Recording of the person: media/<file>`, and the file is in the video, or
      `Recording of the person: none, searched <places and words>`.
-   - **Count the script before anybody reads it:** `mvs check-script <script.md>` names each line with no source, a link that is
-     not in the line before, a sentence over 15 words, two lines in a row that open on a time, a script too long, and a
-     sentence another finished video of the same person already says.
+   - **Count the script before anybody reads it:** `mvs check-script <script.md>` names a missing thread, peak, choice, turn
+     or open line, each line with no source, a link that is not in the line before, a sentence over 15 words, two lines in a
+     row that open on a time, three `goes_on` links in a row, a script too long, and a sentence another finished video of
+     the same person already says.
    - **A `program` step** is the program's tool, called by you: the voice and the scenes are made and the video joined
      by the build below.
 6. **Read the words as a viewer first.** Before every build, run `mvs check-story

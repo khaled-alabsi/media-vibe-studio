@@ -162,7 +162,9 @@ when it is relevant to your work. The constitution's opening says what this file
   a sixth time in a finished actor Short whose words had passed every check, and the owner: "this mistake happen all the
   time ... It seems like all workers ignore it." The who-is concept now has a step of its own for it, "Script validation".
   Its `link` on a line can be filled in without mending the words: cover the field, read the two lines aloud, and mend the
-  words when you do not hear the link.
+  words when you do not hear the link. A rule that no line of the script file showed was skipped again and again, so
+  the script file holds `THREAD:`, `PEAK:`, `CHOICE:`, `IF:`, and on each scene `TURN:` and `LEFT OPEN:`: fill each
+  from the research before the first spoken sentence, never after.
 - A bare event slips through a script that was checked sentence by sentence: "he had dinner with twelve soldiers"
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write

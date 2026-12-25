@@ -119,8 +119,9 @@ and maybe relationship to another topic, correlation with another stuff."
 2. **Fill each event, one at a time.** What happened, why, who took part, what came of it for the people and the
    place, the numbers with their sources, and the media that show it (clips, photos, recordings, maps), each with its
    licence. An event is full when each of these has an answer with a source.
-3. **Links.** For each event, which events it caused or came from, and what it shares with another (a person, a
-   place, a decision). The script's transitions come from these links.
+3. **Links.** For each event, which events it caused or came from, each with the source that says so, or `no link
+   found`, and what it shares with another (a person, a place, a decision). Never write a link that no source says.
+   The script's transitions come from these links.
 4. **Loop.** After each pass, list the thin events (an answer missing, no picture) and search again for those only,
    until each is full or marked "not to be told" with the reason. A long video needs about 60 to 90 free pictures and
    clips: when Wikimedia Commons' search refuses, list its categories (the place, its history, the people and the

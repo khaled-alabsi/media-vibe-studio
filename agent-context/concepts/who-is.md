@@ -138,9 +138,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   3. **Where it started**: childhood or origin, with the place and the year.
   4. **The turning point**: how and when the big thing began.
   5. **How they grew**: the character, a failure and what the person did next.
-  6. **Facts**: two or three surprising facts, one scene each.
-  7. **Honour**: what the person gave, as the world honoured it: titles, awards, and what their peers said of them,
-     each from the research note. **Why:** the owner: "find aspect of his life or work to honor it, to honor
+  6. **Surprising facts** have no scene of their own: tell each where it happened in the story, as the reason, the
+     obstacle or the result of an event. A fact that fits nowhere stays out.
+  7. **Honour**: what the world gave the person, told as the answer to what they wanted, in two or three sentences,
+     with one person's praise and the moment it speaks of, each from the research note. **Why:** the owner: "find aspect of his life or work to honor it, to honor
      contribution ... as it's an important person that we picked."
   8. **Ending**: what the person left behind, and one question to the viewer for the comments. Its title and words
      never rank a person's worth ("why he matters", "an important man"): every person matters. **Why:** the owner, of
@@ -226,11 +227,18 @@ each into the outline:
    into an event that turns.
 3. **Give every fact a job**, and write the job beside it: the thing in the way, the reason somebody acts, what can be
    lost, or what came of it. A fact with no job stays out, however true it is.
-4. **Make the viewer want a fact before you give it.** First the trouble or the question, then the fact that answers it.
+4. **Show the choice before the outcome.** First the trouble or the question, then the fact that answers it. At the
+   turning point, say first what the person could have done and what could be lost, then what they did, then what came of
+   it. Take both sides from the research note; when the note holds no choice, show the thing in the way. ❌ "She turned
+   the job down and later took it." ✅ "The job had no pay yet. So she said no." In every story, look for a turn that
+   nearly went the other way, and tell it with "if" when the sources hold one (constitution rule 1).
 5. **Let something come back.** Take one person, wish, thing or sentence from early in the story, and find where the note
    brings it back, changed, near the end.
 6. **Plan each change of scene as a pair**: the thing the last sentence leaves open, and the same thing in the first
    sentence of the next scene.
+7. **Tell your best moment slowly.** Take the event with the highest score and tell it step by step, in at least four
+   short sentences: where the person is, what they did, what happened then, how it ended. Pay for it with the events that
+   score lowest. ❌ "A fall ended her act." ✅ The four steps, one sentence each.
 
 ❌ "In nineteen sixty she joined a circus. In nineteen sixty-two she married Paul. In nineteen sixty-five she fell." ✅ She
 joined a circus to fly, but only men flew there. So she trained at night with Paul, who caught her, and she married him.
@@ -252,8 +260,8 @@ Then, one evening, he did not catch her. The facts are the same, and each one no
 - A scene you plan whose events have no usable picture gets one now: search and fetch it ("Fetch a missing picture the
   moment a step finds it missing"), and only when nothing is found keep the event on the gap list.
 - A scene's `kind` is a first guess at its tool. The scene plan chooses the tool after the voice exists.
-- Plan the eight parts above as scenes, in that order; part 6 is two or three scenes, part 8 two (what the person left
-  behind, then the question's own scene), every other part one.
+- Plan the eight parts above as scenes, in that order; part 6 has no scene, part 8 two (what the person left behind,
+  then the question's own scene), every other part one.
 - Plan the three best-known works into these parts, each with two or three sentences of its own (the "Scriptwriter" part says what
   they tell), and write beside each which event of the life it belongs to.
 - Give the most time to parts 3, 4 and 5, the life story: about 30 seconds each. The hook stays under 5 seconds, the
@@ -274,6 +282,11 @@ Then, one evening, he did not catch her. The facts are the same, and each one no
 These hold for the script step in every style of this concept: how you lead from one sentence and one scene to the next, and
 how you build a fact into the story.
 
+- Under `THREAD:` the script file holds three lines. `PEAK: <event id>` names the event told step by step ("Story
+  technique", step 7), and each of its lines names that id as its source. `CHOICE: "<what could be lost, as spoken>"`
+  quotes the words said before the outcome, or reads `CHOICE: none in the note` (step 4). `IF: "<the sentence as
+  spoken>"` quotes the "what if" (constitution rule 1), or reads `IF: no source holds such a turn`: look for one in
+  every script, and use it when the sources hold it.
 - Open a sentence on what the one before ended on, and end it on what is new. The next sentence takes that up. ❌ "She
   bought a boat. A storm sank the harbour's fleet that winter." ✅ "She bought a boat. The boat was three months old when a
   storm sank it."
@@ -335,6 +348,8 @@ do you tell me this now?" or could stop watching.
   - `question`: the sentence before makes the viewer ask, and this one answers;
   - `contrast`: this one goes against the sentence before, as the facts do;
   - `goes_on`: the same person or thing goes on, for a reason the viewer knows.
+  `goes_on` is the weakest link: after two in a row, the next line has a cause, a question or a contrast, or one of the
+  three goes.
   A year, "then", "later" or "also" is none of them. Nor is a word that both sentences hold with another meaning ("her own
   belief", then "his own car"): the thing itself must go on. A sentence you could swap with its neighbour is a thrown fact.
 - For every change of scene: what does the last sentence leave open, and does the first sentence of the next scene take up
@@ -349,9 +364,10 @@ do you tell me this now?" or could stop watching.
   right one?
 - For every death: do the words say plainly that the person died, and why ("Script technique")?
 
-Then run `mvs check-script <the script file>`. It counts what a program can count: the thread, turn and open lines, a source for
-every line, link words that do not stand in the line before, sentences over 15 words, two lines in a row that open on a time,
-the length, and each line that another finished video of the same person says too. Mend until it names nothing. **Why:** 13 rounds of the words rule check on two scripts found 67 broken rules, and 41 were
+Then run `mvs check-script <the script file>`. It counts what a program can count: the thread, peak, choice, turn and open
+lines, a source for every line, link words that do not stand in the line before, sentences over 15 words, two lines in a row
+that open on a time, three `goes_on` links in a row, the length, and each line that another finished video of the same person
+says too. Mend until it names nothing. **Why:** 13 rounds of the words rule check on two scripts found 67 broken rules, and 41 were
 of four kinds: a claim stronger than its source (17), what a program can count (11), reported words with no word on when they
 were said (7) and a pointing word with nothing to point at (6). Each round cost a fresh checker's whole reading.
 
@@ -740,6 +756,9 @@ you found: the scene, the old words, what was wrong, the new words.
   link to its file in `media/` (a photo as a picture, `![name](media/name.jpg)`), with one sentence on what it shows, a link to
   its description and the address it was found at. An item that is not free stands there as a link, marked so. When nothing
   shows the event, the section says so.
+- **Link the events.** For each event, write which event led to it and which it led to, each with the source that says
+  so, or `no link found`. Search again for the links of the events that will score highest. Never write a link that no
+  source says.
 - Search for the person's stories as much as for the facts of their career: personal aspects, personal scandals,
   personal motivation, personal stuff. Each goes into the research note as an event, with its source. **Why:** the
   owner: "I want to focus on more stories ... This is what is interesting for the people more than uninteresting
@@ -967,6 +986,13 @@ you found: the scene, the old words, what was wrong, the new words.
 
 ## Words rule check
 
+- **First say where you would stop watching.** Before you open any rule file, read the spoken words once, as a viewer
+  with a thumb on the screen. Write each place where you would swipe away and why, each as one `broken` line. Then read
+  the rules.
+- Refuse as `major`: a `PEAK:` line that does not name the highest ranked event, or that event told as a summary; an
+  outcome said before its choice; a script with no `IF:` line; a scene whose sentences could change order; a second
+  praise of the person; and, in a script file that names no link kinds, three lines in a row where the same person only
+  goes on.
 - Run this step on the finished script, before any voice is made, with a fresh subagent that wrote none of it, and
   give it this part as its instruction. It reads the constitution, this concept, the style, the taste,
   `instructions/script.md` and `instructions/fact_check.md` to their last line, and checks every rule about words against

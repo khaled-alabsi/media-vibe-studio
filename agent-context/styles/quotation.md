@@ -91,7 +91,7 @@ Anti-patterns, never in any video of this style:
   2. **Who said it, and when** (about 10 seconds): the name, the year, the place, and to whom the words were said
      (`footage_mix`: a photo of the person from the time of the words fills the screen, and `texts` write the name and
      where in a plain label, each at its word). It ends on the bridge of the Scriptwriter part: the sentences that
-     answer what the words left open and say what the story explains next. Never a clapperboard or a camera viewfinder in any scene: the owner,
+     answer what the words left open. Never a clapperboard or a camera viewfinder in any scene: the owner,
      of `set_take` in this part, "Also replace this movie scene tag. Or remove it." The build refuses that tool here.
   3. **The story behind it** (about 50 seconds): what led to the words: the people, the trouble, the day. Told as a
      story with a thread, never as a list of facts.
@@ -290,15 +290,15 @@ has. A new design joins the list (`video_designs` in `quotation.workflow.json`) 
 - **After who said them, write a bridge before the story starts**: one or two sentences that answer what the opening
   words leave open in the listener's head (which door, which room, who "the one with the problem" is) and say where
   the words come from, so the first sentence of the story continues from them. The opening words raise questions on
-  purpose; the bridge names the thing in plain words, says what the story will explain, and never starts the story
-  itself. Before you write it, list the questions a viewer who has heard only the words asks, and give the bridge one
+  purpose; the bridge names the thing in plain words, and never starts the story itself. It answers with facts: no
+  sentence of it speaks of the story, the video or what comes ("this story tells", "to understand it", "we go back"). Before you write it, list the questions a viewer who has heard only the words asks, and give the bridge one
   sentence for each. The owner, of an opening on "the other side of the door": "I don't understand this transcript about
   door closing ... I want smooth transition between the quotations that open too much question in listener head, and
   then after it should come a transition or preparation for the explaining where this comes from."
   ❌ "He said it to Time magazine in nineteen ninety-six. The door in his words was one he closed in his Superman
   years." The first sentence of the story answers a question the viewer has not been told is the question.
-  ✅ "He said it to Time magazine in nineteen ninety-six. He meant the door of a hospital room. To understand it, we go
-  back to nineteen seventy-eight, when he first played Superman."
+  ✅ "He said it to Time magazine in nineteen ninety-six. He meant the door of a hospital room. It began in nineteen
+  seventy-eight, when he first played Superman."
 - You write the words and read them aloud as a whole yourself. A script patched sentence by sentence by critic rounds is
   read from its first word again after the last patch, as one story, before any voice is made. The owner, of such a
   script: "it's very ridiculous ... dispatch agent that criticize them then fix them, fix the script, just make no
@@ -346,8 +346,8 @@ has. A new design joins the list (`video_designs` in `quotation.workflow.json`) 
   question, and refuse the video when either has nothing to say.
 - Refuse as `major` a part 2 with no bridge: write the questions a viewer who has heard only the opening words asks
   (which door, which room, who), and read the sentences between the words and the first sentence of the story for an
-  answer to each and for a line that says what the story explains; refuse the video when a question has no answer
-  there, or when the first sentence of the story answers something the viewer was never told to ask.
+  answer to each; refuse the video when a question has no answer there, when a sentence there speaks of the story or
+  the video, or when the first sentence of the story answers something the viewer was never told to ask.
 - Refuse as `major` a person or an event the card's words do not hold for: write what the words say in one sentence, list every
   person and event of the script, and write beside each how that sentence is true of them, without widening any of its words
   ("gone" said of the dead is not true of a father who left). So is one person's story told in two separate places.

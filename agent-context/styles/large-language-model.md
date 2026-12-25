@@ -90,8 +90,8 @@ mistakes.
      to each score, a place number on each board (`rank_medals`) and the winner lit. For a fighting-game feel,
      `arcade` gives 8-bit letters, square boards, health bars and a slanted split screen; the music is the library's
      `cyberpunk-synthwave-loop` (the owner chose it over the 8-bit loop). The words are plain, never fight words ("round one", "round two", "Fight!", "K.O." looked
-     silly to the owner), and no crown is lit when the first build ties or trails: the words say who is ahead and then
-     what comes next. The model set against Claude Haiku is the best local model (today HotRod IQ3_S), chosen from the
+     silly to the owner), and no crown is lit when the first build ties or trails: in a Short the words say who is ahead and
+     then what comes next. The model set against Claude Haiku is the best local model (today HotRod IQ3_S), chosen from the
      benchmark results, never a weaker one. Three to five models: `lineup`. For four or five,
      `fullscreen` shows each model's recording edge to edge in turn (full screen means no title and no margin, the
      name small in a corner), and the `overview` step ends it with every model as a small square on one screen. Each
@@ -136,8 +136,7 @@ mistakes.
      sizes come from the machine's records, one decimal. One scene
      shows the measured reading and writing
      speed for each context size, from the benchmark records, never a guess. One idea per scene; never the whole task
-     squeezed into one sentence over another picture. Then the models by name, and the winner and the loser in one
-     sentence each.
+     squeezed into one sentence over another picture. Then the models by name.
   2. The ranking table: one `results_table` scene with every model and its count of branches per mark, the winner's row
      first.
   3. The other numbers the notes give for every model (build time, tests passed, tokens used and the like): one
@@ -180,8 +179,8 @@ mistakes.
   after it, so a sentence joined to the next by "and" or a comma runs on with no pause.
 - The opening says the task first, in plain words a viewer who never read the request follows: "I gave every model the
   same task: build a purchase-request app where a request goes through approvals, budgets, an order and an invoice."
-  Then the models, then the result: "Four models took part. <model> did best. <model> did worst." Never a long welcome
-  before the task.
+  Then the models ("Four models took part."). The winner waits for the ranking table; a Short says it in its first 3
+  seconds (constitution rule 8). Never a long welcome before the task.
 - A model card is said in one sentence: its rank, its name and its verdict ("In second place, <model>. Its app works,
   but checkout is broken.").
 - A branch card is said in one sentence: its number, its name and its mark in the notes' word ("Branch two, checkout.
@@ -210,6 +209,7 @@ mistakes.
   claim the notes do not give is `major`.
 - Check that the ranking follows the notes, or without a ranking in the notes, the count of branches that work, then the
   count that work partly; and that the models' parts come in that order.
+- Refuse as `major` a wide video that names the winner or the loser before its ranking table is on the screen.
 - Check that the marks in the opening, the ranking table, each model card, each branch card, the points and the score
   card are the same mark for the same model and branch.
 - Check that every model has the same branches in the same order, every branch the task names is in each model's part,
@@ -400,7 +400,8 @@ mistakes.
   ranking table, the points and the score card.
 - Listen to the video: the music is low under the voice and never covers a word, a scene that arrives makes no sound, the
   two dings fall on the winner's rows, and every model's name is said the same way each time.
-- Check that the video opens on the task and the ranking, that every model has good and bad points, and that it ends on
+- Check that the video opens on the task, that the ranking table comes before the models' parts, that every model has
+  good and bad points, and that it ends on
   the score card and the winner named again.
 
 ## The owner's fourth round of feedback (recorded in his words in the task)

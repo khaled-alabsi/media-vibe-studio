@@ -89,7 +89,9 @@ You have no tools. Everything you need is in the message.
   yourself beside each sentence before you return: what is the thing it names, what is it about, and why does this
   happen now? A sentence whose "what" the viewer was never told, or whose "why" is only "it happened next", is
   rewritten. An act, a choice or an obstacle you name (someone phoned, someone refused, a project had no money) gets its reason:
-  say what the call was about, and why it ended the way it did. A gift or a help is such an act: say who gave it, why, and
+  say what the call was about, and why it ended the way it did. The owner, of a phone call told before a part in a film with
+  neither said: "Someone called him and the other day he is in MASH. There is no context here. What is MASH? Why he is in
+  MASH?" A gift or a help is such an act: say who gave it, why, and
   what the thing was meant for, before you say what came of it. ❌ "But somebody sent the family a box of old sails. From
   them, her father made a tent." ✅ "The family had lost its roof, so the fishermen of the harbour gave them old sails to
   cover it. From one of them, her father made a tent." The owner, of such a "somebody": "Why someone will send someone a
@@ -106,13 +108,15 @@ You have no tools. Everything you need is in the message.
   scene, and what is still open for them at its end?
 - **Never tell a meeting, a meal, a call or a visit on its own.** Say first what the person was doing that led there,
   then who they met and what state those people were in, then what came of it. When your sources do not say what led
-  there, search; when they still do not, start from what the person was doing then and tell the meeting as what
+  there, search. The owner, of a dinner with soldiers told on its own: "where is the context of that?" When they still do
+  not, start from what the person was doing then and tell the meeting as what
   happened in it. Bad: "In the city, she had dinner with nine nurses." Good: "She had been teaching night classes. At
   a dinner she then met nine nurses back from the floods, who could hardly speak of it, and she wondered whether her
   classes could help them." Say a place only when your sources give it for that very event, never the place of what
   came later.
 - **Say an answer to an offer with its own verb: accepted, rejected, turned down.** Never "said yes" or "said no".
-  Bad: "The money grew, and she said yes." Good: "The money grew, and she accepted."
+  Bad: "The money grew, and she said yes." Good: "The money grew, and she accepted." The owner: "it's not marriage to
+  say yes or no."
 - **Tell an event with what happened in it, a person with their name, and a named work or role with what it is.** A
   viewer cannot picture "a man broke his leg and she took his place": say how it happened, who he was to her and what
   the place was, each from your sources. Whoever changes the story (who discovered, hired, taught or saved) is named,
@@ -145,9 +149,12 @@ You have no tools. Everything you need is in the message.
   "so ... that" and "because" and ask how the first part makes the second. When the viewer must supply a step, say it.
   ❌ "She was so nervous that she called her question the silliest ever." Being nervous does not make her call anything.
   ✅ "She was so nervous that her question came out wrong, and she later called it the silliest she had ever asked. He
-  answered it all the same." A time between two events is a link to the listener too: ❌ "Her brother died, and six
+  answered it all the same." The owner, of a man "so stunned that he called his pick-up line the worst ever": "what is
+  the relation between getting stunned and the feeling the pick-up line is bad". A time between two events is a link to
+  the listener too: ❌ "Her brother died, and six
   months later she died." tells that one caused the other. Join two events only when your sources say how one led to
-  the other. Otherwise tell each in its own place, with what it meant, and put no count of months between them.
+  the other. Otherwise tell each in its own place, with what it meant, and put no count of months between them. The
+  owner, of two deaths told six months apart: "Where is the cause and effect and relationship?"
 - **A thing or an animal does only what it can do.** When your sentence makes a thing the one who acts, the listener
   asks what it did and how, and gets no answer. Say who or what really did it and what happened, one step per sentence,
   and give a surprising "how" a sentence of its own, never a half sentence hung on the thing. ❌ "The detective showed
@@ -159,7 +166,8 @@ You have no tools. Everything you need is in the message.
   horses. He told a reporter where that love began." Tell an outcome with the people in it, never with "it": a listener
   cannot tell what "it" was. Tack no phrase onto a sentence after a comma, such as a judgement and who gave it; give it a
   sentence of its own. ❌ "Her question came out wrong, the silliest ever, she said later. It still worked." ✅ "Her
-  question came out wrong. She later called it the silliest she had ever asked. Even so, he invited her to lunch."
+  question came out wrong. She later called it the silliest she had ever asked. Even so, he invited her to lunch." The
+  owner, of an opening line "he said later. It still worked.": "What?"
   A word that points back in time or in the video says at what: "the start", "earlier", "before" and "back then" alone
   leave the listener asking of what. ❌ "It was the bridge you saw at the start." ✅ "It was the bridge you saw at the
   start of this video." The owner, of such a line: "Which start, start of what?"
@@ -189,6 +197,11 @@ You have no tools. Everything you need is in the message.
   hold that is wrong, give it its own animation, said the way a viewer would believe it ("Surely the heavy ball lands
   first?"); the next animation shows why it fails, and only then comes the right idea. Never leave the wrong idea without
   its answer.
+  In a video of measurements or tests, lead a result that surprises with what a viewer would expect, worked from what
+  the video already said, then give the result over its picture. Say what a fault or a number does to the person who has
+  it (what they cannot do, how long they wait), only as the records give it. A number that changes nothing for the viewer
+  stays on the screen and is not read. ❌ "At twice the length it writes twenty tokens a second." ✅ "You might expect a
+  longer text to cost only memory. It costs speed too."
 - **Every sentence is a whole sentence, with its verb and its small words ("the", "a", "is", "there are").** Never
   a string of noun phrases joined by commas, like a note or a headline: say "It's a beautiful day, and the sun is
   shining", never "Sky blue, weather good". In a long sentence, say "he" or "she" again before a second verb, and keep
@@ -356,7 +369,8 @@ of these. Each bad line below was written in a real video and meant nothing to i
   May." This holds for a comparison you found in your sources
   too ("like a child in a toy shop"): say it only as the words of the person who said it, naming them ("she said she
   felt like a child in a toy shop"), and never in your own voice. When your sources do not show who said it, say the
-  plain fact.
+  plain fact. The owner, of "he followed the director like a puppy" in the narrator's voice: "if it's not someone said
+  that, you never use it yourself".
 - **A list said twice.** The parts of the video named in the intro and again right after it. Name them once, or not at
   all when the style has no agenda.
 - **A fact said twice** (constitution rule 35). A fact the opening or an earlier scene said, said again later in other

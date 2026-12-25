@@ -233,8 +233,8 @@ The research of a long video is a loop, and it keeps two lists.
    a work from sources about it (its encyclopedia pages, its makers' interviews, reviews), never from memory, and
    mark each line as a fact of the work or as somebody's reading of it, with who reads it so. Note one or two
    moments of the work whose meaning a drawing can show, in your own words.
-5. **Links.** For each event and work, which others it caused or came from, and what it shares with another (a
-   person, a theme, a fear, a wish). The script's transitions come from these links.
+5. **Links.** Link the works as the concept links the events, and write for each event and work what it shares with
+   another (a person, a theme, a fear, a wish). The script's transitions come from these links.
 6. **Loop.** After each pass, list the thin events and works (an answer missing, no picture) and search again for
    those only, until each is full or marked "not to be told" with the reason. A long video needs about 60 to 90 free
    photos, clips and drawings; when Wikimedia Commons' search refuses, list its categories (the actor, each person

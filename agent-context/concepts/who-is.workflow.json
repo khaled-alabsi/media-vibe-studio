@@ -14,7 +14,7 @@
   "reads": {
     "research-enhancement": ["ranked-events"],
     "script": ["research-note", "usable-media"],
-    "words-rule-check": ["script-validation"],
+    "words-rule-check": ["script-validation", "ranked-events"],
     "narrate": ["words-rule-check"],
     "scene-plan": ["outline"],
     "work": ["usable-media", "sketches"],
