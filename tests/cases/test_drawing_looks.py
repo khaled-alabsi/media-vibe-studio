@@ -64,6 +64,9 @@ def test_the_film_set_taste_names_the_three_looks_and_each_one_exists():
     harness.check("the night train taste draws solid things alone", train_list == ["solid-thing"] and "solid-thing" in look_dict, str(train_list))
     highway_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "highway"})
     harness.check("the highway taste draws road signs alone", highway_list == ["road-sign"] and "road-sign" in look_dict, str(highway_list))
+    poker_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "poker-table"})
+    harness.check("the poker table taste draws pictures for its engraved cards alone",
+                  poker_list == ["engraving-source"] and "engraving-source" in look_dict, str(poker_list))
     reel_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "film-reel"})
     harness.check("the film reel taste has its own negative look and draws from no list", reel_list == [], str(reel_list))
 

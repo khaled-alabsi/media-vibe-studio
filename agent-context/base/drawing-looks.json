@@ -40,6 +40,11 @@
       "name": "road-sign",
       "sentence": "One single object as the black symbol of a yellow road sign: a large simple closed shape in solid black, with a few clear gaps that show its parts and no shading, seen straight from the side or the front, alone in the middle of a clear, empty ground, clearly a sign's symbol and not a photo. No people, no text, no letters, no numbers, no signature.",
       "paint": ""
+    },
+    {
+      "name": "engraving-source",
+      "sentence": "One single thing or one place as a sharp black and white photograph for an engraver: strong light from one side, deep black shade and bright white parts with clear edges between them, large in the middle of the picture, with a plain, light, empty background. No people, no text, no letters, no numbers, no signature.",
+      "paint": ""
     }
   ]
 }
