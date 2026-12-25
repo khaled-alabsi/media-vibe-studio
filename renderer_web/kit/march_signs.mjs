@@ -25,7 +25,7 @@ export async function makePhotoSign({march, kit, data, src, aim, x, y, width, he
 
   return {
     sign, pose: {x, y}, drawPhoto,
-    mark: (one) => one.markField(document.getElementById("picture"), field, field ? `${field}.src` : "src"),
+    mark: (one) => one.markField(document.getElementById("picture"), field || "src", field ? `${field}.src` : "src"),
     listFaceBoxes: (at = {x, y}) => picture.listFaceBoxes(0).map((box) => ({left: at.x - width / 2 + BORDER + box.left, right: at.x - width / 2 + BORDER + box.right,
                                                                             top: at.y - height / 2 + BORDER + box.top, bottom: at.y - height / 2 + BORDER + box.bottom})),
     // the foot of the card, in its own pixels
