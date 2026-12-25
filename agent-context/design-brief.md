@@ -32,6 +32,9 @@ right. He should never have to repeat himself.
   `instructions/outline.md` ("Every scene is a moving picture, never a slide"), the opening first. A plain opening of
   big words is a slide. **Why:** a new style's opening was big words on a plain light frame, and the owner: "the
   introduction looks like a PowerPoint slide ... do not show the user such a design".
+- The design of a video about a person comes from who that person was, as constitution rule 44 says (steps 2 and 3). Before a
+  draft goes out, cover the name and the photos on one frame and ask what kind of person this video is about: when the frame
+  suggests another kind (a sailor for an activist), the design goes back to its plan.
 - A scene that fills the whole frame with its own design prints no headline of its own and has no empty slide before its
   first picture.
 - A number says what it counts. A label never overlaps another or runs off the frame.

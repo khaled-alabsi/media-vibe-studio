@@ -371,10 +371,15 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     video had it or had another. The owner: "it's not random to select: the worker selects depending on the main character or the main
     topic."
     1. Run `mvs pick-design <style>`. It prints each design's atmosphere, feeling, look, the themes it fits and the stories it is not for.
-    2. Write two sentences: who the main character is or what the main topic is (loud or quiet, proud or modest, on stage or at
-       home), and which feeling the story leaves.
+    2. Write who the main character was in one word (an activist, a clown, a loner) or what the main topic is, then two sentences:
+       what that person did with their life, and which feeling the story leaves.
     3. Take the design whose atmosphere and feeling are the story's and whose themes hold that character or topic, and none whose
-       "Not for" names it. ❌ "The last video was sewn, so this one is cinema."
+       "Not for" names it. ❌ "The last video was sewn, so this one is cinema." When you make a new design, take every main thing of it
+       from what that person did and where they did it, never from a word of one song, a title or a birthplace. ❌ Waves and a beach
+       for an activist whose best-known song is about a harbour. ✅ The signs and the street of the marches he walked in. Beside each
+       main thing, write the event of the research note it comes from, and refuse as `major` one with no event. The owner: "This
+       character is activist So the theme of the design should be a match", and of the word fighter: "I don't expect you show me
+       arena. I want you to reason."
     4. Run `mvs pick-design <style> --project <project.json> --design <name> --why "<what of the character or the topic it fits>"`, and
        read that design's file with the style's. The build refuses a new video with no design or no reason.
 

@@ -351,6 +351,10 @@ when it is relevant to your work. The constitution's opening says what this file
   built around it: a singer Short had a wave in scene after scene, every scene passed its own check, and the owner asked what the waves
   mean and why there are so many. Before the first tool of a new design is built, count over the whole planned video how often its main
   thing moves, and write what it means each time; after the build, look at the video once for that thing alone.
+- A design grown from the picture in one song's title passes every check of its scenes and still tells of the wrong person: an activist's
+  video lay on a beach because his best-known song is about a harbour. The waves were mended first, a whole build and a second
+  hand-over, and only then the owner said that the design itself does not fit. When he asks what a main thing of a design means,
+  ask first whether the design fits the person at all, before you mend how that thing moves.
 - The brush came back in video after video, each time under a smaller allowance (a tenth of the video, one circle), until
   the owner: "Dont ever use the fucking bruch". An allowance does not carry a "no": when he sends a tool back a second
   time, take it out of the styles, their templates and the build. A project copied from an older video still holds its

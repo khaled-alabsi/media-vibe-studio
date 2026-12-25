@@ -16,11 +16,11 @@ night, and that a trace stays when the person is gone.
 Look: photographs with a white border on real sand in low sun, bare footprints, round heavy letters pressed in one after the other,
 turquoise water with torn white foam in two places only, blue moonlight that a sunrise lifts off a photo.
 
-Themes: a singer who fights for others, for civil rights, peace or the poor; songs of the islands, of the sea, of work and of
-freedom; an immigrant family, a crossing or a journey; a danger that is outlived in one night; a life with a clear conscience.
+Themes: a singer who lived by the sea or on it, a surfer, a sailor or an islander who stayed; a crossing by ship that made the life.
 
-Not for: a singer whose story happens in clubs, in the studio or on the big stage at night, or a story of drugs, scandal or a quarrel
-in a band.
+Not for: an activist or anyone who fought for others, also when a song of theirs speaks of the sea (the owner: "you designed some
+water and waves irrelevant"); a singer whose story happens in clubs, in the studio or on the big stage at night; a story of drugs,
+scandal or a quarrel in a band.
 
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
 style says of that scene still holds (what it tells, when things come in, which photo to choose).
