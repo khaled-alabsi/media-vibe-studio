@@ -1,5 +1,5 @@
 {
   "settings": {
-    "design": {"photo_sweeps_kept": true, "video_designs": ["stage-and-records", "concert-poster", "sound-picture", "sea-and-daylight"]}
+    "design": {"photo_sweeps_kept": true, "video_designs": ["stage-and-records", "concert-poster", "sound-picture"]}
   }
 }
