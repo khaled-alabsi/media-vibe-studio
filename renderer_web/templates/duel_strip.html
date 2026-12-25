@@ -39,6 +39,8 @@
   const PANEL_HEIGHT_PX = 1080;      // the drawings' own shape, 896 x 1152 (7:9), so nothing of them is cut
   const PANEL_CENTRE_PX = 965;       // where the camera holds a panel: under the bar, above its label and the subtitles
   const GAP_PX = 260;                // the night between two panels: the label, and the panel before out of the bar's way
+  const PUSH_SHARE = 0.035;          // how much the drawing held grows while it is held, from its middle
+  const LABEL_GAP_PX = Math.ceil(PANEL_HEIGHT_PX * PUSH_SHARE / 2) + 17; // the label stands clear of the grown drawing
   const GLIDE_SECONDS = 0.75;
   const HIT_SECONDS = 0.55;
   const TEAR_SECONDS = 0.9;
@@ -59,7 +61,7 @@
       const box = makeElement(strip, "duel-panel", "", {top: `${top}px`, height: `${PANEL_HEIGHT_PX}px`});
       box.append(picture.image);
       kit.markField(box, `panels.${number}.src`, `panels.${number}.src`);
-      const label = makeElement(strip, "duel-label", "", {top: `${top + PANEL_HEIGHT_PX + 16}px`});
+      const label = makeElement(strip, "duel-label", "", {top: `${top + PANEL_HEIGHT_PX + LABEL_GAP_PX}px`});
       let words = null;
       if (panel.label) {
         words = document.createElement("span");
@@ -136,7 +138,7 @@
       panelList.forEach((panel) => {
         const isCurrent = panel === current;
         const next = showList[number + 1] ? showList[number + 1].start : sceneEnd;
-        const push = isCurrent ? 1 + 0.035 * findShare(time, showList[number].start, Math.max(3, next - showList[number].start)) : 1;
+        const push = isCurrent ? 1 + PUSH_SHARE * findShare(time, showList[number].start, Math.max(3, next - showList[number].start)) : 1;
         panel.box.style.transform = `scale(${push})`;
         panel.box.style.zIndex = isCurrent ? "2" : "1";
         panel.box.style.boxShadow = isCurrent ? `0 0 70px 8px ${panel.lead > 0 ? "rgba(217, 81, 27, 0.75)" : "rgba(20, 190, 190, 0.7)"}` : "none";
