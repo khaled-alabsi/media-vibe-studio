@@ -219,6 +219,9 @@
       const frame = document.createElement("div");
       frame.className = "quote-photo";
       Object.assign(frame.style, {width: `${photo.startWidth}px`, height: `${photo.startHeight}px`});
+      if (photo.isSide && photo.startWidth === photo.endWidth) {
+        frame.style.setProperty("--soft-edge", `${SIDE_SOFT_EDGE_PX}px`);  // it stands beside the words' place from the start
+      }
       photo.image.style.objectPosition = `${photo.startAt.x}% ${photo.startAt.y}%`;
       photo.image.style.transformOrigin = `${photo.startAt.x}% ${photo.startAt.y}%`;
       frame.append(photo.image);

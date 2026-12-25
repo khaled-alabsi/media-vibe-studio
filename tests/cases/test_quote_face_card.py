@@ -138,6 +138,21 @@ def test_a_wide_quote_never_cuts_the_head_of_who_said_it_defect():
             harness.check(f"{name}: the face is whole {moment}", is_whole, str(place))
 
 
+def test_a_portrait_beside_the_words_place_has_a_soft_edge_from_the_start_defect():
+    # Defect: a wide quote's portrait that stands in the left part from the start ended in a hard cut against the black half
+    # until the words came. Fix: its edge melts into the background from the first picture on.
+    photo_file = str(_write_photo(1600, 1974))
+    data = {"kind": "quote", "text": "Well begun is half done.", "author": "Ada Example, 1931", "face": {"src": photo_file},
+            "photo_faces": [{"src": photo_file, "faces": [{"x": 0.25, "y": 0.06, "w": 0.61, "h": 0.50}]}]}
+    event_list = [(1, {"action": "show", "targets": [], "at": 0.8}), (2, {"action": "author", "targets": [], "at": 0.5})]
+    read_edge = 'return parseFloat(document.querySelector(".quote-photo").style.getPropertyValue("--soft-edge"));'
+    case_list = [page_probe.make_case(template="text_card", data=data, event_list=event_list, script=read_edge, time=time,
+                                      resolution=page_probe.WIDE) for time in (0.5, page_probe.LATE)]
+    before, after = page_probe.probe(case_list)
+    harness.check("the edge is soft before the words come", before is not None and before >= 100, str(before))
+    harness.check("the edge stays as soft once they stand", before == after, f"{before} {after}")
+
+
 def test_a_wide_face_photo_too_small_for_its_part_of_the_frame_stays_round():
     before, after = _read_quote(photo_size=(400, 400), text="Well begun is half done.", resolution=page_probe.WIDE)
     harness.check("no large photo is drawn", after["photo"] is None, str(after["photo"]))
