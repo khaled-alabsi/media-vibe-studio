@@ -1,0 +1,860 @@
+{
+ "name": "Harry Lauder: when my heart is breaking (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "",
+ "musicRecordings": [
+  "resource:lauder-heather-1917.wav",
+  "resource:lauder-jean-1915.mp3"
+ ],
+ "thread": "He was sure that nobody can make others laugh while his own heart breaks; people with the same grief asked him to do it, and on one night he found out that he could.",
+ "pictures": [
+  {
+   "file": "l05-words.jpg",
+   "credit": "Harry Lauder, 1920s (cut), Bain News Service, no known restrictions, Library of Congress, https://www.loc.gov/pictures/collection/ggbain/"
+  },
+  {
+   "file": "l03.jpg",
+   "credit": "Harry Lauder, 1922, White Studio, public domain, https://commons.wikimedia.org/wiki/File:Harry_Lauder_1922.jpg"
+  },
+  {
+   "file": "l01.jpg",
+   "credit": "Harry Lauder, 1929 (cut), NBC publicity, public domain, https://commons.wikimedia.org/wiki/File:Harry_Lauder_1929.jpg"
+  },
+  {
+   "file": "l02.jpg",
+   "credit": "Harry Lauder, about 1910, Otto Sarony Co., public domain, https://commons.wikimedia.org/wiki/Category:Harry_Lauder"
+  },
+  {
+   "file": "l04.jpg",
+   "credit": "Captain John Lauder (cut), \"A Minstrel in France\", 1918, unnamed photographer, public domain, https://archive.org/details/minstrelinfrance00laudiala/page/n77"
+  },
+  {
+   "file": "l06-comrades.jpg",
+   "credit": "Soldiers with Captain John Lauder in France, 1916 (cut), \"A Minstrel in France\", 1918, unnamed photographer, public domain, https://archive.org/details/minstrelinfrance00laudiala/page/n207"
+  },
+  {
+   "file": "f06-pier.jpg",
+   "credit": "The pier of Dunoon, painted postcard of 1903 or later (cut), unnamed artist, public domain"
+  },
+  {
+   "file": "f06-wife.jpg",
+   "credit": "Harry and Nance Lauder, 1902 (cut), unnamed photographer, public domain"
+  },
+  {
+   "file": "f07-notice-light.jpg",
+   "credit": "Notice in Variety, January 1917, public domain"
+  },
+  {
+   "file": "f11-costume.jpg",
+   "credit": "Harry Lauder in a stage costume, 1928 (cut), unnamed photographer, public domain"
+  },
+  {
+   "file": "f13-wave.jpg",
+   "credit": "Harry Lauder, 1920s (cut), Bain News Service, no known restrictions, https://commons.wikimedia.org/wiki/File:Lauder_LCCN2014714132.jpg"
+  },
+  {
+   "file": "f13-hat.jpg",
+   "credit": "Harry Lauder, 1904 (cut), Cavendish Morton, public domain"
+  },
+  {
+   "file": "f15-son.jpg",
+   "credit": "Harry Lauder and his son John, 1915 (cut), unnamed photographer, public domain"
+  },
+  {
+   "file": "f16-speaking.jpg",
+   "credit": "Harry Lauder speaks outdoors, 1920s (cut), Bain News Service, no known restrictions"
+  },
+  {
+   "file": "f17-deck.jpg",
+   "credit": "Harry Lauder on deck, 1920s (cut), Bain News Service, no known restrictions"
+  },
+  {
+   "file": "f18-troops.jpg",
+   "credit": "Harry Lauder with soldiers in France, 1917 (cut), \"A Minstrel in France\", 1918, unnamed photographer, public domain"
+  },
+  {
+   "file": "f18-cross.jpg",
+   "credit": "The cross of the Ovillers cemetery, 2019 (cut), Ybroc, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Cimeti%C3%A8re_militaire_britannique_d%27Ovillers_3-2-2.jpg"
+  },
+  {
+   "file": "f19-crowd.jpg",
+   "credit": "A crowd in New York, 1917 (cut), Central News Photo Service, US National Archives, public domain"
+  },
+  {
+   "file": "f19-wife.jpg",
+   "credit": "Harry and Nance Lauder on deck, 1915 (cut), Bain News Service, no known restrictions"
+  },
+  {
+   "file": "f20-pipe.jpg",
+   "credit": "Harry Lauder, 1920s (cut), Bain News Service, no known restrictions, https://commons.wikimedia.org/wiki/File:Lauder_LCCN2014714133.jpg"
+  },
+  {
+   "file": "lauder-laughs-1921.mp4",
+   "credit": "Newsreel of Harry Lauder, International News, 1921 (cut), US National Archives, public domain"
+  },
+  {
+   "file": "f21-laughs.jpg",
+   "credit": "Harry Lauder laughs on deck, 1920s (cut), Bain News Service, no known restrictions"
+  },
+  {
+   "file": "lauder-heather-1917.wav",
+   "credit": "\"Back, Back to Where the Heather Grows\", sung by Harry Lauder, 1917, public domain, https://archive.org/details/78_back-back-to-where-the-heather-grows_sir-harry-lauder-harry-lauder_gbia3042275b"
+  },
+  {
+   "file": "lauder-jean-1915.mp3",
+   "credit": "\"Jean\", sung by Harry Lauder, 1915, public domain, https://archive.org/details/78_jean_harry-lauder_gbia3038332b"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: a gramophone plays Harry Lauder's own record, and on its sleeve his words come up under his portrait, before anything is said about them.",
+   "turn": "from an unknown voice, to a man who cannot go on",
+   "template": "gramophone_quote",
+   "data": {
+    "src": "resource:l05-words.jpg",
+    "words": "How can I laugh when my heart is breaking, and make others smile when the tears are in my eyes?",
+    "record": {
+     "singer": "Harry Lauder",
+     "title_lines": [
+      "Back, Back to Where",
+      "the Heather Grows"
+     ],
+     "year": "1917"
+    }
+   },
+   "animations": [
+    {
+     "words": "\"How can I laugh when my heart is breaking, and make others smile when the tears are in my eyes?\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-telegram",
+   "title": "The telegram",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, the comedian who wants to leave the stage, and the telegram at which his song stops.",
+   "turn": "from words with no owner, to a father who has lost his only child",
+   "template": "gramophone_table",
+   "data": {
+    "record": {
+     "singer": "Harry Lauder",
+     "title_lines": [
+      "Back, Back to Where",
+      "the Heather Grows"
+     ],
+     "year": "1917"
+    },
+    "things": [
+     {
+      "id": "comedian",
+      "kind": "photo",
+      "src": "resource:l03.jpg",
+      "name": "Harry Lauder"
+     },
+     {
+      "id": "jokes",
+      "kind": "photo",
+      "src": "resource:l01.jpg"
+     },
+     {
+      "id": "telegram",
+      "kind": "telegram",
+      "lines": [
+       "CAPTAIN JOHN LAUDER",
+       "KILLED IN ACTION.",
+       "DECEMBER 28. OFFICIAL.",
+       "WAR OFFICE."
+      ]
+     },
+     {
+      "id": "john",
+      "kind": "photo",
+      "src": "resource:l04.jpg",
+      "name": "John"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The Scottish comedian Harry Lauder said these words to his wife in January nineteen seventeen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "How can I laugh"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "comedian"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His songs and jokes had made people laugh for years. Now he wanted to leave the stage.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "said these words to his wife"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "jokes"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show_machine",
+       "targets": [],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "His pain had begun on New Year's Day, in a London hotel. A knock woke him. A man held out a telegram.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "wanted to leave the stage"
+     },
+     "events": [
+      {
+       "action": "show_record",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [],
+       "at": 0.74
+      },
+      {
+       "action": "place",
+       "targets": [
+        "telegram"
+       ],
+       "at": 0.86
+      }
+     ]
+    },
+    {
+     "words": "His only child, John, had been killed as a soldier in France.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "held out a telegram"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "john"
+       ],
+       "at": 0.24
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-home",
+   "title": "The way home",
+   "titleIsDefault": true,
+   "context": "The telegram and John's face were just seen; now the silent gramophone is left for full screen photos: his way home to his wife, and the show in London that would close without him.",
+   "turn": "from his own grief, to the people who need his show",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "pier",
+      "kind": "photo",
+      "src": "resource:f06-pier.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "wife",
+      "kind": "photo",
+      "src": "resource:f06-wife.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "notice",
+      "kind": "photo",
+      "src": "resource:f07-notice-light.jpg",
+      "move": "push_in",
+      "y": 0.42
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "That night, Lauder took a train home to his wife in Scotland.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "had been killed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pier"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "wife"
+       ],
+       "at": 0.6,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "But he heard that his show in London would close without him. About three hundred people would lose their work.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "home to his wife"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "notice"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-plays-on",
+   "title": "The record plays on",
+   "titleIsDefault": true,
+   "context": "His show would close without him; now the still gramophone comes back: the parents ask him to return, John's last words, father and son, and the night on which the music begins again.",
+   "turn": "from a silent record, to a song that plays on",
+   "template": "gramophone_table",
+   "data": {
+    "record": {
+     "singer": "Harry Lauder",
+     "title_lines": [
+      "Back, Back to Where",
+      "the Heather Grows"
+     ],
+     "year": "1917"
+    },
+    "starts_silent": true,
+    "things": [
+     {
+      "id": "harry",
+      "kind": "photo",
+      "src": "resource:l02.jpg"
+     },
+     {
+      "id": "comrades",
+      "kind": "photo",
+      "src": "resource:l06-comrades.jpg"
+     },
+     {
+      "id": "together",
+      "kind": "photo",
+      "src": "resource:f15-son.jpg"
+     },
+     {
+      "id": "costume",
+      "kind": "photo",
+      "src": "resource:f11-costume.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Then parents who had lost sons in the war wrote to him. \"Come back to us, Harry, make us laugh again!\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "without him"
+     },
+     "events": [
+      {
+       "action": "show_machine",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "place",
+       "targets": [
+        "harry"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "He was also told what John had said last to his soldiers. \"Carry on!\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "wrote to him"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "comrades"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "Lauder felt that John wanted him to go on, too. So he took the train back to London.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Carry on"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "together"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "On the fourth of January, he stood behind the curtain again. He was shaking.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "took the train back"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "costume"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "The music began, and the brother of his wife Nance gave him a little push.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He was shaking"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-night",
+   "title": "The night and after",
+   "titleIsDefault": true,
+   "context": "He was just pushed onto the stage; now full screen photos and a film tell the night, what it taught him, France and America, and the answer to his question.",
+   "turn": "from a man who cannot laugh, to a man who makes others smile in tears",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "wave",
+      "kind": "photo",
+      "src": "resource:f13-wave.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "hat",
+      "kind": "photo",
+      "src": "resource:f13-hat.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "son",
+      "kind": "photo",
+      "src": "resource:f15-son.jpg",
+      "move": "push_in",
+      "y": 0.25
+     },
+     {
+      "id": "speaks",
+      "kind": "photo",
+      "src": "resource:f16-speaking.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "deck",
+      "kind": "photo",
+      "src": "resource:f17-deck.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "troops",
+      "kind": "photo",
+      "src": "resource:f18-troops.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "cross",
+      "kind": "photo",
+      "src": "resource:f18-cross.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "crowd",
+      "kind": "photo",
+      "src": "resource:f19-crowd.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "nance",
+      "kind": "photo",
+      "src": "resource:f19-wife.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "pipe",
+      "kind": "photo",
+      "src": "resource:f20-pipe.jpg",
+      "move": "push_in",
+      "y": 0.25
+     },
+     {
+      "id": "laughs",
+      "kind": "clip",
+      "src": "resource:lauder-laughs-1921.mp4",
+      "clip_start": 0,
+      "clip_end": 3.65,
+      "speed": 0.86
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "As he told it, about two thousand people stood up and cheered. Many of them cried.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "gave him a little push"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wave"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He got through his first song. But the last one told of a son who comes home to his mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "stood up and cheered"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hat"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "He thought of John and stopped, in tears. The other singers went on, until he could join in again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "comes home to his mother",
+      "because": "his own son would never come home, so he thought of John and stopped"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "son"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "He wrote later what that night had taught him. \"You can never know what you can do until you have to find it out.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he could join in again"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "But his book also says that the pain stayed. He told his funniest jokes with a heavy heart.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "what you can do"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "deck"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "In June, he sang for the soldiers in France. He wrote that he lay down there on John's grave.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "with a heavy heart"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "troops"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cross"
+       ],
+       "at": 0.5,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "He also collected money for wounded soldiers. In America, his wife sold little stickers for them after his shows.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "sang for the soldiers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crowd"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "nance"
+       ],
+       "at": 0.42,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "He had once thought that he could never do those shows. But even in tears, he could make others smile.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "his shows"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pipe"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "laughs"
+       ],
+       "at": 0.6,
+       "how": "slide"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just gave the answer to his question; it stands on the sleeve once more, while his record plays and nobody speaks.",
+   "turn": "from a question without an answer, to one the viewer can answer",
+   "template": "gramophone_quote",
+   "data": {
+    "src": "resource:l05-words.jpg",
+    "words": "How can I laugh when my heart is breaking, and make others smile when the tears are in my eyes?",
+    "record": {
+     "singer": "Harry Lauder",
+     "title_lines": [
+      "Back, Back to Where",
+      "the Heather Grows"
+     ],
+     "year": "1917"
+    },
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7,
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the sleeve once more; now one question to the viewer about the same thing.",
+   "turn": "from his smile in tears, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:f21-laughs.jpg",
+    "face": {
+     "x": 0.42,
+     "y": 0.02,
+     "w": 0.3,
+     "h": 0.2
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When did you make somebody smile while you were sad yourself?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "taste": "gramophone",
+ "tasteReason": "He was a singer whose own record of 1917 is free to use: his song stops when his son dies, and plays on in the night he goes back to the stage."
+}

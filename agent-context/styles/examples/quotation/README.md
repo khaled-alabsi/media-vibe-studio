@@ -14,8 +14,9 @@ video of this style starts as a copy of `template/` in `output/<name>/`: put the
 `media/` and write the words. The words open the video in every video; every other scene is guidance and can be
 redesigned to the person's story.
 
-Example and template are in the design `cinema`. The designs `red-thread`, `book` and `playing-cards` (`agent-context/tastes/quotation/`)
-have their own example and template in `tastes/red-thread/`, `tastes/book/` and `tastes/playing-cards/`.
+Example and template are in the design `cinema`. The designs `red-thread`, `book`, `playing-cards` and `gramophone`
+(`agent-context/tastes/quotation/`) have their own example and template in `tastes/red-thread/`, `tastes/book/`,
+`tastes/playing-cards/` and `tastes/gramophone/`.
 
 | Scene | Tool | What it holds |
 |---|---|---|

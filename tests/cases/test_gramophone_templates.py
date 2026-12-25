@@ -110,7 +110,7 @@ def test_the_words_come_up_on_the_sleeve_while_they_are_spoken():
     [first, middle, last] = page_probe.probe([_make_case("gramophone_quote", data, [_event(1, "write")], time=time) for time in (0.0, 4.5, 8.9)])
     harness.check("the words come up one after the other", first["writtenCount"] <= 1 < middle["writtenCount"] < last["writtenCount"] == last["wordCount"], str(middle)[:300])
     harness.check("the whole quotation stands on the sleeve", " ".join(row["text"] for row in last["rowList"]) == f"“{QUOTE}”", str(last["rowList"]))
-    harness.check("every line stands inside a phone's picture", all(row["x"] >= 60 and row["x"] + row["width"] <= 960 and row["y"] <= 1600 for row in last["rowList"]), str(last["rowList"]))
+    harness.check("every line stands inside a phone's picture", all(row["x"] >= 120 and row["x"] + row["width"] <= 960 and row["y"] <= 1600 for row in last["rowList"]), str(last["rowList"]))
     harness.check("the letters are large enough to read", all(row["size"] >= 40 for row in last["rowList"]), str(last["rowList"]))
 
 

@@ -1,0 +1,800 @@
+{
+  "name": "Quotation, gramophone: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "concept": "who-is",
+  "videoStyle": "quotation",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "musicRecordings": [],
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-song-stops-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-song-stops-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-song-stops-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-silence-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-silence-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-silence-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-plays-on-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-plays-on-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-plays-on-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-plays-on-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-after-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-after-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-after-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-after-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-after-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-after-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-after-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-after-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-after-9.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-after-10.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-after-11.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, on the sleeve of the person's own record",
+      "titleIsDefault": true,
+      "context": "The first seconds: the person's own record plays, and their words come up on its sleeve, nothing before them.",
+      "turn": "from an unknown voice, to words the viewer wants explained",
+      "template": "gramophone_quote",
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "words": "The quotation, word for word: how can I go on singing?",
+        "record": {
+          "singer": "The Singer",
+          "title_lines": [
+            "The title of the",
+            "record that plays"
+          ],
+          "year": "1900"
+        }
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: how can I go on singing?\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s02-song-stops",
+      "title": "The gramophone: who the person was, and the moment the song stops",
+      "titleIsDefault": true,
+      "context": "The words were just heard; now who said them, and the blow at which the needle is lifted.",
+      "turn": "from words with no owner, to a person whose life has broken off",
+      "template": "gramophone_table",
+      "data": {
+        "record": {
+          "singer": "The Singer",
+          "title_lines": [
+            "The title of the",
+            "record that plays"
+          ],
+          "year": "1900"
+        },
+        "things": [
+          {
+            "id": "thing-1",
+            "kind": "photo",
+            "src": "resource:template-s02-song-stops-1.jpg",
+            "name": "Name"
+          },
+          {
+            "id": "thing-2",
+            "kind": "photo",
+            "src": "resource:template-s02-song-stops-2.jpg"
+          },
+          {
+            "id": "thing-3",
+            "kind": "telegram",
+            "lines": [
+              "THE WORDS OF THE NEWS",
+              "AS A SOURCE HAS THEM."
+            ]
+          },
+          {
+            "id": "thing-4",
+            "kind": "photo",
+            "src": "resource:template-s02-song-stops-3.jpg",
+            "name": "Name"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who said these words, to whom and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "place",
+              "targets": [
+                "thing-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the person was loved for. What they wanted to give up now: the whole gramophone is seen.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "place",
+              "targets": [
+                "thing-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show_machine",
+              "targets": [],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "How it began, with the day and the place. What came: the needle is lifted and the song stops.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show_record",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "stop",
+              "targets": [],
+              "at": 0.74
+            },
+            {
+              "action": "place",
+              "targets": [
+                "thing-3"
+              ],
+              "at": 0.86
+            }
+          ]
+        },
+        {
+          "words": "What the news said, and of whom, with the name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "place",
+              "targets": [
+                "thing-4"
+              ],
+              "at": 0.24
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s03-silence",
+      "title": "Full screen: the silence after it",
+      "titleIsDefault": true,
+      "context": "The song has stopped; full screen photos in silence: where the person went, and what would be lost without them.",
+      "turn": "from the person's own grief, to those who need them",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s03-silence-1.jpg",
+            "move": "push_in"
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s03-silence-2.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s03-silence-3.jpg",
+            "move": "push_in",
+            "y": 0.42
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "Where the person went, and to whom.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.6,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What would end without them. How many people it would hit.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s04-plays-on",
+      "title": "The gramophone again: the song plays on",
+      "titleIsDefault": true,
+      "context": "The still gramophone comes back: who asked the person to return, what changed their mind, and the moment the needle goes down.",
+      "turn": "from a silent record, to a song that plays on",
+      "template": "gramophone_table",
+      "data": {
+        "record": {
+          "singer": "The Singer",
+          "title_lines": [
+            "The title of the",
+            "record that plays"
+          ],
+          "year": "1900"
+        },
+        "starts_silent": true,
+        "things": [
+          {
+            "id": "thing-1",
+            "kind": "photo",
+            "src": "resource:template-s04-plays-on-1.jpg"
+          },
+          {
+            "id": "thing-2",
+            "kind": "photo",
+            "src": "resource:template-s04-plays-on-2.jpg"
+          },
+          {
+            "id": "thing-3",
+            "kind": "photo",
+            "src": "resource:template-s04-plays-on-3.jpg"
+          },
+          {
+            "id": "thing-4",
+            "kind": "photo",
+            "src": "resource:template-s04-plays-on-4.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who asked the person to come back. \"What they wrote, word for word.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show_machine",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "place",
+              "targets": [
+                "thing-1"
+              ],
+              "at": 0.55
+            }
+          ]
+        },
+        {
+          "words": "What else the person was told.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "place",
+              "targets": [
+                "thing-2"
+              ],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "What the person felt, and what they did then.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "place",
+              "targets": [
+                "thing-3"
+              ],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "The day and the place where they stood again, and how they felt.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "place",
+              "targets": [
+                "thing-4"
+              ],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "The moment they began again: the needle goes down and the song plays on.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s05-after",
+      "title": "Full screen: that day, what it taught, and the years after",
+      "titleIsDefault": true,
+      "context": "The song plays again; full screen photos and a film tell that day, what it taught the person, and what they did later.",
+      "turn": "from a person who cannot go on, to one who does",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s05-after-1.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s05-after-2.jpg",
+            "move": "pull_out"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s05-after-3.jpg",
+            "move": "push_in",
+            "y": 0.25
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s05-after-4.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s05-after-5.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s05-after-6.jpg",
+            "move": "pull_out"
+          },
+          {
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s05-after-7.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-8",
+            "kind": "photo",
+            "src": "resource:template-s05-after-8.jpg",
+            "move": "push_in"
+          },
+          {
+            "id": "shot-9",
+            "kind": "photo",
+            "src": "resource:template-s05-after-9.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-10",
+            "kind": "photo",
+            "src": "resource:template-s05-after-10.jpg",
+            "move": "push_in",
+            "y": 0.25
+          },
+          {
+            "id": "shot-11",
+            "kind": "clip",
+            "src": "resource:template-s05-after-11.mp4",
+            "clip_start": 0,
+            "clip_end": 3.65,
+            "speed": 0.86
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "What happened when they began, as they told it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "How it went on, and what was hard.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "The moment it nearly broke off again, and who helped.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the person wrote of it later. \"Their words, as they stand.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What stayed all the same.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What they did next, and where.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.5,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What else they did for others.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-8"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-9"
+              ],
+              "at": 0.42,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "The answer to the question in the opening words.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-10"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-11"
+              ],
+              "at": 0.6,
+              "how": "slide"
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s06-words-again",
+      "title": "The words again, while the record plays",
+      "titleIsDefault": true,
+      "context": "The narrator has just given the answer; the words stand on the sleeve once more, and nobody speaks.",
+      "turn": "from the words as a riddle, to the words understood",
+      "template": "gramophone_quote",
+      "data": {
+        "src": "resource:template-s06-words-again-1.jpg",
+        "words": "The quotation, word for word: how can I go on singing?",
+        "record": {
+          "singer": "The Singer",
+          "title_lines": [
+            "The title of the",
+            "record that plays"
+          ],
+          "year": "1900"
+        },
+        "still": true
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 7,
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s07-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "turn": "from the person's life, to the viewer's own",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s07-question-1.jpg",
+        "face": {
+          "x": 0.42,
+          "y": 0.02,
+          "w": 0.3,
+          "h": 0.2
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    }
+  ],
+  "taste": "gramophone",
+  "tasteReason": ""
+}
