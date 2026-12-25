@@ -138,7 +138,7 @@ export function makePlate(textList, width = 11.6) {
     const size = tall * (one ? 0.56 : n ? 0.33 : 0.38), row = tall * (one ? 0.53 : 0.32 + n * 0.38);
     c.font = `800 ${size}px "${LETTERS}"`; const wide = Math.min(room, c.measureText(text).width);
     c.fillStyle = "rgba(255, 238, 190, .7)"; c.fillText(text, PLATE_PX / 2 + 3, row + 3, room); c.fillStyle = "#24160a"; c.fillText(text, PLATE_PX / 2 + 3, row, room);
-    return { text, y: (tall / 2 - row) * unit, width: wide * unit, height: size * unit };
+    return { text, y: (tall / 2 - row) * unit, width: wide * unit, height: 0.76 * size * unit };     // capitals and figures fill three quarters of a letter's size
   });
   const map = toTexture(canvas), side = new THREE.MeshPhysicalMaterial({ color: "#a97c34", metalness: 1, roughness: 0.35 }), front = new THREE.MeshPhysicalMaterial({ map, emissiveMap: map, emissive: "#ffffff", emissiveIntensity: 0.34, metalness: 0.45, roughness: 0.36 });
   return Object.assign(lay(new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.25), [side, side, side, side, front, side])), { lineList, tall: height });
