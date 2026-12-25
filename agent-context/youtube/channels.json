@@ -44,5 +44,11 @@
       "Amman, Jordan",
       "Baghdad, Iraq"
     ]
+  },
+  "pj-absi": {
+    "title": "PJ ABSI",
+    "language": null,
+    "styles": ["song"],
+    "end_logo": null
   }
 }
