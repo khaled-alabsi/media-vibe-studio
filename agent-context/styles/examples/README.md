@@ -21,7 +21,7 @@ made from it, both in this folder, in the same change that keeps the video.
 | local-model-configuration | none | none | none |
 | news | none | the worked example written in the style's own file | none |
 | podcast | none | none | none |
-| quotation | `quotation/` | the sample `studio/samples/keanu-reeves-quotation/`; the taste red thread: the sample `studio/samples/marie-dressler-something-for-others/` | `quotation/template/`, and `tastes/red-thread/template/` |
+| quotation | `quotation/` | the sample `studio/samples/keanu-reeves-quotation/`; the taste red thread: the sample `studio/samples/marie-dressler-something-for-others/`; the taste book: the sample `studio/samples/ellen-terry-happy-or-miserable/` | `quotation/template/`, `tastes/red-thread/template/` and `tastes/book/template/` |
 | software-explainer | none | none | none |
 | techno | none | none yet: its first clip becomes it | none, by the owner's word for music videos |
 | title-fight | none | none | none |

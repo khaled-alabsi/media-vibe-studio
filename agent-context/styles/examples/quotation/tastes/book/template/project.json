@@ -1,0 +1,892 @@
+{
+  "name": "Quotation, book: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "concept": "who-is",
+  "videoStyle": "quotation",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, underlined on the first page",
+      "titleIsDefault": true,
+      "context": "The first seconds: the person's own words on a page of an old book, nothing before them.",
+      "turn": "from nothing, to words the viewer wants explained",
+      "template": "book_quote",
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "title": "The Person's Own Book",
+        "marked_words": [
+          "glad",
+          "sad"
+        ],
+        "words": "The quotation, word for word: to be very glad or very sad."
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: to be very glad or very sad.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s02-story",
+      "title": "The story, read page after page",
+      "titleIsDefault": true,
+      "context": "The words were just heard; now the book is read on: who wrote or said them and when, the story behind them in its places and years, and why they were said.",
+      "turn": "from words with no owner, to the person they open",
+      "template": "book_pages",
+      "data": {
+        "title": "The Person's Own Book",
+        "first_page": 3,
+        "pages": [
+          {
+            "id": "page-1",
+            "src": "resource:template-s02-story-1.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-2",
+            "src": "resource:template-s02-story-2.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-3",
+            "src": "resource:template-s02-story-3.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-4",
+            "src": "resource:template-s02-story-4.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-5",
+            "src": "resource:template-s02-story-5.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-6",
+            "src": "resource:template-s02-story-6.jpg",
+            "beside": {
+              "src": "resource:template-s02-story-6-beside.jpg"
+            },
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-7",
+            "src": "resource:template-s02-story-7.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-8",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-9",
+            "src": "resource:template-s02-story-9.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-10",
+            "src": "resource:template-s02-story-10.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-11",
+            "src": "resource:template-s02-story-11.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-12",
+            "src": "resource:template-s02-story-12.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-13",
+            "src": "resource:template-s02-story-13.jpg",
+            "beside": {
+              "src": "resource:template-s02-story-13-beside.jpg"
+            },
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-14",
+            "src": "resource:template-s02-story-14.jpg",
+            "beside": {
+              "src": "resource:template-s02-story-14-beside.jpg"
+            },
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-15",
+            "src": "resource:template-s02-story-15.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-16",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-17",
+            "src": "resource:template-s02-story-17.jpg",
+            "beside": {
+              "src": "resource:template-s02-story-17-beside.jpg"
+            },
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-18",
+            "src": "resource:template-s02-story-18.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-19",
+            "src": "resource:template-s02-story-19.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-20",
+            "src": "resource:template-s02-story-20.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-21",
+            "src": "resource:template-s02-story-21.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-22",
+            "src": "resource:template-s02-story-22.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-23",
+            "src": "resource:template-s02-story-23.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-24",
+            "src": "resource:template-s02-story-24.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-25",
+            "src": "resource:template-s02-story-25.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-26",
+            "src": "resource:template-s02-story-26.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-27",
+            "src": "resource:template-s02-story-27.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-28",
+            "src": "resource:template-s02-story-28.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-29",
+            "src": "resource:template-s02-story-29.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-30",
+            "src": "resource:template-s02-story-30.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          },
+          {
+            "id": "page-31",
+            "src": "resource:template-s02-story-31.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1864."
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who said these words, when and where, in plain words.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The bridge: what the words leave open, and what the story will explain.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-2"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "How the story began, with its place and year. Then who came into it, with the full name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "turn",
+              "targets": [
+                "page-4"
+              ],
+              "at": 0.45
+            }
+          ]
+        },
+        {
+          "words": "What was good at first.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-5"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Who parted, or what ended.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-6"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "tear",
+              "targets": [
+                "page-6"
+              ],
+              "at": 0.72
+            }
+          ]
+        },
+        {
+          "words": "What the person did then.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-7"
+              ],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "What happened next, with its year, and to whom.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-8"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "turn",
+              "targets": [
+                "page-9"
+              ],
+              "at": 0.68
+            }
+          ]
+        },
+        {
+          "words": "What somebody believed.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-10"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What somebody else saw.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-11"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "How it turned out, in one or two sentences.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-12"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The next chapter of the life, with its place and the second person.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-13"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What it brought, in one short sentence.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-14"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What made it end, and what the person did.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-15"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What was lost.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-16"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The second parting, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-17"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "tear",
+              "targets": [
+                "page-17"
+              ],
+              "at": 0.36
+            }
+          ]
+        },
+        {
+          "words": "The darkest moment, and who came in.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-18"
+              ],
+              "at": 0.02
+            }
+          ]
+        },
+        {
+          "words": "Who it was, and what was offered.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-19"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the work was about. Then whose voice comes now, and from which year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-20"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "turn",
+              "targets": [
+                "page-21"
+              ],
+              "at": 0.45
+            }
+          ]
+        },
+        {
+          "words": "The person's own recorded words, exactly as they are spoken, printed on two pages.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-22"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "turn",
+              "targets": [
+                "page-23"
+              ],
+              "at": 0.45
+            }
+          ]
+        },
+        {
+          "words": "What happened on the great day.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-24"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the person wrote of it. \"One short sentence.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-25"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What was behind that, and what began with it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-26"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "How long it lasted.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-27"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The last chapter, with its place and year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-28"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the person did at the end.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-29"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Who kept it, and what it was.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-30"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Why the words of the opening were said.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-31"
+              ],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s03-words-again",
+      "title": "The words again, still and silent",
+      "titleIsDefault": true,
+      "context": "The narrator has just said why the words were said; the book lies open once more on their page.",
+      "turn": "from words heard, to words understood",
+      "template": "book_quote",
+      "data": {
+        "src": "resource:template-s03-words-again-1.jpg",
+        "title": "The Person's Own Book",
+        "marked_words": [
+          "glad",
+          "sad"
+        ],
+        "words": "The quotation, word for word: to be very glad or very sad.",
+        "still": true
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 6.5,
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s04-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "turn": "from the person's life, to the viewer's own",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s04-question-1.jpg",
+        "face": {
+          "x": 0.2,
+          "y": 0.05,
+          "w": 0.5,
+          "h": 0.36
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    }
+  ],
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-6-beside.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-9.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-10.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-11.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-12.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-13.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-13-beside.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-14.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-14-beside.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-15.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-17.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-17-beside.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-18.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-19.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-20.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-21.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-22.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-23.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-24.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-25.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-26.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-27.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-28.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-29.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-30.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-story-31.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "taste": "book",
+  "tasteReason": ""
+}
