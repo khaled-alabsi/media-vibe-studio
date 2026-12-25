@@ -9,7 +9,7 @@
   /* One page for each fighter in our world, like the files of a fight card: the name, the real photo in its own shape, and the
      facts that matter in a fight as plates that slide in. Pages follow each other from right to left. */
   .duel-page { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
-  .duel-head { position: absolute; left: 60px; width: 960px; top: 250px; text-align: center; font-size: 108px; }
+  .duel-head { position: absolute; left: 120px; width: 840px; top: 250px; text-align: center; font-size: 108px; }
   .duel-line { position: absolute; left: 390px; width: 300px; top: 372px; height: 12px; border-radius: 6px; }
   .duel-fact { left: 120px; width: 840px; height: 104px; display: flex; align-items: center; gap: 24px; padding: 0 34px; }
   .duel-fact .duel-small { font-size: 34px; color: var(--duel-gold); flex: none; }
@@ -25,10 +25,10 @@
   // data: {pages: [{id, name, side: "first"|"second"|"evidence", photos: [{id, src}], facts: [{id, label, value}]}]}
   // events: open (a page's id: it slides in), photo (a photo's id: it takes the frame's place), fact (a fact's id: its plate slides in).
   const {clamp, mix, findShare, smoothstep, slam, loadPicture, fitInside, makeFrame, makeElement, fitLine, loadFonts, listEvents} = DuelKit;
-  const PHOTO_WIDTH_PX = 940;
-  const PHOTO_HEIGHT_PX = 730;
+  const PHOTO_WIDTH_PX = 840;        // inside the 120 px a phone cuts off each side
   const PHOTO_TOP_PX = 410;
-  const FACT_TOP_PX = 1180;          // the first plate; four plates end above the subtitles
+  const PAGE_END_PX = 1660;          // the last plate ends above the subtitles
+  const FACT_GAP_PX = 40;            // between the photo and the first plate
   const FACT_STEP_PX = 122;
   const SIDE_COLOURS = {first: "var(--duel-teal)", second: "var(--duel-ember)", evidence: "var(--duel-gold)"};
   const PAGE_SECONDS = 0.55;
@@ -46,20 +46,23 @@
     for (const [pageNumber, page] of data.pages.entries()) {
       const element = makeElement(room, "duel-page duel-paper");
       const head = makeElement(element, "duel-head duel-lettering", page.name, {color: page.side === "evidence" ? "var(--duel-ink)" : SIDE_COLOURS[page.side]});
-      fitLine(head, 960, 108, 60, "duel_files");
+      fitLine(head, 840, 108, 60, "duel_files");
+      // the photo takes all the room its page's plates leave
+      const photoHeight = PAGE_END_PX - PHOTO_TOP_PX - FACT_GAP_PX - (page.facts || []).length * FACT_STEP_PX;
+      const factTop = PHOTO_TOP_PX + photoHeight + FACT_GAP_PX;
       kit.registerText(`name-${page.id}`, head);
       kit.markField(head, `pages.${pageNumber}.name`, `pages.${pageNumber}.name`);
       makeElement(element, "duel-line", "", {background: SIDE_COLOURS[page.side]});
       const photoList = [];
       for (const [photoNumber, photo] of page.photos.entries()) {
         const picture = await loadPicture(photo.src);
-        const size = fitInside(picture, PHOTO_WIDTH_PX, PHOTO_HEIGHT_PX);
-        const frame = makeFrame(element, picture, {left: 540 - size.width / 2, top: PHOTO_TOP_PX + (PHOTO_HEIGHT_PX - size.height) / 2, width: size.width, height: size.height});
+        const size = fitInside(picture, PHOTO_WIDTH_PX, photoHeight);
+        const frame = makeFrame(element, picture, {left: 540 - size.width / 2, top: PHOTO_TOP_PX + (photoHeight - size.height) / 2, width: size.width, height: size.height});
         kit.markField(frame, `pages.${pageNumber}.photos.${photoNumber}.src`, `pages.${pageNumber}.photos.${photoNumber}.src`);
         photoList.push({id: photo.id, frame});
       }
       const factList = (page.facts || []).map((fact, factNumber) => {
-        const plate = makeElement(element, "duel-plate duel-fact", "", {top: `${FACT_TOP_PX + factNumber * FACT_STEP_PX}px`});
+        const plate = makeElement(element, "duel-plate duel-fact", "", {top: `${factTop + factNumber * FACT_STEP_PX}px`});
         const label = makeElement(plate, "duel-small", fact.label);
         const value = makeElement(plate, "duel-lettering", fact.value);
         fitLine(value, 840 - 68 - 24 - label.offsetWidth, 60, 40, "duel_files");

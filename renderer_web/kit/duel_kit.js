@@ -2,6 +2,7 @@
 // whole, and a frame of a picture's own shape. A real photo is never cut, coloured or drawn over by these tools: its frame takes
 // the photo's shape and the page is designed around it.
 (function () {
+  const FRAME_EDGE_PX = 14;          // the white edge of `.duel-frame`
   const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
   const mix = (from, to, share) => from + (to - from) * share;
   const findShare = (time, start, seconds) => clamp((time - start) / seconds);
@@ -36,8 +37,13 @@
   // A thick white frame holding the whole picture; `box` is the frame's outer place in the frame's pixels.
   function makeFrame(parent, picture, box) {
     const frame = Object.assign(document.createElement("div"), {className: "duel-frame"});
-    Object.assign(frame.style, {left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`});
     const image = picture.image.cloneNode();
+    // the white edge stands round the picture's own shape, so no photo is stretched by it
+    const ratio = picture.image.naturalWidth / picture.image.naturalHeight;
+    const innerWidth = Math.min(box.width - 2 * FRAME_EDGE_PX, (box.height - 2 * FRAME_EDGE_PX) * ratio);
+    const width = innerWidth + 2 * FRAME_EDGE_PX;
+    const height = innerWidth / ratio + 2 * FRAME_EDGE_PX;
+    Object.assign(frame.style, {left: `${box.left + (box.width - width) / 2}px`, top: `${box.top + (box.height - height) / 2}px`, width: `${width}px`, height: `${height}px`});
     frame.append(image);
     parent.append(frame);
 

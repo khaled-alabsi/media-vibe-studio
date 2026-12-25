@@ -92,13 +92,15 @@ A project of this concept names its style in `videoStyle`.
 - Each turn comes from a trait of the feature sheet; write the trait beside it.
 - Let each side lead at least once, the loser more than once; the winner's deciding trait comes up early and pays off at
   the end.
-- Write `turns.md`: one row per turn with the move, the answer, the change and the trait, then who leads after it from -1
-  to 1.
+- Write `turns.md`: one row per turn with the move, the answer, the change and the trait, who leads after it from -1
+  to 1, and the picture of that moment: who is on which side, how far apart, what each body does. A turn whose picture
+  looks like the one before is merged with it or shown from another side.
 
 ## Scriptwriter
 
-- Open by naming what is imagined, that it is imagined, and in one sentence how it ends and under which rules ("Under
-  these rules the smaller fighter's style wins"), since a Short says its result at its start. Then our world, then the
+- Open by naming what is imagined, that it is imagined, and in one sentence how it ends and under which rules ("In an
+  open yard, with kicks allowed, the small one wins", said of the invented fighters), since a Short says its result at
+  its start. Then our world, then the
   crossing ("from here on it is imagined"), the turns, the decision and its reasons, what turns it round, and one
   question to the viewer. The video has no greeting and no goodbye.
 - Facts about our world are in the past tense with one number a sentence; the imagined turns are in the present tense.
@@ -118,6 +120,10 @@ Run this on the finished script, before any voice is made: one line per fault, e
 
 - Every sentence about a real person has a line of the feature sheet behind it, and says no more than it.
 - Every imagined sentence speaks of the invented characters alone, and no sentence says what a real person would do.
+- No "he", "that man" or "the smaller one" reaches from one world into the other: a line of our world never points back
+  to an invented character, and an imagined line never to a real person.
+- The result told at the start is the invented fighter's win, never "his style wins", which reads as a claim about the
+  real person.
 - The first two sentences say the situation is imagined.
 - Each turn follows from the one before and changes something; the deciding trait is set up before it decides.
 - The outcome follows from the trait lines of `outcome.md`, and the turnaround sentence is said.

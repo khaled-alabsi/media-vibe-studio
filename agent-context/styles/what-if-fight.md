@@ -45,7 +45,9 @@ Five scenes, each with its tool:
 
 - Name the two drawn fighters for what one sees of them or how they fight ("the Sparrow", "the Tower"), and say once
   which real trait each carries: "the first moves like Bruce Lee" in the opening is enough.
-- A turn is one sentence of at most 15 words, so the panel it stands on is seen as long as it needs.
+- Plan at most 330 spoken words in about 25 lines, about 130 of them on our world, and count them before the words are
+  checked: a longer script passes 170 seconds.
+- A turn is one sentence of at most 18 words, so the panel it stands on is seen no longer than it needs.
 - A row on a fact page holds at most 14 characters for the label and 20 for the value, in the words the voice says.
 
 ## Scene designer
