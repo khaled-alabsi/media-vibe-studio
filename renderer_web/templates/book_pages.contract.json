@@ -45,12 +45,21 @@
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
               "description": "`resource:<file>`: one of the request's pictures; a wide one stands whole, a tall one loses at most a quarter of its height, and the face is kept whole. Leave it out for a page of words alone or an empty page"
             },
-            "second_src": {
+            "beside": {
               "title": "A second photo beside it",
-              "type": "string",
-              "hint": "Two people, side by side",
-              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
-              "description": "`resource:<file>`: a second picture on the right of the first, for two people of one sentence; when the page tears, this one goes with the torn half"
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["src"],
+              "description": "a second picture on the right of the first, for two people of one sentence; when the page tears, this one goes with the torn half",
+              "properties": {
+                "src": {
+                  "title": "The second photo",
+                  "type": "string",
+                  "hint": "Two people, side by side",
+                  "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+                  "description": "`resource:<file>`: one of the request's pictures"
+                }
+              }
             },
             "text": {
               "title": "The words on the page",
@@ -93,7 +102,7 @@
       "first_page": 3,
       "pages": [
         {"id": "start", "src": "sample:example-young-tall.jpg", "text": "At sixteen, she left home."},
-        {"id": "both", "src": "sample:example-later-tall.jpg", "second_src": "sample:example-young-tall.jpg", "text": "Two friends, and then they parted."},
+        {"id": "both", "src": "sample:example-later-tall.jpg", "beside": {"src": "sample:example-young-tall.jpg"}, "text": "Two friends, and then they parted."},
         {"id": "gone", "text": "Nobody heard from her."}
       ]
     },

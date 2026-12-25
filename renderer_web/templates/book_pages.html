@@ -20,7 +20,7 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script type="module">
-  // data: {pages: [{id, src?, second_src?, text?}], title?, first_page?}
+  // data: {pages: [{id, src?, beside?: {src}, text?}], title?, first_page?}
   // events: turn (a page: it is turned to, and lies open a little after the word), tear (a page: its outer half is torn off).
   // The first page lies open from the scene's start. Nothing is underlined here: that belongs to the person's own words alone (`book_quote`).
   import {openBook} from "../kit/book_kit.mjs";
@@ -47,7 +47,7 @@
       if (before && from <= before.from) {
         throw new Error(`book_pages: the page "${page.id}" is turned to before "${before.id}", which stands before it in the book: put the pages in the order they are turned to`);
       }
-      pageList.push({id: page.id, index, kind: "story", from, tearAt: findStart("tear", page.id), photoList: [page.src, page.second_src].filter(Boolean).map(readPhoto),
+      pageList.push({id: page.id, index, kind: "story", from, tearAt: findStart("tear", page.id), photoList: [page.src, page.beside?.src].filter(Boolean).map(readPhoto),
                      textList: String(page.text || "").trim().split(/\s+/).filter(Boolean)});
     });
     const book = await openBook({canvas, width, height, title: data.title || "", firstNumber: data.first_page || 1, sceneEnd, isQuick: isQuickView(timeline), pageList});
