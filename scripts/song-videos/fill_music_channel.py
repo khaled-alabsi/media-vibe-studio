@@ -145,7 +145,7 @@ def build_description(row: dict) -> str:
     text = (TEXT_FOLDER / f"{row['video']}{ending}").read_text(encoding="utf-8")
     text = re.sub(r" ?Inter \([^)]*\), in the watermark\.", "", text)
 
-    return re.sub(r"^Fonts:\s*\n", "", text, flags=re.MULTILINE)
+    return re.sub(r"^Fonts:[ \t]*\n", "", text, flags=re.MULTILINE)
 
 
 def build_tag_text(row: dict,
