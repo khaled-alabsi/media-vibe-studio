@@ -622,7 +622,8 @@ you found: the scene, the old words, what was wrong, the new words.
 - Show a newspaper or book page that proves a sentence as bright paper on a dark desk, with only the proving lines in full light:
   run `scripts/light_newspaper_page.py <scan> <picture.jpg> --lines <first row> <last row>`. Start on the whole page, and move the
   camera to the box it prints at the words these lines prove. In the tall frame, look at the end of the move: the print stays 120 px
-  from both sides. For a page that stays still give `--view still`, for one in a film reel `--view reel`.
+  from both sides, and the subtitle covers none of the lit lines (`--height` moves them up; `year_ruler` shows a photo lower than it was
+  drawn). For a page that stays still give `--view still`, for one in a film reel `--view reel`.
 - Before you give a photo its moves, list its boxes in the order the camera visits them, with each box's left-right
   place. The camera visits each box once and travels one way across the photo (constitution rule 32): when the voice
   names the parts in another order, plan fewer boxes or another photo, never a move back. ❌ water (left), hills
