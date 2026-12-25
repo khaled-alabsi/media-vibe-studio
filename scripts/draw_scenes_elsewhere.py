@@ -7,7 +7,7 @@ and build again: the build takes every scene that was drawn elsewhere.
     .venv/bin/python scripts/draw_scenes_elsewhere.py <run folder> --host <user@address> --folder 'D:\\mvs-draw' [scene folder name ...]
 
 The other machine needs Node.js, FFmpeg, and in `--folder` a `node_modules` with Playwright whose browser is installed. The first call sends
-the downloaded surfaces and fonts too (`--with-assets`). Not for a scene drawn by Manim, a scene with a film clip or one with a screen filter.
+the downloaded surfaces and fonts and the pages' libraries too (`--with-assets`). Not for a scene drawn by Manim, a scene with a film clip or one with a screen filter.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -35,7 +36,9 @@ WEB_TIMELINE_FILE = "web-timeline.json"          # the timeline with every event
 WEB_STYLE_FILE = "web-style.json"                # the look's colours, written at the same moment
 PAGE_FOLDER = "renderer_web"
 ASSET_FOLDER_LIST = ["assets/fonts", "assets/downloaded/fonts", "assets/downloaded/highway"]
-JOBS_FOLDER = "jobs"                             # on the other machine: one folder for each scene
+PAGE_FILE_TYPES = {".html", ".js", ".mjs"}
+LIBRARY_PATTERN = re.compile(r"node_modules/(?:@[\w.-]+/)?[\w.-]+")
+JOBS_FOLDER = "jobs"                            # on the other machine: one folder for each scene
 MOST_PATH_LETTERS = 1024                         # a longer text is words, never a file's path
 
 
@@ -80,10 +83,19 @@ def _send(ssh_command: list[str],
     subprocess.run([*ssh_command, f'cd /d "{folder}" && tar -xf -'], input=archive_bytes, check=True)
 
 
-def _pack_program(is_with_assets: bool) -> bytes:
-    """Give me the web pages, and the surfaces and fonts they load when asked, as one archive."""
+def list_page_libraries() -> list[str]:
+    """Give me the folder of every library a page of the program loads, such as `node_modules/gsap`."""
 
-    folder_list = [PAGE_FOLDER, *(ASSET_FOLDER_LIST if is_with_assets else [])]
+    page_list = [path for path in (PROGRAM_ROOT / PAGE_FOLDER).rglob("*") if path.suffix in PAGE_FILE_TYPES]
+    name_set = {name for page in page_list for name in LIBRARY_PATTERN.findall(page.read_text(encoding="utf-8"))}
+
+    return sorted(name for name in name_set if (PROGRAM_ROOT / name).is_dir())
+
+
+def _pack_program(is_with_assets: bool) -> bytes:
+    """Give me the web pages, and the surfaces, fonts and libraries they load when asked, as one archive."""
+
+    folder_list = [PAGE_FOLDER, *([*ASSET_FOLDER_LIST, *list_page_libraries()] if is_with_assets else [])]
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w") as archive:
         for folder in folder_list:
@@ -172,7 +184,7 @@ def main() -> int:
     parser.add_argument("--folder", required=True, type=PureWindowsPath, help="the folder on the other machine")
     parser.add_argument("--node", default="node", help="Node.js on the other machine")
     parser.add_argument("--tools", default="", help="a folder with FFmpeg to add to the other machine's PATH")
-    parser.add_argument("--with-assets", dest="is_with_assets", action="store_true", help="send the surfaces and fonts too")
+    parser.add_argument("--with-assets", dest="is_with_assets", action="store_true", help="send the surfaces, fonts and libraries too")
     args = parser.parse_args()
 
     ssh_command = ["ssh", *shlex.split(args.ssh_options), args.host]

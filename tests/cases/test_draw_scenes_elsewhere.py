@@ -51,6 +51,26 @@ def test_a_packed_scene_names_its_pictures_by_their_place_on_the_other_machine()
     harness.check("the scene is drawn, not only opened", "openOnly" not in sent, str(sent))
 
 
+def test_the_other_machine_gets_the_libraries_the_pages_load_defect():
+    # Defect: every scene failed on a machine whose folder held Playwright alone ("gsap is not defined").
+    # Fix: the first call sends each library a page names, beside the fonts and surfaces.
+    real_asset_list = draw_scenes_elsewhere.ASSET_FOLDER_LIST
+    draw_scenes_elsewhere.ASSET_FOLDER_LIST = []
+    try:
+        packed = draw_scenes_elsewhere._pack_program(is_with_assets=True)
+        packed_plain = draw_scenes_elsewhere._pack_program(is_with_assets=False)
+    finally:
+        draw_scenes_elsewhere.ASSET_FOLDER_LIST = real_asset_list
+    with tarfile.open(fileobj=io.BytesIO(packed)) as archive:
+        name_set = set(archive.getnames())
+    with tarfile.open(fileobj=io.BytesIO(packed_plain)) as archive:
+        plain_name_set = set(archive.getnames())
+
+    for library_file in ("node_modules/gsap/dist/gsap.min.js", "node_modules/three/build/three.module.js"):
+        harness.check(f"{library_file} is sent with the assets", library_file in name_set, f"{len(name_set)} files")
+        harness.check(f"{library_file} is not sent again without them", library_file not in plain_name_set, f"{len(plain_name_set)} files")
+
+
 def test_the_next_build_takes_the_drawing_that_came_back():
     real_cache_dir = scene_build_service.RENDER_CACHE_DIR
     buffer = io.BytesIO()
