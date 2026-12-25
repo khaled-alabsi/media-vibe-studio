@@ -1,0 +1,906 @@
+{
+ "name": "Who was Dennis Hopper (highway)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "highway",
+ "tasteReason": "the owner accepted this design for him: the biker of Easy Rider, an outsider who would not take orders, was thrown out of Hollywood twice and came back twice",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "dennis-hopper-lonesome-highway-guitar",
+ "drawingLook": "road-sign",
+ "thread": "He was sure of his own way of acting and filming, it lost him Hollywood twice, and he came back twice, for moments that were enough.",
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: a ride past five of his roles as road signs, the motorcycle of Easy Rider last.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "highway_roles",
+   "data": {
+    "frames": [
+     {
+      "id": "camera",
+      "thing": "camera"
+     },
+     {
+      "id": "mask",
+      "thing": "mask"
+     },
+     {
+      "id": "ball",
+      "thing": "ball"
+     },
+     {
+      "id": "bus",
+      "thing": "bus"
+     },
+     {
+      "id": "motorcycle",
+      "thing": "motorcycle"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the biker",
+   "titleIsDefault": true,
+   "context": "After the roles, whose last sign was the motorcycle: his face as he looked in those years, then his face with his name.",
+   "turn": "from a famous biker to a man who lost Hollywood twice",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "highway_photo",
+   "data": {
+    "light": "morning",
+    "photos": [
+     {
+      "id": "billy",
+      "src": "resource:opening-billy.jpg"
+     },
+     {
+      "id": "face",
+      "src": "resource:opening-face.jpg",
+      "caption": "Dennis Hopper"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Billy, the biker in Easy Rider. Twice, Dennis Hopper insisted on his own way, and lost his place in Hollywood.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "billy"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "face"
+       ],
+       "at": 0.5
+      }
+     ],
+     "hold": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s02-start",
+   "title": "The start and the eighty times",
+   "titleIsDefault": true,
+   "context": "The opening said that he lost Hollywood by insisting on his own way; the life now says how far he came to get there, and how he lost it the first time.",
+   "turn": "from a farm boy at the cinema to a finished actor",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "farm",
+      "kind": "photo",
+      "src": "resource:tall-start-farm.jpg"
+     },
+     {
+      "id": "cinema",
+      "kind": "photo",
+      "src": "resource:tall-start-cinema.jpg"
+     },
+     {
+      "id": "warner",
+      "kind": "photo",
+      "src": "resource:tall-start-warner.jpg"
+     },
+     {
+      "id": "hathaway",
+      "kind": "photo",
+      "src": "resource:tall-start-hathaway.jpg"
+     },
+     {
+      "id": "again",
+      "kind": "photo",
+      "src": "resource:tall-start-again.jpg"
+     },
+     {
+      "id": "crying",
+      "kind": "photo",
+      "src": "resource:tall-start-crying.jpg"
+     }
+    ],
+    "texts": [
+     {
+      "id": "born",
+      "text": "Kansas, 1936"
+     },
+     {
+      "id": "director",
+      "text": "Henry Hathaway, 1957",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Hollywood was far from Dodge City, Kansas, where he was born in nineteen thirty-six. His grandmother sold eggs to take him to the cinema.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "his place in Hollywood"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "farm"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "born"
+       ],
+       "at": 0.46
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cinema"
+       ],
+       "at": 0.74,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "Warner Brothers signed him at eighteen. He thought himself the best young actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the cinema"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "warner"
+       ],
+       "how": "slide",
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But in nineteen fifty-seven, director Henry Hathaway told him how to move and speak. Hopper refused.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the best young actor"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hathaway"
+       ],
+       "how": "slide",
+       "at": 0.12
+      },
+      {
+       "action": "text",
+       "targets": [
+        "director"
+       ],
+       "at": 0.37
+      }
+     ]
+    },
+    {
+     "words": "Hathaway made him redo one scene more than eighty times.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Hopper refused"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "again"
+       ],
+       "how": "slide",
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Hopper broke down crying, and did it Hathaway's way.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "more than eighty times"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crying"
+       ],
+       "how": "slide",
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "Hopper later said Hathaway called his Hollywood career finished.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "did it Hathaway's way"
+     },
+     "events": [],
+     "hold": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s03-easy-rider",
+   "title": "The way back",
+   "titleIsDefault": true,
+   "context": "Hathaway called his career finished; now the same man takes him back, and a friend's idea makes him a director.",
+   "turn": "from a finished actor to the director of a hit",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "highway_photo",
+   "data": {
+    "light": "afternoon",
+    "photos": [
+     {
+      "id": "rehired",
+      "src": "resource:back-rehired.jpg"
+     },
+     {
+      "id": "fonda",
+      "src": "resource:back-fonda.jpg",
+      "caption": "Peter Fonda"
+     },
+     {
+      "id": "wife",
+      "src": "resource:back-wife.jpg"
+     },
+     {
+      "id": "bikes",
+      "src": "resource:back-bikes.jpg"
+     },
+     {
+      "id": "cannes",
+      "src": "resource:back-cannes.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But Hathaway rehired him in nineteen sixty-five, because Hopper had married Brooke Hayward and had a child.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "his Hollywood career finished"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rehired"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His friend Peter Fonda asked him to direct a film. Brooke called it a fool's journey, and she and Hopper separated.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Hopper had married Brooke Hayward"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fonda"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "fonda"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "wife"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "He directed Easy Rider. Two bikers ride across America for freedom, and are shot.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a fool's journey"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bikes"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "It won best first film at Cannes in nineteen sixty-nine. It earned sixty million dollars.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Easy Rider"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cannes"
+       ],
+       "at": 0.0
+      }
+     ],
+     "hold": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s04-booth",
+   "title": "The second fall and Frank Booth",
+   "titleIsDefault": true,
+   "context": "His film earned sixty million dollars, so a studio lets him do what he wants; that costs him Hollywood again, and one telephone call brings him back.",
+   "turn": "from full control to a man who cannot act, and from there to an Oscar nominee",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "control",
+      "kind": "photo",
+      "src": "resource:tall-fall-control.jpg"
+     },
+     {
+      "id": "blacklisted",
+      "kind": "photo",
+      "src": "resource:tall-fall-blacklisted.jpg"
+     },
+     {
+      "id": "wing",
+      "kind": "photo",
+      "src": "resource:tall-fall-wing.jpg"
+     },
+     {
+      "id": "sober",
+      "kind": "photo",
+      "src": "resource:tall-fall-sober.jpg"
+     },
+     {
+      "id": "lynch",
+      "kind": "photo",
+      "src": "resource:tall-booth-lynch.jpg"
+     },
+     {
+      "id": "booth",
+      "kind": "photo",
+      "src": "resource:tall-booth-frank.jpg"
+     },
+     {
+      "id": "gym",
+      "kind": "photo",
+      "src": "resource:tall-booth-gym.jpg"
+     },
+     {
+      "id": "nominee",
+      "kind": "photo",
+      "src": "resource:tall-booth-nominee.jpg"
+     }
+    ],
+    "texts": [
+     {
+      "id": "mexico",
+      "text": "Mexico"
+     },
+     {
+      "id": "director",
+      "text": "David Lynch, 1985",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Universal gave him full control of a film called The Last Movie. It failed. He refused to edit it again, and later said he was blacklisted.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "sixty million dollars"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "control"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "blacklisted"
+       ],
+       "how": "slide",
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "After years of drugs, he walked onto a plane's wing in Mexico. He thought he was in a film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he was blacklisted"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wing"
+       ],
+       "how": "slide",
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "mexico"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "He told a girlfriend he could not act any more. She got him to a doctor, and he became sober.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He thought he was in a film"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sober"
+       ],
+       "how": "slide",
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Just out of rehab in nineteen eighty-five, he telephoned director David Lynch. About Lynch's gangster, Frank Booth, he said these words. \"I am Frank Booth.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he could not act any more"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lynch"
+       ],
+       "how": "slide",
+       "at": 0.2
+      },
+      {
+       "action": "text",
+       "targets": [
+        "director"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "show",
+       "targets": [
+        "booth"
+       ],
+       "how": "slide",
+       "at": 0.82
+      }
+     ]
+    },
+    {
+     "words": "He got the part in Blue Velvet. Booth holds a singer in his power.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I am Frank Booth"
+     },
+     "events": []
+    },
+    {
+     "words": "In Hoosiers, a basketball film, he was the town drunk. The coach lets him help if he stays sober. That role brought him an Oscar nomination.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He got the part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gym"
+       ],
+       "how": "slide",
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "nominee"
+       ],
+       "how": "slide",
+       "at": 0.68
+      }
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s05-quote",
+   "title": "The quote",
+   "titleIsDefault": true,
+   "context": "A role has just brought him an Oscar nomination; now his own words say what such roles were worth to him.",
+   "turn": "from the roles to what he thought they were worth",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "highway_quote",
+   "data": {
+    "src": "resource:quote.jpg",
+    "text": "And sometimes, in a career, moments are enough."
+   },
+   "animations": [
+    {
+     "words": "In two thousand four, he told American television of his brilliant moments. \"And sometimes, in a career, moments are enough.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "an Oscar nomination"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.56,
+       "seconds": 2.6
+      }
+     ],
+     "hold": 1.3
+    }
+   ]
+  },
+  {
+   "id": "s06-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "He said that moments are enough in a career; now comes one last moment, his star in Hollywood's pavement, and his death.",
+   "turn": "from the man Hollywood dropped to a star in its pavement",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "highway_farewell",
+   "data": {
+    "src": "resource:farewell.jpg",
+    "name": "Dennis Hopper",
+    "born": 1936,
+    "died": 2010,
+    "photos": [
+     {
+      "id": "children",
+      "src": "resource:farewell-grave.jpg"
+     },
+     {
+      "id": "friend",
+      "src": "resource:farewell-rider.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Very ill, he got his Hollywood star in March twenty ten. Dennis Hopper died that May, of prostate cancer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "in a career"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "He left four children, Marin, Ruthanna, Henry and Galen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Dennis Hopper died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "children"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When he died, Peter Fonda said the two of them changed how films were made.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He left"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "friend"
+       ],
+       "at": 0.0
+      }
+     ],
+     "hold": 2.6
+    }
+   ]
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his death: his smiling face, close, a pause, then the closing question alone.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:question.jpg",
+    "face": {
+     "x": 0.2064,
+     "y": 0.1474,
+     "w": 0.7507,
+     "h": 0.5772
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favorite Dennis Hopper film?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "opening-billy.jpg",
+   "credit": "Dennis Hopper, Rochester Institute of Technology's NandE, 6 April 1973 (cut), Rochester Institute of Technology, public domain, https://commons.wikimedia.org/wiki/File:Dennis_Hopper,_RIT_NandE_1973_Apr6_Complete.jpg"
+  },
+  {
+   "file": "opening-face.jpg",
+   "credit": "Dennis Hopper at the Cannes Film Festival, 2008 (cut, enlarged), Georges Biard, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Dennis_Hopper_Cannes_2008.jpg"
+  },
+  {
+   "file": "tall-start-farm.jpg",
+   "credit": "Dust Bowl winds pile up against a barn in Kansas, March 1936 (cut), Arthur Rothstein, public domain, https://commons.wikimedia.org/wiki/File:Dust_Bowl_winds_pile_up_against_barn_in_Kansas.jpg"
+  },
+  {
+   "file": "tall-start-cinema.jpg",
+   "credit": "Movie theater, Southside, Chicago, 1941 (cut), Russell Lee, Library of Congress, no known copyright restrictions, https://commons.wikimedia.org/wiki/File:Movie_theater_Southside,_Chicago,_Illinois_(LOC)_(55385594060).jpg"
+  },
+  {
+   "file": "tall-start-warner.jpg",
+   "credit": "Dennis Hopper and Karen Sharpe in Conflict, 1957 (cut), publicity photo, public domain, https://commons.wikimedia.org/wiki/File:Dennis_Hopper_%26_Karen_Sharpe_-_Conflict_TV_Promotional_Photograph_(1957).jpg"
+  },
+  {
+   "file": "tall-start-hathaway.jpg",
+   "credit": "Henry Hathaway, 1944 (cut), Associated Press, public domain, https://commons.wikimedia.org/wiki/File:Henry_Hathaway_1944_press_photo_(cropped).jpg"
+  },
+  {
+   "file": "tall-start-again.jpg",
+   "credit": "Henry Hathaway and Edward Cronjager, 1944 (cut), Associated Press, public domain, https://commons.wikimedia.org/wiki/File:Henry_Hathaway_and_Edward_Cronjager_1944_press_photo.jpg"
+  },
+  {
+   "file": "tall-start-crying.jpg",
+   "credit": "Dennis Hopper and Luana Anders in Night Tide, 1961 (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Dennis_Hopper-Luana_Anders_in_Night_Tide.jpg"
+  },
+  {
+   "file": "back-rehired.jpg",
+   "credit": "Gary Lockwood, Dennis Hopper and Don Marshall in The Lieutenant, about 1964 (cut), publicity photo, public domain, https://commons.wikimedia.org/wiki/File:Gary_Lockwood_Dennis_Hopper_Don_Marshall_The_Lieutenant.jpg"
+  },
+  {
+   "file": "back-fonda.jpg",
+   "credit": "Peter Fonda, 1970 (cut), public domain, https://commons.wikimedia.org/wiki/File:Peter_Fonda_1970.jpg"
+  },
+  {
+   "file": "back-wife.jpg",
+   "credit": "Groucho Marx and Brooke Hayward, General Electric Theater, 1961 (cut), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Groucho_Marx_Brooke_Hayward_General_Electric_Theater_1961.jpg"
+  },
+  {
+   "file": "back-bikes.jpg",
+   "credit": "Peter Fonda riding Captain America, 2009 (cut), Brian Snelson, CC BY 2.0, https://commons.wikimedia.org/wiki/File:PeterFondaCaptainAmerica.jpg"
+  },
+  {
+   "file": "back-cannes.jpg",
+   "credit": "Dennis Hopper in an interview in Helix, 9 October 1969, page 12 (cut), public domain, https://commons.wikimedia.org/wiki/File:Dennis_Hopper_in_interview_from_Helix,_v.10,_no.1,_Oct._9,_1969,_p._12.jpg"
+  },
+  {
+   "file": "tall-fall-control.jpg",
+   "credit": "Dennis Hopper in an interview in Helix, 9 October 1969, page 13 (cut), public domain, https://commons.wikimedia.org/wiki/File:Dennis_Hopper_in_interview,_with_others,_from_Helix,_v.10,_no.1,_Oct._9,_1969,_p._13.jpg"
+  },
+  {
+   "file": "tall-fall-blacklisted.jpg",
+   "credit": "Dennis Hopper, Rochester Institute of Technology's NandE, 20 April 1973 (cut), Rochester Institute of Technology, public domain, https://commons.wikimedia.org/wiki/File:Dennis_Hopper,_RIT_NandE_1973_Apr20_Complete.jpg"
+  },
+  {
+   "file": "tall-fall-wing.jpg",
+   "credit": "View from an Aeroméxico plane 01 (cut), Luis Alvaz, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Vista_de_vuelo_desde_un_avi%C3%B3n_de_Aerom%C3%A9xico_01.jpg"
+  },
+  {
+   "file": "tall-fall-sober.jpg",
+   "credit": "Dennis Hopper in front of the Kunsthalle Düsseldorf, 1988 (cut, enlarged), Hartmut S. Bühler, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Dennis_Hopper_fotografiert_von_Hartmut_S._B%C3%BChler_vor_der_Kunsthalle_D%C3%BCsseldorf_im_Jahr_1988.jpg"
+  },
+  {
+   "file": "tall-booth-lynch.jpg",
+   "credit": "David Lynch at the 1990 Emmy Awards (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:David_Lynch_at_the_1990_Emmy_Awards.jpg"
+  },
+  {
+   "file": "tall-booth-frank.jpg",
+   "credit": "Dennis Hopper at the Academy Awards, 1990 (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Dennis_Hopper_1990.jpg"
+  },
+  {
+   "file": "tall-booth-gym.jpg",
+   "credit": "The gym of the film Hoosiers, 2017 (cut), Hammersoft, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:HoosierGymInterior.jpg"
+  },
+  {
+   "file": "tall-booth-nominee.jpg",
+   "credit": "Dennis Hopper and Jack Nicholson at the 62nd Academy Awards, 1990 (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Dennis_Hopper_and_Jack_Nicholson_at_the_62nd_Academy_Awards.jpg"
+  },
+  {
+   "file": "quote.jpg",
+   "credit": "Dennis Hopper, 2008 (cut), antje verena, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Dennis_Hopper_hat.jpg"
+  },
+  {
+   "file": "farewell.jpg",
+   "credit": "Dennis Hopper at his Walk of Fame star, March 2010 (cut), Angela George, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:DennisHopperMar10.jpg"
+  },
+  {
+   "file": "farewell-grave.jpg",
+   "credit": "Grave of Dennis Hopper in Ranchos de Taos, 2016 (cut), Fred137Ost, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Grave_of_late_actor_Dennis_Hopper.jpg"
+  },
+  {
+   "file": "farewell-rider.jpg",
+   "credit": "MCmovie5, 2007 (cut), Lanyap, CC BY 2.0, https://commons.wikimedia.org/wiki/File:MCmovie5.jpg"
+  },
+  {
+   "file": "question.jpg",
+   "credit": "Dennis Hopper at a White House Correspondents' Dinner (cut), John Mathew Smith, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Dennis_Hopper_(5126642993).jpg"
+  }
+ ]
+}
