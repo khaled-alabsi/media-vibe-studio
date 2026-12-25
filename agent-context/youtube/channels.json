@@ -50,6 +50,7 @@
     "language": null,
     "styles": ["song"],
     "end_logo": null,
-    "videos_only_here": "works/song-visualizer/music-channel-uploads.json"
+    "videos_only_here": "works/song-visualizer/music-channel-uploads.json",
+    "teaser_line": "More music on the channel PJ ABSI: https://www.youtube.com/@pjabsi"
   }
 }
