@@ -37,6 +37,25 @@ def test_a_wide_frame_has_no_dark_block_over_its_lower_left_part_defect():
     harness.check("the shelf is drawn without the tall frame's dark ground", result == {"ground": False, "cans": 3}, str(result))
 
 
+def test_the_tape_covers_no_letter_of_a_label_defect():
+    # Defect: the strip of tape on a can's paper label lay over the first letter of its name, so "Tinker Tailor" read as "inker Tailor".
+    # Fix: the tape holds the label at its lower left corner, where no line of words reaches.
+    can_list = [{"id": "one", "name": "Logan", "year": "2017"}, {"id": "two", "name": "Tinker Tailor Soldier Spy", "year": "1979"},
+                {"id": "three", "name": "Star Trek: The Next Generation Movie", "year": "1987"}]
+    script = """
+return [...document.querySelectorAll(".can")].map((can) => {
+  const tape = can.querySelector(".label-tape").getBBox();
+  const covered = [...can.querySelectorAll(".label-text")].flatMap((text) => [...Array(text.getNumberOfChars()).keys()]
+    .map((place) => text.getExtentOfChar(place))
+    .filter((box) => box.x < tape.x + tape.width && box.x + box.width > tape.x && box.y < tape.y + tape.height && box.y + box.height > tape.y));
+  return {letters: can.querySelector(".t1").textContent.length, covered: covered.length};
+});"""
+    case = page_probe.make_case(template="film_archive", data={"cans": can_list}, event_list=[(1, {"action": "visit", "targets": ["one"]})],
+                                script=script, time=2.9, resolution=page_probe.WIDE)
+    for can, found in zip(can_list, page_probe.probe([case])[0]):
+        harness.check(f"{can['name']}: the label has letters and none lies under the tape", found["letters"] > 0 and found["covered"] == 0, str(found))
+
+
 def test_every_animation_of_the_example_is_shown_with_its_picture_defect():
     # Defect: the example's first animation was shown at second 0, an empty picture (also as the tool's small picture), and its second one
     # before any photo had risen, since two cans opened in one short animation.
