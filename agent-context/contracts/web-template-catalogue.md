@@ -361,7 +361,7 @@ Actions:
 - `show` (targets: one photo id): the named photo is printed over the photo before it in the upper part, in growing dots, while the name and the years stay. Put it on the word that starts what the photo shows, after the `remember` has ended; the page refuses one that comes sooner
 
 ```json
-{"template":"comic_farewell","header":"Comic farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"place":"Lisbon","photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":3,"events":[{"action":"show","targets":["friend"]}]}]}
+{"template":"comic_farewell","header":"Comic farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"place":"Lisbon","photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":2,"events":[{"action":"show","targets":["friend"]}]}]}
 ```
 
 ## `comic_page`
@@ -1186,7 +1186,7 @@ Actions:
 - `show` (targets: one photo id): the named photo comes over the photo before it in the upper part, out of its facets, while the name and the years stay. Put it on the word that starts what the photo shows, after the `remember` has ended; the page refuses one that comes sooner
 
 ```json
-{"template":"jewel_farewell","header":"Jewel farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"place":"Lisbon","photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":3,"events":[{"action":"show","targets":["friend"]}]}]}
+{"template":"jewel_farewell","header":"Jewel farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"place":"Lisbon","photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":2,"events":[{"action":"show","targets":["friend"]}]}]}
 ```
 
 ## `jewel_necklace`
