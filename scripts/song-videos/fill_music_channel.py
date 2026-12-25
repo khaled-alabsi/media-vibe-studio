@@ -385,7 +385,12 @@ def shrink_picture(picture_path: Path,
 def finish_rows() -> None:
     row_list = [row for row in load_rows() if is_for_this_channel(row=row)]
     youtube = upload_schedule.open_youtube(channel_name=CHANNEL_NAME, program_folder=PROGRAM_FOLDER)
-    for row in [row for row in row_list if row["video_id"]]:
+    uploaded_row_list = [row for row in row_list if row["video_id"]]
+    for row in uploaded_row_list:                            # the playlists first: YouTube refuses thumbnails to an unverified channel
+        if not row["has_playlists"]:
+            song_playlists.place_video(youtube=youtube, video_id=row["video_id"], song_title=row["song"], shape=row["shape"])
+            update_row(row=row, change_dict={"has_playlists": True})
+    for row in uploaded_row_list:
         ending = "-tall-cover.png" if row["shape"] == "short" else "-thumbnail.jpg"
         picture_path = TEXT_FOLDER / f"{row['video']}{ending}"
         if not row["has_thumbnail"] and picture_path.is_file():
@@ -395,9 +400,6 @@ def finish_rows() -> None:
                                cwd=PROGRAM_FOLDER,
                                check=True)
             update_row(row=row, change_dict={"has_thumbnail": True})
-        if not row["has_playlists"]:
-            song_playlists.place_video(youtube=youtube, video_id=row["video_id"], song_title=row["song"], shape=row["shape"])
-            update_row(row=row, change_dict={"has_playlists": True})
         if not row["has_thumbnail"]:
             print(f"no picture for {row['video']} ({row['shape']}): {picture_path.name} is missing")
     done_count = sum(row["has_thumbnail"] and row["has_playlists"] for row in row_list)

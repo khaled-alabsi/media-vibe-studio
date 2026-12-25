@@ -251,6 +251,39 @@ def test_a_video_public_on_another_channel_since_an_earlier_day_is_held_back_def
                   str(link_dict))
 
 
+def test_a_refused_thumbnail_keeps_no_video_out_of_its_playlists_defect():
+    # Defect: YouTube refused the first thumbnail of the unverified channel, and no video got its playlists.
+    # Fix: every video gets its playlists before the first thumbnail is sent.
+    script = _load_script()
+    if script is None:
+        return
+    script.LIST_PATH = script.TEXT_FOLDER / "list.json"
+    script.PROGRESS_PATH = script.TEXT_FOLDER / "progress" / "TASK.md"
+    script.save_rows(row_list=[{"video": name, "song": "Venom", "shape": "long", "file": "a.mp4", "public_at": "2027-01-01T00:00:00Z",
+                                "video_id": f"id-{name}", "has_thumbnail": False, "has_playlists": False} for name in ("a", "b")])
+    (script.TEXT_FOLDER / "a-thumbnail.jpg").write_bytes(b"picture")
+
+    def refuse_thumbnail(*arguments, **settings):
+        raise script.subprocess.CalledProcessError(returncode=1, cmd="thumbnail")
+
+    old_run, old_open, old_place = script.subprocess.run, script.upload_schedule.open_youtube, script.song_playlists.place_video
+    script.subprocess.run = refuse_thumbnail
+    script.upload_schedule.open_youtube = lambda channel_name, program_folder: None
+    script.song_playlists.place_video = lambda youtube, video_id, song_title, shape: None
+    was_refused = False
+    try:
+        script.finish_rows()
+    except script.subprocess.CalledProcessError:
+        was_refused = True
+    finally:
+        script.subprocess.run, script.upload_schedule.open_youtube, script.song_playlists.place_video = old_run, old_open, old_place
+
+    found_list = [(row["has_playlists"], row["has_thumbnail"]) for row in script.load_rows()]
+    harness.check("both videos are in their playlists, none has a thumbnail, and the refusal is not hidden",
+                  found_list == [(True, False), (True, False)] and was_refused,
+                  str(found_list))
+
+
 def test_a_picture_too_large_for_youtube_becomes_a_smaller_jpg():
     script = _load_script()
     if script is None:
