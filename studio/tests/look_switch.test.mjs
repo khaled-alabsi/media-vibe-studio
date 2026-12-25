@@ -48,9 +48,10 @@ function listFaults(value, schema, path = "data") {
 describe("every look takes the content of every other look of its family", () => {
   // what the other look's example lacks: pictures without years for a ruler of years, a talk with no words written yet
   const WITHOUT_YEARS = ["sketch_strip", "role_run", "comic_roles", "comic_photo", "jewel_roles", "jewel_photo", "popup_roles", "popup_photo", "train_roles", "train_photo", "poster_fold", "poster_tear", "poster_column", "sound_bars",
-                         "sound_rings", "sound_string", "thread_cloth", "book_pages", "sea_shore", "sea_steps", "sea_dawn"];
+                         "sound_rings", "sound_string", "thread_cloth", "book_pages", "sea_shore", "sea_steps", "sea_dawn", "highway_roles", "highway_photo"];
   const NEEDS_YEARS = ["year_ruler", "comic_page", "jewel_necklace", "popup_life"];
-  const NOT_POSSIBLE = new Set(["hosts>retro_dialogue", ...WITHOUT_YEARS.flatMap((from) => NEEDS_YEARS.map((to) => `${from}>${to}`))]);
+  const LIFE_TOOLS = TOOL_FAMILIES.find((family) => family.tools.includes("highway_roles")).tools;       // the example's signs hold the tool's own things, no picture
+  const NOT_POSSIBLE = new Set(["hosts>retro_dialogue", ...LIFE_TOOLS.map((to) => `highway_roles>${to}`), ...WITHOUT_YEARS.flatMap((from) => NEEDS_YEARS.map((to) => `${from}>${to}`))]);
   for (const family of TOOL_FAMILIES) {
     for (const from of family.tools) {
       for (const to of family.tools.filter((name) => name !== from)) {
@@ -112,6 +113,13 @@ describe("what goes over", () => {
     assert.deepEqual([outOf("visit"), outOf("cart"), scene.data.unit], [1000, 300, "people"]);
     const back = switchTo(scene, "funnel").scene.data;
     assert.deepEqual([back.levels.map((level) => [level.name, level.value]), back.value_suffix], [[["Visited", 1000], ["Added to cart", 300], ["Paid", 90]], " people"]);
+  });
+
+  test("a road sign with a drawing goes over, and one with the tool's own thing is named as left out", () => {
+    const signs = [{id: "nurse", src: "resource:nurse.png"}, {id: "driver", thing: "bus"}, {id: "pilot", src: "resource:pilot.png"}];
+    const {scene, note} = switchTo(sceneOf("highway_roles", {frames: signs}), "tour_photos");
+    assert.deepEqual(scene.data.stops.map((stop) => stop.src), ["resource:nurse.png", "resource:pilot.png"]);
+    assert.equal(note, "“driver” is left out");
   });
 
   test("the note names what a new look leaves out defect", () => {

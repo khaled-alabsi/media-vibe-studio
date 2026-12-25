@@ -30,6 +30,7 @@ FACE_READING_TOOLS = ("spotlight_photo", "film_reel", "tour_photos", "stage_bar"
                       "sound_bars", "sound_rings", "sound_string", "sound_wave", "sound_quote", "thread_quote", "thread_cloth",
                       "book_quote", "book_pages", "sea_shore", "sea_steps", "sea_dawn", "sea_prints", "sea_sand", "sea_farewell",
                       "march_rise", "march_walk", "march_quote", "march_farewell",
+                      "highway_photo", "highway_life", "highway_quote", "highway_farewell",
                       "brush_photo", "role_run", "lobby_wall", "sketch_strip", "depth_photo", "face_tour",
                       "text_card")                             # the tools whose page reads `photo_faces`: they place a photo so its faces stay whole in the frame
 

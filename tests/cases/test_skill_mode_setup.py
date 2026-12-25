@@ -20,11 +20,11 @@ from services import skill_mode_setup_service
 
 CATALOGUE = skill_mode_setup_service.load_catalogue()
 EXPECTED_SETUP_BYTES = {                       # the sizes the documentation and the wizard print, read from Hugging Face
-    "least": 211_873_731,
-    "voice": 3_420_825_479,
-    "voice-pictures": 8_896_751_741,
-    "standard": 33_562_452_805,
-    "small-nvidia": 29_853_194_048,
+    "least": 333_817_022,
+    "voice": 3_542_768_770,
+    "voice-pictures": 9_018_695_032,
+    "standard": 33_684_396_096,
+    "small-nvidia": 29_975_137_339,
     "second-machine": 30_141_627_326,
 }
 EXPECTED_GPU_GB = {"least": 0.0, "voice": 3.5, "voice-pictures": 8.4, "standard": 8.4, "small-nvidia": 7.96,
@@ -113,8 +113,8 @@ def test_every_setup_has_its_measured_download_size_its_graphics_memory_and_its_
         command = skill_mode_setup_service.render_install_command(catalogue=CATALOGUE, setup=setup)
         harness.check(f"{setup.name} installs {EXPECTED_MODEL_NAMES[setup.name]} on the model server",
                       command == f"mvs-sp setup-model-server --models {EXPECTED_MODEL_NAMES[setup.name]}", command)
-    harness.check("the standard setup is written 33.56 GB",
-                  skill_mode_setup_service.format_size(EXPECTED_SETUP_BYTES["standard"]) == "33.56 GB")
+    harness.check("the standard setup is written 33.68 GB",
+                  skill_mode_setup_service.format_size(EXPECTED_SETUP_BYTES["standard"]) == "33.68 GB")
     lip_sync = CATALOGUE.part_dict["lip-sync"]
     harness.check("AnyTalker's three repositories add up to 24.67 GB",
                   lip_sync.size_bytes == 24_665_701_064
@@ -178,7 +178,7 @@ def test_the_settings_a_voice_setup_asks_for_make_chatterbox_speak_every_languag
 
 def test_the_base_kit_holds_the_programs_own_files_and_no_voice():
     folder_set = {asset.target.split("/")[0] for asset in asset_fetch_service.ASSET_FILES}
-    harness.check("the fonts, the rivers and the cut-out model are in it, and no voice", folder_set == {"fonts", "geo", "cutout"},
+    harness.check("the fonts, the rivers, the cut-out model and the highway's surfaces are in it, and no voice", folder_set == {"fonts", "geo", "cutout", "highway"},
                   str(folder_set))
 
 
@@ -188,7 +188,7 @@ def test_the_wizard_lists_the_setups_and_fetches_nothing():
     text = "\n".join(line_list)
     harness.check("--list exits 0", code == 0)
     harness.check("it names every setup with its size", all(name in text for name in EXPECTED_SETUP_BYTES)
-                  and "33.56 GB" in text and "0.21 GB" in text, text[:400])
+                  and "33.68 GB" in text and "0.33 GB" in text, text[:400])
     harness.check("it asked nothing and downloaded nothing", answers.question_list == [] and fetcher.base_kit_fetch_count == 0)
 
 
@@ -197,9 +197,9 @@ def test_the_wizard_asks_which_setup_fetches_the_base_kit_and_prints_how_the_mod
     code, line_list = _run_wizard(setup=None, is_listing=False, is_confirmed=False, fetcher=fetcher, answers=answers)
     text = "\n".join(line_list)
     harness.check("choosing 4 (standard) and answering y exits 0", code == 0, text[-300:])
-    harness.check("the wizard asked which setup, then whether to download the base kit's 0.09 GB",
+    harness.check("the wizard asked which setup, then whether to download the base kit's 0.21 GB",
                   len(answers.question_list) == 2 and "Which setup" in answers.question_list[0]
-                  and "0.09 GB" in answers.question_list[1], str(answers.question_list))
+                  and "0.21 GB" in answers.question_list[1], str(answers.question_list))
     harness.check("the base kit was fetched once", fetcher.base_kit_fetch_count == 1, str(fetcher.base_kit_fetch_count))
     harness.check("it prints the command for the model server and where that program is",
                   "  mvs-sp setup-model-server --models kokoro,chatterbox,klein" in line_list

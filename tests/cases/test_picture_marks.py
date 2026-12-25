@@ -143,6 +143,11 @@ MARKED_AT_THE_END = {
     "march_walk": ["photos.1", "photos.1.year"],
     "march_quote": ["src", "lines.0", "lines.1", "who"],
     "march_farewell": ["src", "name", "died", "signs.0.text"],
+    "highway_roles": ["frames.3", "frames.3.thing"],
+    "highway_photo": ["photos.1", "photos.1.caption"],
+    "highway_life": ["frames.2", "frames.2.year", "frames.2.caption"],
+    "highway_quote": ["src", "text"],
+    "highway_farewell": ["photos.0"],
 }
 
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out
@@ -257,9 +262,9 @@ def test_no_tool_leaves_its_picture_without_marks_defect():
     unmarked_list = []
     for contract_path in sorted(TEMPLATES.glob("*.contract.json")):
         page = (TEMPLATES / contract_path.name.replace(".contract.json", ".html")).read_text(encoding="utf-8")
-        # `definePhotoRun` and `defineBeachRun` are the whole page of some tools and mark what they draw; the march's signs mark themselves
+        # `definePhotoRun`, `defineBeachRun` and `openHighway` are the whole page of some tools and mark what they draw; the march's signs mark themselves
         if not any(call in page for call in ("kit.markField(", "kit.makeMarkLayer(", "data-piece", "PosterKit.definePhotoRun(", "SeaKit.defineBeachRun(",
-                                             "makePhotoSign(")):
+                                             "makePhotoSign(", "openHighway(")):
             unmarked_list.append(contract_path.name.split(".")[0])
     harness.check("every tool marks the things on its picture", not unmarked_list, f"these mark nothing: {unmarked_list}")
 

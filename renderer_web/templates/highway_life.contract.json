@@ -1,0 +1,78 @@
+{
+  "template": "highway_life",
+  "hint": "A life as a ride: one billboard to an event, its year on a road shield",
+  "use_for": "the events of a life or of one part of it in time order, one photo to an event, in the highway look: the ride comes up to the first billboard, stops before it, and at each `show` goes on down the desert road to the next event's billboard, fast, past rocks and telephone poles, the viewer's own gloved hands on the grips; the year of the event turns to the rider on a white route shield before the photo, and at `caption` a place or a name rises over it in metal letters. Tall video only. Needs two to seven photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one. In the comic look use `comic_page`, in the jewel case look `jewel_necklace`, in a light look `year_ruler`, in a dark look `film_reel`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The events' photos",
+        "comes_with": "show, caption", "said_by": "show, caption", "pull_hint": "",
+        "item_name": {"word": "Event", "boxes": ["year", "caption"]},
+        "adds_line": {"words": "Add a place", "box": "caption"},
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 7,
+        "shown_text": "id",
+        "description": "the photos in time order, one to an event, which is also their order along the road",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "A photo of this event; it fills the event's billboard",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a photo of this event, a little taller than wide, at least 500 x 610 pixels; a wide photo is cut around its subject first"
+            },
+            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year of the event the voice tells over this photo, as the voice says it; left out when the voice says no year there, and the billboard then has no shield"},
+            "caption": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "For example Rome", "description": "a place or a name of this event for its metal letters: one the voice says over this photo or leaves out, never the sentence's own words"}
+          }
+        }
+      },
+      "light": {"title": "The time of day", "type": "string", "enum": ["morning", "afternoon", "evening"], "default": "morning", "hint": "The day goes on through the video", "description": "the light over the road: morning clear and blue, afternoon warmer, evening a red sky with the lamps lit. Let the day go on from scene to scene"}
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "show": {
+      "hint": "The ride goes on to the event's billboard, and its year turns to the rider",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the ride leaves the billboard just before the word and stops before the named event's one about 1.3 seconds after it, where the shield with its year turns to the rider. The ride comes up to the first event as the scene starts; a `show` on it brings its year in at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said). Leave at least 3 seconds between two of them"
+    },
+    "caption": {
+      "hint": "The event's place or name rises in metal letters",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the named event's place or name rises over the billboard's upper edge in metal letters and stays until the ride goes on. Put it on the word that names the place or the person"
+    }
+  },
+  "design_notes": [
+    "One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it. An event no `show` names is not on the road at all.",
+    "Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give a `caption` instead. A photo taken in another year than its event is not shown with that event.",
+    "The ride takes about 2 seconds, so each event needs at least 3 seconds of words; one the voice stays on for more than about 8 seconds is told as two events with two photos.",
+    "The shield stands low before the photo, left or right of the faces the program finds; leave the caption out on a crowd, and the year stands over the billboard instead.",
+    "Set `light` so the day goes on through the video: morning in the first life scene, afternoon in the next, evening in the last one before the quote."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "start", "src": "sample:example-photo.jpg", "year": 1958, "caption": "Lisbon"},
+      {"id": "break", "src": "sample:example-young.jpg", "year": 1967},
+      {"id": "later", "src": "sample:example-later.jpg", "year": 1972, "caption": "Rome"}
+    ]},
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["start"]},
+      {"animation": 1, "action": "caption", "targets": ["start"]},
+      {"animation": 2, "action": "show", "targets": ["break"]},
+      {"animation": 3, "action": "show", "targets": ["later"]},
+      {"animation": 3, "action": "caption", "targets": ["later"]}
+    ]
+  }
+}

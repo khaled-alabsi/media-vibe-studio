@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>highway_roles</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/highway/highway_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {frames: [{id, src or thing}], light?}; events: run (none: the ride goes past every sign and stops before the last one).
+  import {openHighway, findSceneEnd} from "../kit/highway/highway_scene.mjs";
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const signList = timeline.data.frames.map((frame, number) => {
+      if (Boolean(frame.src) === Boolean(frame.thing)) {
+        throw new Error(`highway_roles: the sign ${frame.id} needs one picture: give it a \`thing\` or a drawing in \`src\`, not both and not none`);
+      }
+      return {...frame, field: `frames.${number}`};
+    });
+    const runEvent = timeline.events.find((event) => event.action === "run");
+    await openHighway({timeline, kit, toolName: "highway_roles", signList, light: ["morning", "morning"],
+                       runSeconds: Math.min(findSceneEnd(timeline), runEvent ? kit.readEventSeconds(runEvent, 4) : 4)});
+  });
+</script>
+</body>
+</html>

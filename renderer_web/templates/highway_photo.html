@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>highway_photo</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/highway/highway_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {photos: [{id, src, caption?}], light?}; events: show (one photo: the ride goes on to its billboard), caption (one photo: its metal letters rise).
+  import {openHighway} from "../kit/highway/highway_scene.mjs";
+
+  const HOURS = {morning: ["morning", "noon"], afternoon: ["noon", "afternoon"], evening: ["sunset", "evening"]};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const findStart = (action, id) => {
+      const event = timeline.events.find((one) => one.action === action && one.targets[0] === id);
+      return event ? kit.findEventStart(timeline, event) : null;
+    };
+    const photoList = timeline.data.photos.map((photo, number) => ({photo, number, word: number === 0 ? 0 : findStart("show", photo.id)}))
+      .filter(({word}) => word !== null).sort((one, other) => one.word - other.word)
+      .map(({photo, number, word}, place) => {
+        const captionAt = photo.caption ? findStart("caption", photo.id) : null;
+        return {id: photo.id, src: photo.src, field: `photos.${number}`, word, kind: place === 0 ? "strips" : "print",
+                caption: captionAt === null ? null : {text: photo.caption, at: captionAt, field: `photos.${number}.caption`}};
+      });
+    await openHighway({timeline, kit, toolName: "highway_photo", photoList, light: HOURS[timeline.data.light ?? "morning"]});
+  });
+</script>
+</body>
+</html>

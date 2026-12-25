@@ -35,6 +35,11 @@
       "name": "solid-thing",
       "sentence": "One single solid object, built and lit in 3D like a real thing on a table: real materials such as brass, wood, glass, velvet or steel, with highlights, shadows and depth, in the warm light of a lamp from above, seen from the front at eye height, alone in the middle of a clear, empty ground. No people, no text, no letters, no numbers, no signature.",
       "paint": ""
+    },
+    {
+      "name": "road-sign",
+      "sentence": "One single object as the black symbol of a yellow road sign: a large simple closed shape in solid black, with a few clear gaps that show its parts and no shading, seen straight from the side or the front, alone in the middle of a clear, empty ground, clearly a sign's symbol and not a photo. No people, no text, no letters, no numbers, no signature.",
+      "paint": ""
     }
   ]
 }

@@ -1,5 +1,5 @@
 """Download, once, the files the program itself needs offline, the base kit: the fonts, the icon library, the rivers the map
-draws and the small model that cuts out a photo. The voices and the picture models are on the model server, mvs-sp."""
+draws, the small model that cuts out a photo and the surfaces of the highway look. The voices and the picture models are on the model server, mvs-sp."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import certifi
 
 import config
 from services import icon_library_service
+from services.highway_asset_files import HIGHWAY_FILES
 
 ASSET_ROOT = config.PLAYBOOK_ROOT / "assets" / "downloaded"  # gitignored; `fetch-assets` fills it
 DOWNLOAD_TIMEOUT_S = 600                                      # the biggest file is 44 MB
@@ -108,6 +109,8 @@ ASSET_FILES = (
     # the picture scene's background remover: U^2-Net compressed (Apache-2.0), as rembg publishes it, 44 MB
     AssetFileSpec("cutout/silueta.onnx", "https://github.com/danielgatis/rembg/releases/download/v0.0.0/silueta.onnx",
               "75da6c8d2f8096ec743d071951be73b4a8bc7b3e51d9a6625d63644f90ffeedb"),
+    # the highway look's surfaces, skies, rocks and things
+    *(AssetFileSpec(*one) for one in HIGHWAY_FILES),
 )
 
 

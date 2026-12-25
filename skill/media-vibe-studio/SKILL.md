@@ -75,9 +75,9 @@ the parent applies; where this file would contradict it, this file is wrong.
 The program speaks and draws through mvs-sp, the model server, which holds the models: one voice model for every
 language (Chatterbox Multilingual, 3.21 GB) with the small English voice it copies (Kokoro, 0.12 GB), and one picture
 model (FLUX.2 klein 4B, 5.48 GB; SDXS-512, 1.77 GB, on a card of 6 GB). Run the wizard from the repository root; it lists
-six setups with each one's download size and graphics memory, asks which one, fetches the program's own files (0.09 GB)
+six setups with each one's download size and graphics memory, asks which one, fetches the program's own files (0.21 GB)
 and prints the `mvs-sp setup-model-server` command that installs that setup's models. Run that command where mvs-sp is
-installed. A user who has not chosen is asked, never given the standard one, because it is 33.56 GB:
+installed. A user who has not chosen is asked, never given the standard one, because it is 33.68 GB:
 
 ```bash
 mvs setup-skill-mode              # asks which setup; --setup standard --yes skips the questions
