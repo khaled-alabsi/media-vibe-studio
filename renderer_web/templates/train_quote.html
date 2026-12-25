@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>train_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/train_kit.css">
+<style>
+  /* A person's own words printed on a train ticket: their photo fills the window; the ticket slides up from the sill, is punched, and the
+     words come on it line by line. */
+  #words { position: absolute; left: 0; top: 0; color: #2b1a10; font-family: "Playfair Display", "Inter", serif; font-weight: 700; line-height: 1.24; visibility: hidden; }
+  #words > div { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="quoteCanvas"></canvas><div id="words"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/train_kit.js"></script>
+<script>
+  // data: {src, text}: the photo and the person's words.
+  // events: show (none: the ticket slides up and the words come line by line over the event's seconds).
+  const {QUOTE_FACE, ARRIVE_SECONDS, COME_SECONDS, clamp, mix, findShare, smoothstep, settle, makeLayer, loadPicture, listFaces, findFaceBoxes, drawNight, drawStation, drawGlass, loadLetters} = TrainKit;
+  const TICKET = {left: 110, top: 960, width: 860, height: 560};   // where the ticket rests; it ends over the subtitles
+  const TICKET_TURN = -0.018;              // it lies a little askew
+  const TOOTH_PX = 40;                     // the torn edge's holes stand this far apart ...
+  const TOOTH_RADIUS = 9;                  // ... and are this large
+  const PUNCH = {right: 58, top: 60, radius: 26};    // in the corner, where no line of words reaches
+  const PRINT = "#a8432f";                 // the ticket's red print
+  const CHIN_ROOM_PX = 40;                 // the ticket's upper edge keeps this far from the chin
+  const SLIDE_SECONDS = 0.8;
+  const PUNCH_AFTER_SECONDS = 0.55;
+  const FIRST_LINE_SECONDS = 0.7;          // the first line comes this long after the `show`
+  const LINE_SECONDS = 0.35;
+  const PUSH_IN_SHARE = 0.05;
+  const FACE_MIDDLE_SHARE = 0.27;          // a face's middle rests here in the frame, when the photo has the room
+  const HAIR_SHARE = 0.35;                 // the hair stands this share of a found face's height above it
+  const LETTER_SIZE_LIST = [100, 92, 84, 78, 72, 66, 60, 54, 48];  // the largest first whose lines fit the ticket
+  const LINE_HEIGHT = 1.24;                // as `#words` in the style above; seven lines of the smallest letters hold the longest quote
+  const WORDS_WIDTH_PX = 680;
+  const WORDS_HEIGHT_PX = 420;
+  const SECONDS = {show: 2.4};             // from the first line to the last when the event gives no length
+  const MIN_SECONDS = {show: 0.5};
+  const MAX_SECONDS = {show: 8};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = document.getElementById("quoteCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    kit.markField(canvas, "src", "src");
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const layer = makeLayer(FRAME_W, FRAME_H);
+
+    // 1. The words: broken into lines in the largest letters that fit the ticket.
+    const measureContext = document.createElement("canvas").getContext("2d");
+    const quoteText = `“${data.text.replace(/^[“"]|[”"]$/g, "")}”`;
+    const breakLines = (sizePx) => {
+      measureContext.font = `700 ${sizePx}px "${QUOTE_FACE}"`;
+      const lineList = [""];
+      for (const word of quoteText.split(/\s+/)) {
+        const longer = lineList.at(-1) ? `${lineList.at(-1)} ${word}` : word;
+        if (measureContext.measureText(longer).width <= WORDS_WIDTH_PX) {
+          lineList[lineList.length - 1] = longer;
+        } else {
+          lineList.push(word);
+        }
+      }
+
+      return lineList;
+    };
+    const letterSize = LETTER_SIZE_LIST.find((sizePx) => {
+      const lineList = breakLines(sizePx);
+
+      return lineList.length * sizePx * LINE_HEIGHT <= WORDS_HEIGHT_PX && lineList.every((line) => measureContext.measureText(line).width <= WORDS_WIDTH_PX);
+    });
+    if (!letterSize) {
+      throw new Error(`train_quote: the words (${data.text.length} letters) do not fit the ticket in the smallest letters; choose a shorter passage`);
+    }
+    const lineList = breakLines(letterSize);
+    const words = document.getElementById("words");
+    words.style.fontSize = `${letterSize}px`;
+    const lineElementList = lineList.map((line) => {
+      const element = Object.assign(document.createElement("div"), {textContent: line});
+      words.append(element);
+
+      return element;
+    });
+    const wordsLeft = TICKET.left + (TICKET.width - words.offsetWidth) / 2;
+    const wordsTop = TICKET.top + (TICKET.height - words.offsetHeight) / 2;
+    words.style.transformOrigin = `${TICKET.left + TICKET.width / 2 - wordsLeft}px ${TICKET.top + TICKET.height / 2 - wordsTop}px`;
+    kit.registerText("quote", words);
+    kit.markField(words, "text", "text");
+
+    // 2. The photo: it fills the frame, the chin above the ticket.
+    const station = {...await loadPicture(data.src), faceList: listFaces(data, data.src)};
+    const baseScale = kit.findCoverScale(station.width, station.height, FRAME_W, FRAME_H, data.src);
+    const lightHeight = TICKET.top - CHIN_ROOM_PX;
+    const findPlace = (share) => {
+      const scale = baseScale * (1 + PUSH_IN_SHARE * share);
+      const [width, height] = [station.width * scale, station.height * scale];
+      const aim = PhotoCameraKit.aimAtFaces({faceList: station.faceList, aim: {x: 0.5, y: 0.42}, shown: {x: Math.min(1, FRAME_W / width), y: Math.min(1, lightHeight / height)}});
+      const chin = station.faceList.length ? Math.max(...station.faceList.map((face) => face.y + face.h)) * height : 0;
+      const hair = station.faceList.length ? Math.max(0, Math.min(...station.faceList.map((face) => face.y - HAIR_SHARE * face.h))) * height : 0;
+      const wantedTop = Math.min(Math.max(FRAME_H * FACE_MIDDLE_SHARE - aim.y * height, -hair), station.faceList.length ? lightHeight - chin : 0);
+
+      return {left: clamp(FRAME_W / 2 - aim.x * width, FRAME_W - width, 0), top: clamp(wantedTop, FRAME_H - height, 0), width, height};
+    };
+    for (const share of [0, 1]) {
+      const lowest = Math.max(0, ...findFaceBoxes(station.faceList, findPlace(share)).map((face) => face.bottom));
+      if (lowest > lightHeight + 1) {
+        throw new Error(`train_quote: the chin stands at row ${Math.round(lowest)} of the frame and the ticket lies from row ${TICKET.top} on; choose a photo with more room under the face, or cut it wider round the person`);
+      }
+    }
+
+    const show = timeline.events.filter((event) => event.action === "show")
+      .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: clamp(kit.readEventSeconds(event, SECONDS.show), MIN_SECONDS.show, MAX_SECONDS.show)}))[0]
+      || {event: null, start: Infinity, duration: SECONDS.show};
+    const lineStep = lineList.length > 1 ? show.duration / (lineList.length - 1) : 0;
+
+    // 3. One moment.
+    const traceTicket = (isPunched) => {
+      const {left, top, width, height} = TICKET;
+      context.beginPath();
+      context.moveTo(left, top);
+      for (let x = left; x < left + width - 1; x += TOOTH_PX) {
+        context.arc(x + TOOTH_PX / 2, top, TOOTH_RADIUS, Math.PI, 0, true);
+      }
+      context.lineTo(left + width, top);
+      context.lineTo(left + width, top + height);
+      for (let x = left + width; x > left + 1; x -= TOOTH_PX) {
+        context.arc(x - TOOTH_PX / 2, top + height, TOOTH_RADIUS, 0, Math.PI, true);
+      }
+      context.lineTo(left, top + height);
+      context.closePath();
+      if (isPunched) {
+        context.moveTo(left + width - PUNCH.right + PUNCH.radius, top + PUNCH.top);
+        context.arc(left + width - PUNCH.right, top + PUNCH.top, PUNCH.radius, 0, Math.PI * 2, true);
+      }
+    };
+    const drawTicket = (drop, isPunched) => {
+      const {left, top, width, height} = TICKET;
+      context.save();
+      context.translate(left + width / 2, top + height / 2 + drop);
+      context.rotate(TICKET_TURN);
+      context.translate(-(left + width / 2), -(top + height / 2));
+      context.shadowColor = "rgba(0,0,0,0.75)";
+      context.shadowBlur = 50;
+      context.shadowOffsetY = 20;
+      const paper = context.createLinearGradient(left, top, left + width, top + height);
+      [[0, "#f7e9c6"], [0.6, "#efdcae"], [1, "#e2c88f"]].forEach(([at, colour]) => paper.addColorStop(at, colour));
+      context.fillStyle = paper;
+      traceTicket(isPunched);
+      context.fill("evenodd");
+      context.shadowColor = "transparent";
+      // the paper's grain and its red printed frame, with small rosettes in its corners
+      context.save();
+      traceTicket(isPunched);
+      context.clip("evenodd");
+      context.strokeStyle = "rgba(122,82,30,0.09)";
+      context.lineWidth = 2;
+      for (let y = top; y < top + height; y += 9) {
+        context.beginPath();
+        context.moveTo(left, y);
+        context.lineTo(left + width, y + 5);
+        context.stroke();
+      }
+      context.restore();
+      context.strokeStyle = PRINT;
+      context.lineWidth = 5;
+      context.strokeRect(left + 26, top + 28, width - 52, height - 56);
+      context.lineWidth = 2;
+      context.strokeRect(left + 36, top + 38, width - 72, height - 76);
+      context.restore();
+    };
+    const drawMoment = (time) => {
+      const came = smoothstep(findShare(time, 0, COME_SECONDS));
+      const clear = smoothstep(findShare(time, 0.25, ARRIVE_SECONDS - 0.25));
+      const place = findPlace(findShare(time, 0, sceneEnd));
+      const slid = settle(findShare(time, show.start, SLIDE_SECONDS));
+      const drop = mix(FRAME_H - TICKET.top + 60, 0, slid);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.globalAlpha = 1;
+      if (came < 1) {
+        drawNight(context, FRAME_W, FRAME_H, time);
+      }
+      drawStation(context, layer, station, {place, came, clear, left: 0}, FRAME_W, FRAME_H);
+      drawGlass(context, FRAME_W, FRAME_H, time, [came, came, came]);
+      const isPunched = time >= show.start + PUNCH_AFTER_SECONDS;
+      if (slid > 0) {
+        drawTicket(drop, isPunched);
+      }
+      words.style.visibility = time >= show.start + FIRST_LINE_SECONDS ? "visible" : "hidden";
+      words.style.transform = `translate(${wordsLeft}px, ${wordsTop + drop}px) rotate(${TICKET_TURN}rad)`;
+      lineElementList.forEach((element, number) => { element.style.opacity = String(findShare(time, show.start + FIRST_LINE_SECONDS + lineStep * number, LINE_SECONDS)); });
+      // what a test or a reviewer reads off the page
+      window.trainQuoteState = {time, came, slid, isPunched, letterSize, lineList, ticket: {left: TICKET.left, top: TICKET.top + drop, right: TICKET.left + TICKET.width, bottom: TICKET.top + TICKET.height + drop},
+                                faceBoxList: findFaceBoxes(station.faceList, place), shownLineCount: lineElementList.filter((element) => Number(element.style.opacity) === 1).length,
+                                frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`train_quote: ${lineList.length} lines of ${letterSize} px`);
+
+    // 4. The layout report looks at the page once every line stands.
+    kit.addLayoutMoment((show.event || {animation: timeline.animations[0].index}).animation,
+                        Math.min(sceneEnd - 0.1, show.event ? show.start + FIRST_LINE_SECONDS + show.duration + LINE_SECONDS + 0.1 : ARRIVE_SECONDS));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>train_roles</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/train_kit.css">
+</head>
+<body>
+<!-- A person's best known roles as things in the lit windows of a night train, with no words: the carriage rolls past the wet platform,
+     slows, and stands with the last window, the best known role, in the middle of the frame. -->
+<svg width="0" height="0" style="position: absolute"><filter id="lightToCover" color-interpolation-filters="sRGB"><feColorMatrix type="luminanceToAlpha"/></filter></svg>
+<div id="stage"><div id="room"><canvas id="runCanvas"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/train_kit.js"></script>
+<script src="../../assets/night-train/carriage-windows.js"></script>
+<script>
+  // data: {frames: [{id, src}]}, in the order their windows pass, the best known role last.
+  // events: run (none: the train passes and stands at the last window). Its seconds are the time until it stands.
+  const {FILM_RATE, clamp, mix, findShare, smoothstep, makeLayer, loadPicture, loadFilm, findPicture, seekFilm, drawFilm} = TrainKit;
+  const STAND_SECOND = 4.6;                // the second of the film at which the train stands
+  const LEAD_METRES = 2.0;                 // the film starts with the first role's window this far left of the middle
+  const STEP_METRES = 2.1;                 // from one window's middle to the next, as the film was drawn
+  const THING_METRES = {width: 1.18, height: 1.24};   // a role's thing is as large as this room of its window allows
+  const SHUTTER_SECONDS = 0.28 / FILM_RATE;           // the film's own shutter time: a thing is blurred as far as the train moves in it
+  const BLUR_COPY_COUNT = 9;
+  const LEAST_BLUR_PX = 1.5;
+  const FADE_SECONDS = 0.35;               // the scene comes out of the dark
+  const CLEAR_ALPHA = 24;                  // a pixel more see-through than this is not part of the thing
+  const SECONDS = {run: 4};                // how long the train rolls when the event gives no length (the style's 4 seconds of roles)
+  const MIN_SECONDS = {run: 3};
+  const MAX_SECONDS = {run: 6};
+
+  // Cut the clear edge off a picture, so the thing in it stands with its lowest point on the window's floor.
+  function trimThing(picture) {
+    const {canvas, context} = makeLayer(picture.width, picture.height);
+    context.drawImage(picture.image, 0, 0);
+    const {data: pixelList} = context.getImageData(0, 0, picture.width, picture.height);
+    const box = {left: picture.width, top: picture.height, right: 0, bottom: 0};
+    for (let place = 3; place < pixelList.length; place += 4) {
+      if (pixelList[place] > CLEAR_ALPHA) {
+        const [x, y] = [((place - 3) / 4) % picture.width, Math.floor((place - 3) / 4 / picture.width)];
+        box.left = Math.min(box.left, x);
+        box.right = Math.max(box.right, x + 1);
+        box.top = Math.min(box.top, y);
+        box.bottom = Math.max(box.bottom, y + 1);
+      }
+    }
+    if (box.right <= box.left) {
+      return null;
+    }
+
+    return {canvas, left: box.left, top: box.top, width: box.right - box.left, height: box.bottom - box.top};
+  }
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = document.getElementById("runCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const windowPlaces = window.TRAIN_CARRIAGE.windows;           // for each picture of the film and each window: [floor's x, floor's y, pixels a metre]
+    const windowCount = windowPlaces[0].length;
+
+    // 1. The things, each in its window: the last one always stands in the film's last window.
+    const [carriage, front] = [await loadFilm("carriage"), await loadFilm("front")];
+    const firstWindow = windowCount - data.frames.length;
+    const thingList = [];
+    for (const [number, frame] of data.frames.entries()) {
+      const thing = trimThing(await loadPicture(frame.src));
+      if (!thing) {
+        throw new Error(`train_roles: the picture ${frame.id} is empty; give a picture of the role's thing on a clear ground`);
+      }
+      thingList.push({...frame, thing, window: firstWindow + number});
+    }
+
+    // 2. With fewer things than windows the film starts later, so the first of them comes in as the scene starts.
+    const travelled = windowPlaces.map((places) => ((places[firstWindow][0] - FRAME_W / 2) / places[firstWindow][2]));
+    const startPicture = firstWindow === 0 ? 0 : Math.max(0, travelled.findIndex((metres) => metres > -LEAD_METRES));
+    const startSecond = startPicture / FILM_RATE;
+    const run = timeline.events.filter((event) => event.action === "run")
+      .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: clamp(kit.readEventSeconds(event, SECONDS.run), MIN_SECONDS.run, MAX_SECONDS.run)}))[0]
+      || {event: null, start: 0, duration: SECONDS.run};
+    const pace = (STAND_SECOND - startSecond) / run.duration;     // how many seconds of the film pass in one second
+    const findFilmSecond = (time) => startSecond + Math.max(0, time - run.start) * pace;
+
+    const own = makeLayer(FRAME_W, FRAME_H);
+    const showMarks = kit.makeMarkLayer(canvas);
+    // Draw a thing on its window's floor: a soft shadow under it, and copies along the train's way while it moves.
+    const drawThing = (entry, picture) => {
+      const [x, y, metrePx] = windowPlaces[picture][entry.window];
+      const {thing} = entry;
+      const scale = Math.min(THING_METRES.width * metrePx / thing.width, THING_METRES.height * metrePx / thing.height);
+      const [width, height] = [thing.width * scale, thing.height * scale];
+      const box = {left: x - width / 2, top: y - height, width, height};
+      if (box.left > FRAME_W || box.left + width < 0) {
+        return null;
+      }
+      const other = Math.min(picture + 1, windowPlaces.length - 1);
+      const stepPx = other > picture ? windowPlaces[other][entry.window][0] - x : 0;
+      const blurPx = stepPx * FILM_RATE * SHUTTER_SECONDS * pace;
+      own.context.save();
+      own.context.translate(x, y);
+      own.context.scale(1, 0.13);
+      const shade = own.context.createRadialGradient(0, 0, 0, 0, 0, width * 0.6);
+      [[0, "rgba(14,5,2,0.85)"], [0.55, "rgba(14,5,2,0.5)"], [1, "rgba(14,5,2,0)"]].forEach(([at, colour]) => shade.addColorStop(at, colour));
+      own.context.fillStyle = shade;
+      own.context.fillRect(-width, -width, width * 2, width * 2);
+      own.context.restore();
+      const copyCount = Math.abs(blurPx) > LEAST_BLUR_PX ? BLUR_COPY_COUNT : 1;
+      for (let copy = 0; copy < copyCount; copy += 1) {
+        const shift = copyCount > 1 ? blurPx * (copy / (copyCount - 1) - 0.5) : 0;
+        own.context.globalAlpha = 1 / (copy + 1);
+        own.context.drawImage(thing.canvas, thing.left, thing.top, thing.width, thing.height, box.left + shift, box.top, width, height);
+      }
+      own.context.globalAlpha = 1;
+
+      return box;
+    };
+
+    // 3. One moment: the empty carriage, the things in it, cut where a curtain or a frame stands in front of them.
+    const drawMoment = async (time) => {
+      const second = findFilmSecond(time);
+      const picture = Math.min(findPicture(carriage, second), windowPlaces.length - 1);
+      await Promise.all([seekFilm(carriage, second), seekFilm(front, second)]);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.globalAlpha = 1;
+      own.context.globalCompositeOperation = "source-over";
+      own.context.clearRect(0, 0, FRAME_W, FRAME_H);
+      const markList = [];
+      thingList.forEach((entry, number) => {
+        const box = drawThing(entry, picture);
+        if (box) {
+          markList.push({field: `frames.${number}`, textField: `frames.${number}.src`, box});
+        }
+      });
+      own.context.globalCompositeOperation = "destination-out";
+      own.context.filter = "url(#lightToCover)";
+      own.context.drawImage(front.video, 0, 0, FRAME_W, FRAME_H);
+      own.context.filter = "none";
+      drawFilm(context, carriage, FRAME_W, FRAME_H);
+      context.drawImage(own.canvas, 0, 0);
+      const dark = 1 - smoothstep(findShare(time, 0, FADE_SECONDS));
+      if (dark > 0) {
+        context.fillStyle = `rgba(4,6,12,${dark})`;
+        context.fillRect(0, 0, FRAME_W, FRAME_H);
+      }
+      showMarks(markList);
+      const [lastX] = windowPlaces[picture][windowCount - 1];
+      // what a test or a reviewer reads off the page
+      window.trainRolesState = {time, picture, startPicture, pace, isStanding: second >= STAND_SECOND - 0.001, lastWindowX: lastX,
+                                thingList: thingList.map((entry) => ({id: entry.id, window: entry.window, box: markList.find((one) => one.field === `frames.${thingList.indexOf(entry)}`)?.box || null})),
+                                frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    await drawMoment(0);
+    console.log(`train_roles: ${thingList.length} windows, the train stands at ${(run.start + run.duration).toFixed(2)} s`);
+
+    // 4. The second each thing passes the middle: the Studio shows it while that picture is edited.
+    thingList.forEach((entry, number) => {
+      const passing = windowPlaces.findIndex((places) => places[entry.window][0] >= FRAME_W / 2 - 60);
+      const at = Math.min(sceneEnd - 0.05, run.start + Math.max(0, ((passing < 0 ? windowPlaces.length - 1 : passing) / FILM_RATE - startSecond) / pace));
+      kit.addFieldMoment(`frames.${number}`, (timeline.animations.find((one) => at < one.end) || timeline.animations.at(-1)).index, at);
+    });
+
+    // 5. The layout report looks at the window the train stands at.
+    kit.addLayoutMoment((run.event || {animation: timeline.animations[0].index}).animation, Math.min(sceneEnd - 0.1, run.start + run.duration + 0.1));
+  });
+</script>
+</body>
+</html>

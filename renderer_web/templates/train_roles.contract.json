@@ -1,0 +1,61 @@
+{
+  "template": "train_roles",
+  "hint": "A person's best known roles with no words: a night train rolls past, one role's thing in each lit window",
+  "use_for": "the opening run over a person's best known roles in the night train look, with no words and only the music: a red carriage rolls past a wet platform at night, in each lit window stands the thing of one role (a crown, a pair of scales, a rocket), the train slows, and it stands with the last window, the best known role, in the middle. Tall video only. Needs four to eight things made for this video as the request's pictures (`resource:<file>`), each a solid real-looking object on a clear ground, in the order their windows pass, the best known role last. One animation with empty words; in the jewel case look use `jewel_roles`, in a paper look `popup_roles`, in a light look `role_run`, in the comic look `comic_roles`, in a dark look `sketch_strip`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The things, in the order their windows pass",
+        "item_name": {"word": "Thing"}, "pull_hint": "",
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 8,
+        "shown_text": "id",
+        "description": "the things in the order their windows pass, the best known role last: the train stands at its window",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The picture",
+              "type": "string",
+              "hint": "The thing of one role, cut out, with nothing round it",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a PNG of about 1200 x 1200 pixels with one solid thing of the role on a clear (see-through) ground, seen from the front and lit warm from above; the page cuts off the clear edge, sets the thing on the window's floor and puts the curtains in front of it"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "run": {
+      "hint": "The train rolls past, slows and stands at the last window",
+      "silent_seconds": {"rest": 1},
+      "targets": "none",
+      "does": "the scene comes out of the dark on the moving train, window after window passes from left to right, the train slows and stands with the last window in the middle when the run's seconds are over; the camera then comes to rest and the window stays to the scene's end. Six windows in 4 seconds is the pace the eye can follow",
+      "event_fields": {"seconds": {"title": "How long until the train stands", "type": "number", "minimum": 3, "maximum": 6, "default": 4}}
+    }
+  },
+  "design_notes": [
+    "A thing is one real object of the role, solid, with material and shadow, never a flat sign: scales for a judge, a wheelchair, a dagger, a candle. No person, no letters, and nothing that only the film's own poster shows.",
+    "Draw a thing with `scripts/night-train/piece.py`, which lights it as the carriage is lit; a new thing gets a function of its own in `role_things.py`.",
+    "Each thing must be told apart from the others at a glance, so give no two of them the same outline.",
+    "Put the best known role last: its window is the one the viewer looks at longest. With eight windows, give the run 5 seconds."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "first", "src": "sample:example-photo.jpg"},
+      {"id": "second", "src": "sample:example-young.jpg"},
+      {"id": "third", "src": "sample:example-later.jpg"},
+      {"id": "fourth", "src": "sample:example-young.jpg"}
+    ]},
+    "events": [{"animation": 1, "action": "run", "targets": []}]
+  }
+}

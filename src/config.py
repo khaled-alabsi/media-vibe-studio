@@ -515,19 +515,21 @@ class RenderSettings(_Overlayable):
         "comic_roles", "comic_photo", "comic_page", "comic_quote", "comic_farewell",
         "jewel_roles", "jewel_photo", "jewel_necklace", "jewel_quote", "jewel_farewell",
         "popup_roles", "popup_photo", "popup_life", "popup_quote", "popup_farewell",
+        "train_roles", "train_photo", "train_life", "train_quote", "train_farewell",
         "poster_print", "poster_fold", "poster_tear", "poster_column", "poster_wall", "poster_quote",
         "sound_bars", "sound_rings", "sound_string", "sound_wave", "sound_quote",
         "sea_shore", "sea_wave", "sea_dawn", "sea_prints", "sea_sand",
         "thread_quote", "thread_cloth", "book_quote", "book_pages"])
     # the templates drawn for the tall frame alone: in a wide one the first two refuse a photo whose chin leaves no room under it, the
     # shelves stand as a strip in the middle third, and the wall's lower record runs under the edge (seen in the Studio, each with its own
-    # example); the comic pages, the jewel case, the pop-up book, the concert posters, the sound pictures, the sea and its sand, the sewn cloth and the old book are laid out
+    # example); the comic pages, the jewel case, the pop-up book, the night train, the concert posters, the sound pictures, the sea and its sand, the sewn cloth and the old book are laid out
     # for the tall frame alone. A wide run and a wide project do not offer them. A template is taken out here when it is made wide.
     tall_only_templates: list[str] = Field(default_factory=lambda: [
         "set_take", "stage_bar", "video_shelf", "film_cans", "gold_disc_wall",
         "comic_roles", "comic_photo", "comic_page", "comic_quote", "comic_farewell",
         "jewel_roles", "jewel_photo", "jewel_necklace", "jewel_quote", "jewel_farewell",
         "popup_roles", "popup_photo", "popup_life", "popup_quote", "popup_farewell",
+        "train_roles", "train_photo", "train_life", "train_quote", "train_farewell",
         "poster_print", "poster_fold", "poster_tear", "poster_column", "poster_wall", "poster_quote",
         "sound_bars", "sound_rings", "sound_string", "sound_wave", "sound_quote",
         "sea_shore", "sea_wave", "sea_dawn", "sea_prints", "sea_sand",
@@ -541,6 +543,7 @@ class RenderSettings(_Overlayable):
         "comic_roles", "comic_photo", "comic_page", "comic_quote", "comic_farewell",
         "jewel_roles", "jewel_photo", "jewel_necklace", "jewel_quote", "jewel_farewell",
         "popup_roles", "popup_photo", "popup_life", "popup_quote", "popup_farewell",
+        "train_roles", "train_photo", "train_life", "train_quote", "train_farewell",
         "poster_print", "poster_fold", "poster_tear", "poster_column", "poster_wall", "poster_quote",
         "sound_bars", "sound_rings", "sound_string", "sound_wave", "sound_quote",
         "sea_shore", "sea_wave", "sea_dawn", "sea_prints", "sea_sand",
