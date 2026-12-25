@@ -36,7 +36,7 @@
   // events: show (one frame: the ruler runs to its year and its photo pushes in; the first frame is on from the scene's start),
   // caption (one frame: its tab slides in), focus (one frame: the camera moves in on its `focus` box and rests there).
   const BAND_HEIGHT_SHARE = 0.105;         // the band's share of the frame's height: in a tall frame it ends at row 202 (317 was too big for the owner), so the year stands at the top of its picture (constitution rule 8); chosen on the tall preview
-  const LEAST_BAND_HEIGHT_PX = 196;        // the year (124 px), 8 px, the ruler (44 px) and 20 px over them: a wide frame's share is less, and its edge cut the year
+  const LEAST_BAND_HEIGHT_PX = 204;        // the ruler (44 px), 8 px, the year's box as the build reads it (150 px, 13 px of it under the type's own line) and 15 px over it: the build refuses a year under 8 px from the edge
   const RULER_HEIGHT_PX = 44;            // the ruler's strip at the band's lower edge; chosen on the tall preview
   const TICK_STEP_PX = 44;                 // from one year's tick to the next; chosen on the tall preview
   const TICK_WIDTH_PX = 4;
@@ -89,7 +89,6 @@
     const yearElement = document.getElementById("year");
     // the year stands in the band's middle, over the needle that points at its tick; its box is only as wide as its
     // digits, since a box across the whole width counts for the build's checks as words cut by the frame's edge
-    // 8 px over the ruler: 14 px put the top of the year's box 7 px under the frame's top, which the checks count as cut
     Object.assign(yearElement.style, {left: "50%", transform: "translateX(-50%)", bottom: `${RULER_HEIGHT_PX + 8}px`});
     const rulerCanvas = document.getElementById("rulerCanvas");
     rulerCanvas.width = FRAME_W;

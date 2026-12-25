@@ -357,6 +357,8 @@
   const TV_SCREEN_WIDTH_SHARE = 0.86;
   const TV_SCREEN_HEIGHT_SHARE = 0.58;
   const TV_SCREEN_MIDDLE_SHARE = 0.42;       // the screen's middle, as a share of the frame's height from the top
+  const TV_WIDE_SCREEN_HEIGHT_SHARE = 0.74;  // the same two in a wide frame: at 0.58 the TV stood small in an empty dark room
+  const TV_WIDE_SCREEN_MIDDLE_SHARE = 0.425; // (constitution rule 4); at 0.74 the set, its foot and the cabinet's top still fit
   const TV_BEZEL_SHARE = 0.025;              // the set's edge round the screen, as a share of the screen's width
   const TV_CHIN_SHARE = 0.045;               // the set's wider edge under the screen
   // the volume bar: it fills at the first play and empties over the scene's last seconds, and the clip's sound follows it
@@ -694,11 +696,14 @@
       if (!LIGHT_TV_ROOM_LOOKS.includes(document.body.dataset.style)) {
         kit.fadeToBlack();
       }
-      const scale = Math.min(stageBox.width * TV_SCREEN_WIDTH_SHARE / recordingWidth, stageBox.height * TV_SCREEN_HEIGHT_SHARE / recordingHeight);
+      const isWideFrame = stageBox.width > stageBox.height;
+      const heightShare = isWideFrame ? TV_WIDE_SCREEN_HEIGHT_SHARE : TV_SCREEN_HEIGHT_SHARE;
+      const middleShare = isWideFrame ? TV_WIDE_SCREEN_MIDDLE_SHARE : TV_SCREEN_MIDDLE_SHARE;
+      const scale = Math.min(stageBox.width * TV_SCREEN_WIDTH_SHARE / recordingWidth, stageBox.height * heightShare / recordingHeight);
       width = Math.round(recordingWidth * scale);
       height = Math.round(recordingHeight * scale);
       left = Math.round((stageBox.width - width) / 2);
-      top = Math.round(stageBox.height * TV_SCREEN_MIDDLE_SHARE - height / 2);
+      top = Math.round(stageBox.height * middleShare - height / 2);
     } else {
       const freeWidth = content.right - content.left;
       const freeHeight = content.bottom - content.top;

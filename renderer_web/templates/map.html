@@ -5,9 +5,13 @@
 <title>map</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
+  /* the sea is a soft blue of the look's own background: unshaded land and sea were both the page colour, and the
+     Mediterranean read as land. The look `black` holds no blue, so its sea is its own black, darker than its land */
+  body { --sea: color-mix(in srgb, #3b82c4 26%, var(--background)); }
+  body[data-style="black"] { --sea: var(--background); }
   .place-label {
     position: absolute;
-    font-size: 30px;
+    font-size: 44px;
     font-weight: 700;
     color: var(--text);
     white-space: nowrap;
@@ -299,10 +303,8 @@
     const clip = svg.append("clipPath").attr("id", "map-box").append("rect").attr("x", seaBox.x).attr("y", seaBox.y)
       .attr("width", seaBox.width).attr("height", seaBox.height).attr("rx", seaBox.rx);
     const land = svg.append("g").attr("clip-path", "url(#map-box)").attr("opacity", 0);
-    // the sea is a soft blue of the look's own background: unshaded land and sea were both the page colour, and the
-    // Mediterranean read as land
     land.append("rect").attr("x", seaBox.x).attr("y", seaBox.y).attr("width", seaBox.width).attr("height", seaBox.height)
-      .style("fill", "color-mix(in srgb, #3b82c4 26%, var(--background))");
+      .style("fill", "var(--sea)");
     const countryPaths = new Map();
     for (const country of countries) {
       // land is tinted with the text colour: in the whiteboard look the plain fill is the page's own cream, and a map
@@ -336,7 +338,7 @@
         .attr("width", LOCATOR.width + 3).attr("height", LOCATOR.height + 3).attr("rx", 13.5);
       const inside = locator.append("g");
       inside.append("rect").attr("x", box.left).attr("y", box.top).attr("width", LOCATOR.width)
-        .attr("height", LOCATOR.height).style("fill", "color-mix(in srgb, #3b82c4 26%, var(--background))");
+        .attr("height", LOCATOR.height).style("fill", "var(--sea)");
       const home = countries.find((country) => d3.geoContains(country, centre));
       for (const country of countries) {
         inside.append("path").attr("d", locatorPath(country))
