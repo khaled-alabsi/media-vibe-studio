@@ -1,0 +1,64 @@
+{
+  "template": "gramophone_quote",
+  "hint": "A singer's own words come up on the sleeve of their record, before the gramophone that plays it",
+  "use_for": "the opening of a video about a singer or a musician that starts on their own words, in the gramophone look: a gramophone plays their record on a table in the sun, and before it stands the record's sleeve with their photo, on which each word comes up while the voice says it. Very limited use: only for a person whose own record is free to use and is the video's music (`musicRecordings`), never for anybody else. No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For everybody else use `transcript_quote`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "words", "record"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A .jpg or .png file, printed on the record's sleeve",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, the person who said the words; the sleeve shows a part of it about as wide as high, with the face whole"
+      },
+      "words": {
+        "title": "The person's words",
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 130,
+        "hint": "For example: I never wanted to be famous. I wanted to be great.",
+        "description": "the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"
+      },
+      "record": {
+        "title": "The record on the gramophone",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["singer", "title_lines", "year"],
+        "description": "what the record's label says: the very record the video plays",
+        "properties": {
+          "singer": {"title": "Who sings", "type": "string", "maxLength": 24},
+          "title_lines": {"title": "The song's title", "type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "maxLength": 26}, "description": "the title in one or two lines"},
+          "year": {"title": "The record's year", "type": "string", "maxLength": 12}
+        }
+      },
+      "still": {
+        "title": "All the words at once, with no voice",
+        "type": "boolean",
+        "hint": "For the end of the video, where the words come back once",
+        "description": "true for the sleeve that brings the words back at the end of the video: every word stands on it, the record turns, and the narrator says nothing. Leave it out for the opening"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "write": {
+      "hint": "The words start to come up on the sleeve",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the person's words come up on the sleeve one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word"
+    }
+  },
+  "design_notes": [
+    "Use it only when the video plays the person's own record: name the record in the project's `musicRecordings`, and write the same record on the label.",
+    "Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.",
+    "At the end of the video use the same photo and the same words with `still`."
+  ],
+  "example": {
+    "data": {"src": "sample:example-young-tall.jpg", "words": "I never wanted to be famous. I wanted to be great.", "record": {"singer": "Harry Lauder", "title_lines": ["Back, Back to Where", "the Heather Grows"], "year": "1917"}},
+    "events": [{"animation": 1, "action": "write", "targets": []}]
+  }
+}

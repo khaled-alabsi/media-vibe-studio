@@ -1198,6 +1198,49 @@ Actions:
 {"template":"gold_disc_wall","header":"Gold disc wall","web_data":{"genre":"rock","artist":"The Example Band","records":[{"id":"first","title":"The Long Road Home","year":1975,"certified":"gold"},{"id":"second","title":"Morning Light","year":1977}]},"animations":[{"animation":1,"events":[{"action":"award","targets":["first"]}]},{"animation":2,"events":[{"action":"award","targets":["second"]}]}]}
 ```
 
+## `gramophone_quote`
+
+Use for: the opening of a video about a singer or a musician that starts on their own words, in the gramophone look: a gramophone plays their record on a table in the sun, and before it stands the record's sleeve with their photo, on which each word comes up while the voice says it. Very limited use: only for a person whose own record is free to use and is the video's music (`musicRecordings`), never for anybody else. No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For everybody else use `transcript_quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","words","record"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words; the sleeve shows a part of it about as wide as high, with the face whole"},"words":{"type":"string","minLength":2,"maxLength":130,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"record":{"required":["singer","title_lines","year"],"description":"what the record's label says: the very record the video plays","properties":{"singer":{"type":"string","maxLength":24},"title_lines":{"type":"array","minItems":1,"maxItems":2,"items":{"type":"string","maxLength":26},"description":"the title in one or two lines"},"year":{"type":"string","maxLength":12}}},"still":{"type":"boolean","description":"true for the sleeve that brings the words back at the end of the video: every word stands on it, the record turns, and the narrator says nothing. Leave it out for the opening"}}}
+```
+
+Ids:
+
+Actions:
+- `write` (targets: none): the person's words come up on the sleeve one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
+
+```json
+{"template":"gramophone_quote","header":"Gramophone quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great.","record":{"singer":"Harry Lauder","title_lines":["Back, Back to Where","the Heather Grows"],"year":"1917"}},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]}]}
+```
+
+## `gramophone_table`
+
+Use for: a part of the story of a singer or a musician, in the gramophone look: a gramophone plays their record on a table in the sun, sleeves with their photos are put down before it, and a telegram can lie down on the still record. When the needle is lifted the video's music stops, and it plays on when the needle goes down, so a blow in the person's life is seen and heard. Very limited use: only for a person whose own record is free to use and is the video's music (`musicRecordings`), never for anybody else. Subtitles stand under it. Tall video only. One scene can hold up to 8 things. Needs photos as the request's pictures (`resource:<file>`). For a film clip or for anybody else use `footage_mix`.
+
+`web_data` shape:
+
+```json
+{"required":["record"],"properties":{"record":{"required":["singer","title_lines","year"],"description":"what the record's label says: the very record the video plays","properties":{"singer":{"type":"string","maxLength":24},"title_lines":{"type":"array","minItems":1,"maxItems":2,"items":{"type":"string","maxLength":26},"description":"the title in one or two lines"},"year":{"type":"string","maxLength":12}}},"things":{"type":"array","maxItems":8,"description":"the photos and the telegram in the order the voice tells them","items":{"required":["id","kind"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"kind":{"enum":["photo","telegram"],"description":"photo: a sleeve with the photo is set down before the gramophone. telegram: a paper lies down on the still record"},"src":{"type":"string","description":"`resource:<file>`, for a photo: one of the request's pictures; the sleeve shows a tall part of it, about 2 wide to 3 high, with the face whole"},"name":{"type":"string","maxLength":20,"description":"who is on the photo, when the voice names them here for the first time"},"lines":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"string","maxLength":26},"description":"for a telegram: its real words as the source has them, up to 4 short lines. Never invented words"}}}},"starts_silent":{"type":"boolean","description":"true when the needle was lifted in an earlier scene and has not gone down since: the scene opens on a still record, with no music"}}}
+```
+
+Ids:
+- thing: things[].id
+
+Actions:
+- `place` (targets: one thing id): what stood there is taken away, and this thing is put down as its word is said, with the viewer close to it. A telegram lies down on the record, so the record must have stopped before. A thing stays at least 2 seconds, and each is placed once
+- `stop` (targets: none): the viewer sees the record from near, the needle goes up, the record runs out, and the video's music stops with it, through the scenes that follow, until the next `play`. For the moment the person's life or career breaks off
+- `play` (targets: none): the viewer sees the record from near, the needle goes down, the record turns again and the video's music goes on. For the moment the person begins again
+- `show_machine` (targets: none): what stood there is taken away and the viewer goes back until the whole gramophone with its horn is in the picture
+- `show_record` (targets: none): what stood there is taken away and the viewer goes close to the record and its needle
+
+```json
+{"template":"gramophone_table","header":"Gramophone table","web_data":{"record":{"singer":"Harry Lauder","title_lines":["Back, Back to Where","the Heather Grows"],"year":"1917"},"things":[{"id":"young","kind":"photo","src":"sample:example-young-tall.jpg","name":"Harry Lauder"},{"id":"news","kind":"telegram","lines":["COME HOME AT ONCE.","THE SHOW IS YOURS."]}]},"animations":[{"animation":1,"events":[{"action":"place","targets":["young"]}]},{"animation":2,"events":[{"action":"stop","targets":[]},{"action":"place","targets":["news"],"at":0.35}]},{"animation":3,"events":[{"action":"play","targets":[],"at":0.4}]}]}
+```
+
 ## `graph_walk`
 
 Use for: walking a graph as breadth-first or depth-first search does: the node visited now, the nodes already visited, and the queue or stack of nodes waiting their turn beside the graph.
@@ -1644,46 +1687,6 @@ Actions:
 
 ```json
 {"template":"layer_stack","header":"Layer stack","web_data":{"layers":[{"id":"app","name":"Application","note":"HTTP: GET /home"},{"id":"transport","name":"Transport","note":"TCP: port 443"},{"id":"internet","name":"Internet","note":"IP: 10.0.0.7"},{"id":"link","name":"Link","note":"Ethernet frame"}],"labels":["Phone"]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"down","targets":["GET /home","transport"]}]},{"animation":3,"events":[{"action":"down","targets":["GET /home","internet"]}]},{"animation":4,"events":[{"action":"down","targets":["GET /home"]}]}]}
-```
-
-## `letter_quote`
-
-Use for: the opening of a video that starts on a person's own words, in the letters look: an old letter lies open on a wooden desk by a window, the person's portrait is printed on its head, and under it each word comes up in ink while the voice says it. No subtitles are burned over this scene, so the words stand once on the screen. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), head and shoulders, best on a plain light background, and the words as they are spoken. In any other look use `transcript_quote`.
-
-`web_data` shape:
-
-```json
-{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, head and shoulders of the person who said the words; the letter shows a square part of it in grey ink, with the face whole, and its sides fade into the paper"},"words":{"type":"string","minLength":2,"maxLength":130,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"still":{"type":"boolean","description":"true for the letter that brings the words back at the end of the video: every word stands on the paper, nothing moves, and the narrator says nothing. Leave it out for the opening"}}}
-```
-
-Ids:
-
-Actions:
-- `write` (targets: none): the person's words come up on the letter one by one in ink, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
-
-```json
-{"template":"letter_quote","header":"Letter quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great."},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]}]}
-```
-
-## `letter_table`
-
-Use for: a part of a story told over photos, in the letters look: envelopes slide onto a wooden desk by a window and open, a photo comes out of each, and a telegram or a letter unfolds with its words. The post can fall until the desk is full, for many people who wrote. The viewer comes close to each thing once it lies open. Subtitles stand under it. Tall video only. One scene can hold up to 10 things. Needs photos as the request's pictures (`resource:<file>`), and the words of a telegram or letter as its source has them. For a film clip use `footage_mix`; for photos with no post in the story use `footage_mix` or `year_ruler`.
-
-`web_data` shape:
-
-```json
-{"required":["things"],"properties":{"things":{"type":"array","minItems":1,"maxItems":10,"description":"the photos, letters and telegrams in the order the voice tells them","items":{"required":["id","kind"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"kind":{"enum":["photo","letter","telegram"],"description":"photo: an envelope opens and the photo comes out of it. letter, telegram: a folded paper opens and its words come up"},"src":{"type":"string","description":"`resource:<file>`, for a photo: one of the request's pictures; the print shows a tall part of it, 3 wide to 4 high, with the face whole"},"words":{"type":"string","maxLength":130,"description":"for a letter or a telegram: its real words as the source has them, cut to the sentence the voice speaks of. Never invented words"}}}},"post_count":{"type":"integer","minimum":6,"maximum":30,"description":"the envelopes `post` lets fall; about 26 fill the desk"}}}
-```
-
-Ids:
-- thing: things[].id
-
-Actions:
-- `open` (targets: one thing id): what lay on the desk slides away, and this thing comes and opens within about 2 seconds, so its photo or its first words are there as its word is said. The viewer comes close when it stays longer than about 4 seconds. The scene's first thing is on its way as the scene opens. At least 2.6 seconds after the action before it; each thing is opened once
-- `post` (targets: none): closed envelopes fall onto the desk one after the other for up to 5 seconds and lie over each other; the next `open` takes them away. For many people who wrote, never as a way to change the picture
-
-```json
-{"template":"letter_table","header":"Letter table","web_data":{"things":[{"id":"young","kind":"photo","src":"sample:example-young-tall.jpg"},{"id":"news","kind":"telegram","words":"COME HOME AT ONCE. THE SHOW IS YOURS."}]},"animations":[{"animation":1,"events":[{"action":"open","targets":["young"]}]},{"animation":2,"events":[{"action":"open","targets":["news"],"at":0.3}]},{"animation":3,"events":[{"action":"post","targets":[],"at":0.3}]}]}
 ```
 
 ## `lineup`

@@ -43,6 +43,7 @@ from services import picture_hold_service
 from services import picture_share_service
 from services import quote_face_service
 from services import narration_service
+from services import record_player_sound_service
 from services import recording_music_service
 from services import recording_trim_service
 from services import run_input_service
@@ -536,7 +537,7 @@ def check_project(project: dict) -> None:
         + list_drawn_opening_refusals(project) + list_drawing_look_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
         + list_missing_credit_refusals(project) + list_music_refusals(project) \
-        + recording_music_service.list_refusals(project) + list_scene_data_refusals(project) \
+        + recording_music_service.list_refusals(project) + record_player_sound_service.list_refusals(project) + list_scene_data_refusals(project) \
         + list_repeated_quotation_refusals(project) + list_script_validation_refusals(project) \
         + award_wall_service.list_refusals(project["scenes"])
     if refusal_list:

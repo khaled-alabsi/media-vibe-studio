@@ -45,9 +45,9 @@ def test_every_design_of_the_singer_style_says_its_atmosphere_and_its_themes():
     harness.check("no two designs fit the same stories", len({theme_dict["themes"] for theme_dict in theme_list}) == len(name_list), "")
 
 
-def test_a_quotation_video_has_four_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
+def test_a_quotation_video_has_five_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
     name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style="quotation")
-    harness.check("the four accepted designs are there to choose from", set(name_list) == {"cinema", "red-thread", "book", "playing-cards"}, str(name_list))
+    harness.check("the five accepted designs are there to choose from", set(name_list) == {"cinema", "red-thread", "book", "playing-cards", "gramophone"}, str(name_list))
     theme_list = [video_design_service.load_design_themes(context_dir=config.AGENT_CONTEXT_DIR, style="quotation", design_name=name)
                   for name in name_list]
     thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]

@@ -21,6 +21,7 @@ from models.film_sound_plan import FilmSoundPlanSpec
 from models.film_sound_plan import FilmSoundSegmentSpec
 from services import announcer_mix_service
 from services import music_bed_service
+from services import record_player_sound_service
 from utils import json_store_utils
 
 if str(config.PLAYBOOK_ROOT / "renderer") not in sys.path:
@@ -28,6 +29,7 @@ if str(config.PLAYBOOK_ROOT / "renderer") not in sys.path:
 import event_timing  # noqa: E402
 
 FILM_SOUND_TOOL = "screen_recording"                          # the tool whose scenes can play their recording's sound
+SOUND_EVENT_TOOLS = (FILM_SOUND_TOOL, *record_player_sound_service.GRAMOPHONE_TOOLS)   # the tools whose events change the video's sound
 OPENING_PICTURE_S = 0.15                                      # the page shows the scene's opening picture from here at the latest: `OPENING_PICTURE_SECONDS` in renderer_web/kit/page_kit.js
 FILM_UNDER_VOICE_DB = -3.0                                    # the recording's loudness against the voice's while the voice speaks: clearly heard, not louder (owner's request)
 FILM_DUCK_DB = -10.0                                          # how far the recording's sound goes down while the voice speaks
@@ -248,15 +250,15 @@ def build_film_sound_plan(scene_list: list[dict]) -> FilmSoundPlanSpec | None:
 
 def read_scene_list(scene_clips: list[dict],
                     placed: list[dict]) -> list[dict]:
-    """Give me what `build_film_sound_plan` reads for the finished scene clips: each scene's `start`, `seconds` and its
-    timeline (from the `timeline.json` beside its clip) with every event's start placed; an empty timeline for a clip with
-    none (an agenda's return), and for any scene that is not a `screen_recording`, whose events are not read."""
+    """Give me what `build_film_sound_plan` and `record_player_sound_service` read for the finished scene clips: each scene's
+    `start`, `seconds` and its timeline (from the `timeline.json` beside its clip), with every event's start placed for a tool of
+    SOUND_EVENT_TOOLS, the only ones whose events are read; an empty timeline for a clip with none (an agenda's return)."""
 
     scene_list = []
     for clip, scene in zip(scene_clips, placed):
         timeline_file = Path(clip["path"]).parent / "timeline.json"
         timeline = json_store_utils.read_json(timeline_file) if timeline_file.is_file() else {}
-        if timeline.get("template") == FILM_SOUND_TOOL:
+        if timeline.get("template") in SOUND_EVENT_TOOLS:
             timeline = event_timing.place_event_starts(timeline=timeline)
         scene_list.append({"start": scene["start"], "seconds": scene["seconds"], "timeline": timeline})
 

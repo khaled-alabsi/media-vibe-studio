@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gramophone_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A singer's own words on the sleeve of their record, before the gramophone that plays it. The page draws the letters; the words in #texts are the same
+     ones at the same place, unseen, for the page's checks and for a click in the studio. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #b9a582; }
+  #picture, #texts { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {src, words, record: {singer, title_lines, year}, still?}; events: write (none: from there on each word comes up while it is spoken).
+  import {addPageTexts, isQuickView} from "../kit/book_page_texts.mjs";
+  import {openGramophone} from "../kit/gramophone_kit.mjs";
+  import {BEFORE, FOREVER, VIEW} from "../kit/gramophone_plan.mjs";
+  import {inQuotationMarks} from "../kit/gramophone_sleeve.mjs";
+
+  const SLEEVE_ID = "words", CLOSER = {far: 4.6, seconds: 5}, SHOWN_AFTER = 0.35;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const {src, words, record, still, photo_faces: photoFaces = []} = timeline.data, isStill = still === true;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const spokenList = String(words).trim().split(/\s+/);
+
+    // The words come up one by one with the voice; at the video's end they all stand there, while the record turns.
+    const writeEvent = timeline.events.find((event) => event.action === "write");
+    const momentList = isStill ? spokenList.map(() => ({from: -10, to: -9}))
+      : kit.findSpokenWordMoments(timeline, spokenList, writeEvent ? kit.findEventStart(timeline, writeEvent) : Infinity);
+    const faceList = photoFaces.find((entry) => entry.src === src)?.faces || [];
+    const gramophone = await openGramophone({canvas, width, height, tool: "gramophone_quote", isQuick: isQuickView(timeline), seconds: sceneEnd,
+                                             label: {singer: record.singer, titleLines: record.title_lines, year: record.year}, playList: [{from: BEFORE, on: true}],
+                                             viewList: [{...VIEW.photo, from: BEFORE}, {...VIEW.photo, ...CLOSER, from: 0}],
+                                             thingList: [{id: SLEEVE_ID, kind: "photo", from: BEFORE, to: FOREVER, src, faceList, textList: inQuotationMarks(words), momentList}]});
+    const texts = addPageTexts({kit, parent: document.getElementById("texts"), book: gramophone, pageId: SLEEVE_ID, field: "words", textField: "words"});
+    kit.markField(canvas, "src", "src");
+
+    const isWritten = (time) => momentList.every(({from}) => time >= from + SHOWN_AFTER);
+    kit.onSeek((time) => {
+      gramophone.draw(time);
+      texts.setShown(isWritten(time));
+      window.gramophoneState = {...gramophone.readTable(time), writtenCount: momentList.filter(({from}) => time >= from).length, wordCount: spokenList.length, ...gramophone.placePage(SLEEVE_ID, time)};
+    });
+    gramophone.draw(0);
+
+    // The layout report looks at the sleeve once every word stands on it.
+    const lastAnimation = timeline.animations.reduce((last, one) => (one.end > last.end ? one : last));
+    kit.addLayoutMoment(lastAnimation.index, Math.min(sceneEnd - 0.1, Math.max(0.1, momentList.at(-1).from + SHOWN_AFTER + 0.2)));
+  });
+</script>
+</body>
+</html>

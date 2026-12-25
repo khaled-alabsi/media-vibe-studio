@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gramophone_table</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A singer's story round the gramophone that plays their own record: machine, sleeves and telegram are drawn in the canvas. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #b9a582; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {record: {singer, title_lines, year}, things: [{id, kind: "photo" | "telegram", src?, name?, lines?}], starts_silent?}
+  // events: place (a thing), play, stop, show_machine, show_record (none). When each of them happens is worked out in `gramophone_plan.mjs`.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {openGramophone} from "../kit/gramophone_kit.mjs";
+  import {planGramophone} from "../kit/gramophone_plan.mjs";
+
+  const ACTIONS = ["place", "play", "stop", "show_machine", "show_record"], SEEN_AFTER = 1.6;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const {record, things = [], starts_silent: startsSilent = false, photo_faces: photoFaces = []} = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+
+    // 1. What each thing shows: a photo needs a picture, a telegram its lines.
+    for (const {id, kind, src, lines} of things) {
+      if (kind === "photo" ? !src : !lines?.length) {
+        throw new Error(`gramophone_table: "${id}" is a ${kind} with no ${kind === "photo" ? "photo in \"src\"" : "words in \"lines\""}: give it one`);
+      }
+    }
+
+    // 2. When each thing comes and goes and when the record turns, from the events in the order of the words.
+    const eventList = timeline.events.filter((event) => ACTIONS.includes(event.action))
+      .map((event) => ({event, action: event.action, target: event.targets[0], start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const plan = planGramophone({eventList, startsSilent, kindDict: Object.fromEntries(things.map(({id, kind}) => [id, kind]))});
+    things.filter((thing) => !plan.thingList.some(({id}) => id === thing.id)).forEach((thing) => kit.sayNote(`"${thing.id}" never comes to the gramophone: give it a "place" on the word it belongs to.`));
+    const thingList = plan.thingList.map((planned) => {
+      const thing = things.find((one) => one.id === planned.id);
+      return {...thing, ...planned, faceList: photoFaces.find((entry) => entry.src === thing.src)?.faces || []};
+    });
+    const gramophone = await openGramophone({canvas, width, height, tool: "gramophone_table", isQuick: isQuickView(timeline), seconds: sceneEnd, thingList, playList: plan.playList, viewList: plan.viewList,
+                                             label: {singer: record.singer, titleLines: record.title_lines, year: record.year}});
+
+    kit.onSeek((time) => {
+      gramophone.draw(time);
+      const state = gramophone.readTable(time), number = things.findIndex((thing) => thing.id === state.shownId);
+      kit.markField(canvas, number < 0 ? "record" : `things.${number}`, number < 0 ? "record.singer" : things[number].kind === "photo" ? `things.${number}.src` : null);
+      window.gramophoneState = state;
+    });
+    gramophone.draw(0);
+
+    // 3. The layout report looks at the table once each thing stands there.
+    for (const {event, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SEEN_AFTER));
+    }
+  });
+</script>
+</body>
+</html>

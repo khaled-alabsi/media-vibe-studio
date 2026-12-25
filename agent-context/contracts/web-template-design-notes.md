@@ -221,6 +221,20 @@
 - Leave about 3 seconds after the last `award` before the scene ends: the camera then zooms out to the whole wall and holds it.
 - Name the kind of music once for the video, the same one every singer tool takes.
 
+## `gramophone_quote`
+
+- Use it only when the video plays the person's own record: name the record in the project's `musicRecordings`, and write the same record on the label.
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- At the end of the video use the same photo and the same words with `still`.
+
+## `gramophone_table`
+
+- Use it only when the video plays the person's own record: name the record in the project's `musicRecordings`, and write the same record on the label.
+- Let the record say what the voice says: it stops where the person gives up or the news comes, and plays on where they begin again. Never stop it only to change the picture.
+- After a `stop`, give every later `gramophone_table` scene `starts_silent` until one plays the record again.
+- Write only words a source quotes on the telegram.
+- Give every sentence of more than about 6 seconds two actions, or tell it on full screen photos.
+
 ## `hardware_stack`
 
 - The machine's numbers come from a measurement of that machine (the model server's load lines, the system's memory report), never from memory: give every part the exact gigabytes it takes in every block it sits on, one decimal, and the context as its own part, because the prompt's memory is what makes a long prompt fit or not.
@@ -315,19 +329,6 @@
 - Every number on the laptop shows the value the voice says, at once: the big number and the sizes in the keys never count up through values between. A screen leaves before the next one comes, and a highlight ends when the next event starts.
 - A speed that changes (a spill, the dial) replaces the one big number: give it in `spills[].speed` or in the dial position's `speed`; the screen with the number is shown by itself when it is not up.
 - Tall: the file sits on top, the laptop under it, the stack of blocks inside the deck and the dial under that, all inside the area a phone's player leaves free.
-
-## `letter_quote`
-
-- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
-- Take a calm photo of head and shoulders on a light, plain background: a dark one prints a grey square on the paper.
-- At the end of the video use the same photo and the same words with `still`.
-
-## `letter_table`
-
-- What comes with the post is what happens next in the story: a face the words name, a message somebody got. Never a photo of a place seen from a street or of a crowd; that belongs on a full screen photo.
-- Write only words a source quotes on a letter or a telegram, and open it at the sentence that tells of it.
-- Let the post fall only where the words say that many people wrote.
-- Give every sentence of more than about 6 seconds two things, or tell it on full screen photos.
 
 ## `lobby_wall`
 

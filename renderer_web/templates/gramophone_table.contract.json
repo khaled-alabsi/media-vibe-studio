@@ -1,0 +1,129 @@
+{
+  "template": "gramophone_table",
+  "hint": "A singer's story round the gramophone that plays their own record: the song stops with the needle and goes on with it",
+  "use_for": "a part of the story of a singer or a musician, in the gramophone look: a gramophone plays their record on a table in the sun, sleeves with their photos are put down before it, and a telegram can lie down on the still record. When the needle is lifted the video's music stops, and it plays on when the needle goes down, so a blow in the person's life is seen and heard. Very limited use: only for a person whose own record is free to use and is the video's music (`musicRecordings`), never for anybody else. Subtitles stand under it. Tall video only. One scene can hold up to 8 things. Needs photos as the request's pictures (`resource:<file>`). For a film clip or for anybody else use `footage_mix`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["record"],
+    "properties": {
+      "record": {
+        "title": "The record on the gramophone",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["singer", "title_lines", "year"],
+        "description": "what the record's label says: the very record the video plays",
+        "properties": {
+          "singer": {"title": "Who sings", "type": "string", "maxLength": 24},
+          "title_lines": {"title": "The song's title", "type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "maxLength": 26}, "description": "the title in one or two lines"},
+          "year": {"title": "The record's year", "type": "string", "maxLength": 12}
+        }
+      },
+      "things": {
+        "title": "What is put down beside it",
+        "comes_with": "place", "said_by": "place", "pull_hint": "",
+        "item_name": {"word": "Thing", "boxes": ["id"]},
+        "type": "array",
+        "maxItems": 8,
+        "description": "the photos and the telegram in the order the voice tells them",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "kind": {
+              "title": "What it is",
+              "enum": ["photo", "telegram"],
+              "enum_titles": {"photo": "A photo on a record's sleeve", "telegram": "A telegram with words"},
+              "description": "photo: a sleeve with the photo is set down before the gramophone. telegram: a paper lies down on the still record"
+            },
+            "src": {
+              "title": "The photo",
+              "shown_for": {"kind": ["photo"]},
+              "type": "string",
+              "hint": "Printed on the sleeve",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`, for a photo: one of the request's pictures; the sleeve shows a tall part of it, about 2 wide to 3 high, with the face whole"
+            },
+            "name": {
+              "title": "The name under the photo",
+              "shown_for": {"kind": ["photo"]},
+              "type": "string",
+              "maxLength": 20,
+              "hint": "Leave it empty when the viewer knows the face",
+              "description": "who is on the photo, when the voice names them here for the first time"
+            },
+            "lines": {
+              "title": "The telegram's lines",
+              "shown_for": {"kind": ["telegram"]},
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {"type": "string", "maxLength": 26},
+              "description": "for a telegram: its real words as the source has them, up to 4 short lines. Never invented words"
+            }
+          }
+        }
+      },
+      "starts_silent": {
+        "title": "The record stands still at the start",
+        "type": "boolean",
+        "hint": "For a scene after one that stopped the record",
+        "description": "true when the needle was lifted in an earlier scene and has not gone down since: the scene opens on a still record, with no music"
+      }
+    }
+  },
+  "ids": {"thing": "things[].id"},
+  "actions": {
+    "place": {
+      "hint": "This photo or telegram is put down beside the gramophone",
+      "targets": "one thing id",
+      "target_ids": "thing",
+      "does": "what stood there is taken away, and this thing is put down as its word is said, with the viewer close to it. A telegram lies down on the record, so the record must have stopped before. A thing stays at least 2 seconds, and each is placed once"
+    },
+    "stop": {
+      "hint": "The needle is lifted: the record and the music stop",
+      "targets": "none",
+      "does": "the viewer sees the record from near, the needle goes up, the record runs out, and the video's music stops with it, through the scenes that follow, until the next `play`. For the moment the person's life or career breaks off"
+    },
+    "play": {
+      "hint": "The needle goes down: the record and the music go on",
+      "targets": "none",
+      "does": "the viewer sees the record from near, the needle goes down, the record turns again and the video's music goes on. For the moment the person begins again"
+    },
+    "show_machine": {
+      "hint": "The viewer sees the whole gramophone",
+      "targets": "none",
+      "does": "what stood there is taken away and the viewer goes back until the whole gramophone with its horn is in the picture"
+    },
+    "show_record": {
+      "hint": "The viewer sees the record from near",
+      "targets": "none",
+      "does": "what stood there is taken away and the viewer goes close to the record and its needle"
+    }
+  },
+  "design_notes": [
+    "Use it only when the video plays the person's own record: name the record in the project's `musicRecordings`, and write the same record on the label.",
+    "Let the record say what the voice says: it stops where the person gives up or the news comes, and plays on where they begin again. Never stop it only to change the picture.",
+    "After a `stop`, give every later `gramophone_table` scene `starts_silent` until one plays the record again.",
+    "Write only words a source quotes on the telegram.",
+    "Give every sentence of more than about 6 seconds two actions, or tell it on full screen photos."
+  ],
+  "example": {
+    "data": {
+      "record": {"singer": "Harry Lauder", "title_lines": ["Back, Back to Where", "the Heather Grows"], "year": "1917"},
+      "things": [
+        {"id": "young", "kind": "photo", "src": "sample:example-young-tall.jpg", "name": "Harry Lauder"},
+        {"id": "news", "kind": "telegram", "lines": ["COME HOME AT ONCE.", "THE SHOW IS YOURS."]}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "place", "targets": ["young"]},
+      {"animation": 2, "action": "stop", "targets": []},
+      {"animation": 2, "action": "place", "targets": ["news"], "at": 0.35},
+      {"animation": 3, "action": "play", "targets": [], "at": 0.4}
+    ]
+  }
+}

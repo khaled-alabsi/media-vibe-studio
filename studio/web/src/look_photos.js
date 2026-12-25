@@ -184,12 +184,13 @@ const MIRROR_RUN = {
   },
 };
 
-// The letters show the photos alone, each out of an envelope; the words of a letter or a telegram and the falling post stay with the look.
-const LETTER_RUN = {
-  read: (data) => ({items: data.things.filter((one) => one.kind === "photo").map(({id, src}) => ({id, src}))}),
+// The gramophone shows the photos alone, each on a record's sleeve; a telegram and the record's stops stay with the look, and its label takes the
+// example's words until the person writes the record the video plays.
+const GRAMOPHONE_RUN = {
+  read: (data) => ({items: (data.things || []).filter((one) => one.kind === "photo").map(({id, src}) => ({id, src}))}),
   write: (entry, content) => {
     const things = writeItems(listLimits(entry, "things"), content.items, (item) => ({kind: "photo", src: item.src ?? NO_PICTURE}), () => ({kind: "photo", ...sparePicture()}));
-    return {data: {things}, events: placeOneByOne(things, content.items, (one) => [{action: "open", targets: [one.id]}])};
+    return {data: {record: entry.example.data.record, things}, events: placeOneByOne(things, content.items, (one) => [{action: "place", targets: [one.id]}])};
   },
 };
 
@@ -254,7 +255,7 @@ const LIFE = {
   book_pages: BOOK_RUN,
   card_table: CARD_RUN,
   mirror_table: MIRROR_RUN,
-  letter_table: LETTER_RUN,
+  gramophone_table: GRAMOPHONE_RUN,
   poster_fold: PHOTO_RUN,
   poster_tear: PHOTO_RUN,
   poster_column: PHOTO_RUN,
@@ -413,10 +414,10 @@ const WORDS = {
     write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
     settings: ["still"],
   },
-  letter_quote: {
+  gramophone_quote: {
     read: (data) => ({src: data.src, items: [], words: data.words}),
-    write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
-    settings: ["still"],
+    write: (entry, content) => ({data: {src: content.src, words: content.words, record: entry.example.data.record}, events: null}),
+    settings: ["record", "still"],
   },
   sound_quote: {
     read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),

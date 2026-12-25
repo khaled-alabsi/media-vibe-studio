@@ -27,6 +27,7 @@ from services import loudness_service
 from services import media_probe_service
 from services import music_bed_service
 from services import presenter_place_service
+from services import record_player_sound_service
 from services import recording_music_service
 from services import route_map_service
 from services import sound_effect_service
@@ -446,8 +447,8 @@ def assemble_video(scene_clips: list[dict],
         music_track = direction["music"] if "music" in direction else video.music_track
         voice_effect = str(direction.get("voiceEffect") or "")       # a treatment on the voice, set in the Studio's Voice tab
         # the scenes that play their recording's own sound (`film_sound`): the music is off round them, their sound is laid in below
-        film_sound_plan = film_sound_service.build_film_sound_plan(
-            scene_list=film_sound_service.read_scene_list(scene_clips=scene_clips, placed=placed))
+        sound_scene_list = film_sound_service.read_scene_list(scene_clips=scene_clips, placed=placed)
+        film_sound_plan = film_sound_service.build_film_sound_plan(scene_list=sound_scene_list)
         # the person's own recordings as the background music; the library's track then plays at most until the first of them
         recording_music_list = direction.get("musicRecordings") or []
         if recording_music_list:
@@ -457,9 +458,14 @@ def assemble_video(scene_clips: list[dict],
                                                              media_dir=output_root / request_sections.RUN_RESOURCES_DIR,
                                                              library_track_id=music_track, scene_list=placed_scene_list,
                                                              seconds=total_seconds, output_file=work_dir / "recording-music.wav")
+            # a gramophone in the picture plays the record: it is heard as such, and stops while its needle is lifted
+            is_gramophone_video = record_player_sound_service.is_gramophone_video(scene_list=sound_scene_list)
+            quiet_window_list = film_sound_plan.quiet_window_list if film_sound_plan else ()
+            quiet_window_list += record_player_sound_service.find_quiet_window_list(scene_list=sound_scene_list, total_seconds=total_seconds)
             mix_request = MusicMixRequest(narration_file=narration_file, track_file=track_file, seconds=total_seconds,
                                           output_file=work_dir / "narration-music.wav", voice_effect=voice_effect,
-                                          quiet_window_list=film_sound_plan.quiet_window_list if film_sound_plan else ())
+                                          level_db=record_player_sound_service.RECORD_LEVEL_DB if is_gramophone_video else None,
+                                          quiet_window_list=quiet_window_list)
             narration_file = music_bed_service.build_music_bed(request=mix_request)
         elif music_track:
             track_file = music_bed_service.find_music_track(music_track)
