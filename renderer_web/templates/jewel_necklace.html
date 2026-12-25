@@ -58,7 +58,8 @@
   const YEAR_OVER_RIM_SHARE = 0.3;                 // this share of the plate lies on the locket's setting
   const CAPTION_SIZE_LIST = [84, 76, 68, 60, 52];  // a caption's letters, the largest first that fits
   const PLATE_ROOM_PX = 20;                        // the room kept between a plate and a face
-  const PLACE_COUNT = 6;                           // how many heights are tried for a caption, from low to the locket's middle
+  const PLACE_COUNT = 6;                           // how many heights are tried for a caption, from low to the locket's middle, then from high to it
+  const CAPTION_UNDER_EDGE_PX = 50;                // a caption high on the photo stands this far under the locket's upper edge
 
   D2V.defineTemplate(async ({timeline, kit}) => {
     kit.keepWholeFrame();
@@ -185,7 +186,7 @@
     const toScreen = (view, x, y) => ({x: FRAME_W / 2 + (x - view.x) * view.scale, y: FRAME_H / 2 + (y - view.y) * view.scale});
     const findZoom = (frame, time) => 1 + PUSH_IN_SHARE * (frame.start === Infinity ? 0 : findShare(time, frame.start, Math.max(0.1, frame.end - frame.start)));
 
-    // 4. The plates' places on the screen: a year on the upper edge of its locket, a caption low on the photo and never on a face.
+    // 4. The plates' places on the screen: a year on the upper edge of its locket, a caption low on the photo, or high on it, and never on a face.
     const listFaceBoxes = (frame, view, zoom) => {
       const place = placeInLocket(frame, zoom);
 
@@ -225,11 +226,17 @@
         const [width, height] = [captionPlate.offsetWidth, captionPlate.offsetHeight];
         const left = (FRAME_W - width) / 2;
         const blockedList = [...listFaceBoxes(frame, frame.view, 1), ...listFaceBoxes(frame, frame.view, 1 + PUSH_IN_SHARE)];
+        // low on the photo first; when faces lie there, high on it, under the locket's upper edge and the year
+        if (frame.yearPlate) {
+          blockedList.push({...frame.yearPlace, right: frame.yearPlace.left + frame.yearPlate.offsetWidth, bottom: frame.yearPlace.top + frame.yearPlate.offsetHeight});
+        }
         const lowest = area.bottom - height;
-        const top = Array.from({length: PLACE_COUNT}, (_, number) => mix(lowest, FRAME_H / 2, number / (PLACE_COUNT - 1)))
+        const highest = Math.max(area.top, toScreen(frame.view, frame.spot.x, frame.spot.y - frame.spot.height / 2).y + CAPTION_UNDER_EDGE_PX);
+        const listPlaces = (from, until) => Array.from({length: PLACE_COUNT}, (_, number) => mix(from, until, number / (PLACE_COUNT - 1)));
+        const top = [...listPlaces(lowest, FRAME_H / 2), ...listPlaces(highest, FRAME_H / 2)]
           .find((one) => blockedList.every((face) => isApart({left, top: one, right: left + width, bottom: one + height}, face)));
         if (top === undefined) {
-          throw new Error(`jewel_necklace: the caption of ${frame.id} finds no place under the faces of its photo; choose a photo cut wider round the person, or leave the caption out`);
+          throw new Error(`jewel_necklace: the caption of ${frame.id} finds no place beside the faces of its photo; choose a photo cut wider round the person, or leave the caption out`);
         }
         Object.assign(frame, {captionPlate, captionPlace: {left, top}});
         kit.registerText(`caption-${frame.id}`, captionPlate);

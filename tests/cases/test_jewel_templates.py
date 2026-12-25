@@ -113,6 +113,21 @@ def test_a_locket_s_year_waits_for_its_word():
     harness.check("the year stands once it is said", [box["text"] for box in after["boxes"]] == ["1950"], str(after["boxes"]))
 
 
+def test_a_name_goes_above_the_faces_when_they_fill_the_lower_photo_defect():
+    # The defect: a photo with three faces in its lower half was refused, although its upper half was free for the name.
+    # The fix: a name that finds no place low on the photo is tried from its upper edge down.
+    photo = _write_photo(1200, 2000)
+    frame_list = [{"id": "one", "src": photo, "caption": "Ada Example"}, {"id": "two", "src": _write_photo(1200, 1900)}]
+    case = page_probe.make_case("jewel_necklace", {"frames": frame_list}, [(1, _show("one")), (1, {"action": "caption", "targets": ["one"], "at": 0.1})], READ_PLATES, time=2.8,
+                                resolution=page_probe.TALL)
+    case["timeline"]["data"]["photo_faces"] = [{"src": photo, "faces": [{"x": 0.2, "y": 0.36, "w": 0.4, "h": 0.26}, {"x": 0.55, "y": 0.6, "w": 0.3, "h": 0.24}]}]
+    [found] = page_probe.probe([case])
+    [plate] = found["boxes"]
+    [locket] = [one for one in found["state"]["locketList"] if one["id"] == "one"]
+    harness.check("the name stands above both faces", all(plate["bottom"] < face["top"] for face in locket["faceBoxList"]), str(found)[:500])
+    harness.check("the name stands on the photo", plate["top"] > locket["top"], str(found)[:500])
+
+
 def test_the_words_of_a_quote_stand_on_the_gold_plate():
     script = ("const lines = [...document.querySelectorAll('#words > div')].map((one) => { const range = document.createRange(); range.selectNodeContents(one); return range.getBoundingClientRect(); });"
               "return {state: window.jewelQuoteState, top: Math.min(...lines.map((one) => one.top)), bottom: Math.max(...lines.map((one) => one.bottom)),"
