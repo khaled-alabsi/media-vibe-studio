@@ -392,11 +392,14 @@ def require_video_free_for_channel(channel: str,
                                    title: str,
                                    channel_file: Path = CHANNEL_LIST_FILE,
                                    private_folder: Path = Path(__file__).resolve().parent.parent / "internal") -> None:
-    """Refuse a song's video that belongs to another channel alone: that channel's `videos_only_here` names its list."""
+    """Refuse a song's video that belongs to another channel alone: that channel's `videos_only_here` names its list. Its
+    `is_videos_only_here_on` set to false switches this off."""
 
     for other_channel, setting_dict in json.loads(channel_file.read_text(encoding="utf-8")).items():
         list_name = setting_dict.get("videos_only_here")
         if other_channel == channel or not list_name or not (private_folder / list_name).is_file():
+            continue
+        if not setting_dict.get("is_videos_only_here_on", True):
             continue
         for row in json.loads((private_folder / list_name).read_text(encoding="utf-8")):
             if title.lower().startswith((f"{row['song']} - ".lower(), f"{row['song']} by ".lower())):

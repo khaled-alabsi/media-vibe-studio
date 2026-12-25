@@ -22,10 +22,13 @@ def _load_upload_script():
 
 def _is_refused(channel: str,
                 title: str,
-                has_list: bool = True) -> bool:
+                has_list: bool = True,
+                switch_dict: dict | None = None) -> bool:
+
     folder = Path(tempfile.mkdtemp())
     channel_file = folder / "channels.json"
-    channel_file.write_text(json.dumps({"music": {"videos_only_here": "songs.json"}, "other": {}}), encoding="utf-8")
+    music_channel_dict = {"videos_only_here": "songs.json", **(switch_dict or {})}
+    channel_file.write_text(json.dumps({"music": music_channel_dict, "other": {}}), encoding="utf-8")
     if has_list:
         (folder / "songs.json").write_text(json.dumps([{"song": "Freedom"}]), encoding="utf-8")
     try:
@@ -40,6 +43,14 @@ def test_a_song_of_the_music_channel_is_refused_everywhere_else():
     harness.check("refused on another channel", _is_refused(channel="other", title="Freedom - PJ ABSI"))
     harness.check("refused with the longer title too", _is_refused(channel="other", title="Freedom by PJ ABSI: hundreds of balls"))
     harness.check("taken on its own channel", not _is_refused(channel="music", title="Freedom - PJ ABSI"))
+
+
+def test_the_switch_decides_whether_a_song_of_the_music_channel_goes_elsewhere_too():
+    off_dict, on_dict = {"is_videos_only_here_on": False}, {"is_videos_only_here_on": True}
+    harness.check("taken on another channel while the rule is off",
+                  not _is_refused(channel="other", title="Freedom - PJ ABSI", switch_dict=off_dict))
+    harness.check("refused again once the rule is on",
+                  _is_refused(channel="other", title="Freedom - PJ ABSI", switch_dict=on_dict))
 
 
 def test_every_other_video_is_taken():
