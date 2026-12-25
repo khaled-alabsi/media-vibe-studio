@@ -1,0 +1,980 @@
+{
+ "name": "Ellen Terry: to be very happy or very miserable (quotation), The Atlas of Everything, German subtitles",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "ellen-terry-bittersweet-strings-harp",
+ "thread": "She wanted to be happy, but every joy broke, and out of every misery came the next joy; on her greatest night she had both at once, and at the very end she chose one word.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Ellen Terry's words on the first page of an old book, under her portrait, before anything is said about them.",
+   "turn": "from an unknown face, to a woman who knows no middle",
+   "template": "book_quote",
+   "data": {
+    "src": "resource:s01-opening.jpg",
+    "title": "The Story of My Life",
+    "marked_words": [
+     "happy",
+     "miserable"
+    ],
+    "words": "It has always been my fate or my nature — perhaps they are really the same thing — to be very happy or very miserable."
+   },
+   "animations": [
+    {
+     "words": "\"It has always been my fate or my nature — perhaps they are really the same thing — to be very happy or very miserable.\"",
+     "subtitle": "„Es war immer mein Schicksal oder meine Natur – vielleicht ist beides dasselbe –, sehr glücklich oder sehr unglücklich zu sein.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-story",
+   "title": "The story of her life",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now the book is read on: who wrote them and when, her marriage in London in 1864, the drowned woman of 1868, the happy years in Hertfordshire, the darkest time and the great night of 1875, her last hours in Kent in 1928, and why she wrote the words.",
+   "turn": "from words with no owner, to a woman whose darkest year held her greatest night",
+   "template": "book_pages",
+   "data": {
+    "title": "The Story of My Life",
+    "first_page": 3,
+    "pages": [
+     {
+      "id": "who",
+      "src": "resource:s02-hat-1910.jpg",
+      "text": "These words stand in the memoirs of the English actress Ellen Terry, from 1908."
+     },
+     {
+      "id": "year",
+      "src": "resource:s03-painted-1876.jpg",
+      "text": "She was thinking of 1875, the year that made her both."
+     },
+     {
+      "id": "sixteen",
+      "src": "resource:s04-sixteen.jpg",
+      "text": "We go back to London, to 1864."
+     },
+     {
+      "id": "watts",
+      "src": "resource:s05-watts.jpg",
+      "text": "At sixteen, she became the wife of an older painter, George Frederic Watts."
+     },
+     {
+      "id": "choosing",
+      "src": "resource:s06-choosing.jpg",
+      "text": "She was happy, for he loved to paint her face."
+     },
+     {
+      "id": "separation",
+      "src": "resource:s07-cameron.jpg",
+      "beside": {
+       "src": "resource:s05-watts.jpg"
+      },
+      "text": "But ten months later, friends arranged a separation."
+     },
+     {
+      "id": "unhappy",
+      "src": "resource:b07-sisters.jpg",
+      "text": "Back on the stage, she was not happy, and left without a word."
+     },
+     {
+      "id": "drowned",
+      "text": "In 1868, a young woman was found drowned,"
+     },
+     {
+      "id": "fair",
+      "src": "resource:s09-head-by-watts.jpg",
+      "text": "tall and fair like Ellen."
+     },
+     {
+      "id": "father",
+      "src": "resource:b09-child.jpg",
+      "text": "Ellen's own father said it was her."
+     },
+     {
+      "id": "mother",
+      "src": "resource:b10-birthplace.jpg",
+      "text": "But her mother saw that Ellen's birthmark was missing."
+     },
+     {
+      "id": "alive",
+      "src": "resource:b11-by-herself.jpg",
+      "text": "Ellen was alive. In the country, she heard that she was dead, and hurried home."
+     },
+     {
+      "id": "godwin",
+      "src": "resource:s10-cap.jpg",
+      "beside": {
+       "src": "resource:b12-godwin.jpg"
+      },
+      "text": "In the country, she lived with the architect Edward Godwin, and was very happy."
+     },
+     {
+      "id": "children",
+      "src": "resource:s12-edith.jpg",
+      "beside": {
+       "src": "resource:s13-edward.jpg"
+      },
+      "text": "They had two children together."
+     },
+     {
+      "id": "stage",
+      "src": "resource:s14-back-on-stage.jpg",
+      "text": "After six years there was no money left, so she returned to the stage."
+     },
+     {
+      "id": "taken",
+      "text": "Still, debt collectors took some of her most beautiful things."
+     },
+     {
+      "id": "parted",
+      "src": "resource:s08-feather-hat.jpg",
+      "beside": {
+       "src": "resource:b12-godwin.jpg"
+      },
+      "text": "She and Godwin parted too, in 1875."
+     },
+     {
+      "id": "door",
+      "src": "resource:b17-at-the-door.jpg",
+      "text": "At her darkest, there was a woman at her door. \"May I come in?\""
+     },
+     {
+      "id": "bancroft",
+      "src": "resource:s15-bancroft.jpg",
+      "text": "It was Marie Bancroft. Her theatre in London offered Ellen the part of Shakespeare's Portia."
+     },
+     {
+      "id": "mercy",
+      "src": "resource:s17-portia-court.jpg",
+      "text": "Portia asks a court for mercy."
+     },
+     {
+      "id": "voice",
+      "src": "resource:s22-gentle.jpg",
+      "text": "You now hear Ellen's own voice, from 1911."
+     },
+     {
+      "id": "quality",
+      "src": "resource:b20-reading.jpg",
+      "text": "\"The quality of mercy is not strained."
+     },
+     {
+      "id": "rain",
+      "src": "resource:s21-turned-away.jpg",
+      "text": "It droppeth as the gentle rain from heaven upon the place beneath.\""
+     },
+     {
+      "id": "night",
+      "src": "resource:s16-portia.jpg",
+      "text": "On the first night, Ellen felt she had won the audience."
+     },
+     {
+      "id": "both",
+      "src": "resource:b22-beatrice.jpg",
+      "text": "She wrote of that moment. \"While it made me happy, it made me miserable.\""
+     },
+     {
+      "id": "fame",
+      "src": "resource:s18-hand-at-face.jpg",
+      "text": "She was miserable because another actor failed on that night. But her fame had begun."
+     },
+     {
+      "id": "deck",
+      "src": "resource:s24-on-deck.jpg",
+      "text": "All her life, that fame lasted."
+     },
+     {
+      "id": "kent",
+      "src": "resource:b24-smallhythe.jpg",
+      "text": "In Kent, in 1928, Ellen lay dying after a stroke."
+     },
+     {
+      "id": "daughter",
+      "src": "resource:b25-edith.jpg",
+      "text": "With a last effort, she spelled one word on her daughter's fingers."
+     },
+     {
+      "id": "happy",
+      "src": "resource:s22-gentle.jpg",
+      "text": "A friend at the bedside wrote it down. The word was happy."
+     },
+     {
+      "id": "why",
+      "src": "resource:s02-hat-1910.jpg",
+      "text": "Her darkest year had held her greatest night. So that is why she wrote those words."
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "These words stand in the memoirs of the English actress Ellen Terry, from nineteen oh eight.",
+     "subtitle": "Diese Worte stehen in den Memoiren der englischen Schauspielerin Ellen Terry von 1908.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "my fate or my nature"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "who"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She was thinking of eighteen seventy-five, the year that made her both.",
+     "subtitle": "Sie dachte dabei an 1875, das Jahr, in dem sie beides war.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "These words"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "year"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "We go back to London, to eighteen sixty-four. At sixteen, she became the wife of an older painter, George Frederic Watts.",
+     "subtitle": "Wir gehen zurück nach London, ins Jahr 1864. Mit sechzehn heiratete sie einen älteren Maler, George Frederic Watts.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "made her both"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "sixteen"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "watts"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "She was happy, for he loved to paint her face.",
+     "subtitle": "Sie war glücklich, denn er malte so gern ihr Gesicht.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the wife of an older painter"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "choosing"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But ten months later, friends arranged a separation.",
+     "subtitle": "Doch zehn Monate später leiteten Freunde die Trennung ein.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "She was happy"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "separation"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "tear",
+       "targets": [
+        "separation"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "Back on the stage, she was not happy, and left without a word.",
+     "subtitle": "Zurück auf der Bühne war sie nicht glücklich und ging ohne ein Wort.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "arranged a separation"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "unhappy"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "In eighteen sixty-eight, a young woman was found drowned, tall and fair like Ellen.",
+     "subtitle": "1868 fand man eine ertrunkene junge Frau, groß und blond wie Ellen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "without a word"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "drowned"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "fair"
+       ],
+       "at": 0.68
+      }
+     ]
+    },
+    {
+     "words": "Ellen's own father said it was her.",
+     "subtitle": "Ellens eigener Vater sagte, sie sei es.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "tall and fair like Ellen"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "father"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But her mother saw that Ellen's birthmark was missing.",
+     "subtitle": "Doch ihre Mutter sah, dass Ellens Muttermal fehlte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "said it was her"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Ellen was alive. In the country, she heard that she was dead, and hurried home.",
+     "subtitle": "Ellen lebte. Auf dem Land hörte sie, dass sie tot sei, und eilte nach Hause.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "was missing"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "alive"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In the country, she lived with the architect Edward Godwin, and was very happy.",
+     "subtitle": "Auf dem Land lebte sie mit dem Architekten Edward Godwin und war sehr glücklich.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "In the country"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "godwin"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They had two children together.",
+     "subtitle": "Sie hatten zusammen zwei Kinder.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "was very happy"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "children"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "After six years there was no money left, so she returned to the stage.",
+     "subtitle": "Nach sechs Jahren war kein Geld mehr da, also kehrte sie auf die Bühne zurück.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "They had two children"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Still, debt collectors took some of her most beautiful things.",
+     "subtitle": "Trotzdem holten Schuldeneintreiber einige ihrer schönsten Dinge.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "returned to the stage"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "taken"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She and Godwin parted too, in eighteen seventy-five.",
+     "subtitle": "Auch sie und Godwin trennten sich, 1875.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "debt collectors took"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "parted"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "tear",
+       "targets": [
+        "parted"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "At her darkest, there was a woman at her door. \"May I come in?\"",
+     "subtitle": "In ihrer dunkelsten Zeit stand eine Frau vor ihrer Tür. „Darf ich hereinkommen?“",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "She and Godwin parted"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "door"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "It was Marie Bancroft. Her theatre in London offered Ellen the part of Shakespeare's Portia.",
+     "subtitle": "Es war Marie Bancroft. Ihr Londoner Theater bot Ellen die Rolle von Shakespeares Portia an.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a woman at her door"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "bancroft"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Portia asks a court for mercy. You now hear Ellen's own voice, from nineteen eleven.",
+     "subtitle": "Portia bittet ein Gericht um Gnade. Sie hören nun Ellens eigene Stimme von 1911.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the part of Shakespeare's Portia"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "mercy"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "voice"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "The quality of mercy is not strained. It droppeth as the gentle rain from heaven upon the place beneath.",
+     "subtitle": "„Die Art der Gnade weiß von keinem Zwang. Sie träufelt wie des Himmels milder Regen zur Erde unter ihr.“",
+     "mood": "neutral",
+     "recording": "resource:1911-victor-the-quality-of-mercy.mp3@3.4-11.4",
+     "link": {
+      "kind": "question",
+      "picksUp": "Ellen's own voice"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "quality"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "rain"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "On the first night, Ellen felt she had won the audience.",
+     "subtitle": "Am ersten Abend spürte Ellen, dass sie das Publikum gewonnen hatte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The quality of mercy"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "night"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She wrote of that moment. \"While it made me happy, it made me miserable.\"",
+     "subtitle": "Über diesen Moment schrieb sie: „Während es mich glücklich machte, machte es mich unglücklich.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she had won the audience"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "both"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She was miserable because another actor failed on that night. But her fame had begun.",
+     "subtitle": "Unglücklich war sie, weil ein anderer Schauspieler an diesem Abend versagte. Doch ihr Ruhm hatte begonnen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "it made me miserable"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "fame"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "All her life, that fame lasted.",
+     "subtitle": "Dieser Ruhm blieb ihr ganzes Leben lang.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her fame had begun"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "deck"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In Kent, in nineteen twenty-eight, Ellen lay dying after a stroke.",
+     "subtitle": "1928 lag Ellen in Kent nach einem Schlaganfall im Sterben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "All her life"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "kent"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "With a last effort, she spelled one word on her daughter's fingers.",
+     "subtitle": "Mit letzter Kraft buchstabierte sie ein Wort auf die Finger ihrer Tochter.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "lay dying"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "daughter"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "A friend at the bedside wrote it down. The word was happy.",
+     "subtitle": "Eine Freundin am Bett schrieb es auf. Es war das Wort „glücklich“.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "one word"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "happy"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Her darkest year had held her greatest night. So that is why she wrote those words.",
+     "subtitle": "Ihr dunkelstes Jahr brachte ihren größten Abend. Deshalb schrieb sie diese Worte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The word was happy"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "why"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why she wrote the words; the book lies open once more on their page, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "book_quote",
+   "data": {
+    "src": "resource:s01-opening.jpg",
+    "title": "The Story of My Life",
+    "marked_words": [
+     "happy",
+     "miserable"
+    ],
+    "words": "It has always been my fate or my nature — perhaps they are really the same thing — to be very happy or very miserable.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 6.5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the screen once more; now one question to the viewer about the same thing.",
+   "turn": "from her life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:s23-question.jpg",
+    "face": {
+     "x": 0.2,
+     "y": 0.05,
+     "w": 0.5,
+     "h": 0.36
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When were you very happy and very miserable on the same day?",
+     "subtitle": "Wann waren Sie an ein und demselben Tag sehr glücklich und sehr unglücklich?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "s01-opening.jpg",
+   "credit": "Ellen Terry, about 1900 (cut), T. and R. Annan, plate of \"The Story of My Life\", 1908, public domain, https://archive.org/details/storyofmylife00terruoft/page/n450"
+  },
+  {
+   "file": "s02-hat-1910.jpg",
+   "credit": "Ellen Terry, about 1910 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lena Connell, public domain, https://commons.wikimedia.org/wiki/File:Ellen_Terry,_stage_actress_(SAYRE_9913).jpg"
+  },
+  {
+   "file": "s03-painted-1876.jpg",
+   "credit": "Ellen Terry, painted in 1876 (cut), Sir Johnston Forbes-Robertson, public domain, https://commons.wikimedia.org/wiki/File:Dame_(Alice)_Ellen_Terry_by_Sir_Johnston_Forbes-Robertson.jpg"
+  },
+  {
+   "file": "s04-sixteen.jpg",
+   "credit": "Ellen Terry at sixteen, 1864 (cut), H. N. King, plate of \"The Story of My Life\", 1908, public domain, https://archive.org/details/storyofmylife00terruoft/page/n100"
+  },
+  {
+   "file": "s05-watts.jpg",
+   "credit": "George Frederic Watts, painted by himself, 1861 (cut), public domain, https://archive.org/details/storyofmylife00terruoft/page/n93"
+  },
+  {
+   "file": "s06-choosing.jpg",
+   "credit": "\"Choosing\", Ellen Terry, 1864 (cut), George Frederic Watts, public domain, https://commons.wikimedia.org/wiki/File:Dame_(Alice)_Ellen_Terry_(%27Choosing%27)_by_George_Frederic_Watts.jpg"
+  },
+  {
+   "file": "s07-cameron.jpg",
+   "credit": "Ellen Terry at sixteen, 1864 (cut), Julia Margaret Cameron, public domain, https://commons.wikimedia.org/wiki/File:Julia_Margaret_Cameron_(British,_born_India_-_Ellen_Terry_at_Age_Sixteen_-_Google_Art_Project.jpg"
+  },
+  {
+   "file": "b07-sisters.jpg",
+   "credit": "\"The Sisters\", Kate and Ellen Terry, about 1863 (cut, toned, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), George Frederic Watts, public domain, https://commons.wikimedia.org/wiki/File:The_Sisters_by_George_Frederic_Watts.jpg"
+  },
+  {
+   "file": "s09-head-by-watts.jpg",
+   "credit": "Ellen Terry, about 1864 (cut), George Frederic Watts, public domain, https://commons.wikimedia.org/wiki/File:Dame_(Alice)_Ellen_Terry_by_George_Frederic_Watts.jpg"
+  },
+  {
+   "file": "b09-child.jpg",
+   "credit": "Ellen Terry as a child, 1856 (cut, toned), Miss Bond, plate of \"The Story of My Life\", 1908, public domain, https://archive.org/details/storyofmylife00terruoft/page/n20"
+  },
+  {
+   "file": "b10-birthplace.jpg",
+   "credit": "Ellen Terry's birthplace in Coventry (cut), drawing in \"The Story of My Life\", 1908, public domain, https://archive.org/details/storyofmylife00terruoft/page/n13"
+  },
+  {
+   "file": "b11-by-herself.jpg",
+   "credit": "Ellen Terry, drawn by herself, 21 August 1868 (cut), Toronto Public Library, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Ellen_Terry_self-portrait_autgraph_1868_Toronto_Public_Library_Special_Collections.jpg"
+  },
+  {
+   "file": "s10-cap.jpg",
+   "credit": "Ellen Terry (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), unnamed photographer, Rijksmuseum, CC0, https://commons.wikimedia.org/wiki/File:Portret_van_Ellen_Terry,_RP-F-F00670-BT.jpg"
+  },
+  {
+   "file": "b12-godwin.jpg",
+   "credit": "Edward William Godwin (cut, toned, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), public domain, https://commons.wikimedia.org/wiki/File:Edward_William_Godwin_1833-1886.jpg"
+  },
+  {
+   "file": "s12-edith.jpg",
+   "credit": "Edith Craig as a child, 1870s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Herbert Watkins, public domain, https://archive.org/details/storyofmylife00terruoft/page/n115"
+  },
+  {
+   "file": "s13-edward.jpg",
+   "credit": "Edward Gordon Craig as a child, 1870s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), plate of \"The Story of My Life\", 1908, public domain, https://archive.org/details/storyofmylife00terruoft/page/n115"
+  },
+  {
+   "file": "s14-back-on-stage.jpg",
+   "credit": "Ellen Terry in \"The Wandering Heir\", 1874 (cut), London Stereoscopic Company, public domain, https://archive.org/details/storyofmylife00terruoft/page/n141"
+  },
+  {
+   "file": "s08-feather-hat.jpg",
+   "credit": "Ellen Terry, 1886 (cut), H. H. Hay Cameron, plate of \"The Story of My Life\", 1908, public domain, https://archive.org/details/storyofmylife00terruoft/page/n328"
+  },
+  {
+   "file": "b17-at-the-door.jpg",
+   "credit": "Marie Wilton, later Marie Bancroft, 1860s (cut, toned), H. N. King, plate of \"The Story of My Life\", 1908, public domain, https://archive.org/details/storyofmylife00terruoft/page/n168"
+  },
+  {
+   "file": "s15-bancroft.jpg",
+   "credit": "Marie Bancroft (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Effie_Bancroft.jpg"
+  },
+  {
+   "file": "s17-portia-court.jpg",
+   "credit": "Ellen Terry as Portia (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Window and Grove, Rijksmuseum, CC0, https://commons.wikimedia.org/wiki/File:Portret_van_Ellen_Terry_als_Portia_in_het_toneelstuk_The_Merchant_of_Venice_Miss_Ellen_Terry_as_Portia_(titel_op_object),_RP-F-2001-7-240-3.jpg"
+  },
+  {
+   "file": "s22-gentle.jpg",
+   "credit": "Ellen Terry, about 1910 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Ellen_Terry,_stage_actress_(SAYRE_9642).jpg"
+  },
+  {
+   "file": "b20-reading.jpg",
+   "credit": "Ellen Terry, 1915 (cut, toned, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Arnold Genthe, CC0, https://commons.wikimedia.org/wiki/File:Portrait_photograph_of_Ellen_Terry.jpg"
+  },
+  {
+   "file": "s21-turned-away.jpg",
+   "credit": "Ellen Terry, 1910s (cut), Lallie Charles, public domain, https://commons.wikimedia.org/wiki/File:Miss_Ellen_Terry_a11044.jpg"
+  },
+  {
+   "file": "s16-portia.jpg",
+   "credit": "Ellen Terry as Portia (cut), Window and Grove, public domain, https://archive.org/details/storyofmylife00terruoft/page/n243"
+  },
+  {
+   "file": "b22-beatrice.jpg",
+   "credit": "Ellen Terry as Beatrice, 1880s (cut, toned, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Window and Grove, Rijksmuseum, CC0, https://commons.wikimedia.org/wiki/File:Portret_van_Ellen_Terry_als_Beatrice_in_het_toneelstuk_Much_Ado_About_Nothing_Miss_Ellen_Terry_(Beatrice)_(titel_op_object),_RP-F-2001-7-245A-7.jpg"
+  },
+  {
+   "file": "s18-hand-at-face.jpg",
+   "credit": "Ellen Terry, 1886 (cut), H. S. Mendelssohn, public domain, https://commons.wikimedia.org/wiki/File:Hayman_Seleg_Mendelssohn,_Ellen_Terry_1886.jpg"
+  },
+  {
+   "file": "s24-on-deck.jpg",
+   "credit": "Ellen Terry, 1915 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Ellen_Terry_LCCN2014698965.jpg"
+  },
+  {
+   "file": "b24-smallhythe.jpg",
+   "credit": "Smallhythe Place, 2023 (toned brown), Isaksenk, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:The_facade,_Smallhythe_Place.jpg"
+  },
+  {
+   "file": "b25-edith.jpg",
+   "credit": "Edith Craig, about 1911 (cut, toned, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lena Connell, public domain, https://commons.wikimedia.org/wiki/File:Edith_Craig_by_Lena_Connell_1910s.png"
+  },
+  {
+   "file": "s23-question.jpg",
+   "credit": "Ellen Terry, 1888 (cut), Frederick Hollyer, plate of \"The Story of My Life\", 1908, public domain, https://archive.org/details/storyofmylife00terruoft/page/n350"
+  },
+  {
+   "file": "1911-victor-the-quality-of-mercy.mp3",
+   "credit": "Ellen Terry, \"The Quality of Mercy\", Victor record, 1911, public domain, https://archive.org/details/78_merchant-of-venice-mercy-speech_ellen-terry-shakespeare_gbia0181396a"
+  }
+ ],
+ "taste": "book",
+ "tasteReason": "She wrote the words in her own memoirs, an honest look back at a life that swung between joy and misery, and her story is told by still photos of before 1930: the book is read on, and a page is torn where she and a man part."
+}
