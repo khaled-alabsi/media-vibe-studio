@@ -1,0 +1,7 @@
+{
+  "about": "The cloth the playing cards of the `card_quote` and `card_table` web templates lie on (renderer_web/kit/card_kit.mjs).",
+  "files": [
+    {"file": "cloth-colour.jpg", "what": "the wool cloth: its weave in grey, given its colour by the kit", "source": "Poly Haven, Caban", "source_url": "https://polyhaven.com/a/caban", "licence": "CC0 1.0", "changed": "made grey and even, saved smaller"},
+    {"file": "cloth-normal.jpg", "what": "the wool cloth: how its threads stand", "source": "Poly Haven, Caban", "source_url": "https://polyhaven.com/a/caban", "licence": "CC0 1.0", "changed": "saved smaller"}
+  ]
+}

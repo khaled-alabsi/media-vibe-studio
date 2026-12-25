@@ -121,6 +121,8 @@ def test_a_card_is_turned_and_leaves_at_its_word():
     harness.check("its photo shows after its turn", not _find_card(shown, "mother")["isFaceDown"], str(shown)[:300])
     harness.check("it is gone after it left, and the other one lies there", _find_card(left, "mother") is None and not _find_card(left, "son")["isFaceDown"], str(left)[:300])
     harness.check("the other one is turned face down", _find_card(dead, "son")["isFaceDown"], str(dead)[:300])
+    for name, state in (("back up", hidden), ("face up", shown), ("turned back", dead)):
+        harness.check(f"{name}: the long edges of a lying card stand up from the cloth", all(card["edgeHeight"] > 0.03 for card in state["table"]), str(state)[:300])
 
 
 def test_the_empty_cards_of_the_fan_are_dealt_face_down_and_all_turned():

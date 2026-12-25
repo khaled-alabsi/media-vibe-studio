@@ -7,7 +7,12 @@ import {clamp, ease, inPrint, lightRoom, loadImage, makeCanvas, makeGatherer, mi
 
 const FONT = "Libre Caslon Text", FONT_FILE = "../../assets/fonts/LibreCaslonText.ttf";
 const PRINT = {width: 1000, height: 1400, corner: 62};      // the pixels of one card's face
-const CARD = {width: 1, height: 1.4, thick: 0.007};
+const CARD = {width: 1, height: 1.4, thick: 0.011};
+const CLOTH_FOLDER = "../../assets/cards/";
+// A used card never lies flat: it bows, so its long edges stand off the cloth, and one corner is curled a little more. Cards of a pile stay flat.
+const BOW = {least: 0.26, most: 0.42, curl: 0.05, pile: 0.03};
+const SUN = {place: [-2.9, 2.8, 2.75], target: [0.05, 0.1, 0], power: 118, angle: 0.55}, ROOM_LIGHT = 0.46;   // low from the window: long, soft shadows
+const CONTACT = {margin: 0.3, dark: 0.62, gone: 0.4};       // the dark right under a card, and the height at which it is gone
 const GRID = {columns: 18, rows: 24};
 const PHOTO = {left: 62, top: 62, corner: 26};              // the photo's edge inside the card's white rim
 const INK = "#1d1a18", RED = "#b3241f", STOCK = "#fbf8ef";
@@ -83,6 +88,7 @@ function layInk(pen, words, box, sizes) {
 function printBack() {
   const canvas = makeCanvas(PRINT.width, PRINT.height), pen = canvas.getContext("2d");
   roundCard(pen);
+  pen.save();
   pen.fillStyle = "#a32c27";
   pen.beginPath();
   pen.roundRect(56, 56, PRINT.width - 112, PRINT.height - 112, 30);
@@ -120,8 +126,31 @@ function printBack() {
   pen.fill();
   pen.lineWidth = 7;
   pen.strokeRect(80, 80, PRINT.width - 160, PRINT.height - 160);
+  pen.restore();
+  wearPrint(pen, 5);
 
   return toTexture(canvas, true);
+}
+// Years of hands on the paper: the rim is darker, the corners are rubbed, and faint spots lie over it.
+function wearPrint(pen, seed) {
+  pen.save();
+  pen.beginPath();
+  pen.roundRect(0, 0, PRINT.width, PRINT.height, PRINT.corner);
+  pen.clip();
+  pen.globalCompositeOperation = "multiply";
+  pen.filter = "blur(16px)";
+  pen.strokeStyle = "rgba(150,122,82,0.5)";
+  pen.lineWidth = 26;
+  pen.stroke();
+  pen.filter = "blur(34px)";
+  for (let k = 0; k < 16; k += 1) {
+    const [across, down, size] = [noise(seed * 7.3 + k), noise(seed * 3.1 + k * 1.7), noise(seed + k * 2.3)];
+    pen.fillStyle = `rgba(176,152,112,${0.02 + 0.035 * size})`;
+    pen.beginPath();
+    pen.ellipse(across * PRINT.width, down * PRINT.height, 50 + 130 * size, 30 + 70 * size, across * 6, 0, 7);
+    pen.fill();
+  }
+  pen.restore();
 }
 function roundCard(pen) {
   pen.beginPath();
@@ -153,7 +182,7 @@ function placePhoto({image, faceList, src}, box) {
 
   return [left, top, wide, high];
 }
-async function printFace(card) {
+async function printFace(card, seed) {
   const still = makeCanvas(PRINT.width, PRINT.height), pen = still.getContext("2d");
   roundCard(pen);
   const wide = PRINT.width - 2 * PHOTO.left, words = card.textList || [], photoHigh = words.length ? card.photoHeight || 760 : PRINT.height - 2 * PHOTO.top;
@@ -178,6 +207,7 @@ async function printFace(card) {
     pen.stroke();
   }
   drawIndex(pen, card);
+  wearPrint(pen, seed);
   const top = card.src ? PHOTO.top + photoHigh + 26 : 300;
   const wordList = words.length ? layInk(pen, words, {left: 96, top, width: PRINT.width - 192, height: PRINT.height - top - (card.src ? 84 : 300)}, {most: 92, least: 52}) : [];
   const live = wordList.length ? makeCanvas(PRINT.width, PRINT.height) : still;                    // only a card with words is drawn anew
@@ -217,18 +247,39 @@ function outline() {
       list.push([cx + round * Math.cos(turn), cy + round * Math.sin(turn)]);
     }
   });
-  return [...list, list[0]];
+
+  // the straight sides in short steps, so the rim bows with the sheet
+  return [...list, list[0]].flatMap((point, k, all) => {
+    const next = all[k + 1];
+    const steps = next ? Math.max(1, Math.ceil(Math.hypot(next[0] - point[0], next[1] - point[1]) / 0.05)) : 1;
+
+    return Array.from({length: steps}, (_, step) => (next ? [mix(point[0], next[0], step / steps), mix(point[1], next[1], step / steps)] : point));
+  });
 }
 const OUTLINE = outline();
-// A card bends round its long axis like a sheet round a wide pipe, and keeps its width.
-function bendPoint(u, v, side, bend) {
+// A card bends round its long axis like a sheet round a wide pipe, and keeps its width. `curl` ({x, y, lift}) raises one corner on top of that.
+function bendPoint(u, v, side, bend, curl) {
   const turn = u * bend, x = Math.abs(bend) < 1e-4 ? u : Math.sin(turn) / bend, z = Math.abs(bend) < 1e-4 ? 0 : (1 - Math.cos(turn)) / bend;
+  const corner = Math.max(0, (u * curl.x / CARD.width + v * curl.y / CARD.height) * 2 - 0.5) / 1.5;
 
-  return [x - side * Math.sin(turn) * CARD.thick / 2, v, z + side * Math.cos(turn) * CARD.thick / 2];
+  return [x - side * Math.sin(turn) * CARD.thick / 2, v, z + side * Math.cos(turn) * CARD.thick / 2 + curl.lift * corner * corner];
 }
-function makeCard(scene, back, linen) {
+// The dark right under a thing that lies on a cloth, where no light of the room comes in.
+function paintContact() {
+  const wide = 256 * (CARD.width + 2 * CONTACT.margin), high = 256 * (CARD.height + 2 * CONTACT.margin), canvas = makeCanvas(Math.round(wide), Math.round(high)), pen = canvas.getContext("2d"), rim = 256 * CONTACT.margin;
+  for (const [blur, dark] of [[26, 0.55], [9, 0.6]]) {
+    pen.filter = `blur(${blur}px)`;
+    pen.fillStyle = `rgba(0,0,0,${dark})`;
+    pen.beginPath();
+    pen.roundRect(rim, rim, canvas.width - 2 * rim, canvas.height - 2 * rim, 18);
+    pen.fill();
+  }
+
+  return toTexture(canvas, false);
+}
+function makeCard(scene, back, linen, contact, curl) {
   const sheet = () => new THREE.PlaneGeometry(CARD.width, CARD.height, GRID.columns, GRID.rows);
-  const paper = (extra) => new THREE.MeshPhysicalMaterial({roughness: 1, roughnessMap: linen, bumpMap: linen, bumpScale: 0.35, envMapIntensity: 0.8, specularIntensity: 0.35, clearcoat: 0.1, clearcoatRoughness: 0.4, alphaTest: 0.5, ...extra});
+  const paper = (extra) => new THREE.MeshPhysicalMaterial({roughness: 1, roughnessMap: linen, bumpMap: linen, bumpScale: 0.5, envMapIntensity: 0.9, specularIntensity: 0.45, clearcoat: 0.3, clearcoatRoughness: 0.34, alphaTest: 0.5, ...extra});
   const front = new THREE.Mesh(sheet(), paper({side: THREE.FrontSide})), rear = new THREE.Mesh(sheet(), paper({side: THREE.BackSide, map: back}));
   const print = rear.geometry.attributes.uv;
   for (let k = 0; k < print.count; k += 1) {
@@ -242,26 +293,29 @@ function makeCard(scene, back, linen) {
   const group = new THREE.Group();
   group.add(front, rear, edge);
   [front, rear, edge].forEach((mesh) => Object.assign(mesh, {castShadow: true, receiveShadow: true, frustumCulled: false}));
-  scene.add(group);
-  let shaped = NaN;
+  const under = new THREE.Mesh(new THREE.PlaneGeometry(CARD.width + 2 * CONTACT.margin, CARD.height + 2 * CONTACT.margin),
+                               new THREE.MeshBasicMaterial({color: "#0b120c", map: contact, transparent: true, depthWrite: false}));
+  scene.add(group, under);
+  let shaped = [NaN, NaN];
 
-  return {group, front, setBend(bend) {
-    if (Math.abs(bend - shaped) < 1e-5) {
+  return {group, front, under, setShape(bend, curled) {
+    if (Math.abs(bend - shaped[0]) < 1e-5 && Math.abs(curled - shaped[1]) < 1e-4) {
       return;
     }
-    shaped = bend;
+    shaped = [bend, curled];
+    const corner = {...curl, lift: curl.lift * curled};
     [[front, 1], [rear, -1]].forEach(([mesh, side]) => {
       const place = mesh.geometry.attributes.position;
       for (let row = 0, k = 0; row <= GRID.rows; row += 1) {
         for (let column = 0; column <= GRID.columns; column += 1, k += 1) {
-          place.setXYZ(k, ...bendPoint((column / GRID.columns - 0.5) * CARD.width, (0.5 - row / GRID.rows) * CARD.height, side, bend));
+          place.setXYZ(k, ...bendPoint((column / GRID.columns - 0.5) * CARD.width, (0.5 - row / GRID.rows) * CARD.height, side, bend, corner));
         }
       }
       place.needsUpdate = true;
       mesh.geometry.computeVertexNormals();
     });
     const place = rim.attributes.position;
-    OUTLINE.forEach(([u, v], k) => { place.setXYZ(2 * k, ...bendPoint(u, v, 1, bend)); place.setXYZ(2 * k + 1, ...bendPoint(u, v, -1, bend)); });
+    OUTLINE.forEach(([u, v], k) => { place.setXYZ(2 * k, ...bendPoint(u, v, 1, bend, corner)); place.setXYZ(2 * k + 1, ...bendPoint(u, v, -1, bend, corner)); });
     place.needsUpdate = true;
     rim.computeVertexNormals();
   }};
@@ -273,48 +327,56 @@ const levelHeight = (level) => (level + 0.6) * CARD.thick * 1.25;
 function mixPose(from, to, part) {
   return Object.fromEntries(Object.keys(to).map((key) => [key, mix(from[key], to[key], part)]));
 }
+// How far a card is pressed flat by the cards that lie on it: 0 free, 1 pressed. Without it a bowed card stands through the one above it.
+function findPress(pose, poseList) {
+  const pressList = poseList.filter((other) => other && other !== pose && other.level > pose.level).map((other) => {
+    const across = clamp((CARD.width - Math.abs(other.x - pose.x)) * 6), down = clamp((CARD.height - Math.abs(other.y - pose.y)) * 6);
+
+    return across * down * (1 - clamp((other.z - pose.z - 0.08) / 0.2));
+  });
+
+  return Math.max(0, ...pressList);
+}
 function findPose(card, time) {
   const move = card.moveList.findLast((one) => time >= one.from);
   if (!move) {
     return null;
   }
   const part = clamp((time - move.from) / (move.seconds || MOVE_SECONDS[move.kind])), {start, end} = move;
+  const bow = (over, more = 0) => (card.warp + more) * Math.cos(over);        // the edges stand up from the cloth whichever side is on top
   if (part >= 1) {
-    return move.kind === "take" ? null : {...end, z: levelHeight(end.level), bend: card.warp};
+    return move.kind === "take" ? null : {...end, z: levelHeight(end.level), bend: bow(end.over)};
   }
   if (move.kind === "deal") {
     // thrown low over the cloth: fast at first, turning, then it slides to a stop
     const way = 1 - (1 - part) ** 2.6, fall = 1 - ease(share(part, 0, 0.62));
-    return {...mixPose(start, end, way), z: levelHeight(end.level) + 0.34 * fall, bend: card.warp + 0.5 * Math.sin(Math.PI * share(part, 0, 0.7))};
+    return {...mixPose(start, end, way), z: levelHeight(end.level) + 0.34 * fall, bend: bow(end.over, 0.5 * Math.sin(Math.PI * share(part, 0, 0.7)))};
   }
   if (move.kind === "turn") {
     const way = ease(part), over = mix(start.over, end.over, way), up = Math.sin(Math.PI * way);
-    return {...mixPose(start, end, way), over, z: levelHeight(end.level) + CARD.width / 2 * Math.abs(Math.sin(over)) + 0.12 * up, bend: card.warp - 0.85 * up};
+    return {...mixPose(start, end, way), over, z: levelHeight(end.level) + CARD.width / 2 * Math.abs(Math.sin(over)) + 0.12 * up, bend: bow(over) - 0.85 * up};
   }
   const way = ease(part), up = Math.sin(Math.PI * way);
-  return {...mixPose(start, end, way), z: mix(levelHeight(start.level), levelHeight(end.level), way) + (move.kind === "take" ? 0.9 * way * way : 0.05 * up), bend: card.warp + 0.25 * up};
+  return {...mixPose(start, end, way), z: mix(levelHeight(start.level), levelHeight(end.level), way) + (move.kind === "take" ? 0.9 * way * way : 0.05 * up), bend: bow(end.over, 0.25 * up)};
 }
 
 // ---------- the table ----------
-function addCloth(scene, tone) {
-  const colour = makeCanvas(1024, 1024), pen = colour.getContext("2d"), bumps = makeCanvas(1024, 1024), low = bumps.getContext("2d");
-  pen.fillStyle = tone;
-  pen.fillRect(0, 0, 1024, 1024);
-  low.fillStyle = "#808080";
-  low.fillRect(0, 0, 1024, 1024);
-  for (let k = 0; k < 150000; k += 1) {                                                             // short wool hairs lying every way
-    const x = noise(k) * 1024, y = noise(k + 0.37) * 1024, turn = noise(k * 1.9) * 7, long = 4 + 7 * noise(k * 2.7), light = noise(k * 4.1);
-    [[pen, light > 0.5 ? `rgba(255,255,244,${0.07 * light})` : `rgba(24,34,24,${0.07 * (1 - light)})`], [low, light > 0.5 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.12)"]].forEach(([one, ink]) => {
-      Object.assign(one, {strokeStyle: ink, lineWidth: 1});
-      one.beginPath();
-      one.moveTo(x, y);
-      one.quadraticCurveTo(x + long * Math.cos(turn) * 0.5 + 3 * (light - 0.5), y + long * Math.sin(turn) * 0.5, x + long * Math.cos(turn + 0.5), y + long * Math.sin(turn + 0.5));
-      one.stroke();
-    });
+// The scanned wool of a card table, a little uneven: its waves only go down, so no card stands in the cloth.
+async function addCloth(scene, tone) {
+  const loader = new THREE.TextureLoader();
+  const [map, normalMap] = await Promise.all([["cloth-colour.jpg", THREE.SRGBColorSpace], ["cloth-normal.jpg", THREE.NoColorSpace]].map(async ([file, colorSpace]) => {
+    const texture = await loader.loadAsync(CLOTH_FOLDER + file);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(4.6, 4.6);
+    return Object.assign(texture, {colorSpace, anisotropy: 8});
+  }));
+  const sheet = new THREE.PlaneGeometry(9, 9, 180, 180), place = sheet.attributes.position;
+  for (let k = 0; k < place.count; k += 1) {
+    const x = place.getX(k), y = place.getY(k), wave = Math.sin(x * 1.7 + 1.1 * Math.sin(y * 0.9)) * Math.sin(y * 1.3 + 0.8 * Math.sin(x * 1.1 + 2));
+    place.setZ(k, 0.022 * (wave - 1));
   }
-  const [map, bumpMap] = [toTexture(colour, true), toTexture(bumps, false)];
-  [map, bumpMap].forEach((texture) => { texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.repeat.set(9, 9); });
-  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshStandardMaterial({map, bumpMap, bumpScale: 1.6, roughness: 1, envMapIntensity: 0.7}));
+  sheet.computeVertexNormals();
+  const cloth = new THREE.Mesh(sheet, new THREE.MeshStandardMaterial({map, color: tone, normalMap, normalScale: new THREE.Vector2(1.5, 1.5), roughness: 1, envMapIntensity: 0.8}));
   cloth.receiveShadow = true;
   scene.add(cloth);
 }
@@ -323,8 +385,9 @@ function addCloth(scene, tone) {
 export async function openCards({canvas, width, height, cardList: specList, viewList, dimList = [], cloth = "#8fa08c", isQuick = false}) {
   document.fonts.add(await new FontFace(FONT, `url(${FONT_FILE})`, {weight: "400 700"}).load());
   const renderer = openRenderer(canvas, width, height), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(27, width / height, 0.1, 30);
-  const {sun, moveSun} = await lightRoom(scene, renderer, {target: [0.05, 0.1, 0], power: 105, angle: 0.52});
-  addCloth(scene, cloth);
+  const {sun, moveSun} = await lightRoom(scene, renderer, SUN);
+  scene.environmentIntensity = ROOM_LIGHT;
+  await addCloth(scene, cloth);
   const full = {sun: sun.intensity, room: scene.environmentIntensity};
   // The day goes and comes back: 1 is full light, 0 the last light of an evening.
   function setLight(time) {
@@ -332,18 +395,29 @@ export async function openCards({canvas, width, height, cardList: specList, view
     sun.intensity = full.sun * mix(0.03, 1, part);
     scene.environmentIntensity = full.room * mix(0.16, 1, part);
   }
-  const back = printBack(), linen = pressLinen(), cardList = [];
+  const back = printBack(), linen = pressLinen(), contact = paintContact(), cardList = [];
   for (const [k, spec] of specList.entries()) {
-    const face = await printFace(spec), thing = makeCard(scene, back, linen);
+    const isOfPile = !spec.src && !spec.textList?.length, curl = {x: noise(k * 5.3) > 0.5 ? 1 : -1, y: noise(k * 8.9) > 0.35 ? -1 : 1, lift: isOfPile ? 0 : BOW.curl * (0.5 + noise(k * 2.9))};
+    const face = await printFace(spec, k + 1), thing = makeCard(scene, back, linen, contact, curl);
     thing.front.material.map = face.texture;
-    cardList.push({...spec, face, thing, warp: 0.05 * (noise(k * 9.1) - 0.3)});
+    cardList.push({...spec, face, thing, warp: isOfPile ? BOW.pile * (noise(k * 9.1) - 0.3) : mix(BOW.least, BOW.most, noise(k * 9.1))});
   }
   function setCards(time) {
-    for (const card of cardList) {
-      const pose = findPose(card, time), {group} = card.thing;
+    const poseList = cardList.map((card) => findPose(card, time));
+    for (const [k, card] of cardList.entries()) {
+      const pose = poseList[k], {group, under} = card.thing;
       group.visible = pose !== null;
+      const near = pose ? 1 - clamp(pose.z / CONTACT.gone) : 0, wide = pose ? Math.abs(Math.cos(pose.over)) : 1;
+      under.visible = near > 0;
+      if (under.visible) {
+        under.position.set(pose.x, pose.y, 0.0012);
+        under.rotation.z = pose.turn;
+        under.scale.set(Math.max(0.15, wide) * (1.12 - 0.12 * near), 1.08 - 0.08 * near, 1);
+        under.material.opacity = CONTACT.dark * near * near / (1 + (card.moveList[0].end?.level || 0) * 1.5);
+      }
       if (pose) {
-        card.thing.setBend(pose.bend);
+        const free = 1 - findPress(pose, poseList);
+        card.thing.setShape(pose.bend * mix(0.35, 1, free), Math.cos(pose.over) * free);
         group.position.set(pose.x, pose.y, pose.z);
         group.rotation.set(0, 0, 0);
         group.rotateZ(pose.turn);
@@ -363,11 +437,11 @@ export async function openCards({canvas, width, height, cardList: specList, view
 
   // Where a point of a card's face stands in the frame at a moment: {x, y} in the frame's pixels.
   function findOnScreen(card, time, printX, printY) {
-    const pose = findPose(card, time), x = (printX / PRINT.width - 0.5) * CARD.width, y = (0.5 - printY / PRINT.height) * CARD.height;
+    const pose = findPose(card, time), [x, y, z] = bendPoint((printX / PRINT.width - 0.5) * CARD.width, (0.5 - printY / PRINT.height) * CARD.height, 1, pose.bend, {x: 1, y: 1, lift: 0});
     setCamera(time, 0, 0);
     camera.clearViewOffset();
     camera.updateMatrixWorld();
-    const place = new THREE.Vector3(pose.x + x * Math.cos(pose.turn) - y * Math.sin(pose.turn), pose.y + x * Math.sin(pose.turn) + y * Math.cos(pose.turn), pose.z).project(camera);
+    const place = new THREE.Vector3(pose.x + x * Math.cos(pose.turn) - y * Math.sin(pose.turn), pose.y + x * Math.sin(pose.turn) + y * Math.cos(pose.turn), pose.z + z).project(camera);
 
     return {x: (place.x + 1) / 2 * width, y: (1 - place.y) / 2 * height};
   }
@@ -383,11 +457,12 @@ export async function openCards({canvas, width, height, cardList: specList, view
 
     return {rowList, box: {left: Math.min(...across), top: Math.min(...down), right: Math.max(...across), bottom: Math.max(...down)}};
   }
-  // The cards on the cloth at a moment: [{id, isMoving, isFaceDown, box}].
+  // The cards on the cloth at a moment: [{id, edgeHeight: of its long edges over the cloth, isMoving, isFaceDown, isOff, box}].
   function readTable(time) {
     return cardList.filter((card) => findPose(card, time)).map((card) => {
       const {kind, from, seconds, end} = card.moveList.findLast((one) => time >= one.from), pose = findPose(card, time);
-      return {id: card.id, isMoving: time < from + (seconds || MOVE_SECONDS[kind]), isFaceDown: end.over > 1, isOff: Math.abs(pose.x) > 1.5 && Math.abs(pose.y) > 3 || Math.abs(pose.x) > 3, box: placeCard(card.id, time).box};
+      const edgeHeight = pose.z + Math.cos(pose.over) * bendPoint(CARD.width / 2, 0, 1, pose.bend, {x: 1, y: 1, lift: 0})[2];
+      return {id: card.id, edgeHeight, isMoving: time < from + (seconds || MOVE_SECONDS[kind]), isFaceDown: end.over > 1, isOff: Math.abs(pose.x) > 1.5 && Math.abs(pose.y) > 3 || Math.abs(pose.x) > 3, box: placeCard(card.id, time).box};
     });
   }
 
