@@ -11,9 +11,9 @@ Usage, from the program folder:
   .venv/bin/python scripts/song-videos/fill_music_channel.py finish
       Gives every uploaded video its thumbnail and its two playlists, only what is still missing. Uploads are counted apart
       from everything else at YouTube, so a day can allow the uploads and refuse this: run it again the next day.
-  .venv/bin/python scripts/song-videos/fill_music_channel.py other-channels
-      Makes every song's Short on another YouTube channel a teaser for this one: the first line of its text names this channel
-      and its address. Sets the long video there to private once it is up here. It deletes nothing and leaves TikTok alone.
+  .venv/bin/python scripts/song-videos/fill_music_channel.py advertise
+      Makes every song video already on another YouTube channel advertise this one: the first line of its text becomes this
+      channel's name and address. It changes nothing else, and nothing on TikTok.
   .venv/bin/python scripts/song-videos/fill_music_channel.py list
       Prints the list and writes the progress file anew.
 The progress file the owner follows is output/ready-to-upload/pj-absi-music-channel/TASK.md; each upload writes it anew.
@@ -315,31 +315,32 @@ def finish_rows() -> None:
     print(f"FINISHED: {done_count} of {len(row_list)} videos have their thumbnail and playlists")
 
 
-def find_copies(row: dict,
-                entry_list: list[dict]) -> list[dict]:
-    """The public and planned videos of the row's song and shape on the other channels."""
+def find_song_videos(row_list: list[dict],
+                     entry_list: list[dict]) -> list[dict]:
+    """The public and planned videos of the list's songs on other channels, the one viewers see first at the start."""
 
-    title_start_list = (f"{row['song']} - ".lower(), f"{row['song']} by ".lower())
+    title_start_list = tuple(f"{row['song']}{ending}".lower() for row in row_list for ending in (" - ", " by "))
+    found_list = [entry for entry in entry_list
+                  if entry["state"] in upload_schedule.TAKEN_STATE_LIST and entry["title"].lower().startswith(title_start_list)]
 
-    return [entry for entry in entry_list
-            if entry["shape"] == row["shape"]
-            and entry["state"] in upload_schedule.TAKEN_STATE_LIST
-            and entry["title"].lower().startswith(title_start_list)]
+    return sorted(found_list, key=lambda entry: entry["public_at"])
 
 
-def run_upload_script(channel_name: str,
-                      argument_list: list[str]) -> None:
+def update_text(channel_name: str,
+                video_id: str,
+                title: str,
+                description: str) -> None:
     login_name = "" if channel_name == upload_schedule.FIRST_CHANNEL_NAME else channel_name
-    subprocess.run(["env", f"YT_CHANNEL={login_name}", "YT_CHECKED=yes", ".venv/bin/python", "scripts/youtube_upload.py", *argument_list],
+    subprocess.run(["env", f"YT_CHANNEL={login_name}", "YT_CHECKED=yes", ".venv/bin/python", "scripts/youtube_upload.py",
+                    "update", video_id, title, description],
                    cwd=PROGRAM_FOLDER,
                    check=True)
 
 
-def settle_other_channels() -> None:
-    """Make each Short on another YouTube channel a teaser that names this channel, and set each long copy to private once
-    the song's long video is up here; a long copy's old state and time stay in the list, so it can come back."""
+def advertise_on_other_channels() -> None:
+    """Every song video on another YouTube channel advertises this one: its text opens with this channel's name and address."""
 
-    teaser_line = json.loads(CHANNELS_PATH.read_text(encoding="utf-8"))[CHANNEL_NAME]["teaser_line"]
+    advertising_line = json.loads(CHANNELS_PATH.read_text(encoding="utf-8"))[CHANNEL_NAME]["advertising_line"]
     times_dict = json.loads(upload_schedule.TIMES_PATH.read_text(encoding="utf-8"))
     entry_list, snippet_dict = [], {}
     for channel_name, channel_dict in times_dict["channels"].items():
@@ -347,24 +348,17 @@ def settle_other_channels() -> None:
             video_list = upload_schedule.read_youtube_videos(channel_name=channel_name, program_folder=PROGRAM_FOLDER)
             entry_list += upload_schedule.build_youtube_entry_list(channel_name=channel_name, video_list=video_list)
             snippet_dict.update({video["id"]: video["snippet"] for video in video_list})
-    entry_list.sort(key=lambda entry: entry["public_at"] or "")      # the one viewers see first is changed first
-    row_list = load_rows()
-    teaser_count, private_count = 0, 0
-    for entry in entry_list:
-        row = next((row for row in row_list if find_copies(row=row, entry_list=[entry])), None)
-        if row is None:
-            continue
+    song_video_list = find_song_videos(row_list=load_rows(), entry_list=entry_list)
+    changed_count = 0
+    for entry in song_video_list:
         description = snippet_dict[entry["id"]]["description"]
-        if entry["shape"] == "short" and teaser_line not in description:
-            run_upload_script(channel_name=entry["channel"],
-                              argument_list=["update", entry["id"], entry["title"], f"{teaser_line}\n\n{description}"])
-            teaser_count += 1
-        elif entry["shape"] == "long" and row["video_id"]:
-            run_upload_script(channel_name=entry["channel"], argument_list=["privacy", entry["id"], "private"])
-            kept_dict = {name: entry[name] for name in ("channel", "id", "state", "public_at")}
-            update_row(row=row, change_dict={"private_copies": row.get("private_copies", []) + [kept_dict]})
-            private_count += 1
-    print(f"SETTLED: {teaser_count} Shorts name this channel now, {private_count} long copies are private now")
+        if advertising_line not in description:
+            update_text(channel_name=entry["channel"],
+                        video_id=entry["id"],
+                        title=entry["title"],
+                        description=f"{advertising_line}\n\n{description}")
+            changed_count += 1
+    print(f"ADVERTISED: {changed_count} texts changed, all {len(song_video_list)} song videos on other channels name this channel")
 
 
 def main() -> None:
@@ -374,7 +368,7 @@ def main() -> None:
     upload_parser = command_parsers.add_parser("upload")
     upload_parser.add_argument("--count", type=int, default=10)
     command_parsers.add_parser("finish")
-    command_parsers.add_parser("other-channels")
+    command_parsers.add_parser("advertise")
     command_parsers.add_parser("list")
     arguments = parser.parse_args()
 
@@ -387,8 +381,8 @@ def main() -> None:
     elif arguments.command == "finish":
         finish_rows()
         return
-    elif arguments.command == "other-channels":
-        settle_other_channels()
+    elif arguments.command == "advertise":
+        advertise_on_other_channels()
         return
     row_list = load_rows()
     save_progress(row_list=row_list)

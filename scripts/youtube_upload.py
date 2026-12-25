@@ -344,23 +344,17 @@ def require_channel_accepts(channel: str,
 
 def require_video_free_for_channel(channel: str,
                                    title: str,
-                                   description: str,
-                                   is_short: bool,
                                    channel_file: Path = CHANNEL_LIST_FILE,
                                    private_folder: Path = Path(__file__).resolve().parent.parent / "internal") -> None:
-    """A song in the list of another channel (its `videos_only_here`) goes up elsewhere only as a teaser: a Short whose text
-    holds that channel's `teaser_line`, which names the channel and its address. Refuse every other video of the song."""
+    """Refuse a song's video that belongs to another channel alone: that channel's `videos_only_here` names its list."""
 
     for other_channel, setting_dict in json.loads(channel_file.read_text(encoding="utf-8")).items():
         list_name = setting_dict.get("videos_only_here")
         if other_channel == channel or not list_name or not (private_folder / list_name).is_file():
             continue
-        if is_short and setting_dict["teaser_line"] in description:
-            continue
         for row in json.loads((private_folder / list_name).read_text(encoding="utf-8")):
             if title.lower().startswith((f"{row['song']} - ".lower(), f"{row['song']} by ".lower())):
-                raise SystemExit(f"refused: {row['song']!r} belongs to the channel {other_channel!r}; another YouTube channel gets only its "
-                                 f"Short, with this line in the description: {setting_dict['teaser_line']}")
+                raise SystemExit(f"refused: {row['song']!r} belongs to the channel {other_channel!r} and goes to no other YouTube channel")
 
 
 def choose_video_location(channel: str,
@@ -419,6 +413,7 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
                             language=VIDEO_LANGUAGE,
                             style=VIDEO_STYLE,
                             end_logo=VIDEO_END_LOGO)
+    require_video_free_for_channel(channel=CHANNEL or FIRST_CHANNEL_NAME, title=title)
     if not TAGS:
         raise SystemExit('refused: the video has no tags; give its own search words as YT_TAGS="word, word"')
     description = read_description(description)
@@ -432,10 +427,6 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
                             tag_list=TAGS)
     width, height, seconds = _read_video_shape(video)
     require_short_length(width, height, seconds)
-    require_video_free_for_channel(channel=CHANNEL or FIRST_CHANNEL_NAME,
-                                   title=title,
-                                   description=description,
-                                   is_short=height > width)
     playlist_name = find_shorts_playlist(channel=CHANNEL or FIRST_CHANNEL_NAME,
                                          style=VIDEO_STYLE,
                                          width=width,

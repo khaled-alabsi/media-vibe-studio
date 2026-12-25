@@ -149,52 +149,49 @@ def test_two_commands_at_once_keep_each_other_s_changes():
     harness.check("both changes are in the list", found_list == [("long", None, True), ("short", "id-2", False)], str(found_list))
 
 
-def test_a_short_elsewhere_becomes_a_teaser_and_a_long_copy_goes_private_once_its_video_is_up():
+def test_every_song_video_elsewhere_names_the_music_channel_once():
     script = _load_script()
     if script is None:
         return
     script.LIST_PATH = script.TEXT_FOLDER / "list.json"
     script.PROGRESS_PATH = script.TEXT_FOLDER / "progress" / "TASK.md"
     empty_dict = {"public_at": None, "video_id": None, "has_thumbnail": False, "has_playlists": False}
-    script.save_rows(row_list=[{**empty_dict, "video": "a", "song": "Venom", "shape": "long", "video_id": "up"},
-                               {**empty_dict, "video": "a", "song": "Venom", "shape": "short"},
-                               {**empty_dict, "video": "b", "song": "Freedom", "shape": "long"}])
+    script.save_rows(row_list=[{**empty_dict, "video": "a", "song": "Venom", "shape": "long"}])
     line = "More music on the channel PJ ABSI: https://www.youtube.com/@pjabsi"
-    entry_list = [{"channel": "media-vibe-studios", "id": name, "title": title, "shape": shape, "state": "scheduled", "public_at": "2027-01-01T00:00:00Z"}
-                  for name, title, shape in (("venom-long", "Venom - PJ ABSI", "long"), ("venom-short", "Venom - PJ ABSI", "short"),
-                                             ("freedom-long", "Freedom - PJ ABSI", "long"), ("freedom-old", "Venom - PJ ABSI", "short"),
-                                             ("actor", "Who is Venom", "short"))]
-    video_list = [{"id": entry["id"], "snippet": {"description": f"{line}\n\nold" if entry["id"] == "freedom-old" else "text"}} for entry in entry_list]
+    entry_list = [{"channel": "media-vibe-studios", "id": name, "title": title, "state": "scheduled", "public_at": public_at}
+                  for name, title, public_at in (("long", "Venom - PJ ABSI", "2027-02-01T00:00:00Z"),
+                                                 ("short", "Venom by PJ ABSI: a snake", "2027-01-01T00:00:00Z"),
+                                                 ("has the line", "Venom - PJ ABSI", "2027-01-01T00:00:00Z"),
+                                                 ("actor", "Who is Venom", "2027-01-01T00:00:00Z"))]
+    video_list = [{"id": entry["id"], "snippet": {"description": f"{line}\n\nold" if entry["id"] == "has the line" else "text"}} for entry in entry_list]
     read_list, call_list = [], []
     old_function_dict = {name: getattr(script.upload_schedule, name) for name in ("read_youtube_videos", "build_youtube_entry_list")}
     script.upload_schedule.read_youtube_videos = lambda channel_name, program_folder: read_list.append(channel_name) or video_list
     script.upload_schedule.build_youtube_entry_list = lambda channel_name, video_list: entry_list if channel_name == "media-vibe-studios" else []
-    script.run_upload_script = lambda channel_name, argument_list: call_list.append(argument_list)
+    script.update_text = lambda channel_name, video_id, title, description: call_list.append((channel_name, video_id, title, description))
     try:
-        script.settle_other_channels()
+        script.advertise_on_other_channels()
     finally:
         for name, function in old_function_dict.items():
             setattr(script.upload_schedule, name, function)
 
-    wanted_list = [["privacy", "venom-long", "private"], ["update", "venom-short", "Venom - PJ ABSI", f"{line}\n\ntext"]]
-    harness.check("the long copy private, the Short a teaser, the rest untouched", call_list == wanted_list, str(call_list))
+    wanted_list = [("media-vibe-studios", "short", "Venom by PJ ABSI: a snake", f"{line}\n\ntext"),
+                   ("media-vibe-studios", "long", "Venom - PJ ABSI", f"{line}\n\ntext")]
+    harness.check("both song videos, the earlier one first, and no other video", call_list == wanted_list, str(call_list))
     harness.check("TikTok and the music channel are not read", "tiktok" not in read_list and "pj-absi" not in read_list, str(read_list))
-    kept_list = script.load_rows()[0].get("private_copies")
-    harness.check("the long copy's old time is kept", bool(kept_list) and kept_list[0]["public_at"] == "2027-01-01T00:00:00Z", str(kept_list))
 
 
-def test_a_copy_is_the_same_song_in_the_same_shape():
+def test_only_public_and_planned_videos_of_the_list_s_songs_are_found():
     script = _load_script()
     if script is None:
         return
-    entry_list = [{"id": "copy", "title": "Freedom by PJ ABSI: hundreds of balls", "shape": "short", "state": "scheduled"},
-                  {"id": "other song", "title": "Freedom (Forged) by PJ ABSI: neon towers", "shape": "short", "state": "scheduled"},
-                  {"id": "other shape", "title": "Freedom - PJ ABSI", "shape": "long", "state": "public"},
-                  {"id": "private already", "title": "Freedom - PJ ABSI", "shape": "short", "state": "private"}]
+    entry_list = [{"id": "song", "title": "Freedom - PJ ABSI", "state": "public", "public_at": "2027-01-01T00:00:00Z"},
+                  {"id": "other song", "title": "Freedom (Forged) - PJ ABSI", "state": "public", "public_at": "2027-01-01T00:00:00Z"},
+                  {"id": "private", "title": "Freedom - PJ ABSI", "state": "private", "public_at": None}]
 
-    found_list = script.find_copies(row={"song": "Freedom", "shape": "short", "video_id": "up"}, entry_list=entry_list)
+    found_list = script.find_song_videos(row_list=[{"song": "Freedom"}], entry_list=entry_list)
 
-    harness.check("only the same song and shape", [entry["id"] for entry in found_list] == ["copy"], str(found_list))
+    harness.check("only the public video of the song", [entry["id"] for entry in found_list] == ["song"], str(found_list))
 
 
 def test_the_description_names_no_watermark():
