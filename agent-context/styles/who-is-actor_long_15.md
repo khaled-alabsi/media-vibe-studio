@@ -368,8 +368,10 @@ They are editorial estimates, never legal findings.
   names the paper and the year, never `clipping_photo` (a picture on a picture); `memorial_photo` for the death; `film_archive` or
   another of the short style's shelves for the works in one place.
 - In the wide frame a quote's photo fills the screen while the voice leads into the quote, then keeps the left part
-  and the words come in beside it. Give it a photo of at least 960 x 540 pixels, the face in its upper half; a photo
-  under about 430 x 540 falls back to the small round face, which the short style calls a fault.
+  and the words come in beside it. Give it a photo of at least 960 x 540 pixels with room round the head: one wide enough
+  that the whole head fits a 16:9 cut of it. A close, tall portrait whose head does not fit stands in the left part from the
+  scene's start, with the rest of the frame dark until the words come. A photo under about 430 x 540 falls back to the small
+  round face, which the short style calls a fault.
 - A work chapter is a `footage_mix` scene of its drawings and of every free photo or clip of the work's making (a
   premiere, a set visit, a trailer in the public domain), each filling the screen with the camera moving through
   it, or a `spotlight_photo` scene on one drawing whose parts the voice names one after the other.

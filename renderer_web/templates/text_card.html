@@ -119,6 +119,7 @@
   const PHOTO_SOFT_EDGE_PX = 240;
   const PHOTO_MOVE_SECONDS = 0.9;
   const PHOTO_GROWTH = 1.07;
+  const HEAD_ROOM = 0.06;                  // the room a wide frame leaves over and under the found face, as a share of its height
   // the words' size by how many letters they have: the first row whose limit they stay under
   const QUOTE_SIZE_LIST = [[60, 84], [110, 68], [Infinity, 56]];
   const QUOTE_MIN_PX = 50;                 // a long quote's type shrinks to fit under the photo, never below this
@@ -132,10 +133,39 @@
   const SIDE_WORDS_MARGIN_PX = 120;
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
 
+  // Where along one side of the photo the box looks, in percent (CSS `object-position`), so the part from `partStart` to
+  // `partEnd` is whole in it, as near the `wanted` percent as that allows; null when the part is larger than the box.
+  // `shown` is the share of that side the box shows; all but the percents are shares of the photo.
+  function findPositionHolding({partStart, partEnd, shown, wanted}) {
+    if (partEnd - partStart > shown) {
+      return null;
+    }
+    const spare = 1 - shown;
+    if (spare <= 0) {
+      return wanted;
+    }
+    const start = Math.min(Math.max(spare * wanted / 100, partEnd - shown), partStart);
+
+    return 100 * Math.min(Math.max(start, 0), spare) / spare;
+  }
+
+  // Where a wide frame's box looks on the photo ({x, y}, percent), so the head of who said the words is whole in it, also once
+  // the photo has grown; null when the head does not fit the box.
+  function findHeadPosition({image, head, boxWidth, boxHeight, wanted}) {
+    const scale = Math.max(boxWidth / image.naturalWidth, boxHeight / image.naturalHeight) * PHOTO_GROWTH;
+    const x = findPositionHolding({partStart: Math.max(0, head.x), partEnd: Math.min(1, head.x + head.w),
+                                   shown: boxWidth / (image.naturalWidth * scale), wanted: wanted.x});
+    const y = findPositionHolding({partStart: Math.max(0, head.y - HEAD_ROOM * head.h), partEnd: Math.min(1, head.y + (1 + HEAD_ROOM) * head.h),
+                                   shown: boxHeight / (image.naturalHeight * scale), wanted: wanted.y});
+
+    return x === null || y === null ? null : {x, y};
+  }
+
   // The quote's photo, loaded, with the box it starts in and the box it keeps: it starts on the whole frame, or only on the
-  // part it keeps when it would have to be enlarged too much to fill the frame. It keeps the upper part of a tall frame and
-  // the left part of a wide one (`isSide`). Nothing when the photo is too small for that part, or cannot be loaded.
-  async function loadQuotePhoto(face, kit) {
+  // part it keeps when it would have to be enlarged too much to fill the frame, or when a wide frame would cut the head of who
+  // said the words. It keeps the upper part of a tall frame and the left part of a wide one (`isSide`). `startAt` and `endAt` are
+  // the places the two boxes look at. Nothing when the photo is too small for the part it keeps, or cannot be loaded.
+  async function loadQuotePhoto(face, faceEntryList, kit) {
     const {width, height} = kit.frame();
     const isSide = !kit.contentArea().isTall;
     const image = new Image();
@@ -158,16 +188,22 @@
     if (!canCover(endWidth, endHeight)) {
       return null;
     }
-    const startsOnWholeFrame = canCover(width, height);
+    const wanted = {x: 50, y: face.focus ?? 30};
+    // the face the program found on the photo (`photo_faces`: [{src, faces: [{x, y, w, h}]}], the largest first)
+    const head = isSide ? faceEntryList.find((entry) => entry.src === face.src)?.faces[0] : undefined;
+    const wholeFrameAt = head ? findHeadPosition({image, head, boxWidth: width, boxHeight: height, wanted}) : wanted;
+    const endAt = (head && findHeadPosition({image, head, boxWidth: endWidth, boxHeight: endHeight,
+                                             wanted: {x: 100 * (head.x + head.w / 2), y: wanted.y}})) || wanted;
+    const startsOnWholeFrame = wholeFrameAt !== null && canCover(width, height);
 
-    return {image, isSide, endWidth, endHeight, startWidth: startsOnWholeFrame ? width : endWidth,
-            startHeight: startsOnWholeFrame ? height : endHeight};
+    return {image, isSide, endWidth, endHeight, endAt, startWidth: startsOnWholeFrame ? width : endWidth,
+            startHeight: startsOnWholeFrame ? height : endHeight, startAt: startsOnWholeFrame ? wholeFrameAt : endAt};
   }
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
     const hasPhotoRoom = data.kind === "quote" && data.face && !timeline.presenterBox;
-    const photo = hasPhotoRoom ? await loadQuotePhoto(data.face, kit) : null;
+    const photo = hasPhotoRoom ? await loadQuotePhoto(data.face, data.photo_faces || [], kit) : null;
     const [mythWord, factWord] = MYTH_FACT_WORDS[String(timeline.language || "en").split("-")[0].toLowerCase()]
                                  || MYTH_FACT_WORDS.en;
     const stage = document.getElementById("stage");
@@ -183,8 +219,8 @@
       const frame = document.createElement("div");
       frame.className = "quote-photo";
       Object.assign(frame.style, {width: `${photo.startWidth}px`, height: `${photo.startHeight}px`});
-      photo.image.style.objectPosition = `50% ${data.face.focus ?? 30}%`;
-      photo.image.style.transformOrigin = `50% ${data.face.focus ?? 30}%`;
+      photo.image.style.objectPosition = `${photo.startAt.x}% ${photo.startAt.y}%`;
+      photo.image.style.transformOrigin = `${photo.startAt.x}% ${photo.startAt.y}%`;
       frame.append(photo.image);
       kit.markField(frame, "face", "face.src");             // a double-click on the photo chooses another one
       wordsParent = document.createElement("div");
@@ -323,6 +359,12 @@
                                       "--soft-edge": `${photo.isSide ? SIDE_SOFT_EDGE_PX : PHOTO_SOFT_EDGE_PX}px`,
                                       duration: PHOTO_MOVE_SECONDS, ease: "power2.inOut"},
                         showEvent ? kit.findEventStart(timeline, showEvent) : 0);
+      if (photo.startAt.x !== photo.endAt.x || photo.startAt.y !== photo.endAt.y) {
+        // the face stays whole in the narrower part too: the photo slides under its box as the box closes
+        const endPlace = `${photo.endAt.x}% ${photo.endAt.y}%`;
+        masterTimeline.to(photo.image, {objectPosition: endPlace, transformOrigin: endPlace, duration: PHOTO_MOVE_SECONDS, ease: "power2.inOut"},
+                          showEvent ? kit.findEventStart(timeline, showEvent) : 0);
+      }
     }
     if (parts.face) {
       masterTimeline.to(parts.face, {opacity: 1, duration: 0.5}, cardStart + 0.3);
