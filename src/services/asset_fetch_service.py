@@ -1,5 +1,5 @@
 """Download, once, the files the program itself needs offline, the base kit: the fonts, the icon library, the rivers the map
-draws, the small model that cuts out a photo and the surfaces of the highway and poker table looks. The voices and the picture models are on the model server, mvs-sp."""
+draws, the small model that cuts out a photo and the surfaces of the highway, poker table and lit windows looks. The voices and the picture models are on the model server, mvs-sp."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ import config
 from services import icon_library_service
 from services.highway_asset_files import HIGHWAY_FILES
 from services.poker_asset_files import POKER_FILES
+from services.window_asset_files import WINDOW_FILES
 
 ASSET_ROOT = config.PLAYBOOK_ROOT / "assets" / "downloaded"  # gitignored; `fetch-assets` fills it
 DOWNLOAD_TIMEOUT_S = 600                                      # the biggest file is 44 MB
@@ -114,6 +115,8 @@ ASSET_FILES = (
     *(AssetFileSpec(*one) for one in HIGHWAY_FILES),
     # the poker table look's cloths, leather and wood, and its saloon
     *(AssetFileSpec(*one) for one in POKER_FILES),
+    # the lit windows look's brick, stone and wood, its sky, suitcase and street lamp
+    *(AssetFileSpec(*one) for one in WINDOW_FILES),
 )
 
 

@@ -3578,6 +3578,109 @@ Actions:
 {"template":"video_shelf","header":"Video shelf","web_data":{"boxes":[{"id":"young","src":"sample:example-young.jpg","title":"First role","year":"1956","focus_x":40},{"id":"later","src":"sample:example-later.jpg","title":"Later role","year":"1966","focus_x":50},{"id":"latest","src":"sample:example-photo.jpg","title":"Last role","year":"1971","focus_x":45}]},"animations":[{"animation":1,"events":[{"action":"tip","targets":["young"]}]},{"animation":2,"events":[{"action":"tip","targets":["latest"]}]}]}
 ```
 
+## `windows_door`
+
+Use for: the moment a person leaves the home of their family for good in the lit windows look (to act, to marry, to go abroad), and what it did to the ones who stayed: the front door of a brick house stands open at dusk, the hall is lit, a suitcase stands on the step; at `year` the year comes in gold on the glass over the door, at `home` the family's window above it lights up, at `shut` the door shuts and the hall goes dark, and at `dark` the family's window goes dark too. No photo is needed. Tall video only. Fits only a story in which a source tells that the person left, once in a video.
+
+`web_data` shape:
+
+```json
+{"required":[],"properties":{"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person left, for the gold letters on the glass over the door; give it only when the voice says that year in this scene"}}}
+```
+
+Ids:
+
+Actions:
+- `year` (targets: none): the year comes in gold letters on the glass over the door within 0.7 seconds and stays. Put it on the word that says the year
+- `home` (targets: none): the window above the door lights up behind its blind: the ones who live there. Put it on the words that name the family or the home, at least 1 second before `shut`; without it the window burns from the scene's start when the scene has a `dark`
+- `shut` (targets: none): the door shuts within 0.8 seconds behind the suitcase on the step, and the light of the hall goes out just after it. Put it on the words that say the person left; every scene of this tool needs it
+- `dark` (targets: none): the light in the window above the door goes out. Put it on the words that say what the leaving did (they did not speak, they never met again), at least 1 second after `shut`
+
+```json
+{"template":"windows_door","header":"Windows door","web_data":{"year":1931},"animations":[{"animation":1,"events":[{"action":"year","targets":[]}]},{"animation":2,"events":[{"action":"home","targets":[]}]},{"animation":3,"events":[{"action":"shut","targets":[]}]},{"animation":4,"events":[{"action":"dark","targets":[]}]}]}
+```
+
+## `windows_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the lit windows look: the whole brick house stands at dusk with all its windows lit, the person's photo on the highest blind; at the words of the death (`remember`) one window after the other goes dark until only the person's burns, the eye goes up to it, and a brass plate with the name and the years (born to died) comes over it; up to two more photos (somebody the person helped, the family) may follow, each in a window that lights up again at its `show`. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only the death of the video's own person, once in a video; in the poker table look use `poker_farewell`, in the highway look `highway_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person, taller than wide (about 2 to 3), at least 500 x 700 pixels, the face whole in its upper half with room on both sides"},"name":{"type":"string","maxLength":28,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"photos":{"type":"array","minItems":1,"maxItems":2,"description":"up to two photos for the sentences after the death, in the order they come","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, taller than wide (about 2 to 3), at least 500 x 700 pixels, every face whole in its upper half"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `remember` (targets: none): the windows go dark one after the other within 1.9 seconds, the eye goes up to the one that still burns, and after 2.6 seconds the brass plate with the name and the years comes over it; it stays until the eye goes on. Put it on the words of the death, early in the scene, and leave at least 5.4 seconds after it
+- `show` (targets: one photo id): the window beside the person's lights up with the named photo on its blind, and the eye goes there. Put it on the word that starts what the photo shows, at least 5.4 seconds after `remember`; the page refuses one that comes sooner
+
+```json
+{"template":"windows_farewell","header":"Windows farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":3,"events":[{"action":"show","targets":["friend"]}]}]}
+```
+
+## `windows_photo`
+
+Use for: one to three photos on the blinds of an old brick house at dusk in the lit windows look, the opening on the person's face above all: the highest window lights up as the scene starts, and the photo printed on its blind can be seen; at each `show` another window lights up and the eye goes there; at `caption` a brass plate with a name or a place comes on the stone over the window. Tall video only. Needs photos as the request's pictures (`resource:<file>`). In the poker table look use `poker_photo`, in the highway look `highway_photo`, in the jewel case look `jewel_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":3,"description":"the photos in the order their windows light up; the first one comes as the scene starts","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, taller than wide (about 2 to 3), at least 500 x 700 pixels, every face whole in its upper half with room on both sides: the window's wood runs across its middle. The page prints it in warm grey"},"caption":{"type":"string","maxLength":22,"description":"a name or a place for the brass plate over the window, as the voice says it; it shows only at its own `caption` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the named photo's window lights up and the eye goes there within about 1.2 seconds. The first photo is there from the scene's start; its `show` stands on the scene's first word. Put it on the word that starts what the photo shows, at least 2.6 seconds after the `show` before
+- `caption` (targets: one photo id): a brass plate with the named photo's name or place comes over its window within 0.35 seconds and stays until the eye goes on. Put it on the word that says the name
+
+```json
+{"template":"windows_photo","header":"Windows photo","web_data":{"photos":[{"id":"young","src":"sample:example-young.jpg"},{"id":"later","src":"sample:example-later.jpg","caption":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["young"]}]},{"animation":2,"events":[{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"caption","targets":["later"]}]}]}
+```
+
+## `windows_quote`
+
+Use for: the person's own words in the lit windows look: the window above the door of a brick house lights up, their photo printed on its blind stands on the upper pane while the voice leads into the quote, and at `show` the words come line by line on the lower pane. It is the same window that went dark in `windows_door`. Tall video only. Needs the exact words and one photo of the person who said them as one of the request's pictures (`resource:<file>`), the head whole in its upper half. In the poker table look use `poker_quote`, in the highway look `highway_quote`, in the jewel case look `jewel_quote`; for words with no photo, or in another look, `text_card`.
+
+`web_data` shape:
+
+```json
+{"required":["src","text"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person who said the words, at least 500 x 600 pixels, the head whole in its upper part and about half as wide as the photo: only the part down to the shoulders shows, on the window's upper pane"},"text":{"type":"string","minLength":8,"maxLength":130,"description":"the person's exact words, without quotation marks: the page writes them itself"}}}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): the words come on the window's lower pane line by line over the event's seconds; all stay to the scene's end. Put it on the lead-in's last words, just before the quote is spoken, and give `seconds` about the time the quote takes to be spoken Event settings, optional: `seconds` (how long the lines take to come in, 2.4 s without it).
+
+```json
+{"template":"windows_quote","header":"Windows quote","web_data":{"src":"sample:example-photo.jpg","text":"I never learned to stand still, and I never wanted to."},"animations":[{"animation":1,"events":[{"action":"show","targets":[]}]}]}
+```
+
+## `windows_roles`
+
+Use for: the opening run over a person's best known roles in the lit windows look, with no words and only the music: the eye climbs the front of an old brick house at dusk, and one window after the other lights up, each with the shadow of the thing of one role on its blind; the best known role is the last and highest one. Tall video only. Needs four or five pictures as the request's pictures (`resource:<file>`), each one thing as a black shape on plain white, with no person. One animation with empty words; in the poker table look use `poker_roles`, in the highway look `highway_roles`, in the jewel case look `jewel_roles`, in a light look `role_run`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":4,"maxItems":5,"description":"the windows from the street up, the best known role last","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, one thing of the role as a black shape on plain white, seen from the side, its foot at the picture's lower edge, about 900 x 900 pixels"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `run` (targets: none): the windows light up at an even pace over the run's seconds while the eye climbs from the street to the top; the last one then stays in the frame to the scene's end. With five windows and 6 seconds one comes about every 1.2 seconds Event settings, optional: `seconds` (how long the whole climb takes, 6 s without it).
+
+```json
+{"template":"windows_roles","header":"Windows roles","web_data":{"frames":[{"id":"cook","src":"sample:example-photo.jpg"},{"id":"hunter","src":"sample:example-young.jpg"},{"id":"traveller","src":"sample:example-later.jpg"},{"id":"writer","src":"sample:example-photo.jpg"}]},"animations":[{"animation":1,"events":[{"action":"run","targets":[]}]}]}
+```
+
 ## `year_ruler`
 
 Use for: the events of a life in time order, one photo to an event: a low band at the top of the frame holds the year in large numerals and a ruler of year ticks under a needle in the accent colour; the photo of the event fills the frame below it. At each `show` the ruler runs to the event's year and its photo pushes the one before out to the side; a white tab with a bar in the accent colour slides in at `caption` with a place or a name. The band is never white: it takes the colour of the top edge of the photo on screen and runs softly into it, so the photo seems to go on behind the year. Needs two to sixteen photos as the request's pictures (`resource:<file>`), each with the year the voice says over it. Stay in this one scene for the whole life: enter it once and leave it only when the life is told.

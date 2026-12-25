@@ -156,6 +156,11 @@ MARKED_AT_THE_END = {
     "poker_bet": ["src", "rival"],
     "poker_quote": ["src", "text"],
     "poker_farewell": ["photos.0"],
+    "windows_roles": ["frames.3"],
+    "windows_photo": ["photos.1", "photos.1.caption"],
+    "windows_door": ["year"],
+    "windows_quote": ["src", "text"],
+    "windows_farewell": ["photos.0"],
 }
 
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out
@@ -270,9 +275,9 @@ def test_no_tool_leaves_its_picture_without_marks_defect():
     unmarked_list = []
     for contract_path in sorted(TEMPLATES.glob("*.contract.json")):
         page = (TEMPLATES / contract_path.name.replace(".contract.json", ".html")).read_text(encoding="utf-8")
-        # `definePhotoRun`, `defineBeachRun`, `openHighway` and `openPokerScene` are the whole page of some tools and mark what they draw; the march's signs mark themselves
+        # `definePhotoRun`, `defineBeachRun`, `openHighway`, `openPokerScene` and `openWindowsScene` are the whole page of some tools and mark what they draw; the march's signs mark themselves
         if not any(call in page for call in ("kit.markField(", "kit.makeMarkLayer(", "data-piece", "PosterKit.definePhotoRun(", "SeaKit.defineBeachRun(",
-                                             "makePhotoSign(", "openHighway(", "openPokerScene(")):
+                                             "makePhotoSign(", "openHighway(", "openPokerScene(", "openWindowsScene(")):
             unmarked_list.append(contract_path.name.split(".")[0])
     harness.check("every tool marks the things on its picture", not unmarked_list, f"these mark nothing: {unmarked_list}")
 
