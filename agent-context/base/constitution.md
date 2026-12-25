@@ -451,7 +451,10 @@ Where pictures, music and sounds come from, how they are credited, and what is k
 ## Shorts
 
 8. **A Short** lasts at most 180 s, says its result in its first 3 s, and keeps every word at least 34 px tall inside
-   the 1080 x 1920 safe frame (240 px from the top, 420 from the bottom, 120 from each side); only a background runs to the edge.
+   the 1080 x 1920 safe frame. A video of the concept `what-if` is the one exception to the result in the first 3 s: its
+   winner is neither told nor hinted before the end, not at the start, not on a poster and not in the title (the owner:
+   "let's not show who you who win at the start, let let's keep it at the last so viewers still attracted and want to
+   know"). Its words stay inside the same safe frame (240 px from the top, 420 from the bottom, 120 from each side); only a background runs to the edge.
    Every part a viewer must see stays 120 px in from each side too: a film strip's holes, a sign's border, a title's
    bar, a year. The one word that stands above the 240 px line is the year on a time line's picture: it stands at the
    top of its picture, never lower over the picture. The owner: "The year should be to image top now its bad". The

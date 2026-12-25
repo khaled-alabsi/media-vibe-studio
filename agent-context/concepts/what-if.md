@@ -100,19 +100,17 @@ A project of this concept names its style in `videoStyle`.
 - Every reason given for the result was shown by a turn, and the rules that would turn it round are given with why they
   change it.
 - Each turn comes from a trait of the feature sheet; write the trait beside it.
-- Let each side lead at least once, the loser more than once; the winner's deciding trait comes up early and pays off at
-  the end.
+- Let each side lead at least once, the loser more than once, so that the winner stays open to the last turns; the
+  winner's deciding trait is shown before it decides, without saying that it will.
 - Write `turns.md`: one row per turn with the move, the answer, the change and the trait, who leads after it from -1
   to 1, and the picture of that moment: who is on which side, how far apart, what each body does. A turn whose picture
   looks like the one before is merged with it or shown from another side.
 
 ## Scriptwriter
 
-- Open by naming what is imagined, that it is imagined, and in one sentence how it ends and under which rules ("In an
-  open yard, with kicks allowed, the small one wins", said of the invented fighters), since a Short says its result at
-  its start. Then our world, then the
-  crossing ("from here on it is imagined"), the turns, the decision and its reasons, what turns it round, and one
-  question to the viewer. The video has no greeting and no goodbye.
+- Open by naming what is imagined, that it is imagined, and under which rules, and never who wins or anything that
+  hints at it (constitution rule 8). Then the imagined part with our world's facts inside it, then the winner, why, what
+  would turn it round, and one question to the viewer. The video has no greeting and no goodbye.
 - Facts about our world are in the past tense with one number a sentence; the imagined turns are in the present tense.
 - Over the imagined part, explain each attack while it happens: what it is, why it is thrown and what it does to the one
   it hits.
@@ -143,15 +141,17 @@ plan's pictures of the turns, or the built video when there is one), and count t
   the video's seconds; a move is told and not seen (two people standing while the words name a blow, only its result, a
   blow that never reaches the other); one picture of the action stands for more than 3 seconds with nobody moving; an
   attack passes with no words that explain it; a label writes again what the voice says; our world is told for so long
-  before the action that the viewer waits for it.
-
+  before the action that the viewer waits for it; the winner is told or hinted before the last blow, by a word, a
+  poster, a label or the title; when there is a built video or its stills, the imagined world looks cheap or ugly (flat
+  light, bare plain surfaces, doll-like bodies, open floppy hands, sliding feet, the fighters small in an empty frame),
+  or the video would bore somebody who came to watch it happen.
 - Every sentence about a real person has a line of the feature sheet behind it, and says no more than it.
 - Every imagined sentence speaks of the invented characters alone, except the line that says whose way each one has, and
   no sentence says what a real person would do.
 - Each real person is said to be who they are at first mention, and each invented one is tied to their real trait.
 - No "he", "that man" or "the smaller one" reaches from one world into the other: a line of our world never points back
   to an invented character, and an imagined line never to a real person.
-- The result told at the start is the invented fighter's win, never "his style wins", which reads as a claim about the
+- The result told at the end is the invented fighter's win, never "his style wins", which reads as a claim about the
   real person.
 - The first two sentences say the situation is imagined.
 - Each turn follows from the one before and changes something; the deciding trait is set up before it decides.
@@ -186,4 +186,5 @@ plan's pictures of the turns, or the built video when there is one), and count t
   quote card. Write no claim of a winner on it.
 - The title names both real subjects and says the meeting is imagined ("Bruce Lee's style against Muhammad Ali's: an
   imagined fight"), is no question, and never says that one of them wins.
-- The description says that the fight is invented, that the drawn characters are invented, and credits each photo.
+- The description says that the fight is invented, that its characters are invented, and credits each photo and every
+  body, motion and surface whose licence asks for it.

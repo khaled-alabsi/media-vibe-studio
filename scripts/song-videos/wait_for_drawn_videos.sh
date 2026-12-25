@@ -15,7 +15,7 @@ while [ "$(date +%s)" -lt "$end" ]; do
   ready=()
   rest=()
   for video in "${waiting[@]}"; do
-    if printf '%s\n' "$logs" | grep -qE "^queue-$video\.log:.*(^|[^a-z0-9-])$video (DONE|FAILED)"; then ready+=("$video"); else rest+=("$video"); fi
+    if printf '%s\n' "$logs" | grep -qE "^queue-$video\.log:(.*[^a-z0-9-])?$video (DONE|FAILED)"; then ready+=("$video"); else rest+=("$video"); fi
   done
   if [ "${#ready[@]}" -gt 0 ]; then
     for video in "${ready[@]}"; do bash "$(dirname "$0")/fetch_drawn_video_sheet.sh" "$video" "$video" 1; done

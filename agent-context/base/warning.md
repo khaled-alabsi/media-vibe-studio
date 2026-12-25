@@ -3,6 +3,11 @@
 Things that can potentially waste time and cause issues, but not inevitably and not always. Consider each one only
 when it is relevant to your work. The constitution's opening says what this file is; the feedback protocol adds to it.
 
+- A story that should be watched is planned as pictures with a narrator over them, and every check of words, facts and
+  holds passes: a What If Short of a fight stood mostly still while the voice explained it, and the owner: "It's not
+  entertainment". He had called a cheap drawing out before ("The train is very cheap"), and said of this one's pictures
+  "the generated images look ugly". Before the plan, say what the viewer watches happen, and show him a few seconds of
+  it moving before the video is built on it.
 - A drawing for a mood or a season (a Christmas window for a death at Christmas) passes the picture critics and is still the
   filler below. The owner: "remove this generated Christmas image". Show a real photo.
 - A film of the person is found in the research and then lost: six of nine videos of one actor showed photos alone, since the
