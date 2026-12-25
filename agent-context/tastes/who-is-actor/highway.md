@@ -47,7 +47,7 @@ Mountain all are very cheap", and "Missing hands that drives the bike".
 - The scenes are the style's, in its order: the roles (4 seconds, no words), the opening on the actor's photo, the life in
   time order, the quote, the death, the closing question. The first scene is a `highway_roles`, which takes the place of the
   style's film strip.
-- Tell the life on rides of 2 to 7 events, at most two of them in a video, and never two in a row: a part of the life that stands between
+- Tell the life on rides of 2 to 8 events, at most two of them in a video, and never two in a row: a part of the life that stands between
   two rides goes on another tool (the style's TV, a `spotlight_photo`, a `highway_photo`).
 - Give each event at least two sentences. The ride to it takes about 2 seconds, and a photo that stands for less than a second is
   no photo.
