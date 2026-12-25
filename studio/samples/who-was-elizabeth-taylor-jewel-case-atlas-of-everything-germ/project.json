@@ -484,8 +484,12 @@
    "credit": "Elizabeth Taylor, March 1961 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Liz_Taylor_March_1961.jpg"
   },
   {
-   "file": "tall-friend-burton.jpg",
-   "credit": "Richard Burton at Schiphol, 1965 (cut), Joop van Bilsen for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Liz_Taylor_en_Richard_Burton_tijdens_persconferentie_op_Schiphol_betreft_film_,_Bestanddeelnr_917-6937.jpg"
+   "file": "life-wilding.jpg",
+   "credit": "Elizabeth Taylor and Michael Wilding, 1952 (cut), Parry-Beerman, public domain, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_and_Michael_Wilding,_1952.jpg"
+  },
+  {
+   "file": "cleopatra-fisher.jpg",
+   "credit": "Elizabeth Taylor and Eddie Fisher in Venice, 1961 (cut, enlarged), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Dr._Rex_Kennamer,_Liz_Taylor_and_Eddie_Fisher_in_Venice,_1961.jpg"
   },
   {
    "file": "tall-friend-woolf.jpg",
@@ -622,7 +626,7 @@
    },
    "animations": [
     {
-     "words": "In Cleopatra, you know her as the queen. Elizabeth Taylor resented her fame, until she found a way to use it.",
+     "words": "In Cleopatra, you know her as the queen. Elizabeth Taylor resented her fame, until she used it to help other people.",
      "mood": "neutral",
      "events": [
       {
@@ -647,8 +651,8 @@
        "at": 0.47
       }
      ],
-     "hold": 0.8,
-     "subtitle": "Aus „Cleopatra“ kennst du sie als die Königin. Elizabeth Taylor war ihr Ruhm zuwider, bis sie einen Weg fand, ihn zu nutzen."
+     "hold": 0.4,
+     "subtitle": "Aus „Cleopatra“ kennst du sie als die Königin. Elizabeth Taylor war ihr Ruhm zuwider, bis sie mit ihm anderen Menschen half."
     }
    ]
   },
@@ -689,6 +693,11 @@
       "src": "resource:life-hilton.jpg"
      },
      {
+      "id": "wilding",
+      "src": "resource:life-wilding.jpg",
+      "caption": "Michael Wilding"
+     },
+     {
       "id": "sons",
       "src": "resource:life-sons.jpg"
      },
@@ -705,7 +714,7 @@
    },
    "animations": [
     {
-     "words": "She was born in London in nineteen thirty-two. Her American parents moved with her to California.",
+     "words": "She was born in London in nineteen thirty-two. Francis and Sara, her American parents, moved the family to California.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -720,7 +729,7 @@
        "at": 0.13
       }
      ],
-     "subtitle": "Sie kam 1932 in London zur Welt. Ihre amerikanischen Eltern zogen mit ihr nach Kalifornien."
+     "subtitle": "Sie kam 1932 in London zur Welt. Francis und Sara, ihre amerikanischen Eltern, zogen mit der Familie nach Kalifornien."
     },
     {
      "words": "There, at the age of twelve, she played a girl who enters a dangerous horse race.",
@@ -766,7 +775,7 @@
      "subtitle": "Dieser Film, „Kleines Mädchen, großes Herz“, machte sie zum Star. Ein Sturz beim Dreh schädigte ihren Rücken fürs Leben."
     },
     {
-     "words": "When she married at eighteen, the studio used her wedding to promote a film.",
+     "words": "At eighteen, she married Nicky Hilton, a hotel heir, and the studio used her wedding to promote a film.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
@@ -781,10 +790,10 @@
        "at": 0.0
       }
      ],
-     "subtitle": "Als sie mit achtzehn heiratete, warb das Studio mit ihrer Hochzeit für einen Film."
+     "subtitle": "Mit achtzehn heiratete sie den Hotelerben Nicky Hilton, und das Studio warb mit ihrer Hochzeit für einen Film."
     },
     {
-     "words": "But her husband, Nicky Hilton, drank, gambled and abused her.",
+     "words": "But Hilton drank, he gambled, and he abused her.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -799,32 +808,46 @@
        "at": 0.0
       }
      ],
-     "subtitle": "Doch ihr Mann, Nicky Hilton, trank, spielte und misshandelte sie."
+     "subtitle": "Doch Hilton trank, spielte und misshandelte sie."
     },
     {
-     "words": "With Michael Wilding, her second husband, she had two sons, Michael and Christopher.",
+     "words": "Then she married Michael Wilding, an actor, and they had two sons, Michael and Christopher.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "her husband, Nicky Hilton"
+      "picksUp": "Hilton drank"
      },
      "events": [
       {
        "action": "show",
        "targets": [
-        "sons"
+        "wilding"
        ],
        "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "wilding"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "show",
+       "targets": [
+        "sons"
+       ],
+       "at": 0.64
       }
      ],
-     "subtitle": "Mit Michael Wilding, ihrem zweiten Mann, bekam sie zwei Söhne, Michael und Christopher."
+     "subtitle": "Dann heiratete sie den Schauspieler Michael Wilding und bekam mit ihm zwei Söhne, Michael und Christopher."
     },
     {
-     "words": "Her third husband, Mike Todd, died in a plane crash. Their daughter, Liza, was a baby. At the funeral, people tore out Taylor's hair, and she became hysterical.",
+     "words": "Her third husband was Mike Todd, a producer. He died in a plane crash when their daughter, Liza, was a baby. At the funeral, people tore out Taylor's hair.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "her second husband"
+      "picksUp": "she married Michael Wilding"
      },
      "events": [
       {
@@ -846,16 +869,16 @@
        "targets": [
         "funeral"
        ],
-       "at": 0.54
+       "at": 0.7
       },
       {
        "action": "whole",
        "targets": [],
-       "at": 0.89
+       "at": 0.98
       }
      ],
-     "hold": 3,
-     "subtitle": "Ihr dritter Mann, Mike Todd, starb bei einem Flugzeugabsturz. Ihre gemeinsame Tochter Liza war noch ein Baby. Bei der Beerdigung rissen Leute Taylor Haare aus, und sie wurde hysterisch."
+     "hold": 2.4,
+     "subtitle": "Ihr dritter Mann war der Produzent Mike Todd. Er starb bei einem Flugzeugabsturz, als die gemeinsame Tochter Liza noch ein Baby war. Bei der Beerdigung rissen Leute Taylor Haare aus."
     }
    ]
   },
@@ -883,6 +906,11 @@
       "caption": "Richard Burton"
      },
      {
+      "id": "fisher",
+      "src": "resource:cleopatra-fisher.jpg",
+      "caption": "Eddie Fisher"
+     },
+     {
       "id": "condemned",
       "src": "resource:cleopatra-condemned.jpg"
      }
@@ -890,7 +918,7 @@
    },
    "animations": [
     {
-     "words": "Her fame was worth a fortune. Half joking, she asked a million dollars for Cleopatra. The studio said yes.",
+     "words": "Her fame earned her a million dollars for Cleopatra.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -905,14 +933,14 @@
        "at": 0.0
       }
      ],
-     "subtitle": "Ihr Ruhm war ein Vermögen wert. Halb im Scherz verlangte sie für „Cleopatra“ eine Million Dollar. Das Studio sagte Ja."
+     "subtitle": "Für „Cleopatra“ brachte ihr der Ruhm eine Million Dollar ein."
     },
     {
-     "words": "As the queen, she loves Mark Antony. Richard Burton played him, and the two fell in love.",
+     "words": "Richard Burton played Mark Antony, the man she loves, and the two really fell in love.",
      "mood": "neutral",
      "link": {
-      "kind": "cause",
-      "picksUp": "The studio said yes"
+      "kind": "goes_on",
+      "picksUp": "for Cleopatra"
      },
      "events": [
       {
@@ -927,28 +955,43 @@
        "targets": [
         "burton"
        ],
-       "at": 0.42
+       "at": 0.02
       }
      ],
-     "subtitle": "Als Königin liebt sie Marcus Antonius. Ihn spielte Richard Burton, und die beiden verliebten sich."
+     "subtitle": "Richard Burton spielte Marcus Antonius, den Mann, den sie im Film liebt, und die beiden verliebten sich wirklich."
     },
     {
-     "words": "Both were married to other people, and the Vatican's newspaper condemned her.",
+     "words": "But Taylor's husband was the singer Eddie Fisher, and the Vatican's newspaper condemned her.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
-      "picksUp": "the two fell in love"
+      "picksUp": "the two really fell in love"
      },
      "events": [
       {
        "action": "show",
        "targets": [
-        "condemned"
+        "fisher"
        ],
        "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "fisher"
+       ],
+       "at": 0.34
+      },
+      {
+       "action": "show",
+       "targets": [
+        "condemned"
+       ],
+       "at": 0.8
       }
      ],
-     "subtitle": "Beide waren mit anderen verheiratet, und die Zeitung des Vatikans verurteilte Taylor."
+     "hold": 0.8,
+     "subtitle": "Doch Taylor war mit dem Sänger Eddie Fisher verheiratet, und die Zeitung des Vatikans verurteilte sie."
     }
    ]
   },
@@ -956,7 +999,7 @@
    "id": "s04-friend",
    "title": "The friend",
    "titleIsDefault": true,
-   "context": "She and Burton fell in love and were condemned for it; now comes what became of the two, and what stayed with her.",
+   "context": "She and Burton fell in love while she was married to Eddie Fisher, and she was condemned for it; now comes what became of the two, and what stayed with her.",
    "turn": "from a star whose marriage ends to one who puts her fame to use",
    "avatar": {
     "shape": "none",
@@ -985,11 +1028,6 @@
       "id": "divorced",
       "kind": "photo",
       "src": "resource:tall-friend-divorced.jpg"
-     },
-     {
-      "id": "loved",
-      "kind": "photo",
-      "src": "resource:tall-friend-burton.jpg"
      },
      {
       "id": "dinner",
@@ -1025,11 +1063,11 @@
    },
    "animations": [
     {
-     "words": "The two married and adopted a girl, Maria. They play a bitter couple in Who's Afraid of Virginia Woolf?",
+     "words": "She left Fisher to marry Burton, and they adopted a girl, Maria.",
      "mood": "neutral",
      "link": {
-      "kind": "contrast",
-      "picksUp": "married to other people"
+      "kind": "goes_on",
+      "picksUp": "the singer Eddie Fisher"
      },
      "events": [
       {
@@ -1038,49 +1076,22 @@
         "married"
        ],
        "at": 0.0
-      },
+      }
+     ],
+     "subtitle": "Sie verließ Fisher und heiratete Burton. Die beiden adoptierten ein Mädchen, Maria."
+    },
+    {
+     "words": "They played a couple who fight all night in Who's Afraid of Virginia Woolf?, and Taylor won an Oscar. Their own marriage ended in divorce, two times.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "to marry Burton"
+     },
+     "events": [
       {
        "action": "show",
        "targets": [
         "woolf"
-       ],
-       "how": "slide",
-       "at": 0.42
-      }
-     ],
-     "subtitle": "Die beiden heirateten und adoptierten ein Mädchen, Maria. In „Wer hat Angst vor Virginia Woolf?“ spielen sie ein verbittertes Paar."
-    },
-    {
-     "words": "She put on weight for it and won an Oscar.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "They play a bitter couple"
-     },
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "oscar"
-       ],
-       "how": "slide",
-       "at": 0.5
-      }
-     ],
-     "subtitle": "Dafür nahm sie zu und gewann einen Oscar."
-    },
-    {
-     "words": "But they divorced, married again, and divorced again. She still loved him.",
-     "mood": "neutral",
-     "link": {
-      "kind": "contrast",
-      "picksUp": "won an Oscar"
-     },
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "divorced"
        ],
        "how": "slide",
        "at": 0.0
@@ -1088,20 +1099,28 @@
       {
        "action": "show",
        "targets": [
-        "loved"
+        "oscar"
        ],
        "how": "slide",
-       "at": 0.73
+       "at": 0.5
+      },
+      {
+       "action": "show",
+       "targets": [
+        "divorced"
+       ],
+       "how": "slide",
+       "at": 0.69
       }
      ],
-     "subtitle": "Doch sie ließen sich scheiden, heirateten wieder und ließen sich erneut scheiden. Sie liebte Burton trotzdem."
+     "subtitle": "In „Wer hat Angst vor Virginia Woolf?“ spielten sie ein Paar, das die ganze Nacht streitet, und Taylor gewann einen Oscar. Ihre eigene Ehe endete zweimal mit einer Scheidung."
     },
     {
-     "words": "Her fame remained. In nineteen eighty-five, she used it to invite stars to a dinner against AIDS.",
+     "words": "In nineteen eighty-five, Taylor used her fame to invite other stars to a dinner against AIDS.",
      "mood": "neutral",
      "link": {
-      "kind": "question",
-      "picksUp": "divorced again"
+      "kind": "contrast",
+      "picksUp": "marriage ended in divorce"
      },
      "events": [
       {
@@ -1110,24 +1129,24 @@
         "dinner"
        ],
        "how": "slide",
-       "at": 0.2
+       "at": 0.0
       },
       {
        "action": "text",
        "targets": [
         "year"
        ],
-       "at": 0.24
+       "at": 0.08
       }
      ],
-     "subtitle": "Ihr Ruhm blieb. 1985 nutzte sie ihn, um Stars zu einem Dinner gegen Aids einzuladen."
+     "subtitle": "1985 nutzte Taylor ihren Ruhm, um andere Stars zu einem Dinner gegen Aids einzuladen."
     },
     {
-     "words": "Some said no. Then news came that Rock Hudson, her old friend, was dying of AIDS.",
+     "words": "Some said no. Then news came that the actor Rock Hudson, her old friend, was dying of AIDS.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
-      "picksUp": "used it to invite stars"
+      "picksUp": "invite other stars"
      },
      "events": [
       {
@@ -1143,13 +1162,13 @@
        "targets": [
         "friend"
        ],
-       "at": 0.42
+       "at": 0.47
       }
      ],
-     "subtitle": "Einige sagten Nein. Dann kam die Nachricht, dass Rock Hudson, ihr alter Freund, an Aids starb."
+     "subtitle": "Einige sagten Nein. Dann kam die Nachricht, dass der Schauspieler Rock Hudson, ihr alter Freund, an Aids starb."
     },
     {
-     "words": "Nobody was very clear about AIDS then. She asked his doctor whether she could safely touch him.",
+     "words": "Nobody knew much about AIDS then, so Taylor asked Hudson's doctor whether she could safely touch him.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
@@ -1165,14 +1184,14 @@
        "at": 0.0
       }
      ],
-     "subtitle": "Niemand wusste damals so recht über Aids Bescheid. Sie fragte Hudsons Arzt, ob sie ihn gefahrlos berühren könne."
+     "subtitle": "Niemand wusste damals viel über Aids. Deshalb fragte Taylor Hudsons Arzt, ob sie Hudson gefahrlos berühren könne."
     },
     {
-     "words": "The doctor said yes. She went in, kissed his cheek, hugged him and sat on his bed.",
+     "words": "The doctor said yes. She kissed Hudson on the cheek, hugged him and sat on his bed. The dinner raised a million dollars.",
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "She asked his doctor"
+      "picksUp": "asked Hudson's doctor"
      },
      "events": [
       {
@@ -1181,21 +1200,11 @@
         "embrace"
        ],
        "how": "slide",
-       "at": 0.26
+       "at": 0.18
       }
      ],
-     "subtitle": "Der Arzt sagte Ja. Sie ging hinein, küsste Hudson auf die Wange, umarmte ihn und setzte sich auf sein Bett."
-    },
-    {
-     "words": "The dinner raised a million dollars for the sick.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "She went in"
-     },
-     "events": [],
-     "hold": 1.6,
-     "subtitle": "Das Dinner brachte eine Million Dollar für die Kranken ein."
+     "hold": 0.8,
+     "subtitle": "Der Arzt sagte Ja. Sie küsste Hudson auf die Wange, umarmte ihn und setzte sich auf sein Bett. Das Dinner brachte eine Million Dollar ein."
     }
    ]
   },
@@ -1256,7 +1265,7 @@
    },
    "animations": [
     {
-     "words": "She sold the photos of her last wedding for a million dollars. With it, she founded an AIDS charity. She died of heart failure in twenty eleven. Her four children were with her.",
+     "words": "When she married the construction worker Larry Fortensky, she sold the wedding photos for a million dollars and founded a charity against AIDS. She died of heart failure in twenty eleven. Her four children were with her.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -1266,11 +1275,11 @@
       {
        "action": "remember",
        "targets": [],
-       "at": 0.57,
+       "at": 0.65,
        "seconds": 2.6
       }
      ],
-     "subtitle": "Die Fotos ihrer letzten Hochzeit verkaufte sie für eine Million Dollar. Mit dem Geld gründete sie eine Aids-Stiftung. 2011 starb sie an Herzversagen. Ihre vier Kinder waren bei ihr.",
+     "subtitle": "Als sie den Bauarbeiter Larry Fortensky heiratete, verkaufte sie die Hochzeitsfotos für eine Million Dollar und gründete eine Aids-Stiftung. 2011 starb sie an Herzversagen. Ihre vier Kinder waren bei ihr.",
      "hold": 1
     }
    ]

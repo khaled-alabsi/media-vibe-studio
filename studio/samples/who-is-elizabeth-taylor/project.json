@@ -484,8 +484,12 @@
    "credit": "Elizabeth Taylor, March 1961 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Liz_Taylor_March_1961.jpg"
   },
   {
-   "file": "tall-friend-burton.jpg",
-   "credit": "Richard Burton at Schiphol, 1965 (cut), Joop van Bilsen for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Liz_Taylor_en_Richard_Burton_tijdens_persconferentie_op_Schiphol_betreft_film_,_Bestanddeelnr_917-6937.jpg"
+   "file": "life-wilding.jpg",
+   "credit": "Elizabeth Taylor and Michael Wilding, 1952 (cut), Parry-Beerman, public domain, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_and_Michael_Wilding,_1952.jpg"
+  },
+  {
+   "file": "cleopatra-fisher.jpg",
+   "credit": "Elizabeth Taylor and Eddie Fisher in Venice, 1961 (cut, enlarged), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Dr._Rex_Kennamer,_Liz_Taylor_and_Eddie_Fisher_in_Venice,_1961.jpg"
   },
   {
    "file": "tall-friend-woolf.jpg",
@@ -622,7 +626,7 @@
    },
    "animations": [
     {
-     "words": "You know her as the queen in Cleopatra. Elizabeth Taylor resented her fame, until she found a use for it.",
+     "words": "You know her as the queen in Cleopatra. Elizabeth Taylor resented her fame, until she used it to help others.",
      "mood": "neutral",
      "events": [
       {
@@ -637,14 +641,14 @@
        "targets": [
         "face"
        ],
-       "at": 0.36
+       "at": 0.35
       },
       {
        "action": "caption",
        "targets": [
         "face"
        ],
-       "at": 0.46
+       "at": 0.44
       }
      ],
      "hold": 0.4
@@ -688,6 +692,11 @@
       "src": "resource:life-hilton.jpg"
      },
      {
+      "id": "wilding",
+      "src": "resource:life-wilding.jpg",
+      "caption": "Michael Wilding"
+     },
+     {
       "id": "sons",
       "src": "resource:life-sons.jpg"
      },
@@ -704,7 +713,7 @@
    },
    "animations": [
     {
-     "words": "She was born in London in nineteen thirty-two, to Americans who moved to California.",
+     "words": "She was born in London in nineteen thirty-two. Her parents, Francis and Sara, were Americans who moved the family to California.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -716,16 +725,16 @@
        "targets": [
         "london"
        ],
-       "at": 0.42
+       "at": 0.2
       }
      ]
     },
     {
-     "words": "There, at twelve, she played a girl who enters a dangerous horse race.",
+     "words": "There, at twelve, she played a girl who rides in a dangerous horse race.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "moved to California"
+      "picksUp": "to California"
      },
      "events": [
       {
@@ -738,7 +747,7 @@
      ]
     },
     {
-     "words": "The film, National Velvet, made her a star. A fall on set hurt her back for life.",
+     "words": "The film, National Velvet, made her a star, but a fall on set hurt her back for life.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
@@ -762,7 +771,7 @@
      ]
     },
     {
-     "words": "When she married at eighteen, her studio used the wedding to advertise a film.",
+     "words": "At eighteen, she married the hotel heir Nicky Hilton, and her studio used the wedding to advertise a film.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
@@ -779,7 +788,7 @@
      ]
     },
     {
-     "words": "But the groom, Nicky Hilton, drank, gambled and abused her.",
+     "words": "But Hilton drank, gambled and abused her.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -796,28 +805,42 @@
      ]
     },
     {
-     "words": "With her second husband, Michael Wilding, she had two sons, Michael and Christopher.",
+     "words": "Next, she married the actor Michael Wilding. They had two sons, Michael and Christopher.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "the groom, Nicky Hilton"
+      "picksUp": "Hilton drank, gambled and abused her"
      },
      "events": [
       {
        "action": "show",
        "targets": [
-        "sons"
+        "wilding"
        ],
        "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "wilding"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "show",
+       "targets": [
+        "sons"
+       ],
+       "at": 0.7
       }
      ]
     },
     {
-     "words": "A plane crash killed her third husband, Mike Todd. Their daughter, Liza, was a baby. At his funeral, people tore out Taylor's hair, and she became hysterical.",
+     "words": "Her third husband, the producer Mike Todd, died in a plane crash when their daughter, Liza, was a baby. At his funeral, people tore out Taylor's hair.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "her second husband"
+      "picksUp": "she married the actor Michael Wilding"
      },
      "events": [
       {
@@ -832,22 +855,22 @@
        "targets": [
         "todd"
        ],
-       "at": 0.27
+       "at": 0.2
       },
       {
        "action": "show",
        "targets": [
         "funeral"
        ],
-       "at": 0.56
+       "at": 0.7
       },
       {
        "action": "whole",
        "targets": [],
-       "at": 0.93
+       "at": 0.98
       }
      ],
-     "hold": 3
+     "hold": 2.4
     }
    ]
   },
@@ -875,6 +898,11 @@
       "caption": "Richard Burton"
      },
      {
+      "id": "fisher",
+      "src": "resource:cleopatra-fisher.jpg",
+      "caption": "Eddie Fisher"
+     },
+     {
       "id": "condemned",
       "src": "resource:cleopatra-condemned.jpg"
      }
@@ -882,7 +910,7 @@
    },
    "animations": [
     {
-     "words": "Her fame was worth a fortune. For Cleopatra she asked a million dollars, half joking. The studio accepted.",
+     "words": "For Cleopatra, her fame brought her a million dollars.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -899,11 +927,11 @@
      ]
     },
     {
-     "words": "As the queen, she loves Mark Antony. Richard Burton played him, and they fell in love.",
+     "words": "Richard Burton played the man she loves, Mark Antony, and they fell in love for real.",
      "mood": "neutral",
      "link": {
-      "kind": "cause",
-      "picksUp": "The studio accepted"
+      "kind": "goes_on",
+      "picksUp": "For Cleopatra"
      },
      "events": [
       {
@@ -918,26 +946,41 @@
        "targets": [
         "burton"
        ],
-       "at": 0.44
+       "at": 0.02
       }
      ]
     },
     {
-     "words": "Both were married to others, and the Vatican's newspaper condemned her.",
+     "words": "But Taylor was married to the singer Eddie Fisher, and the Vatican's newspaper condemned her.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
-      "picksUp": "they fell in love"
+      "picksUp": "they fell in love for real"
      },
      "events": [
       {
        "action": "show",
        "targets": [
-        "condemned"
+        "fisher"
        ],
        "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "fisher"
+       ],
+       "at": 0.34
+      },
+      {
+       "action": "show",
+       "targets": [
+        "condemned"
+       ],
+       "at": 0.8
       }
-     ]
+     ],
+     "hold": 0.8
     }
    ]
   },
@@ -945,7 +988,7 @@
    "id": "s04-friend",
    "title": "The friend",
    "titleIsDefault": true,
-   "context": "She and Burton fell in love and were condemned for it; now comes what became of the two, and what stayed with her.",
+   "context": "She and Burton fell in love while she was married to Eddie Fisher, and she was condemned for it; now comes what became of the two, and what stayed with her.",
    "turn": "from a star whose marriage ends to one who puts her fame to use",
    "avatar": {
     "shape": "none",
@@ -974,11 +1017,6 @@
       "id": "divorced",
       "kind": "photo",
       "src": "resource:tall-friend-divorced.jpg"
-     },
-     {
-      "id": "loved",
-      "kind": "photo",
-      "src": "resource:tall-friend-burton.jpg"
      },
      {
       "id": "dinner",
@@ -1014,11 +1052,11 @@
    },
    "animations": [
     {
-     "words": "They married and adopted a girl, Maria. In Who's Afraid of Virginia Woolf? they play a bitter couple.",
+     "words": "She left Fisher and married Burton. They adopted a girl, Maria.",
      "mood": "neutral",
      "link": {
-      "kind": "contrast",
-      "picksUp": "married to others"
+      "kind": "goes_on",
+      "picksUp": "married to the singer Eddie Fisher"
      },
      "events": [
       {
@@ -1027,47 +1065,21 @@
         "married"
        ],
        "at": 0.0
-      },
+      }
+     ]
+    },
+    {
+     "words": "In Who's Afraid of Virginia Woolf?, they played a couple who fight all night, and Taylor won an Oscar. Their own marriage ended in divorce, twice.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "married Burton"
+     },
+     "events": [
       {
        "action": "show",
        "targets": [
         "woolf"
-       ],
-       "at": 0.4,
-       "how": "slide"
-      }
-     ]
-    },
-    {
-     "words": "She gained weight for it and won an Oscar.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "they play a bitter couple"
-     },
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "oscar"
-       ],
-       "at": 0.5,
-       "how": "slide"
-      }
-     ]
-    },
-    {
-     "words": "But they divorced, remarried, and divorced again. She still loved him.",
-     "mood": "neutral",
-     "link": {
-      "kind": "contrast",
-      "picksUp": "won an Oscar"
-     },
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "divorced"
        ],
        "at": 0.0,
        "how": "slide"
@@ -1075,19 +1087,27 @@
       {
        "action": "show",
        "targets": [
-        "loved"
+        "oscar"
        ],
-       "at": 0.6,
+       "at": 0.53,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "divorced"
+       ],
+       "at": 0.71,
        "how": "slide"
       }
      ]
     },
     {
-     "words": "Her fame stayed. In nineteen eighty-five, she used it to invite stars to a dinner against AIDS.",
+     "words": "In nineteen eighty-five, Taylor used her fame to invite stars to a dinner against AIDS.",
      "mood": "neutral",
      "link": {
-      "kind": "question",
-      "picksUp": "divorced again"
+      "kind": "contrast",
+      "picksUp": "marriage ended in divorce"
      },
      "events": [
       {
@@ -1095,7 +1115,7 @@
        "targets": [
         "dinner"
        ],
-       "at": 0.17,
+       "at": 0.0,
        "how": "slide"
       },
       {
@@ -1103,16 +1123,16 @@
        "targets": [
         "year"
        ],
-       "at": 0.24
+       "at": 0.08
       }
      ]
     },
     {
-     "words": "Some refused. Then news came that her old friend Rock Hudson was dying of AIDS.",
+     "words": "Some refused. Then news came that her old friend, the actor Rock Hudson, was dying of AIDS.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
-      "picksUp": "used it to invite stars"
+      "picksUp": "invite stars to a dinner"
      },
      "events": [
       {
@@ -1128,12 +1148,12 @@
        "targets": [
         "friend"
        ],
-       "at": 0.6
+       "at": 0.64
       }
      ]
     },
     {
-     "words": "No one was very clear about AIDS then. She asked his doctor if touching him was safe.",
+     "words": "No one knew much about AIDS then, so Taylor asked Hudson's doctor if touching him was safe.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
@@ -1151,11 +1171,11 @@
      ]
     },
     {
-     "words": "He said yes. She went in, kissed his cheek, hugged him and sat on his bed.",
+     "words": "The doctor said yes. She kissed Hudson's cheek, hugged him and sat on his bed. Her dinner raised a million dollars.",
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "She asked his doctor"
+      "picksUp": "asked Hudson's doctor"
      },
      "events": [
       {
@@ -1166,17 +1186,8 @@
        "at": 0.18,
        "how": "slide"
       }
-     ]
-    },
-    {
-     "words": "Her dinner raised a million dollars for the sick.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "She went in"
-     },
-     "events": [],
-     "hold": 1.0
+     ],
+     "hold": 0.8
     }
    ]
   },
@@ -1198,7 +1209,7 @@
    },
    "animations": [
     {
-     "words": "In nineteen ninety-two, she told a magazine why she stopped fleeing fame. \"I wanted to retire, but the tabloids wouldn't let me. So I thought, If you're going to screw me over, I'll use you.\"",
+     "words": "In nineteen ninety-two, she told a magazine why she stopped running from fame. \"I wanted to retire, but the tabloids wouldn't let me. So I thought, If you're going to screw me over, I'll use you.\"",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -1236,7 +1247,7 @@
    },
    "animations": [
     {
-     "words": "She sold her last wedding's photos for a million dollars. With it, she founded an AIDS charity. She died of heart failure in twenty eleven. Her four children were beside her.",
+     "words": "When she married Larry Fortensky, a construction worker, she sold the wedding photos for a million dollars and started a foundation against AIDS. She died of heart failure in twenty eleven, with her four children beside her.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -1246,7 +1257,7 @@
       {
        "action": "remember",
        "targets": [],
-       "at": 0.58,
+       "at": 0.66,
        "seconds": 2.6
       }
      ],
