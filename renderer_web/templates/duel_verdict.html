@@ -25,7 +25,8 @@
 <script src="../kit/duel_kit.js"></script>
 <script>
   // data: {title, winner: {src}, reasons: [{id, text}], other_title, other: {src}, other_text}
-  // events: crown (none: the winner's card and its name), reason (a reason's id), turn (none: the card turns to the other fighter).
+  // events: crown (none: the winner's card and its name), reason (a reason's id), turn (none: the card turns to the other fighter),
+  // result (none: the line under the other fighter).
   const {clamp, mix, findShare, smoothstep, slam, loadPicture, makeElement, fitLine, loadFonts, listEvents} = DuelKit;
   const CARD = {left: 200, top: 390, width: 680, height: 874};   // the drawings' 7:9 shape, between the title and the reasons
   const REASON_TOP_PX = 1292;
@@ -80,6 +81,7 @@
     const crown = listEvents(timeline, kit, "crown")[0];
     const reasonEvents = listEvents(timeline, kit, "reason");
     const turn = listEvents(timeline, kit, "turn")[0];
+    const result = listEvents(timeline, kit, "result")[0];
     const rays = document.querySelector("#rays > div");
 
     const drawMoment = (time) => {
@@ -97,13 +99,14 @@
         reason.plate.style.visibility = event && time >= event.start && turned < 0.5 ? "visible" : "hidden";
         reason.plate.style.transform = `translateX(${(1 - slam(share)) * -1100}px)`;
       });
-      other.plate.style.visibility = turned >= 0.5 ? "visible" : "hidden";
-      other.plate.style.transform = `translateY(${(1 - smoothstep(findShare(time, turn ? turn.start + TURN_SECONDS / 2 : 0, 0.5))) * 700}px)`;
+      // the line that says who wins there waits for the words that say it, never only for the card to turn
+      other.plate.style.visibility = result && time >= result.start ? "visible" : "hidden";
+      other.plate.style.transform = `translateY(${(1 - smoothstep(findShare(time, result ? result.start : 0, 0.5))) * 700}px)`;
       window.duelVerdictState = {time, crowned, turned};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
-    const last = [...reasonEvents, turn || crown].sort((first, second) => first.start - second.start).pop();
+    const last = [...reasonEvents, result || turn || crown].sort((first, second) => first.start - second.start).pop();
     kit.addLayoutMoment(last.event.animation, Math.min(sceneEnd - 0.1, last.start + TURN_SECONDS + 0.2));
   });
 </script>

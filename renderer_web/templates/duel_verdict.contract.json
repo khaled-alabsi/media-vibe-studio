@@ -37,7 +37,8 @@
   "actions": {
     "crown": {"hint": "The winner's card swings in", "plays_once": true, "targets": "none", "does": "the winner's drawing swings in on its card with the title. Put it on the word that names the winner"},
     "reason": {"hint": "A reason slides in", "targets": "one reason id", "target_ids": "reason", "does": "the named reason's plate slides in under the card. Put it on the words that give that reason"},
-    "turn": {"hint": "The card turns to the other fighter", "plays_once": true, "targets": "none", "does": "the card turns over to the other fighter, the title changes to `other_title`, the reasons leave and `other_text` comes. Put it on the words that change the rules"}
+    "turn": {"hint": "The card turns to the other fighter", "plays_once": true, "targets": "none", "does": "the card turns over to the other fighter, the title changes to `other_title` and the reasons leave. Put it on the words that change the rules"},
+    "result": {"hint": "The line under the other fighter comes", "plays_once": true, "targets": "none", "does": "`other_text` comes in under the other fighter. Put it, after `turn`, on the word that says who wins there, so it is never read before it is said"}
   },
   "example": {
     "data": {"title": "Fast wins", "winner": {"src": "sample:example-young-tall.jpg"}, "reasons": [{"id": "legs", "text": "Kicks reach further"}],
@@ -45,7 +46,8 @@
     "events": [
       {"animation": 1, "action": "crown", "targets": []},
       {"animation": 1, "action": "reason", "targets": ["legs"]},
-      {"animation": 2, "action": "turn", "targets": []}
+      {"animation": 2, "action": "turn", "targets": []},
+      {"animation": 2, "action": "result", "targets": []}
     ]
   }
 }

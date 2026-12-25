@@ -31,8 +31,9 @@
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/duel_kit.js"></script>
 <script>
-  // data: {names: [left, right], panels: [{id, src, label, lead: -1..1}]}: `lead` is who is ahead after that beat, -1 the left
-  // fighter fully, 1 the right one. events: show (a panel's id: the camera glides to it), hit (a panel's id: a blow lands).
+  // data: {names: [{id, text}, {id, text}] (left, right), panels: [{id, src, label, lead: -1..1}]}: `lead` is who is ahead after
+  // that beat, -1 the left fighter fully, 1 the right one. events: show (a panel's id: the camera glides to it), label (a
+  // panel's id), hit (a panel's id: a blow lands), name (a fighter's id: the name comes onto the bar).
   const {clamp, mix, findShare, smoothstep, loadPicture, makeElement, fitLine, loadFonts, listEvents} = DuelKit;
   const PANEL_WIDTH_PX = 840;        // the frame stays inside the 120 px a phone cuts off each side
   const PANEL_HEIGHT_PX = 1080;      // the drawings' own shape, 896 x 1152 (7:9), so nothing of them is cut
@@ -73,11 +74,14 @@
       }
       panelList.push({id: panel.id, lead: panel.lead || 0, top, box, words});
     }
-    for (const [elementId, name] of [["leftName", data.names[0]], ["rightName", data.names[1]]]) {
+    const nameList = ["leftName", "rightName"].map((elementId, side) => {
       const element = document.getElementById(elementId);
-      element.textContent = name;
+      element.textContent = data.names[side].text;
       kit.registerText(elementId, element);
-    }
+      kit.markField(element, `names.${side}`, `names.${side}.text`);
+
+      return {id: data.names[side].id, element};
+    });
     const knot = document.getElementById("knot");
 
     // 2. The night behind: slow streaks of light.
@@ -102,6 +106,7 @@
     const showList = listEvents(timeline, kit, "show");
     const hitList = listEvents(timeline, kit, "hit");
     const labelList = listEvents(timeline, kit, "label");
+    const nameEventList = listEvents(timeline, kit, "name");
     const findPanel = (id) => panelList.find((panel) => panel.id === id);
     const offsetOf = (panel) => PANEL_CENTRE_PX - (panel.top + PANEL_HEIGHT_PX / 2);
 
@@ -143,7 +148,11 @@
           panel.words.style.visibility = isCurrent && glide >= 1 && said ? "visible" : "hidden";
         }
       });
-      knot.style.left = `${415 + 415 * 0.9 *mix(before.lead, current.lead, smoothstep(findShare(time, showList[number].start + 0.2, 0.9)))}px`;
+      // a fighter's name on the bar waits for the word that first says it
+      nameList.forEach(({id, element}) => {
+        element.style.visibility = nameEventList.some((event) => event.target === id && time >= event.start) ? "visible" : "hidden";
+      });
+      knot.style.left =`${415 + 415 * 0.9 *mix(before.lead, current.lead, smoothstep(findShare(time, showList[number].start + 0.2, 0.9)))}px`;
 
       glow.clearRect(0, 0, 1080, 1920);
       starList.forEach((star) => {

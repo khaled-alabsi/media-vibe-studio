@@ -41,13 +41,13 @@
    "avatar": {"shape": "none", "corner": "top-right", "size": "small"}},
   {"id": "s03-fight", "title": "The imagined fight", "titleIsDefault": true,
    "context": "Our world ended on the weak point the imagined fight turns on.", "template": "duel_strip",
-   "data": {"names": ["First", "Second"], "panels": [
+   "data": {"names": [{"id": "first", "text": "First"}, {"id": "second", "text": "Second"}], "panels": [
      {"id": "p01", "src": "sample:example-young-tall.jpg", "label": "Where they meet", "lead": 0},
      {"id": "p02", "src": "sample:example-later-tall.jpg", "label": "The long reach leads", "lead": 0.6},
      {"id": "p03", "src": "sample:example-young-tall.jpg", "label": "The answer to it", "lead": -0.4}]},
    "animations": [
-    {"words": "This turn says where the two invented fighters meet and by which rules.", "mood": "neutral", "events": [{"action": "show", "targets": ["p01"], "at": 0.0}, {"action": "label", "targets": ["p01"], "at": 0.5}]},
-    {"words": "This turn says what the second one does and what it changes.", "mood": "neutral", "events": [{"action": "show", "targets": ["p02"], "at": 0.0}, {"action": "label", "targets": ["p02"], "at": 0.5}]},
+    {"words": "This turn says where the two invented fighters meet and by which rules.", "mood": "neutral", "events": [{"action": "show", "targets": ["p01"], "at": 0.0}, {"action": "name", "targets": ["first"], "at": 0.3}, {"action": "label", "targets": ["p01"], "at": 0.5}]},
+    {"words": "This turn says what the second one does and what it changes.", "mood": "neutral", "events": [{"action": "show", "targets": ["p02"], "at": 0.0}, {"action": "name", "targets": ["second"], "at": 0.3}, {"action": "label", "targets": ["p02"], "at": 0.5}]},
     {"words": "This turn says how the first one answers that.", "mood": "neutral", "events": [{"action": "show", "targets": ["p03"], "at": 0.0}, {"action": "label", "targets": ["p03"], "at": 0.3}, {"action": "hit", "targets": ["p03"], "at": 0.6}], "hold": 1.0}],
    "avatar": {"shape": "none", "corner": "top-right", "size": "small"}},
   {"id": "s04-decision", "title": "The decision", "titleIsDefault": true,
@@ -56,7 +56,7 @@
      "other_title": "Under other rules", "other": {"src": "sample:example-later-tall.jpg"}, "other_text": "Second wins"},
    "animations": [
     {"words": "This line names the winner and the reason.", "mood": "neutral", "events": [{"action": "crown", "targets": [], "at": 0.2}, {"action": "reason", "targets": ["why"], "at": 0.6}]},
-    {"words": "This line says which rules would turn the result round.", "mood": "neutral", "events": [{"action": "turn", "targets": [], "at": 0.1}], "hold": 1.0}],
+    {"words": "This line says which rules would turn the result round.", "mood": "neutral", "events": [{"action": "turn", "targets": [], "at": 0.1}, {"action": "result", "targets": [], "at": 0.7}], "hold": 1.0}],
    "avatar": {"shape": "none", "corner": "top-right", "size": "small"}},
   {"id": "s05-question", "title": "The question", "titleIsDefault": true,
    "context": "Both results are said; the viewer is asked for the next pair.", "template": "duel_poster",

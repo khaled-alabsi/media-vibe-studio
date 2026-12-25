@@ -687,19 +687,21 @@ Use for: the drawn what-if fight told beat by beat in one long scene: the poster
 `web_data` shape:
 
 ```json
-{"required":["names","panels"],"properties":{"names":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string","minLength":1,"maxLength":12}},"panels":{"type":"array","minItems":3,"maxItems":14,"items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, about 896 x 1152"},"label":{"type":"string","maxLength":26},"lead":{"type":"number","minimum":-1,"maximum":1}}}}}}
+{"required":["names","panels"],"properties":{"names":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","minLength":1,"maxLength":12}}}},"panels":{"type":"array","minItems":3,"maxItems":14,"items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, about 896 x 1152"},"label":{"type":"string","maxLength":26},"lead":{"type":"number","minimum":-1,"maximum":1}}}}}}
 ```
 
 Ids:
 - panel: panels[].id
+- fighter: names[].id
 
 Actions:
+- `name` (targets: one fighter id): the named fighter's name comes in at the end of the bar. The bar shows no name before this: put it on the word that first says the name, and write no fighter's name on a label, so a name never stands twice
 - `show` (targets: one beat id): the camera glides down to the named drawing and the bar moves to its `lead`.The first beat's `show` stands on the scene's first word. Put each on the word that starts the beat
 - `label` (targets: one beat id): the label under the named drawing comes in. Put it on the word the label repeats or sums up, so it is never read before it is said
 - `hit` (targets: one beat id): the frame shakes and flashes once. Put it on the word that names the blow, only where a blow lands
 
 ```json
-{"template":"duel_strip","header":"Duel strip","web_data":{"names":["Fast","Tall"],"panels":[{"id":"one","src":"sample:example-young-tall.jpg","label":"They meet","lead":0},{"id":"two","src":"sample:example-later-tall.jpg","label":"The reach holds","lead":0.6},{"id":"three","src":"sample:example-young-tall.jpg","label":"Speed answers","lead":-0.4}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["one"]},{"action":"label","targets":["one"]}]},{"animation":2,"events":[{"action":"show","targets":["two"]},{"action":"label","targets":["two"]}]},{"animation":3,"events":[{"action":"show","targets":["three"]},{"action":"hit","targets":["three"]}]}]}
+{"template":"duel_strip","header":"Duel strip","web_data":{"names":[{"id":"fast","text":"Fast"},{"id":"tall","text":"Tall"}],"panels":[{"id":"one","src":"sample:example-young-tall.jpg","label":"They meet","lead":0},{"id":"two","src":"sample:example-later-tall.jpg","label":"The reach holds","lead":0.6},{"id":"three","src":"sample:example-young-tall.jpg","label":"Speed answers","lead":-0.4}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["one"]},{"action":"label","targets":["one"]},{"action":"name","targets":["fast"]}]},{"animation":2,"events":[{"action":"name","targets":["tall"]},{"action":"show","targets":["two"]},{"action":"label","targets":["two"]}]},{"animation":3,"events":[{"action":"show","targets":["three"]},{"action":"hit","targets":["three"]}]}]}
 ```
 
 ## `duel_verdict`
@@ -718,10 +720,11 @@ Ids:
 Actions:
 - `crown` (targets: none): the winner's drawing swings in on its card with the title. Put it on the word that names the winner
 - `reason` (targets: one reason id): the named reason's plate slides in under the card. Put it on the words that give that reason
-- `turn` (targets: none): the card turns over to the other fighter, the title changes to `other_title`, the reasons leave and `other_text` comes. Put it on the words that change the rules
+- `turn` (targets: none): the card turns over to the other fighter, the title changes to `other_title` and the reasons leave. Put it on the words that change the rules
+- `result` (targets: none): `other_text` comes in under the other fighter. Put it, after `turn`, on the word that says who wins there, so it is never read before it is said
 
 ```json
-{"template":"duel_verdict","header":"Duel verdict","web_data":{"title":"Fast wins","winner":{"src":"sample:example-young-tall.jpg"},"reasons":[{"id":"legs","text":"Kicks reach further"}],"other_title":"In a ring","other":{"src":"sample:example-later-tall.jpg"},"other_text":"Tall wins"},"animations":[{"animation":1,"events":[{"action":"crown","targets":[]},{"action":"reason","targets":["legs"]}]},{"animation":2,"events":[{"action":"turn","targets":[]}]}]}
+{"template":"duel_verdict","header":"Duel verdict","web_data":{"title":"Fast wins","winner":{"src":"sample:example-young-tall.jpg"},"reasons":[{"id":"legs","text":"Kicks reach further"}],"other_title":"In a ring","other":{"src":"sample:example-later-tall.jpg"},"other_text":"Tall wins"},"animations":[{"animation":1,"events":[{"action":"crown","targets":[]},{"action":"reason","targets":["legs"]}]},{"animation":2,"events":[{"action":"turn","targets":[]},{"action":"result","targets":[]}]}]}
 ```
 
 ## `face_off`
