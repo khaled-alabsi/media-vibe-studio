@@ -48,4 +48,5 @@ copied.
 
 Files that `mvs fetch-assets` downloads into assets/downloaded/ (fonts, voices, models) are not part of this
 repository. Each comes under the licence of its own source; the source addresses are listed in
-src/services/asset_fetch_service.py.
+src/services/asset_fetch_service.py and src/services/highway_asset_files.py (skies, surfaces and models by Poly Haven, CC0; the
+hand of the WebXR Input Profiles project, MIT).
