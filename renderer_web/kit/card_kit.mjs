@@ -3,7 +3,7 @@
 // (`daylight_room.mjs`). The picture depends on the time alone.
 import * as THREE from "three";
 import {MOVE_SECONDS} from "./card_plan.mjs";
-import {clamp, ease, inPrint, lightRoom, loadImage, makeCanvas, makeGatherer, mix, noise, openRenderer, share, smoothNoise, toTexture} from "./daylight_room.mjs";
+import {clamp, ease, inPrint, lightRoom, loadImage, makeCanvas, makeGatherer, mix, noise, openRenderer, placePhoto, share, smoothNoise, toTexture} from "./daylight_room.mjs";
 
 const FONT = "Libre Caslon Text", FONT_FILE = "../../assets/fonts/LibreCaslonText.ttf";
 const PRINT = {width: 1000, height: 1400, corner: 62};      // the pixels of one card's face
@@ -171,17 +171,6 @@ function pressLinen() {
   }
   return toTexture(canvas, false);
 }
-function placePhoto({image, faceList, src}, box) {
-  const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight), wide = box.width / scale, high = box.height / scale, face = faceList[0];
-  if (1 / scale < LEAST_PRINT_PIXELS) {
-    throw new Error(`the photo ${src} is ${image.naturalWidth} x ${image.naturalHeight}, too small to stay sharp on a card: choose one of at least `
-                    + `${Math.ceil(box.width * LEAST_PRINT_PIXELS)} x ${Math.ceil(box.height * LEAST_PRINT_PIXELS)}`);
-  }
-  const left = face ? clamp((face.x + face.w / 2) * image.naturalWidth - wide / 2, 0, image.naturalWidth - wide) : (image.naturalWidth - wide) / 2;
-  const top = face ? clamp((face.y + face.h / 2) * image.naturalHeight - high * 0.4, 0, image.naturalHeight - high) : (image.naturalHeight - high) * 0.3;
-
-  return [left, top, wide, high];
-}
 async function printFace(card, seed) {
   const still = makeCanvas(PRINT.width, PRINT.height), pen = still.getContext("2d");
   roundCard(pen);
@@ -193,7 +182,7 @@ async function printFace(card, seed) {
     pen.roundRect(PHOTO.left, PHOTO.top, wide, photoHigh, PHOTO.corner);
     pen.clip();
     pen.imageSmoothingQuality = "high";
-    pen.drawImage(image, ...placePhoto({image, faceList: card.faceList || [], src: card.src}, box), PHOTO.left, PHOTO.top, wide, photoHigh);
+    pen.drawImage(image, ...placePhoto({image, faceList: card.faceList, src: card.src}, box, {leastPixels: LEAST_PRINT_PIXELS, place: "on a card"}), PHOTO.left, PHOTO.top, wide, photoHigh);
     pen.restore();
     pen.strokeStyle = "rgba(60,44,30,0.55)";
     pen.lineWidth = 3;

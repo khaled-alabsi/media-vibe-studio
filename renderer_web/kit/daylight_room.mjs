@@ -24,6 +24,20 @@ export async function loadImage(address) {
   return image;
 }
 
+// The part of a photo that fills a box, with the first face whole: [left, top, width, height] in the photo's pixels. A photo with fewer than `leastPixels`
+// of its own for one of the box is refused; `place` says where it would lose its sharpness ("on a card").
+export function placePhoto({image, faceList = [], src}, box, {leastPixels, place}) {
+  const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight), wide = box.width / scale, high = box.height / scale, face = faceList[0];
+  if (1 / scale < leastPixels) {
+    throw new Error(`the photo ${src} is ${image.naturalWidth} x ${image.naturalHeight}, too small to stay sharp ${place}: choose one of at least `
+                    + `${Math.ceil(box.width * leastPixels)} x ${Math.ceil(box.height * leastPixels)}`);
+  }
+  const left = face ? clamp((face.x + face.w / 2) * image.naturalWidth - wide / 2, 0, image.naturalWidth - wide) : (image.naturalWidth - wide) / 2;
+  const top = face ? clamp((face.y + face.h / 2) * image.naturalHeight - high * 0.4, 0, image.naturalHeight - high) : (image.naturalHeight - high) * 0.3;
+
+  return [left, top, wide, high];
+}
+
 // What falls through a tall window: panes with their bars, and the soft shade of a curtain at one side.
 function paintWindowLight() {
   const canvas = makeCanvas(512, 512), pen = canvas.getContext("2d");

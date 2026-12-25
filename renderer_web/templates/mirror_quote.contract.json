@@ -1,0 +1,52 @@
+{
+  "template": "mirror_quote",
+  "hint": "A person's own words written with greasepaint on a dressing room mirror while they are spoken",
+  "use_for": "the opening of a video that starts on a person's own words, in the dressing room mirror look: an old mirror stands on an actor's dressing table by day, the person's photo is in its glass, and under the face a stick of red greasepaint writes each word on the glass while the voice says it. No subtitles are burned over this scene, so the words stand once on the screen. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), the head large, and the words as they are spoken. In any other look use `transcript_quote`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "words"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A .jpg or .png file, seen in the mirror over the words",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a close photo of the person who said the words, with no paper rim round it; the glass shows a part a little wider than it is high, with the face whole, and it runs out into the empty glass under the chin"
+      },
+      "words": {
+        "title": "The person's words",
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 130,
+        "hint": "For example: I never wanted to be famous. I wanted to be great.",
+        "description": "the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"
+      },
+      "still": {
+        "title": "All the words at once, with no voice",
+        "type": "boolean",
+        "hint": "For the end of the video, where the words come back once",
+        "description": "true for the mirror that brings the words back at the end of the video: every word stands on the glass, nothing moves, and the narrator says nothing. Leave it out for the opening"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "write": {
+      "hint": "The stick starts to write the words",
+      "targets": "none",
+      "plays_once": true,
+      "does": "a stick of red greasepaint writes the person's words on the glass one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word"
+    }
+  },
+  "design_notes": [
+    "Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.",
+    "Take the photo in which the person's face is largest and looks out of the glass: they look at the viewer as into a mirror.",
+    "At the end of the video use the same photo and the same words with `still`."
+  ],
+  "example": {
+    "data": {"src": "sample:example-young-tall.jpg", "words": "I never wanted to be famous. I wanted to be great."},
+    "events": [{"animation": 1, "action": "write", "targets": []}]
+  }
+}
