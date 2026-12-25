@@ -1,0 +1,838 @@
+{
+  "name": "Who is actor, jewel case: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "black",
+  "concept": "who-is",
+  "videoStyle": "who-is-actor",
+  "taste": "jewel-case",
+  "tasteReason": "",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "drawingLook": "gold-sign",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s00-roles-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-best-known-work-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-best-known-work-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-best-known-work-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-9.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-death-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s00-roles",
+      "title": "Opening: the roles as cut stones with a gold sign",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "The video's first seconds: the roles a viewer may know the person from, the best known one last.",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "jewel_roles",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s00-roles-1.jpg",
+            "stone": "ruby",
+            "cut": "cushion"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s00-roles-2.jpg",
+            "stone": "sapphire",
+            "cut": "oval"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s00-roles-3.jpg",
+            "stone": "topaz",
+            "cut": "emerald"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s00-roles-4.jpg",
+            "stone": "amethyst",
+            "cut": "round"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s00-roles-5.jpg",
+            "stone": "diamond",
+            "cut": "hexagon"
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s00-roles-6.jpg",
+            "stone": "emerald",
+            "cut": "emerald"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 4,
+          "events": [
+            {
+              "action": "run",
+              "targets": [],
+              "seconds": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s01-opening",
+      "title": "Opening: the person's photos, out of the facets of a stone",
+      "titleIsDefault": true,
+      "context": "After the roles: the person's face, with the best known role, the surprising fact and the name.",
+      "turn": "from a role everybody knows, to the person behind it",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "jewel_photo",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s01-opening-1.jpg"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s01-opening-2.jpg",
+            "caption": "Full Name"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The best known role, by its name. The person's full name, inside the most surprising true fact.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.36
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.46
+            }
+          ],
+          "hold": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s02-life",
+      "title": "The life: one necklace, locket after locket",
+      "titleIsDefault": true,
+      "context": "Answers what the opening left open: where the person comes from, and how the work and the fame began.",
+      "turn": "from the beginning, to the hardest blow",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "jewel_necklace",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s02-life-1.jpg",
+            "year": 1900
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s02-life-2.jpg"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s02-life-3.jpg",
+            "caption": "Name or Work"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s02-life-4.jpg"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s02-life-5.jpg"
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s02-life-6.jpg"
+          },
+          {
+            "id": "frame-7",
+            "src": "resource:template-s02-life-7.jpg",
+            "caption": "Name or Work"
+          },
+          {
+            "id": "frame-8",
+            "src": "resource:template-s02-life-8.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Where and when the person was born, joined to what the opening left open.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.42
+            }
+          ]
+        },
+        {
+          "words": "The first part, and what the person does in it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The work that made the person known, by its title, and what it cost.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.12
+            }
+          ]
+        },
+        {
+          "words": "What the fame did to the person's private life.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The first trouble, with the name of whoever caused it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Who came next, and the children by name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-6"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The hardest blow, how it happened, and what it did to the person.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-7"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-7"
+              ],
+              "at": 0.27
+            },
+            {
+              "action": "show",
+              "targets": [
+                "frame-8"
+              ],
+              "at": 0.56
+            },
+            {
+              "action": "whole",
+              "targets": [],
+              "at": 0.93
+            }
+          ],
+          "hold": 3
+        }
+      ]
+    },
+    {
+      "id": "s03-best-known-work",
+      "title": "The best known work",
+      "titleIsDefault": true,
+      "context": "Takes up what the life left open: what the fame was worth, and the work it led to.",
+      "turn": "from the height of the fame, to what it brought on",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "jewel_photo",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s03-best-known-work-1.jpg"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s03-best-known-work-2.jpg",
+            "caption": "Full Name"
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s03-best-known-work-3.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "How the person got the part, and one detail of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the work is about, who the person is in it, and whom they met there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.44
+            }
+          ]
+        },
+        {
+          "words": "What came of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s04-turning-point",
+      "title": "The turning point: the second necklace",
+      "titleIsDefault": true,
+      "context": "Takes up what the best known work left open, and leads to what the person did with the fame.",
+      "turn": "from what the fame took, to what the person gave with it",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "jewel_necklace",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s04-turning-point-1.jpg"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s04-turning-point-2.jpg"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s04-turning-point-3.jpg"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s04-turning-point-4.jpg"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s04-turning-point-5.jpg"
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s04-turning-point-6.jpg",
+            "year": 1900
+          },
+          {
+            "id": "frame-7",
+            "src": "resource:template-s04-turning-point-7.jpg",
+            "caption": "Full Name"
+          },
+          {
+            "id": "frame-8",
+            "src": "resource:template-s04-turning-point-8.jpg"
+          },
+          {
+            "id": "frame-9",
+            "src": "resource:template-s04-turning-point-9.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What happened next, and the second known work with what it is about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.4
+            }
+          ]
+        },
+        {
+          "words": "What the person did for that work, and the award it won.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "What went wrong, and what stayed.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "The year the person decided something, and what.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-6"
+              ],
+              "at": 0.17
+            }
+          ]
+        },
+        {
+          "words": "What stood in the way, and the event that changed it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-7"
+              ],
+              "at": 0.15
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-7"
+              ],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "The choice, and what could be lost.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-8"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the person did, step by step.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-9"
+              ],
+              "at": 0.18
+            }
+          ]
+        },
+        {
+          "words": "What came of it for others.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "whole",
+              "targets": [],
+              "at": 0.05
+            }
+          ],
+          "hold": 1.0
+        }
+      ]
+    },
+    {
+      "id": "s05-quote",
+      "title": "A quote, engraved in an open locket",
+      "titleIsDefault": true,
+      "context": "The story the quote belongs to was just told: say what it is about, when and where it was said.",
+      "turn": "from what happened, to what the person says to it",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "jewel_quote",
+      "data": {
+        "src": "resource:template-s05-quote-1.jpg",
+        "text": "The quote, word for word."
+      },
+      "animations": [
+        {
+          "words": "When and to whom the person said this, and what about. Then the quote, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.32,
+              "seconds": 6
+            }
+          ],
+          "hold": 1.2
+        }
+      ]
+    },
+    {
+      "id": "s06-death",
+      "title": "The death, only when the person died",
+      "titleIsDefault": true,
+      "context": "The last event of the life; only the closing question's own scene may follow.",
+      "turn": "from the words of the quote, to what the person left behind",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "jewel_farewell",
+      "data": {
+        "src": "resource:template-s06-death-1.jpg",
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000
+      },
+      "animations": [
+        {
+          "words": "What the person still did in the last years. When and of what the person died, and who was there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.58,
+              "seconds": 2.6
+            }
+          ],
+          "hold": 1
+        }
+      ]
+    },
+    {
+      "id": "s07-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "After the death: a pause on the person's last good photo, then the closing question alone.",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s07-question-1.jpg",
+        "face": {
+          "x": 0.186,
+          "y": 0.3018,
+          "w": 0.5969,
+          "h": 0.4698
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question to the viewer for the comments, such as their favourite film of the person.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 2.6
+        }
+      ]
+    }
+  ]
+}

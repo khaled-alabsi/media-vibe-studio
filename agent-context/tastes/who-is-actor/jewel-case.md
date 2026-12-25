@@ -24,8 +24,8 @@ Not for: fighters and action heroes, comedy, a plain or poor life with no glamou
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
 else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Start a new video of this taste as a copy of its template when `agent-context/styles/examples/who-is-actor/tastes/jewel-case/`
-holds one, and before that as a copy of the film set taste's template with the tools below in its scenes.
+Example and template: `agent-context/styles/examples/who-is-actor/tastes/jewel-case/` (`README.md` lists them). Start a new video
+of this taste as a copy of that folder's `template/`, never of the style's own template.
 
 The owner, of the draft this taste was built from: "Wow", then "I love how creative you are."
 
