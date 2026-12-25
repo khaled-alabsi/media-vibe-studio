@@ -221,6 +221,36 @@ def test_a_video_on_another_youtube_channel_is_marked_and_stands_last():
                   text)
 
 
+def test_a_video_public_on_another_channel_since_an_earlier_day_is_held_back_defect():
+    # Defect: a Short public on the other channel since the day before lost its mark, and would have gone up on this channel too.
+    # Fix: the marks come from the channels' whole lists of videos, not from the upload record, which holds today and later only.
+    script = _load_script()
+    if script is None:
+        return
+    script.LIST_PATH = script.TEXT_FOLDER / "list.json"
+    script.PROGRESS_PATH = script.TEXT_FOLDER / "progress" / "TASK.md"
+    empty_dict = {"file": "a.mp4", "public_at": None, "video_id": None, "has_thumbnail": False, "has_playlists": False}
+    script.save_rows(row_list=[{**empty_dict, "video": "a", "song": "Venom", "shape": shape} for shape in ("long", "short")])
+    video = {"id": "old-short",
+             "snippet": {"title": "Venom - PJ ABSI", "description": "text", "publishedAt": "2020-01-01T00:00:00Z"},
+             "status": {"privacyStatus": "public"},
+             "contentDetails": {"duration": "PT3M"},
+             "fileDetails": {"videoStreams": [{"heightPixels": "1920", "widthPixels": "1080"}]}}
+    old_record_path, old_function = script.upload_schedule.RECORD_PATH, script.upload_schedule.read_youtube_videos
+    script.upload_schedule.RECORD_PATH = script.TEXT_FOLDER / "schedule.json"
+    script.upload_schedule.RECORD_PATH.write_text('{"entries": []}', encoding="utf-8")
+    script.upload_schedule.read_youtube_videos = lambda channel_name, program_folder: [video] if channel_name == "media-vibe-studios" else []
+    try:
+        script.sort_list(new_row_list=[])
+    finally:
+        script.upload_schedule.RECORD_PATH, script.upload_schedule.read_youtube_videos = old_record_path, old_function
+
+    link_dict = {row["shape"]: (row["elsewhere"] or {}).get("link") for row in script.load_rows()}
+    harness.check("the short is held back and the long video is not",
+                  link_dict == {"long": None, "short": "https://www.youtube.com/watch?v=old-short"},
+                  str(link_dict))
+
+
 def test_a_picture_too_large_for_youtube_becomes_a_smaller_jpg():
     script = _load_script()
     if script is None:

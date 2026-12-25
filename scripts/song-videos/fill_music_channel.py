@@ -8,7 +8,8 @@ Usage, from the program folder:
       YouTube channel is marked and never uploaded here: the same video never stands on two YouTube channels. A new song
       whose title is in internal/works/song-visualizer/songs-for-media-vibe-studios.json stays out of the list.
   .venv/bin/python scripts/song-videos/fill_music_channel.py order
-      Marks those videos anew from the upload record and orders the list, without reading the PC. It may run beside an upload.
+      Marks those videos anew from the other channels' whole lists of videos and orders the list, without reading the PC. It
+      may run beside an upload.
   .venv/bin/python scripts/song-videos/fill_music_channel.py upload [--count 10]
       Uploads the next videos of the list, each pair planned 6 hours after the last planned one, and writes each link into
       the list the moment YouTube gives it. It stops at YouTube's first refusal.
@@ -246,10 +247,24 @@ def change_list(change: Callable[[list[dict]], list[dict]]) -> None:
         save_rows(row_list=change(load_rows()))
 
 
-def sort_list(new_row_list: list[dict]) -> None:
-    """Add the new videos, mark each one that stays on another channel by the upload record, and put the list in its order."""
+def read_other_channel_videos() -> tuple[list[dict], dict[str, str]]:
+    """Every video of the other YouTube channels, the ones public for long too, and each video's text by its id."""
 
-    entry_list = json.loads(upload_schedule.RECORD_PATH.read_text(encoding="utf-8"))["entries"]
+    times_dict = json.loads(upload_schedule.TIMES_PATH.read_text(encoding="utf-8"))
+    entry_list, description_dict = [], {}
+    for channel_name, channel_dict in times_dict["channels"].items():
+        if channel_dict["platform"] == "youtube" and channel_name != CHANNEL_NAME:
+            video_list = upload_schedule.read_youtube_videos(channel_name=channel_name, program_folder=PROGRAM_FOLDER)
+            entry_list += upload_schedule.build_youtube_entry_list(channel_name=channel_name, video_list=video_list)
+            description_dict.update({video["id"]: video["snippet"]["description"] for video in video_list})
+
+    return entry_list, description_dict
+
+
+def sort_list(new_row_list: list[dict]) -> None:
+    """Add the new videos, mark each one that is on another YouTube channel now, and put the list in its order."""
+
+    entry_list, _ = read_other_channel_videos()              # never the upload record: it drops a video once its public day is over
     change_list(change=lambda row_list: order_rows(row_list=mark_videos_elsewhere(
         row_list=merge_rows(old_row_list=row_list, new_row_list=new_row_list),
         entry_list=entry_list)))
@@ -415,17 +430,11 @@ def advertise_on_other_channels() -> None:
     """Every song video on another YouTube channel advertises this one: its text opens with this channel's name and address."""
 
     advertising_line = json.loads(CHANNELS_PATH.read_text(encoding="utf-8"))[CHANNEL_NAME]["advertising_line"]
-    times_dict = json.loads(upload_schedule.TIMES_PATH.read_text(encoding="utf-8"))
-    entry_list, snippet_dict = [], {}
-    for channel_name, channel_dict in times_dict["channels"].items():
-        if channel_dict["platform"] == "youtube" and channel_name != CHANNEL_NAME:
-            video_list = upload_schedule.read_youtube_videos(channel_name=channel_name, program_folder=PROGRAM_FOLDER)
-            entry_list += upload_schedule.build_youtube_entry_list(channel_name=channel_name, video_list=video_list)
-            snippet_dict.update({video["id"]: video["snippet"] for video in video_list})
+    entry_list, description_dict = read_other_channel_videos()
     song_video_list = find_song_videos(row_list=load_rows(), entry_list=entry_list)
     changed_count = 0
     for entry in song_video_list:
-        description = snippet_dict[entry["id"]]["description"]
+        description = description_dict[entry["id"]]
         if advertising_line not in description:
             update_text(channel_name=entry["channel"],
                         video_id=entry["id"],
