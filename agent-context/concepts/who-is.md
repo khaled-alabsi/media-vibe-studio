@@ -702,6 +702,15 @@ you found: the scene, the old words, what was wrong, the new words.
   music, makes it equally loud from start to end, refuses a track with a silent part, and puts it into the sound library.
   The owner, of a story of deaths over a warm, mysterious track made
   for an actor of fantasy series: "Background music dont fit to the sad video".
+- **When the person sang or played and a free recording of it was found, their own music is the background music.** Write the
+  files into the project as `musicRecordings` (`["resource:<file>", ...]`):
+  - One recording: a line plays its best part at full sound (`recording: resource:<file>@<from>-<to>`), and from there on the same
+    recording goes on quietly under the narrator to the video's end. The `music` track made for the video plays before it.
+  - Two or more: they are the background music of the whole video, one after the other, and `music` stays "".
+  - A speech, an interview or a play's text is never background music, since two voices speak at once.
+  The owner, of a tenor's video that played his song once: "I noticed you find a free audio. A song for the character. And that is
+  very very nice ... the first time you play it in the video, just leave it and make it converted to background music", and "where
+  there is more than one ... you can make the whole video background music from this audio".
   No sound effects. The owner: "never use the hoosh sound effect". Leave `soundSet` out of the project: the build lays no
   effect on what moves in any video of this concept, and refuses a project that asks for a set. The owner, of a video
   built with no music:
@@ -808,6 +817,9 @@ you found: the scene, the old words, what was wrong, the new words.
      true fact of the note it shows, for the story step. It still counts as found.
   4. Write one line into this step's file: `Recording of the person: media/<file>`, or `Recording of the person: none,
      searched <each place with the words you typed>`. The build reads it.
+     When the person sang or played, search every free recording of their music too, and write one line for each you keep:
+     `Music of the person: media/<file>`. It becomes the video's background music ("Voice"), and the build refuses a video
+     that leaves one out.
   5. When the person has another finished video, take another film, or other seconds of the same one.
 - Read the research note, the ranked events and the media list, and find each event with little or no usable media.
 - Go through those events in the order of the ranking, the `must` events and the highest scores first. Search nothing more
@@ -1017,6 +1029,9 @@ touches, look at those scenes, and send the video.
 
 - Refuse as `major` music that does not fit the story: read the track's `mood` in `assets/sound/index.json` beside the one word
   for the story's feeling, and refuse a track made for another person, or one of 30 seconds that repeats under the whole video.
+- Refuse as `major` a video of a singer or a musician whose song stops after its own scene: when `flow/research-enhancement.md`
+  names `Music of the person`, listen ten seconds after the song's scene, or in three scenes when two recordings or more are
+  named, and hear the person's own music quietly under the narrator, with every spoken word clear.
 - Refuse as `major` a sound effect on what moves (a whoosh as a scene opens or a photo slides in, a ding, a pin drop): read
   `soundSet` in the build folder's `direction.json`, which is `none`, and listen to the first two seconds of three scenes.
 - Refuse as `major` a video about a person with no film and no sound of them when `flow/research-enhancement.md` names one, or

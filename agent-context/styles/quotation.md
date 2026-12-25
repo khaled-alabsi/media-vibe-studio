@@ -34,7 +34,9 @@ Every video of this style:
 - Holds a film or a sound of the person whenever one exists that may legally be used: their own voice in place of a narrator's
   line, or a film clip of them filling the frame. The build refuses a video that leaves a found one out, and one whose search
   nobody wrote down. The owner: "The quotation style ... must: if available, is there an audio or video clip, they should be
-  embedded."
+  embedded." A singer's or a musician's own free recording goes on quietly as the background music after its scene
+  (the concept's "Voice"). ❌ Caruso's aria from 1920 plays for 12 seconds, then the made music comes back. ✅ The aria goes on
+  under the narrator to the end.
 - Has one plain voice from the first word to the last: the narrator acts no feeling, in the person's quoted words neither.
 - Shows the wind effect (the blurred sweep to the next photo) at most once, best never.
 - Is a tall YouTube Short of about 170 seconds, never 180 or more, in English.

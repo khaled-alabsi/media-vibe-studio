@@ -22,7 +22,8 @@ VERSION_FILE = "version-of.md"                                # names the finish
 RECORDING_SETTING = "person_recording_played"                 # a level's design setting: a free recording of the person is in the video when one exists
 MEDIA_STEP = "research-enhancement"                           # the step whose file says which recording was found, or where it was searched
 RECORDING_PATTERN = re.compile(r"^[-*\s]*recording of the person:\s*(\S.*)$", re.IGNORECASE | re.MULTILINE)
-NO_RECORDING_PATTERN = re.compile(r"none\W+searched\s+\S+\s+\S+", re.IGNORECASE)
+MUSIC_PATTERN = re.compile(r"^[-*\s]*music of the person:\s*(\S.*)$", re.IGNORECASE | re.MULTILINE)      # a free song or piece of theirs, one line each
+NO_RECORDING_PATTERN =re.compile(r"none\W+searched\s+\S+\s+\S+", re.IGNORECASE)
 
 
 def _list_needed_steps(workflow: CompiledWorkflowSpec,
@@ -52,6 +53,29 @@ def _find_words_check_refusal(check_text: str,
     return ""
 
 
+def _read_file_name(line: str) -> str:
+    """Give me the file a line of the research step's file opens with, without its folder and its quotes."""
+
+    return line.strip().strip("`").split()[0].strip("`,;").rsplit("/", maxsplit=1)[-1]
+
+
+def _find_music_refusal(research_text: str,
+                        shown_name: str,
+                        project: dict) -> str:
+    """Give me which of the person's free songs the video does not play as its background music, in one sentence; empty when it
+    plays each one the research step's file names, or the file names none."""
+
+    playing_text = json.dumps(project.get("musicRecordings") or [], ensure_ascii=False)
+    file_name_list = [_read_file_name(line) for line in MUSIC_PATTERN.findall(research_text) if not line.lower().startswith("none")]
+    missing_list = [file_name for file_name in file_name_list if file_name not in playing_text]
+    if not missing_list:
+        return ""
+
+    return (f"the person's own music {', '.join(missing_list)} ({shown_name}) is not the video's background music: name each file in the "
+            "project's `musicRecordings` (`resource:<file>`); one alone goes on quietly after the line that plays it, two or more play "
+            "under the whole video")
+
+
 def _find_recording_refusal(research_text: str,
                             shown_name: str,
                             project: dict) -> str:
@@ -67,7 +91,7 @@ def _find_recording_refusal(research_text: str,
     if found.lower().startswith("none"):
         return "" if NO_RECORDING_PATTERN.match(found) else (f"{shown_name} says no recording of the person was found, and not where it "
                                                              "was searched: write \"none, searched <the places and the words>\"")
-    file_name = found.strip("`").split()[0].strip("`,;").rsplit("/", maxsplit=1)[-1]
+    file_name = _read_file_name(found)
     if file_name not in json.dumps(project, ensure_ascii=False):
         return (f"the recording of the person {file_name!r} ({shown_name}) is not in the video: play its picture in a scene, or its "
                 "sound in place of a narrator's line (`recording`)")
@@ -115,10 +139,10 @@ def list_refusals(workflow: CompiledWorkflowSpec,
                             f"{STEP_FILE_SUFFIX}`. A new version of a finished video needs none: name that video's file, "
                             f"seen from the project's folder, in `{STEP_FILES_DIR}/{VERSION_FILE}`")
     if workflow.design.get(RECORDING_SETTING) and text_dict.get(MEDIA_STEP):
-        recording_refusal = _find_recording_refusal(research_text=text_dict[MEDIA_STEP],
-                                                    shown_name=f"{STEP_FILES_DIR}/{MEDIA_STEP}{STEP_FILE_SUFFIX}",
-                                                    project=project)
-        refusal_list += [recording_refusal] if recording_refusal else []
+        shown_name = f"{STEP_FILES_DIR}/{MEDIA_STEP}{STEP_FILE_SUFFIX}"
+        recording_refusal = _find_recording_refusal(research_text=text_dict[MEDIA_STEP], shown_name=shown_name, project=project)
+        music_refusal = _find_music_refusal(research_text=text_dict[MEDIA_STEP], shown_name=shown_name, project=project)
+        refusal_list += [refusal for refusal in (recording_refusal, music_refusal) if refusal]
     if text_dict.get(WORDS_CHECK_STEP):
         words_refusal = _find_words_check_refusal(check_text=text_dict[WORDS_CHECK_STEP],
                                                   shown_name=f"{STEP_FILES_DIR}/{WORDS_CHECK_STEP}{STEP_FILE_SUFFIX}")

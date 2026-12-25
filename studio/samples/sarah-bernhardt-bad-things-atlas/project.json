@@ -1,0 +1,1071 @@
+{
+ "name": "Sarah Bernhardt: the public likes to believe bad things (quotation), The Atlas of Everything, German subtitles",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "sarah-bernhardt-proud-waltz-piano",
+ "thread": "She wanted to be known as she was, but people believed the bad stories about her; so she gave her word, left her theatre, and learned that bad stories even sell tickets.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Sarah Bernhardt's words over her portrait, before anything is said about them.",
+   "turn": "from a famous name, to a woman people talk about",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:s01-opening.jpg",
+    "face": {
+     "x": 0.2,
+     "y": 0.05,
+     "w": 0.58,
+     "h": 0.46
+    },
+    "words": "... the public likes to believe bad things about any one, as these are always more amusing than the good things."
+   },
+   "animations": [
+    {
+     "words": "\"... the public likes to believe bad things about any one, as these are always more amusing than the good things.\"",
+     "subtitle": "„... die Leute glauben gern Schlechtes über andere, denn das ist immer unterhaltsamer als das Gute.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who wrote it, and the bridge",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them and when, and whose bad things they were.",
+   "turn": "from words with no owner, to a woman with stories told about her",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:s18-fur-coat-1880.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:s02-hand-at-cheek.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "sarah",
+      "x": 0.27,
+      "y": 0.03,
+      "w": 0.4,
+      "h": 0.24,
+      "person": true,
+      "note": "Sarah Bernhardt"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "These words stand in the memoirs of the French actress Sarah Bernhardt, from nineteen oh seven.",
+     "subtitle": "Diese Worte stehen in den Memoiren der französischen Schauspielerin Sarah Bernhardt von 1907.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the public likes to believe bad things"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "sarah"
+       ],
+       "at": 0.17
+      }
+     ]
+    },
+    {
+     "words": "The bad things were stories about herself. This story shows which were true.",
+     "subtitle": "Das Schlechte waren Geschichten über sie selbst. Diese Geschichte zeigt, welche davon stimmten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "These words"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-coffin",
+   "title": "The coffin",
+   "titleIsDefault": true,
+   "context": "The bridge asked which stories were true; now the strangest one, from her Paris bedroom in the 1870s.",
+   "turn": "from care for a sister, to blame in the papers",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "profile",
+      "kind": "photo",
+      "src": "resource:s03-profile.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.35
+     },
+     {
+      "id": "coffin",
+      "kind": "photo",
+      "src": "resource:s04-coffin.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.6
+     },
+     {
+      "id": "sister",
+      "kind": "photo",
+      "src": "resource:n01-sister.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "manicurist",
+      "kind": "photo",
+      "src": "resource:n02-manicurist.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "grief",
+      "kind": "photo",
+      "src": "resource:s07-hernani.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "The strangest one was true. In the eighteen seventies, a coffin stood in her small Paris bedroom.",
+     "subtitle": "Die seltsamste stimmte. In den 1870er Jahren stand in ihrem kleinen Pariser Schlafzimmer ein Sarg.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "which were true"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "profile"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "coffin"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "Her sister Régina had a weak chest, and in Sarah's bed she lay dying.",
+     "subtitle": "Ihre Schwester Régina war lungenkrank und lag in Sarahs Bett im Sterben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her small Paris bedroom"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sister"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So Sarah slept in the coffin beside her. A manicurist saw Sarah in it and ran off screaming.",
+     "subtitle": "Deshalb schlief Sarah im Sarg neben ihr. Eine Nagelpflegerin sah Sarah darin und lief schreiend davon.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "in Sarah's bed she lay dying"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "coffin"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "manicurist"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "Régina died, and Sarah fell ill with grief. The papers blamed her, since undertakers had found two coffins.",
+     "subtitle": "Régina starb, und Sarah wurde krank vor Trauer. Die Zeitungen machten ihr Vorwürfe, weil die Bestatter zwei Särge gefunden hatten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Sarah slept in the coffin"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "grief"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "profile"
+       ],
+       "at": 0.46
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-london",
+   "title": "The invented stories",
+   "titleIsDefault": true,
+   "context": "The coffin was true and the papers blamed her; now London in June 1879, where the papers invented stories.",
+   "turn": "from one missed afternoon, to a scandal",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "crop",
+      "src": "resource:s06-riding-crop.jpg",
+      "keep": {
+       "x": 0.14,
+       "y": 0.08,
+       "w": 0.7,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "hall",
+      "src": "resource:t01-gaiety.jpg"
+     },
+     {
+      "id": "ill",
+      "src": "resource:s20-head-in-hands.jpg",
+      "keep": {
+       "x": 0.1,
+       "y": 0.04,
+       "w": 0.74,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "hall-again",
+      "src": "resource:t01-gaiety.jpg"
+     },
+     {
+      "id": "figaro",
+      "src": "resource:t04-figaro.jpg",
+      "caption": "Le Figaro, Paris"
+     },
+     {
+      "id": "crop-again",
+      "src": "resource:s06-riding-crop.jpg",
+      "keep": {
+       "x": 0.14,
+       "y": 0.08,
+       "w": 0.7,
+       "h": 0.6
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But other stories were not true. Sarah was acting in London in June eighteen seventy-nine.",
+     "subtitle": "Doch andere Geschichten stimmten nicht. Im Juni 1879 spielte Sarah in London Theater.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The papers blamed her"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "crop"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "hall"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "One afternoon she was too ill to play, and many people wanted their money back.",
+     "subtitle": "An einem Nachmittag war sie zu krank zum Spielen, und viele wollten ihr Geld zurück.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Sarah was acting in London"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "ill"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "hall-again"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "Journalists from Paris then claimed she showed herself dressed as a man, for a shilling.",
+     "subtitle": "Pariser Journalisten behaupteten dann, sie zeige sich für einen Schilling als Mann verkleidet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "many people wanted their money back"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "figaro"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "figaro"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "It was said that she smoked huge cigars and fenced in her garden.",
+     "subtitle": "Es hieß, sie rauche riesige Zigarren und fechte in ihrem Garten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "then claimed"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "crop-again"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-tailor",
+   "title": "The people who believed it",
+   "titleIsDefault": true,
+   "context": "The papers had invented a scandal; now who believed it, and the word of honour she sent to Paris.",
+   "turn": "from a joke in the papers, to a word of honour",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:s02-hand-at-cheek.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:n04-tailor.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:s08-white-fur.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:n05-telegram.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "Friends told Sarah that nobody could believe stories like these. But an English tailor did.",
+     "subtitle": "Freunde sagten Sarah, niemand könne solche Geschichten glauben. Doch ein englischer Schneider glaubte sie.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she smoked huge cigars"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He offered her a hundred pounds to wear his coat as a man. Others sent boxes of cigars.",
+     "subtitle": "Er bot ihr hundert Pfund, wenn sie als Mann seinen Mantel trage. Andere schickten ihr Kisten mit Zigarren.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "an English tailor did"
+     },
+     "events": []
+    },
+    {
+     "words": "So she telegraphed these words to a newspaper in Paris.",
+     "subtitle": "Deshalb telegrafierte sie diese Worte an eine Pariser Zeitung:",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Others sent boxes of cigars"
+     },
+     "events": []
+    },
+    {
+     "words": "\"I give you my word of honour that I have never dressed as a man here in London.\"",
+     "subtitle": "„Ich gebe Ihnen mein Ehrenwort, dass ich mich hier in London nie als Mann verkleidet habe.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she telegraphed these words"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-america",
+   "title": "America, and Hamlet",
+   "titleIsDefault": true,
+   "context": "She gave her word of honour, but the bad stories followed her; now why she left Paris in 1880, what bad stories did in America, and her Hamlet of 1899.",
+   "turn": "from a woman hurt by bad stories, to one who fills theatres and plays the man of the old lie",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "theatre",
+      "src": "resource:t02-comedie.jpg"
+     },
+     {
+      "id": "not-ready",
+      "src": "resource:s16-fedora.jpg",
+      "keep": {
+       "x": 0.18,
+       "y": 0.0,
+       "w": 0.7,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "mocked",
+      "src": "resource:s07-hernani.jpg",
+      "keep": {
+       "x": 0.16,
+       "y": 0.16,
+       "w": 0.66,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "tour",
+      "src": "resource:s18-fur-coat-1880.jpg",
+      "keep": {
+       "x": 0.16,
+       "y": 0.02,
+       "w": 0.68,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "curtain",
+      "src": "resource:s19-lace-1880.jpg",
+      "keep": {
+       "x": 0.2,
+       "y": 0.03,
+       "w": 0.72,
+       "h": 0.7
+      }
+     },
+     {
+      "id": "play",
+      "src": "resource:s10-froufrou.jpg",
+      "keep": {
+       "x": 0.24,
+       "y": 0.0,
+       "w": 0.66,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "poster",
+      "src": "resource:s21-hamlet-poster.jpg",
+      "still": true
+     },
+     {
+      "id": "hamlet",
+      "src": "resource:s12-her-hamlet.jpg",
+      "keep": {
+       "x": 0.14,
+       "y": 0.05,
+       "w": 0.72,
+       "h": 0.6
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But the bad stories followed her. In eighteen eighty, her theatre in Paris made her play before she was ready.",
+     "subtitle": "Doch die schlechten Geschichten folgten ihr. 1880 musste sie an ihrem Pariser Theater spielen, ehe sie bereit war.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "I give you my word of honour"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "theatre"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "not-ready"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "A critic mocked her, so she left and toured America.",
+     "subtitle": "Ein Kritiker verspottete sie. Da kündigte sie und ging auf Tournee durch Amerika.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "made her play before she was ready"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "mocked"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "tour"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "There, a bishop in Chicago preached against her. It was good advertising, so her manager sent him two hundred dollars for the poor.",
+     "subtitle": "Dort predigte ein Bischof in Chicago gegen sie. Das war gute Werbung, also schickte ihr Manager ihm zweihundert Dollar für die Armen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "toured America"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "curtain"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "play"
+       ],
+       "at": 0.38
+      }
+     ]
+    },
+    {
+     "words": "Twenty years after the stories in London, Sarah did dress as a man. She played Hamlet.",
+     "subtitle": "Zwanzig Jahre nach den Geschichten in London verkleidete sich Sarah wirklich als Mann. Sie spielte Hamlet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "good advertising"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hamlet"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "poster"
+       ],
+       "at": 0.7
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-film",
+   "title": "The film",
+   "titleIsDefault": true,
+   "context": "She played Hamlet, as was just said; now the film of 1900 that shows her in the part.",
+   "turn": "from a lie about her, to a role the whole world can see",
+   "style": "black",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:hamlet-duel-1900.mp4",
+    "recording_width": 952,
+    "recording_height": 494,
+    "layout": "tv",
+    "clip_start": 4.0,
+    "speed": 1.0,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "In this film of nineteen hundred, she fences in Hamlet's last duel.",
+     "subtitle": "In diesem Film von 1900 ficht sie in Hamlets letztem Duell.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "She played Hamlet"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "",
+     "seconds": 4.5,
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-end",
+   "title": "The end",
+   "titleIsDefault": true,
+   "context": "The film of 1900 just showed her; now the film she could not finish, and her death in March 1923.",
+   "turn": "from an actress at work, to her death",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:s17-in-the-street.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.45
+     },
+     {
+      "id": "calm",
+      "kind": "photo",
+      "src": "resource:s13-carried-1922.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.25
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "In March nineteen twenty-three, while making another film, she collapsed.",
+     "subtitle": "Im März 1923 brach sie bei der Arbeit an einem weiteren Film zusammen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "this film"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Days later, in her son's arms, she died of kidney failure.",
+     "subtitle": "Wenige Tage später starb sie in den Armen ihres Sohnes an Nierenversagen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "she collapsed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "calm"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-why",
+   "title": "Why the words were written",
+   "titleIsDefault": true,
+   "context": "Her life was just told to its end; now what the lies of 1879 have to do with the words in her book of 1907.",
+   "turn": "from the end of a life, to the reason of the words",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "lies",
+      "src": "resource:s22-queen-1879.jpg",
+      "year": 1879
+     },
+     {
+      "id": "words",
+      "src": "resource:n07-words-1907.jpg",
+      "year": 1907
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In London, she had seen how gladly people believed lies about her. That is why she wrote those words.",
+     "subtitle": "In London hatte sie gesehen, wie gern die Leute Lügen über sie glaubten. Deshalb schrieb sie diese Worte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lies"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "words"
+       ],
+       "at": 0.62
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said which lesson the words hold; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a remark, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:s01-opening.jpg",
+    "face": {
+     "x": 0.2,
+     "y": 0.05,
+     "w": 0.58,
+     "h": 0.46
+    },
+    "words": "... the public likes to believe bad things about any one, as these are always more amusing than the good things.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 8.0,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the screen once more; now one question to the viewer about the same thing.",
+   "turn": "from her life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:s14-hat-1880.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.36,
+     "w": 0.38,
+     "h": 0.26
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When did you last believe a bad story about someone?",
+     "subtitle": "Wann haben Sie zuletzt eine schlechte Geschichte über jemanden geglaubt?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "s01-opening.jpg",
+   "credit": "Sarah Bernhardt, about 1880 (cut), W. and D. Downey, Musee Carnavalet, CC0, https://commons.wikimedia.org/wiki/File:Portrait_de_Rosine_Bernard,_dite_Sarah_Bernhardt_(1844-1923),_actrice,_PH24476.jpg"
+  },
+  {
+   "file": "s02-hand-at-cheek.jpg",
+   "credit": "Sarah Bernhardt (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Paul Nadar, public domain, https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt_by_Paul_Nadar_(crop).jpg"
+  },
+  {
+   "file": "s03-profile.jpg",
+   "credit": "Sarah Bernhardt, 1860s (cut), Delintraz, Musee Carnavalet, public domain, https://commons.wikimedia.org/wiki/File:Portrait_de_Sarah_Bernhardt_(1844-1923),_com%C3%A9dienne,_PH11071.jpg"
+  },
+  {
+   "file": "s04-coffin.jpg",
+   "credit": "Sarah Bernhardt in her coffin, about 1873 (cut), Melandri, public domain, https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt_in_her_coffin.jpg"
+  },
+  {
+   "file": "s06-riding-crop.jpg",
+   "credit": "Sarah Bernhardt with a riding crop, about 1880 (cut), W. and D. Downey, Musee Carnavalet, CC0, https://commons.wikimedia.org/wiki/File:Portrait_de_Rosine_Bernard,_dite_Sarah_Bernhardt_(1844-1923),_actrice,_PH24470.jpg"
+  },
+  {
+   "file": "s07-hernani.jpg",
+   "credit": "Sarah Bernhardt in Hernani, about 1877 (cut), Nadar, Musee Carnavalet, CC0, https://commons.wikimedia.org/wiki/File:Portrait_de_Rosine_Bernard,_dite_Sarah_Bernhardt_(1844-1923),_actrice_(Hernani),_PH24483.jpg"
+  },
+  {
+   "file": "s08-white-fur.jpg",
+   "credit": "Sarah Bernhardt in a white fur cape, about 1880 (cut), Atelier Nadar, Musee Carnavalet, CC0, https://commons.wikimedia.org/wiki/File:Portrait_de_Rosine_Bernard,_dite_Sarah_Bernhardt_(1844-1923),_actrice,_PH24477.jpg"
+  },
+  {
+   "file": "s10-froufrou.jpg",
+   "credit": "Sarah Bernhardt in Froufrou, 1880s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), W. and D. Downey, public domain, https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt,_Froufrou,_3695,_Photo_W._%26_D._Downey.jpg"
+  },
+  {
+   "file": "s12-her-hamlet.jpg",
+   "credit": "Sarah Bernhardt as Hamlet, 1899 (cut), photographer unnamed, public domain, https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt_as_Hamlet_1899.jpg"
+  },
+  {
+   "file": "s13-carried-1922.jpg",
+   "credit": "Sarah Bernhardt, 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unnamed, Nationaal Archief / Spaarnestad, public domain, https://commons.wikimedia.org/wiki/File:Actrice_Sarah_(Henri%C3%ABtte_Rosine)_Bernhardt_(1844-1923),_SFA022000205.jpg"
+  },
+  {
+   "file": "s14-hat-1880.jpg",
+   "credit": "Sarah Bernhardt, New York, 1880 (cut), Napoleon Sarony, Library of Congress LCCN 2005685633, public domain, https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt_LCCN2005685633.tif"
+  },
+  {
+   "file": "s16-fedora.jpg",
+   "credit": "Sarah Bernhardt in Fedora, 1882 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Nadar, public domain, https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt_F%C3%A9dora_Nadar_(cropped).jpg"
+  },
+  {
+   "file": "s17-in-the-street.jpg",
+   "credit": "Sarah Bernhardt, about 1910 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress LCCN 2014685347, public domain, https://commons.wikimedia.org/wiki/File:Sarah_Bernhart_LCCN2014685347.jpg"
+  },
+  {
+   "file": "s18-fur-coat-1880.jpg",
+   "credit": "Sarah Bernhardt, New York, 1880 (cut), Napoleon Sarony, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt_by_Sarony_cph.3b10337.jpg"
+  },
+  {
+   "file": "s19-lace-1880.jpg",
+   "credit": "Sarah Bernhardt, New York, 1880 (cut), Napoleon Sarony, Library of Congress LCCN 2005683956, public domain, https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt_-_Sarony,_New_York._LCCN2005683956.jpg"
+  },
+  {
+   "file": "s20-head-in-hands.jpg",
+   "credit": "Sarah Bernhardt in a stage role, 1896 (cut), photographer unnamed, Library of Congress LCCN 2002706521, public domain, https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt,_1844-1923_LCCN2002706521.jpg"
+  },
+  {
+   "file": "t01-gaiety.jpg",
+   "credit": "The Gaiety Theatre in London, 1868 (cut), engraver unnamed, public domain, https://commons.wikimedia.org/wiki/File:Gaiety-interior-1868.jpg"
+  },
+  {
+   "file": "t02-comedie.jpg",
+   "credit": "The Theatre-Francais in Paris, about 1900 (cut), photographer unnamed, Musee Carnavalet, CC0, https://commons.wikimedia.org/wiki/File:Le_Th%C3%A9%C3%A2tre-Fran%C3%A7ais,_1er_arrondissement,_Paris._PH57750.jpg"
+  },
+  {
+   "file": "n01-sister.jpg",
+   "credit": "Page 257 of My Double Life, 1907 (cut, lit), Sarah Bernhardt, public domain, https://archive.org/details/mydoublelifememo00bernuoft"
+  },
+  {
+   "file": "n02-manicurist.jpg",
+   "credit": "Page 258 of My Double Life, 1907 (cut, lit), Sarah Bernhardt, public domain, https://archive.org/details/mydoublelifememo00bernuoft"
+  },
+  {
+   "file": "t04-figaro.jpg",
+   "credit": "The house of Le Figaro in Paris, rue Drouot 26, 1877 (drawing, cut), Leymonnerye, Musee Carnavalet, CC0, https://commons.wikimedia.org/wiki/File:Figaro_rue_Drouot_26,_D.8021(30)(2).jpg"
+  },
+  {
+   "file": "s21-hamlet-poster.jpg",
+   "credit": "Poster for Hamlet at the Theatre Sarah Bernhardt, 1899 (cut), Alphonse Mucha, public domain, https://commons.wikimedia.org/wiki/File:Alfons_Mucha_-_1899_-_Hamlet.jpg"
+  },
+  {
+   "file": "n04-tailor.jpg",
+   "credit": "Page 321 of My Double Life, 1907 (cut, lit), Sarah Bernhardt, public domain, https://archive.org/details/mydoublelifememo00bernuoft"
+  },
+  {
+   "file": "n05-telegram.jpg",
+   "credit": "Page 321 of My Double Life, 1907 (cut, lit), Sarah Bernhardt, public domain, https://archive.org/details/mydoublelifememo00bernuoft"
+  },
+  {
+   "file": "s22-queen-1879.jpg",
+   "credit": "Sarah Bernhardt in Ruy Blas, 1879 (cut), photographer unnamed, public domain, https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt_Ruy_Blas_1879.jpg"
+  },
+  {
+   "file": "n07-words-1907.jpg",
+   "credit": "Page 321 of My Double Life, 1907 (cut, lit), Sarah Bernhardt, public domain, https://archive.org/details/mydoublelifememo00bernuoft"
+  },
+  {
+   "file": "hamlet-duel-1900.mp4",
+   "credit": "Le Duel d'Hamlet, 1900 (cut), Clement Maurice, public domain, https://archive.org/details/le-duel-d-hamlet-1900-directed-by-clement-maurice."
+  }
+ ],
+ "taste": "cinema",
+ "tasteReason": "A proud woman of the stage, larger than life, who laughed at the lies told about her: photos that fill the screen, a film reel and the real film of her duel as Hamlet carry it."
+}
