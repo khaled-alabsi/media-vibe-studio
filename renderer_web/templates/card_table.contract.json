@@ -1,0 +1,153 @@
+{
+  "template": "card_table",
+  "hint": "A story told with playing cards on a cloth: dealt, laid side by side, turned face down",
+  "use_for": "a part of a story told over photos, in the playing card look: a pale green cloth in the light of a window, and on it real cards with a photo each. A card is dealt alone (`deal`), a second one is laid beside it (`join`), leans on it (`lean`), leaves (`leave`) or is turned face down or up (`turn`); the camera comes near to one of two (`look`). Up to 14 empty cards are dealt face down as open fans (`fan`) and turned, every one blank (`reveal`), for people who never answered; the daylight goes (`dim`) and comes back (`light`). People are court cards that keep their rank and suit in the whole video; a place or a thing has none. Subtitles stand under the cards. Tall video only. One scene can hold a whole story, up to 32 cards. Needs photos as the request's pictures (`resource:<file>`). For a film clip use `footage_mix`; for photos on no cards use `footage_mix` or `year_ruler`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["cards"],
+    "properties": {
+      "cards": {
+        "title": "The cards",
+        "comes_with": "deal", "said_by": "deal, join, lean, leave, turn, look", "pull_hint": "",
+        "item_name": {"word": "Card", "boxes": ["id"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 32,
+        "description": "the cards in the order the voice tells them",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "Printed on the card's face",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures; the card shows a tall part of it, 2 wide to 3 high, with the face whole. Leave it out for a card that is empty"
+            },
+            "rank": {
+              "title": "The card's rank",
+              "type": "string",
+              "enum": ["K", "Q", "J", "A"],
+              "enum_titles": {"K": "King", "Q": "Queen", "J": "Jack", "A": "Ace"},
+              "description": "for a person: K for a man, Q for a woman, J for somebody young, the same on every card of that person. Leave it out for a place, a thing or several people"
+            },
+            "suit": {
+              "title": "The card's suit",
+              "type": "string",
+              "enum": ["spade", "heart", "diamond", "club"],
+              "enum_titles": {"spade": "Spades", "heart": "Hearts", "diamond": "Diamonds", "club": "Clubs"},
+              "default": "spade",
+              "description": "the suit of that person in the whole video; people who belong together share a colour. It shows only beside a rank"
+            },
+            "face_down": {
+              "title": "Lands face down",
+              "type": "boolean",
+              "hint": "Turn it over at the word that says who or what it is",
+              "description": "true: the card lands with its back up, and a `turn` shows its photo at the word that names it"
+            }
+          }
+        }
+      },
+      "fan_count": {
+        "title": "How many empty cards the fan holds",
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 14,
+        "hint": "For example: 14 friends",
+        "description": "the number the voice says, of people or things that never answered or are missing; up to 7 lie in one open fan, more in two. Only with `fan`"
+      }
+    }
+  },
+  "ids": {"card": "cards[].id"},
+  "actions": {
+    "deal": {
+      "hint": "The card is thrown on the cleared table",
+      "targets": "one card id",
+      "target_ids": "card",
+      "does": "whatever lies there is taken away and the card lands in the middle, large, as its word is said. The scene's first card is thrown at the scene's start"
+    },
+    "join": {
+      "hint": "The card is laid beside the one that lies there",
+      "targets": "one card id",
+      "target_ids": "card",
+      "does": "the card lands over the lying one and the camera shows both; when two lie there already, the upper one is taken first. A card that left can come back with it"
+    },
+    "lean": {
+      "hint": "The upper card leans on the other",
+      "targets": "one card id",
+      "target_ids": "card",
+      "does": "the upper of two cards slides down in 1.6 seconds until it touches the other and leans on it: for closeness. At least a second after its `join`"
+    },
+    "leave": {
+      "hint": "The card slides away out of the picture",
+      "targets": "one card id",
+      "target_ids": "card",
+      "does": "the card slides off the table in 1.7 seconds: for a journey or a parting; the other one stays where it lies"
+    },
+    "turn": {
+      "hint": "The card is turned over",
+      "targets": "one card id",
+      "target_ids": "card",
+      "does": "a card that lies face up is turned face down, slowly: for a death or an end; one that lies face down is turned up and shows its photo"
+    },
+    "look": {
+      "hint": "The camera comes near to one of two cards",
+      "targets": "one card id",
+      "target_ids": "card",
+      "does": "the camera comes near to the card, for a sentence about that person alone; the next `turn`, `lean` or `join` shows both again"
+    },
+    "fan": {
+      "hint": "Empty cards are dealt face down as open fans",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the table is cleared and `fan_count` cards are dealt face down, one every 0.16 seconds, as one or two open fans. Put it on the first word of the sentence that names the number"
+    },
+    "reveal": {
+      "hint": "The fan is turned over: every card is empty",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the cards of the fan are turned one after the other within 2 seconds, and nothing stands on any. At least 3.5 seconds after a `fan` of 14"
+    },
+    "dim": {
+      "hint": "The daylight goes",
+      "targets": "none",
+      "does": "the light on the table goes down to the last light of an evening in 3 seconds and stays so"
+    },
+    "light": {
+      "hint": "The daylight comes back",
+      "targets": "none",
+      "does": "the light on the table is full again after 1.6 seconds"
+    }
+  },
+  "design_notes": [
+    "What a card does says what happens: a card is turned face down only for a death or an end, leans only for closeness, leaves only for a journey or a parting. Where nothing of that happens, `deal` the next card.",
+    "Deal or join a new card at nearly every sentence: a table on which nothing moves for more than about 6 seconds needs a second card, a `look` or a shorter sentence.",
+    "A person keeps one rank and suit in the whole video, on every photo of them; a place, a thing or a page has none.",
+    "Use `face_down` for a person whose name comes a moment later: the card lands with its back up and is turned at the name.",
+    "No card ever lies on another photo. The fan is the one pile, and all its cards are empty.",
+    "Use `fan` and `reveal` once in a video, for a number of people the voice says and who never answered.",
+    "Let the light go once in a video, where the words themselves put it out or an evening ends."
+  ],
+  "example": {
+    "data": {
+      "cards": [
+        {"id": "son", "src": "sample:example-young-tall.jpg", "rank": "J", "suit": "spade"},
+        {"id": "mother", "src": "sample:example-later-tall.jpg", "rank": "Q", "suit": "heart", "face_down": true}
+      ],
+      "fan_count": 5
+    },
+    "events": [
+      {"animation": 1, "action": "deal", "targets": ["son"]},
+      {"animation": 1, "action": "join", "targets": ["mother"], "at": 0.6},
+      {"animation": 2, "action": "turn", "targets": ["mother"], "at": 0.2},
+      {"animation": 2, "action": "lean", "targets": ["mother"], "at": 0.7},
+      {"animation": 3, "action": "fan", "targets": []},
+      {"animation": 3, "action": "reveal", "targets": [], "at": 0.8}
+    ]
+  }
+}

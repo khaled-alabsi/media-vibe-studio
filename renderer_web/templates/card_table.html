@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>card_table</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A story told with playing cards that lie on a cloth: every card is drawn in the canvas. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #8fa08c; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {cards: [{id, src?, rank?, suit?, face_down?}], fan_count?}
+  // events: deal, join, lean, leave, turn, look (a card), fan, reveal, dim, light (none). What each does is worked out in `card_plan.mjs`.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {openCards} from "../kit/card_kit.mjs";
+  import {planTable} from "../kit/card_plan.mjs";
+
+  const ACTIONS = ["deal", "join", "lean", "leave", "turn", "look", "fan", "reveal", "dim", "light"];
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+
+    // 1. Every move, from the events in the order of the words.
+    const eventList = timeline.events.filter((event) => ACTIONS.includes(event.action))
+      .map((event) => ({event, action: event.action, target: event.targets[0], start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const plan = planTable({eventList, fanCount: data.fan_count, cardList: data.cards.map((card) => ({id: card.id, isFaceDown: card.face_down === true}))});
+    const usedList = data.cards.filter((card) => plan.moveDict[card.id].length);
+    data.cards.filter((card) => !usedList.includes(card)).forEach((card) => kit.sayNote(`The card "${card.id}" never comes to the table: give it a "deal" or a "join" on the word it belongs to.`));
+
+    // 2. The cards, and the empty ones of the fan.
+    const cardList = usedList.map((card) => ({...card, faceList: (data.photo_faces || []).find((entry) => entry.src === card.src)?.faces || [], moveList: plan.moveDict[card.id]}));
+    plan.fanMoveList.forEach((moveList, k) => cardList.push({id: `fan-${k}`, moveList}));
+    const cards = await openCards({canvas, width, height, cardList, viewList: plan.viewList, dimList: plan.dimList, isQuick: isQuickView(timeline)});
+
+    kit.onSeek((time) => {
+      cards.draw(time);
+      const table = cards.readTable(time), shown = [...usedList].reverse().find((card) => table.some((one) => one.id === card.id && !one.isOff));
+      kit.markField(canvas, shown ? `cards.${data.cards.indexOf(shown)}` : "cards", shown?.src ? `cards.${data.cards.indexOf(shown)}.src` : null);
+      window.cardState = {table};
+    });
+    cards.draw(0);
+
+    // 3. The layout report looks at the table a moment after each action, once the cards lie.
+    for (const {event, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + 1.8));
+    }
+  });
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 // ink while they are spoken, or nothing; it is dealt, turned over, spread with others and taken away. Each frame is the mean of several pictures
 // (`daylight_room.mjs`). The picture depends on the time alone.
 import * as THREE from "three";
+import {MOVE_SECONDS} from "./card_plan.mjs";
 import {clamp, ease, inPrint, lightRoom, loadImage, makeCanvas, makeGatherer, mix, noise, openRenderer, share, smoothNoise, toTexture} from "./daylight_room.mjs";
 
 const FONT = "Libre Caslon Text", FONT_FILE = "../../assets/fonts/LibreCaslonText.ttf";
@@ -11,7 +12,8 @@ const GRID = {columns: 18, rows: 24};
 const PHOTO = {left: 62, top: 62, corner: 26};              // the photo's edge inside the card's white rim
 const INK = "#1d1a18", RED = "#b3241f", STOCK = "#fbf8ef";
 const FULL_SAMPLES = 20, QUICK_SAMPLES = 3, SHUTTER = 0.5 / 30, LENS = 0.016;
-const SECONDS = {deal: 0.85, turn: 0.75, spread: 0.9, take: 0.8, slide: 0.8};
+const VIEW_SECONDS = 1.4;                                   // the camera takes this long from one view to the next
+const LEAST_PRINT_PIXELS = 0.4;                             // photo pixels per pixel of the card's face: under it a print is soft on the screen
 
 // ---------- the print ----------
 const SUIT_SHAPES = {
@@ -71,7 +73,7 @@ function layInk(pen, words, box, sizes) {
     }
     rowList.forEach((row, k) => {
       let x = box.left + (box.width - row.reduce((sum, one) => sum + one.width + gap, -gap)) / 2;
-      row.forEach((one) => { Object.assign(one, {x, y: box.top + (box.height - high) / 2 + step * k + size, size}); x += one.width + gap; });
+      row.forEach((one) => { Object.assign(one, {row: k, x, y:box.top + (box.height - high) / 2 + step * k + size, size}); x += one.width + gap; });
     });
     return rowList.flat();
   }
@@ -140,8 +142,12 @@ function pressLinen() {
   }
   return toTexture(canvas, false);
 }
-function placePhoto({image, faceList}, box) {
+function placePhoto({image, faceList, src}, box) {
   const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight), wide = box.width / scale, high = box.height / scale, face = faceList[0];
+  if (1 / scale < LEAST_PRINT_PIXELS) {
+    throw new Error(`the photo ${src} is ${image.naturalWidth} x ${image.naturalHeight}, too small to stay sharp on a card: choose one of at least `
+                    + `${Math.ceil(box.width * LEAST_PRINT_PIXELS)} x ${Math.ceil(box.height * LEAST_PRINT_PIXELS)}`);
+  }
   const left = face ? clamp((face.x + face.w / 2) * image.naturalWidth - wide / 2, 0, image.naturalWidth - wide) : (image.naturalWidth - wide) / 2;
   const top = face ? clamp((face.y + face.h / 2) * image.naturalHeight - high * 0.4, 0, image.naturalHeight - high) : (image.naturalHeight - high) * 0.3;
 
@@ -158,7 +164,7 @@ async function printFace(card) {
     pen.roundRect(PHOTO.left, PHOTO.top, wide, photoHigh, PHOTO.corner);
     pen.clip();
     pen.imageSmoothingQuality = "high";
-    pen.drawImage(image, ...placePhoto({image, faceList: card.faceList || []}, box), PHOTO.left, PHOTO.top, wide, photoHigh);
+    pen.drawImage(image, ...placePhoto({image, faceList: card.faceList || [], src: card.src}, box), PHOTO.left, PHOTO.top, wide, photoHigh);
     pen.restore();
     pen.strokeStyle = "rgba(60,44,30,0.55)";
     pen.lineWidth = 3;
@@ -174,8 +180,10 @@ async function printFace(card) {
   drawIndex(pen, card);
   const top = card.src ? PHOTO.top + photoHigh + 26 : 300;
   const wordList = words.length ? layInk(pen, words, {left: 96, top, width: PRINT.width - 192, height: PRINT.height - top - (card.src ? 84 : 300)}, {most: 92, least: 52}) : [];
-  const live = makeCanvas(PRINT.width, PRINT.height);
-  live.getContext("2d").drawImage(still, 0, 0);
+  const live = wordList.length ? makeCanvas(PRINT.width, PRINT.height) : still;                    // only a card with words is drawn anew
+  if (wordList.length) {
+    live.getContext("2d").drawImage(still, 0, 0);
+  }
 
   return {still, live, wordList, texture: toTexture(live, true), key: ""};
 }
@@ -270,7 +278,7 @@ function findPose(card, time) {
   if (!move) {
     return null;
   }
-  const part = clamp((time - move.from) / (move.seconds || SECONDS[move.kind])), {start, end} = move;
+  const part = clamp((time - move.from) / (move.seconds || MOVE_SECONDS[move.kind])), {start, end} = move;
   if (part >= 1) {
     return move.kind === "take" ? null : {...end, z: levelHeight(end.level), bend: card.warp};
   }
@@ -344,14 +352,46 @@ export async function openCards({canvas, width, height, cardList: specList, view
     }
   }
   function setCamera(time, lensX, lensY) {
-    const now = viewList.findLast((one) => time >= one.from) || viewList[0], before = viewList[viewList.indexOf(now) - 1] || now, part = ease(share(time, now.from, now.from + 1.4));
-    const x = mix(before.x, now.x, part), y = mix(before.y, now.y, part), far = mix(before.far, now.far, part);
+    const {x, y, far} = viewList.slice(1).reduce((at, view) => {                                      // a view that comes while the camera is still on its way takes over from there
+      const part = ease(share(time, view.from, view.from + VIEW_SECONDS));
+      return {x: mix(at.x, view.x, part), y: mix(at.y, view.y, part), far: mix(at.far, view.far, part)};
+    }, viewList[0]);
     camera.position.set(x + 0.012 * Math.sin(time * 0.43) + lensX * LENS, y - 0.36 * far + 0.012 * Math.sin(time * 0.37) + lensY * LENS, 0.93 * far - 0.02 * smoothNoise(time * 0.2));
     camera.lookAt(x + 0.006 * Math.sin(time * 0.31), y, 0);
   }
   const gatherer = makeGatherer(renderer, width, height), count = isQuick ? QUICK_SAMPLES : FULL_SAMPLES, golden = Math.PI * (3 - Math.sqrt(5));
 
-  return {draw(time) {
+  // Where a point of a card's face stands in the frame at a moment: {x, y} in the frame's pixels.
+  function findOnScreen(card, time, printX, printY) {
+    const pose = findPose(card, time), x = (printX / PRINT.width - 0.5) * CARD.width, y = (0.5 - printY / PRINT.height) * CARD.height;
+    setCamera(time, 0, 0);
+    camera.clearViewOffset();
+    camera.updateMatrixWorld();
+    const place = new THREE.Vector3(pose.x + x * Math.cos(pose.turn) - y * Math.sin(pose.turn), pose.y + x * Math.sin(pose.turn) + y * Math.cos(pose.turn), pose.z).project(camera);
+
+    return {x: (place.x + 1) / 2 * width, y: (1 - place.y) / 2 * height};
+  }
+  // The printed lines of a card and its corners where they stand while it lies: {rowList: [{text, x, y, width, size}], box: {left, top, right, bottom}}.
+  function placeCard(id, time) {
+    const card = cardList.find((one) => one.id === id), {wordList} = card.face, rowList = [];
+    for (let row = 0; wordList.some((word) => word.row === row); row += 1) {
+      const words = wordList.filter((word) => word.row === row), last = words.at(-1), from = findOnScreen(card, time, words[0].x, words[0].y), to = findOnScreen(card, time, last.x + last.width, last.y);
+      rowList.push({text: words.map((word) => word.text).join(" "), x: from.x, y: from.y, width: to.x - from.x, size: last.size * (to.x - from.x) / (last.x + last.width - words[0].x)});
+    }
+    const cornerList = [[0, 0], [PRINT.width, 0], [0, PRINT.height], [PRINT.width, PRINT.height]].map(([x, y]) => findOnScreen(card, time, x, y));
+    const [across, down] = [cornerList.map((one) => one.x), cornerList.map((one) => one.y)];
+
+    return {rowList, box: {left: Math.min(...across), top: Math.min(...down), right: Math.max(...across), bottom: Math.max(...down)}};
+  }
+  // The cards on the cloth at a moment: [{id, isMoving, isFaceDown, box}].
+  function readTable(time) {
+    return cardList.filter((card) => findPose(card, time)).map((card) => {
+      const {kind, from, seconds, end} = card.moveList.findLast((one) => time >= one.from), pose = findPose(card, time);
+      return {id: card.id, isMoving: time < from + (seconds || MOVE_SECONDS[kind]), isFaceDown: end.over > 1, isOff: Math.abs(pose.x) > 1.5 && Math.abs(pose.y) > 3 || Math.abs(pose.x) > 3, box: placeCard(card.id, time).box};
+    });
+  }
+
+  return {placeCard, readTable, draw(time) {
     cardList.forEach((card) => { if (card.face.wordList.length) { drawInk(card.face, card.momentList, time); } });
     setLight(time);
     gatherer.start();
