@@ -101,6 +101,7 @@
 
     const showList = listEvents(timeline, kit, "show");
     const hitList = listEvents(timeline, kit, "hit");
+    const labelList = listEvents(timeline, kit, "label");
     const findPanel = (id) => panelList.find((panel) => panel.id === id);
     const offsetOf = (panel) => PANEL_CENTRE_PX - (panel.top + PANEL_HEIGHT_PX / 2);
 
@@ -137,7 +138,9 @@
         // while the camera glides the drawing left behind fades; once it rests, one drawing stands alone on the night
         panel.box.style.opacity = String(isCurrent ? 1 : panel === before ? 1 - glide : 0);
         if (panel.words) {
-          panel.words.style.visibility = isCurrent && glide >= 1 ? "visible" : "hidden";
+          // a label waits for the word that says it
+          const said = labelList.some((event) => event.target === panel.id && time >= event.start);
+          panel.words.style.visibility = isCurrent && glide >= 1 && said ? "visible" : "hidden";
         }
       });
       knot.style.left = `${415 + 415 * 0.9 *mix(before.lead, current.lead, smoothstep(findShare(time, showList[number].start + 0.2, 0.9)))}px`;

@@ -38,10 +38,24 @@ def test_poster_keeps_frames_and_names_in_the_part_a_phone_shows() -> None:
 
 
 def test_files_show_a_photo_in_its_own_shape() -> None:
-    data = {"pages": [{"id": "one", "name": "Ada Fast", "side": "first", "photos": [{"id": "a", "src": WIDE_PHOTO}], "facts": []}]}
+    data = {"tag": "Imagined fight", "pages": [{"id": "one", "name": "Ada Fast", "side": "first", "photos": [{"id": "a", "src": WIDE_PHOTO}], "facts": []}]}
     box_list = _probe_boxes("duel_files", data, [(1, {"action": "open", "targets": ["one"]})], ".duel-frame img")
     harness.check("a wide photo keeps its own shape, so nothing of it is cut",
                   len(box_list) == 1 and abs(box_list[0]["width"] / box_list[0]["height"] - box_list[0]["natural"]) < 0.03, str(box_list))
+
+
+def test_the_pages_of_real_people_say_the_fight_is_imagined() -> None:
+    data = {"tag": "Imagined fight", "pages": [{"id": "one", "name": "Ada Fast", "side": "first", "photos": [{"id": "a", "src": PHOTO}], "facts": []}]}
+    box_list = _probe_boxes("duel_files", data, [(1, {"action": "open", "targets": ["one"]})], "#tag span")
+    harness.check("the line that says the fight is imagined stands over a real person's page", len(box_list) == 1, str(box_list))
+
+
+def test_a_beats_label_waits_for_its_word() -> None:
+    panels = [{"id": name, "src": PHOTO, "label": name.title(), "lead": 0} for name in ("one", "two", "three")]
+    data = {"names": ["Fast", "Tall"], "panels": panels}
+    silent = _probe_boxes("duel_strip", data, [(1, {"action": "show", "targets": ["one"]})], ".duel-label span")
+    said = _probe_boxes("duel_strip", data, [(1, {"action": "show", "targets": ["one"]}), (1, {"action": "label", "targets": ["one"]})], ".duel-label span")
+    harness.check("a label stays hidden until its own event", not silent and len(said) == 1, f"{silent} / {said}")
 
 
 def test_strip_rests_on_one_drawing_inside_the_part_a_phone_shows() -> None:

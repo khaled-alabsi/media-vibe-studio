@@ -24,7 +24,7 @@
    "avatar": {"shape": "none", "corner": "top-right", "size": "small"}},
   {"id": "s02-our-world", "title": "Our world", "titleIsDefault": true,
    "context": "The poster named the two; our world now shows what each had and how that was tested.", "template": "duel_files",
-   "data": {"pages": [
+   "data": {"tag": "Imagined fight", "pages": [
      {"id": "one-page", "name": "First name", "side": "first", "photos": [{"id": "a", "src": "sample:example-young.jpg"}],
       "facts": [{"id": "one-fact", "label": "Height", "value": "The value"}]},
      {"id": "two-page", "name": "Second name", "side": "second", "photos": [{"id": "b", "src": "sample:example-later.jpg"}],
@@ -46,9 +46,9 @@
      {"id": "p02", "src": "sample:example-later-tall.jpg", "label": "The long reach leads", "lead": 0.6},
      {"id": "p03", "src": "sample:example-young-tall.jpg", "label": "The answer to it", "lead": -0.4}]},
    "animations": [
-    {"words": "This turn says where the two invented fighters meet and by which rules.", "mood": "neutral", "events": [{"action": "show", "targets": ["p01"], "at": 0.0}]},
-    {"words": "This turn says what the second one does and what it changes.", "mood": "neutral", "events": [{"action": "show", "targets": ["p02"], "at": 0.0}]},
-    {"words": "This turn says how the first one answers that.", "mood": "neutral", "events": [{"action": "show", "targets": ["p03"], "at": 0.0}, {"action": "hit", "targets": ["p03"], "at": 0.6}], "hold": 1.0}],
+    {"words": "This turn says where the two invented fighters meet and by which rules.", "mood": "neutral", "events": [{"action": "show", "targets": ["p01"], "at": 0.0}, {"action": "label", "targets": ["p01"], "at": 0.5}]},
+    {"words": "This turn says what the second one does and what it changes.", "mood": "neutral", "events": [{"action": "show", "targets": ["p02"], "at": 0.0}, {"action": "label", "targets": ["p02"], "at": 0.5}]},
+    {"words": "This turn says how the first one answers that.", "mood": "neutral", "events": [{"action": "show", "targets": ["p03"], "at": 0.0}, {"action": "label", "targets": ["p03"], "at": 0.3}, {"action": "hit", "targets": ["p03"], "at": 0.6}], "hold": 1.0}],
    "avatar": {"shape": "none", "corner": "top-right", "size": "small"}},
   {"id": "s04-decision", "title": "The decision", "titleIsDefault": true,
    "context": "The fight ended; the decision says why and what would turn it round.", "template": "duel_verdict",

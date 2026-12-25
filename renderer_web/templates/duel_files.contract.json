@@ -5,8 +5,9 @@
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["pages"],
+    "required": ["tag", "pages"],
     "properties": {
+      "tag": {"title": "Line at the top", "type": "string", "minLength": 1, "maxLength": 22, "hint": "For example Imagined fight"},
       "pages": {
         "title": "The pages, in the order they are told",
         "item_name": {"word": "Page"},
@@ -90,10 +91,11 @@
     }
   },
   "design_notes": [
+    "`tag` stands over every page: it says the fight is imagined while the real people are shown.",
     "Every fact is from the research, sourced, and about the real person in the past: nothing about the imagined fight stands on these pages."
   ],
   "example": {
-    "data": {"pages": [
+    "data": {"tag": "Imagined fight", "pages": [
       {"id": "one", "name": "Ada Fast", "side": "first", "photos": [{"id": "a", "src": "sample:example-young.jpg"}],
        "facts": [{"id": "h", "label": "Height", "value": "170 cm"}]},
       {"id": "two", "name": "Bo Tall", "side": "second", "photos": [{"id": "b", "src": "sample:example-later.jpg"}],

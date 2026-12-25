@@ -24,8 +24,10 @@ A project of this concept names its style in `videoStyle`.
 
 - Keep the two worlds apart. A real person is only in our world: in a free photo that is not changed, and in a sourced
   fact about what they did. In the imagined world there are only the invented characters.
-- Say in the first two sentences that what follows is imagined, and keep a line on screen that says so while the real
-  people are shown (a tag such as "Imagined fight").
+- At each real person's first mention, say who they are in a few words ("the boxer Muhammad Ali"), and give the measure
+  in which the two differ most, such as their weights in a fight.
+- Keep the line "Imagined fight", or one like it, on screen on every scene that shows a real person.
+- Say in the first two sentences that what follows is imagined.
 - Never say or show what a real person would have done, won, lost or suffered. "In this courtyard the Sparrow wins" is
   right. "Bruce Lee would have beaten Ali" is never said, in the title, the thumbnail or the description either.
 - Give every invented character a name, a face, a costume and an emblem of your own. They share a fighter's traits (their
@@ -88,7 +90,10 @@ A project of this concept names its style in `videoStyle`.
 - Tell the imagined part in turns, each a beat of at most one blow or move: what one does, what the other does, what has
   changed after it.
 - Each turn follows from the one before (the other's answer, or the same one pressing what worked), and each changes who
-  is ahead, how they stand or what they know. A turn after which nothing changed is cut.
+  is ahead, how they stand or what they know. A turn after which nothing changed is cut. The words say what causes a
+  turn (what tempts or forces the one who acts) and whose blow each one is.
+- Every reason given for the result was shown by a turn, and the rules that would turn it round are given with why they
+  change it.
 - Each turn comes from a trait of the feature sheet; write the trait beside it.
 - Let each side lead at least once, the loser more than once; the winner's deciding trait comes up early and pays off at
   the end.
@@ -104,7 +109,11 @@ A project of this concept names its style in `videoStyle`.
   crossing ("from here on it is imagined"), the turns, the decision and its reasons, what turns it round, and one
   question to the viewer. The video has no greeting and no goodbye.
 - Facts about our world are in the past tense with one number a sentence; the imagined turns are in the present tense.
-  Never put a real person's name into a sentence of the imagined part.
+- Where you bring in the invented characters, say in one line each whose way it has ("the Tower boxes the way
+  Muhammad Ali boxed"). No other imagined line names a real person or points back at what happened to one.
+- Tell a real meeting or test with what it was, who met whom, why it went that way and under which rules, each from the
+  research.
+- A fact no turn and no reason uses is cut.
 - Keep a Short under 170 seconds.
 
 ## Script validation
@@ -119,7 +128,9 @@ it, each scene's `turn` as what it changes, and each line's `link`.
 Run this on the finished script, before any voice is made: one line per fault, ending with "Rules broken: <count>".
 
 - Every sentence about a real person has a line of the feature sheet behind it, and says no more than it.
-- Every imagined sentence speaks of the invented characters alone, and no sentence says what a real person would do.
+- Every imagined sentence speaks of the invented characters alone, except the line that says whose way each one has, and
+  no sentence says what a real person would do.
+- Each real person is said to be who they are at first mention, and each invented one is tied to their real trait.
 - No "he", "that man" or "the smaller one" reaches from one world into the other: a line of our world never points back
   to an invented character, and an imagined line never to a real person.
 - The result told at the start is the invented fighter's win, never "his style wins", which reads as a claim about the

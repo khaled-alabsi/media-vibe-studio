@@ -9,8 +9,10 @@
   /* One page for each fighter in our world, like the files of a fight card: the name, the real photo in its own shape, and the
      facts that matter in a fight as plates that slide in. Pages follow each other from right to left. */
   .duel-page { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
-  .duel-head { position: absolute; left: 120px; width: 840px; top: 250px; text-align: center; font-size: 108px; }
-  .duel-line { position: absolute; left: 390px; width: 300px; top: 372px; height: 12px; border-radius: 6px; }
+  .duel-head { position: absolute; left: 120px; width: 840px; top: 340px; text-align: center; font-size: 108px; }
+  .duel-line { position: absolute; left: 390px; width: 300px; top: 462px; height: 12px; border-radius: 6px; }
+  #tag { position: absolute; z-index: 5; left: 0; width: 1080px; top: 244px; text-align: center; }
+  #tag span { display: inline-block; padding: 14px 34px; background: var(--duel-ink); color: var(--duel-gold); font-size: 40px; border-radius: 40px; }
   .duel-fact { left: 120px; width: 840px; height: 104px; display: flex; align-items: center; gap: 24px; padding: 0 34px; }
   .duel-fact .duel-small { font-size: 34px; color: var(--duel-gold); flex: none; }
   .duel-fact .duel-lettering { font-size: 60px; color: #fffdf7; margin-left: auto; }
@@ -22,11 +24,11 @@
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/duel_kit.js"></script>
 <script>
-  // data: {pages: [{id, name, side: "first"|"second"|"evidence", photos: [{id, src}], facts: [{id, label, value}]}]}
+  // data: {tag, pages: [{id, name, side: "first"|"second"|"evidence", photos: [{id, src}], facts: [{id, label, value}]}]}
   // events: open (a page's id: it slides in), photo (a photo's id: it takes the frame's place), fact (a fact's id: its plate slides in).
   const {clamp, mix, findShare, smoothstep, slam, loadPicture, fitInside, makeFrame, makeElement, fitLine, loadFonts, listEvents} = DuelKit;
   const PHOTO_WIDTH_PX = 840;        // inside the 120 px a phone cuts off each side
-  const PHOTO_TOP_PX = 410;
+  const PHOTO_TOP_PX = 500;
   const PAGE_END_PX = 1660;          // the last plate ends above the subtitles
   const FACT_GAP_PX = 40;            // between the photo and the first plate
   const FACT_STEP_PX = 122;
@@ -41,6 +43,15 @@
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     const room = document.getElementById("room");
+    // the line over every page that says what the real people stand in: an imagined fight
+    const tag = makeElement(room, "", "");
+    tag.id = "tag";
+    const tagWords = document.createElement("span");
+    tagWords.className = "duel-small";
+    tagWords.textContent = data.tag;
+    tag.append(tagWords);
+    kit.registerText("tag", tagWords);
+    kit.markField(tagWords, "tag", "tag");
 
     const pageList = [];
     for (const [pageNumber, page] of data.pages.entries()) {

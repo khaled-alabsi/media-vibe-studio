@@ -1,7 +1,7 @@
 {
   "template": "duel_strip",
   "hint": "A fight turn by turn: one drawing each, and a bar of who is ahead",
-  "use_for": "the drawn what-if fight told beat by beat in one long scene: the poster paper tears open onto a night, each beat is one drawing in a lit frame with a short label under it, at `show` the camera glides down to it, the drawings before it dim, at `hit` the frame shakes and flashes, and a bar at the top moves towards whoever is ahead after that beat. Tall video only. Needs one drawing for each beat (`resource:<file>`), 7:9, of the invented fighters alone, with no words in it",
+  "use_for": "the drawn what-if fight told beat by beat in one long scene: the poster paper tears open onto a night, each beat is one drawing in a lit frame with a short label under it, at `show` the camera glides down to it, at `label` its label comes in, at `hit` the frame shakes and flashes, and a bar at the top moves towards whoever is ahead after that beat. Tall video only. Needs one drawing for each beat (`resource:<file>`), 7:9, of the invented fighters alone, with no words in it",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -48,7 +48,13 @@
       "hint": "The camera glides to the beat's drawing",
       "targets": "one beat id",
       "target_ids": "panel",
-      "does": "the camera glides down to the named drawing, its label appears and the bar moves to its `lead`. The first beat's `show` stands on the scene's first word. Put each on the word that starts the beat"
+      "does": "the camera glides down to the named drawing and the bar moves to its `lead`.The first beat's `show` stands on the scene's first word. Put each on the word that starts the beat"
+    },
+    "label": {
+      "hint": "The beat's label comes in",
+      "targets": "one beat id",
+      "target_ids": "panel",
+      "does": "the label under the named drawing comes in. Put it on the word the label repeats or sums up, so it is never read before it is said"
     },
     "hit": {
       "hint": "A blow shakes the frame and flashes",
@@ -69,7 +75,9 @@
     ]},
     "events": [
       {"animation": 1, "action": "show", "targets": ["one"]},
+      {"animation": 1, "action": "label", "targets": ["one"]},
       {"animation": 2, "action": "show", "targets": ["two"]},
+      {"animation": 2, "action": "label", "targets": ["two"]},
       {"animation": 3, "action": "show", "targets": ["three"]},
       {"animation": 3, "action": "hit", "targets": ["three"]}
     ]

@@ -43,8 +43,8 @@ Five scenes, each with its tool:
 
 ## Scriptwriter
 
-- Name the two drawn fighters for what one sees of them or how they fight ("the Sparrow", "the Tower"), and say once
-  which real trait each carries: "the first moves like Bruce Lee" in the opening is enough.
+- Name the two drawn fighters for what one sees of them or how they fight ("the Sparrow", "the Tower"), and say once,
+  where they come in, which real fighter's way each has.
 - Plan at most 330 spoken words in about 25 lines, about 130 of them on our world, and count them before the words are
   checked: a longer script passes 170 seconds.
 - A turn is one sentence of at most 18 words, so the panel it stands on is seen no longer than it needs.
@@ -54,7 +54,9 @@ Five scenes, each with its tool:
 
 - Give each panel a label of at most 26 characters that names what changed, and its `lead` from the turns file, so the
   bar moves with the story.
-- Put a `hit` event on the word that lands a blow, and on no other word.
+- Give each panel's label a `label` event on the word it repeats or sums up, and its `hit` event on the word that
+  lands a blow, on no other word.
+- Give the fact pages the same `tag` as the poster.
 - One reason plate for each reason the voice gives, on its word.
 
 ## Voice
