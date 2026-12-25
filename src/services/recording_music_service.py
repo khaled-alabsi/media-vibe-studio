@@ -63,14 +63,14 @@ def find_first_play(file_name: str,
     return None
 
 
-def _repeat_to_length(samples: np.ndarray,
-                      length: int) -> np.ndarray:
+def _build_repeated_sound(samples: np.ndarray,
+                          length: int) -> np.ndarray:
     """Give me the sound played round and round until it is `length` samples long."""
 
     return np.tile(samples, 1 + length // max(1, len(samples)))[:length]
 
 
-def lay_several_recordings(recording_list: list[np.ndarray],
+def build_whole_video_music(recording_list: list[np.ndarray],
                            seconds: float,
                            rate: int) -> np.ndarray:
     """Give me a track of `seconds`: the recordings one after the other, from the first again when the last has ended, each
@@ -95,11 +95,11 @@ def lay_several_recordings(recording_list: list[np.ndarray],
     return track
 
 
-def lay_one_recording(recording: np.ndarray,
-                      library: np.ndarray | None,
-                      first_play: tuple[float, float, float],
-                      seconds: float,
-                      rate: int) -> np.ndarray:
+def build_going_on_music(recording: np.ndarray,
+                         library: np.ndarray | None,
+                         first_play: tuple[float, float, float],
+                         seconds: float,
+                         rate: int) -> np.ndarray:
     """Give me a track of `seconds`: the library's music, when there is one, until the line that plays the recording
     (`first_play`, from `find_first_play`), silence while that line plays it, then the recording from the second that line
     ended at, rising over GOES_ON_FADE_S."""
@@ -113,14 +113,14 @@ def lay_one_recording(recording: np.ndarray,
     # 1. the library's music before the song, faded out where the song begins
     if library is not None and play_from:
         fade = min(int(LIBRARY_FADE_S * rate), play_from)
-        track[:play_from] = _repeat_to_length(samples=library, length=play_from)
+        track[:play_from] = _build_repeated_sound(samples=library, length=play_from)
         track[play_from - fade:play_from] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
 
     # 2. the song goes on where its line stopped, then plays again from its start
     rest = recording[int(round(file_end * rate)):]
     room = length - play_to
     if room:
-        going_on = lay_several_recordings(recording_list=[rest, recording] if len(rest) else [recording], seconds=room / rate, rate=rate)
+        going_on = build_whole_video_music(recording_list=[rest, recording] if len(rest) else [recording], seconds=room / rate, rate=rate)
         fade = min(int(GOES_ON_FADE_S * rate), room)
         going_on[:fade] *= np.linspace(0.0, 1.0, fade, dtype=np.float32)
         track[play_to:] = going_on
@@ -153,7 +153,7 @@ def build_track(file_name_list: list[str],
 
     recording_list = [_read_even_sound(media_dir / file_name) for file_name in file_name_list]
     if len(recording_list) > 1:
-        track = lay_several_recordings(recording_list=recording_list, seconds=seconds, rate=TRACK_RATE)
+        track = build_whole_video_music(recording_list=recording_list, seconds=seconds, rate=TRACK_RATE)
     else:
         first_play = find_first_play(file_name=file_name_list[0], scene_list=scene_list)
         if first_play is None:
@@ -164,7 +164,7 @@ def build_track(file_name_list: list[str],
             own_gain = 10 ** ((music_bed_service.find_music_level(library_track_id) - music_bed_service.MUSIC_UNDER_SPEECH_DB) / 20)
             positions = np.arange(int(len(samples) * TRACK_RATE / rate)) * rate / TRACK_RATE
             library = (np.interp(positions, np.arange(len(samples)), samples.mean(axis=1)) * own_gain).astype(np.float32)
-        track = lay_one_recording(recording=recording_list[0], library=library, first_play=first_play, seconds=seconds, rate=TRACK_RATE)
+        track = build_going_on_music(recording=recording_list[0], library=library, first_play=first_play, seconds=seconds, rate=TRACK_RATE)
     soundfile.write(output_file, track, TRACK_RATE, subtype="PCM_16")
 
     return output_file

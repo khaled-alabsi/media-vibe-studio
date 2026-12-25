@@ -37,7 +37,7 @@ def _make_project(recording_list: list,
 
 def test_one_recording_goes_on_from_the_second_its_scene_stopped_playing_it():
     # the scene plays the file's seconds 100 to 112 from second 20 of the video on
-    laid = recording_music_service.lay_one_recording(recording=_make_ramp(200.0), library=_make_level(30.0, 0.5),
+    laid = recording_music_service.build_going_on_music(recording=_make_ramp(200.0), library=_make_level(30.0, 0.5),
                                                      first_play=(20.0, 100.0, 112.0), seconds=VIDEO_SECONDS, rate=RATE)
     harness.check("the track is as long as the video", len(laid) == int(VIDEO_SECONDS * RATE), str(len(laid)))
     harness.check("the library's music plays before the song", abs(laid[10 * RATE] - 0.5) < 0.01, str(laid[10 * RATE]))
@@ -48,14 +48,14 @@ def test_one_recording_goes_on_from_the_second_its_scene_stopped_playing_it():
 
 
 def test_one_recording_shorter_than_the_rest_of_the_video_starts_again():
-    laid = recording_music_service.lay_one_recording(recording=_make_level(20.0, 0.8), library=None,
+    laid = recording_music_service.build_going_on_music(recording=_make_level(20.0, 0.8), library=None,
                                                      first_play=(5.0, 2.0, 10.0), seconds=VIDEO_SECONDS, rate=RATE)
     harness.check("before the song there is no music", float(np.abs(laid[:5 * RATE]).max()) == 0.0, str(laid[:5 * RATE].max()))
     harness.check("the last seconds hold the song too", float(laid[17 * RATE:].min()) > 0.5, str(laid[17 * RATE:].min()))
 
 
 def test_two_recordings_are_the_music_of_the_whole_video():
-    laid = recording_music_service.lay_several_recordings(recording_list=[_make_level(20.0, 0.3), _make_level(25.0, 0.6)],
+    laid = recording_music_service.build_whole_video_music(recording_list=[_make_level(20.0, 0.3), _make_level(25.0, 0.6)],
                                                           seconds=VIDEO_SECONDS, rate=RATE)
     harness.check("the track is as long as the video", len(laid) == int(VIDEO_SECONDS * RATE), str(len(laid)))
     harness.check("the first song opens it, then the second, then the first again",
