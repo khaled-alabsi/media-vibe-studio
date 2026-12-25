@@ -16,15 +16,21 @@ case "$video" in
   *) sheet_layout="scale=384:-1,tile=6x10"; motion_layout="scale=480:-1,tile=4x5" ;;
 esac
 
-# 1. Wait for the video's own line in the queue's log
+# 1. Wait for the video's own line in the queue's log. A queue that ended without that line never draws the video, so
+# a name that belongs to another queue ends the wait at once.
 line=""
 for _ in $(seq 1 "$rounds"); do
-  line=$(ssh -n -o ConnectTimeout=15 pc "if exist $pc_dir\\queue-$queue.log findstr /C:\"$video DONE\" /C:\"$video FAILED\" $pc_dir\\queue-$queue.log" 2>/dev/null | tr -d '\r')
+  line=$(ssh -n -o ConnectTimeout=15 pc "if exist $pc_dir\\queue-$queue.log findstr /C:\"$video DONE\" /C:\"$video FAILED\" /C:\"ALL DONE\" $pc_dir\\queue-$queue.log" 2>/dev/null | tr -d '\r')
   [ -n "$line" ] && break
   sleep 30
 done
 printf '%s\n' "${line:-$video was not drawn in time}"
-case "$line" in *DONE*) ;; *) exit 1 ;; esac
+case "$line" in
+  *"$video DONE"*) ;;
+  *"$video FAILED"*) exit 1 ;;
+  *"ALL DONE"*) echo "NO SHEET: the queue $queue ended and holds no video $video"; exit 1 ;;
+  *) exit 1 ;;
+esac
 
 # 2. Measure it and cut the two sheets on the PC. The sheets of an earlier drawing go first, and the length must come
 # back: a connection that failed here once handed over the sheet of the video before its mend.
