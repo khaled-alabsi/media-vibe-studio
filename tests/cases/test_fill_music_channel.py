@@ -2,6 +2,7 @@
 song, a song's two videos public together and one such pair every 6 hours."""
 
 import importlib.util
+import json
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -277,6 +278,29 @@ def test_the_song_named_first_goes_up_before_the_others():
     harness.check("the named song's waiting video, else the list's first; never one that stays elsewhere",
                   [row["song"] for row in found_list] == ["Freedom", "Venom", "Venom"] and found_list[0]["shape"] == "short",
                   str(found_list))
+
+
+def test_a_song_whose_file_is_still_drawn_waits_and_the_next_song_goes_up_defect():
+    # The defect: the upload of every song stopped at a song whose 8K file the PC was still drawing.
+    # The fix: such a song waits with both its videos, and the next song goes up.
+    script = _load_script()
+    if script is None:
+        return
+    row_list = [{"video": f"{song.lower()}-a", "song": song, "shape": shape, "file": f"D:/{song}-{shape}.mp4", "public_at": None, "video_id": None}
+                for song in ("Freedom", "Venom") for shape in ("long", "short")]
+    script.LIST_PATH = Path(tempfile.mkdtemp()) / "list.json"
+    script.LIST_PATH.write_text(json.dumps(row_list), encoding="utf-8")
+    script.save_progress = lambda row_list: None
+    script.is_file_whole = lambda path: path != "D:/Freedom-long.mp4"
+    script.find_next_public_time = lambda **_: "2026-12-26T00:00:00Z"
+    script.upload_row = lambda row, public_at, song_type_dict: f"id-{row['song']}-{row['shape']}"
+
+    script.upload_next(video_count=4, first_song="Freedom")
+
+    found_dict = {f"{row['song']} {row['shape']}": row["video_id"] for row in script.load_rows()}
+    harness.check("both videos of the unfinished song wait and the other song is up",
+                  found_dict == {"Freedom long": None, "Freedom short": None, "Venom long": "id-Venom-long", "Venom short": "id-Venom-short"},
+                  str(found_dict))
 
 
 def test_a_refused_thumbnail_keeps_no_video_out_of_its_playlists_defect():
