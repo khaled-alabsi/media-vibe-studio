@@ -85,6 +85,17 @@ def test_a_place_and_a_year_come_at_their_words_and_leave_with_their_photo():
             harness.check(f"{tool}: the {label['key']} stands off the face", label["bottom"] <= face["top"] or label["top"] >= face["bottom"], f"{label} {face}")
 
 
+def test_a_name_shrinks_to_stand_under_a_low_face_and_not_on_the_hair_defect():
+    # The defect: a woman's name stood across her hair and forehead, since the words went above a face as soon as they did not fit under it at full size.
+    # The fix: words above a face keep clear of the hair, so a name with a little less room under the chin is drawn smaller there.
+    photo = _write_photo(1200, 2100)
+    data = {"photos": [{"id": "one", "src": photo, "place": "Coretta King"}]}
+    case_list = [_make_case(tool, data, [(1, _event("place", "one"))], time=2.6, faces={photo: [{"x": 0.27, "y": 0.33, "w": 0.47, "h": 0.34}]}) for tool in PLACE_TOOL_LIST]
+    for tool, found in zip(PLACE_TOOL_LIST, page_probe.probe(case_list)):
+        [label], [face] = found["state"]["labels"], found["state"]["faceBoxes"]
+        harness.check(f"{tool}: the name stands under the chin", label["top"] >= face["bottom"], f"{label} {face}")
+
+
 def test_a_face_near_the_edge_of_a_wide_photo_stays_whole_in_the_frame():
     photo = _write_photo(3000, 2000)
     data = {"photos": [{"id": "one", "src": photo, "aim": {"x": 0.9, "y": 0.5}}]}

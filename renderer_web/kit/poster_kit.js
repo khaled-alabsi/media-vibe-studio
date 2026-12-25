@@ -26,6 +26,7 @@
   const LABEL_GAP_PX = 36;                // between a place and a year on one line
   const CHIN_ROOM_PX = 40;                // the room kept free under a large face's chin
   const SMALLEST_LABEL_SHARE = 0.59;      // a place or a year shrinks to this much of its size at most, to stand clear of a face
+  const HAIR_SHARE = 0.4;               // the hair over a face, as a share of the face's height: words above a face stand clear of it where they can
 
   const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
   const ease = (value) => {
@@ -268,30 +269,33 @@
         const boxList = [0, 0.5, 1].flatMap((share) => run.picture.listFaceBoxes(share));
         // the words stand as large as the room beside the faces lets them
         const findLeft = (blockWidth) => (look.isCentred ? Math.round((width - blockWidth) / 2) : SAFE.side);
-        const findTop = (blockWidth, blockHeight) => [SAFE.bottom - blockHeight, SAFE.top].find((top) => boxList.every(
-          (box) => box.bottom < top || box.top > top + blockHeight || box.left > findLeft(blockWidth) + blockWidth || box.right < findLeft(blockWidth)));
+        const findTop = (blockWidth, blockHeight, hairShare) => [SAFE.bottom - blockHeight, SAFE.top].find((top) => boxList.every(
+          (box) => box.bottom < top || box.top - hairShare * (box.bottom - box.top) > top + blockHeight || box.left > findLeft(blockWidth) + blockWidth || box.right < findLeft(blockWidth)));
         const heightList = () => lineList.map((line) => line.height);
         const widthList = () => lineList.map((line) => line.width);
         const sum = (list) => list.reduce((total, one) => total + one, 0);
         // one under the other, or, with less room, side by side on one line
-        const findPlace = () => {
-          const stackedTop = findTop(Math.max(...widthList()), sum(heightList()));
+        const findPlace = (hairShare) => {
+          const stackedTop = findTop(Math.max(...widthList()), sum(heightList()), hairShare);
           if (stackedTop !== undefined) {
             return {top: stackedTop, isRow: false};
           }
           const rowWidth = sum(widthList()) + LABEL_GAP_PX * (lineList.length - 1);
-          const rowTop = rowWidth > width - 2 * SAFE.side ? undefined : findTop(rowWidth, Math.max(...heightList()));
+          const rowTop = rowWidth > width - 2 * SAFE.side ? undefined : findTop(rowWidth, Math.max(...heightList()), hairShare);
 
           return rowTop === undefined ? null : {top: rowTop, isRow: true};
         };
         const fullSizeList = lineList.map((line) => line.size);
-        let place = findPlace();
-        for (let share = 0.9; !place && share >= SMALLEST_LABEL_SHARE; share -= 0.1) {
-          lineList.forEach((line, number) => {
-            line.element.style.fontSize = `${Math.floor(fullSizeList[number] * share)}px`;
-            Object.assign(line, {height: line.element.offsetHeight, width: line.element.offsetWidth});
-          });
-          place = findPlace();
+        let place = null;
+        // first clear of the hair at every size, then, where no size fits so, clear of the faces alone
+        for (const hairShare of [HAIR_SHARE, 0]) {
+          for (let share = 1; !place && share >= SMALLEST_LABEL_SHARE; share -= 0.1) {
+            lineList.forEach((line, number) => {
+              line.element.style.fontSize = `${Math.floor(fullSizeList[number] * share)}px`;
+              Object.assign(line, {height: line.element.offsetHeight, width: line.element.offsetWidth});
+            });
+            place = findPlace(hairShare);
+          }
         }
         if (!place) {
           throw new Error(`${toolName}: the photo "${run.id}" leaves no place for its words beside the face. Choose a photo with the face higher up, or leave its place and year out.`);
