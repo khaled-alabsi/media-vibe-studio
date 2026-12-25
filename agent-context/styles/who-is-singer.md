@@ -13,7 +13,8 @@ A project with no taste is made as this file says.
 
 Choose the design of every new video as constitution rule 44 says, by the theme of its story, read from its `thread`: what the singer
 wanted, what it cost, and the feeling it leaves. ✅ "Her story is about a voice she did not trust, and this design is about finding a
-voice."
+voice." ❌ The sea for Harry Belafonte because "Day-O" is sung by dock workers: his story is about civil rights, and a viewer sees a
+holiday. A singer's best-known song names the opening's words, never the design.
 
 Every rule of the concept holds: the eight parts, the face from the first second, one narrator with no moods, music
 made new for the person, real photos before drawings, the closing question in its own scene. This file adds only what
