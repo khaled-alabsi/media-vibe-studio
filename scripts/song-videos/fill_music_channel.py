@@ -148,7 +148,7 @@ def build_description(row: dict) -> str:
 
     ending = "-short.txt" if row["shape"] == "short" else ".txt"
     text = (TEXT_FOLDER / f"{row['video']}{ending}").read_text(encoding="utf-8")
-    text = re.sub(r" ?Inter \([^)]*\), in the watermark\.", "", text)
+    text = re.sub(r" ?Inter \([^)]*\), in the watermark[.;]", "", text)
 
     return re.sub(r"^Fonts:[ \t]*\n", "", text, flags=re.MULTILINE)
 

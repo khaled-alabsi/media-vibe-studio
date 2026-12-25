@@ -119,6 +119,12 @@ def test_the_description_names_no_watermark():
     (script.TEXT_FOLDER / "a.txt").write_text(f"Voice: none.\nFonts: {watermark_credit}\n\nDISCLAIMER", encoding="utf-8")
     (script.TEXT_FOLDER / "b.txt").write_text(f"Fonts: Georgia (Microsoft), on the bell. {watermark_credit}\n", encoding="utf-8")
 
+    (script.TEXT_FOLDER / "c.txt").write_text("Fonts: Inter (SIL Open Font License 1.1), in the watermark; Georgia (Microsoft), on the map.\n",
+                                              encoding="utf-8")
+
+    first_font_text = script.build_description(row={"video": "c", "shape": "long"})
+    harness.check("a font named after the watermark's keeps its credit", first_font_text == "Fonts: Georgia (Microsoft), on the map.\n",
+                  first_font_text)
     only_watermark_text = script.build_description(row={"video": "a", "shape": "long"})
     two_font_text = script.build_description(row={"video": "b", "shape": "long"})
 
