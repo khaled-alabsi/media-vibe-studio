@@ -43,6 +43,7 @@ from services import picture_hold_service
 from services import picture_share_service
 from services import quote_face_service
 from services import narration_service
+from services import recording_music_service
 from services import recording_trim_service
 from services import run_input_service
 from services import script_validation_service
@@ -444,6 +445,8 @@ def _build_direction(project: dict,
         direction["screen_filter"] = project["screenFilter"]        # a filter over every scene, such as "old_screen"
     if project.get("voiceEffect"):
         direction["voiceEffect"] = project["voiceEffect"]           # a treatment on the voice, such as "cyberpunk"
+    if project.get("musicRecordings"):                               # the person's own recordings as the background music
+        direction["musicRecordings"] = [recording_music_service.read_file_name(recording) for recording in project["musicRecordings"]]
     sound_set = find_sound_set(project)
     if sound_set:
         direction["soundSet"] = sound_set                           # the video's sound effects, such as "arcade"
@@ -530,7 +533,8 @@ def check_project(project: dict) -> None:
         + list_camera_move_refusals(project) + list_camera_swing_refusals(project) \
         + list_drawn_opening_refusals(project) + list_drawing_look_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
-        + list_missing_credit_refusals(project) + list_music_refusals(project) + list_scene_data_refusals(project) \
+        + list_missing_credit_refusals(project) + list_music_refusals(project) \
+        + recording_music_service.list_refusals(project) + list_scene_data_refusals(project) \
         + list_repeated_quotation_refusals(project) + list_script_validation_refusals(project) \
         + award_wall_service.list_refusals(project["scenes"])
     if refusal_list:

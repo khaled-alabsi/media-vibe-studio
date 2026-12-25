@@ -15,6 +15,7 @@ import config
 from models import live_plan
 from models import output_contract
 from models import output_kind
+from models import request_sections
 from models import video_format
 from models.assembly_settings import AssemblySettings
 from models.loudness_target_spec import LoudnessTargetSpec
@@ -26,6 +27,7 @@ from services import loudness_service
 from services import media_probe_service
 from services import music_bed_service
 from services import presenter_place_service
+from services import recording_music_service
 from services import route_map_service
 from services import sound_effect_service
 from services import subtitle_image_service
@@ -446,7 +448,20 @@ def assemble_video(scene_clips: list[dict],
         # the scenes that play their recording's own sound (`film_sound`): the music is off round them, their sound is laid in below
         film_sound_plan = film_sound_service.build_film_sound_plan(
             scene_list=film_sound_service.read_scene_list(scene_clips=scene_clips, placed=placed))
-        if music_track:
+        # the person's own recordings as the background music; the library's track then plays at most until the first of them
+        recording_music_list = direction.get("musicRecordings") or []
+        if recording_music_list:
+            placed_scene_list = [{"start": scene["start"], "animations": timing_by_slug[scene["slug"]]["animations"]}
+                                 for scene in placed if "agendaReturn" not in scene]
+            track_file = recording_music_service.build_track(file_name_list=recording_music_list,
+                                                             media_dir=output_root / request_sections.RUN_RESOURCES_DIR,
+                                                             library_track_id=music_track, scene_list=placed_scene_list,
+                                                             seconds=total_seconds, output_file=work_dir / "recording-music.wav")
+            mix_request = MusicMixRequest(narration_file=narration_file, track_file=track_file, seconds=total_seconds,
+                                          output_file=work_dir / "narration-music.wav", voice_effect=voice_effect,
+                                          quiet_window_list=film_sound_plan.quiet_window_list if film_sound_plan else ())
+            narration_file = music_bed_service.build_music_bed(request=mix_request)
+        elif music_track:
             track_file = music_bed_service.find_music_track(music_track)
             # the scenes whose direction asks for the music up where nobody speaks (`music_in_pauses` `up`)
             pause_scene_list = _build_pause_scene_list(placed=placed, timing_by_slug=timing_by_slug, direction=direction)

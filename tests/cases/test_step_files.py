@@ -127,6 +127,22 @@ def test_a_quotation_video_plays_a_free_recording_of_its_person_defect():
     harness.check("a recording in a scene passes", _list_refusals(project_dir, is_voice_only=True, project=playing_project) == [])
 
 
+def test_a_singers_free_song_goes_on_as_the_background_music_defect():
+    # Defect: a tenor's video played his own aria for one scene, then went back to music made for the video; the owner: "the first
+    # time you play it in the video, just leave it and make it converted to background music".
+    # Fix: the research step's file names the person's free music, and the build refuses a video that does not play it as its music.
+    project_dir = _write_step_files(STEPS_BEFORE_THE_VOICE)
+    research_file = project_dir / "flow" / "research-enhancement.md"
+    research_file.write_text("Recording of the person: media/aria.mp3\n- Music of the person: `media/aria.mp3`, 1920, free", encoding="utf-8")
+    project = {**PROJECT, "scenes": [{"animations": [{"recording": "resource:aria.mp3@10-20"}]}]}
+    refusal_list = _list_refusals(project_dir, is_voice_only=True, project=project)
+    harness.check("a song played once and left is refused by name", len(refusal_list) == 1 and "aria.mp3" in refusal_list[0]
+                  and "musicRecordings" in refusal_list[0], str(refusal_list))
+    going_on = {**project, "musicRecordings": ["resource:aria.mp3"]}
+    harness.check("a song that goes on passes", _list_refusals(project_dir, is_voice_only=True, project=going_on) == [],
+                  str(_list_refusals(project_dir, is_voice_only=True, project=going_on)))
+
+
 def test_every_style_about_a_person_plays_a_free_recording_of_them_defect():
     # Defect: only a quotation video was refused without a film of its person; an actor's or a singer's video was built with
     # photos alone, and nobody had to say where a film was searched. The owner: "Try to embed videos from the main character".
