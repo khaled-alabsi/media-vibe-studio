@@ -44,6 +44,16 @@ def test_files_show_a_photo_in_its_own_shape() -> None:
                   len(box_list) == 1 and abs(box_list[0]["width"] / box_list[0]["height"] - box_list[0]["natural"]) < 0.03, str(box_list))
 
 
+def test_a_page_not_opened_yet_shows_none_of_its_photos_defect() -> None:
+    # Defect: each time a page turned, the photo of a page still to come lay over the one that left: a boxer's photo under another man's name.
+    # Fix: a photo and a plate show only while their own page does.
+    page_list = [{"id": name, "name": name.title(), "side": side, "photos": [{"id": f"{name}-photo", "src": PHOTO}], "facts": []}
+                 for name, side in (("one", "first"), ("two", "second"), ("three", "evidence"))]
+    data = {"tag": "Imagined fight", "pages": page_list}
+    box_list = _probe_boxes("duel_files", data, [(1, {"action": "open", "targets": ["one"]})], ".duel-frame")
+    harness.check("the open page's photo is the only one that shows", len(box_list) == 1, str(box_list))
+
+
 def test_the_pages_of_real_people_say_the_fight_is_imagined() -> None:
     data = {"tag": "Imagined fight", "pages": [{"id": "one", "name": "Ada Fast", "side": "first", "photos": [{"id": "a", "src": PHOTO}], "facts": []}]}
     box_list = _probe_boxes("duel_files", data, [(1, {"action": "open", "targets": ["one"]})], "#tag span")
