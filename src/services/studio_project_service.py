@@ -35,6 +35,7 @@ from services import award_wall_service
 from services import clip_band_service
 from services import drawing_look_service
 from services import music_bed_service
+from services import named_award_service
 from services import named_people_service
 from services import photo_cutout_service
 from services import photo_repeat_service
@@ -130,7 +131,8 @@ CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's desi
 CLOSING_TOOL_SETTING = "closing_question_tool"                # a concept's design setting: the tool that shows the photo of the closing question's scene
 SCRIPT_VALIDATED_SETTING = "script_validated"                # a concept's design setting: the script says its thread, each scene's turn and each line's link
 NAMED_PEOPLE_SETTING = "named_people_shown"                   # a style's design setting: each person the words name is on screen while they are named
-LONGEST_VIDEO_SETTING = "longest_video_seconds"              # a style's design setting: the longest its video may last, which the build refuses past
+WON_AWARDS_SETTING = "won_awards_shown"                       # a concept's design setting: an award the words say somebody won is shown in that scene
+LONGEST_VIDEO_SETTING = "longest_video_seconds"             # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
 LEAD_IN_SETTING = "lead_in_seconds"                           # a style's design setting: the silence before its video's first word, instead of `narration.lead_in_s`
 NO_TITLES_SETTING = "no_scene_titles"                        # a concept's design setting: no scene of it prints its title
@@ -1288,6 +1290,20 @@ def list_unseen_people_refusals(project: dict) -> list[str]:
         return []
 
     return named_people_service.list_refusals(project)
+
+
+def list_unseen_award_refusals(project: dict,
+                               project_dir: Path) -> list[str]:
+    """Give me every sentence that says somebody won an award while no picture of its scene shows that award, when the video's
+    concept asks for it (`won_awards_shown` in its workflow's design settings); nothing for a new version of a finished video."""
+
+    if not project.get("concept") or step_file_service.is_version_of_finished_video(project_dir):
+        return []
+    workflow, _, _ = _compile_project_workflow(project)
+    if workflow is None or not workflow.design.get(WON_AWARDS_SETTING):   # a workflow that cannot be built: the style check says why
+        return []
+
+    return named_award_service.list_refusals(project)
 
 
 def list_step_file_refusals(project: dict,

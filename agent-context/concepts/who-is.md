@@ -587,7 +587,9 @@ you found: the scene, the old words, what was wrong, the new words.
 - When the voice says an award, the screen shows that very award, filling the frame, at the word that names it: the
   statuette for an Oscar or an Emmy, never the work that won it (a record, a poster). Before you give any sentence a tool,
   list every award the words name and write its picture beside it. When no free photo shows the person with it, take a
-  photo of the same kind of award, cut so that no stranger's face shows. ❌ "Their song won an Oscar" over a record of the
+  photo of the same kind of award, cut so that no stranger's face shows (Wikimedia Commons keeps them in `Category:People holding
+  Oscar statuettes`), and name the award in its credit: the build refuses a won Oscar, Emmy or Grammy that no picture of the scene
+  shows. ❌ "Their song won an Oscar" over a record of the
   song. ✅ The same words, and the golden statuette comes in at "Oscar". The owner: "The speaker says oscar for song But
   the scene shows a disck?"
 - An award on screen is one the research note holds for that work, of its own kind: a gold or platinum record only for a

@@ -58,7 +58,8 @@ search after it.
   version of a finished video names that video's file in `flow/version-of.md` instead), `person_recording_played` (a free recording of
   the person is in the video, or `flow/research-enhancement.md` says where it was searched), `named_people_shown` (each person the words
   name stands in the project's `people` with their pictures, one of them on screen while the name is spoken, and every other name of two
-  words or more in `otherNames`), `photo_sweeps_kept` (the life scene of the
+  words or more in `otherNames`), `won_awards_shown` (a scene whose words say that somebody won an Oscar, an Emmy or a Grammy shows
+  that award in one of its pictures, whose credit names it), `photo_sweeps_kept` (the life scene of the
   style may sweep to every photo, which constitution rule 37 allows once elsewhere), `drawing_looks` (the looks of
   `agent-context/base/drawing-looks.json` a video of the level draws one from at random with `mvs pick-drawing-look`; the project
   names it in `drawingLook`), `video_designs` (the tastes of the style that are a design of the whole video, of which the worker
