@@ -171,7 +171,7 @@ def _render_with_cache(scene_dir: Path,
     cached = RENDER_CACHE_DIR / _build_cache_key(timeline=timeline, custom_code=custom_code)
     times_name = animation_cue_check_service.TIMES_FILE
     if (cached / "video.mp4").is_file() and (cached / scene_validator.LAYOUT_REPORT_FILE).is_file():
-        shutil.copyfile(cached / "video.mp4", scene_dir / "video.mp4")
+        folder_copy_utils.copy_file(source=cached / "video.mp4", target=scene_dir / "video.mp4")
         shutil.copyfile(cached / scene_validator.LAYOUT_REPORT_FILE, scene_dir / scene_validator.LAYOUT_REPORT_FILE)
         if (cached / times_name).is_file():                   # a web scene has none
             shutil.copyfile(cached / times_name, scene_dir / times_name)
@@ -187,7 +187,7 @@ def _render_with_cache(scene_dir: Path,
     outcome = scene_render_service.render_scene(scene_dir / "timeline.json", scene_dir, code_path)
     if outcome["ok"]:
         cached.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(scene_dir / "video.mp4", cached / "video.mp4")
+        folder_copy_utils.copy_file(source=scene_dir / "video.mp4", target=cached / "video.mp4")
         shutil.copyfile(scene_dir / scene_validator.LAYOUT_REPORT_FILE, cached / scene_validator.LAYOUT_REPORT_FILE)
         if (scene_dir / times_name).is_file():
             shutil.copyfile(scene_dir / times_name, cached / times_name)
