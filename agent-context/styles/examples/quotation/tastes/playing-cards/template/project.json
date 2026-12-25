@@ -50,7 +50,7 @@
     },
     {
       "id": "s02-two-people",
-      "title": "The cards: two people, and what happens between them",
+      "title": "The cards: two people and what joins them",
       "titleIsDefault": true,
       "context": "The words were just heard; now who said them and where, and the first big moment between two people, each a card.",
       "turn": "from words with no owner, to the person and somebody they love",
@@ -648,7 +648,7 @@
     },
     {
       "id": "s06-promise",
-      "title": "The cards again: a promise, a death, and the answer that never came",
+      "title": "The cards again: the answer that never came",
       "titleIsDefault": true,
       "context": "The cards come back for the biggest moments: many people as an empty fan, a death, the one who waits, and why the words were said.",
       "turn": "from the one who waits, to the one who is waited for, and back to the words",
