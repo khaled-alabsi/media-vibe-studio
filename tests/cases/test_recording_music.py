@@ -82,6 +82,16 @@ def test_a_project_is_refused_when_its_one_recording_is_played_nowhere():
     harness.check("a project without the setting passes", recording_music_service.list_refusals({"scenes": []}) == [], "")
 
 
+def test_two_recordings_count_as_the_music_a_concept_asks_for():
+    def list_music_refusals(recording_list: list[str]) -> list[str]:
+        project = {"concept": "who-is", "videoStyle": "quotation", "music": "", "musicRecordings": recording_list, "scenes": []}
+
+        return [refusal for refusal in studio_project_service.list_concept_design_refusals(project) if "no background music" in refusal]
+
+    harness.check("one recording needs music before it", len(list_music_refusals(["resource:a.mp3"])) == 1, "")
+    harness.check("two recordings are the music", list_music_refusals(["resource:a.mp3", "resource:b.mp3"]) == [], "")
+
+
 def test_the_projects_choice_reaches_the_build():
     project = {"style": "dark", "music": "", "musicRecordings": ["resource:a.mp3", "resource:b.mp3"], "scenes": []}
     direction = studio_project_service._build_direction(project, [])

@@ -992,7 +992,8 @@ def list_concept_design_refusals(project: dict) -> list[str]:
     refusal_list = [f"the project's {name} is {project[name]!r}, while {setting_source_dict[name]} sets {wanted!r} for "
                     f"every video of it: set it to {wanted!r}"
                     for name, wanted in workflow.design.items() if name in project and project[name] != wanted]
-    if workflow.design.get(BACKGROUND_MUSIC_SETTING) and not project.get("music"):
+    has_own_music = len(project.get("musicRecordings") or []) > 1      # the person's own recordings play under the whole video
+    if workflow.design.get(BACKGROUND_MUSIC_SETTING) and not project.get("music") and not has_own_music:
         refusal_list.append(f"the project has no background music, while {setting_source_dict[BACKGROUND_MUSIC_SETTING]} asks "
                             f"every video of it for music that fits its person: set the project's music to a track of the "
                             f"sound library, or make a new one")
