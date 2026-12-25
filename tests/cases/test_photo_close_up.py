@@ -98,6 +98,22 @@ def test_a_face_is_found_where_it_stands_and_a_picture_with_none_gives_none():
     harness.check("a storm seen from space has no face", photo_face_service.find_photo_faces(photo=_photos() / "1992-hurricane-iniki-satellite.jpg") == [])
 
 
+def test_a_face_that_lies_on_its_side_is_found_defect():
+    # Defect: a name sign stood on the face of a baby sleeping on a shoulder, since only upright faces were found.
+    # Fix: the photo is searched turned by 45 and 90 degrees too, and each face found there is given where it stands in the photo.
+    upright = photo_face_service.find_photo_faces(photo=_photos() / CLOSE_PORTRAIT)[0]
+    middle = (upright["x"] + upright["w"] / 2, upright["y"] + upright["h"] / 2)
+    lying = Path(tempfile.mkdtemp()) / "lying.png"
+    with Image.open(_photos() / CLOSE_PORTRAIT) as portrait:
+        portrait.convert("RGB").transpose(Image.Transpose.ROTATE_90).save(lying)      # turned to the left: x becomes y, y becomes 1 - x
+    face_list = photo_face_service.find_photo_faces(photo=lying)
+    harness.check("the lying face is found once", len(face_list) == 1, str(face_list))
+    face = face_list[0]
+    lying_middle = (face["x"] + face["w"] / 2, face["y"] + face["h"] / 2)
+    harness.check("its box stands where the turned face is", abs(lying_middle[0] - middle[1]) < 0.08 and abs(lying_middle[1] - (1 - middle[0])) < 0.08,
+                  f"{lying_middle} for an upright {middle}")
+
+
 def test_the_faces_of_several_photos_are_printed_as_one_json_object():
     wall = Path(tempfile.mkdtemp()) / "wall.png"
     Image.new(mode="RGB", size=(400, 300), color=(120, 90, 160)).save(wall)
