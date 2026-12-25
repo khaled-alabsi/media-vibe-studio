@@ -1,0 +1,1068 @@
+{
+ "name": "Enrico Caruso: I must fight to hold my own (quotation), The Atlas of Everything, German subtitles",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "taste": "cinema",
+ "tasteReason": "A proud and nervous man of the opera stage, known by his voice, whose fight for his place ends in an illness on the stage: photos that fill the screen, a film reel and his own record carry it.",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "enrico-caruso-tense-strings-harp",
+ "thread": "He wanted to keep his place at the top, and he felt that somebody waited to take it; so he was afraid before he sang, gave all he had when a rival listened, and sang on when he bled.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Enrico Caruso's words over his portrait, before anything is said about them.",
+   "turn": "from a great name, to a man who is afraid for it",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:c01-by-his-wife.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.1,
+     "w": 0.47,
+     "h": 0.37
+    },
+    "words": "Whenever I sing I feel as if some one were waiting to seize my position, to destroy Caruso! And I must fight to hold my own."
+   },
+   "animations": [
+    {
+     "words": "\"Whenever I sing I feel as if some one were waiting to seize my position, to destroy Caruso! And I must fight to hold my own.\"",
+     "subtitle": "„Immer wenn ich singe, ist mir, als warte jemand darauf, mir meinen Platz zu nehmen, Caruso zu vernichten! Und ich muss kämpfen, um mich zu behaupten.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and the bridge",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, where they were printed, and which position he had.",
+   "turn": "from words with no owner, to a star with something to lose",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:c13-duhrkoop.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:t04-met.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:c18-piano.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "caruso",
+      "x": 0.08,
+      "y": 0.0,
+      "w": 0.66,
+      "h": 0.5,
+      "person": true,
+      "note": "Enrico Caruso"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The opera singer Enrico Caruso said these words. In nineteen twenty-two, his pianist published them.",
+     "subtitle": "Diese Worte sagte der Opernsänger Enrico Caruso. 1922 veröffentlichte sie sein Pianist.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "destroy Caruso"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "caruso"
+       ],
+       "at": 0.17
+      }
+     ]
+    },
+    {
+     "words": "At the Metropolitan Opera in New York, Caruso was the star tenor.",
+     "subtitle": "An der Metropolitan Opera in New York war Caruso der Startenor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The opera singer Enrico Caruso"
+     },
+     "events": []
+    },
+    {
+     "words": "This story shows how he fought for his place.",
+     "subtitle": "Diese Geschichte erzählt, wie er um seinen Platz kämpfte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the star tenor"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-naples",
+   "title": "Naples",
+   "titleIsDefault": true,
+   "context": "The bridge said he fought for his place; now an early fight, in Naples in December 1901, and what he decided.",
+   "turn": "from the son of the city, to a singer who stays away",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "square",
+      "src": "resource:t01-san-carlo-square.jpg"
+     },
+     {
+      "id": "costume",
+      "src": "resource:c16-in-costume.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.0,
+       "w": 0.7,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "boxes",
+      "src": "resource:t03-san-carlo-boxes.jpg"
+     },
+     {
+      "id": "hall",
+      "src": "resource:t02-san-carlo-hall.jpg"
+     },
+     {
+      "id": "hood",
+      "src": "resource:c15-hood.jpg",
+      "keep": {
+       "x": 0.18,
+       "y": 0.04,
+       "w": 0.66,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "square-again",
+      "src": "resource:t01-san-carlo-square.jpg"
+     },
+     {
+      "id": "terrace",
+      "src": "resource:c05-terrace.jpg",
+      "keep": {
+       "x": 0.08,
+       "y": 0.05,
+       "w": 0.7,
+       "h": 0.8
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "One early fight was in the city of his birth, Naples.",
+     "subtitle": "Ein früher Kampf fand in seiner Geburtsstadt Neapel statt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "how he fought"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "square"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen oh one he sang there, and his friend Daspuro remembered hisses.",
+     "subtitle": "1901 sang er dort, und sein Freund Daspuro erinnerte sich, dass gezischt wurde.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "One early fight"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "costume"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "boxes"
+       ],
+       "at": 0.52
+      }
+     ]
+    },
+    {
+     "words": "The papers told of applause, but one critic found Caruso terrified by his own fame.",
+     "subtitle": "Die Zeitungen berichteten von Applaus. Doch ein Kritiker fand, Caruso habe große Angst vor seinem eigenen Ruhm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "remembered hisses"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hall"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "hood"
+       ],
+       "at": 0.46
+      }
+     ]
+    },
+    {
+     "words": "Caruso felt that Naples had turned cold. Weeks later, he told Daspuro he would come back for spaghetti, never to sing.",
+     "subtitle": "Caruso hatte das Gefühl, dass Neapel ihm nun kühl begegnete. Wochen später sagte er Daspuro, er komme nur für Spaghetti zurück, nie zum Singen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The papers told of applause"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "square-again"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "terrace"
+       ],
+       "at": 0.36
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-rival",
+   "title": "A rival listens",
+   "titleIsDefault": true,
+   "context": "He never sang in Naples again; now New York, where the fear came with him, and the night in Brooklyn when he saw a rival in the hall.",
+   "turn": "from fear, to all his power",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "early",
+      "kind": "photo",
+      "src": "resource:c14-farrar-head.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "close",
+      "kind": "photo",
+      "src": "resource:c12-mishkin.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "curtain",
+      "kind": "photo",
+      "src": "resource:c06-curtain.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.3
+     },
+     {
+      "id": "bonci",
+      "kind": "photo",
+      "src": "resource:r01-bonci.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "eleazar",
+      "kind": "photo",
+      "src": "resource:c08-eleazar.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.3
+     },
+     {
+      "id": "record",
+      "kind": "photo",
+      "src": "resource:c07-phonograph.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.35
+     },
+     {
+      "id": "power",
+      "kind": "photo",
+      "src": "resource:c10-samson.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Alessandro Bonci",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In New York, from nineteen oh three, he still got nervous before he sang.",
+     "subtitle": "In New York, ab 1903, war er vor dem Singen immer noch nervös.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never to sing"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "early"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "curtain"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "In Brooklyn one night, he saw the rival tenor Alessandro Bonci in the audience.",
+     "subtitle": "Eines Abends sah er in Brooklyn im Publikum den Tenor Alessandro Bonci, seinen Rivalen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "nervous before he sang"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bonci"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "In the opera, La Juive, he played the foster father of a girl. On this record, he sings her plea.",
+     "subtitle": "In der Oper „La Juive“ spielte er den Pflegevater eines Mädchens. Auf dieser Schallplatte singt er, worum das Mädchen bittet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "In Brooklyn one night"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "eleazar"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "record"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "Je suis jeune et je tiens à la vie, ô mon père, épargnez votre enfant!",
+     "subtitle": "„Ich bin jung, und ich hänge am Leben. O mein Vater, verschone dein Kind!“",
+     "mood": "neutral",
+     "recording": "resource:1920-juive-rachel-quand-du-seigneur.mp3@117.9-129.9",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her plea"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "close"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "eleazar"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "He later told of that night with Bonci. \"I sang with all the power within me.\"",
+     "subtitle": "Später erzählte er von dem Abend mit Bonci: „Ich sang mit aller Kraft, die in mir war.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "je tiens à la vie"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bonci"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "power"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-althouse",
+   "title": "The younger tenor",
+   "titleIsDefault": true,
+   "context": "He sang with all his power before a rival; now what he did when a younger tenor had to sing at the Metropolitan.",
+   "turn": "from a man with rivals, to a man who gives",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:t05-met-stage.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:c09-des-grieux.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:c14-farrar-head.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "But when Paul Althouse, a younger tenor, had to sing, Caruso helped him.",
+     "subtitle": "Doch als Paul Althouse, ein jüngerer Tenor, singen musste, half Caruso ihm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "I sang with all the power"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Caruso found Althouse's costume too poor and gave him his own. Then he said this.",
+     "subtitle": "Caruso fand das Kostüm von Althouse zu ärmlich und gab ihm sein eigenes. Dann sagte er:",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Caruso helped him"
+     },
+     "events": []
+    },
+    {
+     "words": "\"Caruso gives you that costume. Now go down and sing like Caruso.\"",
+     "subtitle": "„Caruso gibt dir dieses Kostüm. Jetzt geh hinunter und sing wie Caruso.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he said this"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-brooklyn",
+   "title": "Brooklyn, December 1920",
+   "titleIsDefault": true,
+   "context": "He told a younger tenor to sing like Caruso; now the night in Brooklyn in December 1920 when his own body gave way.",
+   "turn": "from a strong voice, to a body that gives way",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "quiet",
+      "src": "resource:c03-stage-rock.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.06,
+       "w": 0.7,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "curtain",
+      "src": "resource:c06-curtain.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.06,
+       "w": 0.7,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "backstage",
+      "src": "resource:c15-hood.jpg",
+      "keep": {
+       "x": 0.18,
+       "y": 0.04,
+       "w": 0.66,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "stage",
+      "src": "resource:c10-samson.jpg",
+      "keep": {
+       "x": 0.2,
+       "y": 0.0,
+       "w": 0.7,
+       "h": 0.8
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But in December nineteen twenty, Caruso himself coughed blood, minutes before singing in Brooklyn.",
+     "subtitle": "Doch im Dezember 1920 hustete Caruso selbst Blut, Minuten vor seinem Auftritt in Brooklyn.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "sing like Caruso"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "quiet"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "backstage"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "He feared that his career would end, but he went on stage.",
+     "subtitle": "Er fürchtete das Ende seiner Karriere, doch er ging auf die Bühne.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "coughed blood"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "curtain"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The blood came back, but he finished the first act.",
+     "subtitle": "Das Blut kam wieder, doch er sang den ersten Akt zu Ende.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he went on stage"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-end",
+   "title": "The end",
+   "titleIsDefault": true,
+   "context": "He bled and finished the act; now his last performance that Christmas Eve, his hope the next summer, and his death.",
+   "turn": "from the stage, to his death",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "met",
+      "kind": "photo",
+      "src": "resource:t04-met.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.4
+     },
+     {
+      "id": "ship",
+      "kind": "photo",
+      "src": "resource:c17-ship-1921.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "calm",
+      "kind": "photo",
+      "src": "resource:c13-duhrkoop.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.3
+     },
+     {
+      "id": "grave",
+      "kind": "photo",
+      "src": "resource:c19-aboard.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Still, on Christmas Eve, he sang in great pain. It was his last performance.",
+     "subtitle": "Trotzdem sang er an Heiligabend unter großen Schmerzen. Es war sein letzter Auftritt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The blood came back"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "met"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "After a long illness, in July nineteen twenty-one, he shouted to his wife.",
+     "subtitle": "Nach langer Krankheit rief er im Juli 1921 seiner Frau zu:",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "his last performance"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"I can sing as well as ever!\"",
+     "subtitle": "„Ich kann so gut singen wie eh und je!“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he shouted to his wife"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "calm"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He died days later in Naples, of an infection in his belly.",
+     "subtitle": "Wenige Tage später starb er in Neapel an einer Infektion im Bauch.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "I can sing as well as ever"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "grave"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why the words were said",
+   "titleIsDefault": true,
+   "context": "He died days after he had shouted that he could still sing; now what that long fight has to do with the words his pianist published in 1922.",
+   "turn": "from the end of a life, to the reason of the words",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "end",
+      "src": "resource:c11-cap.jpg",
+      "year": 1921
+     },
+     {
+      "id": "words",
+      "src": "resource:n01-the-words-1922.jpg",
+      "year": 1922
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Until the end, he sang as if someone could take his place.",
+     "subtitle": "Bis zum Ende sang er, als könnte ihm jemand seinen Platz nehmen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "end"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That was the fight in his words.",
+     "subtitle": "Das war der Kampf, von dem er sprach.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "as if someone could take his place"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "words"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said which fight the words speak of; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a fear, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:c01-by-his-wife.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.1,
+     "w": 0.47,
+     "h": 0.37
+    },
+    "words": "Whenever I sing I feel as if some one were waiting to seize my position, to destroy Caruso! And I must fight to hold my own.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 9.0,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the screen once more; now one question to the viewer about the same fear.",
+   "turn": "from his life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:c02-seated-hat.jpg",
+    "face": {
+     "x": 0.27,
+     "y": 0.06,
+     "w": 0.43,
+     "h": 0.33
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When did you last fear that someone would take your place?",
+     "subtitle": "Wann hatten Sie zuletzt Angst, dass jemand Ihren Platz einnimmt?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "c01-by-his-wife.jpg",
+   "credit": "Enrico Caruso, 1919 (cut), Dorothy Caruso, Library of Congress LCCN 2014712392, public domain, https://commons.wikimedia.org/wiki/File:Caruso_LCCN2014712392.jpg"
+  },
+  {
+   "file": "c02-seated-hat.jpg",
+   "credit": "Enrico Caruso, 1907 (cut), Chickering studio, public domain, https://commons.wikimedia.org/wiki/File:Enrico_Caruso_VII.png"
+  },
+  {
+   "file": "c03-stage-rock.jpg",
+   "credit": "Enrico Caruso on a stage set, 1915 (cut), photographer unnamed, public domain, https://commons.wikimedia.org/wiki/File:Enrico_Caruso_III.png"
+  },
+  {
+   "file": "c05-terrace.jpg",
+   "credit": "Enrico Caruso on a terrace, about 1910 (cut), Bain News Service, Library of Congress LCCN 2014681878, public domain, https://commons.wikimedia.org/wiki/File:Caruso_LCCN2014681878.jpg"
+  },
+  {
+   "file": "c06-curtain.jpg",
+   "credit": "Enrico Caruso by a curtain, 1919 (cut), Bain News Service, Library of Congress LCCN 2014710003, public domain, https://commons.wikimedia.org/wiki/File:Caruso_LCCN2014710003.jpg"
+  },
+  {
+   "file": "c07-phonograph.jpg",
+   "credit": "Enrico Caruso with a phonograph, 1919 (cut), Bain News Service, Library of Congress LCCN 2014709992, public domain, https://commons.wikimedia.org/wiki/File:Caruso_with_phonograph_LCCN2014709992.jpg"
+  },
+  {
+   "file": "c08-eleazar.jpg",
+   "credit": "Enrico Caruso as Eleazar in La Juive, 1920 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unnamed, public domain, https://commons.wikimedia.org/wiki/File:Hal%C3%A9vy_-_La_Juive_-_Enrico_Caruso_as_El%C3%A9azar_-_Metropolitan_Opera_1920.png"
+  },
+  {
+   "file": "c09-des-grieux.jpg",
+   "credit": "Enrico Caruso as Des Grieux in Manon (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Herman Mishkin, public domain, https://commons.wikimedia.org/wiki/File:Enrico_Caruso_(1873%E2%80%931921)_as_Des_Grieux_in_Manon.png"
+  },
+  {
+   "file": "c10-samson.jpg",
+   "credit": "Enrico Caruso as Samson in Samson et Dalila, 1919 (cut), Herman Mishkin, public domain, https://commons.wikimedia.org/wiki/File:Enrico_Caruso_in_%22Samson_et_Dalila%22._Photograph_by_Herman_Mishkin.jpg"
+  },
+  {
+   "file": "c11-cap.jpg",
+   "credit": "Enrico Caruso, 1921 (cut), Agence Rol, Bibliotheque nationale de France, public domain, https://commons.wikimedia.org/wiki/File:Enrico_Caruso_-_btv1b530496213.jpg"
+  },
+  {
+   "file": "c12-mishkin.jpg",
+   "credit": "Enrico Caruso, 1912 (cut), Mishkin Studio, public domain, https://commons.wikimedia.org/wiki/File:Enrico_Caruso_-_Mishkin_Studio,_New_York_-_The_grand_opera_singers_of_to-day_(1912).jpg"
+  },
+  {
+   "file": "c13-duhrkoop.jpg",
+   "credit": "Enrico Caruso, about 1910 (cut), Rudolf Duehrkoop, public domain, https://commons.wikimedia.org/wiki/File:Enrico_Caruso_-_D%C3%BChrkoop,_Berlin_-_btv1b8416213h.jpg"
+  },
+  {
+   "file": "c14-farrar-head.jpg",
+   "credit": "Enrico Caruso, 1910 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unnamed, from a book by Geraldine Farrar, public domain, https://commons.wikimedia.org/wiki/File:Geraldinefarrars00farr_0141_Enrico_Caruso.jpg"
+  },
+  {
+   "file": "c15-hood.jpg",
+   "credit": "Enrico Caruso as Alvaro in La Forza del Destino, 1919 (cut), Bain News Service, Library of Congress LCCN 2014713162, public domain, https://commons.wikimedia.org/wiki/File:Caruso_as_%22Alvaro%22_LCCN2014713162.jpg"
+  },
+  {
+   "file": "c16-in-costume.jpg",
+   "credit": "Enrico Caruso in costume, 1908 (cut), McIntosh, public domain, https://commons.wikimedia.org/wiki/File:Enrico_Caruso_IX.png"
+  },
+  {
+   "file": "c17-ship-1921.jpg",
+   "credit": "Enrico, Gloria and Dorothy Caruso on a ship, May 1921 (cut), photographer unnamed, public domain, https://commons.wikimedia.org/wiki/File:Caruso_family.jpg"
+  },
+  {
+   "file": "c18-piano.jpg",
+   "credit": "Enrico Caruso at the piano, about 1910 (cut), Bain News Service, Library of Congress LCCN 2014681864, public domain, https://commons.wikimedia.org/wiki/File:Caruso_LCCN2014681864.jpg"
+  },
+  {
+   "file": "c19-aboard.jpg",
+   "credit": "Enrico Caruso aboard a ship, August 1911 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress LCCN 2014686357, public domain, https://commons.wikimedia.org/wiki/File:Caruso_LCCN2014686357.jpg"
+  },
+  {
+   "file": "n01-the-words-1922.jpg",
+   "credit": "Page 84 of Caruso and the Art of Singing, 1922 (cut, lit), Salvatore Fucito and Barnet J. Beyer, public domain, https://archive.org/details/cu31924022205318/page/84"
+  },
+  {
+   "file": "r01-bonci.jpg",
+   "credit": "Alessandro Bonci, 1911 (cut), Bain News Service, Library of Congress LCCN 2014686498, public domain, https://commons.wikimedia.org/wiki/File:A._Bonci_LCCN2014686498.jpg"
+  },
+  {
+   "file": "t01-san-carlo-square.jpg",
+   "credit": "The San Carlo theatre in Naples, 1890s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Giorgio Sommer, public domain, https://commons.wikimedia.org/wiki/File:Sommer,_Giorgio_(1834-1914)_-_n._1178_-_Napoli.jpg"
+  },
+  {
+   "file": "t02-san-carlo-hall.jpg",
+   "credit": "The hall of the San Carlo in Naples, about 1900 (cut), photographer unnamed, Rijksmuseum, CC0, https://commons.wikimedia.org/wiki/File:Napoli-Interno_del_R._teatro_S._Carlo_montagefoto,_RP-F-F16745.jpg"
+  },
+  {
+   "file": "t03-san-carlo-boxes.jpg",
+   "credit": "The hall of the San Carlo in Naples, about 1900 (cut), photographer unnamed, Rijksmuseum, CC0, https://commons.wikimedia.org/wiki/File:Napoli-Interno_del_R._teatro_S._Carlo_montagefoto,_RP-F-F16745.jpg"
+  },
+  {
+   "file": "t04-met.jpg",
+   "credit": "The Metropolitan Opera House in New York, 1905 (cut), Detroit Publishing Company, public domain, https://commons.wikimedia.org/wiki/File:Metropolitan_opera_1905.jpg"
+  },
+  {
+   "file": "t05-met-stage.jpg",
+   "credit": "The stage of the Metropolitan Opera in La Fanciulla del West, 1910 (cut), White Studio, public domain, https://commons.wikimedia.org/wiki/File:Fanciulla_del_West_1910_3.jpg"
+  },
+  {
+   "file": "1920-juive-rachel-quand-du-seigneur.mp3",
+   "credit": "Rachel! Quand du Seigneur, from La Juive by Fromental Halevy, sung by Enrico Caruso, Victor record, 14 September 1920, public domain, https://archive.org/details/loc-jukebox-37952-rachel-quand-du-seigneur-la-gr-ce-tut-laire"
+  }
+ ]
+}
