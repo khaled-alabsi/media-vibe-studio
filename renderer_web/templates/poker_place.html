@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>poker_place</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/poker_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {src, row?, leaver?}; events: come (the person's card comes along the row), leave (another card leaves its place), take (the person's card
+  // takes it), turn (the card turns over and is the person's photo). All with no target, in this order.
+  import {makeCard, printBack, printCar, printNumber, toTexture} from "../kit/poker_cards.mjs";
+  import {placeCard} from "../kit/poker_film.mjs";
+  import {moveHand} from "../kit/poker_gloves.mjs";
+  import {FELT, between, followPath, lookDown, makeEyePath, smooth} from "../kit/poker_plan.mjs";
+  import {openPokerScene} from "../kit/poker_scene.mjs";
+  import {makeStack} from "../kit/poker_table.mjs";
+
+  const ROWS = 6, GAP = 2, APART = 1, SIDE = 1.12, LANE = 0.3, GAP_ROOM = 0.35;     // two rows of six cards along a lane; the free place is on the right, with room to steer
+  const COME_SECONDS = 2.2, LEAVE_SECONDS = 1.95, TAKE_SECONDS = 2, FREE_AFTER = 1.5, TURN_SECONDS = 0.75;
+  const SIGNS = ["7", "4", "9", "2", "8", "5"], OTHER_BACK = "#1f3350";
+  // each moment and the least seconds after the one before it
+  const STEP_LIST = [["come", 0], ["leave", COME_SECONDS], ["take", FREE_AFTER], ["turn", TAKE_SECONDS]];
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const {src, row = "cars", leaver = "woman"} = timeline.data, at = {};
+    let earliest = null, before = null;
+    for (const [action, least] of STEP_LIST) {
+      const event = timeline.events.find((one) => one.action === action);
+      if (!event) throw new Error(`poker_place: the scene has no \`${action}\` event: it needs \`come\`, \`leave\`, \`take\` and \`turn\`, in this order`);
+      at[action] = kit.findEventStart(timeline, event);
+      if (earliest !== null && at[action] < earliest + least) throw new Error(`poker_place: \`${action}\` comes ${(at[action] - earliest).toFixed(1)} seconds after \`${before}\`, but what \`${before}\` starts needs ${least} seconds: put \`${action}\` later`);
+      earliest = at[action]; before = action;
+    }
+
+    const gapZ = (GAP - (ROWS - 1) / 2) * APART, print = row === "cars" ? printCar : printNumber, isWoman = leaver === "woman";
+    await openPokerScene({timeline, kit, toolName: "poker_place", photoList: [{src, field: "src", srcField: "src"}], handNameList: ["dealer", isWoman ? "lady" : "rival"], prepare: ({photoList: [photo], hands, duration}) => {
+      const other = toTexture(printBack(OTHER_BACK)), standing = [];
+      let leaving = null;
+      for (const side of [-1, 1]) for (let n = 0; n < ROWS; n += 1) {
+        const k = n + (side > 0 ? ROWS : 0), card = makeCard(toTexture(print({sign: SIGNS[(k * 5 + (side > 0 ? 3 : 0)) % 6], suit: ["spade", "club"][k % 2], seed: k + 1})), other);
+        const room = side > 0 ? GAP_ROOM * Math.sign(n - GAP) : 0;
+        placeCard(card, {x: side * SIDE + 0.02 * Math.sin(k * 5.1), z: (n - (ROWS - 1) / 2) * APART + room + 0.03 * Math.sin(k * 2.7), turn: (side < 0 ? Math.PI : 0) + 0.035 * Math.sin(k * 3.3)});
+        if (side > 0 && n === GAP) leaving = card;
+        standing.push(card);
+      }
+      const own = makeCard(toTexture(print({sign: "A", suit: "heart", seed: 15})), photo.front);
+      const laneList = Array.from({length: 7}, (_, n) => { const chip = makeStack([["cream", 1]], n + 1); chip.position.set(-0.36, 0.003, -2.9 + n * 0.95); return chip; });
+
+      const leavePath = [[at.leave, SIDE, gapZ, 0], [at.leave + 0.55, SIDE - 0.36, gapZ - 0.13, 0.36], [at.leave + 1.05, LANE, gapZ - 0.75, 0.26], [at.leave + LEAVE_SECONDS, LANE, gapZ - 4.2, 0]];
+      const ownPath = [[at.come, LANE, gapZ + 4.4, 0], [at.come + COME_SECONDS, LANE, gapZ + 1.12, 0], [at.take, LANE, gapZ + 1.12, 0], [at.take + 0.7, LANE + 0.02, gapZ + 0.52, -0.3], [at.take + 1.35, SIDE - 0.34, gapZ + 0.14, -0.34], [at.take + TAKE_SECONDS, SIDE, gapZ, 0]];
+      const parkedAt = at.take + TAKE_SECONDS, touchOn = (path, down) => (time) => { const [x, z] = followPath(path, time); return [x + 0.03, FELT + 0.01, z + down]; };
+      const dealerWork = [
+        {come: at.come - 0.3, touch: at.come, release: at.come + COME_SECONDS, gone: at.come + COME_SECONDS + 0.7, at: touchOn(ownPath, 0.3), turn: 0.2, away: [0.7, 0.4, 3.6]},
+        {come: at.take - 0.65, touch: at.take - 0.02, release: parkedAt + 0.05, gone: parkedAt + 0.6, at: touchOn(ownPath, 0.3), turn: 0.2, away: [0.7, 0.4, 3.2]},
+        {come: at.turn - 0.3, touch: at.turn, release: at.turn + 0.3, gone: at.turn + 0.75, turn: 0.75, away: [2.2, 0.5, 2.2], at: (time) => { const share = between(time, at.turn, at.turn + 0.3); return [SIDE + 0.3 - 0.12 * share, FELT + 0.02 + 0.24 * share, gapZ + 0.2]; }},
+      ];
+      const otherWork = [{come: at.leave - 0.7, touch: at.leave - 0.02, release: at.leave + 1.6, gone: at.leave + 1.95, at: touchOn(leavePath, -0.28), turn: Math.PI - 0.35, away: [1.2, 0.5, -3]}];
+      const eyeList = [{t: 0, ...lookDown(0, 0, 4.4, 0.2)}, {t: at.leave, ...lookDown(0.05, 0, 3.95, 0.2)}, {t: parkedAt, ...lookDown(0.5, gapZ + 0.25, 2.7, 0.22)}, {t: at.turn, ...lookDown(0.55, gapZ + 0.22, 2.6, 0.22)},
+                       {t: at.turn + 1.5, ...lookDown(SIDE, gapZ + 0.08, 1.3, 0.3)}, {t: duration, ...lookDown(SIDE, gapZ + 0.08, 1.24, 0.3)}];
+      kit.markField(document.getElementById("picture"), "row", "row");
+      return {
+        thingList: [...standing, own, ...laneList], findEye: makeEyePath(eyeList),
+        momentDict: {come: at.come + COME_SECONDS, leave: at.leave + LEAVE_SECONDS, take: parkedAt, turn: at.turn + 1.7},
+        standList: [{photo, card: own, from: at.turn + 1, until: duration + 1}],
+        moveAll: (time) => {
+          { const [x, z, turn] = followPath(leavePath, time); leaving.visible = time < at.leave + LEAVE_SECONDS; placeCard(leaving, {x, z, turn}); }
+          { const [x, z, turn] = followPath(ownPath, time), flip = smooth(between(time, at.turn + 0.02, at.turn + TURN_SECONDS)); own.visible = time > at.come; placeCard(own, {x, y: FELT + 0.02 * flip + 0.36 * Math.sin(Math.PI * flip), z, turn, flip: -flip}); }
+          moveHand(hands.dealer, dealerWork, time); moveHand(isWoman ? hands.lady : hands.rival, otherWork, time);
+        },
+      };
+    }});
+  });
+</script>
+</body>
+</html>

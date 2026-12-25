@@ -8,9 +8,9 @@
   ],
   "baseKit": {
     "title": "Base kit",
-    "does": "The fonts, the icon library, the cut-out model, the rivers the map draws and the surfaces of the highway look.",
-    "sizeBytes": 213241353,
-    "sizeSource": "content-length of Inter zip 33,707,794, icon package 1,236,743 (its bytes), silueta.onnx 44,173,029, river files 7,307,743 and 2,534,505; the ten other font files 2,338,248 (their bytes), the highway look's files 121,943,291 (their bytes)"
+    "does": "The fonts, the icon library, the cut-out model, the rivers the map draws and the surfaces of the highway and poker table looks.",
+    "sizeBytes": 247186613,
+    "sizeSource": "content-length of Inter zip 33,707,794, icon package 1,236,743 (its bytes), silueta.onnx 44,173,029, river files 7,307,743 and 2,534,505; the ten other font files 2,338,248 (their bytes), the highway look's files 121,943,291 (their bytes), the poker table look's files 33,945,260 (their bytes)"
   },
   "parts": {
     "voice-english": {

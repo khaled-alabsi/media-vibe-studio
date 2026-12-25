@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>poker_roles</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/poker_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {frames: [{id, src}]}; events: run (none: the cards are dealt one after the other, and the last one stays).
+  import {makeCard, printCourt, toTexture} from "../kit/poker_cards.mjs";
+  import {placeCard} from "../kit/poker_film.mjs";
+  import {moveHand} from "../kit/poker_gloves.mjs";
+  import {FELT, between, lookDown, makeEyePath} from "../kit/poker_plan.mjs";
+  import {findSceneEnd, loadPicture, openPokerScene} from "../kit/poker_scene.mjs";
+
+  const SEAT_LIST = [["Q", "heart"], ["J", "club"], ["K", "diamond"], ["Q", "spade"], ["J", "heart"], ["K", "club"]], LAST_SEAT = ["K", "spade"];     // the best known role is the King of Spades
+  const APART = 0.93, SLIDE = 0.34, FIRST_AT = 0.05, TRAVEL = 0.36;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const {frames} = timeline.data, runEvent = timeline.events.find((event) => event.action === "run"), start = runEvent ? kit.findEventStart(timeline, runEvent) : 0;
+    const run = Math.min(findSceneEnd(timeline) - start, runEvent ? kit.readEventSeconds(runEvent, 5) : 5), step = (run - 0.6) / (frames.length - 1);
+    const pictureList = await Promise.all(frames.map(({src}) => loadPicture(src)));
+    const seatList = frames.map((frame, n) => ({x: (n - (frames.length - 1) / 2) * APART, z: 2.6 + 0.05 * Math.sin(n * 2.4), turn: 0.05 * Math.sin(n * 3.7 + 1), at: start + FIRST_AT + n * step}));
+
+    await openPokerScene({timeline, kit, toolName: "poker_roles", handNameList: ["dealer"], prepare: ({hands, back, duration}) => {
+      const cardList = pictureList.map((picture, n) => {
+        const [sign, suit] = n === frames.length - 1 ? LAST_SEAT : SEAT_LIST[n];
+        return makeCard(toTexture(printCourt(picture, {sign, suit, seed: n + 1})), back);
+      });
+      const dealt = (seat, time) => { const far = (1 - between(time, seat.at, seat.at + SLIDE)) ** 3; return {x: seat.x + 0.25 * far, z: seat.z + 1.7 * far, turn: seat.turn - 0.5 * far}; };
+      const workList = seatList.map((seat) => ({come: seat.at - 0.02, touch: seat.at, release: seat.at + SLIDE - 0.02, gone: seat.at + SLIDE + 0.32, turn: 0.16, away: [0.5, 0.35, 2.3],
+                                                at: (time) => { const {x, z} = dealt(seat, time); return [x + 0.03, FELT + 0.01, z + 0.27]; }}));
+      const keyList = seatList.flatMap((seat, n) => [{t: n ? seat.at + 0.04 : 0, ...lookDown(seat.x, seat.z, 1.26)}, {t: n < seatList.length - 1 ? seatList[n + 1].at + 0.04 - TRAVEL : duration, ...lookDown(seat.x, seat.z, 1.2)}]);
+      const findNow = (time) => Math.max(0, seatList.findLastIndex((seat) => time >= seat.at));
+      kit.markField(document.getElementById("picture"), "frames.0", "frames.0.src");
+      return {
+        thingList: cardList, findEye: makeEyePath(keyList), momentDict: {run: Math.min(duration - 0.1, start + run)},
+        moveAll: (time) => {
+          cardList.forEach((card, n) => { card.visible = time >= seatList[n].at; placeCard(card, dealt(seatList[n], time)); });
+          moveHand(hands.dealer, workList, time);
+          const now = findNow(time);
+          kit.markField(document.getElementById("picture"), `frames.${now}`, `frames.${now}.src`);     // a click opens the card the eye is on
+        },
+      };
+    }});
+  });
+</script>
+</body>
+</html>

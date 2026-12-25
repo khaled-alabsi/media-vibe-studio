@@ -2128,6 +2128,132 @@ Actions:
 {"template":"place_dive","header":"Place dive","web_data":{"name":"Santorini","country":"Greece","lat":36.4,"lon":25.43,"pictures":[{"id":"region","src":"sample:example-space-region.jpg","width_km":150},{"id":"island","src":"sample:example-space-place.jpg","width_km":60}]},"animations":[{"animation":1,"events":[{"action":"country","targets":[]}]},{"animation":2,"events":[{"action":"map","targets":[]},{"action":"zoom","targets":["region"]}]},{"animation":3,"events":[{"action":"zoom","targets":["island"]},{"action":"name","targets":[]}]}]}
 ```
 
+## `poker_bet`
+
+Use for: a fight of the person against somebody far stronger in the poker table look, where the person puts everything at risk (an actor against a film studio, a singer against a record company): near the viewer the person's photo as a card leaning on chips, with four small stacks beside it; far across the felt the rival's five tall towers, and a brass plate with the rival's name at `rival`. The rival takes a stack (`take`), the person pushes one into the middle (`raise`), then all the others (`allin`), and at last the rival's towers fall one after the other (`win`). Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only a fight a source tells, never real gambling.
+
+`web_data` shape:
+
+```json
+{"required":["src","rival"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person at the time of the fight, taller than wide (about 5 to 7), at least 500 x 700 pixels, the face large"},"rival":{"type":"string","maxLength":18,"description":"the rival's name for the brass plate before the towers, as the voice says it"}}}
+```
+
+Ids:
+
+Actions:
+- `rival` (targets: none): the brass plate with the rival's name rises before the towers within 0.6 seconds and stays. Put it on the word that names the rival
+- `take` (targets: none): the rival's hand reaches over and draws one of the person's stacks to its own side. Put it on the words that say what the rival took away (the pay, a part)
+- `raise` (targets: none): the person's hand pushes one stack into the middle. Put it on the words that say the person answered (a lawsuit, a walk-out)
+- `allin` (targets: none): the person's hand pushes the stacks on the left into the middle: nothing is kept back. Put it on the words that say what the person risked
+- `win` (targets: none): the rival's hand strikes the first tower, and the five towers fall one after the other in about 1.7 seconds; the chips lie scattered to the scene's end. Put it on the words that say the person won
+
+```json
+{"template":"poker_bet","header":"Poker bet","web_data":{"src":"sample:example-young.jpg","rival":"Example Studio"},"animations":[{"animation":1,"events":[{"action":"rival","targets":[]}]},{"animation":2,"events":[{"action":"take","targets":[]}]},{"animation":3,"events":[{"action":"allin","targets":[]}]},{"animation":4,"events":[{"action":"win","targets":[]}]}]}
+```
+
+## `poker_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the poker table look: their photo stands as a large card on the green felt; at the words of the death (`remember`) the lamp goes down until only a small pool of light is left on the card, and a brass plate with the name and the years (born to died) slides up before it; up to two more photos (the family, the grave) may follow on their own cards at their `show`. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only the death of the video's own person, once in a video; in the highway look use `highway_farewell`, in the jewel case look `jewel_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person, taller than wide (about 5 to 7), at least 500 x 700 pixels, the face in its upper two thirds: the plate stands before the lower part"},"name":{"type":"string","maxLength":40,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"photos":{"type":"array","minItems":1,"maxItems":2,"description":"up to two photos for the sentences after the death, in the order they come","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, taller than wide (about 5 to 7), at least 500 x 700 pixels"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `remember` (targets: none): the lamp goes down over 3.5 seconds, and the brass plate with the name and the years slides up before the card within 0.6 seconds; it stays until the eye goes on. Put it on the words of the death, and leave at least 3 seconds after it
+- `show` (targets: one photo id): the hand puts the named photo's card down in the small light, and the eye goes there. Put it on the word that starts what the photo shows, at least 3 seconds after `remember`; the page refuses one that comes sooner
+
+```json
+{"template":"poker_farewell","header":"Poker farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":3,"events":[{"action":"show","targets":["friend"]}]}]}
+```
+
+## `poker_photo`
+
+Use for: one to three photos as large playing cards on a worn poker table in the poker table look, the opening on the person's face above all: a gloved hand puts the first photo's card down between stacks of clay chips as the scene starts; at each `show` the hand puts down the next card and the eye goes there; at `caption` a brass plate with a name or a place slides up before the card. Tall video only. Needs photos as the request's pictures (`resource:<file>`). In the highway look use `highway_photo`, in the jewel case look `jewel_photo`, in the comic look `comic_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":3,"description":"the photos in the order they are put down; the first one comes as the scene starts","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, taller than wide (about 5 to 7), at least 500 x 700 pixels, the face in its upper two thirds when it has a caption: the plate stands before its lower edge"},"caption":{"type":"string","maxLength":22,"description":"a name or a place for the brass plate before the card, as the voice says it; it shows only at its own `caption` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the hand puts the named photo's card down and the eye goes there within about 1.3 seconds. The first photo is there from the scene's start; its `show` stands on the scene's first word. Put it on the word that starts what the photo shows, at least 2.6 seconds after the `show` before
+- `caption` (targets: one photo id): a brass plate with the named photo's name or place slides up before the card within 0.6 seconds and stays until the eye goes on. Put it on the word that says the name
+
+```json
+{"template":"poker_photo","header":"Poker photo","web_data":{"photos":[{"id":"young","src":"sample:example-young.jpg"},{"id":"later","src":"sample:example-later.jpg","caption":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["young"]}]},{"animation":2,"events":[{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"caption","targets":["later"]}]}]}
+```
+
+## `poker_place`
+
+Use for: the lucky chance of a life in the poker table look: somebody leaves, the person takes the free place, and everything follows from it (a parking space before an agent's door, a part another actor gave up, a seat that came free). Seen from above, two rows of cards lie along a lane on the green felt; the person's card comes along the lane, another player's hand takes one card out of its row, the person's card goes into the gap and turns over: it is their photo. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only a story with a free place in it, once in a video.
+
+`web_data` shape:
+
+```json
+{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person at about the age of the story, taller than wide (about 5 to 7), at least 500 x 700 pixels"},"row":{"type":"string","enum":["cars","cards"],"description":"cars: cards with a car of the 1950s seen from above, parked along a street; cards: plain number cards, for a part, a seat or any other place that came free"},"leaver":{"type":"string","enum":["woman","man"],"description":"whose hand takes the card out of the row: the one who left the place in the story"}}}
+```
+
+Ids:
+
+Actions:
+- `come` (targets: none): the person's card, the Ace of Hearts, comes along the lane between the rows and stops before the place, 2.2 seconds. Put it on the words that bring the person there
+- `leave` (targets: none): the other player's hand takes one card out of the row and up the lane, 1.95 seconds; a gap is left. Put it on the words that say who left, at least 2.2 seconds after `come`
+- `take` (targets: none): the person's card goes into the gap in 2 seconds while the eye comes closer. Put it on the words that say the person took the place, at least 1.5 seconds after `leave`
+- `turn` (targets: none): the hand turns the card over in 0.75 seconds: it is the person's photo, which then fills the frame's width to the scene's end. Put it on the words that say what came of it, at least 2 seconds after `take`
+
+```json
+{"template":"poker_place","header":"Poker place","web_data":{"src":"sample:example-young.jpg","row":"cars","leaver":"woman"},"animations":[{"animation":1,"events":[{"action":"come","targets":[]}]},{"animation":2,"events":[{"action":"leave","targets":[]}]},{"animation":3,"events":[{"action":"take","targets":[]}]},{"animation":4,"events":[{"action":"turn","targets":[]}]}]}
+```
+
+## `poker_quote`
+
+Use for: the person's own words in the poker table look: their photo stands as a large card on two stacks of clay chips while the voice leads into the quote; at `show` a gloved hand puts a wide card before it, and the words are printed on it line by line. Tall video only. Needs the exact words and one photo of the person who said them as one of the request's pictures (`resource:<file>`), the face in its upper half. For a quotation video's playing cards use `card_quote`; in the highway look `highway_quote`, in the jewel case look `jewel_quote`; for words with no photo, or in another look, `text_card`.
+
+`web_data` shape:
+
+```json
+{"required":["src","text"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person who said the words, taller than wide (about 5 to 7), at least 500 x 700 pixels, the face in its upper half: the words' card covers about its lowest quarter"},"text":{"type":"string","minLength":8,"maxLength":180,"description":"the person's exact words, without quotation marks: the card writes them itself"}}}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): the hand puts the words' card down before the photo, and the words are printed on it line by line over the event's seconds; all stay to the scene's end. Put it on the lead-in's last words, just before the quote is spoken, and give `seconds` about the time the quote takes to be spoken Event settings, optional: `seconds` (how long the lines take to come in, 2.4 s without it).
+
+```json
+{"template":"poker_quote","header":"Poker quote","web_data":{"src":"sample:example-photo.jpg","text":"I never learned to stand still, and I never wanted to."},"animations":[{"animation":1,"events":[{"action":"show","targets":[]}]}]}
+```
+
+## `poker_roles`
+
+Use for: the opening run over a person's best known roles in the poker table look, with no words and only the music: under the lamp of an old saloon a gloved hand deals one court card after the other onto worn green felt, each with an engraving of the thing or the place of one role on both of its ends; the eye goes from card to card and stays over the last one, the best known role, which is the King of Spades. Tall video only. Needs four to seven pictures as the request's pictures (`resource:<file>`), drawn for this video or old photos of the thing, with no person's face. One animation with empty words; in the highway look use `highway_roles`, in the comic look `comic_roles`, in the jewel case look `jewel_roles`, in a light look `role_run`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":4,"maxItems":7,"description":"the cards in the order the hand deals them, the best known role last","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the thing or the place of one role, clear light against dark, about 1000 x 900 pixels or larger; the card shows its middle, a little wider than high, as a copperplate engraving"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `run` (targets: none): the hand deals the cards at an even pace over the run's seconds, and the eye goes along with each; the last card then fills the frame to the scene's end. With five cards and 5 seconds one comes about every 1.1 seconds Event settings, optional: `seconds` (how long the whole deal takes, 5 s without it).
+
+```json
+{"template":"poker_roles","header":"Poker roles","web_data":{"frames":[{"id":"reporter","src":"sample:example-photo.jpg"},{"id":"driver","src":"sample:example-young.jpg"},{"id":"prisoner","src":"sample:example-later.jpg"},{"id":"gambler","src":"sample:example-photo.jpg"}]},"animations":[{"animation":1,"events":[{"action":"run","targets":[]}]}]}
+```
+
 ## `popup_farewell`
 
 Use for: the moment the voice tells that the person the video is about died, in the pop-up book look: the person stands on an evening page between paper trees under the moon; at the words of the death (`remember`) the trees and the hills fold away, and a paper sign with the name, the years (born to died) and the place stands up before them; after that up to two more photos (the funeral, a friend, the grave) may stand up as cards in the person's place at their `show`, while the sign stays. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), whole or cut out, with room under the chin. Fits only the death of the video's own person, once in a video; in the comic look use `comic_farewell`, in the jewel case look `jewel_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`.

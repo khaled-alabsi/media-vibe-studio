@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>poker_photo</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/poker_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {photos: [{id, src, caption?}]}; events: show (one photo: a hand puts its card down on the table and the eye goes there), caption (one photo: its brass plate).
+  import {openPokerScene} from "../kit/poker_scene.mjs";
+  import {layStandingRow, readStandingRow} from "../kit/poker_row.mjs";
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const rowList = readStandingRow({timeline, kit, toolName: "poker_photo", photoList: timeline.data.photos.map((photo, number) => ({...photo, field: `photos.${number}`}))});
+    await openPokerScene({timeline, kit, toolName: "poker_photo", photoList: rowList, handNameList: ["setter"], prepare: (parts) => layStandingRow(parts)});
+  });
+</script>
+</body>
+</html>

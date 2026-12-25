@@ -1,0 +1,63 @@
+{
+  "template": "poker_bet",
+  "hint": "One person against a mighty rival: a few stacks of chips against towers, a stack taken, a raise, all in, and the towers fall",
+  "use_for": "a fight of the person against somebody far stronger in the poker table look, where the person puts everything at risk (an actor against a film studio, a singer against a record company): near the viewer the person's photo as a card leaning on chips, with four small stacks beside it; far across the felt the rival's five tall towers, and a brass plate with the rival's name at `rival`. The rival takes a stack (`take`), the person pushes one into the middle (`raise`), then all the others (`allin`), and at last the rival's towers fall one after the other (`win`). Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only a fight a source tells, never real gambling",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "rival"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "The person, on the card nearest the viewer",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person at the time of the fight, taller than wide (about 5 to 7), at least 500 x 700 pixels, the face large"
+      },
+      "rival": {"title": "The rival's name", "type": "string", "maxLength": 18, "hint": "For example Example Studio", "description": "the rival's name for the brass plate before the towers, as the voice says it"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "rival": {
+      "hint": "The rival's name comes on a brass plate",
+      "targets": "none",
+      "does": "the brass plate with the rival's name rises before the towers within 0.6 seconds and stays. Put it on the word that names the rival"
+    },
+    "take": {
+      "hint": "The rival takes one of the person's stacks",
+      "targets": "none",
+      "does": "the rival's hand reaches over and draws one of the person's stacks to its own side. Put it on the words that say what the rival took away (the pay, a part)"
+    },
+    "raise": {
+      "hint": "The person pushes a stack into the middle",
+      "targets": "none",
+      "does": "the person's hand pushes one stack into the middle. Put it on the words that say the person answered (a lawsuit, a walk-out)"
+    },
+    "allin": {
+      "hint": "The person pushes everything into the middle",
+      "targets": "none",
+      "does": "the person's hand pushes the stacks on the left into the middle: nothing is kept back. Put it on the words that say what the person risked"
+    },
+    "win": {
+      "hint": "The rival's towers fall",
+      "targets": "none",
+      "does": "the rival's hand strikes the first tower, and the five towers fall one after the other in about 1.7 seconds; the chips lie scattered to the scene's end. Put it on the words that say the person won"
+    }
+  },
+  "design_notes": [
+    "Use the events in the order the story had them, each at most once and at least 1.7 seconds apart; `rival` is needed, every other only when the story holds it.",
+    "Use `win` only when a source says the person won: a settlement whose terms nobody told is no win.",
+    "The chips stand for what was at stake, never for money: put no sum on the screen, and never use the scene for a story about gambling."
+  ],
+  "example": {
+    "data": {"src": "sample:example-young.jpg", "rival": "Example Studio"},
+    "events": [
+      {"animation": 1, "action": "rival", "targets": []},
+      {"animation": 2, "action": "take", "targets": []},
+      {"animation": 3, "action": "allin", "targets": []},
+      {"animation": 4, "action": "win", "targets": []}
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "template": "poker_farewell",
+  "hint": "A person's death in the poker table look: the lamp goes down, and name and years stand on a brass plate",
+  "use_for": "the moment the voice tells that the person the video is about died, in the poker table look: their photo stands as a large card on the green felt; at the words of the death (`remember`) the lamp goes down until only a small pool of light is left on the card, and a brass plate with the name and the years (born to died) slides up before it; up to two more photos (the family, the grave) may follow on their own cards at their `show`. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only the death of the video's own person, once in a video; in the highway look use `highway_farewell`, in the jewel case look `jewel_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "name", "died"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A photo of the person with room under the chin",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person, taller than wide (about 5 to 7), at least 500 x 700 pixels, the face in its upper two thirds: the plate stands before the lower part"
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 40, "hint": "For example Ada Example", "description": "the person's name as the video calls them"},
+      "born": {"title": "Year of birth", "type": "integer", "minimum": 1000, "maximum": 2100, "less_than": "died", "description": "the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},
+      "died": {"title": "Year of death", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person died, as the voice says it in this scene"},
+      "photos": {
+        "title": "Photos of what came after",
+        "comes_with": "show", "said_by": "show", "pull_hint": "",
+        "item_name": {"word": "Photo"},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2,
+        "shown_text": "id",
+        "description": "up to two photos for the sentences after the death, in the order they come",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "It fills a card of its own",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, taller than wide (about 5 to 7), at least 500 x 700 pixels"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "remember": {
+      "hint": "The lamp goes down, and name and years come on a brass plate",
+      "silent_seconds": {"rest": 1.6},
+      "targets": "none",
+      "does": "the lamp goes down over 3.5 seconds, and the brass plate with the name and the years slides up before the card within 0.6 seconds; it stays until the eye goes on. Put it on the words of the death, and leave at least 3 seconds after it"
+    },
+    "show": {
+      "hint": "The hand puts another photo's card down",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the hand puts the named photo's card down in the small light, and the eye goes there. Put it on the word that starts what the photo shows, at least 3 seconds after `remember`; the page refuses one that comes sooner"
+    }
+  },
+  "design_notes": [
+    "Choose a photo with the face in its upper two thirds: the plate stands before the lower part, and a photo with a face there is refused.",
+    "Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.",
+    "Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "name": "Ada Example", "born": 1931, "died": 2019,
+             "photos": [{"id": "friend", "src": "sample:example-later.jpg"}]},
+    "events": [{"animation": 1, "action": "remember", "targets": []}, {"animation": 3, "action": "show", "targets": ["friend"]}]
+  }
+}

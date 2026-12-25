@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>poker_farewell</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/poker_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {src, name, born?, died, photos?: [{id, src}]}; events: remember (none: the lamp goes down and the plate with name and years comes), show (one photo).
+  import {layStandingRow, readStandingRow} from "../kit/poker_row.mjs";
+  import {openPokerScene} from "../kit/poker_scene.mjs";
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const {src, name, born, died, photos = []} = timeline.data, remember = timeline.events.find((event) => event.action === "remember");
+    if (!remember) throw new Error("poker_farewell: the scene has no `remember` event, so the name would never come: put one on the words of the death");
+    const at = kit.findEventStart(timeline, remember), years = born ? `${born} – ${died}` : String(died);
+    const rowList = readStandingRow({timeline, kit, toolName: "poker_farewell",
+                                     photoList: [{src, field: "src", srcField: "src"}, ...photos.map((photo, number) => ({...photo, field: `photos.${number}`}))],
+                                     plateList: [{at, lineList: [{text: name, field: "name"}, {text: years, field: "died"}]}]});
+    await openPokerScene({timeline, kit, toolName: "poker_farewell", photoList: rowList, handNameList: ["setter"], prepare: (parts) => layStandingRow(parts, {dimAt: at - 0.4})});
+  });
+</script>
+</body>
+</html>

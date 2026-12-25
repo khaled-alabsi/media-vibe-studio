@@ -390,6 +390,43 @@
 - The photo at the end shows the place on the ground; it is a picture of this scene only (constitution rule 28).
 - A closing scene that goes back to where the video began gives the same pictures and one `rise` step at its first word: the camera rises from the closest picture to the earth while the closing line is spoken.
 
+## `poker_bet`
+
+- Use the events in the order the story had them, each at most once and at least 1.7 seconds apart; `rival` is needed, every other only when the story holds it.
+- Use `win` only when a source says the person won: a settlement whose terms nobody told is no win.
+- The chips stand for what was at stake, never for money: put no sum on the screen, and never use the scene for a story about gambling.
+
+## `poker_farewell`
+
+- Choose a photo with the face in its upper two thirds: the plate stands before the lower part, and a photo with a face there is refused.
+- Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
+- Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death.
+
+## `poker_photo`
+
+- For a person's opening, give one photo of the face or two, and put the name's `caption` on the very word that says the name.
+- A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.
+- The plate stands low before the card: a photo with a face down there is refused. Keep the caption short, since a long one is written smaller.
+
+## `poker_place`
+
+- All four events are needed, in the order `come`, `leave`, `take`, `turn`: the scene tells the whole chance, about 8 seconds at the least.
+- Say in the words what the free place led to: the turned card is the outcome.
+- Leave the photo at least 2 seconds after `turn`.
+
+## `poker_quote`
+
+- Give the exact words of the source, at most about 25 words: the letters grow smaller with a longer quote, and one that does not fit is refused.
+- The photo alone carries the lead-in, which says who said the words, when and to whom. Keep it at most about 6 seconds, in the same animation as the quote, with `show` at the lead-in's last words: a scene's first animation with no event is refused.
+- Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail.
+
+## `poker_roles`
+
+- A card is one thing or one place of the role, never a person, letters or what only the film's own poster shows: a steamboat for a gambler on the river, a tunnel for a prisoner who digs his way out.
+- The page engraves the picture by itself: give it a plain picture with one large thing and strong light and shade. A pale or busy one turns into grey lines.
+- Give each card at least 0.9 seconds: five cards take 5 seconds, seven take 7.
+- Put the best known role last: it is the King of Spades, and the eye rests on it.
+
 ## `popup_farewell`
 
 - Choose a calm photo with the chest under the face: the sign stands before the lowest part of it, and a face that reaches down there is refused.

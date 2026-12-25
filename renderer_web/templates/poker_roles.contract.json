@@ -1,0 +1,62 @@
+{
+  "template": "poker_roles",
+  "hint": "A person's best known roles with no words: court cards dealt one after the other on a poker table",
+  "use_for": "the opening run over a person's best known roles in the poker table look, with no words and only the music: under the lamp of an old saloon a gloved hand deals one court card after the other onto worn green felt, each with an engraving of the thing or the place of one role on both of its ends; the eye goes from card to card and stays over the last one, the best known role, which is the King of Spades. Tall video only. Needs four to seven pictures as the request's pictures (`resource:<file>`), drawn for this video or old photos of the thing, with no person's face. One animation with empty words; in the highway look use `highway_roles`, in the comic look `comic_roles`, in the jewel case look `jewel_roles`, in a light look `role_run`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The cards, in the order they are dealt",
+        "item_name": {"word": "Card"}, "pull_hint": "",
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 7,
+        "shown_text": "id",
+        "description": "the cards in the order the hand deals them, the best known role last",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The picture",
+              "type": "string",
+              "hint": "The thing or the place of one role; the page engraves it",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, the thing or the place of one role, clear light against dark, about 1000 x 900 pixels or larger; the card shows its middle, a little wider than high, as a copperplate engraving"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "run": {
+      "hint": "The hand deals every card, and the last one stays",
+      "silent_seconds": {"rest": 1},
+      "targets": "none",
+      "does": "the hand deals the cards at an even pace over the run's seconds, and the eye goes along with each; the last card then fills the frame to the scene's end. With five cards and 5 seconds one comes about every 1.1 seconds",
+      "event_fields": {"seconds": {"title": "How long the whole deal takes", "type": "number", "minimum": 3.5, "maximum": 8, "default": 5}}
+    }
+  },
+  "design_notes": [
+    "A card is one thing or one place of the role, never a person, letters or what only the film's own poster shows: a steamboat for a gambler on the river, a tunnel for a prisoner who digs his way out.",
+    "The page engraves the picture by itself: give it a plain picture with one large thing and strong light and shade. A pale or busy one turns into grey lines.",
+    "Give each card at least 0.9 seconds: five cards take 5 seconds, seven take 7.",
+    "Put the best known role last: it is the King of Spades, and the eye rests on it."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "reporter", "src": "sample:example-photo.jpg"},
+      {"id": "driver", "src": "sample:example-young.jpg"},
+      {"id": "prisoner", "src": "sample:example-later.jpg"},
+      {"id": "gambler", "src": "sample:example-photo.jpg"}
+    ]},
+    "events": [{"animation": 1, "action": "run", "targets": []}]
+  }
+}

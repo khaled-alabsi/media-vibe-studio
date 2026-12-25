@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>poker_bet</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/poker_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script type="module">
+  // data: {src, rival}; events, all with no target and each at most once: rival (the brass plate with the rival's name), take (the rival takes a stack),
+  // raise (the person pushes a stack into the middle), allin (and all the others), win (the rival's towers fall).
+  import {placeCard} from "../kit/poker_film.mjs";
+  import {moveHand} from "../kit/poker_gloves.mjs";
+  import {FELT, LARGE_CARD, between, followPath, makeEyePath, mix, smooth} from "../kit/poker_plan.mjs";
+  import {makeStandingCard, openPokerScene} from "../kit/poker_scene.mjs";
+  import {CHIP, makePlate, makeStack} from "../kit/poker_table.mjs";
+
+  const STEP_SECONDS = 1.7;                                             // from one move to the next, so one hand is gone before the next comes
+  const PUSH = 0.95, PLATE_SECONDS = 0.6, TOWER_STEP = 0.22, SHARP_AT = 0.81;
+  const LEAN = 0.4, CARD_Z = 0.87;                                      // the person's card leans on two stacks, its face up to the eye
+  const PLATE = {z: -1.2, size: 2.1, lean: -0.5};
+  // what stands where: the chips from below, x, z
+  const PROPS = [[[["cream", 16]], -0.21, CARD_Z - 0.24], [[["cream", 16]], 0.21, CARD_Z - 0.24]];
+  const OWN = {take: [[["red", 9], ["cream", 2]], 0.78, 0.4], raise: [[["red", 12]], 0.72, 0.98], allin: [[["green", 10], ["cream", 3]], -0.72, 0.98], rest: [[["red", 7]], -0.8, 0.52]};
+  const TOWERS = [[[["black", 25]], -0.88, -1.62], [[["black", 20], ["red", 9]], -0.42, -1.8], [[["green", 32]], 0.04, -1.7], [[["black", 27]], 0.5, -1.84], [[["red", 24]], 0.92, -1.6]];
+  const POT = {take: [0.95, -1.05], raise: [0.66, -0.42], allin: [-0.6, -0.36], rest: [-0.84, -0.72]};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const {src, rival} = timeline.data, at = {}, eventList = timeline.events.map((event) => ({action: event.action, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    for (const [n, {action, start}] of eventList.entries()) {
+      if (action in at) throw new Error(`poker_bet: \`${action}\` comes twice: use each event once in a scene`);
+      const before = eventList[n - 1];
+      if (before && start < before.start + STEP_SECONDS) throw new Error(`poker_bet: \`${action}\` comes ${(start - before.start).toFixed(1)} seconds after \`${before.action}\`, but one hand needs ${STEP_SECONDS} seconds to be gone before the next comes: put \`${action}\` later, or leave one of the two out`);
+      at[action] = start;
+    }
+    if (!("rival" in at)) throw new Error("poker_bet: the scene has no `rival` event, so nobody would know whose towers these are: put one on the word that names the rival");
+
+    await openPokerScene({timeline, kit, toolName: "poker_bet", photoList: [{src, field: "src", srcField: "src"}], handNameList: ["dealer", "rival"], prepare: ({photoList: [photo], hands, back, duration}) => {
+      const place = ([partList, x, z], n) => { const stack = makeStack(partList, 31 + n * 3); stack.position.set(x, FELT * 0.3, z); return stack; };
+      const card = makeStandingCard(photo, back), half = LARGE_CARD.height / 2, propList = PROPS.map(place), towerList = TOWERS.map((one, n) => place(one, n + 4));
+      const own = Object.fromEntries(Object.entries(OWN).map(([name, one], n) => [name, place(one, n + 12)]));
+      const plate = makePlate([rival.toUpperCase()]);
+      plate.scale.setScalar(PLATE.size);
+
+      // a stack slides over the felt from where it stands to its new place, a hand behind it
+      const slide = (name, start) => [[start, OWN[name][1], OWN[name][2], 0], [start + PUSH, ...POT[name], 0]];
+      const pathDict = {...("take" in at ? {take: slide("take", at.take)} : {}), ...("raise" in at ? {raise: slide("raise", at.raise)} : {}), ...("allin" in at ? {allin: slide("allin", at.allin), rest: slide("rest", at.allin)} : {})};
+      const push = (name, start, side, turn) => ({come: start - 0.5, touch: start, release: start + PUSH, gone: start + PUSH + 0.6, turn, away: [side * 0.9, 0.5, 2.6], at: (time) => { const [x, z] = followPath(pathDict[name], time); return [x + side * 0.2, FELT + 0.02, z + CHIP.radius + 0.05]; }});     // from outside, off the person's photo
+      const ownWork = [...("raise" in at ? [push("raise", at.raise, 1, 0.6)] : []), ...("allin" in at ? [push("allin", at.allin, -1, -0.5)] : [])];
+      const rivalWork = [
+        // it reaches over, lays its fingers on the near side of the stack's top and draws it home
+        ...("take" in at ? [{come: at.take - 0.6, touch: at.take, release: at.take + PUSH, gone: at.take + PUSH + 0.5, turn: Math.PI - 0.25, away: [0.8, 0.6, -2.6], at: (time) => { const [x, z] = followPath(pathDict.take, time); return [x, FELT + own.take.userData.height + 0.01, z + 0.05]; }}] : []),
+        // it throws its cards in and strikes the first tower
+        ...("win" in at ? [{come: at.win - 0.45, touch: at.win - 0.05, release: at.win + 0.2, gone: at.win + 0.8, turn: Math.PI + 0.5, away: [-1.2, 0.5, -2.2], at: (time) => [TOWERS[0][1] - 0.24 + 0.16 * between(time, at.win - 0.05, at.win + 0.2), 0.62, TOWERS[0][2] - 0.05]}] : []),
+      ];
+      const eyeList = [{t: 0, eye: [0, 2.62, 3.05], look: [0, 0.12, -0.2]}, {t: "win" in at ? at.win : duration, eye: [0, 2.48, 2.86], look: [0, 0.12, -0.22]},
+                       ...("win" in at ? [{t: duration + 0.1, eye: [0, 2.4, 2.7], look: [0, 0.12, -0.3]}] : [])];
+      // the lens is sharp where the look ends: at the person's card, with the towers a little soft behind it
+      const sharpList = eyeList.map(({t, eye, look}) => ({t, eye, look: eye.map((value, n) => mix(value, look[n], SHARP_AT))}));
+      return {
+        thingList: [card, plate, ...propList, ...towerList, ...Object.values(own)], findEye: makeEyePath(sharpList),
+        momentDict: {rival: at.rival + 0.8, take: at.take + PUSH + 0.6, raise: at.raise + PUSH + 0.6, allin: at.allin + PUSH + 0.6, win: at.win + 1.9},
+        standList: [{photo, card, from: 0, until: duration + 1}],
+        wordList: plate.userData.lineList.map((line) => ({id: "plate-rival", text: rival.toUpperCase(), field: "rival", thing: plate, box: {x: 0, ...line}, from: at.rival + PLATE_SECONDS, until: duration + 1})),
+        moveAll: (time) => {
+          // the card turns about its middle, so its lower edge is kept on the felt
+          placeCard(card, {x: 0, y: FELT - half * (1 - Math.cos(LEAN)), z: CARD_Z, lie: 0, lean: LEAN});
+          for (const [name, path] of Object.entries(pathDict)) { const [x, z] = followPath(path, time); own[name].position.set(x, FELT * 0.3, z); }
+          const rise = smooth(between(time, at.rival, at.rival + PLATE_SECONDS)), tall = plate.userData.height * PLATE.size;
+          plate.visible = time > at.rival;
+          plate.position.set(0, FELT + tall / 2 * Math.cos(PLATE.lean), PLATE.z + 0.4 * (1 - rise)); plate.rotation.x = PLATE.lean - 1.05 * (1 - rise);
+          towerList.forEach((tower, n) => tower.userData.fall("win" in at ? Math.max(0, time - at.win - n * TOWER_STEP) : 0, {x: 1, z: -0.35}));
+          moveHand(hands.dealer, ownWork, time); moveHand(hands.rival, rivalWork, time);
+        },
+      };
+    }});
+  });
+</script>
+</body>
+</html>

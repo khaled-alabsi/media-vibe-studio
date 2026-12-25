@@ -1,0 +1,59 @@
+{
+  "template": "poker_place",
+  "hint": "A place comes free at the right moment: a card leaves its row, the person's card takes the place and turns over to their photo",
+  "use_for": "the lucky chance of a life in the poker table look: somebody leaves, the person takes the free place, and everything follows from it (a parking space before an agent's door, a part another actor gave up, a seat that came free). Seen from above, two rows of cards lie along a lane on the green felt; the person's card comes along the lane, another player's hand takes one card out of its row, the person's card goes into the gap and turns over: it is their photo. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only a story with a free place in it, once in a video",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "The person's card turns over to it",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person at about the age of the story, taller than wide (about 5 to 7), at least 500 x 700 pixels"
+      },
+      "row": {"title": "What lies in the rows", "type": "string", "enum": ["cars", "cards"], "default": "cars", "hint": "Cars for a parking space", "description": "cars: cards with a car of the 1950s seen from above, parked along a street; cards: plain number cards, for a part, a seat or any other place that came free"},
+      "leaver": {"title": "Who leaves the place", "type": "string", "enum": ["woman", "man"], "default": "woman", "hint": "The hand that takes the card away", "description": "whose hand takes the card out of the row: the one who left the place in the story"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "come": {
+      "hint": "The person's card comes along the row",
+      "targets": "none",
+      "does": "the person's card, the Ace of Hearts, comes along the lane between the rows and stops before the place, 2.2 seconds. Put it on the words that bring the person there"
+    },
+    "leave": {
+      "hint": "Another card leaves its place",
+      "targets": "none",
+      "does": "the other player's hand takes one card out of the row and up the lane, 1.95 seconds; a gap is left. Put it on the words that say who left, at least 2.2 seconds after `come`"
+    },
+    "take": {
+      "hint": "The person's card goes into the free place",
+      "targets": "none",
+      "does": "the person's card goes into the gap in 2 seconds while the eye comes closer. Put it on the words that say the person took the place, at least 1.5 seconds after `leave`"
+    },
+    "turn": {
+      "hint": "The card turns over to the person's photo",
+      "targets": "none",
+      "does": "the hand turns the card over in 0.75 seconds: it is the person's photo, which then fills the frame's width to the scene's end. Put it on the words that say what came of it, at least 2 seconds after `take`"
+    }
+  },
+  "design_notes": [
+    "All four events are needed, in the order `come`, `leave`, `take`, `turn`: the scene tells the whole chance, about 8 seconds at the least.",
+    "Say in the words what the free place led to: the turned card is the outcome.",
+    "Leave the photo at least 2 seconds after `turn`."
+  ],
+  "example": {
+    "data": {"src": "sample:example-young.jpg", "row": "cars", "leaver": "woman"},
+    "events": [
+      {"animation": 1, "action": "come", "targets": []},
+      {"animation": 2, "action": "leave", "targets": []},
+      {"animation": 3, "action": "take", "targets": []},
+      {"animation": 4, "action": "turn", "targets": []}
+    ]
+  }
+}
