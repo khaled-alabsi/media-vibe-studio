@@ -24,8 +24,8 @@ it, or somebody killed or hurt on a road.
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
 else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Start a new video of this taste as a copy of its template when `agent-context/styles/examples/who-is-actor/tastes/highway/`
-holds one, and before that as a copy of the film set taste's template with the tools below in its scenes.
+Example and template: `agent-context/styles/examples/who-is-actor/tastes/highway/` (`README.md` lists them). Start a new video
+of this taste as a copy of that folder's `template/`, never of the style's own template.
 
 The owner, of the draft this taste was built from: "Accepted". Of the drafts before it: "Nice concept / Cheap drawing", "Road and bic amd
 Mountain all are very cheap", and "Missing hands that drives the bike".
