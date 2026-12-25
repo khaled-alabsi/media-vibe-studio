@@ -1,0 +1,71 @@
+{
+ "name": "What if fight: template",
+ "kind": "short",
+ "resolution": [1080, 1920],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "what-if",
+ "videoStyle": "what-if-fight",
+ "voice": "velvet:jane",
+ "music": "seventies-action-orchestra-loop",
+ "drawingLook": "comic",
+ "pictures": [],
+ "scenes": [
+  {"id": "s01-poster", "title": "Opening: the poster", "titleIsDefault": true,
+   "context": "The video's first second: the two real subjects stand against each other on a fight poster.", "template": "duel_poster",
+   "data": {"tag": "Imagined fight", "fighters": [
+     {"id": "one", "src": "sample:example-young-tall.jpg", "name": "First name", "note": "Real photo"},
+     {"id": "two", "src": "sample:example-later-tall.jpg", "name": "Second name", "note": "Real photo"}]},
+   "animations": [
+    {"words": "This line says that the fight is imagined and whose two ways of fighting meet.", "mood": "neutral",
+     "events": [{"action": "show", "targets": ["one"], "at": 0.0}, {"action": "show", "targets": ["two"], "at": 0.5}, {"action": "clash", "targets": [], "at": 0.85}]},
+    {"words": "This line says how it ends and under which rules.", "mood": "neutral", "events": []}],
+   "avatar": {"shape": "none", "corner": "top-right", "size": "small"}},
+  {"id": "s02-our-world", "title": "Our world", "titleIsDefault": true,
+   "context": "The poster named the two; our world now shows what each had and how that was tested.", "template": "duel_files",
+   "data": {"pages": [
+     {"id": "one-page", "name": "First name", "side": "first", "photos": [{"id": "a", "src": "sample:example-young.jpg"}],
+      "facts": [{"id": "one-fact", "label": "Height", "value": "The value"}]},
+     {"id": "two-page", "name": "Second name", "side": "second", "photos": [{"id": "b", "src": "sample:example-later.jpg"}],
+      "facts": [{"id": "two-fact", "label": "Reach", "value": "The value"}]},
+     {"id": "test-page", "name": "Place, year", "side": "evidence", "photos": [{"id": "c", "src": "sample:example-photo.jpg"}],
+      "facts": [{"id": "test-fact", "label": "Result", "value": "What happened"}]}]},
+   "animations": [
+    {"words": "This line tells one sourced fact about the first of them.", "mood": "neutral",
+     "events": [{"action": "open", "targets": ["one-page"], "at": 0.0}, {"action": "fact", "targets": ["one-fact"], "at": 0.6}]},
+    {"words": "This line tells the fact about the second that stands against it.", "mood": "neutral",
+     "events": [{"action": "open", "targets": ["two-page"], "at": 0.0}, {"action": "fact", "targets": ["two-fact"], "at": 0.6}]},
+    {"words": "This line tells the real event that came closest to the imagined one.", "mood": "neutral",
+     "events": [{"action": "open", "targets": ["test-page"], "at": 0.0}, {"action": "fact", "targets": ["test-fact"], "at": 0.6}]}],
+   "avatar": {"shape": "none", "corner": "top-right", "size": "small"}},
+  {"id": "s03-fight", "title": "The imagined fight", "titleIsDefault": true,
+   "context": "Our world ended on the weak point the imagined fight turns on.", "template": "duel_strip",
+   "data": {"names": ["First", "Second"], "panels": [
+     {"id": "p01", "src": "sample:example-young-tall.jpg", "label": "Where they meet", "lead": 0},
+     {"id": "p02", "src": "sample:example-later-tall.jpg", "label": "The long reach leads", "lead": 0.6},
+     {"id": "p03", "src": "sample:example-young-tall.jpg", "label": "The answer to it", "lead": -0.4}]},
+   "animations": [
+    {"words": "This turn says where the two invented fighters meet and by which rules.", "mood": "neutral", "events": [{"action": "show", "targets": ["p01"], "at": 0.0}]},
+    {"words": "This turn says what the second one does and what it changes.", "mood": "neutral", "events": [{"action": "show", "targets": ["p02"], "at": 0.0}]},
+    {"words": "This turn says how the first one answers that.", "mood": "neutral", "events": [{"action": "show", "targets": ["p03"], "at": 0.0}, {"action": "hit", "targets": ["p03"], "at": 0.6}], "hold": 1.0}],
+   "avatar": {"shape": "none", "corner": "top-right", "size": "small"}},
+  {"id": "s04-decision", "title": "The decision", "titleIsDefault": true,
+   "context": "The fight ended; the decision says why and what would turn it round.", "template": "duel_verdict",
+   "data": {"title": "First wins", "winner": {"src": "sample:example-young-tall.jpg"}, "reasons": [{"id": "why", "text": "The reason"}],
+     "other_title": "Under other rules", "other": {"src": "sample:example-later-tall.jpg"}, "other_text": "Second wins"},
+   "animations": [
+    {"words": "This line names the winner and the reason.", "mood": "neutral", "events": [{"action": "crown", "targets": [], "at": 0.2}, {"action": "reason", "targets": ["why"], "at": 0.6}]},
+    {"words": "This line says which rules would turn the result round.", "mood": "neutral", "events": [{"action": "turn", "targets": [], "at": 0.1}], "hold": 1.0}],
+   "avatar": {"shape": "none", "corner": "top-right", "size": "small"}},
+  {"id": "s05-question", "title": "The question", "titleIsDefault": true,
+   "context": "Both results are said; the viewer is asked for the next pair.", "template": "duel_poster",
+   "data": {"tag": "Your pick?", "fighters": [
+     {"id": "one", "src": "sample:example-young-tall.jpg", "name": "First"},
+     {"id": "two", "src": "sample:example-later-tall.jpg", "name": "Second"}]},
+   "animations": [
+    {"words": "", "seconds": 2.5, "events": [{"action": "show", "targets": ["one"], "at": 0.0}, {"action": "show", "targets": ["two"], "at": 0.3}, {"action": "clash", "targets": [], "at": 0.7}]},
+    {"words": "Which two fighters should meet here next?", "mood": "neutral", "events": [], "hold": 2.0}],
+   "avatar": {"shape": "none", "corner": "top-right", "size": "small"}}
+ ]
+}
