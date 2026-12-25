@@ -210,10 +210,20 @@ def build_description(row: dict) -> str:
     return re.sub(r"^Fonts:[ \t]*\n", "", text, flags=re.MULTILINE)
 
 
+def is_8k_file(row: dict) -> bool:
+    return "-8k" in row["file"]
+
+
+def build_title(row: dict) -> str:
+    """The song and the artist, and 8K for an 8K file, since people search for it."""
+
+    return f"{row['song']} - PJ ABSI (8K)" if is_8k_file(row=row) else f"{row['song']} - PJ ABSI"
+
+
 def build_tag_text(row: dict,
                    song_type_dict: dict[str, str]) -> str:
     tag_list = [song_type_dict[row["song"]].lower(), "music video", "music visualizer", "PJ ABSI", row["song"]]
-    if "-8k" in row["file"]:
+    if is_8k_file(row=row):
         tag_list.append("8K")
 
     return ", ".join(tag_list)
@@ -362,7 +372,7 @@ def upload_row(row: dict,
 
     setting_list = [f"YT_CHANNEL={CHANNEL_NAME}", "YT_STYLE=song", "YT_CHECKED=yes", "YT_ARCHIVE=no",
                     f"YT_TAGS={build_tag_text(row=row, song_type_dict=song_type_dict)}"]
-    argument_list = [f"pc:{row['file']}", f"{row['song']} - PJ ABSI", build_description(row=row), "private", public_at]
+    argument_list = [f"pc:{row['file']}", build_title(row=row), build_description(row=row), "private", public_at]
     answer = subprocess.run(["env", *setting_list, "bash", "-c", UPLOAD_SHELL_LINE, "upload", *argument_list],
                             cwd=PROGRAM_FOLDER,
                             capture_output=True,

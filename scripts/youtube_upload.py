@@ -26,6 +26,7 @@ A Short goes into the playlist its channel keeps for its style (`shorts_playlist
 An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or old for the lists in
 scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
+An 8K video is refused when its title or its tags do not say 8K ("Endless Door - PJ ABSI (8K)").
 An upload or an update is refused when its title or description holds "#Shorts" or its tags hold "Shorts". The owner:
 "when we want to publish a video we add tags. But one of the tags is short, which I find is stupid. Because if we're
 publishing the video as a short, why we need to tag it as a short? It takes a place." YouTube makes a tall video under
@@ -176,6 +177,26 @@ def require_short_length(width: int,
     if height > width and seconds >= SHORT_MAX_SECONDS:
         raise SystemExit(f"refused: the tall video lasts {seconds:.1f} s; YouTube makes it a Short only under "
                          f"{SHORT_MAX_SECONDS:.0f} s, so it would go up as a normal video. Make it shorter.")
+
+
+FULL_8K_WIDTH = 7680                                               # a wide 8K video; YouTube offers a smaller one in no 8K
+LABEL_8K_PATTERN = re.compile(r"\b8k\b", re.IGNORECASE)            # "8K" as a word of its own, in a title or a tag
+
+
+def require_8k_label(width: int,
+                     height: int,
+                     title: str,
+                     tag_list: list[str]) -> None:
+    """Refuse an 8K video whose title or tags do not say 8K, and a smaller one whose title or tags do. The owner: "When you
+    upload an 8K video, please add it also as a tag and in the title. Some people are searching [especially] for 8K video"."""
+
+    is_in_title = bool(LABEL_8K_PATTERN.search(title))
+    is_in_tags = any(LABEL_8K_PATTERN.search(tag) for tag in tag_list)
+    if max(width, height) >= FULL_8K_WIDTH and not (is_in_title and is_in_tags):
+        raise SystemExit(f'refused: the video is 8K ({width} x {height}). End its title on "(8K)" and add the tag 8K, so that '
+                         "people who search for 8K videos find it.")
+    if max(width, height) < FULL_8K_WIDTH and (is_in_title or is_in_tags):
+        raise SystemExit(f"refused: the title or a tag says 8K, and the video is {width} x {height}. Take 8K out, or upload the 8K file.")
 
 
 def _require_checked_description(title: str,
@@ -427,6 +448,10 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
                             tag_list=TAGS)
     width, height, seconds = _read_video_shape(video)
     require_short_length(width, height, seconds)
+    require_8k_label(width=width,
+                     height=height,
+                     title=title,
+                     tag_list=TAGS)
     playlist_name = find_shorts_playlist(channel=CHANNEL or FIRST_CHANNEL_NAME,
                                          style=VIDEO_STYLE,
                                          width=width,
