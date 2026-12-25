@@ -10,8 +10,8 @@ Usage, from the program folder:
   .venv/bin/python scripts/song-videos/fill_music_channel.py order
       Marks those videos anew from the other channels' whole lists of videos and orders the list, without reading the PC. It
       may run beside an upload.
-  .venv/bin/python scripts/song-videos/fill_music_channel.py upload [--count 10]
-      Uploads the next videos of the list, each pair planned 6 hours after the last planned one, and writes each link into
+  .venv/bin/python scripts/song-videos/fill_music_channel.py upload [--count 10] [--first "<song>"]
+      Uploads the next videos of the list, those of the song named with --first before all others, each pair planned 6 hours after the last planned one, and writes each link into
       the list the moment YouTube gives it. It stops at YouTube's first refusal.
   .venv/bin/python scripts/song-videos/fill_music_channel.py finish
       Gives every uploaded video its thumbnail and its two playlists, only what is still missing. Uploads are counted apart
@@ -348,12 +348,25 @@ def upload_row(row: dict,
     return match.group(1)
 
 
-def upload_next(video_count: int) -> None:
+def find_next_row(row_list: list[dict],
+                  first_song: str) -> dict | None:
+    """The next video to upload: one of the song named first while it has any left, then the list's own order."""
+
+    waiting_list = [row for row in row_list if row["video_id"] is None and is_for_this_channel(row=row)]
+
+    return next((row for row in waiting_list if row["song"] == first_song), next(iter(waiting_list), None))
+
+
+def upload_next(video_count: int,
+                first_song: str) -> None:
+
+    if first_song and first_song not in [row["song"] for row in load_rows()]:
+        raise SystemExit(f"STOPPED: the list has no song {first_song!r}")
     song_type_dict = song_playlists.load_song_types()
     times_dict = json.loads(upload_schedule.TIMES_PATH.read_text(encoding="utf-8"))
     for _ in range(video_count):
         row_list = load_rows()
-        row = next((row for row in row_list if row["video_id"] is None and is_for_this_channel(row=row)), None)
+        row = find_next_row(row_list=row_list, first_song=first_song)
         if row is None:
             break
         public_at = find_next_public_time(row_list=row_list,
@@ -453,6 +466,7 @@ def main() -> None:
     command_parsers.add_parser("order")
     upload_parser = command_parsers.add_parser("upload")
     upload_parser.add_argument("--count", type=int, default=10)
+    upload_parser.add_argument("--first", default="", help="the title of the song whose videos go up before all others")
     command_parsers.add_parser("finish")
     command_parsers.add_parser("advertise")
     command_parsers.add_parser("list")
@@ -466,7 +480,7 @@ def main() -> None:
     elif arguments.command == "order":
         sort_list(new_row_list=[])
     elif arguments.command == "upload":
-        upload_next(video_count=arguments.count)
+        upload_next(video_count=arguments.count, first_song=arguments.first)
         return
     elif arguments.command == "finish":
         finish_rows()
