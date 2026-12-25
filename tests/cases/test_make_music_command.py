@@ -141,6 +141,19 @@ def test_a_gap_of_two_and_a_half_seconds_inside_the_track_is_refused_and_a_short
         harness.check("a pause of one second is kept", exit_code == 0 and len(_StandInHandler.body_list) == 1, printed)
 
 
+def test_a_track_silent_only_at_its_start_or_end_is_kept_without_its_silent_ends_defect():
+    # The defect: a waltz of 120 seconds that ended at second 118 was thrown away as silent, in all three tries, four runs in a row.
+    # The fix: the silent start and end are cut off, and only a track that keeps too little of its length, or is silent inside, is made again.
+    for name, silent_from in (("start", 0), ("end", 17)):
+        with _open_library(answer_list=[_build_wav(silent_from=silent_from, silent_seconds=3)]) as (server_url, folder):
+            exit_code, printed = _run(server_url, *WORDS, "--seconds", str(SECONDS))
+            harness.check(f"a track with a silent {name} is kept at its first try", exit_code == 0 and len(_StandInHandler.body_list) == 1, printed)
+            entry = json.loads((folder / "index.json").read_text(encoding="utf-8"))["sounds"][-1]
+            file_seconds = soundfile.info(str(folder / entry["file"])).duration
+            harness.check(f"its silent {name} is cut off, and the entry says the length that is left",
+                          abs(file_seconds - 17) < 0.4 and abs(entry["seconds"] - file_seconds) < 0.2, f"{file_seconds} {entry}")
+
+
 def test_a_track_that_is_there_already_or_a_name_no_file_can_have_is_refused_before_the_model_works():
     with _open_library(answer_list=[_build_wav()]) as (server_url, _):
         for track_id in ("calm-jazzy-piano", "Ann Lee!"):
