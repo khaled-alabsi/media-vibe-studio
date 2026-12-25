@@ -53,6 +53,7 @@
     "styles": ["song"],
     "end_logo": null,
     "videos_only_here": "works/song-visualizer/music-channel-uploads.json",
+    "is_videos_only_here_on": false,
     "advertising_line": "More music on the channel PJ ABSI: https://www.youtube.com/@pjabsi"
   }
 }

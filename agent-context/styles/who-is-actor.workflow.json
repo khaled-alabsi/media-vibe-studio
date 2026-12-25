@@ -1,6 +1,7 @@
 {
   "settings": {
-    "design": {"opening_film_strip": true, "quote_shows_speaker_face": true, "tools_left_out": ["set_take"],
+    "design": {"opening_film_strip": true, "quote_shows_speaker_face": true,
+               "tools_left_out": ["set_take", "windows_roles", "windows_photo", "windows_door", "windows_quote", "windows_farewell"],
                "video_designs": ["film-set", "film-reel", "comic", "jewel-case", "pop-up-book", "highway",
                                  "poker-table"]}
   }

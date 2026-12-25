@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uploads an accepted song's short video to Media Vibe Studios, planned for the next free day that keeps a week to every other song short, with its
+# Uploads an accepted song's short video to Media Vibe Studios, planned for the next day that has no song yet, with its
 # tall cover and in its two playlists, "Music shorts" and the one of its music type; then stores both raw 1080p videos on the home share server. The long one goes up in 8K: upload_long_song_8k.sh.
 # Usage: bash upload_loved_song.sh <song> <effect> "<song title>" short "<tags, comma>"
 #   the video is called "<song title> - PJ ABSI" on YouTube, with no words that explain it: give the song's own title alone.
@@ -54,7 +54,7 @@ prepare_pc_reader || stop "the PC does not answer"
 for file in "$name.mp4" "$name-tall.mp4" "$name-tall-mvs.mp4"; do is_on_pc "$videos/$file" || stop "$file is not on the PC"; done
 
 # 2. The short video, on the next free song day
-days="$(.venv/bin/python "$schedule" free-day --kind short --song --plan media-vibe-studios:0,tiktok:0)"
+days="$(.venv/bin/python "$schedule" free-day --kind short --song --plan media-vibe-studios:0)"
 printf '%s\n' "$days"
 public_at="$(printf '%s\n' "$days" | grep '^media-vibe-studios' | grep -oE '20[0-9-]+T[0-9:]+Z')"
 [ -n "$public_at" ] || stop "no free day for the short video"

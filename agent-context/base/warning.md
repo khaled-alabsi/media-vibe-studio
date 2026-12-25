@@ -360,6 +360,10 @@ when it is relevant to your work. The constitution's opening says what this file
   video lay on a beach because his best-known song is about a harbour. The waves were mended first, a whole build and a second
   hand-over, and only then the owner said that the design itself does not fit. When he asks what a main thing of a design means,
   ask first whether the design fits the person at all, before you mend how that thing moves.
+- A design's meaning lives in its maker's plan and in the sentence sent with the draft, and the pictures alone say nothing. The owner
+  sent two designs back for it: a card table ("I'm not sure what the design want to tell us"), then lit windows of a house ("Make no
+  sense"). The second one had its sentence ready, as the brief asked, and its tools were finished and tested before he had seen the
+  draft. Test the idea on plain stills first (`design-brief.md`, "What a good design shows"), and build no tool before he accepts.
 - A design is accepted on a draft of about one minute, and the whole video then shows it in every scene, since the design's file names a
   tool of its own for each one and forbids the normal photo tools. The owner loved such a draft and asked, before the whole video was
   built, that it leave the design between its moments (constitution rule 44, step 5). Count the scenes in the design before the build.

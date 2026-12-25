@@ -128,3 +128,13 @@ def test_the_farewell_shows_the_name_and_the_years_and_then_the_next_window():
     harness.check("the next photo stands alone", end["photoId"] == "friend" and _list_texts(end) == [], str(end))
     error = _find_error(_make_case("windows_farewell", data, [event_list[0], (2, _event("show", "friend"))], 5.0))
     harness.check("a photo that comes before the years could be read is refused", "could be read" in error, error)
+
+
+def test_the_name_and_the_years_on_the_plate_do_not_overlap_defect():
+    # Defect: the build refused every farewell, since the page's copy of the plate's letters was taller than the letters seen from
+    # below, so the name lay over the years. Fix: the copy is as flat as the drawn letters.
+    data = {"src": _write_photo(1400), "name": "Ada Example", "born": 1931, "died": 2019}
+    case = _make_case("windows_farewell", data, [(1, _event("remember", at=0.1))], 5.0)
+    finding_list = page_probe.find_scene_check_findings(timeline=case["timeline"], style=case["style"])
+    overlap_list = [str(finding) for finding in finding_list if finding.code in ("TEXT_OVERLAP", "TEXT_TOO_SMALL")]
+    harness.check("the build's scene check finds no line over another and none too small", overlap_list == [], str(overlap_list)[:600])

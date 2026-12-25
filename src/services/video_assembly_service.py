@@ -42,9 +42,12 @@ FFMPEG_TIMEOUT_S = 3600                                       # joining two minu
 SUBTITLE_LANGUAGES = {"en": "eng", "de": "deu", "tr": "tur", "ar": "ara"}  # ISO 639-2 codes of the subtitle track
 EDGE_ROWS = 6                                               # the scene's rows drawn out above and below it on a tall canvas
 EDGE_BLUR = 100                                               # softens those rows, so a photo's edge reads as a glow, not stripes
+# clips drawn on two machines can differ in a colour tag: FFmpeg then starts its filters again in the middle of the joined clips, and the
+# held ending drops every later picture (a Short kept 1,588 of 5,374 with FFmpeg 9.1), so the filters are kept running
+KEEP_FILTERS_RUNNING = ["-reinit_filter", "0"]
 # a video never stops on its last word (constitution rule 36): its last picture holds, then fades to black with the sound
 # (the owner, of a video that stopped 1.8 s after its last word: "The end of the video feel like hard cut off")
-ENDING_HOLD_S = 1.5                                           # the last picture held after the last scene ends
+ENDING_HOLD_S = 1.5                                       # the last picture held after the last scene ends
 ENDING_FADE_S = 2.0                                           # the picture fades to black over the video's last seconds, and the sound with it
 # every scene page fades its picture to black over its own last half second (`TAIL_FADE_SECONDS` in
 # renderer_web/kit/page_kit.js, which a test keeps equal to this): the held picture is the last lit frame before that
@@ -254,7 +257,7 @@ def _draw_live_picture(joined: Path,
 
     steps: list[str] = []
     input_files = [joined]
-    input_prefix: dict[Path, list[str]] = {}
+    input_prefix: dict[Path, list[str]] = {joined: KEEP_FILTERS_RUNNING}
     last = _add_tall_canvas(steps=steps, input_files=input_files, input_prefix=input_prefix, output_root=output_root,
                             placed=placed, video=video, work_dir=work_dir, seconds=seconds)
     picture_file = work_dir / "live-picture.mp4"
@@ -507,7 +510,7 @@ def assemble_video(scene_clips: list[dict],
     subtitle_options = ["-map", f"{len(input_files)}:s", "-c:s", "mov_text", "-metadata:s:s:0",
                         f"language={language}", "-movflags", "+faststart"]
     input_files.append(subtitle_file)
-    input_prefix: dict[Path, list[str]] = {}                  # options an input needs before its `-i`
+    input_prefix: dict[Path, list[str]] = {joined: KEEP_FILTERS_RUNNING}     # options an input needs before its `-i`
     overlay = None
     # a tall video whose director gave an animation a live layout is drawn by `live_compositor_service`: the picture it writes
     # already holds the canvas, the route and every face, so the steps below only burn the captions

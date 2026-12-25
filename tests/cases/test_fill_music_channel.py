@@ -222,12 +222,43 @@ def test_a_video_on_another_youtube_channel_is_marked_and_stands_last():
                   text)
 
 
+def test_a_waiting_video_stays_in_the_list_while_the_one_channel_rule_is_off():
+    script = _load_script()
+    if script is None:
+        return
+    script.LIST_PATH = script.TEXT_FOLDER / "list.json"
+    script.PROGRESS_PATH = script.TEXT_FOLDER / "progress" / "TASK.md"
+    script.CHANNELS_PATH = script.TEXT_FOLDER / "channels.json"
+    empty_dict = {"file": "a.mp4", "public_at": None, "video_id": None, "has_thumbnail": False, "has_playlists": False}
+    old_mark_dict = {"channel": "media-vibe-studios", "link": "old-link"}
+    entry_list = [{"platform": "youtube", "channel": "media-vibe-studios", "title": "Venom - PJ ABSI", "shape": "long", "state": "scheduled",
+                   "public_at": "2027-01-01T00:00:00Z", "link": "new-link"}]
+    script.read_other_channel_videos = lambda: (entry_list, {})
+
+    waiting_dict = {}
+    for is_on in (False, True):
+        script.CHANNELS_PATH.write_text(json.dumps({"pj-absi": {"is_videos_only_here_on": is_on}}), encoding="utf-8")
+        script.save_rows(row_list=[{**empty_dict, "video": "a", "song": "Venom", "shape": "long"},
+                                   {**empty_dict, "video": "b", "song": "Freedom", "shape": "long", "elsewhere": old_mark_dict}])
+        if is_on:
+            script.save_rows(row_list=script.load_rows()[:1])
+        script.sort_list(new_row_list=[])
+        waiting_dict[is_on] = [row["song"] for row in script.load_rows() if script.is_for_this_channel(row=row)]
+
+    harness.check("off: the song also planned on the other channel still goes up here, the one marked before stays away",
+                  waiting_dict[False] == ["Venom"],
+                  str(waiting_dict))
+    harness.check("on: it is held back", waiting_dict[True] == [], str(waiting_dict))
+
+
 def test_a_video_public_on_another_channel_since_an_earlier_day_is_held_back_defect():
     # Defect: a Short public on the other channel since the day before lost its mark, and would have gone up on this channel too.
     # Fix: the marks come from the channels' whole lists of videos, not from the upload record, which holds today and later only.
     script = _load_script()
     if script is None:
         return
+    script.CHANNELS_PATH = script.TEXT_FOLDER / "channels.json"
+    script.CHANNELS_PATH.write_text(json.dumps({"pj-absi": {"is_videos_only_here_on": True}}), encoding="utf-8")
     script.LIST_PATH = script.TEXT_FOLDER / "list.json"
     script.PROGRESS_PATH = script.TEXT_FOLDER / "progress" / "TASK.md"
     empty_dict = {"file": "a.mp4", "public_at": None, "video_id": None, "has_thumbnail": False, "has_playlists": False}

@@ -6,8 +6,10 @@ Usage, from the program folder:
       Reads the PC's folders and adds the long and short video of each new song named with --song to the list, once; a song the
       owner dropped stays out, and a new song not named is printed and left out, since nobody may have looked at it yet.
       A long video still waiting takes its 8K file as soon as the PC has one. A video that is public or planned on another
-      YouTube channel is marked and never uploaded here: the same video never stands on two YouTube channels. A new song
-      whose title is in internal/works/song-visualizer/songs-for-media-vibe-studios.json stays out of the list.
+      YouTube channel is marked and never uploaded here, so the same video never stands on two YouTube channels. While
+      is_videos_only_here_on of pj-absi in agent-context/youtube/channels.json is false, no video gets a new mark, and a
+      video of this list may go to another channel too; the videos marked before stay marked. A new song whose title is in
+      internal/works/song-visualizer/songs-for-media-vibe-studios.json stays out of the list.
   .venv/bin/python scripts/song-videos/fill_music_channel.py order
       Marks those videos anew from the other channels' whole lists of videos and orders the list, without reading the PC. It
       may run beside an upload.
@@ -130,7 +132,7 @@ def order_rows(row_list: list[dict]) -> list[dict]:
 
 
 def is_for_this_channel(row: dict) -> bool:
-    """False for a video that is on another YouTube channel and not here: the same video never stands on two of them."""
+    """False for a video marked as staying on another YouTube channel, and not here."""
 
     return row["video_id"] is not None or not row.get("elsewhere")
 
@@ -193,7 +195,8 @@ def find_next_public_time(row_list: list[dict],
         slot_time = upload_schedule.calculate_slot_time(times_dict=times_dict,
                                                         channel_name=CHANNEL_NAME,
                                                         video_kind="long",
-                                                        day=now.astimezone(zone).date())
+                                                        day=now.astimezone(zone).date(),
+                                                        is_song=True)
     while slot_time < earliest_time:
         slot_time += PAIR_GAP
 
@@ -299,7 +302,13 @@ def read_other_channel_videos() -> tuple[list[dict], dict[str, str]]:
 
 
 def sort_list(new_row_list: list[dict]) -> None:
-    """Add the new videos, mark each one that is on another YouTube channel now, and put the list in its order."""
+    """Add the new videos, mark each one that is on another YouTube channel now, and put the list in its order. While
+    `is_videos_only_here_on` of the channel file is false, no video gets a new mark: it may stand on both channels."""
+
+    channel_dict = json.loads(CHANNELS_PATH.read_text(encoding="utf-8"))[CHANNEL_NAME]
+    if not channel_dict.get("is_videos_only_here_on", True):
+        change_list(change=lambda row_list: order_rows(row_list=merge_rows(old_row_list=row_list, new_row_list=new_row_list)))
+        return
 
     entry_list, _ = read_other_channel_videos()              # never the upload record: it drops a video once its public day is over
     change_list(change=lambda row_list: order_rows(row_list=mark_videos_elsewhere(

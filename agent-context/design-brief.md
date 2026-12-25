@@ -39,8 +39,18 @@ right. He should never have to repeat himself.
   sentence what the design tells the viewer about this person, and send the sentence with the draft. ❌ A beautiful poker
   table on which only the parts of an actor lie as cards. The owner, of that draft: "I don't know if it is fit for the character
   ... I'm not sure what the design want to tell us." ✅ The same table on which his life happens: his card takes the place
-  another card left, as he once took a free parking space, and he pushes all his chips against a studio's towers. ✅ The window
-  of a mother's house that goes dark when her daughter leaves to act, and lights up when the daughter answers her.
+  another card left, as he once took a free parking space, and he pushes all his chips against a studio's towers.
+- A design has a meaning that a viewer sees alone, or it is slop. The owner, of a draft that had come with its explanation: "Make
+  no sense / Rule: The design should have meaning and sense, otherwise its a slop". Before you build the draft, test the idea on
+  four to six plain stills of it, at the moments that carry its meaning:
+  1. Write down what the design says about the person, and for each main thing in it why a viewer who knows nothing connects that
+     thing with this person. "It stands for her mother" is no reason: a viewer must see it.
+  2. Give the stills, with no title, no words, no sound and no plan, to a fresh checker, and ask: what is this place, what happens
+     in it, what does it say about the person, and why is it told with this thing and not with another?
+  3. Drop the idea when the checker cannot say what you wrote down, or could swap the thing for any other (a house, a train, a
+     shelf) and lose nothing. Never save it by explaining more in the message to the owner or in the spoken words.
+  ❌ An old house at night whose lit windows show an actress's roles as shadows, and whose one dark window stands for her mother:
+  the viewer sees a house, and only the plan knows whose window it is.
 - A scene that fills the whole frame with its own design prints no headline of its own and has no empty slide before its
   first picture.
 - A number says what it counts. A label never overlaps another or runs off the frame.

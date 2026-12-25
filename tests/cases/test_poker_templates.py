@@ -19,7 +19,7 @@ POKER_TOOL_LIST = ["poker_roles", "poker_photo", "poker_place", "poker_bet", "po
 SIDE_MARGIN = 120                                              # what a phone's player cuts off each side of a tall video (constitution rule 8)
 LOWEST_LINE = 1500                                             # and the subtitles' and buttons' room starts here
 FRAME_WIDTH = 1080
-LOW_FACE = {"x": 0.1, "y": 0.55, "w": 0.8, "h": 0.42}          # a face where the plate and the words' card stand
+LOW_FACE = {"x": 0.1, "y": 0.55, "w": 0.8, "h": 0.45}         # a face where the plate and the words' card stand
 READ_STATE = "return window.pokerState;"
 
 
@@ -79,7 +79,7 @@ def test_a_name_stands_on_its_plate_only_once_it_is_said_and_never_over_a_face()
     event_list = [(1, _event("show", "young")), (1, _event("caption", "young", at=0.5)), (3, _event("show", "later"))]
     [before, rest, after] = page_probe.probe([_make_case("poker_photo", data, event_list, time) for time in (1.3, 4.0, 8.8)])
     harness.check("no name stands before its word", _list_texts(before) == [], str(before["wordList"]))
-    harness.check("the name stands once it is said", _list_texts(rest) == ["ADA EXAMPLE"], str(rest["wordList"]))
+    harness.check("the name stands once it is said", _list_texts(rest) == ["Ada Example"],str(rest["wordList"]))
     harness.check("it stands inside what a phone shows", all(_is_inside(word) for word in rest["wordList"]), str(rest["wordList"]))
     harness.check("the next photo stands with no name", after["photoId"] == "later" and _list_texts(after) == [], str(after))
     error = _find_error(_make_case("poker_photo", data, event_list, 4.0, [LOW_FACE]))
@@ -136,8 +136,18 @@ def test_the_farewell_shows_the_name_and_the_years_and_then_the_next_photo():
     event_list = [(1, _event("remember", at=0.5)), (3, _event("show", "friend"))]
     [before, rest, end] = page_probe.probe([_make_case("poker_farewell", data, event_list, time) for time in (1.3, 5.0, 9.0)])
     harness.check("the name does not stand before the words of the death", _list_texts(before) == [], str(before["wordList"]))
-    harness.check("the name and both years stand after them", _list_texts(rest) == ["ADA EXAMPLE", "1931 – 2019"], str(rest["wordList"]))
+    harness.check("the name and both years stand after them", _list_texts(rest) == ["Ada Example", "1931 – 2019"], str(rest["wordList"]))
     harness.check("they stand inside what a phone shows", all(_is_inside(word) for word in rest["wordList"]), str(rest["wordList"]))
     harness.check("the next photo stands alone", end["photoId"] == "friend" and _list_texts(end) == [], str(end))
     error = _find_error(_make_case("poker_farewell", data, [event_list[0], (2, _event("show", "friend"))], 5.0))
     harness.check("a photo that comes before the years could be read is refused", "could be read" in error, error)
+
+
+def test_the_name_and_the_years_on_the_farewells_plate_do_not_overlap_defect():
+    # Defect: the build refused a farewell after its drawing, since the page's copy of the plate's letters was taller than the drawn
+    # letters, so the name lay over the years. Fix: the farewell's copy is as flat as the drawn letters.
+    data = {"src": _write_photo(1400), "name": "James Garner", "born": 1928, "died": 2014}
+    case = _make_case("poker_farewell", data, [(1, _event("remember", at=0.1))], 5.0)
+    finding_list = page_probe.find_scene_check_findings(timeline=case["timeline"], style=case["style"])
+    overlap_list = [str(finding) for finding in finding_list if finding.code in ("TEXT_OVERLAP", "TEXT_TOO_SMALL")]
+    harness.check("the build's scene check finds no line over another and none too small", overlap_list == [], str(overlap_list)[:600])

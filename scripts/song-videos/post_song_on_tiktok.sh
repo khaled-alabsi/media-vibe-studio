@@ -1,0 +1,32 @@
+#!/bin/bash
+# Plans a song's Short on TikTok for the first day that has no song yet: TikTok gets two videos a day, one of them a song.
+# Usage: bash post_song_on_tiktok.sh try|post <song> <effect>
+#   try   fills in TikTok's page and posts nothing; look at the picture of the page it names
+#   post  plans the Short; TikTok makes it public by itself
+# It needs <song>-<effect>-tall-tiktok.mp4 on the PC, and in youtube/ the caption <song>-<effect>-tiktok.txt and the cover <song>-<effect>-tall-cover.png.
+# The caption sends the viewer to the description on YouTube for the credits: plan a song only for a day on which its YouTube video is public.
+# It ends with PLANNED or TRIED, or with STOPPED and the reason. The video's copy on this machine is deleted at the end.
+set -u
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+mode="${1:-}"
+name="${2:-}-${3:-}"
+folder="$(cd "$(dirname "$0")" && pwd)"
+texts="$folder/../../internal/works/song-visualizer/youtube"
+copy="temp/tiktok-songs/$name-tall-tiktok.mp4"
+cd "$folder/../.." || exit 1
+
+stop() { echo "STOPPED: $1"; exit 1; }
+
+[ "$mode" = try ] || [ "$mode" = post ] || stop "say try or post first"
+for file in "$name-tiktok.txt" "$name-tall-cover.png"; do [ -s "$texts/$file" ] || stop "youtube/$file is missing"; done
+mkdir -p temp/tiktok-songs
+trap 'rm -f "$copy"' EXIT
+scp -q -o BatchMode=yes -o ConnectTimeout=20 "pc:C:/Users/Khale/song-visualizer/out/$name-tall-tiktok.mp4" "$copy" || stop "$name-tall-tiktok.mp4 did not come from the PC"
+
+day="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind short --song --plan tiktok:0 --tiktok-only | grep '^tiktok:')"
+echo "$day"
+case "$day" in *WARNING*) stop "the first day with no song is more than 30 days ahead" ;; esac
+public_at="$(printf '%s\n' "$day" | grep -oE '20[0-9-]+T[0-9:]+Z')"
+[ -n "$public_at" ] || stop "no free day was found"
+nice -n 15 node scripts/tiktok_post.mjs "$mode" "$copy" "$texts/$name-tiktok.txt" "$texts/$name-tall-cover.png" --at "$public_at" || stop "TikTok's page did not take $name"
+[ "$mode" = try ] && echo "TRIED $name for $public_at" || echo "PLANNED $name for $public_at"

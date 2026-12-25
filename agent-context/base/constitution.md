@@ -380,6 +380,9 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
        main thing, write the event of the research note it comes from, and refuse as `major` one with no event. The owner: "This
        character is activist So the theme of the design should be a match", and of the word fighter: "I don't expect you show me
        arena. I want you to reason."
+       A design has a meaning that a viewer reads off its pictures without being told, or it is not made. The owner: "The design
+       should have meaning and sense, otherwise its a slop". Test it as `design-brief.md`, "What a good design shows", says, before
+       you build it, and refuse as `major` a design whose meaning stands only in its plan.
     4. Run `mvs pick-design <style> --project <project.json> --design <name> --why "<what of the character or the topic it fits>"`, and
        read that design's file with the style's. The build refuses a new video with no design or no reason.
     5. Use the design as the introduction and at specific moments, never through the whole video. Between these moments, switch to
