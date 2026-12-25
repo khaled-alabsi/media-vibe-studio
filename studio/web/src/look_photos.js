@@ -157,8 +157,8 @@ const BOOK_RUN = {
   },
 };
 
-// The comic look and the jewel case look tell a life with the same data: events with years that end on the whole page or necklace, a run of
-// roles with no words, and photos with a name.
+// The comic look, the jewel case look and the pop-up book look tell a life with the same data: events with years that end on the whole page
+// or necklace, a run of roles with no words, and photos with a name.
 const YEARS_THEN_WHOLE = {
   read: readLife("frames", (one) => ({year: one.year, label: one.caption})),
   write: (entry, content) => writeYears(entry, content, {isFirstShown: true, closing: [{action: "whole", targets: []}]}),
@@ -182,6 +182,9 @@ const LIFE = {
   jewel_necklace: YEARS_THEN_WHOLE,
   jewel_roles: ROLES_RUN,
   jewel_photo: NAMED_PHOTOS,
+  popup_life: YEARS_THEN_WHOLE,
+  popup_roles: ROLES_RUN,
+  popup_photo: NAMED_PHOTOS,
   role_run: ROLES_RUN,
   thread_cloth: CLOTH_RUN,
   book_pages: BOOK_RUN,
@@ -295,7 +298,7 @@ const PHOTO_PLACES = {
 const readFace = (data) => ({src: data.src, face: data.face});
 const writeFace = ({src, face}) => ({src, face});
 
-// a balloon or a locket finds the face by itself and holds the words alone
+// a balloon, a locket or a paper card finds the face by itself and holds the words alone
 const QUOTE_ON_PHOTO = {
   read: (data) => ({src: data.src, items: [], words: data.text}),
   write: (entry, content) => ({data: {src: content.src, text: content.words}, events: null}),
@@ -304,6 +307,7 @@ const QUOTE_ON_PHOTO = {
 const WORDS = {
   comic_quote: QUOTE_ON_PHOTO,
   jewel_quote: QUOTE_ON_PHOTO,
+  popup_quote: QUOTE_ON_PHOTO,
   transcript_quote: {
     read: (data) => ({...readFace(data), items: [], words: data.words}),
     write: (entry, content) => ({data: {...withoutEmpty(writeFace(content)), words: content.words}, events: null}),      // a photo without a face has no frame here
@@ -374,7 +378,7 @@ const writeMemorial = (entry, {items, photos, ...data}) => {
   const faceSchema = entry.dataSchema.properties.face;
   return {data: {...data, face: data.face ?? buildStartPlace(faceSchema, findPlaceKeys(faceSchema))}, events: null};
 };
-// the farewells of the comic and the jewel case find the face by themselves, and their further photos stay with them
+// the farewells of the comic, the jewel case and the pop-up book find the face by themselves, and their further photos stay with them
 const writeFarewell = (entry, {items, face, photos, ...data}) => ({data, events: [[{action: "remember", targets: []}]]});
 
 const withJob = (job, lookDict) => Object.fromEntries(Object.entries(lookDict).map(([name, look]) => [name, {job, settings: [], ...look}]));
@@ -387,5 +391,6 @@ export const PHOTO_LOOKS = {
   ...withJob("words", WORDS),
   ...withJob("who", WHO),
   ...withJob("memorial", {memorial_photo: {read: readMemorial, write: writeMemorial}, memorial_fade: {read: readMemorial, write: writeMemorial},
-                          comic_farewell: {read: readMemorial, write: writeFarewell}, jewel_farewell: {read: readMemorial, write: writeFarewell}}),
+                          comic_farewell: {read: readMemorial, write: writeFarewell}, jewel_farewell: {read: readMemorial, write: writeFarewell},
+                          popup_farewell: {read: readMemorial, write: writeFarewell}}),
 };

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>popup_life</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/popup_kit.css">
+<style>
+  /* A life's events as the pages of a pop-up book: at every event a page falls towards the viewer, paper scenery stands up on it, and the
+     person stands in it as a paper figure or as a photo card, with the year on a paper sign. The last page holds all events at once. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #f4e7cf; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/popup_kit.js"></script>
+<script>
+  // data: {frames: [{id, src, year, caption, scenery}]}: the events' photos in time order; an event whose year the voice never says has no `year`.
+  // events: show (one frame: its page falls; the first page is there from the scene's start), caption (one frame: a ribbon stands up),
+  // whole (none: the last page falls, with every event on it).
+  const {TURN_SECONDS, standUp, spring, shake, paper, findScenery, loadPicture, listFaces, makePerson, makeSign, makeRibbon, makeBook, measureShares, isCrossing, loadLetters} = PopupKit;
+  const PERSON_ROOM = {width: 860, height: 1040};    // a cut-out person is as large as this room allows ...
+  const PHOTO_CARD = {width: 800, height: 980};      // ... and a whole photo stands as a card of this size
+  const PERSON_DEPTH = 260;
+  const CARD_FRONT_DROP_PX = 90;                     // before a photo card the front papers stand this much lower, so they hide less of it
+  const YEAR = {depth: 520, x: 196, delay: 0.45};    // the year's sign: right or left of the middle, this long after its page began to fall
+  const CAPTION_DEPTH = 540;                         // a caption's ribbon stands before the year's post
+  const CAPTION_LIFT_PX = 62;
+  const RIBBON_SECONDS = 0.8;
+  const FIRST_START = -0.5;                          // the first page is half down in the first picture
+  // the last page: rows of small cards, the row behind higher than the row before it
+  const WHOLE_CARD = {width: 270, height: 300, step: 296};
+  const WHOLE_ROW = {depth: 200, depthStep: 90, lift: 40, liftStep: 400, most: 3};
+  const WHOLE_YEAR = {width: 210, height: 92, letterPx: 62};
+  const WHOLE_STAND_STEP_SECONDS = 0.12;             // the cards stand up one after the other
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. The events, and when each page falls. The first page is there from the scene's start; its `show` brings its year.
+    const frameList = [];
+    for (const [number, frame] of data.frames.entries()) {
+      const picture = await loadPicture(frame.src);
+      const faceList = listFaces(data, frame.src);
+      const name = `the photo of ${frame.id}`;
+      frameList.push({...frame, number, picture, faceList, name, person: makePerson({picture, faceList, name, room: PERSON_ROOM, card: PHOTO_CARD}),
+                      start: Infinity, yearAt: Infinity, captionAt: Infinity});
+    }
+    const frameById = new Map(frameList.map((frame) => [frame.id, frame]));
+    const first = frameList[0];
+    Object.assign(first, {start: FIRST_START, yearAt: YEAR.delay});
+    let wholeStart = Infinity;
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const frame = frameById.get(event.targets[0]);
+      if (event.action === "whole") {
+        wholeStart = Math.min(wholeStart, start);
+      } else if (event.action === "caption") {
+        frame.captionAt = start;
+      } else if (frame === first) {
+        first.yearAt = start;
+      } else if (frame.start === Infinity) {
+        Object.assign(frame, {start, yearAt: start + YEAR.delay});
+      }
+    }
+    const pageList = frameList.filter((frame) => frame.start < Infinity).sort((one, other) => one.start - other.start);
+    pageList.forEach((frame, number) => { frame.end = Math.min(pageList[number + 1]?.start ?? sceneEnd, wholeStart); });
+
+    // 2. Each event's page: scenery behind, the person, scenery in front, then the year's sign and the caption's ribbon.
+    const spreadList = pageList.map((frame) => {
+      const {person} = frame;
+      const scenery = findScenery(frame.scenery, frame.number);
+      frame.personPaper = paper(PERSON_DEPTH, 0, person.width, person.height, person.canvas, () => "translateY(-20px)");
+      const frontList = frame.picture.isCut ? scenery.front
+        : scenery.front.map((item) => ({...item, move: (since, time) => `translateY(${CARD_FRONT_DROP_PX}px) ${item.move ? item.move(since, time) : ""}`}));
+      const layerList = [...scenery.back, frame.personPaper, ...frontList].sort((one, other) => one.d - other.d);
+      if (frame.year !== undefined) {
+        frame.sign = makeSign(String(frame.year));
+        // every other sign gives way and hangs askew
+        const lean = frame.number % 2 ? (time) => 9 * spring(time, frame.yearAt + 1.3, 8, 3) : (time) => shake(time, frame.yearAt + 0.35, 5);
+        frame.signPaper = paper(YEAR.depth, YEAR.x * (frame.number % 2 ? -1 : 1), frame.sign.w, frame.sign.h, frame.sign.node, (since, time) => {
+          const standing = standUp(time, frame.yearAt);
+
+          return standing && `${standing} rotate(${lean(time)}deg)`;
+        });
+        layerList.push(frame.signPaper);
+        kit.registerText(`year-${frame.id}`, frame.sign.word);
+        kit.markField(frame.sign.word, `frames.${frame.number}`, `frames.${frame.number}.year`);
+      }
+      if (frame.caption && frame.captionAt < frame.end) {
+        frame.ribbon = makeRibbon(frame.caption, {letterPx: 84, mostWidth: 600, height: 136});
+        layerList.push(paper(CAPTION_DEPTH, 0, frame.ribbon.w, frame.ribbon.h, frame.ribbon.node, (since, time) => {
+          const standing = standUp(time, frame.captionAt);
+
+          return standing && `translateY(${-CAPTION_LIFT_PX}px) ${standing}`;
+        }));
+        kit.registerText(`caption-${frame.id}`, frame.ribbon.word);
+        kit.markField(frame.ribbon.word, `frames.${frame.number}`, `frames.${frame.number}.caption`);
+      }
+
+      return {frame, start: frame.start, wall: scenery.wall, floor: scenery.floor, layerList};
+    });
+
+    // 3. The last page: every event's photo as a small card in rows, in time order from the upper left, its year under it.
+    const wholeList = [];
+    if (wholeStart < Infinity) {
+      const rowCount = Math.ceil(frameList.length / WHOLE_ROW.most);
+      const scenery = findScenery("sunburst");
+      const layerList = [];
+      let placed = 0;
+      for (let row = 0; row < rowCount; row += 1) {
+        const count = Math.ceil((frameList.length - placed) / (rowCount - row));
+        for (let column = 0; column < count; column += 1) {
+          const frame = frameList[placed];
+          const standAt = wholeStart + TURN_SECONDS * 0.6 + WHOLE_STAND_STEP_SECONDS * placed;
+          const x = (column - (count - 1) / 2) * WHOLE_CARD.step;
+          const depth = WHOLE_ROW.depth + WHOLE_ROW.depthStep * row;
+          const lift = WHOLE_ROW.lift + WHOLE_ROW.liftStep * (rowCount - 1 - row);
+          const small = makePerson({picture: {...frame.picture, isCut: false}, faceList: frame.faceList, name: frame.name, card: {width: WHOLE_CARD.width, height: WHOLE_CARD.height}});
+          const move = (since, time) => {
+            const standing = standUp(time, standAt);
+
+            return standing && `translateY(${-lift}px) ${standing}`;
+          };
+          const hasYear = frame.year !== undefined && frame.yearAt < Infinity;
+          const card = paper(depth, x, WHOLE_CARD.width, WHOLE_CARD.height, small.canvas, (since, time) => {
+            const moved = move(since, time);
+
+            return moved && `translateY(${-WHOLE_YEAR.height + 14}px) ${moved}`;
+          });
+          layerList.push(card);
+          if (hasYear) {
+            const sign = makeSign(String(frame.year), {width: WHOLE_YEAR.width, boardHeight: WHOLE_YEAR.height, height: WHOLE_YEAR.height, letterPx: WHOLE_YEAR.letterPx});
+            sign.word.style.borderWidth = "7px";
+            layerList.push(paper(depth + 6, x, sign.w, sign.h, sign.node, move));
+            kit.registerText(`whole-year-${frame.id}`, sign.word);
+            kit.markField(sign.word, `frames.${frame.number}`, `frames.${frame.number}.year`);
+          }
+          wholeList.push({id: frame.id, card});
+          kit.markField(small.canvas, `frames.${frame.number}`, `frames.${frame.number}.src`);
+          placed += 1;
+        }
+      }
+      spreadList.push({frame: null, start: wholeStart, wall: scenery.wall, floor: scenery.floor, layerList});
+    }
+    const book = await makeBook({parent: document.getElementById("room"), spreadList, end: sceneEnd});
+    pageList.forEach((frame) => kit.markField(frame.person.canvas, `frames.${frame.number}`, `frames.${frame.number}.src`));
+
+    // 4. No sign and no ribbon stands on a face: looked at once each stands.
+    for (const frame of pageList) {
+      for (const [words, at, kind] of [[frame.sign, frame.yearAt, "year"], [frame.ribbon, frame.captionAt, "caption"]].filter(([one, at]) => one && at < frame.end)) {
+        book.seek(Math.min(at + RIBBON_SECONDS, frame.end - 0.01));
+        const wordsBox = words.word.getBoundingClientRect();
+        if (measureShares(frame.personPaper.node, frame.person.faceBoxList).some((face) => isCrossing(face, wordsBox))) {
+          throw new Error(`popup_life: the ${kind} of ${frame.id} would stand on a face of its photo; choose a photo with more room under the face, or cut the person out down to the waist`);
+        }
+      }
+    }
+
+    // 5. One moment.
+    const measure = (node) => {
+      const box = node.getBoundingClientRect();
+
+      return {left: box.left, top: box.top, right: box.right, bottom: box.bottom};
+    };
+    const drawMoment = (time) => {
+      book.seek(time);
+      const {frame} = book.findSpread(time);
+      // what a test or a reviewer reads off the page
+      window.popupLifeState = {time, visitedId: frame?.id ?? null, person: frame && measure(frame.personPaper.node), faceBoxList: frame ? measureShares(frame.personPaper.node, frame.person.faceBoxList) : [],
+                               cardList: frame ? [] : wholeList.map((one) => ({id: one.id, ...measure(one.card.node)})), frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`popup_life: ${pageList.length} of ${frameList.length} events have a page${wholeStart < Infinity ? ", then all on one" : ""}`);
+
+    // 6. The layout report looks at the page once each one stands, once each ribbon stands and once all events stand on the last page.
+    const settleSeconds = {show: TURN_SECONDS + YEAR.delay + 0.3, caption: RIBBON_SECONDS, whole: TURN_SECONDS + WHOLE_STAND_STEP_SECONDS * frameList.length + RIBBON_SECONDS};
+    for (const event of timeline.events) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, kit.findEventStart(timeline, event) + settleSeconds[event.action]));
+    }
+    if (timeline.events.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, settleSeconds.show));
+    }
+  });
+</script>
+</body>
+</html>

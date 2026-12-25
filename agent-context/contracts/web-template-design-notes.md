@@ -303,6 +303,41 @@
 - The photo at the end shows the place on the ground; it is a picture of this scene only (constitution rule 28).
 - A closing scene that goes back to where the video began gives the same pictures and one `rise` step at its first word: the camera rises from the closest picture to the earth while the closing line is spoken.
 
+## `popup_farewell`
+
+- Choose a calm photo with the chest under the face: the sign stands before the lowest part of it, and a face that reaches down there is refused.
+- Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
+- Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death.
+
+## `popup_life`
+
+- One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a page of another year.
+- Choose each event's `scenery` for where the event happened, never for the look alone: a film set in space on `space`, a childhood in the north on `snow`, a theatre on `stage`.
+- Cut the person out when the photo's own background says nothing: a figure standing in paper scenery is what makes this tool. Keep the whole photo as a card when its background is the event (a place, a crowd). A person cut off at the waist is right, since the front papers cover the cut.
+- Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the page a `caption` instead. A photo taken in another year than its event is not shown with that event.
+- Leave each page at least 2 seconds before the next one falls, and tell an event the voice stays on for more than about 8 seconds as two events with two photos.
+- Neither sign nor ribbon ever stands on a face: a portrait so close that the chin reaches the sign is refused, so choose one with the chest under the face.
+
+## `popup_photo`
+
+- For a person's opening, give the photo the first words speak of and one from another occasion that shows the surprise, and put the name's `caption` on the very word that says the name.
+- A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.
+- Two photos of the same size of face make the turn strongest: the eye sees one face change.
+- The ribbon stands before the card's lowest part: a photo whose face reaches down there is refused, so choose one with the chest under the face.
+
+## `popup_quote`
+
+- Give the exact words of the source, at most about 25 words: the letters grow smaller with a longer quote, and one that does not fit is refused.
+- The tall card carries the lead-in, which says who said the words, when and to whom. Keep it on the screen at most about 6 seconds. Speak the lead-in in the same animation as the quote, with `show` at the lead-in's last words: a scene's first animation with no event is refused.
+- Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail.
+
+## `popup_roles`
+
+- Give each page about 1.5 seconds: under 1 second the page falls before its thing has acted. Four roles take 6 seconds.
+- A thing is one object of the role, drawn large and simple in flat colours: a flying saucer, an ocean liner, a police car. No person, no letters, and nothing that only the film's own poster shows.
+- Let the act tell the joke or the danger of the role: an ocean liner that rolls over, an airliner that loops.
+- Give neighbouring pages different sceneries, so that each fall changes the whole picture.
+
 ## `poster_column`
 
 - Give a black and white photo a tint and each photo that follows it another one; keep a colour photo natural. A tint is the look of the print and says nothing about the photo.

@@ -1791,6 +1791,109 @@ Actions:
 {"template":"place_dive","header":"Place dive","web_data":{"name":"Santorini","country":"Greece","lat":36.4,"lon":25.43,"pictures":[{"id":"region","src":"sample:example-space-region.jpg","width_km":150},{"id":"island","src":"sample:example-space-place.jpg","width_km":60}]},"animations":[{"animation":1,"events":[{"action":"country","targets":[]}]},{"animation":2,"events":[{"action":"map","targets":[]},{"action":"zoom","targets":["region"]}]},{"animation":3,"events":[{"action":"zoom","targets":["island"]},{"action":"name","targets":[]}]}]}
 ```
 
+## `popup_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the pop-up book look: the person stands on an evening page between paper trees under the moon; at the words of the death (`remember`) the trees and the hills fold away, and a paper sign with the name, the years (born to died) and the place stands up before them; after that up to two more photos (the funeral, a friend, the grave) may stand up as cards in the person's place at their `show`, while the sign stays. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), whole or cut out, with room under the chin. Fits only the death of the video's own person, once in a video; in the comic look use `comic_farewell`, in the jewel case look `jewel_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person cut out on a clear (see-through) ground as a PNG of at least 420 x 480 pixels, who then stands on the page as a paper figure, or a whole photo of at least 400 x 450 pixels, which stands there as a card"},"name":{"type":"string","maxLength":40,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"place":{"type":"string","maxLength":28,"description":"where the person died, when the voice says it"},"photos":{"type":"array","minItems":1,"maxItems":2,"description":"up to two photos for the sentences after the death, in the order they come","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a little taller than wide, at least 400 x 450 pixels; what it shows stands in its upper three quarters"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `remember` (targets: none): the paper trees fold away, then the hills behind them, until the person stands alone under the moon; then a sign with the name, the years and the place stands up before them and stays to the scene's end. Put it on the words of the death; before it the person stands between the trees. The sign comes in the last third of its seconds, so leave at least 3 seconds of the scene after it Event settings, optional: `seconds` (how long the scenery takes to fold away, 3.2 s without it).
+- `show` (targets: one photo id): the paper that stands there folds down and the named photo stands up in its place as a card, while the sign stays. Put it on the word that starts what the photo shows, after the `remember` has ended; the page refuses one that comes sooner
+
+```json
+{"template":"popup_farewell","header":"Popup farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"place":"Lisbon","photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":2,"events":[{"action":"show","targets":["friend"]}]}]}
+```
+
+## `popup_life`
+
+Use for: the events of a life or of one part of it in time order, one photo to an event, in the pop-up book look: at each `show` a page falls towards the viewer and lies down as the ground, paper scenery stands up on it (a street, a desert town, the sea, a stage), the person stands in it as a cut-out paper figure or as a photo card, and the year stands up on a paper sign; at `caption` a ribbon with a place or a name stands up, and at `whole` the last page falls with every event on it as a small card. Tall video only. Needs two to nine photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one. In a light look use `year_ruler`, in the comic look `comic_page`, in the jewel case look `jewel_necklace`, in a dark look `film_reel`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":2,"maxItems":9,"description":"the photos in time order, one to an event; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person of this event cut out on a clear (see-through) ground as a PNG of at least 430 x 520 pixels, who then stands in the scenery as a paper figure, or a whole photo of at least 400 x 490 pixels, a little taller than wide, which stands there as a card"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year of the event the voice tells over this photo, as the voice says it; left out when the voice says no year there, and the page then has no year"},"caption":{"type":"string","maxLength":22,"description":"a place or a name of this event for its ribbon: one the voice says over this photo or leaves out, never the sentence's own words"},"scenery":{"type":"string","enum":["space","west","city","night","sea","sky","country","snow","stage"],"description":"the paper scenery of this event's page: space is a strange planet, west a desert town, city a street by day, night a street by night, sea waves, sky mountains and clouds, country hills and a fence, snow white mountains, stage a theatre with red curtains; left out, each page takes the next one"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `show` (targets: one frame id): a page falls towards the viewer in about 0.7 seconds, the page before folds away under it, and the named event stands up on it with its scenery; the sign with its year stands up right after. Put it on the word that starts the event. The first event's page is there from the scene's start; a `show` on it brings its year in at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said)
+- `caption` (targets: one frame id): a paper ribbon with the named event's place or name stands up at the page's front edge and leaves with its page. Put it on the word that names the place or the person
+- `whole` (targets: none): the last page falls, and every event stands up on it as a small card, in rows and in time order, each with its year. Use it once, on the scene's last sentence, which sums the events up or leads on from them; leave at least 3 seconds after it
+
+```json
+{"template":"popup_life","header":"Popup life","web_data":{"frames":[{"id":"start","src":"sample:example-photo.jpg","year":1958,"caption":"Lisbon","scenery":"sea"},{"id":"break","src":"sample:example-young.jpg","year":1967,"scenery":"stage"},{"id":"later","src":"sample:example-later.jpg","year":1972,"caption":"Rome","scenery":"city"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["start"]},{"action":"caption","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["break"]},{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"whole","targets":[]}]}]}
+```
+
+## `popup_photo`
+
+Use for: one to six photos in the pop-up book look, the opening on the person's face above all: a page falls, and on it stands one large photo card before paper sun rays; at each `show` a paper tab beside the card is pulled and the card's slats turn over one after the other until the next photo stands there; a name or a place stands up on a paper ribbon at its `caption`. Made for a turn from one side of a person to the other: the serious face, then the laughing one. Tall video only. Needs photos as the request's pictures (`resource:<file>`), whole photos or people cut out on a clear ground. For a life's events in time order use `popup_life`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":6,"description":"the photos in the order they come; the first stands on the page as the scene starts","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of at least 430 x 500 pixels, a little taller than wide, or a person cut out on a clear (see-through) ground as a PNG, who then stands on dotted paper"},"caption":{"type":"string","maxLength":22,"description":"a name or a place for the photo's ribbon, as the voice says it; it shows only at its own `caption` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the paper tab beside the card slides out and the card's ten slats turn over from the top down until the named photo stands there, in about 0.9 seconds. The first photo stands there as the scene starts; its `show` stands on the scene's first word. Put it on the word that starts what the photo shows
+- `caption` (targets: one photo id): a paper ribbon with the named photo's name or place stands up before the card's lower edge and stays until the next photo comes. Put it on the word that says the name
+
+```json
+{"template":"popup_photo","header":"Popup photo","web_data":{"photos":[{"id":"young","src":"sample:example-young.jpg"},{"id":"later","src":"sample:example-later.jpg","caption":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["young"]}]},{"animation":2,"events":[{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"caption","targets":["later"]}]}]}
+```
+
+## `popup_quote`
+
+Use for: the person's own words in the pop-up book look: the photo stands on its page as one tall card while the voice leads into the quote; at `show` the card draws up, and a strip of paper folds open downward under it, one fold for each line of the words. Tall video only. Needs the exact words and one whole photo of the person who said them as one of the request's pictures (`resource:<file>`), the face in its upper half. In the comic look use `comic_quote`, in the jewel case look `jewel_quote`; for words with no photo, or in another look, `text_card`.
+
+`web_data` shape:
+
+```json
+{"required":["src","text"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person who said the words, at least 430 x 580 pixels, taller than wide, with room round the face: once the strip hangs under it, the card shows a part of it that is wider than high"},"text":{"type":"string","minLength":8,"maxLength":180,"description":"the person's exact words, without quotation marks: the strip writes them itself"}}}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): the photo card draws up into the upper half, and from about half a second on the paper strip folds open under it, one fold for each line of the words, over the event's seconds; all stay to the scene's end. Put it on the lead-in's last words, just before the quote is spoken, and give `seconds` about the time the quote takes to be spoken Event settings, optional: `seconds` (how long the strip takes to fold open, 3 s without it).
+
+```json
+{"template":"popup_quote","header":"Popup quote","web_data":{"src":"sample:example-photo.jpg","text":"I never learned to stand still, and I never wanted to."},"animations":[{"animation":1,"events":[{"action":"show","targets":[]}]}]}
+```
+
+## `popup_roles`
+
+Use for: the opening run over a person's best known roles in the pop-up book look, with no words and only the music: one page after the other falls towards the viewer and lies down as the ground, paper scenery stands up on it, and one paper thing of the role does something in it (it flies, rolls over, loops, drives in); the last page, the best known role, stays to the scene's end. Tall video only. Needs three to eight paper things made for this video as the request's pictures (`resource:<file>`), each on a clear ground, the best known role last. One animation with empty words; in a light look with film stills use `role_run`, in the comic look `comic_roles`, in the jewel case look `jewel_roles`, in a dark look `sketch_strip`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":3,"maxItems":8,"description":"the roles in the order their pages fall, the best known role last","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a PNG of about 900 x 600 pixels with one thing of the role as a flat paper cut-out on a clear (see-through) ground, made for this video; a picture with no clear ground stands on its page as a card instead"},"scenery":{"type":"string","enum":["space","west","city","night","sea","sky","country","snow","stage"],"description":"the paper scenery of the page: space is a strange planet, west a desert town, city a street by day, night a street by night, sea waves, sky mountains and clouds, country hills and a fence, snow white mountains, stage a theatre with red curtains; left out, each page takes the next one"},"act":{"type":"string","enum":["fly","roll","loop","drive","jump","shake"],"description":"what the thing does on its page: fly hovers in the air, roll turns upside down and stays so, loop flies one full circle, drive comes in from the left, jump hops, shake trembles; left out, each page takes the next one"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `run` (targets: none): the pages fall one after the other in their order, each in about 0.7 seconds, its scenery stands up and its thing acts; the first is almost down as the scene starts, and the last one stays while its thing goes on moving. With four pages and 6 seconds one falls every 1.5 seconds Event settings, optional: `seconds` (how long the whole run takes, 6 s without it).
+
+```json
+{"template":"popup_roles","header":"Popup roles","web_data":{"frames":[{"id":"first","src":"sample:example-photo.jpg","scenery":"space"},{"id":"second","src":"sample:example-young.jpg","scenery":"sea"},{"id":"third","src":"sample:example-later.jpg","scenery":"night","act":"shake"}]},"animations":[{"animation":1,"events":[{"action":"run","targets":[]}]}]}
+```
+
 ## `poster_column`
 
 Use for: a part of a life told over photos that fill the frame, in the concert-poster look: the photos are posters round an advertising column in the street, and at each `show` the column turns until the next one stands in front, flat and filling the frame; a place and a year are printed in poster letters under the face at their words and leave again (`place`, `year`). The calmest of the poster tools: fits several people, a family, a wedding, a loss. Tall video only. Needs one to six photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For the same in a dark look use `footage_mix`; the other poster tools change their photos in another way (`poster_fold`, `poster_tear`), so two scenes in a row never look alike.

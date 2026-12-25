@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>popup_farewell</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/popup_kit.css">
+<style>
+  /* The death of the person the video is about, in the pop-up book look: they stand on an evening page between paper trees; at the words
+     of the death the trees and hills fold away, and a sign with the name and the years stands up. Up to two more photos may stand up as
+     cards in the person's place, while the sign stays. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #2b3a78; }
+  #room .farewell-sign { border-color: #c79a3a; padding: 0 20px; }
+  .farewell-sign .name { color: #2b3a78; font-size: 98px; }
+  .farewell-sign .years { color: #a5741b; font-size: 84px; }
+  .farewell-sign .place { color: #2b3a78; font-size: 50px; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/popup_kit.js"></script>
+<script>
+  // data: {src, name, born, died, place, photos: [{id, src}]}.
+  // events: remember (none: the scenery folds away, then the sign stands up), show (one of `photos`: it stands up as a card in the place
+  // of the one before).
+  const {clamp, standUp, foldDown, paper, findScenery, loadPicture, listFaces, makePerson, makeBook, measureShares, isCrossing, loadLetters} = PopupKit;
+  const PERSON_ROOM = {width: 840, height: 960};
+  const PHOTO_CARD = {width: 800, height: 900};
+  const PERSON_DEPTH = 250;
+  const LATER_DEPTH_STEP = 20;             // a further photo stands this much nearer than the one before
+  const FRONT_DROP_PX = 60;                // the hill in front stands this much lower, so it hides less of the person
+  const SIGN = {depth: 520, width: 800, lift: 60};
+  const NAME_WIDTH_PX = 700;
+  const FIRST_START = -0.4;
+  const TREES_SHARE = 0.55;                // the trees fold in this share of `remember`'s seconds, the hills right after them
+  const SIGN_SHARE = 0.7;                  // the sign stands up after this share
+  const SIGN_SECONDS = 0.9;                // and stands still this long after
+  const CARD_SECONDS = 0.8;                // a further photo stands still this long after its `show`
+  const SECONDS = {remember: 3.2};         // the values of memorial_fade, so either tool fits the same words
+  const MIN_SECONDS = {remember: 1.2};
+  const MAX_SECONDS = {remember: 5};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const room = document.getElementById("room");
+
+    // 1. When the scenery folds away, and when each further photo stands up.
+    const remember = timeline.events.filter((event) => event.action === "remember")
+      .map((event) => ({event, start: kit.findEventStart(timeline, event),
+                        duration: clamp(kit.readEventSeconds(event, SECONDS.remember), MIN_SECONDS.remember, MAX_SECONDS.remember)}))[0] || null;
+    const goneAt = remember ? remember.start + remember.duration * SIGN_SHARE : Infinity;
+    const main = {id: "main", src: data.src, field: "", start: -Infinity};
+    const photoList = (data.photos || []).map((photo, number) => ({...photo, field: `photos.${number}.`, start: Infinity}));
+    for (const event of timeline.events.filter((one) => one.action === "show")) {
+      const photo = photoList.find((one) => one.id === event.targets[0]);
+      photo.start = kit.findEventStart(timeline, event);
+      if (photo.start < goneAt) {
+        throw new Error(`popup_farewell: the photo ${photo.id} is shown before the scenery has folded away; put its \`show\` after the words of the death`);
+      }
+    }
+    const standingList = [main, ...photoList.filter((photo) => photo.start < Infinity).sort((one, other) => one.start - other.start)];
+    standingList.forEach((one, number) => { one.end = standingList[number + 1]?.start ?? Infinity; });
+
+    // 2. The person and the further photos, each a paper that folds down as the next one stands up.
+    for (const [number, one] of standingList.entries()) {
+      const picture = await loadPicture(one.src);
+      const name = one === main ? "the photo" : `the photo ${one.id}`;
+      one.person = makePerson({picture, faceList: listFaces(data, one.src), name, room: PERSON_ROOM, card: PHOTO_CARD});
+      one.paper = paper(PERSON_DEPTH + LATER_DEPTH_STEP * number, 0, one.person.width, one.person.height, one.person.canvas, (since, time) => {
+        const standing = one === main ? "" : standUp(time, one.start);
+        const folding = time > one.end ? foldDown(time, one.end) : "";
+
+        return standing === null || folding === null ? null : `translateY(-70px) ${standing} ${folding}`;
+      });
+      kit.markField(one.person.canvas, one.field.slice(0, -1) || "src", `${one.field}src`);
+    }
+
+    // 3. The scenery: trees fold first, then the hills behind them; the hill in front stays.
+    const scenery = findScenery("evening");
+    const fold = (item, from, seconds) => ({...item, move: (since, time) => (time > from ? foldDown(time, from, seconds) : "")});
+    const treeSeconds = remember ? remember.duration * TREES_SHARE * 0.7 : 1;
+    const backList = remember ? scenery.back.map((item, number) => fold(item, remember.start + treeSeconds * 0.4 * (scenery.back.length - 1 - number), treeSeconds)) : scenery.back;
+    const frontList = scenery.front.map((item) => ({...item, move: () => `translateY(${FRONT_DROP_PX}px)`}));
+
+    // 4. The sign: the name, the years and the place, each on one line.
+    const sign = Object.assign(document.createElement("div"), {className: "popup-board farewell-sign"});
+    sign.style.width = `${SIGN.width}px`;
+    room.append(sign);
+    const yearsText = [data.born, data.died].filter((year) => year !== undefined && year !== null).join(" – ");
+    for (const [className, text] of [["name", data.name], ["years", yearsText], ["place", data.place || ""]].filter(([, words]) => words)) {
+      const element = Object.assign(document.createElement("div"), {className, textContent: text});
+      sign.append(element);
+      if (className === "years") {
+        kit.writeLifeYears(element, data);
+      } else {
+        kit.markField(element, className, className);
+      }
+      kit.fitLine(element, NAME_WIDTH_PX);
+      kit.registerText(className, element);
+    }
+    const signHeight = sign.offsetHeight + 40;
+    sign.style.height = `${signHeight}px`;
+    const holder = document.createElement("div");
+    holder.append(sign);
+    const signPaper = paper(SIGN.depth, 0, SIGN.width, signHeight, holder, (since, time) => {
+      const standing = standUp(time, goneAt);
+
+      return standing && `translateY(${-SIGN.lift}px) ${standing}`;
+    });
+
+    const book = await makeBook({parent: room, end: sceneEnd,
+                                 spreadList: [{start: FIRST_START, wall: scenery.wall, floor: scenery.floor, layerList: [...backList, ...standingList.map((one) => one.paper), ...frontList, signPaper]}]});
+
+    // 5. The sign never stands on a face: looked at once it stands, for the person and each further photo.
+    const findStanding = (time) => standingList.reduce((found, one) => (one.start <= time ? one : found), main);
+    if (remember) {
+      for (const one of standingList) {
+        book.seek(Math.min(sceneEnd, Math.max(goneAt + SIGN_SECONDS, one.start + CARD_SECONDS)));
+        const signBox = sign.getBoundingClientRect();
+        if (one.end > goneAt + SIGN_SECONDS && measureShares(one.paper.node, one.person.faceBoxList).some((face) => isCrossing(face, signBox))) {
+          throw new Error(`popup_farewell: the sign with the name would stand on a face of ${one === main ? "the photo" : one.id}; choose a photo with more room under the face, or cut it wider round the person`);
+        }
+      }
+    }
+
+    // 6. One moment.
+    const drawMoment = (time) => {
+      book.seek(time);
+      const standing = findStanding(time);
+      const box = sign.getBoundingClientRect();
+      // what a test or a reviewer reads off the page
+      window.popupFarewellState = {time, photo: standing.id, isSignUp: time > goneAt, yearsText, sign: {left: box.left, top: box.top, right: box.right, bottom: box.bottom},
+                                   faceBoxList: measureShares(standing.paper.node, standing.person.faceBoxList), frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`popup_farewell: ${standingList.length - 1} further photos`);
+
+    // 7. The layout report looks at the page once the sign stands, and once each further photo stands.
+    for (const event of timeline.events) {
+      const settledAt = event.action === "remember" ? goneAt + SIGN_SECONDS : kit.findEventStart(timeline, event) + CARD_SECONDS;
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, settledAt + 0.1));
+    }
+    if (timeline.events.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.6));
+    }
+  });
+</script>
+</body>
+</html>

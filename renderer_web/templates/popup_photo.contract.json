@@ -1,0 +1,71 @@
+{
+  "template": "popup_photo",
+  "hint": "Photos on a pull-tab card of a pop-up book, with a name on a paper ribbon",
+  "use_for": "one to six photos in the pop-up book look, the opening on the person's face above all: a page falls, and on it stands one large photo card before paper sun rays; at each `show` a paper tab beside the card is pulled and the card's slats turn over one after the other until the next photo stands there; a name or a place stands up on a paper ribbon at its `caption`. Made for a turn from one side of a person to the other: the serious face, then the laughing one. Tall video only. Needs photos as the request's pictures (`resource:<file>`), whole photos or people cut out on a clear ground. For a life's events in time order use `popup_life`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["photos"],
+    "properties": {
+      "photos": {
+        "title": "The photos",
+        "comes_with": "show, caption", "said_by": "show, caption", "pull_hint": "",
+        "item_name": {"word": "Photo", "boxes": ["caption"]},
+        "adds_line": {"words": "Add a name", "box": "caption"},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 6,
+        "shown_text": "id",
+        "description": "the photos in the order they come; the first stands on the page as the scene starts",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "It fills the card",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a photo of at least 430 x 500 pixels, a little taller than wide, or a person cut out on a clear (see-through) ground as a PNG, who then stands on dotted paper"
+            },
+            "caption": {"title": "Name or place", "type": "string", "maxLength": 22, "hint": "For example Ada Example", "description": "a name or a place for the photo's ribbon, as the voice says it; it shows only at its own `caption` event"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "show": {
+      "hint": "The tab is pulled and the card turns to the photo",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the paper tab beside the card slides out and the card's ten slats turn over from the top down until the named photo stands there, in about 0.9 seconds. The first photo stands there as the scene starts; its `show` stands on the scene's first word. Put it on the word that starts what the photo shows"
+    },
+    "caption": {
+      "hint": "The photo's name stands up on a ribbon",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "a paper ribbon with the named photo's name or place stands up before the card's lower edge and stays until the next photo comes. Put it on the word that says the name"
+    }
+  },
+  "design_notes": [
+    "For a person's opening, give the photo the first words speak of and one from another occasion that shows the surprise, and put the name's `caption` on the very word that says the name.",
+    "A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.",
+    "Two photos of the same size of face make the turn strongest: the eye sees one face change.",
+    "The ribbon stands before the card's lowest part: a photo whose face reaches down there is refused, so choose one with the chest under the face."
+  ],
+  "example": {
+    "data": {"photos": [
+      {"id": "young", "src": "sample:example-young.jpg"},
+      {"id": "later", "src": "sample:example-later.jpg", "caption": "Ada Example"}
+    ]},
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["young"]},
+      {"animation": 2, "action": "show", "targets": ["later"]},
+      {"animation": 3, "action": "caption", "targets": ["later"]}
+    ]
+  }
+}

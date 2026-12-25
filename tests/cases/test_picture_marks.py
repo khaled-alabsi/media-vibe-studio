@@ -43,8 +43,8 @@ def wanted_marks(data: dict, list_paths: list[str]) -> list[str]:
 
 
 # the second a line is read at where it is gone at the scene's end: a photo's pass is pulled up about three seconds after it came, and a
-# locket's plate closes when the camera goes on along the necklace
-LINE_MOMENTS = {"tour_photos": 2.0, "jewel_necklace": 2.0}
+# locket's plate closes when the camera goes on along the necklace, and a paper ribbon goes with its page
+LINE_MOMENTS = {"tour_photos": 2.0, "jewel_necklace": 2.0, "popup_life": 2.0}
 # tool: the lists and the single words its picture shows
 MARKED = {
     "agenda": ["stops"],
@@ -108,6 +108,11 @@ MARKED_AT_THE_END = {
     "jewel_necklace": ["frames.0", "frames.0.year", "frames.2", "frames.2.year"],
     "jewel_quote": ["src", "text"],
     "jewel_farewell": ["photos.0", "name", "born", "died", "place"],
+    "popup_roles": ["frames.2"],
+    "popup_photo": ["photos.1", "photos.1.caption"],
+    "popup_life": ["frames.0", "frames.0.year", "frames.2", "frames.2.year"],
+    "popup_quote": ["src", "text"],
+    "popup_farewell": ["photos.0", "name", "born", "died", "place"],
     "poster_print": ["src", "song", "name"],
     "poster_fold": ["photos.2"],
     "poster_tear": ["photos.2"],

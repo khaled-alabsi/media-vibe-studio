@@ -22,6 +22,7 @@ PHOTO_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")            # the picture fil
 FACE_READING_TOOLS = ("spotlight_photo", "film_reel", "tour_photos", "stage_bar", "year_ruler", "footage_mix",
                       "comic_roles", "comic_photo", "comic_page", "comic_quote", "comic_farewell",
                       "jewel_photo", "jewel_necklace", "jewel_quote", "jewel_farewell",
+                      "popup_roles", "popup_photo", "popup_life", "popup_quote", "popup_farewell",
                       "poster_print", "poster_fold", "poster_tear", "poster_column", "poster_wall", "poster_quote",
                       "sound_bars", "sound_rings", "sound_string", "sound_wave", "sound_quote", "thread_quote", "thread_cloth",
                       "book_quote", "book_pages",

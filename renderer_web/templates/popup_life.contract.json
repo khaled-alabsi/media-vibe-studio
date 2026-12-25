@@ -1,0 +1,83 @@
+{
+  "template": "popup_life",
+  "hint": "A life as a pop-up book: at each event a page falls and paper scenery stands up round the person",
+  "use_for": "the events of a life or of one part of it in time order, one photo to an event, in the pop-up book look: at each `show` a page falls towards the viewer and lies down as the ground, paper scenery stands up on it (a street, a desert town, the sea, a stage), the person stands in it as a cut-out paper figure or as a photo card, and the year stands up on a paper sign; at `caption` a ribbon with a place or a name stands up, and at `whole` the last page falls with every event on it as a small card. Tall video only. Needs two to nine photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one. In a light look use `year_ruler`, in the comic look `comic_page`, in the jewel case look `jewel_necklace`, in a dark look `film_reel`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The events' photos",
+        "comes_with": "show, caption", "said_by": "show, caption", "pull_hint": "",
+        "item_name": {"word": "Event", "boxes": ["year", "caption"]},
+        "adds_line": {"words": "Add a place", "box": "caption"},
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 9,
+        "shown_text": "id",
+        "description": "the photos in time order, one to an event; the first is on screen from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "A photo of this event, or the person cut out of it",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, the person of this event cut out on a clear (see-through) ground as a PNG of at least 430 x 520 pixels, who then stands in the scenery as a paper figure, or a whole photo of at least 400 x 490 pixels, a little taller than wide, which stands there as a card"
+            },
+            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year of the event the voice tells over this photo, as the voice says it; left out when the voice says no year there, and the page then has no year"},
+            "caption": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "For example Rome", "description": "a place or a name of this event for its ribbon: one the voice says over this photo or leaves out, never the sentence's own words"},
+            "scenery": {"title": "Where it plays", "type": "string", "enum": ["space", "west", "city", "night", "sea", "sky", "country", "snow", "stage"], "hint": "The paper scenery round the person", "description": "the paper scenery of this event's page: space is a strange planet, west a desert town, city a street by day, night a street by night, sea waves, sky mountains and clouds, country hills and a fence, snow white mountains, stage a theatre with red curtains; left out, each page takes the next one"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "show": {
+      "hint": "The next page falls, and the event stands up on it",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "a page falls towards the viewer in about 0.7 seconds, the page before folds away under it, and the named event stands up on it with its scenery; the sign with its year stands up right after. Put it on the word that starts the event. The first event's page is there from the scene's start; a `show` on it brings its year in at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said)"
+    },
+    "caption": {
+      "hint": "The event's ribbon stands up",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "a paper ribbon with the named event's place or name stands up at the page's front edge and leaves with its page. Put it on the word that names the place or the person"
+    },
+    "whole": {
+      "hint": "The last page falls, with every event on it",
+      "targets": "none",
+      "does": "the last page falls, and every event stands up on it as a small card, in rows and in time order, each with its year. Use it once, on the scene's last sentence, which sums the events up or leads on from them; leave at least 3 seconds after it"
+    }
+  },
+  "design_notes": [
+    "One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a page of another year.",
+    "Choose each event's `scenery` for where the event happened, never for the look alone: a film set in space on `space`, a childhood in the north on `snow`, a theatre on `stage`.",
+    "Cut the person out when the photo's own background says nothing: a figure standing in paper scenery is what makes this tool. Keep the whole photo as a card when its background is the event (a place, a crowd). A person cut off at the waist is right, since the front papers cover the cut.",
+    "Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the page a `caption` instead. A photo taken in another year than its event is not shown with that event.",
+    "Leave each page at least 2 seconds before the next one falls, and tell an event the voice stays on for more than about 8 seconds as two events with two photos.",
+    "Neither sign nor ribbon ever stands on a face: a portrait so close that the chin reaches the sign is refused, so choose one with the chest under the face."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "start", "src": "sample:example-photo.jpg", "year": 1958, "caption": "Lisbon", "scenery": "sea"},
+      {"id": "break", "src": "sample:example-young.jpg", "year": 1967, "scenery": "stage"},
+      {"id": "later", "src": "sample:example-later.jpg", "year": 1972, "caption": "Rome", "scenery": "city"}
+    ]},
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["start"]},
+      {"animation": 1, "action": "caption", "targets": ["start"]},
+      {"animation": 2, "action": "show", "targets": ["break"]},
+      {"animation": 2, "action": "show", "targets": ["later"]},
+      {"animation": 3, "action": "whole", "targets": []}
+    ]
+  }
+}

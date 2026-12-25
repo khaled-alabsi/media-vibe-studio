@@ -63,9 +63,9 @@ def test_a_quotation_video_has_three_designs_with_their_atmosphere_and_the_build
         harness.check("a chosen design with its reason passes", chosen_list == [], str(chosen_list))
 
 
-def test_an_actor_video_has_four_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
+def test_an_actor_video_has_five_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
     name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
-    harness.check("the four accepted designs are there to choose from", set(name_list) == {"film-set", "film-reel", "comic", "jewel-case"}, str(name_list))
+    harness.check("the five accepted designs are there to choose from", set(name_list) == {"film-set", "film-reel", "comic", "jewel-case", "pop-up-book"}, str(name_list))
     theme_list = [video_design_service.load_design_themes(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor", design_name=name)
                   for name in name_list]
     thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>popup_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/popup_kit.css">
+<style>
+  /* A person's own words on a folded paper strip of a pop-up book: the photo stands on its page as one tall card while the voice leads in;
+     then the card draws up, and under it a strip of paper folds open downward, one fold for each line of the words. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #f4e7cf; }
+  .strip-list { position: absolute; left: 0; top: 0; width: 100%; }
+  .strip { position: absolute; left: 22px; right: 22px; transform-origin: 50% 0; display: flex; align-items: center; justify-content: center; white-space: nowrap;
+           font-family: "Lilita One", "Inter", sans-serif; color: #38283a; border-bottom: 2px solid rgba(120, 80, 40, .35); box-sizing: border-box;
+           background: linear-gradient(#fffaf0, #f1e2c2); }
+  .strip:nth-child(even) { background: linear-gradient(#ead9b4, #fff6e2); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/popup_kit.js"></script>
+<script>
+  // data: {src, text}: the photo and the person's words.
+  // events: show (none: the card draws up and the strip folds open line by line over the event's seconds).
+  const {LETTER_FACE, WHITE, CARD_EDGE_PX, clamp, mix, findShare, smoothstep, spring, paper, findScenery, loadPicture, listFaces, makeCanvas, coverArea, makeBook, loadLetters} = PopupKit;
+  const CARD = {width: 900, height: 1230, depth: 130, scale: 0.92};     // the paper that holds the photo and the strip, as in the draft the owner accepted
+  const TALL_PHOTO_PX = 1200;              // the photo's height while the voice leads in ...
+  const SHORT_PHOTO_PX = 594;              // ... and once the strip hangs under it
+  const DRAW_UP_SECONDS = 0.6;
+  const FIRST_LINE_SECONDS = 0.45;         // the first fold opens this long after the `show`
+  const FOLD_SECONDS = 0.6;                // a fold has settled this long after it began to open
+  const LETTER_SIZE_LIST = [92, 84, 78, 72, 66, 62, 58, 54, 50];        // the words' letters, the largest first whose folds fit
+  const FOLD_SHARE = 1.7;                  // a fold's height, as a share of its letters'
+  const WORDS_WIDTH_PX = 800;
+  const STRIP_HEIGHT_PX = 640;             // all folds together are at most this high
+  const FIRST_START = -0.4;
+  const SECONDS = {show: 3};               // from the first fold to the last when the event gives no length
+  const MIN_SECONDS = {show: 0.5};
+  const MAX_SECONDS = {show: 8};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. The words: broken into lines in the largest letters whose folds fit under the photo.
+    const measureContext = document.createElement("canvas").getContext("2d");
+    const quoteText = `“${data.text.replace(/^[“"]|[”"]$/g, "")}”`;
+    const breakLines = (sizePx) => {
+      measureContext.font = `${sizePx}px "${LETTER_FACE}"`;
+      const lineList = [""];
+      for (const word of quoteText.split(/\s+/)) {
+        const longer = lineList.at(-1) ? `${lineList.at(-1)} ${word}` : word;
+        if (measureContext.measureText(longer).width <= WORDS_WIDTH_PX) {
+          lineList[lineList.length - 1] = longer;
+        } else {
+          lineList.push(word);
+        }
+      }
+
+      return lineList;
+    };
+    const letterSize = LETTER_SIZE_LIST.find((sizePx) => {
+      const lineList = breakLines(sizePx);
+
+      return lineList.length * Math.round(sizePx * FOLD_SHARE) <= STRIP_HEIGHT_PX && lineList.every((line) => measureContext.measureText(line).width <= WORDS_WIDTH_PX);
+    });
+    if (!letterSize) {
+      throw new Error(`popup_quote: the words (${data.text.length} letters) do not fit the strip in the smallest letters; choose a shorter passage`);
+    }
+    const lineList = breakLines(letterSize);
+    const foldHeight = Math.round(letterSize * FOLD_SHARE);
+    const holder = document.createElement("div");
+    const words = Object.assign(document.createElement("div"), {className: "strip-list"});
+    const foldList = lineList.map((line) => {
+      const fold = Object.assign(document.createElement("div"), {className: "strip", textContent: line});
+      Object.assign(fold.style, {height: `${foldHeight}px`, fontSize: `${letterSize}px`});
+      words.append(fold);
+
+      return fold;
+    });
+
+    // 2. The photo: tall while the voice leads in, then short, its faces whole in both.
+    const picture = await loadPicture(data.src);
+    const faceList = listFaces(data, data.src);
+    const innerWidth = CARD.width - 2 * CARD_EDGE_PX;
+    const [tallPlace, shortPlace] = [TALL_PHOTO_PX, SHORT_PHOTO_PX].map((height) => coverArea({picture, faceList, name: "the photo of the quote", width: innerWidth, height: height - 2 * CARD_EDGE_PX}));
+    const photo = makeCanvas(CARD.width, TALL_PHOTO_PX);
+    const context = photo.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    kit.markField(photo, "src", "src");
+    kit.markField(words, "text", "text");
+    kit.registerText("quote", words);
+    holder.append(words, photo);
+
+    const show = timeline.events.filter((event) => event.action === "show")
+      .map((event) => ({event, start: kit.findEventStart(timeline, event),
+                        duration: clamp(kit.readEventSeconds(event, SECONDS.show), MIN_SECONDS.show, MAX_SECONDS.show)}))[0]
+      || {event: null, start: Infinity, duration: SECONDS.show};
+    const foldStep = lineList.length > 1 ? show.duration / (lineList.length - 1) : 0;
+
+    // 3. One moment of the card: the photo's height, then each fold that has begun to open under the one before.
+    const drawCard = (time) => {
+      const drawnUp = smoothstep(findShare(time, show.start, DRAW_UP_SECONDS));
+      const height = mix(TALL_PHOTO_PX, SHORT_PHOTO_PX, drawnUp);
+      const place = PhotoCameraKit.mixPlaces(tallPlace, shortPlace, drawnUp);
+      context.clearRect(0, 0, CARD.width, TALL_PHOTO_PX);
+      context.fillStyle = WHITE;
+      context.fillRect(0, 0, CARD.width, height);
+      context.save();
+      context.beginPath();
+      context.rect(CARD_EDGE_PX, CARD_EDGE_PX, innerWidth, height - 2 * CARD_EDGE_PX);
+      context.clip();
+      context.drawImage(picture.image, CARD_EDGE_PX + place.left, CARD_EDGE_PX + place.top, place.width, place.height);
+      context.restore();
+      let top = height - 4;
+      const isOpening = time >= show.start + FIRST_LINE_SECONDS;
+      words.style.visibility = isOpening ? "inherit" : "hidden";
+      foldList.forEach((fold, number) => {
+        const open = clamp(spring(time, show.start + FIRST_LINE_SECONDS + foldStep * number, 9, 5.5), 0, 1.06);
+        fold.style.visibility = isOpening && open > 0.02 ? "inherit" : "hidden";
+        fold.style.top = `${top}px`;
+        fold.style.transform = `scaleY(${open})`;
+        top += foldHeight * open;
+      });
+
+      return {drawnUp, place, height};
+    };
+
+    const scenery = findScenery("seaside");
+    const cardPaper = paper(CARD.depth, 0, CARD.width, CARD.height, holder, () => `scale(${CARD.scale})`);
+    const book = await makeBook({parent: document.getElementById("room"), end: sceneEnd,
+                                 spreadList: [{start: FIRST_START, wall: scenery.wall, floor: scenery.floor,layerList: [cardPaper]}]});
+    const drawMoment = (time) => {
+      const {drawnUp, place, height} = drawCard(time);
+      book.seek(time);
+      const faceShareList = faceList.map((face) => ({left: (CARD_EDGE_PX + place.left + face.x * place.width) / CARD.width, top: (CARD_EDGE_PX + place.top + face.y * place.height) / TALL_PHOTO_PX,
+                                                     right: (CARD_EDGE_PX + place.left + (face.x + face.w) * place.width) / CARD.width,
+                                                     bottom: (CARD_EDGE_PX + place.top + (face.y + face.h) * place.height) / TALL_PHOTO_PX}));
+      const photoBox = photo.getBoundingClientRect();
+      // what a test or a reviewer reads off the page
+      window.popupQuoteState = {time, drawnUp, letterSize, lineList, photoBox: {left: photoBox.left, top: photoBox.top, right: photoBox.right, bottom: photoBox.top + photoBox.height * height / TALL_PHOTO_PX},
+                                faceBoxList: PopupKit.measureShares(photo, faceShareList),
+                                openLineCount: foldList.filter((_, number) => time >= show.start + FIRST_LINE_SECONDS + foldStep * number + FOLD_SECONDS).length, frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`popup_quote: ${lineList.length} folds of ${letterSize} px letters`);
+
+    // 4. The layout report looks at the page once every fold is open.
+    kit.addLayoutMoment((show.event || {animation: timeline.animations[0].index}).animation,
+                        Math.min(sceneEnd - 0.1, show.event ? show.start + FIRST_LINE_SECONDS + show.duration + FOLD_SECONDS + 0.1 : 0.5));
+  });
+</script>
+</body>
+</html>
