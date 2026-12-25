@@ -59,6 +59,29 @@ def test_a_wide_video_with_burnt_captions_keeps_the_lit_frame_above_them_defect(
         harness.check(f"captions: {name} fills at least 80% of the free height", box["height"] >= 0.8 * caption_top, str(box))
 
 
+def test_no_sign_is_cut_by_the_edge_of_a_wide_frame_defect():
+    # Defect: once the camera came close to the lit frame of a wide wall, the words on the signs beside it were cut by the
+    # screen's edge, and the build refused the scene. Fix: the words of a sign that is not lit are gone while the camera is close.
+    photo = Path(tempfile.mkdtemp()) / "photo.png"
+    Image.new(mode="RGB", size=(1600, 1600), color=(150, 120, 90)).save(photo)
+    frame_list = [{"id": frame_name, "src": str(photo), "role": f"The {frame_name}", "year": "2017", "number": number}
+                  for number, frame_name in enumerate(FRAME_NAMES, start=1)]
+    event_list = [(1, {"action": "light", "targets": ["first"]}), (2, {"action": "light", "targets": ["second"]}),
+                  (3, {"action": "light", "targets": ["fourth"]})]
+    case = page_probe.make_case(template="lobby_wall",
+                                data={"frames": frame_list},
+                                event_list=event_list,
+                                script="return window.D2V.listShownTexts().map((one) => one.text);",
+                                resolution=page_probe.WIDE)
+    finding_list = page_probe.find_scene_check_findings(timeline=case["timeline"], style=case["style"])
+    off_frame_list = [str(finding) for finding in finding_list if finding.code == "TEXT_OFF_FRAME"]
+    harness.check("the build's scene check finds no sign cut by the frame", off_frame_list == [], str(off_frame_list)[:600])
+
+    shown_text_list = page_probe.probe(case_list=[case])[0]
+    harness.check("the lit frame shows its role, its year and its number", sorted(shown_text_list or []) == ["2017", "4", "The fourth"],
+                  str(shown_text_list))
+
+
 def test_a_tall_wall_keeps_its_small_camera_move():
     box = _read_lit_frame(name="first", resolution=page_probe.TALL)
     harness.check("tall: the lit frame stays about half the screen wide", box["width"] <= 0.5 * page_probe.TALL[0], str(box))

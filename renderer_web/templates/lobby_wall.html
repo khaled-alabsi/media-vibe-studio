@@ -134,7 +134,8 @@
   const CAMERA_ZOOM = 1.06;                // the camera's view on a lit frame
   const WIDE_CAMERA_ZOOM = 1.6;            // the same in a wide frame, at most: at 1.06 the lit picture filled a fifth of the screen (constitution rule 4)
   const WIDE_EDGE_PX = 40;                 // ... where the lit frame, its light and its sign keep this far from the frame's top and from the captions
-  const CAMERA_FOLLOW = 0.85;              // how much of the way to the lit frame the camera moves; in a wide frame all of it
+  const HIDDEN_WORD_SHARE = 0.02;          // a sign's words fainter than this are hidden, so the scene check does not read them
+  const CAMERA_FOLLOW = 0.85;             // how much of the way to the lit frame the camera moves; in a wide frame all of it
   const CAMERA_PUSH = 0.02;                // the camera is this much closer at the scene's end than at its start
   const OPEN_SECONDS = 0.8;                // the room comes up out of the dark in this long
   const SECONDS = {light: 0.9, wide: 1.2};
@@ -284,7 +285,8 @@
       Object.assign(pool.style, {left: `${left + frameW / 2 - poolW / 2}px`, top: `${groupTop + LAMP_PX + frameH / 2 - poolH / 2}px`, width: `${poolW}px`, height: `${poolH}px`});
       pools.appendChild(pool);
       kit.markField(group, `frames.${order}`, null);
-      hangList.push({frame, group, body, cone, bulb, pool, image, plate, role, centreX: left + frameW / 2, centreY: groupTop + LAMP_PX + frameH / 2,
+      const wordList = [role, ...(frame.year ? [year] : []), ...(numberText ? [numberText] : [])];
+      hangList.push({frame, group, body, cone, bulb, pool, image, plate, role, badge, wordList, centreX: left + frameW / 2, centreY: groupTop + LAMP_PX + frameH / 2,
                      left, top: groupTop, width: frameW, height: groupH});
     });
     // every role on a sign is set in the same size: ROLE_PX, or smaller down to ROLE_MIN_PX when the longest role would not fit its sign
@@ -353,12 +355,14 @@
 
     // 3. The camera: a little closer on the lit frame and a part of the way towards it, never moving what hangs above the player's top bar or
     // under the row where the subtitles start, and never showing past the wall's edge.
+    // how close a wide frame's camera is, from 0 (the whole view) to 1 (as close as it comes); 0 in a tall frame, whose signs all stay in view
+    const closenessOf = (state) => (!isTall && wideZoom > 1 ? clamp((state.zoom - 1) / (wideZoom - 1), 0, 1) : 0);
     const cameraAt = (state, time) => {
       const zoom = state.zoom * (1 + CAMERA_PUSH * clamp(time / sceneEnd, 0, 1));
       const restX = FRAME_W * (1 - zoom) / 2;
       const restY = FRAME_H * (1 - zoom) / 2;
       // a wide frame's camera goes all the way by the time it is as close as it comes, and not at all in the whole view
-      const follow = isTall ? CAMERA_FOLLOW : (wideZoom > 1 ? clamp((state.zoom - 1) / (wideZoom - 1), 0, 1) : 0);
+      const follow = isTall ? CAMERA_FOLLOW : closenessOf(state);
       const middleY = isTall ? FRAME_H / 2 : freeBottom / 2;
       const wantX = mix(restX, FRAME_W / 2 - zoom * state.cx, follow);
       const wantY = mix(restY, middleY - zoom * state.cy, follow);
@@ -391,6 +395,15 @@
         hang.bulb.style.opacity = String(glow);
         hang.pool.style.opacity = String(glow);
         hang.image.style.transform = `scale(${1 + PHOTO_PUSH * pushShare})`;
+        // the closer a wide frame's camera is, the less the signs beside the lit frame show: the screen's edge would cut their words
+        const wordShare = Math.max(lit, 1 - closenessOf(state));
+        hang.wordList.forEach((word) => {
+          word.style.opacity = String(wordShare);
+          word.style.visibility = wordShare < HIDDEN_WORD_SHARE ? "hidden" : "visible";
+        });
+        if (hang.badge) {
+          hang.badge.style.opacity = String(wordShare);
+        }
       });
       speckList.forEach((one) => {
         // each speck lives 2 seconds: it rises and drifts while it fades in and out, then starts again where it began
