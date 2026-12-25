@@ -44,7 +44,8 @@ The owner, of the draft this taste was built from: "Love it".
 - The scenes are the style's, in its order: the roles (about 6 seconds, no words), the opening on the actor's photo, the life in
   time order, the quote, the death, the closing question. The first scene is a `popup_roles`, which takes the place of the
   style's film strip.
-- Tell the life on books of 2 to 9 events. A longer life goes on two of them, one before the quote and one after it.
+- Tell one part of the life in the book, 2 to 9 events, the part with the jokes, the absurd places or the pranks. The rest of the life
+  stands on full screen photos ("Scene plan").
 - Look for the turn from one side of the person to the other (serious to funny, shy to loud), and open on it: the opening's card
   turns from the one face to the other.
 - When a film or a recording of the actor may be used, it plays on the style's TV (`screen_recording` with `layout` tv),
@@ -66,6 +67,8 @@ The owner, of the draft this taste was built from: "Love it".
 - The death: `popup_farewell`. A calm photo, the person cut out, with the chest under the face; `remember` on the words of the death, and
   after it one photo for each sentence that follows (the grave, a friend), at most two.
 - The closing question: `depth_photo`, as the concept and the style say.
+- The book opens the video and comes back at specific moments. The scenes between them are full screen photos that slide to the next
+  (`footage_mix` with `how` `slide`), as constitution rule 44, step 5, says.
 - Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this taste, and no tool of the comic or the jewel case look: they read
   as another video.
 - The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this taste.
