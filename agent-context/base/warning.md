@@ -355,6 +355,9 @@ when it is relevant to your work. The constitution's opening says what this file
   video lay on a beach because his best-known song is about a harbour. The waves were mended first, a whole build and a second
   hand-over, and only then the owner said that the design itself does not fit. When he asks what a main thing of a design means,
   ask first whether the design fits the person at all, before you mend how that thing moves.
+- A design is accepted on a draft of about one minute, and the whole video then shows it in every scene, since the design's file names a
+  tool of its own for each one and forbids the normal photo tools. The owner loved such a draft and asked, before the whole video was
+  built, that it leave the design between its moments (constitution rule 44, step 5). Count the scenes in the design before the build.
 - The brush came back in video after video, each time under a smaller allowance (a tenth of the video, one circle), until
   the owner: "Dont ever use the fucking bruch". An allowance does not carry a "no": when he sends a tool back a second
   time, take it out of the styles, their templates and the build. A project copied from an older video still holds its

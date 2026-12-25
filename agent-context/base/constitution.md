@@ -382,6 +382,14 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
        arena. I want you to reason."
     4. Run `mvs pick-design <style> --project <project.json> --design <name> --why "<what of the character or the topic it fits>"`, and
        read that design's file with the style's. The build refuses a new video with no design or no reason.
+    5. Use the design as the introduction and at specific moments, never through the whole video. Between these moments, switch to
+       normal full screen photos with another effect, such as one photo sliding to the next, also where the design's own file names a
+       tool for every scene. In the scene plan, write beside each later scene in the design why this moment asks for it, and refuse as
+       `major` a video that never leaves its design between the opening and the ending. ❌ Every photo of three minutes is a sign
+       before the same wall. ✅ Signs in the opening, where the marches are told, at the quote and at the death; full screen photos
+       between them. The owner, of a design he loved in a short draft: "at some point we need switch to normal full screen images and
+       another effect. Sliding effect, another image ... if you use it for three minutes it will be annoying. So you can use it as an
+       introduction and at some specific moment, but I would not stick to it the whole video."
 
     When the owner names a design, take that one, and write that as the reason. A new version of a finished video keeps the design it has.
     Save a new design only when the owner has accepted it: then it gets its file, its template and its example, joins `video_designs`,

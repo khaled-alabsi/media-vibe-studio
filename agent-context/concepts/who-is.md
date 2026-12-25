@@ -1108,6 +1108,9 @@ touches, look at those scenes, and send the video.
   over lettering in the photo.
 - Refuse as `major` a sweep, a flash or another effect the constitution allows once that is seen twice (rule 37): count it on the
   stills of the whole video.
+- Refuse as `major` a video whose special design runs through all of it (constitution rule 44, step 5): write beside each scene
+  "design" or "full screen", and send the scene plan back when no full screen photos stand between the opening and the quote, or
+  when a later scene in the design has no moment that asks for it.
 - Refuse as `major` a photo at a death that a family would not put on the funeral card (a party, a laugh, revealing clothes).
 - Refuse as `major` a video whose closing question is not a `depth_photo` scene: look at its stills for the background
   blurring and darkening while the person comes forward. A new version of a finished video keeps the ending it has.
