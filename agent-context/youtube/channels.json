@@ -44,5 +44,13 @@
       "Amman, Jordan",
       "Baghdad, Iraq"
     ]
+  },
+  "pj-absi": {
+    "title": "PJ ABSI",
+    "language": null,
+    "styles": ["song"],
+    "end_logo": null,
+    "videos_only_here": "works/song-visualizer/music-channel-uploads.json",
+    "advertising_line": "More music on the channel PJ ABSI: https://www.youtube.com/@pjabsi"
   }
 }
