@@ -4,7 +4,11 @@ public together, one such pair every 6 hours.
 Usage, from the program folder:
   .venv/bin/python scripts/song-videos/fill_music_channel.py plan
       Reads the PC's folders and adds each song's long and short video to the list, once; a song the owner dropped stays out.
-      A long video still waiting takes its 8K file as soon as the PC has one.
+      A long video still waiting takes its 8K file as soon as the PC has one. A video that is public or planned on another
+      YouTube channel is marked and never uploaded here: the same video never stands on two YouTube channels. A new song
+      whose title is in internal/works/song-visualizer/songs-for-media-vibe-studios.json stays out of the list.
+  .venv/bin/python scripts/song-videos/fill_music_channel.py order
+      Marks those videos anew from the upload record and orders the list, without reading the PC. It may run beside an upload.
   .venv/bin/python scripts/song-videos/fill_music_channel.py upload [--count 10]
       Uploads the next videos of the list, each pair planned 6 hours after the last planned one, and writes each link into
       the list the moment YouTube gives it. It stops at YouTube's first refusal.
@@ -27,8 +31,12 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from PIL import Image
 
 PROGRAM_FOLDER = next(folder for folder in Path(__file__).resolve().parents if (folder / "scripts" / "tiktok_post.mjs").is_file())
 WORKS_FOLDER = PROGRAM_FOLDER / "internal" / "works"
@@ -40,12 +48,14 @@ import upload_schedule  # noqa: E402
 CHANNEL_NAME = "pj-absi"
 TEXT_FOLDER = WORKS_FOLDER / "song-visualizer" / "youtube"
 LIST_PATH = WORKS_FOLDER / "song-visualizer" / "music-channel-uploads.json"
+OTHER_SONGS_PATH = WORKS_FOLDER / "song-visualizer" / "songs-for-media-vibe-studios.json"  # the new songs that channel gets
 CHANNELS_PATH = PROGRAM_FOLDER / "agent-context" / "youtube" / "channels.json"
 PROGRESS_PATH =PROGRAM_FOLDER / "output" / "ready-to-upload" / "pj-absi-music-channel" / "TASK.md"
 OWNER_ZONE = upload_schedule.ZoneInfo("Europe/Berlin")
 PC_FOLDER_LIST =["D:/song-videos-8k", "D:/song-visualizer-out", "D:/song-visualizer-films"]  # the best copy of a video first
 DROPPED_SONG_LIST = ["break-the-cage"]                       # the owner does not like the song and deleted its videos
 PAIR_GAP = timedelta(hours=6)                                # the owner's choice for this channel: one pair every 6 hours
+THUMBNAIL_BYTES = 2_000_000                                  # YouTube refuses a larger thumbnail
 LETTER_DICT = {"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}
 VIDEO_ID_PATTERN = re.compile(r"watch\?v=([A-Za-z0-9_-]{11})")
 UPLOAD_SHELL_LINE = ('. scripts/song-videos/use_pc_videos.sh && prepare_pc_reader && '
@@ -99,15 +109,39 @@ def build_row_list(path_list: list[str],
 
 
 def order_rows(row_list: list[dict]) -> list[dict]:
-    """Each long video with its short right after it: the pairs already begun first, then the ones in 8K, then the others."""
+    """Each long video with its short right after it: the pairs already begun first, then the ones in 8K, then the others.
+    The videos that stay on another channel stand at the end."""
 
     pair_dict = {}
     for row in row_list:
-        pair_dict.setdefault(row["video"], []).append(row)
+        if is_for_this_channel(row=row):
+            pair_dict.setdefault(row["video"], []).append(row)
     pair_list = sorted(pair_dict.values(),
                        key=lambda pair: (all(row["video_id"] is None for row in pair), all("-8k" not in row["file"] for row in pair)))
 
-    return [row for pair in pair_list for row in sorted(pair, key=lambda row: row["shape"] != "long")]
+    ordered_list = [row for pair in pair_list for row in sorted(pair, key=lambda row: row["shape"] != "long")]
+
+    return ordered_list + [row for row in row_list if not is_for_this_channel(row=row)]
+
+
+def is_for_this_channel(row: dict) -> bool:
+    """False for a video that is on another YouTube channel and not here: the same video never stands on two of them."""
+
+    return row["video_id"] is not None or not row.get("elsewhere")
+
+
+def mark_videos_elsewhere(row_list: list[dict],
+                          entry_list: list[dict]) -> list[dict]:
+    """The list with the channel and link of each waiting video that is public or planned on another YouTube channel."""
+
+    other_entry_list = [entry for entry in entry_list if entry["platform"] == "youtube" and entry["channel"] != CHANNEL_NAME]
+    marked_list = []
+    for row in row_list:
+        found_list = [entry for entry in find_song_videos(row_list=[row], entry_list=other_entry_list) if entry["shape"] == row["shape"]]
+        elsewhere = {"channel": found_list[0]["channel"], "link": found_list[0]["link"]} if found_list else None
+        marked_list.append(row if row["video_id"] else {**row, "elsewhere": elsewhere})
+
+    return marked_list
 
 
 def merge_rows(old_row_list: list[dict],
@@ -196,25 +230,50 @@ def update_row(row: dict,
                change_dict: dict) -> None:
     """Change one row in the list as it is on the disk now, so an upload and a finish that run together keep each other's changes."""
 
+    def change_row(row_list: list[dict]) -> list[dict]:
+        return [{**saved_row, **change_dict} if (saved_row["video"], saved_row["shape"]) == (row["video"], row["shape"]) else saved_row
+                for saved_row in row_list]
+
+    change_list(change=change_row)
+    row.update(change_dict)
+
+
+def change_list(change: Callable[[list[dict]], list[dict]]) -> None:
+    """Save what the change makes of the list as it is on the disk now; another command waits until it is saved."""
+
     with LIST_PATH.with_suffix(".lock").open("w") as lock_file:
         fcntl.flock(lock_file, fcntl.LOCK_EX)
-        row_list = load_rows()
-        for saved_row in row_list:
-            if (saved_row["video"], saved_row["shape"]) == (row["video"], row["shape"]):
-                saved_row.update(change_dict)
-        save_rows(row_list=row_list)
-    row.update(change_dict)
+        save_rows(row_list=change(load_rows()))
+
+
+def sort_list(new_row_list: list[dict]) -> None:
+    """Add the new videos, mark each one that stays on another channel by the upload record, and put the list in its order."""
+
+    entry_list = json.loads(upload_schedule.RECORD_PATH.read_text(encoding="utf-8"))["entries"]
+    change_list(change=lambda row_list: order_rows(row_list=mark_videos_elsewhere(
+        row_list=merge_rows(old_row_list=row_list, new_row_list=new_row_list),
+        entry_list=entry_list)))
 
 
 def format_owner_time(public_at: str | None) -> str:
     return upload_schedule.parse_utc(text=public_at).astimezone(OWNER_ZONE).strftime("%Y-%m-%d %H:%M") if public_at else "not planned yet"
 
 
+def describe_place(row: dict | None) -> str:
+    """Where a viewer finds the video: its link here, its link on the other channel it stays on, or that it waits."""
+
+    if row is None or is_for_this_channel(row=row):
+        return f"https://www.youtube.com/watch?v={row['video_id']}" if row and row["video_id"] else "waits"
+    channel_title = row["elsewhere"]["channel"].replace("-", " ").title()
+
+    return f"on {channel_title}: {row['elsewhere']['link']}"
+
+
 def build_progress_text(row_list: list[dict],
                         now: datetime) -> str:
     """The task file the owner reads: how far the uploads, thumbnails and playlists are, and one line per song."""
 
-    total_count = len(row_list)
+    total_count = sum(is_for_this_channel(row=row) for row in row_list)
     pair_dict = {}
     for row in row_list:
         pair_dict.setdefault(row["video"], {})[row["shape"]] = row
@@ -234,6 +293,8 @@ def build_progress_text(row_list: list[dict],
                  "",
                  "A song's long video and its Short go public together, one pair every 6 hours. A video waits when it has no link.",
                  "",
+                 f"{len(row_list) - total_count} videos stay on another YouTube channel and are not uploaded here. The table names that channel.",
+                 "",
                  "## Songs",
                  "",
                  "| Number | Song | Public from | Long video | Short |",
@@ -241,10 +302,7 @@ def build_progress_text(row_list: list[dict],
     for number, pair in enumerate(pair_dict.values(), start=1):
         first_row = next(iter(pair.values()))
         public_at = next((row["public_at"] for row in pair.values() if row["public_at"]), None)
-        link_list = []
-        for shape in ("long", "short"):
-            video_id = pair[shape]["video_id"] if shape in pair else None
-            link_list.append(f"https://www.youtube.com/watch?v={video_id}" if video_id else "waits")
+        link_list = [describe_place(row=pair.get(shape)) for shape in ("long", "short")]
         line_list.append(f"| {number} | {first_row['song']} | {format_owner_time(public_at=public_at)} | {link_list[0]} | {link_list[1]} |")
 
     return "\n".join(line_list) + "\n"
@@ -280,7 +338,7 @@ def upload_next(video_count: int) -> None:
     times_dict = json.loads(upload_schedule.TIMES_PATH.read_text(encoding="utf-8"))
     for _ in range(video_count):
         row_list = load_rows()
-        row = next((row for row in row_list if row["video_id"] is None), None)
+        row = next((row for row in row_list if row["video_id"] is None and is_for_this_channel(row=row)), None)
         if row is None:
             break
         public_at = find_next_public_time(row_list=row_list,
@@ -290,21 +348,37 @@ def upload_next(video_count: int) -> None:
         video_id = upload_row(row=row, public_at=public_at, song_type_dict=song_type_dict)
         update_row(row=row, change_dict={"video_id": video_id, "public_at": public_at})  # at once: a stop later must not upload it twice
         print(f"{row['song']} ({row['shape']}) https://www.youtube.com/watch?v={video_id} public at {public_at}", flush=True)
-    row_list = load_rows()
+    row_list = [row for row in load_rows() if is_for_this_channel(row=row)]
     print(f"UPLOADS ENDED: {sum(row['video_id'] is not None for row in row_list)} of {len(row_list)} videos are up")
 
 
+def shrink_picture(picture_path: Path,
+                   folder: Path) -> Path:
+    """The picture itself, or a JPG of it in the folder when it is larger than YouTube takes."""
+
+    if picture_path.stat().st_size <= THUMBNAIL_BYTES:
+        return picture_path
+    small_path = folder / f"{picture_path.stem}.jpg"
+    for quality in (92, 85, 75):
+        Image.open(picture_path).convert("RGB").save(small_path, quality=quality)
+        if small_path.stat().st_size <= THUMBNAIL_BYTES:
+            break
+
+    return small_path
+
+
 def finish_rows() -> None:
-    row_list = load_rows()
+    row_list = [row for row in load_rows() if is_for_this_channel(row=row)]
     youtube = upload_schedule.open_youtube(channel_name=CHANNEL_NAME, program_folder=PROGRAM_FOLDER)
     for row in [row for row in row_list if row["video_id"]]:
         ending = "-tall-cover.png" if row["shape"] == "short" else "-thumbnail.jpg"
         picture_path = TEXT_FOLDER / f"{row['video']}{ending}"
         if not row["has_thumbnail"] and picture_path.is_file():
-            subprocess.run(["env", f"YT_CHANNEL={CHANNEL_NAME}", ".venv/bin/python", "scripts/youtube_upload.py",
-                            "thumbnail", row["video_id"], str(picture_path)],
-                           cwd=PROGRAM_FOLDER,
-                           check=True)
+            with tempfile.TemporaryDirectory() as folder:
+                subprocess.run(["env", f"YT_CHANNEL={CHANNEL_NAME}", ".venv/bin/python", "scripts/youtube_upload.py",
+                                "thumbnail", row["video_id"], str(shrink_picture(picture_path=picture_path, folder=Path(folder)))],
+                               cwd=PROGRAM_FOLDER,
+                               check=True)
             update_row(row=row, change_dict={"has_thumbnail": True})
         if not row["has_playlists"]:
             song_playlists.place_video(youtube=youtube, video_id=row["video_id"], song_title=row["song"], shape=row["shape"])
@@ -365,6 +439,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     command_parsers = parser.add_subparsers(dest="command", required=True)
     command_parsers.add_parser("plan")
+    command_parsers.add_parser("order")
     upload_parser = command_parsers.add_parser("upload")
     upload_parser.add_argument("--count", type=int, default=10)
     command_parsers.add_parser("finish")
@@ -373,8 +448,12 @@ def main() -> None:
     arguments = parser.parse_args()
 
     if arguments.command == "plan":
-        new_row_list = build_row_list(path_list=read_pc_paths(), song_type_dict=song_playlists.load_song_types())
-        save_rows(row_list=order_rows(row_list=merge_rows(old_row_list=load_rows(), new_row_list=new_row_list)))
+        other_song_list = json.loads(OTHER_SONGS_PATH.read_text(encoding="utf-8"))
+        new_row_list = [row for row in build_row_list(path_list=read_pc_paths(), song_type_dict=song_playlists.load_song_types())
+                        if row["song"] not in other_song_list]
+        sort_list(new_row_list=new_row_list)
+    elif arguments.command == "order":
+        sort_list(new_row_list=[])
     elif arguments.command == "upload":
         upload_next(video_count=arguments.count)
         return

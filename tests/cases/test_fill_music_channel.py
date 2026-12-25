@@ -194,6 +194,50 @@ def test_only_public_and_planned_videos_of_the_list_s_songs_are_found():
     harness.check("only the public video of the song", [entry["id"] for entry in found_list] == ["song"], str(found_list))
 
 
+def test_a_video_on_another_youtube_channel_is_marked_and_stands_last():
+    script = _load_script()
+    if script is None:
+        return
+    row_list = [{"video": f"{song.lower()}-film", "song": song, "shape": shape, "file": "a.mp4", "video_id": video_id, "public_at": None,
+                 "has_thumbnail": False, "has_playlists": False}
+                for song, shape, video_id in (("Venom", "long", None), ("Venom", "short", None), ("Freedom", "short", "here"), ("Scream", "short", None))]
+    entry_list = [{"platform": platform, "channel": channel, "title": title, "shape": "short", "state": "scheduled",
+                   "public_at": "2027-01-01T00:00:00Z", "link": "other-link"}
+                  for platform, channel, title in (("youtube", "media-vibe-studios", "Venom by PJ ABSI: a snake"),
+                                                   ("youtube", "media-vibe-studios", "Freedom - PJ ABSI"),
+                                                   ("youtube", "pj-absi", "Scream - PJ ABSI"),
+                                                   ("tiktok", "tiktok", "Scream - PJ ABSI"))]
+
+    ordered_list = script.order_rows(row_list=script.mark_videos_elsewhere(row_list=row_list, entry_list=entry_list))
+    text = script.build_progress_text(row_list=ordered_list, now=datetime(2026, 12, 25, tzinfo=timezone.utc))
+
+    waiting_list = [(row["song"], row["shape"]) for row in ordered_list if row["video_id"] is None and script.is_for_this_channel(row=row)]
+    harness.check("only the video on another YouTube channel is held back",
+                  sorted(waiting_list) == [("Scream", "short"), ("Venom", "long")],
+                  str(waiting_list))
+    harness.check("it stands last", (ordered_list[-1]["song"], ordered_list[-1]["shape"]) == ("Venom", "short"), str(ordered_list[-1]))
+    harness.check("the progress file counts it apart and names its channel",
+                  "| Videos uploaded | 1 of 3 |" in text and "on Media Vibe Studios: other-link" in text and "1 videos stay" in text,
+                  text)
+
+
+def test_a_picture_too_large_for_youtube_becomes_a_smaller_jpg():
+    script = _load_script()
+    if script is None:
+        return
+    folder = Path(tempfile.mkdtemp())
+    script.Image.effect_noise((1080, 1920), 90).convert("RGB").save(folder / "cover.png")
+    script.Image.new("RGB", (1080, 1920)).save(folder / "plain.png")
+
+    small_path = script.shrink_picture(picture_path=folder / "cover.png", folder=folder)
+    plain_path = script.shrink_picture(picture_path=folder / "plain.png", folder=folder)
+
+    harness.check("the large cover is under YouTube's limit",
+                  small_path.suffix == ".jpg" and small_path.stat().st_size <= script.THUMBNAIL_BYTES,
+                  f"{small_path} {small_path.stat().st_size}")
+    harness.check("a small cover is sent as it is", plain_path.name == "plain.png", str(plain_path))
+
+
 def test_the_description_names_no_watermark():
     script = _load_script()
     if script is None:
