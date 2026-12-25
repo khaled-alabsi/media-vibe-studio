@@ -903,7 +903,7 @@
      ]
     },
     {
-     "words": "In a rooftop fight, he knocked out a boy's tooth. The boy's parents went to the police.",
+     "words": "In a rooftop fight, he knocked out a boy's tooth. He fought so often that the police threatened to jail him.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -920,11 +920,11 @@
      ]
     },
     {
-     "words": "So his mother suggested America, his birthplace.",
+     "words": "So his mother suggested he go back to America.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
-      "picksUp": "went to the police"
+      "picksUp": "threatened to jail him"
      },
      "events": [
       {
@@ -941,7 +941,7 @@
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "suggested America"
+      "picksUp": "go back to America"
      },
      "events": [
       {

@@ -906,7 +906,7 @@
      "subtitle": "Zu Hause in Hongkong wurde er schikaniert. Also gab ihm Meister Ip Man Kung-Fu-Unterricht."
     },
     {
-     "words": "He knocked out a boy's tooth in a rooftop fight, and the boy's parents told the police.",
+     "words": "He knocked out a boy's tooth in a rooftop fight. He got into so many fights that the police threatened him with jail.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -921,14 +921,14 @@
        "at": 0.0
       }
      ],
-     "subtitle": "Bei einem Kampf auf einem Dach schlug er einem Jungen einen Zahn aus, und dessen Eltern gingen zur Polizei."
+     "subtitle": "Bei einem Kampf auf einem Dach schlug er einem Jungen einen Zahn aus. Er prügelte sich so oft, dass ihm die Polizei mit Gefängnis drohte."
     },
     {
-     "words": "So his mother proposed America, where he was born.",
+     "words": "So his mother proposed that he return to America.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
-      "picksUp": "told the police"
+      "picksUp": "threatened him with jail"
      },
      "events": [
       {
@@ -939,14 +939,14 @@
        "at": 0.0
       }
      ],
-     "subtitle": "Also schlug seine Mutter Amerika vor, wo er geboren war."
+     "subtitle": "Also schlug seine Mutter vor, dass er nach Amerika zurückkehrt."
     },
     {
      "words": "In Seattle, he worked for restaurant owner Ruby Chow, and taught kung fu in garages.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "proposed America"
+      "picksUp": "return to America"
      },
      "events": [
       {
