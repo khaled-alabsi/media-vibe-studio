@@ -3,7 +3,7 @@
 // can run under the words of a page while the voice reads them. Each frame is the mean of several pictures (a lens with depth, a window with a
 // size, an open shutter), so edges, shadows and quick movements are as soft as in a film. The picture depends on the time alone.
 import * as THREE from "three";
-import {HDRLoader} from "three/addons/loaders/HDRLoader.js";
+import {clamp, ease, inPrint, lightRoom, loadImage, makeCanvas, makeGatherer, mix, noise, openRenderer, share, smoothNoise, toTexture} from "./daylight_room.mjs";
 import {PAGE, TEAR_FROM, TEAR_GRID, TEAR_SECONDS, TURN_GRID, TURN_SECONDS, bookHeight, flatSheet, unpackStates} from "./book_paper.mjs";
 
 const ASSETS_DIR = "../../assets/book/", FONT_FILE = "../../assets/fonts/LibreCaslonText.ttf";
@@ -23,24 +23,6 @@ const TYPE = {
 };
 const MOST_CUT_SHARE = 0.25;                                // a photo loses at most this share of its height to the page; past it the print is narrower
 const LEAST_PRINT_PIXELS = 0.32;                            // photo pixels per pixel of the page, which stands at half its size on the screen: under it a print is soft
-
-const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
-const mix = (from, to, part) => from + (to - from) * part;
-const share = (time, from, to) => clamp((time - from) / (to - from));
-const ease = (value) => value * value * (3 - 2 * value);
-const noise = (index) => { const value = Math.sin(index * 127.1 + 311.7) * 43758.5453; return value - Math.floor(value); };
-const smoothNoise = (at) => mix(noise(Math.floor(at)), noise(Math.floor(at) + 1), ease(at - Math.floor(at)));
-const makeCanvas = (width, height) => Object.assign(document.createElement("canvas"), {width, height});
-// A book curls its marks.
-const inPrint = (word) => word.replace(/^(["“]?)'/, "$1‘").replace(/^"/, "“").replace(/"/g, "”").replace(/'/g, "’");
-
-async function loadImage(address) {
-  const image = new Image();
-  image.src = address.startsWith("/") && location.protocol === "file:" ? `file://${address}` : address;
-  await image.decode();
-
-  return image;
-}
 
 // How the paper moves, worked out once by `make_book_moves.mjs`.
 const loadMove = async (name, grid) => unpackStates(new Int16Array(await new THREE.FileLoader().setResponseType("arraybuffer").loadAsync(`${ASSETS_DIR}${name}.bin`)), grid);
@@ -161,8 +143,6 @@ function drawPaper(pen, pictures) {
   pen.fillStyle = edge;
   pen.fillRect(0, 0, SHEET.width, SHEET.height);
 }
-
-const toTexture = (canvas, isColour) => Object.assign(new THREE.CanvasTexture(canvas), {colorSpace: isColour ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: 8});
 
 // The back of a page: the words of the story, printed small from edge to edge, as the pages one does not read look.
 function printBack(textList, pictures, start) {
@@ -313,99 +293,12 @@ function addTable(scene, wood) {
   table.position.z = -0.02;
   [board, table].forEach((mesh) => { Object.assign(mesh, {castShadow: true, receiveShadow: true}); scene.add(mesh); });
 }
-// What falls through a tall window: panes with their bars, and the soft shade of a curtain at one side.
-function paintWindowLight() {
-  const canvas = makeCanvas(512, 512), pen = canvas.getContext("2d");
-  pen.fillStyle = "#6f6f74";
-  pen.fillRect(0, 0, 512, 512);
-  pen.filter = "blur(9px)";
-  pen.fillStyle = "#fffaf0";
-  for (let row = 0; row < 3; row += 1) {
-    for (let column = 0; column < 2; column += 1) {
-      pen.fillRect(70 + column * 192, 20 + row * 162, 178, 148);
-    }
-  }
-  pen.filter = "blur(26px)";
-  pen.fillStyle = "rgba(120,116,112,0.55)";
-  pen.fillRect(-20, -20, 92, 560);
-
-  return toTexture(canvas, true);
-}
 async function loadWood(name, isColour) {
   const texture = await new THREE.TextureLoader().loadAsync(`${ASSETS_DIR}table-${name}.jpg`);
   Object.assign(texture, {wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8, colorSpace: isColour ? THREE.SRGBColorSpace : THREE.NoColorSpace});
   texture.repeat.set(2, 2);
 
   return texture;
-}
-async function lightRoom(scene, renderer) {
-  const room = await new HDRLoader().setDataType(THREE.FloatType).loadAsync(`${ASSETS_DIR}reading-room.hdr`), {data} = room.image;
-  for (let k = 0; k < data.length; k += 4) {                                                       // a blue sky would show as a blue stain on the prints
-    const grey = 0.3 * data[k] + 0.6 * data[k + 1] + 0.1 * data[k + 2];
-    [0, 1, 2].forEach((one) => { data[k + one] = mix(data[k + one], grey, 0.8); });
-  }
-  room.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(room).texture;
-  scene.environmentRotation.set(Math.PI / 2, 0, 0);                                               // the room's up is this scene's z
-  scene.environmentIntensity = 0.62;
-  const sun = new THREE.SpotLight("#fff3e2", 95, 0, 0.36, 0.5, 2);
-  sun.target.position.set(0.35, 0.02, 0);
-  sun.map = paintWindowLight();
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, {near: 2, far: 9});
-  Object.assign(sun.shadow, {bias: -0.0004, normalBias: 0.004, radius: 2});
-  scene.add(sun, sun.target);
-
-  return sun;
-}
-
-// ---------- the mean of a frame's pictures ----------
-const SHOW_SHADER = `uniform sampler2D sum; uniform float time; varying vec2 at;
-  float grain(vec2 p) { return fract(sin(dot(p + fract(time) * 17.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5; }
-  void main() {
-    vec3 c = texture2D(sum, at).rgb * vec3(1.03, 1.0, 1.05);              // the old room's green walls taken out of the daylight
-    vec3 over = max(c - 0.72, 0.0);
-    c = min(c, 0.72) + over / (1.0 + over / 0.27);                       // bright paper runs softly into white
-    c *= 1.0 - 0.32 * pow(length((at - 0.5) * vec2(0.9, 1.05)) * 1.25, 3.0);
-    c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
-    gl_FragColor = vec4(c + grain(gl_FragCoord.xy) * 0.018, 1.0);
-  }`;
-function makeGatherer(renderer, width, height) {
-  const target = (type) => new THREE.WebGLRenderTarget(width, height, {type, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter});
-  const one = target(THREE.HalfFloatType), sum = target(THREE.FloatType), scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const vertexShader = "varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
-  const adding = new THREE.ShaderMaterial({uniforms: {one: {value: one.texture}, part: {value: 1}}, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending,
-    blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, vertexShader,
-    fragmentShader: "uniform sampler2D one; uniform float part; varying vec2 at; void main() { gl_FragColor = vec4(texture2D(one, at).rgb * part, part); }"});
-  const showing = new THREE.ShaderMaterial({uniforms: {sum: {value: sum.texture}, time: {value: 0}}, depthTest: false, depthWrite: false, vertexShader, fragmentShader: SHOW_SHADER});
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), adding);
-  quad.frustumCulled = false;
-  scene.add(quad);
-
-  return {
-    start() {
-      renderer.setRenderTarget(sum);
-      renderer.setClearColor(0x000000, 0);
-      renderer.clear();
-    },
-    add(bookScene, bookCamera, part) {
-      renderer.setRenderTarget(one);
-      renderer.clear();
-      renderer.render(bookScene, bookCamera);
-      renderer.setRenderTarget(sum);
-      quad.material = adding;
-      adding.uniforms.part.value = part;
-      renderer.render(scene, camera);
-    },
-    show(time) {
-      renderer.setRenderTarget(null);
-      renderer.clear();
-      quad.material = showing;
-      showing.uniforms.time.value = time;
-      renderer.render(scene, camera);
-    },
-  };
 }
 
 // Refuses a plan the paper cannot follow: a page turned before the one before it lies, and a page torn too early or with no page under it.
@@ -454,13 +347,8 @@ export async function openBook({canvas, width, height, pageList: specList, title
   }
   checkMoments(pageList);
 
-  const renderer = new THREE.WebGLRenderer({canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance"});
-  renderer.setPixelRatio(1);
-  renderer.setSize(width, height, false);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.autoClear = false;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(27, width / height, 0.1, 30), sun = await lightRoom(scene, renderer);
+  const renderer = openRenderer(canvas, width, height), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(27, width / height, 0.1, 30);
+  const {moveSun} = await lightRoom(scene, renderer);
   const [colour, bumps, shine] = await Promise.all([loadWood("colour", true), loadWood("bumps", false), loadWood("shine", false)]);
   addTable(scene, {colour, bumps, shine});
   [1, -1].forEach((sideways) => addBlock(scene, sideways));
@@ -608,11 +496,11 @@ export async function openBook({canvas, width, height, pageList: specList, title
     drawPencilTo(pageList[number], time);
     gatherer.start();
     for (let k = 0; k < sampleCount; k += 1) {
-      const ring = Math.sqrt((k + 0.5) / sampleCount), turn = k * golden, lightTurn = k * golden * 7.3 + 1, lightRing = Math.sqrt(((k * 7 + 3) % sampleCount + 0.5) / sampleCount);
+      const ring = Math.sqrt((k + 0.5) / sampleCount), turn = k * golden;
       setBook(time + (k / sampleCount - 0.5) * SHUTTER);
       setCamera(time, near, ring * Math.cos(turn), ring * Math.sin(turn));
       camera.setViewOffset(width, height, noise(k * 3.1) - 0.5, noise(k * 5.7) - 0.5, width, height);
-      sun.position.set(-2.3 + 0.17 * lightRing * Math.cos(lightTurn), 2.5 + 0.17 * lightRing * Math.sin(lightTurn), 3.7 + 0.12 * lightRing * Math.sin(lightTurn * 1.7));
+      moveSun(k, sampleCount);
       gatherer.add(scene, camera, 1 / sampleCount);
     }
     gatherer.show(time);
