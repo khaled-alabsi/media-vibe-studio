@@ -19,7 +19,7 @@ The whole video is in the look `black`, and the signs of the roles are in the lo
 | 2 Opening: the person | `jewel_photo` | the best known role, then a portrait at the surprising fact, each coming together out of facets, and the name in gold at its word (kept in every video) |
 | 3 The life | `jewel_necklace` | the events in time order, one locket to an event, a year or a name in gold; the whole necklace at the end (kept in every video) |
 | 4 The best known work | `jewel_photo` | how the person got the part, what the work is about, and what came of it, one photo to each |
-| 5 The turning point | `jewel_necklace` | the second necklace: what the person did with the fame; the middle event hangs in the large pendant |
+| 5 The turning point | `footage_mix` | full screen photos, one sliding to the next: what the person did with the fame, with a year and a name |
 | 6 A quote | `jewel_quote` | the person's own words, engraved on the gold plate of an open locket under their photo |
 | 7 The death | `jewel_farewell` | only when the person died: the facets go dark one after the other, with the name and the years |
 | 8 The question | `depth_photo` | a pause of 1.5 s with no words in which the person comes forward out of their last good photo while the background blurs, then the closing question alone (kept in every video) |

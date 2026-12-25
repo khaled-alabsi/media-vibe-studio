@@ -548,7 +548,7 @@
     },
     {
       "id": "s04-turning-point",
-      "title": "The turning point: the second necklace",
+      "title": "The turning point: full screen photos, one sliding to the next",
       "titleIsDefault": true,
       "context": "Takes up what the best known work left open, and leads to what the person did with the fame.",
       "turn": "from what the fame took, to what the person gave with it",
@@ -557,46 +557,63 @@
         "corner": "top-right",
         "size": "small"
       },
-      "template": "jewel_necklace",
+      "template": "footage_mix",
       "data": {
-        "frames": [
+        "footage": [
           {
-            "id": "frame-1",
+            "id": "shot-1",
+            "kind": "photo",
             "src": "resource:template-s04-turning-point-1.jpg"
           },
           {
-            "id": "frame-2",
+            "id": "shot-2",
+            "kind": "photo",
             "src": "resource:template-s04-turning-point-2.jpg"
           },
           {
-            "id": "frame-3",
+            "id": "shot-3",
+            "kind": "photo",
             "src": "resource:template-s04-turning-point-3.jpg"
           },
           {
-            "id": "frame-4",
+            "id": "shot-4",
+            "kind": "photo",
             "src": "resource:template-s04-turning-point-4.jpg"
           },
           {
-            "id": "frame-5",
+            "id": "shot-5",
+            "kind": "photo",
             "src": "resource:template-s04-turning-point-5.jpg"
           },
           {
-            "id": "frame-6",
-            "src": "resource:template-s04-turning-point-6.jpg",
-            "year": 1900
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s04-turning-point-6.jpg"
           },
           {
-            "id": "frame-7",
-            "src": "resource:template-s04-turning-point-7.jpg",
-            "caption": "Full Name"
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s04-turning-point-7.jpg"
           },
           {
-            "id": "frame-8",
+            "id": "shot-8",
+            "kind": "photo",
             "src": "resource:template-s04-turning-point-8.jpg"
           },
           {
-            "id": "frame-9",
+            "id": "shot-9",
+            "kind": "photo",
             "src": "resource:template-s04-turning-point-9.jpg"
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "1900"
+          },
+          {
+            "id": "label-2",
+            "text": "Full Name"
           }
         ]
       },
@@ -608,16 +625,17 @@
             {
               "action": "show",
               "targets": [
-                "frame-1"
+                "shot-1"
               ],
               "at": 0.0
             },
             {
               "action": "show",
               "targets": [
-                "frame-2"
+                "shot-2"
               ],
-              "at": 0.4
+              "at": 0.4,
+              "how": "slide"
             }
           ]
         },
@@ -628,9 +646,10 @@
             {
               "action": "show",
               "targets": [
-                "frame-3"
+                "shot-3"
               ],
-              "at": 0.5
+              "at": 0.5,
+              "how": "slide"
             }
           ]
         },
@@ -641,16 +660,18 @@
             {
               "action": "show",
               "targets": [
-                "frame-4"
+                "shot-4"
               ],
-              "at": 0.0
+              "at": 0.0,
+              "how": "slide"
             },
             {
               "action": "show",
               "targets": [
-                "frame-5"
+                "shot-5"
               ],
-              "at": 0.6
+              "at": 0.6,
+              "how": "slide"
             }
           ]
         },
@@ -661,9 +682,17 @@
             {
               "action": "show",
               "targets": [
-                "frame-6"
+                "shot-6"
               ],
-              "at": 0.17
+              "at": 0.17,
+              "how": "slide"
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.24
             }
           ]
         },
@@ -674,14 +703,15 @@
             {
               "action": "show",
               "targets": [
-                "frame-7"
+                "shot-7"
               ],
-              "at": 0.15
+              "at": 0.15,
+              "how": "slide"
             },
             {
-              "action": "caption",
+              "action": "text",
               "targets": [
-                "frame-7"
+                "label-2"
               ],
               "at": 0.6
             }
@@ -694,9 +724,10 @@
             {
               "action": "show",
               "targets": [
-                "frame-8"
+                "shot-8"
               ],
-              "at": 0.0
+              "at": 0.0,
+              "how": "slide"
             }
           ]
         },
@@ -707,22 +738,17 @@
             {
               "action": "show",
               "targets": [
-                "frame-9"
+                "shot-9"
               ],
-              "at": 0.18
+              "at": 0.18,
+              "how": "slide"
             }
           ]
         },
         {
           "words": "What came of it for others.",
           "mood": "neutral",
-          "events": [
-            {
-              "action": "whole",
-              "targets": [],
-              "at": 0.05
-            }
-          ],
+          "events": [],
           "hold": 1.0
         }
       ]

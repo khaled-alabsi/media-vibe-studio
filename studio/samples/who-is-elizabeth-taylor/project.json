@@ -428,7 +428,7 @@
    }
   },
   {
-   "file": "friend-doctor.jpg",
+   "file": "tall-friend-doctor.jpg",
    "credit": "Elizabeth Taylor in Dallas, 1987 (cut, enlarged), SMU Central University Libraries, no known copyright restrictions, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_at_Neiman_Marcus_store,_Dallas.jpg"
   },
   {
@@ -484,35 +484,35 @@
    "credit": "Elizabeth Taylor, March 1961 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Liz_Taylor_March_1961.jpg"
   },
   {
-   "file": "friend-married.jpg",
-   "credit": "Elizabeth Taylor and Richard Burton at Schiphol, 1965 (cut), Joop van Bilsen for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Liz_Taylor_en_Richard_Burton_tijdens_persconferentie_op_Schiphol_betreft_film_,_Bestanddeelnr_917-6937.jpg"
+   "file": "tall-friend-burton.jpg",
+   "credit": "Richard Burton at Schiphol, 1965 (cut), Joop van Bilsen for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Liz_Taylor_en_Richard_Burton_tijdens_persconferentie_op_Schiphol_betreft_film_,_Bestanddeelnr_917-6937.jpg"
   },
   {
-   "file": "friend-woolf.jpg",
+   "file": "tall-friend-woolf.jpg",
    "credit": "Richard Burton and Elizabeth Taylor in a hotel bar in the Netherlands, 1965 (cut), Joop van Bilsen for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor_en_Richard_Burton_in_Nederland,_aan_de_bar_in_Hotel_Huis_ter_Du,_Bestanddeelnr_917-6849.jpg"
   },
   {
-   "file": "friend-oscar.jpg",
+   "file": "tall-friend-oscar.jpg",
    "credit": "An Oscar statuette, 1956 (cut), Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Grace_Kelly_%26_Ernest_Borgnine_1956.jpg"
   },
   {
-   "file": "friend-divorced.jpg",
+   "file": "tall-friend-divorced.jpg",
    "credit": "Elizabeth Taylor arrives in Israel, 1975 (cut), Yosi Rot, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Famous_American_actress_Elizabeth_Taylor_arrived_in_Israel_(FL45753225).jpg"
   },
   {
-   "file": "friend-loved.jpg",
+   "file": "tall-friend-loved.jpg",
    "credit": "Elizabeth Taylor and Richard Burton, publicity photo for The Sandpiper, 1965 (cut), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Taylor-Burton-Sandpiper.jpg"
   },
   {
-   "file": "friend-dinner.jpg",
+   "file": "tall-friend-dinner.jpg",
    "credit": "Elizabeth Taylor in Deauville, September 1985 (cut), Roland Godefroy, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Elizabeth_Taylor36.JPG"
   },
   {
-   "file": "friend-hudson.jpg",
+   "file": "tall-friend-hudson.jpg",
    "credit": "Elizabeth Taylor and Rock Hudson, publicity photo for Giant, 1956 (cut, enlarged), Warner Brothers, public domain, https://commons.wikimedia.org/wiki/File:Taylor_-_Hudson_-_Giant.jpg"
   },
   {
-   "file": "friend-hudson-home.jpg",
+   "file": "tall-friend-hudson-home.jpg",
    "credit": "Rock Hudson at his home in Los Angeles, 1974 (cut), Reed Saxon, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Actor_Rock_Hudson_lounging_on_couch_at_his_home_in_Los_Angeles,_Calif.,_1974.jpg"
   },
   {
@@ -952,46 +952,63 @@
     "corner": "top-right",
     "size": "small"
    },
-   "template": "jewel_necklace",
+   "template": "footage_mix",
    "data": {
-    "frames": [
+    "footage": [
      {
       "id": "married",
-      "src": "resource:friend-married.jpg"
+      "kind": "photo",
+      "src": "resource:tall-friend-loved.jpg"
      },
      {
       "id": "woolf",
-      "src": "resource:friend-woolf.jpg"
+      "kind": "photo",
+      "src": "resource:tall-friend-woolf.jpg"
      },
      {
       "id": "oscar",
-      "src": "resource:friend-oscar.jpg"
+      "kind": "photo",
+      "src": "resource:tall-friend-oscar.jpg"
      },
      {
       "id": "divorced",
-      "src": "resource:friend-divorced.jpg"
+      "kind": "photo",
+      "src": "resource:tall-friend-divorced.jpg"
      },
      {
       "id": "loved",
-      "src": "resource:friend-loved.jpg"
+      "kind": "photo",
+      "src": "resource:tall-friend-burton.jpg"
      },
      {
       "id": "dinner",
-      "src": "resource:friend-dinner.jpg",
-      "year": 1985
+      "kind": "photo",
+      "src": "resource:tall-friend-dinner.jpg"
      },
      {
       "id": "hudson",
-      "src": "resource:friend-hudson-home.jpg",
-      "caption": "Rock Hudson"
+      "kind": "photo",
+      "src": "resource:tall-friend-hudson-home.jpg"
      },
      {
       "id": "doctor",
-      "src": "resource:friend-doctor.jpg"
+      "kind": "photo",
+      "src": "resource:tall-friend-doctor.jpg"
      },
      {
       "id": "embrace",
-      "src": "resource:friend-hudson.jpg"
+      "kind": "photo",
+      "src": "resource:tall-friend-hudson.jpg"
+     }
+    ],
+    "texts": [
+     {
+      "id": "year",
+      "text": "1985"
+     },
+     {
+      "id": "friend",
+      "text": "Rock Hudson"
      }
     ]
    },
@@ -1016,7 +1033,8 @@
        "targets": [
         "woolf"
        ],
-       "at": 0.4
+       "at": 0.4,
+       "how": "slide"
       }
      ]
     },
@@ -1033,7 +1051,8 @@
        "targets": [
         "oscar"
        ],
-       "at": 0.5
+       "at": 0.5,
+       "how": "slide"
       }
      ]
     },
@@ -1050,14 +1069,16 @@
        "targets": [
         "divorced"
        ],
-       "at": 0.0
+       "at": 0.0,
+       "how": "slide"
       },
       {
        "action": "show",
        "targets": [
         "loved"
        ],
-       "at": 0.6
+       "at": 0.6,
+       "how": "slide"
       }
      ]
     },
@@ -1074,7 +1095,15 @@
        "targets": [
         "dinner"
        ],
-       "at": 0.17
+       "at": 0.17,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "year"
+       ],
+       "at": 0.24
       }
      ]
     },
@@ -1091,12 +1120,13 @@
        "targets": [
         "hudson"
        ],
-       "at": 0.15
+       "at": 0.15,
+       "how": "slide"
       },
       {
-       "action": "caption",
+       "action": "text",
        "targets": [
-        "hudson"
+        "friend"
        ],
        "at": 0.6
       }
@@ -1115,7 +1145,8 @@
        "targets": [
         "doctor"
        ],
-       "at": 0.0
+       "at": 0.0,
+       "how": "slide"
       }
      ]
     },
@@ -1132,7 +1163,8 @@
        "targets": [
         "embrace"
        ],
-       "at": 0.18
+       "at": 0.18,
+       "how": "slide"
       }
      ]
     },
@@ -1143,13 +1175,7 @@
       "kind": "goes_on",
       "picksUp": "She went in"
      },
-     "events": [
-      {
-       "action": "whole",
-       "targets": [],
-       "at": 0.05
-      }
-     ],
+     "events": [],
      "hold": 1.0
     }
    ]
