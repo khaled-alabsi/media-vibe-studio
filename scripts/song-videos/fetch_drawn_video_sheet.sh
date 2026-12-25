@@ -1,6 +1,6 @@
 #!/bin/bash
-# Waits until the PC has drawn a song's whole video, prints its length, black parts and loudness, and fetches a sheet
-# of one picture every 3 seconds (sheet picture n, counted from 0, stands at 3n + 1.5 s) and one of 2 seconds of motion.
+# Waits until the PC has drawn a song's whole video, prints its length, black parts, white parts and loudness, and fetches a
+# sheet of one picture every 3 seconds (sheet picture n, counted from 0, stands at 3n + 1.5 s) and one of 2 seconds of motion.
 # Usage: bash fetch_drawn_video_sheet.sh <queue> <video name, such as burn-the-map-burningmap-tall> [hours to wait, 12]
 set -u
 queue=$1
@@ -44,6 +44,15 @@ done
 [ -n "$measured" ] || { echo "NO SHEET: the PC did not cut the sheets of $video"; exit 1; }
 printf '%s\n' "$measured"
 
-# 3. Fetch them
+# 3. White pictures: a graphics card out of memory hands over white ones, less than half a second long, which a sheet of
+# one picture every 3 seconds can miss. A picture turned to its negative is black where it was white.
+white=$(ssh -n -o ConnectTimeout=30 pc "cd $pc_dir & $ffmpeg -nostdin -hide_banner -i out\\$video.mp4 -vf scale=108:-2,negate,blackdetect=d=0.01:pic_th=0.97:pix_th=0.06 -an -f null - 2>&1 | findstr \"Duration black_start\"" | tr -d '\r')
+case "$white" in
+  *black_start*) printf '%s\n' "$white" | grep -o 'black_start.*' | sed 's/black_/white_/g; s/^/WHITE PICTURES, draw it again: /' ;;
+  *Duration*) echo "no white pictures" ;;
+  *) echo "WHITE PICTURES NOT LOOKED FOR: the PC did not answer" ;;
+esac
+
+# 4. Fetch them
 mkdir -p "$sheet_dir"
 scp -q "pc:C:/Users/Khale/song-visualizer/out/$video-sheet.jpg" "pc:C:/Users/Khale/song-visualizer/out/$video-motion.jpg" "$sheet_dir/" && echo "SHEET HERE $sheet_dir/$video-sheet.jpg"
