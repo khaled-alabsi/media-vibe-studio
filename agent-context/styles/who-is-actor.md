@@ -10,9 +10,19 @@ is written here, on black with the film strip and the reel, `film-set`, a light 
 daylight, with its own tools for five scenes, and `comic`, the life as a printed comic page, with its own tools for six
 scenes (`agent-context/tastes/who-is-actor/`).
 
-Default taste: `film-set`. A new video of this style is made in the film set taste unless the owner names another:
-set the project's `taste` to the one you make it in, and read that taste's file with this one. The owner: "Make the
-newest the default."
+Choose the taste by the actor's character before you write the story, unless the owner names one: set the project's
+`taste` to it, and read that taste's file with this one. The owner: "The worker can choose between each design depending on
+the character." Think of the roles a viewer knows the actor by and of how the actor lived, and take the taste whose world is
+closest to both:
+
+- `comic`: fighters, action and adventure heroes, masked heroes, and a life full of blows and comebacks.
+- `film-set`: actors known for their craft, for comedy, for warm or everyday roles, and a life told over many places.
+- `film-reel`: actors of dark, quiet or old films, and a life that calls for a dark cinema.
+
+When two fit, take the one the last finished video of this style does not use. Write the taste and the reason in one line at
+the top of the story file.
+
+Default taste: `film-set`, only for a project that names none.
 
 Example and template: `agent-context/styles/examples/who-is-actor/` (`README.md` lists them). The example is the Studio
 sample "Who was Patrick Stewart" (`studio/samples/who-is-patrick-stewart-v4/`); read its `project.json` before you plan.

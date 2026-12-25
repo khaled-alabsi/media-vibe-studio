@@ -2,8 +2,9 @@
 public together, one such pair every 6 hours.
 
 Usage, from the program folder:
-  .venv/bin/python scripts/song-videos/fill_music_channel.py plan
-      Reads the PC's folders and adds each song's long and short video to the list, once; a song the owner dropped stays out.
+  .venv/bin/python scripts/song-videos/fill_music_channel.py plan [--song "<new song>"]
+      Reads the PC's folders and adds the long and short video of each new song named with --song to the list, once; a song the
+      owner dropped stays out, and a new song not named is printed and left out, since nobody may have looked at it yet.
       A long video still waiting takes its 8K file as soon as the PC has one. A video that is public or planned on another
       YouTube channel is marked and never uploaded here: the same video never stands on two YouTube channels. A new song
       whose title is in internal/works/song-visualizer/songs-for-media-vibe-studios.json stays out of the list.
@@ -143,6 +144,16 @@ def mark_videos_elsewhere(row_list: list[dict],
         marked_list.append(row if row["video_id"] else {**row, "elsewhere": elsewhere})
 
     return marked_list
+
+
+def keep_checked_songs(new_row_list: list[dict],
+                       old_row_list: list[dict],
+                       checked_song_list: list[str]) -> list[dict]:
+    """The rows of songs already in the list or named as checked: a file on the PC may be one nobody has looked at yet."""
+
+    known_song_list = [row["song"] for row in old_row_list] + checked_song_list
+
+    return [row for row in new_row_list if row["song"] in known_song_list]
 
 
 def merge_rows(old_row_list: list[dict],
@@ -462,7 +473,8 @@ def advertise_on_other_channels() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     command_parsers = parser.add_subparsers(dest="command", required=True)
-    command_parsers.add_parser("plan")
+    plan_parser = command_parsers.add_parser("plan")
+    plan_parser.add_argument("--song", action="append", default=[], help="a new song whose videos were looked at; give it once for each song")
     command_parsers.add_parser("order")
     upload_parser = command_parsers.add_parser("upload")
     upload_parser.add_argument("--count", type=int, default=10)
@@ -476,7 +488,10 @@ def main() -> None:
         other_song_list = json.loads(OTHER_SONGS_PATH.read_text(encoding="utf-8"))
         new_row_list = [row for row in build_row_list(path_list=read_pc_paths(), song_type_dict=song_playlists.load_song_types())
                         if row["song"] not in other_song_list]
-        sort_list(new_row_list=new_row_list)
+        checked_row_list = keep_checked_songs(new_row_list=new_row_list, old_row_list=load_rows(), checked_song_list=arguments.song)
+        sort_list(new_row_list=checked_row_list)
+        for song in sorted({row["song"] for row in new_row_list if row not in checked_row_list}):
+            print(f"NOT ADDED: {song}. Look at its videos, then name it with --song")
     elif arguments.command == "order":
         sort_list(new_row_list=[])
     elif arguments.command == "upload":

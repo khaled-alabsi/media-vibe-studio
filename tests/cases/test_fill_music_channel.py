@@ -251,6 +251,19 @@ def test_a_video_public_on_another_channel_since_an_earlier_day_is_held_back_def
                   str(link_dict))
 
 
+def test_a_new_song_nobody_looked_at_stays_out_of_the_list_defect():
+    # Defect: planning one finished song also put two songs into the list whose videos nobody had looked at yet.
+    # Fix: a new song comes in only when it is named; the songs in the list keep taking their newer files.
+    script = _load_script()
+    if script is None:
+        return
+    new_row_list = [{"song": song} for song in ("Venom", "Freedom", "Scream")]
+
+    kept_list = script.keep_checked_songs(new_row_list=new_row_list, old_row_list=[{"song": "Venom"}], checked_song_list=["Scream"])
+
+    harness.check("the song of the list and the named one", [row["song"] for row in kept_list] == ["Venom", "Scream"], str(kept_list))
+
+
 def test_the_song_named_first_goes_up_before_the_others():
     script = _load_script()
     if script is None:
