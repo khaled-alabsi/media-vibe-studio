@@ -6,7 +6,7 @@
 # Usage: bash upload_long_song_8k.sh upload <song> <effect> "<song title>" "<tags, comma>"
 #   the video is called "<song title> - PJ ABSI" on YouTube, with no words that explain it: give the song's own title alone.
 # It needs <song>-<effect>-8k.mp4 on the PC (render_8k_queue_pc.cmd), and in youtube/ <song>-<effect>.txt and -thumbnail.jpg.
-# The copy with the text MVS is made on the PC right before the upload and deleted there once the video is up: about 3 GB, made again from the plain video in 5 minutes.
+# The copy with the text MVS is made on the PC right before the upload and deleted there once the video is up: about 3 GB, made from the plain video in 5 to 10 minutes.
 # It ends with UPLOAD ENDED, or STOPPED and the reason.
 set -u
 export PATH="/opt/homebrew/bin:$PATH"
