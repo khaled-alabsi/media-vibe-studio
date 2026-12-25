@@ -49,6 +49,7 @@
     "title": "PJ ABSI",
     "language": null,
     "styles": ["song"],
-    "end_logo": null
+    "end_logo": null,
+    "videos_only_here": "works/song-visualizer/music-channel-uploads.json"
   }
 }

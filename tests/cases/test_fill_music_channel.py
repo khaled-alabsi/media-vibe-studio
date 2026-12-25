@@ -149,6 +149,22 @@ def test_two_commands_at_once_keep_each_other_s_changes():
     harness.check("both changes are in the list", found_list == [("long", None, True), ("short", "id-2", False)], str(found_list))
 
 
+def test_only_an_uploaded_video_s_own_copies_are_withdrawn():
+    script = _load_script()
+    if script is None:
+        return
+    entry_list = [{"id": "copy", "title": "Freedom by PJ ABSI: hundreds of balls", "shape": "short", "state": "scheduled"},
+                  {"id": "other song", "title": "Freedom (Forged) by PJ ABSI: neon towers", "shape": "short", "state": "scheduled"},
+                  {"id": "other shape", "title": "Freedom - PJ ABSI", "shape": "long", "state": "public"},
+                  {"id": "private already", "title": "Freedom - PJ ABSI", "shape": "short", "state": "private"}]
+
+    found_list = script.find_copies(row={"song": "Freedom", "shape": "short", "video_id": "up"}, entry_list=entry_list)
+    waiting_list = script.find_copies(row={"song": "Freedom", "shape": "short", "video_id": None}, entry_list=entry_list)
+
+    harness.check("only the same song and shape", [entry["id"] for entry in found_list] == ["copy"], str(found_list))
+    harness.check("nothing before the video is up", waiting_list == [], str(waiting_list))
+
+
 def test_the_description_names_no_watermark():
     script = _load_script()
     if script is None:
