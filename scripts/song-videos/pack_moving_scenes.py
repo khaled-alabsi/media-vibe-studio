@@ -3,9 +3,9 @@
 Usage, from the program folder:
   nice -n 15 .venv/bin/python scripts/song-videos/pack_moving_scenes.py <list.json> [<scene id> ...]
 Without an id it packs every scene of the list's `scenes` part whose clip is there. A scene's `keep` ([from, to] in seconds) leaves out the rest.
-A scene's `clean` ([left, top, right, bottom] in shares of the frame) names a part of the clothes on which the video model drew a mark or a label: every
-bright spot that lies whole inside it is painted out in every frame. A scene's `darken` (a list of such boxes) names parts of the place that sink into
-darkness, softly at their edges: somebody the model put into an empty hall.
+A scene's `clean` (a list of boxes, each [left, top, right, bottom] in shares of the frame) names the parts of the clothes on which the video model drew a
+mark or a label: every bright spot that lies whole inside a box is painted out in every frame. A scene's `darken` (a list of such boxes) names parts of the
+place that sink into darkness, softly at their edges: somebody the model put into an empty hall.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
   kit/<effect>-scenes.js               the number of frames, their speed and size, and how they lie in the sheets
@@ -98,8 +98,8 @@ def _write_sheets(effect: str,
     """Write one scene's sheets and give me what the visualizer needs to find a frame in them."""
 
     frame_list, fps = _read_frames(clip_path=folder / f"{scene['id']}.mp4", keep=scene.get("keep"))
-    if scene.get("clean"):
-        frame_list = [_paint_out_marks(frame=frame, box=scene["clean"]) for frame in frame_list]
+    for box in scene.get("clean", []):
+        frame_list = [_paint_out_marks(frame=frame, box=box) for frame in frame_list]
     height, width = frame_list[0].shape[:2]
     if scene.get("darken"):
         light = _build_darkness(box_list=scene["darken"], width=width, height=height)
