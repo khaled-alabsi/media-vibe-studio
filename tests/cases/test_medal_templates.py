@@ -107,6 +107,17 @@ def test_a_medal_hangs_only_from_its_word_on_and_whole_in_the_picture():
                           medal["x"] - medal["radius"] > 0 and medal["x"] + medal["radius"] < 1080 and medal["y"] - medal["radius"] > 0 and medal["y"] + medal["radius"] < SUBTITLE_TOP, str(medal))
 
 
+def test_a_hanging_medal_stays_out_of_the_band_phones_cut_off_defect():
+    # Defect: the viewer stood so near that the outer medals of a row hung in the 120 px a phone's player cuts off at each side.
+    # Fix: the viewer stands near only to a single medal, turned to it, and sees the whole case from the second one on.
+    event_list = [_event(1, "hang", "one"), _event(2, "hang", "two", "three"), _event(3, "hang", "four", "five", "six")]
+    state_list = page_probe.probe([_make_case("medal_case", _make_case_data(), event_list, time=time) for time in (2.6, 5.6, 9.3)])
+    for state in state_list:
+        for medal in [medal for medal in state["medalList"] if medal["isHanging"]]:
+            harness.check(f"{medal['id']}: it hangs clear of the band at each side",
+                          medal["x"] - medal["radius"] >= SAFE_SIDE and medal["x"] + medal["radius"] <= 1080 - SAFE_SIDE, str(medal))
+
+
 def test_the_medals_melt_before_the_coins_fall():
     data = {**_make_case_data(), "medals": MEDAL_LIST[:3]}
     event_list = [_event(1, "melt", at=0.5), _event(3, "coins", at=0.3)]
