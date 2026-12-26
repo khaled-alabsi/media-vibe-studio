@@ -1,0 +1,992 @@
+{
+  "name": "Who is singer, cell wall: template",
+  "kind": "short",
+  "concept": "who-is",
+  "videoStyle": "who-is-singer",
+  "taste": "cell-wall",
+  "tasteReason": "",
+  "language": "en",
+  "style": "black",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "face": "young-woman",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-own-voice-clip.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-on-tour-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-way-back-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-way-back-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-way-back-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-way-back-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-way-back-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-way-back-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-way-back-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-way-back-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-death-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-opening",
+      "title": "Opening: the singer's picture on a cell's wall",
+      "titleIsDefault": true,
+      "context": "The first seconds: the singer's face, the name, the best-known song, and the people the singer stood by.",
+      "turn": "from a loved song, to the people the singer went to",
+      "template": "cell_wall",
+      "data": {
+        "src": "resource:template-s01-opening-1.jpg",
+        "name": "Full Name",
+        "title": "Best-Known Song",
+        "others": [
+          {
+            "src": "resource:template-s01-opening-2.jpg"
+          },
+          {
+            "src": "resource:template-s01-opening-3.jpg"
+          },
+          {
+            "src": "resource:template-s01-opening-4.jpg"
+          },
+          {
+            "src": "resource:template-s01-opening-5.jpg"
+          },
+          {
+            "src": "resource:template-s01-opening-6.jpg"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.6,
+          "events": [
+            {
+              "action": "open",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The singer's name, the best-known song by its title, and what it tells.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "name",
+              "targets": [],
+              "at": 0.12
+            },
+            {
+              "action": "title",
+              "targets": [],
+              "at": 0.32
+            }
+          ]
+        },
+        {
+          "words": "That the singer was no prisoner. But for whom the singer sang, and how long.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "leave",
+              "targets": [],
+              "at": 0.12
+            }
+          ],
+          "hold": 1.6
+        }
+      ]
+    },
+    {
+      "id": "s02-beginning",
+      "title": "The beginning, on full screen photos that slide",
+      "titleIsDefault": true,
+      "context": "Answers what the opening left open: where the singer comes from, and how the bond with these people began.",
+      "turn": "from the beginning, to the song that made these people write",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-1.jpg"
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-2.jpg"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-3.jpg"
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-4.jpg"
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-5.jpg"
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-6.jpg"
+          },
+          {
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-7.jpg"
+          },
+          {
+            "id": "shot-8",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-8.jpg"
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "1900"
+          },
+          {
+            "id": "label-2",
+            "text": "1910"
+          },
+          {
+            "id": "label-3",
+            "text": "1920"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where and when the singer was born, joined to what the opening left open.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.7
+            }
+          ]
+        },
+        {
+          "words": "The moment of the childhood that stayed with the singer. But what stood against it, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-2"
+              ],
+              "at": 0.06
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.82
+            }
+          ]
+        },
+        {
+          "words": "What came of it. And what it did to the singer.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.52
+            }
+          ]
+        },
+        {
+          "words": "The next step of the life, and what the singer saw there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "The song that came of it, and its year. Then what the people did who heard it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.05
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-3"
+              ],
+              "at": 0.4
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-8"
+              ],
+              "at": 0.57
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03-own-voice",
+      "title": "The singer's own voice, in a film on a TV",
+      "titleIsDefault": true,
+      "context": "The people asked; now the singer says in their own voice why they came.",
+      "turn": "from a request, to the reason",
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s03-own-voice-clip.mp4",
+        "recording_width": 1280,
+        "recording_height": 720,
+        "layout": "tv",
+        "clip_start": 0,
+        "speed": 1,
+        "film_sound": false
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "That the singer went. When and to whom the singer spoke, and about what.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pause",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "\"The exact words heard in the film.\"",
+          "mood": "neutral",
+          "recording": "resource:template-s03-own-voice-clip.mp4@0-4.8",
+          "events": [
+            {
+              "action": "clear",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ],
+          "hold": 2.4
+        }
+      ]
+    },
+    {
+      "id": "s04-on-tour",
+      "title": "The singer's own trouble begins",
+      "titleIsDefault": true,
+      "context": "The singer cared for others; now the singer needs help too.",
+      "turn": "from one who cares, to one who needs help",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s04-on-tour-1.jpg"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "That the singer had needed help too. How the trouble began.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05-the-night",
+      "title": "The night in a cell",
+      "titleIsDefault": true,
+      "context": "Only when a source tells of it: how far the trouble took the singer, and who spoke the truth there.",
+      "turn": "from trouble, to somebody who tells the truth",
+      "template": "cell_night",
+      "data": {
+        "days": 1
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When and where the singer was in a cell, and how long.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "count",
+              "targets": [],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "Who spoke to the singer there, and what was said.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pills",
+              "targets": [],
+              "at": 0.2
+            }
+          ]
+        },
+        {
+          "words": "What this person added.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "morning",
+              "targets": [],
+              "at": 0.3
+            }
+          ],
+          "hold": 1.6
+        }
+      ]
+    },
+    {
+      "id": "s06-the-way-back",
+      "title": "The way back, the great concert, the family",
+      "titleIsDefault": true,
+      "context": "Takes up what was said in the cell, and tells what the singer did, who helped, and what came of it.",
+      "turn": "from one who is helped, to one who sings for others again",
+      "template": "tour_photos",
+      "data": {
+        "genre": "country",
+        "stops": [
+          {
+            "id": "stop-1",
+            "src": "resource:template-s06-the-way-back-1.jpg",
+            "from": {
+              "x": 0.45,
+              "y": 0.4
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.4
+            }
+          },
+          {
+            "id": "stop-2",
+            "src": "resource:template-s06-the-way-back-2.jpg",
+            "from": {
+              "x": 0.45,
+              "y": 0.4
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.42
+            }
+          },
+          {
+            "id": "stop-3",
+            "src": "resource:template-s06-the-way-back-3.jpg",
+            "year": 1950,
+            "place": "Place",
+            "from": {
+              "x": 0.45,
+              "y": 0.5
+            },
+            "to": {
+              "x": 0.55,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "stop-4",
+            "src": "resource:template-s06-the-way-back-4.jpg",
+            "from": {
+              "x": 0.5,
+              "y": 0.45
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "stop-5",
+            "src": "resource:template-s06-the-way-back-5.jpg",
+            "from": {
+              "x": 0.5,
+              "y": 0.4
+            },
+            "to": {
+              "x": 0.45,
+              "y": 0.4
+            }
+          },
+          {
+            "id": "stop-6",
+            "src": "resource:template-s06-the-way-back-6.jpg",
+            "from": {
+              "x": 0.45,
+              "y": 0.4
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.45
+            }
+          },
+          {
+            "id": "stop-7",
+            "src": "resource:template-s06-the-way-back-7.jpg",
+            "from": {
+              "x": 0.4,
+              "y": 0.4
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.45
+            }
+          },
+          {
+            "id": "stop-8",
+            "src": "resource:template-s06-the-way-back-8.jpg",
+            "from": {
+              "x": 0.4,
+              "y": 0.45
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What the singer decided. Who stayed with the singer, and what the singer gave up.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "stop",
+              "targets": [
+                "stop-2"
+              ],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "The concert for these people, with its year and place. What it won.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "stop",
+              "targets": [
+                "stop-4"
+              ],
+              "at": 0.8
+            }
+          ]
+        },
+        {
+          "words": "The next song, who helped with it, and what it is about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-5"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What broke, with whom, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-6"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The new marriage, how it began, and the family.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-7"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "stop",
+              "targets": [
+                "stop-8"
+              ],
+              "at": 0.74
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07-quote",
+      "title": "The singer's own words, scratched into the wall",
+      "titleIsDefault": true,
+      "context": "The story the quote belongs to was just told: say what it is about, when and to whom it was said.",
+      "turn": "from what the singer did, to what the singer asked for",
+      "template": "cell_quote",
+      "data": {
+        "src": "resource:template-s07-quote-1.jpg",
+        "lines": [
+          "The quote,",
+          "word",
+          "for",
+          "word."
+        ],
+        "who": "Full Name"
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When, to whom and about what the singer said this.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "open",
+              "targets": [],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "\"The quote, word for word.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "write",
+              "targets": [
+                "words"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "write",
+              "targets": [
+                "who"
+              ],
+              "at": 0.6
+            }
+          ],
+          "hold": 3.0
+        }
+      ]
+    },
+    {
+      "id": "s08-late-years",
+      "title": "The late years, one photo to a sentence",
+      "titleIsDefault": true,
+      "context": "Takes up what the quote left open, and leads to the last song and the last loss.",
+      "turn": "from a loved singer, to a singer alone",
+      "template": "spotlight_photo",
+      "data": {
+        "light": "none",
+        "photos": [
+          {
+            "src": "resource:template-s08-late-years-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s08-late-years-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s08-late-years-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s08-late-years-4.jpg",
+            "from_animation": 4
+          }
+        ],
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.3,
+            "y": 0.2,
+            "w": 0.4,
+            "h": 0.4,
+            "note": "1900"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "The last great song, with its year, its title and what it is about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "label",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.05,
+              "place": "top_left"
+            }
+          ]
+        },
+        {
+          "words": "What somebody else said of it.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What the singer lost, when and how.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What the singer did after it.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s09-death",
+      "title": "The death: the picture stays on the wall",
+      "titleIsDefault": true,
+      "context": "Only when the singer died: the last event of the life, and only the closing question's own scene may follow.",
+      "turn": "from a singer alone, to what the singer leaves",
+      "template": "cell_farewell",
+      "data": {
+        "src": "resource:template-s09-death-1.jpg",
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When and of what the singer died. What the singer left.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.1
+            }
+          ],
+          "hold": 2.4
+        }
+      ]
+    },
+    {
+      "id": "s10-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "After the death: a pause on the singer's last good photo, then the closing question alone.",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s10-question-1.jpg",
+        "face": {
+          "x": 0.23,
+          "y": 0.135,
+          "w": 0.68,
+          "h": 0.3
+        }
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question to the viewer for the comments.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 2.2
+        }
+      ]
+    }
+  ]
+}

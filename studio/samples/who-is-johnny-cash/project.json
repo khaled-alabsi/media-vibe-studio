@@ -1,0 +1,1081 @@
+{
+ "name": "Who is Johnny Cash",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "taste": "cell-wall",
+ "tasteReason": "He was a singer who stood by people in prison: he sang for them for decades, nearly always for free, and spoke for them in the Senate. So his picture hangs on the wall of a cell, as the one thing the people in there chose to look at.",
+ "language": "en",
+ "style": "black",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "johnny-cash-steadfast-train",
+ "thread": "Johnny Cash sang for men in prison so that they would know somebody out there cares; when pills held him himself, others cared for him, and he went on caring until the end.",
+ "pictures": [
+  {
+   "file": "1955-sun-promo-photo-2-4x.png",
+   "prompt": "Johnny Cash, signed portrait for Sun Records, 1955",
+   "credit": "Sun Records publicity | Public domain | https://commons.wikimedia.org/wiki/File:Johnny_Cash_Promotional_Photo_2.jpg"
+  },
+  {
+   "file": "1971-him-aside.jpg",
+   "prompt": "Johnny Cash listening to a reporter, Israel 1971",
+   "credit": "IPPA photographer, Dan Hadani collection, National Library of Israel | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Radio_host_Yitzhak_Shimoni_interviewing_Mr._Johnny_Cash_(FL61604197).jpg"
+  },
+  {
+   "file": "1972-bremen-stage.jpg",
+   "prompt": "Johnny Cash on stage in Bremen, September 1972",
+   "credit": "Heinrich Klaffs | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Johnny-Cash_1972.jpg"
+  },
+  {
+   "file": "1987-navy-microphone.jpg",
+   "prompt": "Johnny Cash at the microphone, 1987",
+   "credit": "PH1 Gary Rice, US Navy | Public domain | https://commons.wikimedia.org/wiki/File:Johnny_Cash_sings_a_duet_with_a_Navy_lieutenant.jpg"
+  },
+  {
+   "file": "1996-him.jpg",
+   "prompt": "Johnny Cash in Washington, December 1996",
+   "credit": "Barbara Kinney, White House | Public domain | https://commons.wikimedia.org/wiki/File:President_Clinton_shakes_hands_with_Johnny_Cash_-_DPLA_-_7dab9d6a88f5e200828a2124d039a61d.jpg"
+  },
+  {
+   "file": "1975-him-light.jpg",
+   "prompt": "Johnny Cash in the White House, November 1975",
+   "credit": "White House photo, US National Archives | Public domain | https://commons.wikimedia.org/wiki/File:Country_and_Western_Singers_Johnny_Cash_and_June_Carter_Cash_Visit_President_Gerald_R._Ford_at_the_White_House_-_NARA_-_6829577.jpg"
+  },
+  {
+   "file": "2019-dyess-home-front-tall.jpg",
+   "prompt": "The house in Dyess, Arkansas, in which Johnny Cash grew up",
+   "credit": "Jeffhollett | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Johnny_Cash_Boyhood_Home_-_Front_of_House.jpg"
+  },
+  {
+   "file": "2021-dyess-bedroom-tall.jpg",
+   "prompt": "The bedroom of the Cash boys in Dyess",
+   "credit": "Dr. Blazer | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Johnny_Cash's_Childhood_Bedroom.jpg"
+  },
+  {
+   "file": "undated-saw-table.jpg",
+   "prompt": "An old circular saw in a wooden table",
+   "credit": "Fotocollectie Arbeidsinspectie, Nationaal Archief | CC0 | https://commons.wikimedia.org/wiki/File:10._Beveiliging_voor_van_aanvoerrollen_voorziene_cirkelzaagbanken_met_neerhoude%E2%80%A6,_Bestanddeelnr_256-1425.jpg"
+  },
+  {
+   "file": "1951-lackland-recruits-4x.png",
+   "prompt": "New Air Force recruits arrive by train at Lackland, early 1951",
+   "credit": "United States Air Force | Public domain | https://commons.wikimedia.org/wiki/File:Lackland_recruits_Korean_War_1951.jpg"
+  },
+  {
+   "file": "1893-folsom-prison-4x.png",
+   "prompt": "Folsom Prison, California, 1893",
+   "credit": "Public domain | https://commons.wikimedia.org/wiki/File:Folsom_prison_in_1893_when_it_was_still_without_walls.jpg"
+  },
+  {
+   "file": "1955-portrait-tall-2.jpg",
+   "prompt": "Johnny Cash, portrait for Sun Records, 1955",
+   "credit": "Sun Records publicity | Public domain | https://commons.wikimedia.org/wiki/File:Johnny_Cash_Sun_Records_promotional_portrait.jpg"
+  },
+  {
+   "file": "2017-castle-williams-cells.jpg",
+   "prompt": "A row of cells in the old military prison Castle Williams, New York",
+   "credit": "Mary Browlee | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Castles_Williams_Solitary_Confinement.jpg"
+  },
+  {
+   "file": "1980-soledad-film.mp4",
+   "prompt": "Johnny Cash speaks to prisoners at Soledad, California, 1980",
+   "credit": "California Department of Corrections, California State Archives | Public Domain Mark | https://archive.org/details/car_000167"
+  },
+  {
+   "file": "1970-june-carter.jpg",
+   "prompt": "June Carter Cash, April 1970",
+   "credit": "White House photo office | Public domain | https://commons.wikimedia.org/wiki/File:President_Richard_Nixon,_Pat_Nixon,_June_Carter_Cash_and_Johnny_Cash_on_Stage_after_the_Cashs'_%22Evening_at_the_White_House%22_Concert_Performance_in_the_East_Room_-_DPLA_-_a80781d9b58c56ea24a60ebec3622f91.jpg"
+  },
+  {
+   "file": "2007-folsom-gate.jpg",
+   "prompt": "The gate of Folsom State Prison, 2007",
+   "credit": "Vidor | Public domain | https://commons.wikimedia.org/wiki/File:FolsomStatePrison.jpg"
+  },
+  {
+   "file": "2000-his-grammy-2.jpg",
+   "prompt": "A Grammy won by Johnny Cash",
+   "credit": "A Grammy of Johnny Cash, awarded for the year 2000 (cut, two lines of its plate blurred), photo by TaurusEmerald | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Johnny_Cash_2000_Grammy_for_Best_Male_Country_Vocal_Performance.jpg"
+  },
+  {
+   "file": "1975-june-carter.jpg",
+   "prompt": "June Carter Cash, November 1975",
+   "credit": "White House photo, US National Archives | Public domain | https://commons.wikimedia.org/wiki/File:Country_and_Western_Singers_Johnny_Cash_and_June_Carter_Cash_Visit_President_Gerald_R._Ford_at_the_White_House_-_NARA_-_6829577.jpg"
+  },
+  {
+   "file": "1971-him-reception-light.jpg",
+   "prompt": "Johnny Cash looks down at a reception, Israel 1971",
+   "credit": "IPPA photographer, Dan Hadani collection, National Library of Israel | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Radio_host_Yitzhak_Shimoni_interviewing_Mr._Johnny_Cash_(FL61604985).jpg"
+  },
+  {
+   "file": "1988-smiling-tall.jpg",
+   "prompt": "Johnny Cash in the White House, May 1988",
+   "credit": "White House photo office | Public domain | https://commons.wikimedia.org/wiki/File:President_Ronald_Reagan_with_Jonny_Cash_and_June_Carter_Cash_in_The_Oval_Office_Study_-_DPLA_-_60de7ada49239d05f52b15685e666d96.jpg"
+  },
+  {
+   "file": "1970-couple-on-stage-2.jpg",
+   "prompt": "June Carter Cash and Johnny Cash on stage in the White House, April 1970",
+   "credit": "White House photo office | Public domain | https://commons.wikimedia.org/wiki/File:President_Richard_Nixon,_Pat_Nixon,_June_Carter_Cash_and_Johnny_Cash_on_Stage_after_the_Cashs'_%22Evening_at_the_White_House%22_Concert_Performance_in_the_East_Room_-_DPLA_-_a80781d9b58c56ea24a60ebec3622f91.jpg"
+  },
+  {
+   "file": "1977-him.jpg",
+   "prompt": "Johnny Cash in the White House, June 1977",
+   "credit": "White House photo, US National Archives | Public domain | https://commons.wikimedia.org/wiki/File:Jimmy_Carter_with_Johnny_Cash_and_family_-_NARA_-_175149.jpg"
+  },
+  {
+   "file": "1977-with-his-son.jpg",
+   "prompt": "Johnny Cash and his son John Carter in the White House, June 1977",
+   "credit": "White House photo, US National Archives | Public domain | https://commons.wikimedia.org/wiki/File:Jimmy_Carter_with_Johnny_Cash_and_family_-_NARA_-_175149.jpg"
+  },
+  {
+   "file": "1972-washington-seated.jpg",
+   "prompt": "Johnny Cash in Washington on the day he spoke to the Senate, July 1972",
+   "credit": "Nixon Library (WHPO 9650-26) | Public domain | https://commons.wikimedia.org/wiki/File:President_Richard_Nixon_and_Johnny_Cash.jpg"
+  },
+  {
+   "file": "2024-hurt-chair-tall.jpg",
+   "prompt": "The chair of Johnny Cash's video Hurt",
+   "credit": "TaurusEmerald | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Johnny_Cash_Hurt_Chair.jpg"
+  },
+  {
+   "file": "2009-trent-reznor.jpg",
+   "prompt": "Trent Reznor on stage, August 2009",
+   "credit": "swimfinfan | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Trent_Reznor_(3866916949).jpg"
+  },
+  {
+   "file": "1999-june-carter-opry-4x.png",
+   "prompt": "June Carter Cash on stage at the Grand Ole Opry, 1999",
+   "credit": "Larry D. Moore | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:JuneCarterAtGrandOleOpry1999.jpg"
+  },
+  {
+   "file": "2002-him-4x.png",
+   "prompt": "Johnny Cash receives the National Medal of Arts, April 2002",
+   "credit": "White House photo, US National Archives | Public domain | https://commons.wikimedia.org/wiki/File:President_George_W._Bush_and_Laura_Bush_stand_with_Johnny_Cash.jpg"
+  },
+  {
+   "file": "1988-both-2.jpg",
+   "prompt": "Johnny Cash and June Carter Cash, May 1988",
+   "credit": "White House photo office | Public domain | https://commons.wikimedia.org/wiki/File:President_Ronald_Reagan_with_Jonny_Cash_and_June_Carter_Cash_in_The_Oval_Office_Study_-_DPLA_-_60de7ada49239d05f52b15685e666d96.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Johnny Cash's face",
+   "titleIsDefault": true,
+   "context": "The first seconds: his face, his name, the song he is known for, and the people he sang for.",
+   "turn": "from a song about a prisoner, to a singer who goes into prisons",
+   "template": "cell_wall",
+   "data": {
+    "src": "resource:1955-sun-promo-photo-2-4x.png",
+    "name": "Johnny Cash",
+    "title": "Folsom Prison Blues",
+    "others": [
+     {
+      "src": "resource:1988-smiling-tall.jpg"
+     },
+     {
+      "src": "resource:1972-bremen-stage.jpg"
+     },
+     {
+      "src": "resource:1987-navy-microphone.jpg"
+     },
+     {
+      "src": "resource:1996-him.jpg"
+     },
+     {
+      "src": "resource:1977-him.jpg"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.6,
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Johnny Cash sang Folsom Prison Blues, about a man locked up for a killing.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.12
+      },
+      {
+       "action": "title",
+       "targets": [],
+       "at": 0.32
+      }
+     ]
+    },
+    {
+     "words": "He never served a prison sentence. But he sang for prisoners for decades.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a man locked up"
+     },
+     "events": [
+      {
+       "action": "leave",
+       "targets": [],
+       "at": 0.12
+      }
+     ],
+     "hold": 1.6
+    }
+   ]
+  },
+  {
+   "id": "s02-brother-and-song",
+   "title": "The brother, the Air Force and the song",
+   "titleIsDefault": true,
+   "context": "He was no prisoner himself, and the viewer wonders where he came from; now the farm, his brother's death, and the song that made prisoners write to him.",
+   "turn": "from a boy with a brother, to a singer the prisoners ask for",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "home",
+      "kind": "photo",
+      "src": "resource:2019-dyess-home-front-tall.jpg"
+     },
+     {
+      "id": "bedroom",
+      "kind": "photo",
+      "src": "resource:2021-dyess-bedroom-tall.jpg"
+     },
+     {
+      "id": "saw",
+      "kind": "photo",
+      "src": "resource:undated-saw-table.jpg"
+     },
+     {
+      "id": "haunted",
+      "kind": "photo",
+      "src": "resource:1971-him-aside.jpg"
+     },
+     {
+      "id": "recruits",
+      "kind": "photo",
+      "src": "resource:1951-lackland-recruits-4x.png"
+     },
+     {
+      "id": "folsom",
+      "kind": "photo",
+      "src": "resource:1893-folsom-prison-4x.png"
+     },
+     {
+      "id": "young",
+      "kind": "photo",
+      "src": "resource:1955-portrait-tall-2.jpg"
+     },
+     {
+      "id": "cells",
+      "kind": "photo",
+      "src": "resource:2017-castle-williams-cells.jpg"
+     }
+    ],
+    "texts": [
+     {
+      "id": "born",
+      "text": "1932"
+     },
+     {
+      "id": "death-year",
+      "text": "1944"
+     },
+     {
+      "id": "song-year",
+      "text": "1955"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "He came from an Arkansas cotton farm, and was born in nineteen thirty-two.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "never served a prison sentence"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "home"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "born"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "In nineteen forty-four, his mother wanted his brother Jack to go fishing. But the family needed money, so Jack went to work.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "came from an Arkansas cotton farm"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "bedroom"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "death-year"
+       ],
+       "at": 0.06
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "saw"
+       ],
+       "at": 0.82
+      }
+     ]
+    },
+    {
+     "words": "A saw there cut Jack, and he died. It haunted Johnny all his life.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Jack went to work"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "haunted"
+       ],
+       "at": 0.52
+      }
+     ]
+    },
+    {
+     "words": "Johnny joined the Air Force, and saw a film about Folsom Prison.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "haunted Johnny"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "recruits"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "folsom"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "It inspired the song he recorded in nineteen fifty-five. Prisoners heard it, and asked for concerts.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a film about Folsom Prison"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "young"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "text",
+       "targets": [
+        "song-year"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "cells"
+       ],
+       "at": 0.57
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-his-voice",
+   "title": "His own voice",
+   "titleIsDefault": true,
+   "context": "Prisoners asked him for concerts, and the viewer wonders whether he went; now he tells prisoners himself why he came.",
+   "turn": "from a letter, to the reason for all his prison concerts",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1980-soledad-film.mp4",
+    "recording_width": 640,
+    "recording_height": 480,
+    "layout": "tv",
+    "clip_start": 83.6,
+    "speed": 1,
+    "film_sound": false
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "He went, nearly always for free. In nineteen eighty, he told prisoners what free concerts could do.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked for concerts"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"Then surely somebody out there would know that somebody out there cares.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "what free concerts could do"
+     },
+     "recording": "resource:1980-soledad-film.mp4@83.6-88.4",
+     "events": [
+      {
+       "action": "clear",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 2.4
+    }
+   ]
+  },
+  {
+   "id": "s04-on-tour",
+   "title": "On tour",
+   "titleIsDefault": true,
+   "context": "He had told prisoners that somebody cares, and the viewer wonders who cared for him; now the tours and the pills.",
+   "turn": "from a man who cares for others, to a man who needs help",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stage",
+      "kind": "photo",
+      "src": "resource:1972-bremen-stage.jpg"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But Johnny had needed help himself. On tour, he took pills to stay awake, and got addicted.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "somebody out there cares"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-the-night",
+   "title": "The night in a Georgia jail",
+   "titleIsDefault": true,
+   "context": "The pills had got hold of him, and the viewer wonders how far they would take him; now the night in a jail and the jailer who speaks to him.",
+   "turn": "from a man who is addicted, to a man who is told the truth",
+   "template": "cell_night",
+   "data": {
+    "days": 1
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In nineteen sixty-seven, he spent a night in a Georgia jail.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "got addicted"
+     },
+     "events": [
+      {
+       "action": "count",
+       "targets": [],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "The jailer returned his pills, and said Johnny could kill himself with them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a night in a Georgia jail"
+     },
+     "events": [
+      {
+       "action": "pills",
+       "targets": [],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "He added that his wife, a Cash fan, had cried all night.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "could kill himself"
+     },
+     "events": [
+      {
+       "action": "morning",
+       "targets": [],
+       "at": 0.3
+      }
+     ],
+     "hold": 1.6
+    }
+   ]
+  },
+  {
+   "id": "s06-june",
+   "title": "June, Folsom and the wedding",
+   "titleIsDefault": true,
+   "context": "The jailer had given him the choice, and the viewer wonders what he chose; now June who stayed, the concert at Folsom, and the marriages.",
+   "turn": "from a man others have to save, to a husband who sings for the prisoners again",
+   "template": "tour_photos",
+   "data": {
+    "genre": "country",
+    "stops": [
+     {
+      "id": "wants-to-live",
+      "src": "resource:1975-him-light.jpg",
+      "from": {
+       "x": 0.45,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "june",
+      "src": "resource:1970-june-carter.jpg",
+      "from": {
+       "x": 0.45,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.42
+      }
+     },
+     {
+      "id": "folsom",
+      "src": "resource:2007-folsom-gate.jpg",
+      "year": 1968,
+      "place": "Folsom Prison",
+      "from": {
+       "x": 0.45,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "grammy",
+      "src": "resource:2000-his-grammy-2.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "writes",
+      "src": "resource:1975-june-carter.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.45,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "divorced",
+      "src": "resource:1971-him-reception-light.jpg",
+      "from": {
+       "x": 0.45,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.45
+      }
+     },
+     {
+      "id": "on-stage",
+      "src": "resource:1970-couple-on-stage-2.jpg",
+      "from": {
+       "x": 0.4,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.45
+      }
+     },
+     {
+      "id": "son",
+      "src": "resource:1977-with-his-son.jpg",
+      "from": {
+       "x": 0.4,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Johnny wanted to live. The singer June Carter stayed with him, and he flushed his pills.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "had cried all night"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "wants-to-live"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "june"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-eight, he recorded his song live at Folsom Prison. It won a Grammy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Johnny wanted to live"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "folsom"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "grammy"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "June had helped write his hit Ring of Fire, about falling in love.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his song"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "writes"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But his wife, Vivian Liberto, divorced him over the pills and June. They had four daughters.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "falling in love"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "divorced"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "On stage, he asked June to marry him. She accepted, and they had a son.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the pills and June"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "on-stage"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "son"
+       ],
+       "at": 0.74
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07-his-words",
+   "title": "His words",
+   "titleIsDefault": true,
+   "context": "He had a new family, and the viewer wonders whether he would forget the men in prison; now he speaks for them in Washington.",
+   "turn": "from a singer in prisons, to a voice in the Senate",
+   "template": "cell_quote",
+   "data": {
+    "src": "resource:1972-washington-seated.jpg",
+    "lines": [
+     "The men in",
+     "prison have",
+     "to be treated",
+     "as human",
+     "beings"
+    ],
+    "who": "Johnny Cash"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In nineteen seventy-two, he told US senators these words about prisoners.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he asked"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "\"The men in prison have to be treated as human beings.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words about prisoners"
+     },
+     "events": [
+      {
+       "action": "write",
+       "targets": [
+        "words"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "write",
+       "targets": [
+        "who"
+       ],
+       "at": 0.6
+      }
+     ],
+     "hold": 3.0
+    }
+   ]
+  },
+  {
+   "id": "s08-hurt",
+   "title": "Hurt",
+   "titleIsDefault": true,
+   "context": "He had spoken for the prisoners, and the viewer wonders what he would sing at the end of his own life; now the song Hurt and June's death.",
+   "turn": "from a man who is looked after, to a man alone",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2024-hurt-chair-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2009-trent-reznor.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1999-june-carter-opry-4x.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1996-him.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "year",
+      "x": 0.3,
+      "y": 0.2,
+      "w": 0.4,
+      "h": 0.4,
+      "note": "2002"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In two thousand two, he recorded the song Hurt, about an old man looking back.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The men in prison"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "year"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "When its writer, Trent Reznor, saw Johnny's video, he said the song wasn't his anymore.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the song Hurt"
+     },
+     "events": []
+    },
+    {
+     "words": "The next May, June died after heart surgery.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the song"
+     },
+     "events": []
+    },
+    {
+     "words": "Johnny spoke of her love at his last concert.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "June died"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s09-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "June was gone and he had sung his last concert; now he dies the same year, and his picture stays on the wall.",
+   "turn": "from a man alone, to what he leaves",
+   "template": "cell_farewell",
+   "data": {
+    "src": "resource:2002-him-4x.png",
+    "name": "Johnny Cash",
+    "born": 1932,
+    "died": 2003
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Johnny died that September, of diabetes. He left the songs he sang for prisoners.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his last concert"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.1
+      }
+     ],
+     "hold": 2.4
+    }
+   ]
+  },
+  {
+   "id": "s10-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "He left the songs he sang for prisoners; after a pause over a photo of him with June, who had stood by him, the video asks the viewer about somebody of their own.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1988-both-2.jpg",
+    "face": {
+     "x": 0.23,
+     "y": 0.135,
+     "w": 0.68,
+     "h": 0.3
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Who cared for you when you needed help?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.2
+    }
+   ]
+  }
+ ]
+}
