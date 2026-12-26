@@ -74,6 +74,9 @@ song, then take or build a design in it.
 | [Neon panther in the dead signs](neon-panther-in-the-dead-signs.md) | A panther of neon tubes hunts a spark through a valley of dead signs, which burn again where the two pass | Bite the Wire |
 | [Glass fish that wake a city](glass-fish-that-wake-a-city.md) | Two shoals of glass fish, one red and one blue, race through the canals of a sleeping city and leave it lit | Sirens in My Blood |
 | [Jewel beetle in the money machine](jewel-beetle-in-the-money-machine.md) | A jewel beetle runs wild inside a golden machine that hangs a price on everything, and breaks it blow by blow | Not for Sale |
+| [Theatre of empty masks](theatre-of-empty-masks.md) | A stage machine turns thousands of masks on the beat, and in every silence they stand still and look at you | Nobody Behind the Eyes |
+| [Storm that dances](storm-that-dances.md) | A tornado dances over a wide plain, and lightning strikes beside its foot on the drums | Ich bin das Gewitter |
+| [Red boots that break every rule](red-boots-that-break-every-rule.md) | A pair of red boots with nobody in them walks through grey places full of rules and leaves a trail of colour | No Permission |
 
 ### Actor videos
 
