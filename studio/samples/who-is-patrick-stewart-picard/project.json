@@ -1,0 +1,1384 @@
+{
+ "name": "Who was Patrick Stewart: Captain Picard (night train)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "night-train",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "patrick-stewart-warm-smile-strings",
+ "drawingLook": "solid-thing",
+ "thread": "A serious actor from the English stage scolded his Star Trek colleagues for having fun, they taught him to laugh, and the part he later refused to play again brought them back to his side.",
+ "scenes": [
+  {
+   "id": "s01-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: the things of six of his roles pass in a train's lit windows, Captain Picard's rocket last.",
+   "template": "train_roles",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "scales",
+      "src": "resource:role-scales.png"
+     },
+     {
+      "id": "crown",
+      "src": "resource:role-crown.png"
+     },
+     {
+      "id": "dagger",
+      "src": "resource:role-dagger.png"
+     },
+     {
+      "id": "candle",
+      "src": "resource:role-candle.png"
+     },
+     {
+      "id": "wheelchair",
+      "src": "resource:role-wheelchair.png"
+     },
+     {
+      "id": "rocket",
+      "src": "resource:role-rocket.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-opening",
+   "title": "Opening: Captain Picard and the man behind him",
+   "titleIsDefault": true,
+   "context": "After the roles: the face of the man whose captain's rocket stood in the last window, and what he had to learn.",
+   "turn": "from a famous captain to a serious man who had to learn to laugh",
+   "template": "train_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "photos": [
+     {
+      "id": "face",
+      "src": "resource:p-2015-black-tie.jpg"
+     },
+     {
+      "id": "grin",
+      "src": "resource:p-1990s-grin.jpg",
+      "caption": "Patrick Stewart"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Captain Picard explores space, and would rather talk than fight. The actor behind him had to learn to laugh.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The others on Star Trek: The Next Generation taught Patrick Stewart how.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "grin"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "grin"
+       ],
+       "at": 0.722
+      }
+     ],
+     "link": {
+      "kind": "question",
+      "picksUp": "had to learn to laugh"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s03-offer",
+   "title": "The offer",
+   "titleIsDefault": true,
+   "context": "The opening left a serious man on a famous show; now the video says how a Shakespeare actor from England came to it.",
+   "turn": "from the English stage to a set in Los Angeles",
+   "template": "train_life",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "stratford",
+      "src": "resource:p-1984-train.jpg",
+      "caption": "Stratford-upon-Avon"
+     },
+     {
+      "id": "mckellen",
+      "src": "resource:p-mckellen.jpg",
+      "caption": "Ian McKellen",
+      "ride": "valley"
+     },
+     {
+      "id": "gate",
+      "src": "resource:p-studio-gate.jpg",
+      "caption": "Hollywood",
+      "ride": "river"
+     },
+     {
+      "id": "theatre",
+      "src": "resource:p-young-vic.jpg",
+      "caption": "London",
+      "ride": "city"
+     },
+     {
+      "id": "airport",
+      "src": "resource:p-1987-airport.jpg",
+      "year": 1987,
+      "caption": "Los Angeles",
+      "ride": "palms"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Producer Robert Justman wanted this serious Shakespeare actor as captain.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "stratford"
+       ],
+       "at": 0.425
+      }
+     ],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Patrick Stewart"
+     },
+     "hold": 1.0
+    },
+    {
+     "words": "Ian McKellen, a fellow actor, told him not to leave the theatre. Had he listened, he would never have been Picard.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mckellen"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "mckellen"
+       ],
+       "at": 0.123
+      },
+      {
+       "action": "show",
+       "targets": [
+        "gate"
+       ],
+       "at": 0.719
+      }
+     ],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "wanted this serious Shakespeare actor"
+     }
+    },
+    {
+     "words": "But this chance might never return, he thought, and the theatre would wait.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "theatre"
+       ],
+       "at": 0.693
+      }
+     ],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Had he listened"
+     },
+     "hold": 1.0
+    },
+    {
+     "words": "So in nineteen eighty-seven he signed, and left England for Los Angeles.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "airport"
+       ],
+       "at": 0.083
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "airport"
+       ],
+       "at": 0.833
+      }
+     ],
+     "link": {
+      "kind": "cause",
+      "picksUp": "this chance might never return"
+     },
+     "hold": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s04-meeting",
+   "title": "The meeting",
+   "titleIsDefault": true,
+   "context": "He has just arrived in Los Angeles; now the serious man meets a cast that likes to joke.",
+   "turn": "from a man who forbids fun to a man who is told that he was wrong",
+   "template": "footage_mix",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "footage": [
+     {
+      "id": "jokes",
+      "kind": "photo",
+      "src": "resource:p-2012-burton-peek.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "crosby",
+      "kind": "photo",
+      "src": "resource:p-2017-crosby.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "serious",
+      "kind": "photo",
+      "src": "resource:p-2010-serious.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "laugh",
+      "kind": "photo",
+      "src": "resource:p-2012-dorn.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "lot",
+      "kind": "photo",
+      "src": "resource:p-studio-lot-carts.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "spiner",
+      "kind": "photo",
+      "src": "resource:p-2012-spiner.jpg",
+      "move": "push_in",
+      "y": 0.35
+     }
+    ],
+    "tag": {
+     "look": "sign"
+    },
+    "texts": [
+     {
+      "id": "crosby-name",
+      "text": "Denise Crosby",
+      "place": "bottom"
+     },
+     {
+      "id": "spiner-name",
+      "text": "Brent Spiner",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "On set, the others joked around. He angrily called a meeting. The actress Denise Crosby told him they needed some fun sometimes.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "jokes"
+       ],
+       "how": "slide",
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "crosby"
+       ],
+       "how": "slide",
+       "at": 0.484
+      },
+      {
+       "action": "text",
+       "targets": [
+        "crosby-name"
+       ],
+       "at": 0.578
+      }
+     ],
+     "link": {
+      "kind": "question",
+      "picksUp": "left England for Los Angeles"
+     }
+    },
+    {
+     "words": "He answered in these words. \"We are not here to have fun!\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "serious"
+       ],
+       "how": "slide",
+       "at": 0.0
+      }
+     ],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "some fun sometimes"
+     },
+     "hold": 0.6
+    },
+    {
+     "words": "Then they all burst out laughing. He stormed off to his trailer. There another actor, Brent Spiner, told him he had misjudged the situation.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "laugh"
+       ],
+       "how": "slide",
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "lot"
+       ],
+       "how": "slide",
+       "at": 0.243
+      },
+      {
+       "action": "show",
+       "targets": [
+        "spiner"
+       ],
+       "how": "slide",
+       "at": 0.464
+      },
+      {
+       "action": "text",
+       "targets": [
+        "spiner-name"
+       ],
+       "at": 0.614
+      }
+     ],
+     "link": {
+      "kind": "cause",
+      "picksUp": "We are not here to have fun!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s05-voice",
+   "title": "His own words",
+   "titleIsDefault": true,
+   "context": "His colleagues told him he was wrong; now he says himself, years later, what that year taught him.",
+   "turn": "from a man who was wrong to a man who learned from it",
+   "template": "train_quote",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:p-2007-microphone.jpg",
+    "text": "I discovered for the first time in my life it was possible to work very hard, do the best work you could, and have fun at the same time."
+   },
+   "animations": [
+    {
+     "words": "In Chicago in twenty eleven, he said what the show's first year taught him.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "seconds": 8,
+       "at": 0.853
+      }
+     ],
+     "link": {
+      "kind": "question",
+      "picksUp": "misjudged the situation"
+     }
+    },
+    {
+     "words": "I discovered for the first time in my life it was possible to work very hard, do the best work you could, and have fun at the same time.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "question",
+      "picksUp": "what the show's first year taught him"
+     },
+     "recording": "resource:2011-chicago-comic-con-stewart.mp3@28.4-37.1",
+     "hold": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s06-stage",
+   "title": "The stage",
+   "titleIsDefault": true,
+   "context": "He has said that work and fun go together; now he acts on it, and the same success makes him fear for his stage.",
+   "turn": "from a man who laughs at work to a man afraid for his stage",
+   "template": "spotlight_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p-1990s-grin.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:p-broadway-theatre.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p-scrooge-1843.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "old-man",
+      "x": 0.7,
+      "y": 0.34,
+      "w": 0.27,
+      "h": 0.42,
+      "named_by": "a greedy old man"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In the show's second year, he asked everyone for one funny thing a day.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "link": {
+      "kind": "cause",
+      "picksUp": "have fun at the same time"
+     }
+    },
+    {
+     "words": "But the show's success frightened him. Years away from the stage could cost him his nerve. So he made plays to perform alone.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "one funny thing a day"
+     }
+    },
+    {
+     "words": "One was A Christmas Carol, where spirits soften a greedy old man. On Broadway, he played every character.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "old-man"
+       ],
+       "seconds": 2.8,
+       "at": 0.457
+      }
+     ],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "plays to perform alone"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s07-return",
+   "title": "The return",
+   "titleIsDefault": true,
+   "context": "His stage was safe; now the video comes back to Picard, the part he had left behind.",
+   "turn": "from a man who is done with Picard to a man with his old crew beside him",
+   "template": "footage_mix",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "footage": [
+     {
+      "id": "stage",
+      "kind": "photo",
+      "src": "resource:p-2014-salt-lake.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "kurtzman",
+      "kind": "photo",
+      "src": "resource:p-kurtzman.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "old",
+      "kind": "photo",
+      "src": "resource:p-2010-serious.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "vineyard",
+      "kind": "photo",
+      "src": "resource:p-vineyard-vines.jpg",
+      "move": "push_in",
+      "y": 0.5,
+      "boxes": [
+       {
+        "id": "vines",
+        "x": 0.16,
+        "y": 0.47,
+        "w": 0.68,
+        "h": 0.36,
+        "named_by": "his vineyard"
+       }
+      ]
+     },
+     {
+      "id": "crew",
+      "kind": "photo",
+      "src": "resource:p-2012-crew.jpg",
+      "move": "push_in",
+      "y": 0.6
+     }
+    ],
+    "tag": {
+     "look": "sign"
+    },
+    "texts": [
+     {
+      "id": "kurtzman-name",
+      "text": "Alex Kurtzman",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "After the series and films, he was done with Picard. Years later, producer Alex Kurtzman's team wanted Picard back. Stewart met them, only to refuse.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "how": "slide",
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "kurtzman"
+       ],
+       "how": "slide",
+       "at": 0.443
+      },
+      {
+       "action": "text",
+       "targets": [
+        "kurtzman-name"
+       ],
+       "at": 0.537
+      }
+     ],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he played every character"
+     }
+    },
+    {
+     "words": "But they asked who Picard would be as an old man. He grew curious, and accepted.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "old"
+       ],
+       "how": "slide",
+       "at": 0.0
+      }
+     ],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "only to refuse"
+     }
+    },
+    {
+     "words": "In twenty twenty, Star Trek: Picard began. Stewart's retired captain leaves his vineyard for adventure. For the last season, his old crew came back.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "vineyard"
+       ],
+       "how": "slide",
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "vines"
+       ],
+       "seconds": 2.4,
+       "at": 0.514
+      },
+      {
+       "action": "show",
+       "targets": [
+        "crew"
+       ],
+       "how": "slide",
+       "at": 0.703
+      }
+     ],
+     "link": {
+      "kind": "cause",
+      "picksUp": "and accepted"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s08-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "His old crew has just come back to his side; now the video says plainly that he died, and what stays.",
+   "turn": "from the man to what he leaves",
+   "template": "train_farewell",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:p-2015-black-tie.jpg",
+    "name": "Patrick Stewart",
+    "died": 2026,
+    "photos": [
+     {
+      "id": "burton",
+      "src": "resource:p-2012-burton.jpg",
+      "name": "LeVar Burton"
+     },
+     {
+      "id": "screen",
+      "src": "resource:p-2009-convention.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He died in October twenty twenty-six, of brain diseases, Alzheimer's among them. He had two children, Daniel and Sophie.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "seconds": 3.2,
+       "at": 0.025
+      }
+     ],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his old crew came back"
+     }
+    },
+    {
+     "words": "After his death, LeVar Burton from Picard's crew called him family. Captain Picard and that crew are still on screen.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "burton"
+       ],
+       "at": 0.145
+      },
+      {
+       "action": "show",
+       "targets": [
+        "screen"
+       ],
+       "at": 0.581
+      }
+     ],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "two children"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s09-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "context": "After his death: a warm photo of him, not shown before, a pause, then the closing question alone.",
+   "turn": "",
+   "template": "depth_photo",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:p-2010-smile.jpg",
+    "face": {
+     "x": 0.392,
+     "y": 0.21,
+     "w": 0.588,
+     "h": 0.503
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "pop",
+       "targets": []
+      }
+     ],
+     "seconds": 1.5
+    },
+    {
+     "words": "Which moment with Captain Picard has stayed with you?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "musicInPauses": "up"
+  }
+ ],
+ "pictures": [
+  {
+   "file": "p-2015-black-tie.jpg",
+   "prompt": "Patrick Stewart in 2015",
+   "credit": "Pamela Price | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_and_Michael_Westmore.jpg, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "p-1990s-grin.jpg",
+   "prompt": "Patrick Stewart at a convention in Cleveland, early 1990s",
+   "credit": "Chuck Welch | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(231222056).jpg, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "p-1984-train.jpg",
+   "prompt": "A train leaving Stratford-upon-Avon in 1984",
+   "credit": "kitmasterbloke | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:DMU_Class_117_leaving_Stratford_Upon_Avon_1984.jpg"
+  },
+  {
+   "file": "p-mckellen.jpg",
+   "prompt": "Ian McKellen at the BAFTA awards, 2007",
+   "credit": "S Pakhrin | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:BAFTA_2007_(387059718).jpg"
+  },
+  {
+   "file": "p-young-vic.jpg",
+   "prompt": "The Young Vic theatre in London, 2012",
+   "credit": "Robin Sones | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:The_Young_Vic_Theatre,_The_Cut_SE1_-_geograph.org.uk_-_2810416.jpg, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "p-1987-airport.jpg",
+   "prompt": "An airliner at the Los Angeles airport, 1987",
+   "credit": "Phillip Capper | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Continental_747.,_Los_Angeles,_1987.jpg, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "p-2012-crew.jpg",
+   "prompt": "Two of the Star Trek cast in 2012",
+   "credit": "Gage Skidmore | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Star_Trek_The_Next_Generation_cast.jpg"
+  },
+  {
+   "file": "p-2017-crosby.jpg",
+   "prompt": "Denise Crosby in Las Vegas, 2017",
+   "credit": "Firstcontact1977 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gates_with_Denise_August_2017.jpg"
+  },
+  {
+   "file": "p-2010-serious.jpg",
+   "prompt": "Patrick Stewart in Oxford, 2010",
+   "credit": "Andrew Skudder | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Me_%26_Patrick_Stewart_(4578931808).jpg"
+  },
+  {
+   "file": "p-2012-dorn.jpg",
+   "prompt": "Michael Dorn laughs for a photo, 2012",
+   "credit": "Gage Skidmore | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:LeVar_Burton_%26_Michael_Dorn_(7284961686).jpg"
+  },
+  {
+   "file": "p-studio-lot-carts.jpg",
+   "prompt": "A building on the Paramount lot, 2016",
+   "credit": "Antony-22 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Roddenberry_Building_2016.jpg"
+  },
+  {
+   "file": "p-2012-spiner.jpg",
+   "prompt": "Brent Spiner in 2012",
+   "credit": "Gage Skidmore | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Brent_Spiner_(7284959728).jpg"
+  },
+  {
+   "file": "p-2007-microphone.jpg",
+   "prompt": "Patrick Stewart at a film festival, 2007",
+   "credit": "Jerome Duval | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_at_Jules_Verne_Adventures_Film_Festival_1.jpg"
+  },
+  {
+   "file": "p-2012-burton-peek.jpg",
+   "prompt": "LeVar Burton jokes behind his hand, 2012",
+   "credit": "Gage Skidmore | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:LeVar_Burton_(7284906144).jpg"
+  },
+  {
+   "file": "p-broadway-theatre.jpg",
+   "prompt": "The Eugene O'Neill Theatre on Broadway, 2025",
+   "credit": "Epicgenius | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Eugene_O_Neill_Theatre_Apr_2025_01.jpg"
+  },
+  {
+   "file": "p-scrooge-1843.jpg",
+   "prompt": "A spirit visits Scrooge, from the first edition of A Christmas Carol, 1843",
+   "credit": "John Leech | public domain | https://commons.wikimedia.org/wiki/File:Scrooges_third_visitor-John_Leech,1843.jpg"
+  },
+  {
+   "file": "p-studio-gate.jpg",
+   "prompt": "The gate of Paramount in Hollywood",
+   "credit": "Carol M. Highsmith | public domain | https://commons.wikimedia.org/wiki/File:Paramount_Pictures_entrance_gate,_Hollywood,_Los_Angeles,_California_LCCN2011630074.tif"
+  },
+  {
+   "file": "p-kurtzman.jpg",
+   "prompt": "Alex Kurtzman at the Saturn Awards, 2026",
+   "credit": "Luis Ochea | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Alex_Kurtzman_at_the_53rd_Saturn_Awards_01.jpg"
+  },
+  {
+   "file": "p-vineyard-vines.jpg",
+   "prompt": "A vineyard before hills",
+   "credit": "Tim Mossholder | CC0 | https://commons.wikimedia.org/wiki/File:Vineyard_and_hills_(Unsplash).jpg"
+  },
+  {
+   "file": "p-2014-salt-lake.jpg",
+   "prompt": "Patrick Stewart on a stage in Salt Lake City, 2014",
+   "credit": "Dan Farr | CC0 | https://commons.wikimedia.org/wiki/File:Dan_Farr_with_Sir_Patrick_Stewart_at_Salt_Lake_Comic_Con_FanXperience.jpg"
+  },
+  {
+   "file": "p-2012-burton.jpg",
+   "prompt": "LeVar Burton in 2012",
+   "credit": "Gage Skidmore | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:LeVar_Burton_(7284904032).jpg"
+  },
+  {
+   "file": "p-2009-convention.jpg",
+   "prompt": "Patrick Stewart on the big screen of a convention, 2009",
+   "credit": "Michael Rivera | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Patrick_Stewart_onScreen_DC_2009.jpg"
+  },
+  {
+   "file": "p-2010-smile.jpg",
+   "prompt": "Patrick Stewart in Chicago, 2010",
+   "credit": "Skibigal | public domain | https://commons.wikimedia.org/wiki/File:Michelledeyoungpatrickstewart.JPG"
+  },
+  {
+   "file": "role-scales.png",
+   "drawn": true,
+   "credit": "Illustration made by code, built and lit in 3D with Blender by the program",
+   "prompt": "A pair of old brass scales on a round dark wooden foot: a tall turned brass stand with a ball on top, a tilted arm, two shallow round pans hung on three thin wires each, the left pan lower than the right one.",
+   "review": {
+    "critic_saw": "A brass balance scale with two pans, tipped to one side. A viewer would call it the scales of justice and think of law, a court or weighing a choice.",
+    "accepted": true,
+    "prompt_passes": [
+     "A pair of old brass scales, one pan lower than the other.",
+     "A pair of old brass scales with a tall turned stand, a tilted arm and two round pans on thin chains, one pan lower than the other, of a time long before electric light.",
+     "A pair of old brass scales on a round dark wooden foot: a tall turned brass stand with a ball on top, a tilted arm, two shallow round pans hung on three thin wires each, the left pan lower than the right one."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "brass scales, tipped to the left",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: foot, stand, ball, arm, pans and wires are there; the ball stands a little above the post",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a solid thing of brass and wood with light and shadow",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Very close, all parts are there. The top ball seems to hover over the stand with a thin gap, and the brass is very smooth and new.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Clean and believable. The ball on top is nearly detached from the post, and the hanging rods are very thin.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Scales are a true sign of the trial scene and are not misleading; on its own a viewer reads law or a court.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "No person, face, text or number.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-crown.png",
+   "drawn": true,
+   "credit": "Illustration made by code, built and lit in 3D with Blender by the program",
+   "prompt": "A golden crown on a round red velvet cushion: a gold band with red stones, eight pointed rays with a silver ball on each tip, and a red velvet cap inside.",
+   "review": {
+    "critic_saw": "A gold crown with pearls and red stones, with a red cap inside, on a red round base. A viewer would call it a king's crown or royalty.",
+    "accepted": true,
+    "prompt_passes": [
+     "A king's golden crown on a red cushion.",
+     "A king's golden crown of the old kind, with pointed rays, on a red velvet cushion.",
+     "A golden crown on a round red velvet cushion: a gold band with red stones, eight pointed rays with a silver ball on each tip, and a red velvet cap inside."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a king's crown on a red base",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the cushion is firm and flat at its sides",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a solid thing of gold and red cloth with light and shadow",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough. The velvet cushion is a hard flat-sided drum, and the rays are very flat and plain.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Solid and clear. The back pearls peek out from behind the front ones, and the points are flat plain triangles.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A crown clearly says king and fits Claudius without misleading; it could stand for any king.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "No person, face, text or number.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-dagger.png",
+   "drawn": true,
+   "credit": "Illustration made by code, built and lit in 3D with Blender by the program",
+   "prompt": "An old steel dagger leaning point down on a small wooden stand: a broad blade, a straight golden cross guard with a ball at each end, a dark leather grip wound with gold wire, and a golden ball with a red stone at its end.",
+   "review": {
+    "critic_saw": "A toy-like model sword standing tilted, point down, on a wooden display stand, with a gold crossguard, a wrapped grip and a red gem on the pommel. A viewer would call it a knight's sword.",
+    "accepted": true,
+    "prompt_passes": [
+     "A steel dagger with a golden handle, point down on a wooden stand.",
+     "An old steel dagger with a straight cross guard and a leather grip, point down on a small wooden stand.",
+     "An old steel dagger leaning point down on a small wooden stand: a broad blade, a straight golden cross guard with a ball at each end, a dark leather grip wound with gold wire, and a golden ball with a red stone at its end."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an old dagger on a stand",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: all parts are there, the blade is dull steel",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a solid thing of steel, gold and wood with light and shadow",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough, all parts are there. The blade is still flat and matte, and the post does not visibly hold it.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Nothing is broken or lettered, and the darker blade reads more like metal than before; it is still dull and flat.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A dagger is a fitting, well-known sign for Macbeth and does not mislead in this row.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "No person, face, text or number.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-candle.png",
+   "drawn": true,
+   "credit": "Illustration made by code, built and lit in 3D with Blender by the program",
+   "prompt": "A burning cream wax candle in a brass chamber holder: a wide dish with a raised socket and a ring for the finger at its right side, wax drops run down the candle, one bright flame.",
+   "review": {
+    "critic_saw": "A lit candle in a brass holder with a ring handle. A viewer would call it a candle and might think of old times, night or remembrance.",
+    "accepted": true,
+    "prompt_passes": [
+     "A burning candle in an old brass candle holder with a finger ring.",
+     "A burning wax candle in a brass chamber holder of the nineteenth century, a dish with a ring for the finger.",
+     "A burning cream wax candle in a brass chamber holder: a wide dish with a raised socket and a ring for the finger at its right side, wax drops run down the candle, one bright flame."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a burning candle in an old brass holder",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: candle, dish, socket, ring, drops and flame are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a solid thing of brass and wax with light and shadow",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough. The flame has an inner and outer colour and reads as fire, with no glow; the wax drops look stuck on.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The flame reads as a flame, though it is flat; the ring handle only just touches the edge of the dish.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A lit chamber candlestick of this kind fits Scrooge walking through his dark house and does not mislead in the row.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "No person, face, text or number.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-wheelchair.png",
+   "drawn": true,
+   "credit": "Illustration made by code, built and lit in 3D with Blender by the program",
+   "prompt": "An empty wheelchair seen from the side, facing right: a shining steel frame, one large spoked wheel with a black tyre and a hand rim on each side, small wheels in front, foot plates, a black seat, back and arm rests.",
+   "review": {
+    "critic_saw": "A wheelchair seen from the side. A viewer would call it a wheelchair and think of illness, disability or old age.",
+    "accepted": true,
+    "prompt_passes": [
+     "An empty wheelchair, seen from the side.",
+     "An empty modern wheelchair of steel with a dark seat, seen from the side.",
+     "An empty wheelchair seen from the side, facing right: a shining steel frame, one large spoked wheel with a black tyre and a hand rim on each side, small wheels in front, foot plates, a black seat, back and arm rests."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an empty wheelchair from the side",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: frame, wheels, foot plates, seat and rests are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a solid thing of steel and black cloth with light and shadow",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Very close, all parts are there. The small front wheels are bare black rings, and the steel reads as pale rose.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The big tyre is a whole ring and the chair reads at once; the spokes, rims and lower struts crowd each other.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "An empty wheelchair fits Professor Xavier, who is defined by sitting in one, and does not mislead among the other role signs.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "The chair is empty. No person, face, text or number.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-rocket.png",
+   "drawn": true,
+   "credit": "Illustration made by code, built and lit in 3D with Blender by the program",
+   "prompt": "A polished silver model rocket with four red fins, two red bands and a round window, leaning to the right on a brass rod with a wooden foot, and beside it, on a thin brass rod, a model of a sandy planet with golden rings around it.",
+   "review": {
+    "critic_saw": "A retro toy rocket on a stand, aimed toward a ringed planet on a second stand. A viewer would call it a rocket flying to Saturn, or space travel.",
+    "accepted": true,
+    "prompt_passes": [
+     "A silver toy rocket on a stand, about to fly past a planet with rings.",
+     "A silver toy rocket of an old, simple shape with red fins on a brass stand, and beside it a model of a planet with golden rings.",
+     "A polished silver model rocket with four red fins, two red bands and a round window, leaning to the right on a brass rod with a wooden foot, and beside it, on a thin brass rod, a model of a sandy planet with golden rings around it."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a model rocket flying to a planet with rings",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: fins, bands, window, rods, planet and rings are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "solid things of metal and wood with light and shadow",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough. The body is champagne, not polished silver, and the fins overlap at the tail.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The planet reads clearly as ringed, and the rocket no longer touches it. Nothing is broken or lettered.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A rocket flying toward a ringed planet says exploring space clearly and suits the words that follow; it carries no sense of a captain.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "No person, face, text or number.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "2011-chicago-comic-con-stewart.mp3",
+   "prompt": "Patrick Stewart speaking in Chicago, 13 August 2011",
+   "credit": "Charles Meyerson, FM News Chicago | CC0 | https://archive.org/details/0814-cm-patrick-stewart-wrap"
+  }
+ ],
+ "tasteReason": "He left the English stage for Los Angeles and came back to his old crew late in life"
+}
