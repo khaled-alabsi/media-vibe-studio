@@ -15,11 +15,13 @@ def list_role_materials():
     return {
         "gold": make("gold", (0.95, 0.60, 0.16), metallic=1, roughness=0.16, grime=0.07),
         "silver": make("silver", (0.80, 0.81, 0.84), metallic=1, roughness=0.12, grime=0.05),
-        "blade": make("blade", (0.66, 0.68, 0.72), metallic=1, roughness=0.1),
+        "blade": make("blade", (0.34, 0.41, 0.52), metallic=1, roughness=0.16),    # bluish, since the warm lamp turns a grey blade to wood
         "leather": make("leather", (0.035, 0.014, 0.008), roughness=0.5, bump=0.7),
         "velvet": make("velvet", (0.20, 0.006, 0.014), roughness=0.85, bump=0.4),
         "wax": make("wax", (0.85, 0.74, 0.55), roughness=0.45, glow=(1.0, 0.5, 0.18), glow_strength=0.12),
         "flame": make("flame", (1, 0.7, 0.3), glow=(1.0, 0.55, 0.16), glow_strength=40),
+        "flame edge": make("flame edge", (1, 0.4, 0.08), glow=(1.0, 0.36, 0.0), glow_strength=1.1),
+        "flame heart": make("flame heart", (1, 0.7, 0.3), glow=(1.0, 0.72, 0.10), glow_strength=2.2),
         "ruby": make("ruby", (0.4, 0.0, 0.012), roughness=0.05, coat=1.0),
         "wood": make("dark wood", (0.075, 0.028, 0.012), roughness=0.28, coat=0.7, grime=0.1, bump=0.15),
         "floor": make("compartment wood", (0.075, 0.028, 0.012), roughness=0.28, coat=0.7, grime=0.1, bump=0.15),
@@ -110,25 +112,27 @@ def add_candle(stand, stuff, x, y, z):
         parts.add_tube(stand, stuff["wax"], (x + across, y + deep, z + 0.86), (x + across, y + deep, z + 0.86 - long), 0.014, 0.02, sides=16)
         parts.add_ball(stand, stuff["wax"], (x + across, y + deep, z + 0.86 - long), 0.023)
     parts.add_tube(stand, stuff["leather"], (x, y, z + 0.86), (x, y, z + 0.92), 0.006, sides=8)
-    parts.add_ball(stand, stuff["flame"], (x, y, z + 0.98), (0.032, 0.032, 0.06))
-    parts.add_tube(stand, stuff["flame"], (x, y, z + 1.0), (x + 0.012, y, z + 1.14), 0.03, 0.001, sides=24)
+    # an orange flame with a yellow heart before it: one flame in the brightest colour is a white hole in the picture
+    parts.add_turned(stand, stuff["flame edge"], (x, y, z + 0.89), (x + 0.02, y, z + 1.2), [(0.0, 0.006), (0.12, 0.034), (0.3, 0.05), (0.5, 0.042), (0.75, 0.02), (1.0, 0.001)])
+    parts.add_turned(stand, stuff["flame heart"], (x, y - 0.034, z + 0.9), (x + 0.008, y - 0.034, z + 1.07), [(0.0, 0.004), (0.2, 0.024), (0.45, 0.03), (0.75, 0.016), (1.0, 0.001)])
 
 
 def add_wheelchair(stand, stuff, x, y, z):
     silver, seat = stuff["silver"], stuff["seat"]
     for side in (-0.22, 0.22):
         depth = y + side
-        for thick, material in ((0.02, seat), (0.0, silver)):
-            parts.add_ring(stand, material, (x - 0.1, depth, z + 0.36), 0.345 - (0.03 if material is silver else 0), 0.017 if thick else 0.01, "Y")
-        parts.add_ring(stand, silver, (x - 0.1, depth + (0.04 if side > 0 else -0.04), z + 0.36), 0.29, 0.008, "Y")
+        wheel = y + side * 1.36                     # the big wheel turns outside the frame, so no bar cuts through its tyre
+        for radius, thick, material in ((0.345, 0.02, seat), (0.315, 0.01, silver)):
+            parts.add_ring(stand, material, (x - 0.1, wheel, z + 0.36), radius, thick, "Y")
+        parts.add_ring(stand, silver, (x - 0.1, wheel + (0.035 if side > 0 else -0.035), z + 0.36), 0.285, 0.008, "Y")
         for number in range(20):
             angle = number / 20 * math.tau
-            parts.add_tube(stand, silver, (x - 0.1, depth, z + 0.36), (x - 0.1 + math.cos(angle) * 0.32, depth, z + 0.36 + math.sin(angle) * 0.32), 0.0035, sides=6)
-        parts.add_tube(stand, silver, (x - 0.1, depth - 0.03, z + 0.36), (x - 0.1, depth + 0.03, z + 0.36), 0.035)
+            parts.add_tube(stand, silver, (x - 0.1, wheel, z + 0.36), (x - 0.1 + math.cos(angle) * 0.32, wheel, z + 0.36 + math.sin(angle) * 0.32), 0.0035, sides=6)
+        parts.add_tube(stand, silver, (x - 0.1, wheel + side * 0.12, z + 0.36), (x - 0.1, depth, z + 0.36), 0.035)
         parts.add_ring(stand, seat, (x + 0.42, depth, z + 0.1), 0.085, 0.02, "Y", sides=32)
         parts.add_tube(stand, silver, (x + 0.42, depth, z + 0.1), (x + 0.4, depth, z + 0.3), 0.014)
         bar_list = [((-0.2, 0.42), (-0.32, 1.12)), ((-0.32, 1.12), (-0.47, 1.14)), ((-0.24, 0.52), (0.36, 0.52)), ((0.36, 0.52), (0.5, 0.12)), ((0.5, 0.12), (0.66, 0.1)),
-                    ((-0.27, 0.76), (0.24, 0.76)), ((0.24, 0.76), (0.28, 0.52)), ((-0.1, 0.36), (0.42, 0.3))]
+                    ((-0.27, 0.76), (0.24, 0.76)), ((0.24, 0.76), (0.28, 0.52)), ((-0.1, 0.36), (0.42, 0.3)), ((-0.2, 0.42), (-0.1, 0.36))]
         for (one_x, one_z), (other_x, other_z) in bar_list:
             parts.add_tube(stand, silver, (x + one_x, depth, z + one_z), (x + other_x, depth, z + other_z), 0.017, sides=20)
             parts.add_ball(stand, silver, (x + other_x, depth, z + other_z), 0.018)
@@ -149,7 +153,7 @@ def add_rocket(stand, stuff, x, y, z):
     outline = [(0.0, 0.06), (0.08, 0.085), (0.25, 0.122), (0.45, 0.135), (0.65, 0.118), (0.82, 0.078), (0.94, 0.036), (1.02, 0.003)]
     parts.add_turned(stand, silver, spot(0.0), spot(1.0), outline)
     for along in (0.25, 0.66):
-        parts.add_tube(stand, stuff["ruby"], spot(along), spot(along + 0.025), 0.1225 if along < 0.5 else 0.119)
+        parts.add_tube(stand, stuff["ruby"], spot(along), spot(along + 0.025), 0.128 if along < 0.5 else 0.119)
     parts.add_ring(stand, stuff["gold"], spot(0.55, 0, -0.128), 0.045, 0.012, "Y")
     parts.add_ball(stand, stuff["flame"], spot(0.55, 0, -0.118), (0.038, 0.012, 0.038))
     for number in range(4):
@@ -167,14 +171,14 @@ def add_rocket(stand, stuff, x, y, z):
                 following = (corner + 1) % len(edge_list)
                 mesh.faces.new((side_list[0][following], side_list[0][corner], side_list[1][corner], side_list[1][following]))
     parts.add_tube(stand, stuff["gold"], spot(0.02), spot(-0.075), 0.042, 0.068)
-    planet = (x + 0.42, y + 0.18, z + 1.12)
-    parts.add_ball(stand, stuff["planet"], planet, 0.2)
+    planet = (x + 0.49, y + 0.18, z + 1.12)
+    parts.add_ball(stand, stuff["planet"], planet, 0.19)
     ring = parts.make_child(stand, "planet ring")
-    ring.location, ring.rotation_euler = planet, (math.radians(-68), math.radians(18), 0)
-    for wide in (0.28, 0.305, 0.33, 0.36):
+    ring.location, ring.rotation_euler = planet, (math.radians(-20), math.radians(16), 0)    # nearly from its edge: from the front it is a target
+    for wide in (0.24, 0.26, 0.28, 0.30):
         parts.add_ring(ring, stuff["gold"], (0, 0, 0), wide, 0.009, "Z", sides=96)
     parts.close_vehicle(ring)
-    parts.add_tube(stand, stuff["gold"], (planet[0], planet[1], z), (planet[0], planet[1], planet[2] - 0.18), 0.012)
+    parts.add_tube(stand, stuff["gold"], (planet[0], planet[1], z), (planet[0], planet[1], planet[2] - 0.17), 0.012)
     parts.add_tube(stand, stuff["wood"], (planet[0], planet[1], z), (planet[0], planet[1], z + 0.04), 0.13, 0.11, bevel=0.01)
 
 
