@@ -1,8 +1,13 @@
 """A song the channel already has is not uploaded there a second time."""
 
 import importlib.util
+import json
+import tempfile
 from pathlib import Path
+from types import ModuleType
 
+import httplib2
+from googleapiclient.errors import HttpError
 from support import harness
 
 SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "youtube_upload.py"
@@ -58,13 +63,44 @@ def _build_video(title: str,
     return {"id": "first", "snippet": {"title": title}, "status": status or {"privacyStatus": "public"}, "fileDetails": file_dict}
 
 
-def _is_refused(video: dict,
-                title: str,
-                size: tuple[int, int] = WIDE_SIZE) -> bool:
+class _SpentYoutube:
+    """YouTube once its daily allowance for reading is used up."""
+
+    def channels(self) -> None:
+        raise HttpError(resp=httplib2.Response({"status": 403}), content=b'{"error": {"errors": [{"reason": "quotaExceeded"}]}}')
+
+
+def _load_module() -> ModuleType:
 
     spec = importlib.util.spec_from_file_location("youtube_upload_song_once_under_test", SCRIPT_PATH)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+
+    return module
+
+
+def _read_refusal_from_list(title: str,
+                            size: tuple[int, int] = WIDE_SIZE) -> str:
+    """The refusal when only the channel's own list can say what is there; "" when the song is taken."""
+
+    row_list = [{"song": "Scream", "shape": "long", "video_id": "first"},
+                {"song": "Scream", "shape": "short", "video_id": None}]
+    with tempfile.TemporaryDirectory() as folder:
+        own_list = Path(folder) / "uploads.json"
+        own_list.write_text(json.dumps(row_list), encoding="utf-8")
+        try:
+            _load_module().require_song_new_on_channel(youtube=_SpentYoutube(), title=title, width=size[0], height=size[1], own_list=own_list)
+        except SystemExit as error:
+            return str(error)
+
+    return ""
+
+
+def _is_refused(video: dict,
+                title: str,
+                size: tuple[int, int] = WIDE_SIZE) -> bool:
+
+    module = _load_module()
     try:
         module.require_song_new_on_channel(youtube=_Youtube(video_list=[video]), title=title, width=size[0], height=size[1])
     except SystemExit as error:
@@ -83,6 +119,14 @@ def test_a_song_the_channel_already_has_is_refused_defect():
     harness.check("the longer title of before", _is_refused(video=explained_video, title="Dead or Free - PJ ABSI"))
     planned_video = _build_video(title="Dead or Free - PJ ABSI", status={"privacyStatus": "private", "publishAt": "2027-02-25T12:00:00Z"})
     harness.check("a planned song", _is_refused(video=planned_video, title="Dead or Free - PJ ABSI"))
+
+
+def test_the_channels_own_list_decides_when_youtubes_reading_allowance_is_used_up_defect():
+    # Defect: YouTube still took uploads, and every song was stopped, since the check could not read the channel's videos.
+    # Fix: the channel's own list, which holds every video with its link, is read then.
+    harness.check("a song with no link in the list is taken", _read_refusal_from_list(title="Scream - PJ ABSI", size=TALL_SIZE) == "")
+    harness.check("a song with a link is refused by it", "watch?v=first" in _read_refusal_from_list(title="Scream - PJ ABSI (8K)"))
+    harness.check("a song the list does not know is refused", "nothing says whether" in _read_refusal_from_list(title="Dead or Free - PJ ABSI"))
 
 
 def test_every_other_song_video_is_taken():

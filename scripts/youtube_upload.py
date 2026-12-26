@@ -485,18 +485,57 @@ def _list_uploads(youtube: Resource) -> list[dict]:
                      f"{len(upload_dict)}, so the song may be there already; run it again later")
 
 
+def find_own_list(channel: str,
+                  channel_file: Path = CHANNEL_LIST_FILE,
+                  private_folder: Path = Path(__file__).resolve().parent.parent / "internal") -> Path | None:
+    """The file that holds every video of the channel with its link (`videos_only_here`); None for a channel that keeps none."""
+
+    list_name = json.loads(channel_file.read_text(encoding="utf-8"))[channel].get("videos_only_here")
+    if not list_name or not (private_folder / list_name).is_file():
+        return None
+
+    return private_folder / list_name
+
+
+def _require_song_new_in_list(own_list: Path,
+                              song_name: str,
+                              is_tall: bool) -> None:
+    """Refuse a song's video whose row in the channel's own list has a link, or that has no row there."""
+
+    shape = "short" if is_tall else "long"
+    row_list = [row
+                for row in json.loads(own_list.read_text(encoding="utf-8"))
+                if row["song"].lower() == song_name and row["shape"] == shape]
+    if not row_list:
+        raise SystemExit(f"refused: YouTube's allowance for reading the channel is used up, and {own_list.name} has no {shape} video "
+                         f"of {song_name!r}, so nothing says whether it is there already; run it again after 09:00 German time")
+    for row in row_list:
+        if row["video_id"]:
+            raise SystemExit(f"refused: the channel already has this song: https://www.youtube.com/watch?v={row['video_id']}")
+    print(f"YouTube's allowance for reading the channel is used up; {own_list.name} says this song is not there yet")
+
+
 def require_song_new_on_channel(youtube: Resource,
                                 title: str,
                                 width: int,
-                                height: int) -> None:
+                                height: int,
+                                own_list: Path | None = None) -> None:
     """Refuse a song's video when the channel already has that song in the same shape, public or planned. The owner: "as i
-    asked for 8k videos, i never asked for remake". To replace a video he wants made again, set the first one private."""
+    asked for 8k videos, i never asked for remake". To replace a video he wants made again, set the first one private.
+    YouTube still takes uploads once its daily allowance for reading is used up: the channel's own list is read then."""
 
     # 1. "Dead or Free - PJ ABSI (8K)" is the same song as "Dead or Free - PJ ABSI" and "Dead or Free by PJ ABSI: marbles race"
     song_name, _, artist_name = title.lower().removesuffix(" (8k)").rpartition(" - ")
     same_title_tuple = (f"{song_name} - {artist_name}", f"{song_name} by {artist_name}")
+    try:
+        upload_list = _list_uploads(youtube=youtube)
+    except HttpError as error:
+        if own_list is None or b"quotaExceeded" not in error.content:
+            raise
+        _require_song_new_in_list(own_list=own_list, song_name=song_name, is_tall=height > width)
+        return
     same_id_list = [item["snippet"]["resourceId"]["videoId"]
-                    for item in _list_uploads(youtube=youtube)
+                    for item in upload_list
                     if item["snippet"]["title"].lower().startswith(same_title_tuple)]
     if not same_id_list:
         return
@@ -597,7 +636,8 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
         require_song_new_on_channel(youtube=youtube,
                                     title=title,
                                     width=width,
-                                    height=height)
+                                    height=height,
+                                    own_list=find_own_list(channel=CHANNEL or FIRST_CHANNEL_NAME))
     status = {"privacyStatus": "private", "publishAt": publish_at} if publish_at else {"privacyStatus": privacy}
     location = choose_video_location(channel=CHANNEL or FIRST_CHANNEL_NAME, requested=VIDEO_LOCATION)
     parts, body = build_upload_body(title=title, description=description, tag_list=TAGS, status=status, location=location)
