@@ -118,6 +118,30 @@ def test_a_half_clear_patch_inside_the_person_is_solid_and_the_soft_edge_stays_d
             harness.check("the background stays clear", alpha.getpixel((120, person_rows + 5)) == 0, str(alpha.getpixel((120, person_rows + 5))))
 
 
+def test_a_hole_in_the_clothes_is_filled_from_the_photo_and_a_gap_that_shows_the_background_stays_clear_defect():
+    # Defect: the remover left holes in a white sleeve, and the darkened background showed through them as dark spots on the arm.
+    # Fix: a hole whose colour in the photo is that of the person round it is filled from the photo; one of the background's colour stays clear.
+    cloth, ground, clear = (230, 228, 225), (20, 22, 30), (0, 0, 0, 0)
+    person_box, hole_box, gap_box = (0, 0, PHOTO_SIZE[0], 150), (60, 60, 90, 90), (150, 60, 180, 90)
+    edge_box = (0, 110, 20, 150)                              # cloth lost at the picture's edge, joined to the background under it
+    with _use_removers(is_server_named=False) as (_, photo):
+        picture = Image.new(mode="RGB", size=PHOTO_SIZE, color=ground)
+        picture.paste(cloth, person_box)
+        picture.paste(ground, gap_box)
+        picture.save(photo)
+        cutout = Image.new(mode="RGBA", size=PHOTO_SIZE, color=clear)
+        cutout.paste((*cloth, 255), person_box)
+        cutout.paste(clear, hole_box)
+        cutout.paste(clear, gap_box)
+        cutout.paste(clear, edge_box)
+        image_cutout_service.build_cutout_image = lambda image, is_cropped: cutout
+        with Image.open(_add_cutout(photo=photo)["cutout"]["src"]) as kept:
+            harness.check("cloth lost at the picture's edge is filled", kept.getpixel((8, 130)) == (*cloth, 255), str(kept.getpixel((8, 130))))
+            harness.check("the hole in the cloth holds the photo's cloth", kept.getpixel((75, 75)) == (*cloth, 255), str(kept.getpixel((75, 75))))
+            harness.check("the gap that shows the background stays clear", kept.getpixel((165, 75))[3] == 0, str(kept.getpixel((165, 75))))
+            harness.check("the background stays clear", kept.getpixel((120, 250))[3] == 0, str(kept.getpixel((120, 250))))
+
+
 def test_a_photo_saved_again_under_its_name_gets_a_new_cut_out():
     with _use_removers() as (removers, photo):
         first = _add_cutout(photo=photo)

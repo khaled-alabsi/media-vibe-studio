@@ -30,6 +30,10 @@ LEAST_ROOM_SHARE = 0.25                                        # a photo that en
 SERVER_WAY_OUT = ("the program's own small model loses dark clothes on a dark background, so first name a model server that serves a "
                   "background remover (`PB_PROVIDERS__BACKGROUND_REMOVAL__URL=<its address>/v1`) for this check and for the build; "
                   "when the body is still missing, ")
+HOLE_RING_PX = 6                                             # the person's colour round a hole is read this many pixels wide
+PLAIN_BACKGROUND_SHARE, PLAIN_BACKGROUND_SPREAD = 0.9, 30.0  # a background is plain when this share of it lies this near its own colour (0 to 441)
+OTHER_COLOUR_DISTANCE = 120.0                                # so far from a plain background's colour, a pixel is no shade of it
+CUTOUT_WAY = b"clothes filled, edges too"                             # how a cut-out is made: another word here makes every kept one anew
 KEY_CHARS = 20                                               # of the content's hash: enough that no two photos share a name
 UNANSWERED_KEY_SET: set[str] = set()                           # photos the server gave nothing for: this process does not ask it again at each drawing
 
@@ -44,21 +48,73 @@ def _build_solid_alpha(alpha_array: np.ndarray) -> Image.Image:
     return Image.fromarray(solid_array)
 
 
-def _make_solid(cutout: Image.Image | None) -> Image.Image | None:
+def _fill_lost_clothes(cutout: Image.Image,
+                       photo: Image.Image) -> Image.Image:
+    """Give me the cut-out with every hole filled from the photo whose colour there is the person's and not the background's: a remover loses white
+    cloth, and the background shows through it as dark spots. A gap between an arm and the body has the background's colour and stays."""
+
+    # 1. The clear parts, the largest of them the background round the person.
+    is_clear_array = np.asarray(cutout.getchannel("A")) <= SUBJECT_ALPHA
+    part_array, part_count = scipy.ndimage.label(is_clear_array)
+    if part_count == 0:
+        return cutout
+    size_array = np.bincount(part_array.ravel())
+    size_array[0] = 0
+    background_part = int(size_array.argmax())
+    photo_array = np.asarray(photo.convert("RGB").resize(cutout.size)).astype(float)
+    is_background_array = part_array == background_part
+    background_colour = np.median(photo_array[is_background_array], axis=0)
+
+    # 2. On a plain background, what touches the person and has clearly another colour is the person's too, also at the picture's edge.
+    is_filled_array = np.zeros_like(is_clear_array)
+    distance_array = np.linalg.norm(photo_array - background_colour, axis=2)
+    if np.quantile(distance_array[is_background_array], PLAIN_BACKGROUND_SHARE) < PLAIN_BACKGROUND_SPREAD:
+        is_other_array = is_background_array & (distance_array > OTHER_COLOUR_DISTANCE)
+        other_part_array, _ = scipy.ndimage.label(is_other_array | ~is_clear_array)
+        person_part = int(np.bincount(other_part_array[~is_clear_array]).argmax())
+        is_filled_array |= is_other_array & (other_part_array == person_part)
+
+    # 3. Each other part, against the person's colour right round it.
+    for part, (row_slice, column_slice) in enumerate(scipy.ndimage.find_objects(part_array), start=1):
+        if part == background_part:
+            continue
+        rows = slice(max(0, row_slice.start - HOLE_RING_PX), row_slice.stop + HOLE_RING_PX)
+        columns = slice(max(0, column_slice.start - HOLE_RING_PX), column_slice.stop + HOLE_RING_PX)
+        is_part_array = part_array[rows, columns] == part
+        is_ring_array = scipy.ndimage.binary_dilation(is_part_array, iterations=HOLE_RING_PX) & ~is_clear_array[rows, columns]
+        if not is_ring_array.any():
+            continue
+        near_array = photo_array[rows, columns]
+        part_colour, person_colour = np.median(near_array[is_part_array], axis=0), np.median(near_array[is_ring_array], axis=0)
+        if np.linalg.norm(part_colour - person_colour) < np.linalg.norm(part_colour - background_colour):
+            is_filled_array[rows, columns] |= is_part_array
+
+    # 4. The photo's own pixels in the filled parts.
+    picture_array = np.array(cutout)
+    picture_array[is_filled_array, :3] = photo_array[is_filled_array]
+    picture_array[is_filled_array, 3] = 255
+
+    return Image.fromarray(picture_array)
+
+
+def _make_solid(cutout: Image.Image | None,
+                photo: Image.Image) -> Image.Image | None:
     """Give me the cut-out with a solid inside; None when it holds no person."""
 
     if cutout is None or not (np.asarray(cutout.getchannel("A")) > SUBJECT_ALPHA).any():
         return None
-    cutout.putalpha(_build_solid_alpha(alpha_array=np.asarray(cutout.getchannel("A"))))
+    filled_cutout = _fill_lost_clothes(cutout=cutout, photo=photo)
+    filled_cutout.putalpha(_build_solid_alpha(alpha_array=np.asarray(filled_cutout.getchannel("A"))))
 
-    return cutout
+    return filled_cutout
 
 
 def _keep_cutout(cutout: Image.Image | None,
+                 photo: Image.Image,
                  target: Path) -> Path | None:
     """Write the cut-out whole under its name; None, and nothing written, when it holds no person."""
 
-    cutout = _make_solid(cutout=cutout)
+    cutout = _make_solid(cutout=cutout, photo=photo)
     if cutout is None:
         return None
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -73,13 +129,13 @@ def _keep_cutout(cutout: Image.Image | None,
 def make_solid_cutout(image: Image.Image) -> Image.Image | None:
     """Give me the picture's person on a clear ground, cut out by the program's own small model; None when it finds nobody."""
 
-    return _make_solid(cutout=image_cutout_service.build_cutout_image(image=image, is_cropped=False))
+    return _make_solid(cutout=image_cutout_service.build_cutout_image(image=image, is_cropped=False), photo=image)
 
 
 def _find_person_cutout(photo: Path) -> Path | None:
     """Give me the photo's person on a clear background, at the photo's own size, made once; None when nothing can cut the photo out."""
 
-    key = hashlib.sha256(photo.read_bytes()).hexdigest()[:KEY_CHARS]
+    key = hashlib.sha256(CUTOUT_WAY + photo.read_bytes()).hexdigest()[:KEY_CHARS]
     server_file = CUTOUT_DIR / f"{key}-server.png"
     own_file = CUTOUT_DIR / f"{key}-own.png"
     if server_file.is_file():
@@ -92,7 +148,7 @@ def _find_person_cutout(photo: Path) -> Path | None:
 
     # 1. The model server's remover, which keeps hair and fine edges.
     if is_server_asked:
-        kept = _keep_cutout(cutout=image_cutout_service.build_server_cutout(image=image), target=server_file)
+        kept = _keep_cutout(cutout=image_cutout_service.build_server_cutout(image=image), photo=image, target=server_file)
         if kept is not None:
             return kept
         UNANSWERED_KEY_SET.add(key)
@@ -103,7 +159,7 @@ def _find_person_cutout(photo: Path) -> Path | None:
     if not image_cutout_service.is_available():
         return None
 
-    return _keep_cutout(cutout=image_cutout_service.build_cutout_image(image=image, is_cropped=False), target=own_file)
+    return _keep_cutout(cutout=image_cutout_service.build_cutout_image(image=image, is_cropped=False), photo=image, target=own_file)
 
 
 def _has_shape_of_photo(cutout: Path,
