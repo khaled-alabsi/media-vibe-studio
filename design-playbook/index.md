@@ -36,6 +36,7 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Old radio with a third eye](old-radio-with-a-third-eye.md) | A green tuning tube shuts like an eye, and behind it each radio station is a world of its own | Third Eye Radio |
 | [Palace of water stairs](palace-of-water-stairs.md) | Endless stairs of standing water, in which each kick makes a ring that climbs the flight | Liquid Stairs |
 | [Ram through every wall](ram-through-every-wall.md) | A mountain ram goes headfirst through one wall after the other, each into another land | Kopf durch die Wand |
+| [Town of wolf shadows](town-of-wolf-shadows.md) | An old town at three at night, over whose moonlit walls runs a pack of shadows that nothing throws | Wolf Hour |
 
 ### Actor videos
 
