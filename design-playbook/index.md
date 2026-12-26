@@ -24,6 +24,20 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Glass serpent in the marble garden](glass-serpent-in-the-marble-garden.md) | A snake of black glass whose glowing venom brings a dead garden to life | Venom |
 | [Bell that every blow makes sound](bell-that-every-blow-makes-sound.md) | Ever greater things strike a steel bell, and each blow shapes the land with its sound | Kein Herz aus Glas |
 
+### Actor videos
+
+| Design | What the viewer sees | First video |
+| --- | --- | --- |
+| [Night train](night-train.md) | A lit carriage carries one thing of each role, passing lamps light the departures of the life, and the train enters a tunnel at the death | Patrick Stewart |
+| [Film set in daylight](film-set-in-daylight.md) | White pages, black ink and one red: drawn roles, and the life under a ruler of years | Chuck Norris |
+
+### Quotation videos
+
+| Design | What the viewer sees | First video |
+| --- | --- | --- |
+| [Red thread](red-thread.md) | Photos printed on one long cloth, words that a needle stitches, and a red thread that ties and tears | Marie Dressler |
+| [Speaking hands](speaking-hands.md) | Photos on the wall of a sunlit home, and shadows of hands that say what was said without a voice | Lon Chaney |
+
 ## Add a design
 
 1. Copy [template.md](template.md) to `<name-of-the-design>.md` in the turn you start the design, and name it after what the viewer sees.
