@@ -35,7 +35,7 @@ holds what is new in it: weights that hit the beat, windows that play the song, 
 1. **Find the song's turns.** This one has eight drops, and six of them come after eight quieter beats. In these he sets himself, on the drop he lifts.
 2. **Draw the athlete and his moves:** grip, pull, bar overhead, seen from behind, sitting beside the bar, shout, and only his hands in a cloud of chalk.
 3. **Draw the hall empty,** then once more with every pane of its windows burning. The film shows the second picture as far as the sound reaches.
-4. **Film six moving scenes:** the chalk clap, the lift, the falling bar, the near face, the portrait, and his back before a lightning.
+4. **Film six moving scenes:** the chalk clap, the lift, the falling bar, the portrait, his back before a lightning, and the wait in the rain.
 5. **Read the hits off each scene** and lay them on the beat (next part).
 6. **Check the tall frame by itself.** It cuts the sides off a wide picture, so look at every shot once more in 1080 x 1920.
 
@@ -55,7 +55,7 @@ holds what is new in it: weights that hit the beat, windows that play the song, 
 
 - **Beats of the falling bar:** the film plays second 0.45 to 1.3 in the first beat, which is faster than it was made. So the bar hangs, then crashes.
 - **Beats of the lift:** he rips the bar up in the first beat, holds it on his shoulders on the third, and the scene ends before the frame cuts his head.
-- **The tall frame has its own scene:** the near face is too wide for it, so it shows the portrait from the chest up (`tallScene` and `tallPlay` in the shot).
+- **One portrait serves both frames:** a face filmed very near is cut at its sides in a tall frame. A portrait from the chest up fits both, and the wide frame goes nearer to it.
 - **Colours:** cold blue from the storm, one warm lamp on the brick.
 
 ## Faults it had, and what mended them
@@ -64,8 +64,12 @@ holds what is new in it: weights that hit the beat, windows that play the song, 
 | --- | --- |
 | Marks grew on his shirt while the bar fell | "one piece of plain black cloth" in the prompt, and the spot painted out of every frame |
 | He looked frightened when the bar hit the floor | "eyebrows low, furious and proud" in the prompt, and another seed |
-| His face was cut at both sides in the tall video | a portrait scene of its own for the tall frame |
+| His face was cut at both sides in the tall video | a portrait from the chest up instead of the very near face |
 | The bar left the picture at the end of the lift | the scene stops a tenth of a second earlier |
+| The chalk between his hands looked like blue energy | a new picture with "dull white powder that gives no light", from the hips up, so one sees who claps |
+| He sat still for eight seconds in the quiet part | a moving scene in which he breathes in the rain and closes his fists, shown in two parts |
+| His near face ended its rage with shut eyes | the portrait scene, in which he raises his bowed head and stares |
+| A lightning stood still in the window for two seconds | painted out of every frame (`clean_streak`), or covered by the mirror image of the window's other half (`mirror`) |
 
 ## Where its files are
 
