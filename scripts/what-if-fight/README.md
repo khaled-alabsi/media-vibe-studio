@@ -24,6 +24,8 @@ BLENDER_USER_RESOURCES="$PWD/.cache/what-if-fight/blender-user" blender --backgr
 - `--stills stance@0,<blow>@hit` draws single pictures to judge a pose before a whole clip.
 - `--percent 35` draws small.
 - `--only stance,<blow>` draws those clips alone.
+- `--only <blow> --from-second 4.5` draws a clip again from that second on, when only its later pictures changed. The
+  pictures before it must still lie in the out folder.
 
 The out folder gets one `.mp4` for each clip and `clips.json` with each clip's `hit_at` and `done_at`, which the
 project's `duel_fight` data takes. The clips go into the video's `media/` folder.

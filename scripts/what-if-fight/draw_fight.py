@@ -47,7 +47,6 @@ STILL_SIZES = {"faceoff": (1080, 1389)}     # 7:9, the shape `duel_poster.contra
 TAKEN_AFTER_S = 0.55           # the one hit has visibly taken a blow this long after it arrived
 RANDOM_SEED = 11
 SAMPLES = 24
-HELD_OUT_HAND_M = 0.9          # the height of the winner's hand held out to the other on his knee
 CAMERA_GLIDE_FRAMES = 10        # the camera of a blow glides over this many pictures to both sides
 FEINT_AT = Vector((0.0, 0.0, 1.55))     # a feint between blows goes to the middle between the two, at the height of a head
 # who is who: the side each faces, the height, the bend of the hips in the stance, how far the hand joint stands behind the fist
@@ -299,7 +298,7 @@ class Fight:
             if any("punch_r" in pose for _, pose in attack["keys"]):
                 aim["hands"].setdefault("r", point)
         if kind == "foot" and any("punch_r" in pose for _, pose in attack["keys"]):
-            aim["hands"]["r"] = Vector((point.x - 0.1 * forward, point.y, HELD_OUT_HAND_M))
+            aim["hands"]["r"] = Vector((point.x - 0.1 * forward, point.y, moves.HAND_LOW_M))
 
         return aim
 
@@ -345,6 +344,10 @@ class Fight:
                                             is_hurt_before=name in hurt_before, is_hurt_after=name in hurt_after)
             pose_dict[name] = moves.add_poses((own, 1.0), (stance, 1.0))
         aim_dict = {blow["by"]: solved["aim"]}
+        if blow["attack"] == "last_kick":                  # the hand held out rises with the one it pulls up
+            hand = solved["aim"]["hands"]["r"]
+            hand_dict = {"r": Vector((hand.x, hand.y, moves.find_held_out_hand_height(at)))}
+            aim_dict[blow["by"]] = {**solved["aim"], "hands": {**solved["aim"]["hands"], **hand_dict}}
         if "punch_r" in other_pose:                        # the hand that takes the winner's
             winner_hand = fighters.find_joint(self.fighter_dict[blow["by"]], "hand_r")
             aim_dict[solved["other"]] = {"hands": {"r": winner_hand}}
@@ -502,11 +505,19 @@ def draw_clip(fight: Fight,
               name: str,
               blow: dict | None,
               out_dir: Path,
-              ffmpeg: str) -> None:
+              ffmpeg: str,
+              from_second: float = 0.0) -> None:
+    """Draw one clip; with `from_second` only its pictures from there on, when the ones before lie in the folder already."""
+
     started = time.time()
     timing = find_timing(blow)
     frame_count = math.ceil(timing["seconds"] * FPS)
+    first_frame = int(from_second * FPS)
     frames_dir = out_dir / "frames" / name
+    missing_list = [frame for frame in range(first_frame) if not (frames_dir / f"f{frame:04d}.jpg").exists()]
+    if missing_list or first_frame >= frame_count:
+        raise SystemExit(f"{name} cannot be drawn from second {from_second}: {len(missing_list)} pictures before it are missing, "
+                         f"and the clip has {frame_count} pictures")
     fight.clear_keys()
     solved = fight.solve_blow(blow) if blow else None
     if blow is not None:
@@ -514,7 +525,7 @@ def draw_clip(fight: Fight,
     for frame in range(frame_count):
         fight.key_frame(blow=blow, solved=solved, frame=frame, is_hurt_stance=name == "stance_hurt")
     scene = bpy.context.scene
-    scene.frame_start, scene.frame_end = 0, frame_count - 1
+    scene.frame_start, scene.frame_end = first_frame, frame_count - 1
     scene.render.filepath = f"{frames_dir}/f"
     bpy.ops.render.render(animation=True)
     # a key frame every half second, so a seek lands fast
@@ -584,6 +595,7 @@ def main() -> None:
     parser.add_argument("--percent", type=int, default=100)
     parser.add_argument("--only", default="")
     parser.add_argument("--stills", default="")
+    parser.add_argument("--from-second", type=float, default=0.0)
     parser.add_argument("--ffmpeg", default=shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     blow_dict = read_fight(args.fight)
@@ -602,7 +614,8 @@ def main() -> None:
             draw_still(fight=fight, blow_dict=blow_dict, wanted=wanted, out_dir=out_dir)
         return
     for name in name_list:
-        draw_clip(fight=fight, name=name, blow=blow_dict.get(name), out_dir=out_dir, ffmpeg=args.ffmpeg)
+        draw_clip(fight=fight, name=name, blow=blow_dict.get(name), out_dir=out_dir, ffmpeg=args.ffmpeg,
+                  from_second=args.from_second)
 
 
 main()

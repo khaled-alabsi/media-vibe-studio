@@ -60,6 +60,22 @@ def test_a_blocked_blow_meets_raised_hands_defect() -> None:
         harness.check(f"{arm} is up as the blow arrives", pose.get(arm, 0.0) <= -34, f"raised by {-pose.get(arm, 0.0):.0f} degrees")
 
 
+def test_the_held_out_hand_rises_with_the_other_defect() -> None:
+    # defect: the winner's hand stayed at knee height while the other stood up, so it hung at the front of his shorts
+    # fix: the hand waits low for the one on his knee, and is at the height of his chest once he stands
+    moves = _load_moves()
+    knee_list, contact = moves.ANSWERS["knee"]["keys"], moves.ATTACKS["last_kick"]["contact"]
+    hand_second_list = [second for second, pose in knee_list if pose.get("punch_r") == 1.0]
+    for second in hand_second_list:
+        is_standing = moves.blend_keys(knee_list, second).get("h", 0.0) > -0.1
+        height = moves.find_held_out_hand_height(second + contact)
+        name = "standing" if is_standing else "on his knee"
+        is_right = height >= 1.15 if is_standing else height <= 0.95
+        harness.check(f"the hand meets the one {name} at second {second}", is_right, f"it is held at {height:.2f} m")
+    is_seen_list = [moves.blend_keys(knee_list, second).get("h", 0.0) > -0.1 for second in hand_second_list]
+    harness.check("both ways of standing were looked at", set(is_seen_list) == {True, False}, f"{is_seen_list}")
+
+
 def test_the_two_never_only_stand_for_two_seconds() -> None:
     moves = _load_moves()
     for name, is_short, is_hurt in (("the short one", True, False), ("the tall one", False, False), ("the tall one, hurt", False, True)):

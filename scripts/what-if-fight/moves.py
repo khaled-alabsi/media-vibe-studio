@@ -12,6 +12,9 @@ STANCE_PERIOD_S = 12.0         # the ready stance repeats after this long
 BOUNCE_PERIOD_S = 4.0          # the bounce and sway under it, a whole number of times in the loop
 BLEND_IN_S = 0.3               # a clip leaves the stance's bounce this fast
 BLEND_OUT_S = 0.45             # and takes it up again this long before its end
+# the winner's hand of `last_kick`: low for the other on his knee, then up to his chest while he stands up (seconds, metres)
+HAND_LOW_M, HAND_HIGH_M = 0.9, 1.24
+HAND_RISES_FROM_S, HAND_RISES_TO_S = 4.15, 5.15
 
 # every number a pose holds, all 0 in the ready stance:
 # f, s, h: the hips forward (to the other), to the side, up (metres); twist: the pelvis turned (degrees); bend, side_bend:
@@ -123,7 +126,9 @@ ATTACKS = {
         (0.82, {"kick": 1.0, "twist": 62, "bend": -14, "drive": 1.0, "head_turn": -40}),
         (1.3, {"chamber": 0.7, "drive": 0.3, "twist": 14}), (1.8, {"f": -0.04}), (2.6, {"f": -0.04}),
         (3.4, {"punch_r": 1.0, "arm_l": 55, "f": 0.4, "h": -0.14, "bend": 20, "lead_f": 0.38}),
-        (5.4, {"punch_r": 1.0, "arm_l": 55, "f": 0.4, "h": -0.14, "bend": 20, "lead_f": 0.38}),
+        (4.15, {"punch_r": 1.0, "arm_l": 55, "f": 0.4, "h": -0.14, "bend": 20, "lead_f": 0.38}),
+        (5.15, {"punch_r": 1.0, "arm_l": 55, "f": 0.28, "h": -0.03, "bend": 4, "lead_f": 0.38}),
+        (5.5, {"punch_r": 1.0, "arm_l": 55, "f": 0.28, "h": -0.03, "bend": 4, "lead_f": 0.38}),
         (6.2, {"punch_r": 0.3, "f": 0.12, "lead_f": 0.12}), (6.8, {}))},
     # no blow: after the end the two step back, bow to each other, and breathe out
     "bow": {"length": 8.0, "contact": 0.5, "limb": None, "target": None, "keys": _keys(
@@ -216,6 +221,14 @@ def blend_keys(key_list: list,
             return {name: before.get(name, 0.0) * (1 - share) + after.get(name, 0.0) * share for name in {*before, *after}}
 
     return dict(key_list[-1][1])
+
+
+def find_held_out_hand_height(at: float) -> float:
+    """Give me how high the winner holds his hand out at second `at` of the last kick, in metres."""
+
+    share = smooth((at - HAND_RISES_FROM_S) / (HAND_RISES_TO_S - HAND_RISES_FROM_S))
+
+    return HAND_LOW_M + (HAND_HIGH_M - HAND_LOW_M) * share
 
 
 def find_pulse(t: float,
