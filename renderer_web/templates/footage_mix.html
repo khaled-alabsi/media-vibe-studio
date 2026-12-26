@@ -297,6 +297,7 @@
     // the bottom of the film's place
     const wordsLayer = document.getElementById("words");
     const accent = kit.resolveColour("accent", "#f2b84b");
+    await PlaceTagKit.loadLetters(data.tag);
     for (const entry of textList) {
       const tag = PlaceTagKit.makeTag({parent: wordsLayer, text: entry.text.text, frameWidth: FRAME_W, isTall, wideEdge: WIDE_TAG_EDGE,
                                        accent, toolName: "footage_mix", setting: data.tag});

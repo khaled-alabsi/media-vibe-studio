@@ -901,6 +901,7 @@
     // words over the recording, off until their `text` event
     const textArea = kit.contentArea();
     const textById = new Map();
+    await PlaceTagKit.loadLetters(data.tag);
     for (const textData of textList) {
       // words at the top left are the place tools' shared tag (place_tag_kit.js): one look and one corner for every year, date and name
       if ((textData.place ?? "bottom") === "top_left") {

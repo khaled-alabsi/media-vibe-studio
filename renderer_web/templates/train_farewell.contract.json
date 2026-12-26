@@ -39,7 +39,8 @@
               "hint": "Its upper half stays in the light",
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
               "description": "`resource:<file>`: one of the request's pictures, large enough to fill the tall frame (at least 540 x 960); what it shows stands in its upper half"
-            }
+            },
+            "name": {"title": "Whose photo it is", "type": "string", "maxLength": 40, "hint": "Only for somebody else than the one who died", "description": "the name of the person on this photo when it is somebody else than the one who died (a friend, a child): it stands under the photo in place of the name and the years, which come back with the next photo. Left out on a photo of the one who died, a grave or a place"}
           }
         }
       }
@@ -58,14 +59,15 @@
       "hint": "Another photo comes over the first one",
       "targets": "one photo id",
       "target_ids": "photo",
-      "does": "the named photo comes over the photo before it, grey as that one, in the light of one more lamp, while the name and the years stay. Put it on the word that starts what the photo shows, after the `remember` has ended; the page refuses one that comes sooner"
+      "does": "the named photo comes over the photo before it, grey as that one, in the light of one more lamp, while the name and the years stay; a photo with a `name` of its own stands over that name instead. Put it on the word that starts what the photo shows, after the `remember` has ended; the page refuses one that comes sooner"
     }
   },
   "design_notes": [
     "Choose a photo with the face in its upper half and the chest under it: the photo stays in the light only down to the middle of the frame, and a chin below that is refused.",
     "Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.",
     "Start the scene with a few words that lead to the death, so the tunnel is seen under them and `remember` stands about three seconds in.",
-    "Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death."
+    "Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death.",
+    "Give a photo of anybody else its `name`: under the name of the one who died, a viewer takes the friend for that person."
   ],
   "example": {
     "data": {"src": "sample:example-photo.jpg", "name": "Ada Example", "born": 1931, "died": 2019, "place": "Lisbon",

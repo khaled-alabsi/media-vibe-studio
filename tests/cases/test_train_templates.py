@@ -120,6 +120,19 @@ def test_the_farewell_puts_the_lamps_out_and_the_name_in_the_dark():
     harness.check("the further photo came", end["state"]["photo"] == "friend", str(end["state"])[:200])
 
 
+def test_a_friend_shown_after_the_death_stands_over_the_friend_s_own_name_defect():
+    # Defect: the dead person's name and year stayed under the face of a friend shown after the death, so a viewer took the friend for the
+    # one who died. Fix: a further photo of somebody else carries that person's name, which stands there alone while the photo does.
+    photo_list = [{"id": "friend", "src": _write_photo(1200, 1400), "name": "Bo Friend"}, {"id": "stage", "src": _write_photo(1200, 1500)}]
+    data = {"src": _write_photo(1200, 2000), "name": "Ada Example", "died": 2019, "photos": photo_list}
+    event_list = [(1, {"action": "remember", "targets": [], "at": 0.0, "seconds": 1.2}), (2, _show("friend", 0.4)), (3, _show("stage", 0.3))]
+    script = "return {photo: window.trainFarewellState.photo, shown: D2V.listShownTexts().map((one) => one.id)};"
+    time_list = [6.2, page_probe.LATE]                         # two seconds after the friend came, and once the last photo stands
+    [friend, later] = page_probe.probe([page_probe.make_case("train_farewell", data, event_list, script, time=time, resolution=page_probe.TALL) for time in time_list])
+    harness.check("the friend stands over the friend's name alone", friend == {"photo": "friend", "shown": ["name:friend"]}, str(friend))
+    harness.check("the name and the year come back with the next photo", later == {"photo": "stage", "shown": ["name", "years"]}, str(later))
+
+
 def test_the_roles_stop_with_the_last_window_in_the_middle():
     for count in (4, 8):
         frame_list = [{"id": f"role-{number}", "src": _write_thing()} for number in range(count)]

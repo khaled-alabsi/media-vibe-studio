@@ -732,6 +732,7 @@
 - Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
 - Start the scene with a few words that lead to the death, so the tunnel is seen under them and `remember` stands about three seconds in.
 - Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death.
+- Give a photo of anybody else its `name`: under the name of the one who died, a viewer takes the friend for that person.
 
 ## `train_life`
 

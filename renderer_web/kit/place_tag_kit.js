@@ -4,6 +4,8 @@
 //   - look `plate` (the default): the words on a dark plate with an accent bar on its left; it rises in as it fades in.
 //   - look `line`: the words alone, bold capitals over an accent line, with a dark shadow and a soft dark glow behind them
 //     that keep them readable on any picture, a white sky too; the line draws from the left and the words are wiped in.
+//   - look `sign`: the words on a blue enamel station sign with a cream edge and two screws, the sign the night train's scenes carry
+//     (train_kit.css), with no bar and no line; it rises in as the plate does. The page awaits `loadLetters` before it makes the tag.
 //   - left, top: in a tall frame, the tag's top left corner in px from the frame's left and top. Left out: 120 and 120, the
 //     corner with a small equal margin (constitution rule 8 lets the tag stand above row 240). In a wide frame each tool
 //     gives its usual edge.
@@ -11,7 +13,8 @@
 (function () {
   const TALL_LEFT_PX = 120;               // the Short's safe frame: a phone's player cuts about 100 px off each side
   const TALL_TOP_PX = 120;                // the corner, with the same margin as the side: constitution rule 8 lets the tag stand above row 240
-  const LOOKS = ["plate", "line"];        // the looks a `tag` setting can name; the first is the default
+  const LOOKS = ["plate", "line", "sign"];   // the looks a `tag` setting can name; the first is the default
+  const SIGN_FACE = "Limelight";          // the letters of the night train's station signs (train_kit.js)
   const FONT_PX = 56;
   const MIN_FONT_PX = 40;                 // a long tag shrinks to fit its line, never under this (a Short's least is 34)
   const IN_SECONDS = 0.35;
@@ -32,7 +35,14 @@
                                    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)); }
     .place-tag.look-line::after { content: ""; position: absolute; left: 0; bottom: 0; height: 8px; border-radius: 4px;
                                   width: calc(100% * var(--place-tag-drawn, 1)); background: var(--place-tag-accent, #f2b84b);
-                                  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }`;
+                                  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+    @font-face { font-family: "${SIGN_FACE}"; src: url("../../assets/downloaded/fonts/Limelight-Regular.ttf"); }
+    .place-tag.look-sign { padding: 10px 46px 14px; border: 7px solid #f6ecd2; border-radius: 18px; color: #f6ecd2;
+                           font-family: "${SIGN_FACE}", "Inter", serif; font-weight: 400; letter-spacing: 0.015em;
+                           background: radial-gradient(circle at 20px 50%, #f6ecd2 5px, transparent 6px),
+                                       radial-gradient(circle at calc(100% - 20px) 50%, #f6ecd2 5px, transparent 6px),
+                                       linear-gradient(135deg, #2a5b98 0%, #15355f 35%, #0e2646 100%);
+                           box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), inset 0 0 16px rgba(0, 0, 0, 0.4); }`;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const smoothstep = (share) => {
     const value = clamp(share, 0, 1);
@@ -60,6 +70,15 @@
     }
     const style = Object.assign(document.createElement("style"), {id: "place-tag-style", textContent: STYLE_TEXT});
     document.head.appendChild(style);
+  }
+
+  // Load the letters the scene's `tag` setting draws with, before a tag is measured: a font loads only once something asks for it.
+  async function loadLetters(setting) {
+    if (setting?.look !== "sign") {
+      return;
+    }
+    addStyle();
+    await document.fonts.load(`${FONT_PX}px "${SIGN_FACE}"`);
   }
 
   // A tag of `text` in `parent`, at the top left corner: {element, left, top}. `isTall` is the frame's shape (kit.contentArea());
@@ -131,6 +150,6 @@
     return shown;
   }
 
-  window.PlaceTagKit = {TALL_LEFT_PX, TALL_TOP_PX, LOOKS, FONT_PX, MIN_FONT_PX, IN_SECONDS, OUT_SECONDS, makeTag, findShownShare,
+  window.PlaceTagKit = {TALL_LEFT_PX, TALL_TOP_PX, LOOKS, FONT_PX, MIN_FONT_PX, IN_SECONDS, OUT_SECONDS, loadLetters, makeTag, findShownShare,
                         drawEntrance, drawTag};
 })();

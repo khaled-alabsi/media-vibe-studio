@@ -284,6 +284,7 @@
     }
     // a label with `place` top_left is the place tools' shared tag (place_tag_kit.js) in the top left corner, the note on one line
     const tagLayer = document.getElementById("room");
+    await PlaceTagKit.loadLetters(data.tag);
     for (const one of cardList.filter((entry) => entry.place === "top_left")) {
       one.tag = PlaceTagKit.makeTag({parent: tagLayer, text: one.spot.note || one.spot.id, frameWidth: FRAME_W, isTall, accent,
                                      wideEdge: {left: cardWindow.left + CARD_GAP_PX, top: cardWindow.top + CARD_GAP_PX},

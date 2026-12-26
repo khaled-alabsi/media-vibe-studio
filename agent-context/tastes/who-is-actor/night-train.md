@@ -39,7 +39,9 @@ blurry", and of a train drawn in flat shapes: "The train is very cheap".
 - Every main thing on the screen is a real-looking solid thing with material, light and shadow: the train, and each role's thing. Never
   put a flat drawing in a window.
 - Raindrops are there once, on the opening's first photo: few, uneven, and gone as the glass clears.
-- Words on the screen are few: a year, a place, a name, the quote.
+- Words on the screen are few: a year, a place, a name, the quote. A name or a year over a full screen photo stands on the train's blue
+  sign too: give every `footage_mix`, `spotlight_photo` and `screen_recording` scene the setting `"tag": {"look": "sign"}`, never the
+  plate with the yellow bar, which the actor style forbids.
 - Never speak of the train, the journey or the stations as a picture of the life: the look says it, the voice tells the life. A train the
   person really took is told like any other fact.
 
@@ -71,7 +73,8 @@ blurry", and of a train drawn in flat shapes: "The train is very cheap".
 - The quote: `train_quote`. A photo with the speaker's face in its upper half and room under the chin. The lead-in and the quote are one
   animation, with `show` at the lead-in's last words, so the ticket slides up as the words begin.
 - The death: `train_farewell`. A calm photo with the chest under the face; `remember` on the words of the death, and after it one photo
-  for each sentence that follows (a friend who spoke of the person, the grave), at most two. A video about a living person has no such
+  for each sentence that follows (a friend who spoke of the person, the grave), at most two. Give a friend's photo the friend's
+  `name`, so nobody takes the friend for the one who died. A video about a living person has no such
   scene, and no tunnel.
 - The closing question: `depth_photo`, as the concept and the style say.
 - The scenes between them are full screen photos that slide to the next (`footage_mix` with `how` `slide`), as constitution rule 44, step 5,
@@ -96,5 +99,6 @@ blurry", and of a train drawn in flat shapes: "The train is very cheap".
 
 - Refuse as `major` a first scene that is not a `train_roles` of at least four things resting on the best known role, a thing a viewer
   cannot name or one that looks flat, a journey whose events hold no departure, a country the
-  video shows twice, a tunnel anywhere but before the death, a sign or a ticket over a face, a year on a sign the voice does not say, a sign that runs in before its photo is there, and a ticket with any words but the
+  video shows twice, a tunnel anywhere but before the death, a sign or a ticket over a face, a friend after the
+  death over the name of the one who died, a name beside a yellow bar, a year on a sign the voice does not say, a sign that runs in before its photo is there, and a ticket with any words but the
   speaker's own.

@@ -49,6 +49,8 @@ READ_SCRIPT = """
               background: getComputedStyle(shown[0]).backgroundColor, lineWidth: parseFloat(line.width) || 0,
               textTransform: getComputedStyle(shown[0]).textTransform, glowImage: glow.backgroundImage,
               direction: getComputedStyle(shown[0]).direction,
+              face: getComputedStyle(shown[0]).fontFamily, isFaceLoaded: document.fonts.check(`56px "Limelight"`),
+              backgroundImage: getComputedStyle(shown[0]).backgroundImage, beforeContent: glow.content, afterContent: line.content,
               glowWidth: parseFloat(glow.width) || 0, clipPath: shown[0].style.clipPath};
     }
   }
@@ -171,6 +173,23 @@ def _check_style_tag(tool: str) -> None:
     # Defect: the wipe's clip stayed on the whole tag and cut its glow into a hard-edged dark box. Fix: once the tag is
     # whole nothing is clipped.
     harness.check(f"{tool}: a whole line tag is not clipped, so its glow keeps soft edges", tag["clipPath"] in ("", "none"), tag["clipPath"])
+
+
+def _check_sign_tag(tool: str) -> None:
+    # Defect: a name over a full screen photo of a night train video stood beside a yellow bar, which the actor style forbids for
+    # words over a picture, and looked like another video than the train's signs. Fix: the look `sign` draws the tag as the
+    # train's enamel station sign, with no bar and no line.
+    tag = _read_tag(tool=tool, tag_setting={"look": "sign"}, tag_words="Denise Crosby")
+    harness.check(f"{tool}: a sign tag stands whole on the screen", bool(tag), str(tag))
+    if not tag:
+        return
+    harness.check(f"{tool}: the sign has the enamel's blue ground and the sign's letters, loaded before it is shown",
+                  tag["look"] == "sign" and "linear-gradient" in tag["backgroundImage"] and "Limelight" in tag["face"] and tag["isFaceLoaded"],
+                  f"{tag['look']} {tag['face']} loaded {tag['isFaceLoaded']} {tag['backgroundImage'][:80]}")
+    harness.check(f"{tool}: the sign has no accent bar beside it and no line under it", tag["beforeContent"] == "none" and tag["afterContent"] == "none",
+                  f"before {tag['beforeContent']}, after {tag['afterContent']}")
+    harness.check(f"{tool}: the sign stands in the tag's corner", abs(tag["left"] - TAG_LEFT_PX) <= EDGE_TOLERANCE_PX
+                  and abs(tag["top"] - TAG_TOP_PX) <= EDGE_TOLERANCE_PX, f"{tag['left']:.1f}, {tag['top']:.1f}")
 
 
 # ---- the contracts and the pages (unit cases) ----------------------------------------------------------------------------
@@ -350,6 +369,10 @@ def test_a_place_dive_name_tag_takes_the_style_s_look_and_corner():
 def test_a_screen_recording_tag_takes_the_style_s_look_and_corner():
     _check_style_tag(tool="screen_recording")
 
+
+def test_a_name_over_a_photo_can_be_the_train_s_enamel_sign_with_no_yellow_bar_defect():
+    for tool in ALL_TAG_TOOLS:
+        _check_sign_tag(tool=tool)
 
 
 def test_a_footage_mix_tag_stands_top_left_in_a_tall_frame():
