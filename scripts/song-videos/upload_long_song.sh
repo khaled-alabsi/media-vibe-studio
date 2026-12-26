@@ -1,0 +1,71 @@
+#!/bin/bash
+# Uploads a song's finished long video to Media Vibe Studios, planned for the next day that has no song yet, with its thumbnail
+# and in its two playlists, "Music videos" and the one of its music type; then stores the raw video on the home share server.
+# It takes the 8K file when the PC has a finished one, and the full HD file otherwise: new videos are drawn in full HD only.
+# Both videos are read from the PC over SSH while they go up: nothing is saved on this machine, and the PC keeps the raw one.
+# Look at the video's pictures before you run this. For an 8K file: fetch_8k_check_pictures.sh.
+# Usage: bash upload_long_song.sh upload <song> <effect> "<song title>" "<tags, comma>"
+#   the video is called "<song title> - PJ ABSI" on YouTube, with no words that explain it: give the song's own title alone.
+#   An 8K file gets "(8K)" behind the title and the tag 8K by itself.
+# It needs the line "<song> <effect>" in accepted-songs-8k.txt (the list of finished songs, in any size), and in youtube/ <song>-<effect>.txt and -thumbnail.jpg.
+# The copy with the text MVS is made on the PC right before the upload and deleted there once the video is up (8K: about 3 GB, 5 to 10 minutes).
+# It ends with UPLOAD ENDED, or STOPPED and the reason.
+set -u
+export PATH="/opt/homebrew/bin:$PATH"
+
+stop() { echo "STOPPED: $1"; exit 1; }
+
+[ "$#" -eq 5 ] && [ "$1" = upload ] || stop "say: upload <song> <effect> \"<song title>\" \"<tags, comma>\""
+song="$2"
+name="$2-$3"
+song_title="$4"
+export YT_TAGS="$5" YT_STYLE=song YT_CHECKED=yes
+folder="$(cd "$(dirname "$0")" && pwd)"
+visualizer="$folder/../../internal/works/song-visualizer"
+texts="$visualizer/youtube"
+cd "$HOME/projects/media-vibe-studio" || exit 1
+. "$folder/use_pc_videos.sh"
+
+# 1. Everything it needs is there before anything goes out
+title="$(bash "$folder/build_song_video_title.sh" "$song" "$song_title")" || stop "$title"
+grep -qx "$song $3" "$visualizer/accepted-songs-8k.txt" || stop "\"$song $3\" is not in accepted-songs-8k.txt: its videos are not finished"
+for file in "$texts/$name.txt" "$texts/$name-thumbnail.jpg"; do [ -s "$file" ] || stop "$file is missing"; done
+grep -qF "\"$song_title\":" internal/works/song-library/song-types.json || stop "$song_title has no music type: add its line to internal/works/song-library/song-types.json"
+prepare_pc_reader || stop "the PC does not answer"
+
+# The best finished file of the video, its path without .mp4. ASKED says that the PC answered: a login that broke off must never read as "no 8K file".
+found="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "(for %f in (D:\\song-videos-8k\\$name-8k D:\\song-visualizer-out\\$name D:\\song-visualizer-films\\$name) do @if exist %f.mp4 echo FOUND %f) & echo ASKED" 2>/dev/null | tr -d '\r')"
+printf '%s\n' "$found" | grep -q "^ASKED" || stop "the PC broke off while it looked for $name"
+video="$(printf '%s\n' "$found" | grep '^FOUND ' | head -1 | sed 's/^FOUND //; s/ *$//')"
+[ -n "$video" ] || stop "$name.mp4 is not on the PC"
+raw_video="${video//\\//}.mp4"
+marked_video="${video//\\//}-mvs.mp4"
+case "$video" in
+  *-8k) title="$title (8K)"; YT_TAGS="$YT_TAGS, 8K" ;;      # people search for 8K videos, and youtube_upload.py refuses an 8K video that does not say it
+esac
+echo "FILE $raw_video"
+
+bash "$folder/wait_for_other_videos.sh" || stop "another video still goes up first"
+scp -q -o BatchMode=yes -o ConnectTimeout=15 "$folder/mark_long_video_pc.cmd" "pc:C:/Users/Khale/song-visualizer/" || stop "the marking script did not reach the PC"
+marking="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "C:\\Users\\Khale\\song-visualizer\\mark_long_video_pc.cmd $video" 2>&1 | tr -d '\r')"
+printf '%s\n' "$marking" | grep -qxF "MARKED $video" || { printf '%s\n' "$marking" | tail -5; stop "the PC did not mark $name"; }
+is_on_pc "$marked_video" || stop "$marked_video is not on the PC"
+
+# 2. The video, on the next free day for a long song video
+days="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind long --song --plan media-vibe-studios:0)"
+printf '%s\n' "$days"
+public_at="$(printf '%s\n' "$days" | grep '^media-vibe-studios' | grep -oE '20[0-9-]+T[0-9:]+Z')"
+[ -n "$public_at" ] || stop "no free day for the long video"
+answer="$(.venv/bin/python scripts/youtube_upload.py upload "pc:$marked_video" "$title" "$texts/$name.txt" private "$public_at" 2>&1)"
+video_id="$(printf '%s\n' "$answer" | grep -oE '(watch\?v=|youtu\.be/|shorts/)[A-Za-z0-9_-]{11}' | tail -1 | tail -c 12)"
+[ -n "$video_id" ] || { printf '%s\n' "$answer" | tail -15; stop "no video id for $name"; }
+echo "LONG https://www.youtube.com/watch?v=$video_id at $public_at $title"
+ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $video-mvs.mp4 $video-mvs.txt" || echo "WARNING: $marked_video is still on the PC"
+.venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$texts/$name-thumbnail.jpg"
+.venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" long
+
+# 3. The raw copy and the calendar
+.venv/bin/python internal/works/home-share-copy/store_copy.py "pc:$raw_video"
+.venv/bin/python internal/works/upload-schedule/upload_schedule.py refresh
+date
+echo "UPLOAD ENDED"

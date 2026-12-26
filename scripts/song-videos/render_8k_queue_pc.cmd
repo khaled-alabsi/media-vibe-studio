@@ -1,5 +1,6 @@
 @echo off
-rem Draws loved songs' wide videos in 8K (7680x4320) on the PC one after the other, with no watermark (mark_8k_video_pc.cmd makes the marked copy):
+rem Not in use: songs are drawn in full HD only, since the PC's disk runs out of space. Start it only when the owner asks for 8K again.
+rem Draws loved songs' wide videos in 8K (7680x4320) on the PC one after the other, with no watermark (mark_long_video_pc.cmd makes the marked copy):
 rem   render_8k_queue_pc.cmd <queue> <5060 or 3060> <song>:<effect> ...
 rem A 180 s song takes about 1 h 33 min on the RTX 5060 Ti and about 2.2 GB. The files go to D:\song-videos-8k\<song>-<effect>-8k.mp4.
 rem Runs in C:\Users\Khale\song-visualizer\ as a scheduled task; two queues, one per card, may run side by side. A video that has its .json record

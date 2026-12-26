@@ -1,6 +1,6 @@
 #!/bin/bash
 # Uploads an accepted song's short video to Media Vibe Studios, planned for the next day that has no song yet, with its
-# tall cover and in its two playlists, "Music shorts" and the one of its music type; then stores both raw 1080p videos on the home share server. The long one goes up in 8K: upload_long_song_8k.sh.
+# tall cover and in its two playlists, "Music shorts" and the one of its music type; then stores both raw 1080p videos on the home share server. The long one goes up with upload_long_song.sh.
 # Usage: bash upload_loved_song.sh <song> <effect> "<song title>" short "<tags, comma>"
 #   the video is called "<song title> - PJ ABSI" on YouTube, with no words that explain it: give the song's own title alone.
 #   Start several at once if you like: each waits until the one before it has ended.
@@ -34,7 +34,7 @@ upload() {
 
 # 1. Everything it needs is there before anything goes out
 title="$(bash "$folder/build_song_video_title.sh" "$song" "$song_title")" || stop "$title"
-[ "$which_videos" = short ] || stop "say short, not \"$which_videos\": the long video goes up in 8K with upload_long_song_8k.sh"
+[ "$which_videos" = short ] || stop "say short, not \"$which_videos\": the long video goes up with upload_long_song.sh"
 for file in "$name.txt" "$name-short.txt" "$name-thumbnail.jpg" "$name-tall-cover.png"; do
   [ -s "$texts/$file" ] || stop "youtube/$file is missing"
 done

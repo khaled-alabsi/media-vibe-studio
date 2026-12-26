@@ -1,4 +1,5 @@
 #!/bin/bash
+# Not in use: songs are drawn in full HD only, since the PC's disk runs out of space. Start it only when the owner asks for 8K again.
 # Has the PC draw every accepted song's long video in 8K, one song per graphics card, from the list accepted-songs-8k.txt in
 # internal/works/song-visualizer: one line per song, "<song> <effect>". Add a line whenever he accepts a song: a running copy of this script takes it up by itself.
 # Usage: bash draw_accepted_songs_8k.sh <hours> [<card> ...]      (cards: 5060 and 3060, only 5060 when none is named)
