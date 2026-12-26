@@ -5,12 +5,91 @@ move with the song.
 
 ## Videos in this design
 
-Each song has a fractal of its own, so that no two videos look alike. These two show the range:
+Each song has a fractal of its own, so that no two videos look alike. Look through these lists before you choose one, and take a matter and a form that none of
+them has. The last column names the scene in `mvs-sp`, `song_visualizer/scenes/<scene>.js`.
 
-| Video | What one falls through |
-| --- | --- |
-| Endless Door | a shaft of folded stone, coloured and eerie, with a mouth in its wall behind which the same shaft waits |
-| Velvet Breath | a rose of velvet with the next rose in its heart, and rings of golden threads |
+### Living things
+
+| Video | What one falls through | Scene |
+| --- | --- | --- |
+| Velvet Breath | a rose of velvet with the next rose in its heart, and rings of golden threads | `velvetrose` |
+| The Pattern Is Awake | balls whose skin is one ornament of eyes that wake one after another | `eyelattice` |
+| Thousand Little Mouths | a reef of balls full of small ringed mouths that open and close | `mouthreef` |
+| Deep Sea Static | bodies of clear jelly in black water with rainbows along their combs | `combjelly` |
+| Deeper Than Blue | a reef of living tubes with smaller tubes on them | `coralwell` |
+| Inside the Seed | seed heads that grow out of seed heads, in the spirals of a sunflower | `seedspirals` |
+| The Seed Dreams | dark scaled pods with smaller pods on them, lit from inside | `seedfern` |
+| Roots of the Sky | two forests of glass roots, each root split into five | `skyroots` |
+| Ao | a wood at night whose trunks bend into rings, with glowing mushrooms | `foxfire` |
+| Cobra Moon | scaled bodies that wind round each other towards a cold moon | `moonscales` |
+| Night Queen | bodies grown over with black feathers, each feather with an eye | `nightplumes` |
+| Hunt the Light | spotted, furry bodies of no known creature, shown only by one light that flies ahead | `lanternhunt` |
+| Poison Angel | wings of wet glass with the pattern of a poison frog | `venomglass` |
+| Every Shell a Sea | a shell that winds inwards, its wall grown over with shells | `shellsea` |
+
+### Stone, bone and ice
+
+| Video | What one falls through | Scene |
+| --- | --- | --- |
+| Endless Door | a shaft of folded stone, coloured and eerie, with a mouth in its wall behind which the same shaft waits | `fractal` |
+| Monster in Me | a city that is a body: pierced shells of bone, copper and green stone | `boxbeast` |
+| Seven Tongues | seven strands of bone, each wound of seven again | `sevenrope` |
+| Crown of Bones | broken shells of smoked bone full of cells and combs | `honeybone` |
+| Hammer of Doom | worlds of stone cut into slabs that jerk aside on the kick | `stonelayers` |
+| No Grave | rings of black rock that split open, with agate and crystals inside | `geodes` |
+| Nine Skies Down | floors of rock with another sky under each, and pipes of stone round every hole | `cloudfalls` |
+| Queen of Ruin | a spiral of broken porcelain mended with gold | `goldcracks` |
+| Shadow Born | a pale world of cracked plaster with shadows that nothing throws | `whiteshade` |
+| Cold Fire | a wood of snow crystals over a frozen lake, with fire inside the ice | `icefern` |
+| Wolves of War | hewn bodies of old ice with embers deep inside | `frostfangs` |
+| Map of the Map | a channel of black water between coasts with ever smaller bays | `goldcoast` |
+
+### Metal and machines
+
+| Video | What one falls through | Scene |
+| --- | --- | --- |
+| Blood Oath | bodies of steel folded a thousand times, with one red ribbon of light ahead | `foldedsteel` |
+| Death March | nets of forged iron rings, each running through its neighbours | `chainmail` |
+| Last Stand | rings in hammered armour, struck and glowing | `shieldplates` |
+| Breath Machine | turbines of dark steel whose fins breathe like gills | `steelgills` |
+| Again, Again, Awake | turning wheels in a curved space, with eleven more behind each | `gearwheel` |
+| Echo Eats Echo | rings of metal with eight smaller rings on each | `drumrings` |
+| Skin Electric | rings of black magnetic liquid that stands up in spikes | `ferroskin` |
+| Seven Second Kiss | a warm and a cold liquid metal that nearly touch | `twometals` |
+| Blood Moon | moons of dark copper with craters in craters | `coppermoons` |
+| Bite the Neon | black cubes with neon in their edges, and smaller ones in every gap | `neoncubes` |
+| Acid Basement | balls of loudspeakers in a dark cellar with acid paint | `speakerwalls` |
+| Warm Static | discs that are old screens of small lamps in rings | `dubdiscs` |
+| Ten Thousand Hands | great drums with painted hands on their skins | `handdrums` |
+
+### Fire, glass, light and water
+
+| Video | What one falls through | Scene |
+| --- | --- | --- |
+| Smaller Suns | hollow suns of dark folded glass, each with the next sun in its light | `sunkernel` |
+| Swallow the Sun | halls of polished stone balls with a sun in each that loses a bite on every bar | `sunspheres` |
+| Eclipse | bodies as black as ink, each before a sun of its own | `coronarings` |
+| Dead Stars | stars that are cuts through a form of four dimensions | `juliastar` |
+| Mirror | a hall of true mirrors with a flower of glass blades, which holds the same hall again | `kaleidohall` |
+| One Long Ah | a dark hall of arches with pointed windows of coloured glass | `glasshall` |
+| Catch Me Glowing | rings of thick glass with a string of glowing beads in each | `glassrings` |
+| Quick Ghosts | phantoms of thin shells of light, one seen through the other | `ghostshells` |
+| Born in Fire | rings of black glass that was fire a moment ago, folded into ropes | `ropelava` |
+| Perfume of Fire | burning bowls inside burning bowls of black coal | `emberbowls` |
+| Slow Skin | moons of dark wax with fire in their cracks | `waxmoons` |
+| Undertow | rings of black water whose swells break to foam like lace | `tiderings` |
+
+### Cloth, paper and powder
+
+| Video | What one falls through | Scene |
+| --- | --- | --- |
+| The Dream Wakes | folds of living silk that open and close like lids | `dreamlids` |
+| Velvet Voltage | dark velvet that folds itself over and over, with sparks on it | `voltvelvet` |
+| Velvet Avalanche | rings of velvet powder in layers that slide down each other | `fuzzdunes` |
+| Warm Tide | rings of knitted wool with warm light between the stitches | `knitrings` |
+| Liquid Latex | folds of black wet rubber with long lamps sliding over them | `latexfold` |
+| Hush Hush | rings of rubber painted in bent stripes that fool the eye | `rubberwaves` |
+| Kingdom of Ash | burnt paper in layers as thin as ash, with embers along every edge | `emberpaper` |
 
 ## Inspiration
 
