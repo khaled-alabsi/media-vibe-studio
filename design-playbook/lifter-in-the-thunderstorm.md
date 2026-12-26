@@ -32,7 +32,7 @@ holds what is new in it: weights that hit the beat, windows that play the song, 
 
 ## Steps
 
-1. **Find the song's turns.** This one has eight drops, each after eight quieter beats. In these he sets himself, on the drop he lifts.
+1. **Find the song's turns.** This one has eight drops, and six of them come after eight quieter beats. In these he sets himself, on the drop he lifts.
 2. **Draw the athlete and his moves:** grip, pull, bar overhead, seen from behind, sitting beside the bar, shout, and only his hands in a cloud of chalk.
 3. **Draw the hall empty,** then once more with every pane of its windows burning. The film shows the second picture as far as the sound reaches.
 4. **Film six moving scenes:** the chalk clap, the lift, the falling bar, the near face, the portrait, and his back before a lightning.
