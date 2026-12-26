@@ -4,7 +4,8 @@ Usage, from the program folder:
   .venv/bin/python scripts/song-videos/pack_sport_pictures.py <list.json> enlarge   # each picture four times as large, slow, beside the picture as <id>-4x.png
   .venv/bin/python scripts/song-videos/pack_sport_pictures.py <list.json> pack
 The list is the one `mvs draw` reads. Its part `pack` says what the visualizer takes:
-  {"effect": "nightsprint", "places": ["front-place"], "athletes": ["front-stride"]}
+  {"effect": "nightsprint", "places": ["front-place"], "athletes": ["front-stride"], "with_thing": []}
+`with_thing` names the athletes beside whom a thing of theirs lies apart from the body, such as a ball on the floor: it stays in the cut-out.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>.webp     a place whole, an athlete cut out and cropped to the body
   kit/<effect>-pictures.js      where each cut-out lies in its picture: left, bottom, width and height in shares of it
@@ -29,6 +30,7 @@ WIDEST = 2304                                                    # a tall video 
 MARGIN = 6                                                       # free pixels round a cut-out, so its edge never touches the file's edge
 SEEN = 24                                                        # a cover under this (of 255) is dust the model left beside the body
 PART_SHARE = 0.3                                                 # a part of the cut-out at least this large beside the largest one belongs to the athlete
+THING_SHARE = 0.02                                               # a thing apart from the body: a ball has about 0.07 of the area of a whole player
 QUALITY = 90                                                    # WebP: no blocks seen at full size
 WAIT_S = 1800                                                    # one enlargement took over 110 s on the home server
 
@@ -62,7 +64,8 @@ def _load_picture(folder: Path,
 def _load_cover(server: str,
                 folder: Path,
                 picture_id: str,
-                size: tuple[int, int]) -> np.ndarray:
+                size: tuple[int, int],
+                least_share: float) -> np.ndarray:
     """Give me how much of each pixel is the athlete, 0 to 255; the server is asked once and its answer kept."""
 
     cut_path = folder / f"{picture_id}-cut.png"
@@ -76,7 +79,7 @@ def _load_cover(server: str,
         raise SystemExit(f"STOPPED: nobody was found in {picture_id}")
     area_array = stats[:, cv2.CC_STAT_AREA].copy()
     area_array[0] = 0
-    kept_list = np.where(area_array >= area_array.max() * PART_SHARE)[0]
+    kept_list = np.where(area_array >= area_array.max() * least_share)[0]
 
     return np.where(np.isin(label_array, kept_list), cover, 0).astype(np.uint8)
 
@@ -118,7 +121,8 @@ def pack_pictures(server: str,
     for picture_id in pack["athletes"]:
         picture = _load_picture(folder=folder, picture_id=picture_id)
         width, height = picture.size
-        cover = _load_cover(server=server, folder=folder, picture_id=picture_id, size=picture.size)
+        least_share = THING_SHARE if picture_id in pack.get("with_thing", []) else PART_SHARE
+        cover = _load_cover(server=server, folder=folder, picture_id=picture_id, size=picture.size, least_share=least_share)
         row_list, column_list = np.where(cover.max(axis=1) > SEEN)[0], np.where(cover.max(axis=0) > SEEN)[0]
         left, right = max(0, column_list[0] - MARGIN), min(width, column_list[-1] + 1 + MARGIN)
         top, bottom = max(0, row_list[0] - MARGIN), min(height, row_list[-1] + 1 + MARGIN)
