@@ -23,6 +23,8 @@
           }
         }
       },
+      "lead_at_start": {"title": "Who is ahead as the scene opens", "type": "number", "minimum": -1, "maximum": 1,
+                        "hint": "The last lead of the fight's part before; nothing means even"},
       "stance": {
         "title": "The two standing ready",
         "type": "object",
@@ -105,7 +107,7 @@
   },
   "design_notes": [
     "Put each `strike` on the word that names the attack, and explain the attack in the words that follow while its clip plays.",
-    "Move `lead` with each blow that changes who is ahead, and leave it near the middle until the last one.",
+    "Move `lead` with each blow that changes who is ahead, and leave it near the middle until the last one. A later part of the same fight opens with `lead_at_start`, the last `lead` of the part before.",
     "Give each blow that lands its `sounds`, at the second of its clip where the eye sees it; a blow that misses has none.",
     "When a blow leaves a mark, such as a hurt leg, give it the `stance` clip in which the two stand that way: it plays after this and every later blow.",
     "The clips hold the camera, the slow motion and the dust: write no label and ask for no effect over them."

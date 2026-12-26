@@ -7,6 +7,7 @@ from support import harness
 from support import page_probe
 
 SIDE_BAND_PX = 120
+SUBTITLE_TOP_PX = 1690                        # the upper edge of a tall video's subtitle
 
 PHOTO = "sample:example-young-tall.jpg"
 WIDE_PHOTO = "sample:example-young.jpg"
@@ -35,6 +36,16 @@ def test_poster_keeps_frames_and_names_in_the_part_a_phone_shows() -> None:
     name_list = _probe_boxes("duel_poster", data, events, ".duel-name .duel-lettering")
     harness.check("no name's word reaches the band a phone cuts off",
                   bool(name_list) and all(box["left"] >= SIDE_BAND_PX and box["right"] <= 1080 - SIDE_BAND_PX for box in name_list), str(name_list))
+
+
+def test_the_lower_frame_of_the_poster_ends_above_the_subtitle_defect() -> None:
+    # Defect: a tall picture at the bottom right ended a few pixels under the subtitle's upper edge, so the two touched.
+    # Fix: the frames are a little lower in height, so the lower one ends above the subtitle at its largest too.
+    data = {"fighters": [{"id": "one", "src": PHOTO, "name": "Ada Fast"}, {"id": "two", "src": PHOTO, "name": "Bo Tall"}]}
+    events = [(1, {"action": "show", "targets": ["one"]}), (1, {"action": "show", "targets": ["two"]})]
+    box_list = _probe_boxes("duel_poster", data, events, ".duel-frame")
+    harness.check("the lower frame ends above the subtitle",
+                  len(box_list) == 2 and max(box["bottom"] for box in box_list) <= SUBTITLE_TOP_PX - 8, str(box_list))
 
 
 def test_files_show_a_photo_in_its_own_shape() -> None:

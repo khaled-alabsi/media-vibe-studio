@@ -62,6 +62,7 @@ Five scenes, each with its tool. The fight holds about 100 of about 140 seconds,
   meets.
 - Shake, flash and throw dust only where a blow lands.
 - Write no label that repeats the voice. A bar of who leads moves with the turns and never settles before the last blow.
+  The second part of the fight opens where the first one left it (`lead_at_start`).
 - Give the fact page the same `tag` as the poster.
 - On the opening poster, put `rule` on the words of the rule, and use no `win` event.
 

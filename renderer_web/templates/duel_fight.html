@@ -19,7 +19,8 @@
 <script>
   // data: {names: [{id, text}, {id, text}] (left, right), stance: {src}, moves: [{id, src, hit_at, done_at, lead: -1..1,
   // stance: {src}}]}: a move's `stance` is how the two stand from that blow on. Every `src` is a video file. `hit_at` is the second of a move's clip at which its blow lands, `done_at` the second by which
-  // the one hit has taken it, `lead` who is ahead once it landed, -1 the left fighter fully, 1 the right one.
+  // the one hit has taken it, `lead` who is ahead once it landed, -1 the left fighter fully, 1 the right one; `lead_at_start` who is
+  // ahead as the scene opens, the middle when it is not given.
   // events: strike (a move's id: its clip starts), name (a fighter's id: the name comes onto the bar).
   // The stance clip loops, so its last quarter second (never played) repeats its first; a move's clip begins and ends on the
   // stance's first picture, its last quarter second held.
@@ -133,7 +134,7 @@
 
       // 4. The bar: who leads changes when a blow lands, never at its wind-up.
       const lead = begun.reduce((before, strike) => mix(before, strike.move.lead ?? before,
-                                                        smoothstep(findShare(time, strike.start + strike.move.hit_at, LEAD_SECONDS))), 0);
+                                                        smoothstep(findShare(time, strike.start + strike.move.hit_at, LEAD_SECONDS))), data.lead_at_start ?? 0);
       meter.moveKnot(lead);
       meter.showNames(time, nameEventList);
       window.duelFightState = {time, moveId: isStriking ? last.move.id : null, clipSecond, lead};

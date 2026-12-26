@@ -57,7 +57,7 @@
    "avatar": {"shape": "none", "corner": "top-right", "size": "small"}},
   {"id": "s04-fight-end", "title": "The fight to its end", "titleIsDefault": true,
    "context": "Our world ended on the weak point the rest of the imagined fight turns on.", "template": "duel_fight",
-   "data": {"names": [{"id": "first", "text": "First"}, {"id": "second", "text": "Second"}], "stance": {"src": "sample:footage-clip.mp4"}, "moves": [
+   "data": {"names": [{"id": "first", "text": "First"}, {"id": "second", "text": "Second"}], "lead_at_start": 0.3, "stance": {"src": "sample:footage-clip.mp4"}, "moves": [
      {"id": "last", "src": "sample:screen-recording.mp4", "hit_at": 0.5, "done_at": 1.0, "lead": -0.9, "sounds": [{"sound": "leg", "at": 0.5}]},
      {"id": "slow", "src": "sample:footage-clip.mp4", "hit_at": 0.5, "done_at": 1.0, "sounds": [{"sound": "leg", "at": 0.5}]}]},
    "animations": [

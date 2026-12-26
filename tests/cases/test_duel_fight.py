@@ -99,6 +99,15 @@ def test_the_bar_of_who_leads_moves_only_when_the_blow_lands() -> None:
                   before["knot"] == 415 and after["knot"] > 600, f"{before['knot']} / {after['knot']}")
 
 
+def test_a_later_part_of_the_fight_opens_with_the_lead_the_part_before_ended_on_defect() -> None:
+    # Defect: after a knockdown the next part opened with the knot back in the middle, so the kick that hurt the leader moved it towards him.
+    # Fix: `lead_at_start` says who is ahead as the scene opens, and the first blow moves the knot from there.
+    data = {**_make_data([_make_move("kick", hit_at=2.0, done_at=2.5, lead=0.4)]), "lead_at_start": 0.75}
+    before, after = _read_moments(data, [_strike(2, "kick")], [2.0, 6.5])
+    harness.check("the knot opens on the side of the one who was ahead, and the kick takes it back towards the middle",
+                  before["knot"] > after["knot"] > 415, f"{before['knot']} / {after['knot']}")
+
+
 def test_a_name_on_the_bar_waits_for_its_word() -> None:
     data = _make_data([_make_move("jab")])
     silent, said = _read_moments(data, [_strike(1, "jab"), (2, {"action": "name", "targets": ["high"]})], [2.0, 4.0])
