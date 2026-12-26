@@ -11,16 +11,16 @@
   #seam { position: absolute; left: 0; top: 0; }
   .duel-name { position: absolute; width: 380px; }
   .duel-name .duel-lettering { font-size: 100px; }
-  .duel-name .duel-small { margin-top: 18px; font-size: 34px; color: var(--duel-ink); }
+  .duel-name .duel-small { margin-top: 18px; font-size: 46px; line-height: 1.2; color: var(--duel-ink); white-space: normal; }
   #versus { position: absolute; left: 440px; width: 200px; text-align: center; font-size: 118px; color: #fffdf7;
             -webkit-text-stroke: 4px var(--duel-ink); paint-order: stroke fill; text-shadow: 0 8px 0 var(--duel-ink); }
   #tag { position: absolute; left: 0; width: 1080px; top: 250px; text-align: center; }
-  #tag span { display: inline-block; padding: 14px 34px; background: var(--duel-ink); color: var(--duel-gold); font-size: 40px; border-radius: 40px; }
+  #tag span { display: inline-block; padding: 10px 34px; background: var(--duel-ink); color: var(--duel-gold); font-size: 46px; border-radius: 40px; }
   /* The other side of the paper: the drawn world alone, whole, across the whole width, with the night above it. */
   #drawn > img { position: absolute; left: 0; bottom: 0; width: 1080px; }
   .side-name { position: absolute; top: 350px; padding: 8px 30px; border-radius: 16px; font-size: 84px; color: #fffdf7; }
   .side-rule { position: absolute; left: 0; width: 1080px; top: 466px; text-align: center; }
-  .side-rule span { display: inline-block; padding: 8px 30px; background: var(--duel-gold); color: var(--duel-ink); font-size: 36px; border-radius: 30px; }
+  .side-rule span { display: inline-block; max-width: 780px; padding: 8px 30px; background: var(--duel-gold); color: var(--duel-ink); font-size: 46px; line-height: 1.2; white-space: normal; border-radius: 30px; }
 </style>
 </head>
 <body>
@@ -74,7 +74,7 @@
       });
       const note = makeElement(holder, "duel-small", fighter.note || "");
       if (fighter.note) {
-        fitLine(note, columnWidth, 34, 34, "duel_poster");
+        fitLine(note, columnWidth, 46, 46, "duel_poster");     // words go onto a second line, one long word is refused
       }
       kit.registerText(`fighter-${fighter.id}`, holder);
       kit.markField(frame, `fighters.${number}.src`, `fighters.${number}.src`);

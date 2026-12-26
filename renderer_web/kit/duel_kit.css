@@ -23,7 +23,7 @@
 .duel-lettering { font-family: "Bangers", "Inter", sans-serif; line-height: 1; letter-spacing: 2px; text-transform: uppercase; color: var(--duel-ink); white-space: nowrap; }
 .duel-small { font-family: "Inter", sans-serif; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; }
 .duel-meter { position: absolute; left: 125px; width: 830px; top: 248px; height: 90px; }
-.duel-end { position: absolute; top: 0; font-size: 50px; color: #fffdf7; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }
+.duel-end { position: absolute; top: 0; font-size: 56px; color: #fffdf7; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }
 .duel-bar { position: absolute; left: 0; width: 830px; top: 62px; height: 18px; border-radius: 9px; background: linear-gradient(90deg, var(--duel-teal) 0 50%, var(--duel-ember) 50% 100%); }
 .duel-knot { position: absolute; top: -13px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--duel-gold); border: 5px solid #fffdf7; box-sizing: border-box; box-shadow: 0 0 26px var(--duel-gold); }
 .duel-plate {

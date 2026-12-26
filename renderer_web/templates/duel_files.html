@@ -12,10 +12,11 @@
   .duel-head { position: absolute; left: 120px; width: 840px; top: 340px; text-align: center; font-size: 108px; }
   .duel-line { position: absolute; left: 390px; width: 300px; top: 462px; height: 12px; border-radius: 6px; }
   #tag { position: absolute; z-index: 5; left: 0; width: 1080px; top: 244px; text-align: center; }
-  #tag span { display: inline-block; padding: 14px 34px; background: var(--duel-ink); color: var(--duel-gold); font-size: 40px; border-radius: 40px; }
-  .duel-fact { left: 120px; width: 840px; height: 104px; display: flex; align-items: center; gap: 24px; padding: 0 34px; }
-  .duel-fact .duel-small { font-size: 34px; color: var(--duel-gold); flex: none; }
-  .duel-fact .duel-lettering { font-size: 60px; color: #fffdf7; margin-left: auto; }
+  #tag span { display: inline-block; padding: 10px 34px; background: var(--duel-ink); color: var(--duel-gold); font-size: 46px; border-radius: 40px; }
+  /* the label stands over its value: side by side the longest of both would only fit in type too small for a phone */
+  .duel-fact { left: 120px; width: 840px; height: 150px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding: 0 34px; }
+  .duel-fact .duel-small { font-size: 46px; color: var(--duel-gold); }
+  .duel-fact .duel-lettering { font-size: 68px; color: #fffdf7; }
 </style>
 </head>
 <body>
@@ -31,7 +32,7 @@
   const PHOTO_TOP_PX = 500;
   const PAGE_END_PX = 1660;          // the last plate ends above the subtitles
   const FACT_GAP_PX = 40;            // between the photo and the first plate
-  const FACT_STEP_PX = 122;
+  const FACT_STEP_PX = 166;
   const SIDE_COLOURS = {first: "var(--duel-teal)", second: "var(--duel-ember)", evidence: "var(--duel-gold)"};
   const PAGE_SECONDS = 0.55;
   const PHOTO_SECONDS = 0.5;
@@ -76,7 +77,8 @@
         const plate = makeElement(element, "duel-plate duel-fact", "", {top: `${factTop + factNumber * FACT_STEP_PX}px`});
         const label = makeElement(plate, "duel-small", fact.label);
         const value = makeElement(plate, "duel-lettering", fact.value);
-        fitLine(value, 840 - 68 - 24 - label.offsetWidth, 60, 40, "duel_files");
+        fitLine(label, 840 - 68, 46, 46, "duel_files");
+        fitLine(value, 840 - 68, 68, 54, "duel_files");     // 54 px of this lettering reads as 45 px on a phone
         kit.registerText(`fact-${fact.id}`, plate);
         kit.markField(plate, `pages.${pageNumber}.facts.${factNumber}`, `pages.${pageNumber}.facts.${factNumber}.value`);
 
