@@ -65,6 +65,8 @@ song, then take or build a design in it.
 | [Wild horses between two lands](wild-horses-between-two-lands.md) | A herd of wild horses falls upwards from one land to another that hangs over it as its sky | Gravity Is a Rumour |
 | [Desert of ten thousand mirrors](desert-of-ten-thousand-mirrors.md) | Old mirrors stand in the dunes of a night desert, each with another moon in it, and turn on the beat like a shoal | Moon in a Mirror |
 | [Engine that builds itself from junk](engine-that-builds-itself-from-junk.md) | In a scrapyard an engine pulls thrown-away pieces to itself on the beat and turns from rust to chrome | Spit and Chrome |
+| [Cathedral of black honey](cathedral-of-black-honey.md) | A hive as large as a mountain in which a nearly black honey with gold inside coils, falls and floods the nave | Black Honey |
+| [House whose wallpaper is alive](house-whose-wallpaper-is-alive.md) | An old bedroom at night whose walls breathe with the bass, and something large walks behind the paper | The Room Breathes |
 | [House that dances](house-that-dances.md) | An old house seen cut open at night in which every thing plays in the band, until the whole house jumps | Lauter |
 
 ### Actor videos
