@@ -32,12 +32,13 @@ QUALITY = 90                                                     # WebP: no bloc
 WAIT_S = 1800                                                    # one enlargement took over 110 s on the home server
 
 
-def _ask_server(service: str,
+def _ask_server(server: str,
+                service: str,
                 picture_path: Path) -> Image.Image:
     """Give me the picture the server makes of this one."""
 
     with picture_path.open("rb") as picture_file:
-        response = requests.post(url=f"{SERVER}/images/{service}", files={"image": picture_file}, timeout=WAIT_S)
+        response = requests.post(url=f"{server}/images/{service}", files={"image": picture_file}, timeout=WAIT_S)
     response.raise_for_status()
     is_picture = response.headers.get("content-type", "").startswith("image/")
     content = response.content if is_picture else base64.b64decode(response.json()["data"][0]["b64_json"])
@@ -57,14 +58,15 @@ def _load_picture(folder: Path,
     return picture
 
 
-def _load_cover(folder: Path,
+def _load_cover(server: str,
+                folder: Path,
                 picture_id: str,
                 size: tuple[int, int]) -> np.ndarray:
     """Give me how much of each pixel is the athlete, 0 to 255; the server is asked once and its answer kept."""
 
     cut_path = folder / f"{picture_id}-cut.png"
     if not cut_path.exists() or cut_path.stat().st_mtime < (folder / f"{picture_id}.png").stat().st_mtime:
-        _ask_server(service="background-removal", picture_path=folder / f"{picture_id}.png").save(cut_path)
+        _ask_server(server=server, service="background-removal", picture_path=folder / f"{picture_id}.png").save(cut_path)
     cover = np.array(Image.open(cut_path).convert("RGBA").getchannel("A").resize(size=size, resample=Image.BICUBIC))
 
     # only the largest body stays: what stands apart from it is dust or a second thing
@@ -88,7 +90,8 @@ def _spread_colour(colour: np.ndarray,
     return np.where(share > 0, colour, np.where(much > 1e-3, outside, 0)).clip(0, 255).astype(np.uint8)
 
 
-def enlarge_pictures(folder: Path,
+def enlarge_pictures(server: str,
+                     folder: Path,
                      id_list: list[str]) -> None:
     """Make every picture four times as wide and as tall, one after the other, and leave out those that have it."""
 
@@ -96,11 +99,12 @@ def enlarge_pictures(folder: Path,
         large_path = folder / f"{picture_id}-4x.png"
         if large_path.exists() and large_path.stat().st_mtime > (folder / f"{picture_id}.png").stat().st_mtime:
             continue
-        _ask_server(service="upscale", picture_path=folder / f"{picture_id}.png").convert("RGB").save(large_path)
+        _ask_server(server=server, service="upscale", picture_path=folder / f"{picture_id}.png").convert("RGB").save(large_path)
         print(f"enlarged {picture_id}", flush=True)
 
 
-def pack_pictures(folder: Path,
+def pack_pictures(server: str,
+                  folder: Path,
                   pack: dict) -> None:
     """Write the places, the cut-out athletes and the file that says where each lies."""
 
@@ -111,7 +115,7 @@ def pack_pictures(folder: Path,
     for picture_id in pack["athletes"]:
         picture = _load_picture(folder=folder, picture_id=picture_id)
         width, height = picture.size
-        cover = _load_cover(folder=folder, picture_id=picture_id, size=picture.size)
+        cover = _load_cover(server=server, folder=folder, picture_id=picture_id, size=picture.size)
         row_list, column_list = np.where(cover.max(axis=1) > SEEN)[0], np.where(cover.max(axis=0) > SEEN)[0]
         left, right = max(0, column_list[0] - MARGIN), min(width, column_list[-1] + 1 + MARGIN)
         top, bottom = max(0, row_list[0] - MARGIN), min(height, row_list[-1] + 1 + MARGIN)
@@ -135,13 +139,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("list_path", type=Path)
     parser.add_argument("step", choices=["enlarge", "pack"])
+    parser.add_argument("--server", default=SERVER, help="the model server's address up to /v1, such as a tunnel to a machine with a graphics card")
     arguments = parser.parse_args()
     picture_list = json.loads(arguments.list_path.read_text(encoding="utf-8"))
     folder, pack = Path(picture_list["ref_dir"]), picture_list["pack"]
     if arguments.step == "enlarge":
-        enlarge_pictures(folder=folder, id_list=pack["athletes"] + pack["places"])
+        enlarge_pictures(server=arguments.server, folder=folder, id_list=pack["athletes"] + pack["places"])
     else:
-        pack_pictures(folder=folder, pack=pack)
+        pack_pictures(server=arguments.server, folder=folder, pack=pack)
 
 
 if __name__ == "__main__":
