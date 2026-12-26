@@ -7,7 +7,7 @@
 # Usage: bash upload_long_song.sh upload <song> <effect> "<song title>" "<tags, comma>"
 #   the video is called "<song title> - PJ ABSI" on YouTube, with no words that explain it: give the song's own title alone.
 #   An 8K file gets "(8K)" behind the title and the tag 8K by itself.
-# It needs the line "<song> <effect>" in accepted-songs-8k.txt (the list of finished songs, in any size), and in youtube/ <song>-<effect>.txt and -thumbnail.jpg.
+# It needs in youtube/ <song>-<effect>.txt and -thumbnail.jpg, and for a full HD file the line "<song> <effect>" in accepted-songs-8k.txt, the list of finished songs.
 # The copy with the text MVS is made on the PC right before the upload and deleted there once the video is up (8K: about 3 GB, 5 to 10 minutes).
 # It ends with UPLOAD ENDED, or STOPPED and the reason.
 set -u
@@ -28,7 +28,6 @@ cd "$HOME/projects/media-vibe-studio" || exit 1
 
 # 1. Everything it needs is there before anything goes out
 title="$(bash "$folder/build_song_video_title.sh" "$song" "$song_title")" || stop "$title"
-grep -qx "$song $3" "$visualizer/accepted-songs-8k.txt" || stop "\"$song $3\" is not in accepted-songs-8k.txt: its videos are not finished"
 for file in "$texts/$name.txt" "$texts/$name-thumbnail.jpg"; do [ -s "$file" ] || stop "$file is missing"; done
 grep -qF "\"$song_title\":" internal/works/song-library/song-types.json || stop "$song_title has no music type: add its line to internal/works/song-library/song-types.json"
 prepare_pc_reader || stop "the PC does not answer"
@@ -42,6 +41,7 @@ raw_video="${video//\\//}.mp4"
 marked_video="${video//\\//}-mvs.mp4"
 case "$video" in
   *-8k) title="$title (8K)"; YT_TAGS="$YT_TAGS, 8K" ;;      # people search for 8K videos, and youtube_upload.py refuses an 8K video that does not say it
+  *) grep -qx "$song $3" "$visualizer/accepted-songs-8k.txt" || stop "\"$song $3\" is not in accepted-songs-8k.txt: its videos are not finished" ;;
 esac
 echo "FILE $raw_video"
 
