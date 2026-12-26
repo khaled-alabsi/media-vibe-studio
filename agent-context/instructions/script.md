@@ -108,7 +108,10 @@ You have no tools. Everything you need is in the message.
   the sentence behind it.
 - **When the words are too many, take out an event, never the words that lead to the next one.** Sentences cut to their
   shortest form one after the other ("She signed. She left. The others laughed.") are thrown facts again, each correct
-  and none told. Fewer events, each led to in whole sentences, always beat all of them in short ones.
+  and none told. Fewer events, each led to in whole sentences, always beat all of them in short ones. Count the events before
+  the first sentence: each needs about two lines, one that leads to it and one that tells it. A change of scene needs the leading
+  line most, since the picture changes too. ❌ "The fire haunted Ann all her life. Ann joined the navy." ✅ "The fire haunted Ann
+  all her life. She could not stay in the town where it had burned, so at eighteen she joined the navy."
 - **Tell a story the viewer wants to follow, never a list of true facts.** A video of a person, a place or a thing
   keeps the viewer by people they follow: name them, say what they want or have, and what stands in the way. Tell each
   scene as a moment with a place, a time and people in it, and end it on what is still open for them, so the next scene

@@ -1,6 +1,7 @@
 """What a program can count in a finished script, before anybody reads it: its thread, peak, choice, turns and open ends, each
-line's source and link, the spoken reason of each cause, sentences too long for one breath, two in a row that open on a time, three
-in a row that only go on, and the length of the whole narration."""
+line's source and link, the spoken reason of each cause, a scene that opens with a jump, a contrast no word says, sentences too long
+for one breath, two in a row that open on a time, three in a row that only go on, too many events, and the length of the whole
+narration."""
 
 from __future__ import annotations
 
@@ -44,6 +45,10 @@ SILENT_S = 5.5                                               # the silent openin
 SHORT_LENGTH_S = 176.0                                       # the build refuses 180 s, and a voice's pace can differ by some seconds
 MIN_PEAK_LINES = 4                                           # the concept's "Story technique": the best event, step by step
 MAX_GOES_ON_IN_A_ROW = 2                                     # the concept's "Script validation": `goes_on` is the weakest link
+MAX_SHORT_EVENTS = 12                                        # two lines an event in a Short of 25 lines; the finished ones told up to 19
+EVENT_ID = re.compile(r"\bE\d+\b")
+CONTRAST_WORD = re.compile(r"\b(?:but|still|yet|though|although|however|instead|only|even|never|not|no|nobody|nothing|neither|without)\b|n't\b",
+                           re.I)
 
 
 def _read_script(script_text: str) -> dict:
@@ -126,6 +131,22 @@ def _find_reason_faults(animation: dict,
             for quoted in unsaid_list]
 
 
+def _find_link_faults(animation: dict,
+                      is_scene_start: bool,
+                      label: str) -> list[str]:
+    """Give me what a listener does not hear of a line's link: a new scene that only goes on, a contrast no word says."""
+
+    kind = animation["link"].get("kind")
+    if kind == "goes_on" and is_scene_start:
+        return [f"{label} opens a new scene with a `goes_on` link, which is a jump: answer what the scene before left open, or say the "
+                f"cause or the contrast, from the note: {animation['words']!r}"]
+    if kind == "contrast" and not CONTRAST_WORD.search(animation["words"]):
+        return [f"{label} is called a `contrast` and has no word that says one (\"but\", \"still\", \"only\", \"never\"): say it, or "
+                f"write the link the two lines really have: {animation['words']!r}"]
+
+    return []
+
+
 def _find_story_faults(peak_event: str,
                        choice_words: str | None,
                        scene_list: list[dict]) -> list[str]:
@@ -164,6 +185,7 @@ def _find_scene_faults(scene_list: list[dict],
             fault_list += _find_line_faults(words=words, source=animation["source"], label=label)
             fault_list += _find_unnamed_marriages(words=words, person=person, label=label)
             fault_list += _find_reason_faults(animation=animation, words_before=words_before, label=label)
+            fault_list += _find_link_faults(animation=animation, is_scene_start=number == 1, label=label)
             if TIME_OPENING.match(words) and TIME_OPENING.match(words_before):
                 fault_list.append(f"{label} opens on a time, as the line before it does: turn one of them round: {words!r}")
             goes_on_count = goes_on_count + 1 if animation["link"].get("kind") == "goes_on" else 0
@@ -212,6 +234,11 @@ def find_script_faults(script_text: str,
     elif narration_seconds == SHORT_NARRATION_S and length_seconds > SHORT_LENGTH_S:
         fault_list.append(f"the script lasts about {length_seconds:.0f} s with the pauses of its {line_count} lines, more than "
                           f"{SHORT_LENGTH_S:.0f} s: join two short lines into one, or take out the event with the lowest score")
+    event_id_set = {event_id for scene in scene_list for animation in scene["animations"] for event_id in EVENT_ID.findall(animation["source"])}
+    if narration_seconds == SHORT_NARRATION_S and len(event_id_set) > MAX_SHORT_EVENTS:
+        fault_list.append(f"the script tells {len(event_id_set)} events in {line_count} lines, more than the {MAX_SHORT_EVENTS} a Short has "
+                          "room for: take out those with the lowest score, and give their words to the sentences that lead from one "
+                          "event to the next")
     fault_list += script_validation_service.list_refusals({"thread": script["thread"], "scenes": scene_list})
     fault_list += _find_story_faults(peak_event=script["peak"], choice_words=script["choice"], scene_list=scene_list)
 

@@ -173,7 +173,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Compare each event with the ones beside it in the finished list, and correct the scores until you would tell a higher
   one before a lower one. When most events have the same score, the list ranks nothing: score them again.
 - Write `must` beside an event the video tells whatever its score: what the subject is best known for, the biggest wins,
-  the children, and a death in the close family with its cause.
+  the children, and a death in the close family with its cause. Mark nothing else `must`: a list where most events are `must` leaves
+  the story nothing to choose.
 - Write one line for every event of the note, the dull ones too, the highest score first: its id, its score, `must` where it holds, and one sentence of
   at most 20 words that says why a viewer would listen. In a note without ids, the first event is E1, the second E2, and you
   write each event's heading beside its id. Add no fact the note does not hold.
@@ -190,8 +191,14 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 These hold for the story step in every style of this concept.
 
 - Choose events by the ranking, and tell each one from its lines in the research note, never from the ranking's sentence.
-- Take the `must` events first, then the events with the highest scores, until the video's length is full. The events
-  with the lowest scores are the ones left out. Then put the chosen events in the order the style tells them.
+- Take the `must` events first, then the events with the highest scores, until a Short has at most 12 and each has about two
+  spoken lines. Never fill the length with events: the words that lead from one event to the next need room too. The events with
+  the lowest scores are left out. Then put the chosen events in the order the style tells them.
+- Before you write a scene, write the chain of all chosen events into the story file, one line for each step: `E2 -> E4 · <who did
+  the second thing, and what of the first made them do it> · "<the note's own words that say so>"`. Where you cannot fill the
+  middle part, open the source again and search for the step between, since a short note often left it out. When there is none,
+  take one of the two events out, or put it where something leads to it. ❌ "The guard gave him his keys back. The guard's wife had
+  cried." ✅ The source, opened again, holds the guard's reason ("I locked you in to save your life"), and the scene stands on it.
 - For each scene write the story in a few plain sentences: what happens, what it changes, and what it leaves open for the
   next scene. The scriptwriter turns these sentences into the spoken words, so a scene that only names its events is not
   finished.
@@ -353,8 +360,11 @@ note for that, the words are missing it: say what happened first, and what it me
     "Her landlord heard the piano, and gave her a week to sell it. So she moved to her aunt in Vienna, who had room for it."
     The owner, of such a jump: "No relationship between the broken teeth and going to usa";
   - `question`: the sentence before makes the viewer ask, and this one answers;
-  - `contrast`: this one goes against the sentence before, as the facts do;
-  - `goes_on`: the same person or thing goes on, for a reason the viewer knows.
+  - `contrast`: this one goes against the sentence before, as the facts do, and the listener hears it by a word of the sentence
+    itself ("but", "still", "only", "never");
+  - `goes_on`: the same person or thing goes on, for a reason the viewer knows. Never at the first sentence of a scene, where it is
+    a jump: the person's name alone leads nowhere. ❌ "The fire haunted Ann all her life." New scene: "Ann joined the navy." ✅
+    "The fire haunted Ann all her life. She could not stay in the town where it had burned, so at eighteen she joined the navy."
   `goes_on` is the weakest link: after two in a row, the next line has a cause, a question or a contrast, or one of the
   three goes.
   A year, "then", "later" or "also" is none of them. Nor is a word that both sentences hold with another meaning ("her own
@@ -373,7 +383,8 @@ note for that, the words are missing it: say what happened first, and what it me
 
 Then run `mvs check-script <the script file>`. It counts what a program can count: the thread, peak, choice, turn and open
 lines, a source for every line, link words that do not stand in the line before, a `cause` with no `because:`, sentences over 15 words, two lines in a row
-that open on a time, three `goes_on` links in a row, the length, and each line that another finished video of the same person
+that open on a time, three `goes_on` links in a row, a scene that opens with one, a contrast no word says, more than 12 events in a
+Short, the length, and each line that another finished video of the same person
 says too. Mend until it names nothing. **Why:** 13 rounds of the words rule check on two scripts found 67 broken rules, and 41 were
 of four kinds: a claim stronger than its source (17), what a program can count (11), reported words with no word on when they
 were said (7) and a pointing word with nothing to point at (6). Each round cost a fresh checker's whole reading.
@@ -1080,9 +1091,20 @@ you found: the scene, the old words, what was wrong, the new words.
   round before had cut for saying a fact twice, and a sentence cut as weak came back as a fix.
 - It writes `words-rule-check.md`, one line per finding: `broken · <the rule: its number, or the file and its part> ·
   <scene> · <the words> · <why they break the rule>`, a `warning` line in the same shape for a rule it cannot settle, and
-  the count of rules broken last. The voice is made only at 0. A rule it cannot settle from the words alone (what the
-  picture shows) is left to your own look at the built video. **Why:** of the 13 rules a Short's built video broke, 7 were in
-  its words alone, and each cost a whole build to find.
+  the count of rules broken. A jump is always `broken`, never a `warning`: a line that follows "only loosely", a link the note does
+  not hold, a change of scene with nothing that leads over it, and years nothing is said about. "The note has no link" and "the
+  length leaves no room" excuse none: the fix says the step between, or takes one of the two events out and gives its words to the
+  others. A rule it cannot settle from the words alone (what the picture shows) is left to your own look at the built video. **Why:**
+  of the 13 rules a Short's built video broke, 7 were in its words alone, and each cost a whole build to find.
+- **It ends the file with a hearing of the final words, `## Last hearing`.** Once 0 rules are broken, it copies out the final
+  spoken lines alone, with no source, link or note, and tells them to itself in order, as one friend telling another. Then it
+  writes one row for each line, the first line and the question too: `| <line> | <what in the line before made you expect this one, in
+  a listener's words> | yes or no |`. A name, a year or "he goes on" is a `no`, and so is an answer you know only from the note. For
+  the first line of a scene, it writes the question the scene before left it with, and says `yes` only when this line answers that
+  question or says why the story turns away from it. The voice is refused while a line has no row or a `no`. A line changed after the
+  hearing is heard again with all others. ❌ `| 6 | the same man goes on | yes |` for "Ann joined the navy" after her brother's
+  death. The owner, of a script that ended on 0 with three such jumps written down as warnings: "No natural smooth transition / No
+  logical sequence of sentences".
 
 ## Scene review
 

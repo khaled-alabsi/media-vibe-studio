@@ -87,12 +87,46 @@ def test_the_choice_line_stands_in_the_spoken_words_or_says_the_note_holds_none(
 
 
 def test_three_lines_in_a_row_that_only_go_on_are_named():
-    two_list = _find_faults('cause: "only men flew there"', 'goes_on: "only men flew there"')
+    fourth_line = 'catch me." (E2) · goes_on: "with Paul"\n'
+    two_lines = f'{fourth_line}5. She trusted him. (E2) · goes_on: "caught me every time"\n'
+    two_list = _find_faults(fourth_line, two_lines)
     harness.check("two in a row are no fault", two_list == [], str(two_list))
-    changed = (SCRIPT.replace('contrast: "to fly"', 'goes_on: "to fly"')
-               .replace('cause: "only men flew there"', 'goes_on: "only men flew there"'))
-    _check_one_fault("the third is named, across the change of scene",
-                     script_check_service.find_script_faults(script_text=changed), "Scene 2: the night (1962), line 2")
+    _check_one_fault("the third is named", _find_faults(fourth_line, f'{two_lines}6. She flew higher. (E2) · goes_on: "trusted him"\n'),
+                     "Scene 2: the night (1962), line 4")
+
+
+def test_a_new_scene_that_only_goes_on_is_named_defect():
+    # Defect: "It haunted Johnny all his life." was followed, in a new scene, by "Johnny joined the Air Force": the link `goes_on` picked up
+    # his name, every check passed, and the owner heard "No natural smooth transition".
+    # Fix: the first line of a scene answers, causes or contrasts; `goes_on` stands only inside a scene.
+    _check_one_fault("the first line of a scene", _find_faults('cause: "only men flew there"', 'goes_on: "only men flew there"'),
+                     "opens a new scene with a `goes_on` link")
+
+
+def test_a_contrast_that_no_word_says_is_named_defect():
+    # Defect: "In two thousand two, he recorded the song Hurt" stood as a contrast to a sentence on prisoners thirty years earlier.
+    # Fix: a line called a contrast holds a word a listener hears it by.
+    fourth_line = 'catch me." (E2) · goes_on: "with Paul"\n'
+    _check_one_fault("a contrast only the script file knows",
+                     _find_faults(fourth_line, f'{fourth_line}5. She recorded a song. (E2) · contrast: "caught me every time"\n'),
+                     "has no word that says one")
+    for sentence in ("Still, men flew there.", "Women didn't fly there.", "Nobody asked her."):
+        fault_list = [fault for fault in _find_faults("But only men flew there.", sentence) if "no word that says one" in fault]
+        harness.check(f"{sentence!r} says its contrast", fault_list == [], str(fault_list))
+
+
+def test_a_short_that_tells_too_many_events_is_named_defect():
+    # Defect: a Short told 17 events in 25 lines, so no words were left to lead from one to the next; the owner: "No logical sequence of
+    # sentences".
+    # Fix: a Short tells at most 12 events; a long video is not counted.
+    limit = script_check_service.MAX_SHORT_EVENTS
+    most_events = ", ".join(f"E{number}" for number in range(1, limit + 1))
+    fault_list = _find_faults("(E1, E2)", f"({most_events})")
+    harness.check("the most a Short tells passes", fault_list == [], str(fault_list))
+    too_many = f"({most_events}, E{limit + 1})"
+    _check_one_fault("one more is named", _find_faults("(E1, E2)", too_many), f"tells {limit + 1} events")
+    long_list = _find_faults("(E1, E2)", too_many, narration_seconds=900)
+    harness.check("a long video may tell them", long_list == [], str(long_list))
 
 
 def test_a_cause_with_no_spoken_reason_is_named_defect():

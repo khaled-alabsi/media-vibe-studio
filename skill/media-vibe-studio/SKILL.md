@@ -136,7 +136,8 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
      is `agent-context/base/tool-index.md`).
    - **Keep each step's result in `output/<name>/flow/<step>.md`** when the workflow sets `step_files_kept` (every
      style of the concept `who-is` does). `mvs build` refuses the voice while a step before it has no file, or while
-     `flow/words-rule-check.md` does not end on "Rules broken: 0", and refuses the drawing while the scene plan or its check has
+     `flow/words-rule-check.md` does not end on "Rules broken: 0" and on `## Last hearing`, a row for each spoken line that says
+     what leads to it and `yes`, and refuses the drawing while the scene plan or its check has
      none. A new version of a finished video (another voice, another speed) needs none: write that video's file, seen from
      the project's folder, into `flow/version-of.md` (`full/video-3.mp4`). Its voice (`--voice-only`) may be made as soon as that
      video's narration is spoken; its drawing waits for the finished file.
@@ -146,7 +147,8 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
      `Recording of the person: none, searched <places and words>`.
    - **Count the script before anybody reads it:** `mvs check-script <script.md>` names a missing thread, peak, choice, turn
      or open line, each line with no source, a link that is not in the line before, a `cause` link with no spoken reason
-     after `because:`, a sentence over 15 words, two lines in a row that open on a time, three `goes_on` links in a row, a script too long, and a sentence another finished video of
+     after `because:`, a sentence over 15 words, two lines in a row that open on a time, three `goes_on` links in a row, a scene
+     that opens with a `goes_on` link, a contrast no word says, more than 12 events in a Short, a script too long, and a sentence another finished video of
      the same person already says.
    - **A `program` step** is the program's tool, called by you: the voice and the scenes are made and the video joined
      by the build below.

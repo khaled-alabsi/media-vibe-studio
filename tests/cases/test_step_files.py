@@ -16,16 +16,18 @@ STEPS_BEFORE_THE_VOICE = ("quote-hunt", "select-quotation", "timeline-research",
                           "script", "validate-script", "words-rule-check")
 SEARCHED_IN_VAIN = "Recording of the person: none, searched Wikimedia Commons and the Internet Archive for the name"
 STEPS_BEFORE_THE_DRAWING =("scene-plan", "words-against-plan", "draw-sketches")
+HEARING = "## Last hearing\n\n| Line | What leads here | Follows |\n| --- | --- | --- |\n| 1 | the opening | yes |\n"
 
 
 def _write_step_files(step_list: tuple[str, ...],
-                      words_check: str = "Rules broken: 0") -> Path:
+                      words_check: str = f"Rules broken: 0\n\n{HEARING}",
+                      script: str = "done") -> Path:
     """Give me a project folder that holds a file of each named step."""
 
     project_dir = Path(tempfile.mkdtemp())
     (project_dir / "flow").mkdir()
     for step in step_list:
-        text = {"words-rule-check": words_check, "research-enhancement": SEARCHED_IN_VAIN}.get(step, "done")
+        text = {"words-rule-check": words_check, "research-enhancement": SEARCHED_IN_VAIN, "script": script}.get(step, "done")
         (project_dir / "flow" / f"{step}.md").write_text(text, encoding="utf-8")
 
     return project_dir
@@ -65,6 +67,27 @@ def test_a_words_check_with_a_broken_rule_stops_the_voice_defect():
     harness.check("the last count is the one that holds", len(broken_list) == 1 and "5 broken" in broken_list[0], str(broken_list))
     silent_list = _list_refusals(_write_step_files(STEPS_BEFORE_THE_VOICE, "all good"), is_voice_only=True)
     harness.check("a check with no count is refused", len(silent_list) == 1 and "Rules broken" in silent_list[0], str(silent_list))
+
+
+def test_a_line_that_nothing_leads_to_stops_the_voice_defect():
+    # Defect: a checker wrote three jumps of a script down as warnings ("no link", "follows only loosely") and ended on 0 broken rules, so
+    # the voice was made; the owner: "No natural smooth transition / No logical sequence of sentences".
+    # Fix: the check ends on a hearing with one row for each final line, and one line that nothing leads to refuses the voice.
+    script = ("## Scene 1: the farm\n\n1. A saw cut Jack, and he died. (E2)\n2. Johnny joined the Air Force. (E3) · goes_on: \"Jack\"\n")
+
+    def list_for(words_check: str) -> list[str]:
+        return _list_refusals(_write_step_files(STEPS_BEFORE_THE_VOICE, words_check=words_check, script=script), is_voice_only=True)
+
+    missing_list = list_for("- warning · scene 2 · no link\n\nRules broken: 0")
+    harness.check("a check with no hearing is refused", len(missing_list) == 1 and "Last hearing" in missing_list[0], str(missing_list))
+    short_list = list_for(f"Rules broken: 0\n\n{HEARING}")
+    harness.check("a line nobody heard is named", len(short_list) == 1 and "no row for line(s) 2" in short_list[0], str(short_list))
+    jump_list = list_for(f"Rules broken: 0\n\n{HEARING}| 2 | nothing, he is suddenly a soldier | no |\n")
+    harness.check("the jump is named", len(jump_list) == 1 and "leads to line(s) 2" in jump_list[0], str(jump_list))
+    loose_list = list_for(f"Rules broken: 0\n\n{HEARING}| 2 | only his name | loosely |\n")
+    harness.check("a loose link is a jump", len(loose_list) == 1 and "leads to line(s) 2" in loose_list[0], str(loose_list))
+    heard_text = f"Rules broken: 0\n\n{HEARING}| 2 | nothing | no |\n\n{HEARING}| 2 | he carried his guilt with him | yes |\n"
+    harness.check("the last hearing is the one that holds", list_for(heard_text) == [], str(list_for(heard_text)))
 
 
 def test_an_empty_file_is_a_skipped_step():

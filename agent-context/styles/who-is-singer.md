@@ -42,6 +42,13 @@ singer video is published.
   owner: "Something that is stuck on the image, I don't like it. If it's something it show and hide after that in very
   very creative way, it would be nicer."
 
+## Story
+
+- Lead from the life to a song, and from a song back to the life, by what the singer did or wanted, never by the song's year or
+  title. ❌ "It haunted Johnny all his life. Johnny joined the Air Force, and saw a film about Folsom Prison." ✅ "Johnny spoke of
+  his guilt for the rest of his life. He was eighteen when he left the farm for the Air Force. There, he saw a film about Folsom
+  Prison, and it gave him the idea for his song."
+
 ## Scene plan
 
 The parts every video of this style keeps, in this order:

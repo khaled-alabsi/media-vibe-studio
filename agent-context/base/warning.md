@@ -176,7 +176,12 @@ when it is relevant to your work. The constitution's opening says what this file
   eighth time in an opening: "The actor behind him had to learn to laugh" stood there as the surprising fact, three scenes before the
   story that explains it, and six drafts of short sentences had passed the checker with 0 broken rules. The checker had read the whole
   script and its links first, so it knew what the line meant. Give the checker the bare spoken words first and nothing else, and
-  read an opening line as somebody who has heard only that line.
+  read an opening line as somebody who has heard only that line. It came back a ninth time in a singer Short that ended its check on
+  0 broken rules: the checker had written three jumps down as warnings, since the note held no link and the length left no room, and
+  the script told 17 events in 25 lines. The owner: "As always, broken scripts / No natural smooth transition / No logical sequence
+  of sentences". A Short now tells at most 12 events, no scene opens on a link that only goes on, and the voice waits for a hearing
+  in which every line follows. The missing link often stands in the source and not in the note: the jailer who gave a singer his
+  pills back had said why he had locked him up, and the note had dropped it.
 - A bare event slips through a script that was checked sentence by sentence: "he had dinner with twelve soldiers"
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write

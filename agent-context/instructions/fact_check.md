@@ -219,7 +219,8 @@ tickets"). A small word of the paragraphs that the animation drops ("partly", "a
   `missing_step` and `major`. Two sentences you could swap with nothing breaking are thrown facts. The `fix` gives the
   linking words for that animation, never "add a transition". A time or an order alone ("then", "later", "another",
   a year) is no link word: ask what in the sentence before leads to this one, and refuse the sentence whose only answer
-  is that it happened next.
+  is that it happened next, or that the same person goes on. Never file such a jump as `minor`, and never excuse it because the
+  sources hold no link or the length leaves no room: the `fix` then takes one of the two events out.
 - **Check that every event is told whole and every named thing is explained.** An event a viewer cannot picture (an
   injury, a fight, a part taken over, with nothing on how it happened or what was taken over), and a work, a role, a
   prize or a group named with no words on what it is or is about, is an `unclear_step` and `major`. The `fix` gives the
