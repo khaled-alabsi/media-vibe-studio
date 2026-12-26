@@ -129,8 +129,6 @@ MARKED_AT_THE_END = {
     "book_pages": ["pages.2", "pages.2.text"],
     "card_quote": ["src", "words"],
     "card_table": ["cards"],
-    "mirror_quote": ["src", "words"],
-    "mirror_table": ["photos.1"],
     "gramophone_quote": ["src", "words"],
     "gramophone_table": ["things"],
     "thread_cloth": ["photos.2", "photos.2.src", "photos.2.items.0", "photos.2.items.0.text", "photos.2.items.1"],

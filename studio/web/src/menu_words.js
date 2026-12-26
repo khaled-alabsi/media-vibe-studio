@@ -130,8 +130,6 @@ const TOOL_ACTION_WORDS = {
   card_quote: {print: "Bring the words up in ink"},
   card_table: {deal: "Deal a card", join: "Lay a card beside it", lean: "Lean it on the other", leave: "Let it slide away", turn: "Turn it over", look: "Go near to a card", fan: "Deal the empty cards",
                reveal: "Turn the empty cards", dim: "Let the daylight go", light: "Bring the daylight back"},
-  mirror_quote: {write: "Write the words on the glass"},
-  mirror_table: {swing: "Swing the mirror to a photo", empty: "Swing to the empty glass", light: "Switch the bulbs on", dim: "Let the bulbs go out"},
   gramophone_quote: {write: "Bring the words up on the sleeve"},
   gramophone_table: {place: "Put a photo or telegram down", stop: "Stop the record and the music", play: "Let the record play on", show_machine: "Show the whole gramophone", show_record: "Go close to the record"},
   book_quote: {mark: "Underline the words"},

@@ -253,7 +253,7 @@ const ITEM_LISTS = {
   film_reel: "frames", year_ruler: "frames", tour_photos: "stops", sketch_strip: "sketches", role_run: "frames", comic_page: "frames", comic_roles: "frames", comic_photo: "photos",
   jewel_necklace: "frames", jewel_roles: "frames", jewel_photo: "photos", popup_life: "frames", popup_roles: "frames", popup_photo: "photos",
   train_life: "frames", train_roles: "frames", train_photo: "photos", highway_life: "frames", highway_roles: "frames", highway_photo: "photos",
-  poster_fold: "photos", poster_tear: "photos", poster_column: "photos", poster_wall: "posters", thread_cloth: "photos", book_pages: "pages", card_table: "cards", mirror_table: "photos", gramophone_table: "things",
+  poster_fold: "photos", poster_tear: "photos", poster_column: "photos", poster_wall: "posters", thread_cloth: "photos", book_pages: "pages", card_table: "cards", gramophone_table: "things",
   sound_bars: "photos", sound_rings: "photos", sound_string: "photos", sound_wave: "songs", spotlight_photo: "spots", brush_photo: "spots",
   sea_shore: "photos", sea_steps: "photos", sea_dawn: "photos", sea_prints: "prints", march_walk: "photos",
   face_tour: "faces", arcade_machine: "games", map: "places", globe: "places", bar_panels: "cases", racing_bars: "items", results_table: "rows",
