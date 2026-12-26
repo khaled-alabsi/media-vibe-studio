@@ -2,10 +2,10 @@
 
 Style: `who-is-actor`
 
-Changes: the look and the tools of five scenes. The whole video is one journey by night train: the roles stand as real things in the
-lit windows of a carriage that rolls past, every photo is a station outside the window that a passing lamp lights, the train itself
-rides through another country between two events, the quote is printed on a paper ticket, and before the death the train goes into a
-tunnel. The flow of the scenes, the words, the voice and the music stay the style's.
+Changes: the look and the tools of up to five scenes. The big departures of the life happen on a night train: the roles stand as real
+things in the lit windows of a carriage that rolls past, a photo is a station outside the window that a passing lamp lights, the train
+itself rides through another country when the actor moves on, the quote is printed on a paper ticket, and before the death the train
+goes into a tunnel. The flow of the scenes, the words, the voice and the music stay the style's.
 
 Atmosphere: a night train under steam. Dark blue country outside, a warm lit carriage, wet platforms, lamps that come near and stay
 behind: quiet, wide and always on the way.
@@ -48,9 +48,11 @@ blurry", and of a train drawn in flat shapes: "The train is very cheap".
 - The scenes are the style's, in its order: the roles (4 seconds, no words), the opening on the actor's photo, the life in
   time order, the quote, the death, the closing question. The first scene is a `train_roles`, which takes the place of the
   style's film strip.
-- Tell the life on journeys of 2 to 8 events. A longer life goes on two of them, one before the quote and one after it.
-- Let each event say where it happened, since the viewer sees the train on its way there: a move to another town or country, a new stage, a
-  first day.
+- The train opens the video and comes back only at its big moments: the departures of the life, the quote and the death. The rest of the
+  life stands on full screen photos ("Scene plan").
+- Tell the departures on one or two journeys of 2 to 4 events each: leaving home, a move to another country, the way to the part everybody
+  knows. Let each of these events say where it happened, since the viewer sees the train on its way there. An event with no departure in
+  it is told on full screen photos.
 - When a film or a recording of the actor may be used, it plays on the style's TV (`screen_recording` with `layout` tv),
   between two of these scenes.
 
@@ -60,8 +62,8 @@ blurry", and of a train drawn in flat shapes: "The train is very cheap".
   one `run` of 4 seconds.
 - The opening on the actor's photo: `train_photo`. One photo of the face, and the name's sign at the very word that says the name. When
   the opening is spoken over more than about 8 seconds, a second photo from another occasion comes at the surprising fact.
-- The life: `train_life`. One photo to an event, `show` on the word that starts the event, each with the year the voice says over it and
-  a `caption` with its place or a name. End the sentence before each `show` with a `hold` of about 1 second, so the train is seen in the
+- A journey: `train_life`, only for events in which the actor leaves for another place. One photo to an event, `show` on the word that
+  starts the event, each with the year the voice says over it and a `caption` with its place or a name. End the sentence before each `show` with a `hold` of about 1 second, so the train is seen in the
   pause. Choose each `ride` by the way to that place: `mills` for an English or an old factory town, `valley` for hills, `river` for a town
   on water, `palms` for a warm coast such as California, `city` for a big city such as New York or London, `desert`, `snow`. Write
   every country the video uses in one list and give none twice, over two journeys too. A photo that stands for less than about 4.5
@@ -72,8 +74,10 @@ blurry", and of a train drawn in flat shapes: "The train is very cheap".
   for each sentence that follows (a friend who spoke of the person, the grave), at most two. A video about a living person has no such
   scene, and no tunnel.
 - The closing question: `depth_photo`, as the concept and the style say.
-- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this taste, and no tool of the comic, the jewel case or the pop-up
-  book look: they read as another video.
+- The scenes between them are full screen photos that slide to the next (`footage_mix` with `how` `slide`), as constitution rule 44, step 5,
+  says.
+- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this taste, and no tool of the comic, the jewel case, the pop-up book,
+  the highway or the poker table: they read as another video.
 - The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this taste.
 
 ## Draw sketches
@@ -91,6 +95,6 @@ blurry", and of a train drawn in flat shapes: "The train is very cheap".
 ## Scene review
 
 - Refuse as `major` a first scene that is not a `train_roles` of at least four things resting on the best known role, a thing a viewer
-  cannot name or one that looks flat, a country the video shows twice, a tunnel anywhere but before the death, a sign or a ticket over a
-  face, a year on a sign the voice does not say, a sign that runs in before its photo is there, and a ticket with any words but the
+  cannot name or one that looks flat, a journey whose events hold no departure, a country the
+  video shows twice, a tunnel anywhere but before the death, a sign or a ticket over a face, a year on a sign the voice does not say, a sign that runs in before its photo is there, and a ticket with any words but the
   speaker's own.
