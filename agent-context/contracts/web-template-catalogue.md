@@ -2990,6 +2990,71 @@ Actions:
 {"template":"set_take","header":"Set take","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"rows":[{"id":"role","label":"Known as","text":"the ship's captain"},{"id":"name","label":"Name","text":"Ada Example","big":true}]},"animations":[{"animation":1,"events":[{"action":"focus","targets":[]},{"action":"slate","targets":[]},{"action":"write","targets":["role"]}]},{"animation":2,"events":[{"action":"write","targets":["name"]},{"action":"clap","targets":[]}]}]}
 ```
 
+## `sheet_farewell`
+
+Use for: the moment the voice tells that the singer the video is about died, in the sheet music look: the portrait is printed on a sheet of music; at `remember` the camera draws back, the portrait pales, and the name and the years are printed under it; at `song` a line of their song is printed under the notes, at `strike` a hand strikes one word of it out and at `write` writes another one over it. Tall video only, once in a video. Needs one photo of the person as the request's picture (`resource:<file>`), a calm portrait. Other light looks have `march_farewell`, `memorial_fade`, dark ones `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a calm portrait at least 1000 px wide; the sheet prints it with the face whole"},"name":{"type":"string","maxLength":28,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it"},"song":{"required":["text"],"description":"a short line of the person's song, or what it says, printed under the notes at `song`; with `out` and `in`, a hand changes one word of it as the person did","properties":{"text":{"type":"string","maxLength":26,"description":"the line as it was first sung, three to five words"},"out":{"type":"string","maxLength":12,"description":"one word of `text`, written as it stands there; it needs a `strike` event"},"in":{"type":"string","maxLength":12,"description":"the word the person sang in its place; it needs a `write` event"}}}}}
+```
+
+Ids:
+
+Actions:
+- `remember` (targets: none): the camera draws back from the face to the whole sheet, the portrait pales, and the name and the years are printed under it, all in about two and a half seconds. Put it on the words of the death
+- `song` (targets: none): the line is printed under the notes in half a second. Put it on the word that names the song
+- `strike` (targets: none): a line of ink goes through the word `out` in half a second. Put it on the words that say it was changed
+- `write` (targets: none): the word `in` is written over the struck one in under a second. Put it on the words that say the new line
+
+```json
+{"template":"sheet_farewell","header":"Sheet farewell","web_data":{"src":"sample:example-later.jpg","name":"Ada Example","born":1931,"died":2019,"song":{"text":"my home and you","out":"and","in":"is"}},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":2,"events":[{"action":"song","targets":[]}]},{"animation":3,"events":[{"action":"strike","targets":[]},{"action":"write","targets":[],"at":0.4}]}]}
+```
+
+## `sheet_quote`
+
+Use for: a singer's or musician's own words in the sheet music look: the portrait is printed on a sheet of music, the camera is close on the face while the narrator leads in to the words and draws back at `open`; at `write` the words are written in blue ink between the staves while the voice speaks them, then the name is printed under the portrait. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `march_quote`, `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote.
+
+`web_data` shape:
+
+```json
+{"required":["src","lines"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words, at least 1000 px wide; the sheet prints it with the face whole"},"lines":{"type":"array","minItems":1,"maxItems":5,"description":"the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks, cut where a speaker would take a breath: three to five words to a line","items":{"type":"string","maxLength":28}},"who":{"type":"string","maxLength":30,"description":"the name of the person who said the words"}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the camera goes from the face to the whole sheet in about two seconds. Put it on the last words before the quotation
+- `write` (targets: one of the names words and who): `words`: the lines are written one after the other over the time the voice speaks them, so put it at the start of the animation that speaks them; `who`: the name is printed under the portrait
+
+```json
+{"template":"sheet_quote","header":"Sheet quote","web_data":{"src":"sample:example-photo.jpg","lines":["I would do","it all again."],"who":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"write","targets":["words"]}]},{"animation":3,"events":[{"action":"write","targets":["who"]}]}]}
+```
+
+## `sheet_secret`
+
+Use for: a singer or musician who hid something, in the sheet music look: a printed sheet of music lies on a wooden table in daylight with the person's portrait on it; the camera is close on the face first and draws back at `open`; a title and a name are printed onto the sheet (`title`, `name`), and at `reveal` warmth goes over the space between two staves and brown handwriting comes up that was not there before. For the opening, and once more for the moment the secret is told. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `march_rise`, `poster_print`, and in the dark `stage_bar`.
+
+`web_data` shape:
+
+```json
+{"required":["src","secrets"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a portrait at least 1000 px wide; the sheet prints it with the face whole"},"title":{"type":"string","maxLength":24,"description":"the song, as the voice says it; it needs its own `title` event"},"name":{"type":"string","maxLength":28,"description":"the person's name under the portrait, as the voice says it; it needs its own `name` event"},"secrets":{"type":"array","minItems":1,"maxItems":3,"description":"what was hidden, one line between two staves each, in the order the voice says them: short words the voice says in this scene","items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","maxLength":24,"description":"the hidden words as a hand wrote them; they need their own `reveal` event"}}}}}}
+```
+
+Ids:
+- secret: secrets[].id
+
+Actions:
+- `open` (targets: none): the camera goes from the face to the whole sheet in about two seconds. Put it early in the first sentence; left out, it draws back in time for the first words on the sheet
+- `title` (targets: none): the title is printed at the head of the sheet in half a second. Put it on the words that say it, at least 1.5 seconds after `open`
+- `name` (targets: none): the name is printed under the portrait in half a second. Put it on the word that says it
+- `reveal` (targets: one hidden line's id): a warm light goes along the space between two staves in about a second and a half, and the named line comes up in brown handwriting behind it and stays. Put it on the first word that says it
+
+```json
+{"template":"sheet_secret","header":"Sheet secret","web_data":{"src":"sample:example-photo.jpg","title":"Home Again","name":"Ada Example","secrets":[{"id":"secret","text":"the airfields"}]},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"title","targets":[]},{"action":"name","targets":[],"at":0.5}]},{"animation":3,"events":[{"action":"reveal","targets":["secret"]}]}]}
+```
+
 ## `sketch_strip`
 
 Use for: the opening of a biography, or the moment right after it, that runs over the person's best known roles and scenes as sketches: a film strip of all the sketches runs up the frame and slows to stop on one (`run`). Needs three to twenty sketches among the request's pictures (`resource:<file>`), drawn for the video by the image model with every person seen from the back and generic scenes: the prompts never name the person, a character, a film, a ship, a uniform or a logo. For photos told one after another in time use `film_reel`.

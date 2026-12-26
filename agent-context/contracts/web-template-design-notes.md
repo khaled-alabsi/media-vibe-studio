@@ -611,6 +611,23 @@
 - Two or three rows at most, the name last and `big`. The burned-in subtitles show every spoken word, so keep a row to the few words that name the thing.
 - Use it once in a video, for the opening on the person's photo; it has no zoom of its own beyond a slow push in.
 
+## `sheet_farewell`
+
+- Choose a calm portrait a family could put on the funeral card.
+- Leave `out` and `in` away when the person never changed the song; the line then stands as it is.
+- Give the scene at least 2 seconds after the last word, so it can be read.
+
+## `sheet_quote`
+
+- The whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.
+- Four lines read best; no line holds a single small word such as `the`.
+
+## `sheet_secret`
+
+- The hidden writing is the meaning of this look: use it only for a person whose story holds something hidden in the music, and at most twice in a video.
+- Give the scene at least 2 seconds after the last hidden line, so it can be read.
+- The notes are a waltz made for the program, nobody's song.
+
 ## `sketch_strip`
 
 - Draw the sketches before the scene, one per best known role or scene, in one style. Write each prompt as a generic scene with every person seen from the back: "seen from behind, an older bald man in a plain dark uniform of an invented design on the command deck of an invented starship", never the person's name, a character's, a film's or a logo.
