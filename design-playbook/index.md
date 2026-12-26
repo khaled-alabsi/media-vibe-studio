@@ -12,6 +12,9 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | --- | --- | --- |
 | [Sport film of photos](sport-film-of-photos.md) | One athlete in pictures that look like photos, cut on the beat: his steps fall on the kick, and the light behind him plays the song | Dead Straight Road |
 | [Giant athlete before fire](giant-athlete-before-fire.md) | A giant hooded athlete who breathes before a wall of fire whose flames play the song, and whose eyes turn red on the drop | Ghost in the Gym |
+| [Endless fractal dive](endless-fractal-dive.md) | One uncut flight into a world of folded forms in which the same world opens again and again | Endless Door |
+| [Living sketchbook](living-sketchbook.md) | A sketchbook on a desk whose drawings dance, draw themselves and stand up from the page | Two Left Feet |
+| [Burning motorcycle race](burning-motorcycle-race.md) | Three motorcycles with wheels of fire race through a night city that lights up on the beat | Street Fire |
 
 ## Add a design
 
