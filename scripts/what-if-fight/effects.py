@@ -98,9 +98,10 @@ def _find_view(shot: str,
         return _circle(target, PORTRAIT_DEGREES * forward, 1.7, target.z + 0.02), target
     if shot == "faceoff":                                  # the two eye to eye, both whole
         return _circle(middle, 0.0, 3.8, 1.0), middle
-    if shot == "stance":
+    if shot == "stance":                                   # `point` the middle between the two, so neither leaves the frame
         swing = math.sin(t * 2 * math.pi / STANCE_PERIOD_S)
-        return _circle(middle, -30 + 9 * swing, 3.65, 0.74), middle
+        target = Vector((point.x, 0.0, middle.z))
+        return _circle(target, -30 + 9 * swing, 3.8, 0.74), target
     if shot == "side":                                     # a punch from the side, both heads in the frame
         target = Vector((0.0, -0.05, 1.22 - 0.04 * share))
         return _circle(target, (-10 + 6 * share) * forward, 3.55 - 0.45 * share, 1.14), target

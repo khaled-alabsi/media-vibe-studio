@@ -318,7 +318,8 @@ class Fight:
             self._light_faces()
             self.effects.draw(since=-1.0, point=Vector((0, 0, 0)), forward=1)
             self.shot = "stance"
-            effects.place_camera(camera=self.camera, shot="stance", share=0.0, point=Vector((0, 0, 0)), forward=1, since=-1.0,
+            sparrow, tower = (fighters.find_joint(fighter, "spine_02") for fighter in self.fighter_dict.values())
+            effects.place_camera(camera=self.camera, shot="stance", share=0.0, point=sparrow.lerp(tower, 0.5), forward=1, since=-1.0,
                                  t=film_second)
             return
         attack, answer = moves.ATTACKS[blow["attack"]], moves.ANSWERS[blow["answer"]]
