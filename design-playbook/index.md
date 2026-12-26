@@ -63,6 +63,8 @@ song, then take or build a design in it.
 | [Old shoes round the world](old-shoes-round-the-world.md) | Two worn canvas shoes walk round a world of scraps on a table, as in a stop motion film | Kaputte Schuhe |
 | [Bronze hands that play the storm](bronze-hands-that-play-the-storm.md) | Two giant hands of bronze rise from the ice, hold a thunderstorm and pluck its lightning like strings | Thunder in My Hands |
 | [Wild horses between two lands](wild-horses-between-two-lands.md) | A herd of wild horses falls upwards from one land to another that hangs over it as its sky | Gravity Is a Rumour |
+| [Desert of ten thousand mirrors](desert-of-ten-thousand-mirrors.md) | Old mirrors stand in the dunes of a night desert, each with another moon in it, and turn on the beat like a shoal | Moon in a Mirror |
+| [Engine that builds itself from junk](engine-that-builds-itself-from-junk.md) | In a scrapyard an engine pulls thrown-away pieces to itself on the beat and turns from rust to chrome | Spit and Chrome |
 | [House that dances](house-that-dances.md) | An old house seen cut open at night in which every thing plays in the band, until the whole house jumps | Lauter |
 
 ### Actor videos
