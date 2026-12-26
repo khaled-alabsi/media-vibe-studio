@@ -9,7 +9,7 @@ Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: `film-reel`, the
 is written here, on black with the film strip and the reel, `film-set`, a light look set on a film set in
 daylight, with its own tools for five scenes, `comic`, the life as a printed comic page, with its own tools for six
 scenes, `jewel-case`, the life as a necklace on violet velvet, with its own tools for six scenes, `pop-up-book`, the
-life as the falling pages of a paper book, with its own tools for six scenes, `night-train`, the life as a journey by
+life as the falling pages of a paper book, with its own tools for six scenes, `night-train`, the big departures of the life on a
 steam train through the night, with its own tools for five scenes, `highway`, the life as a motorcycle ride past billboards in the
 desert, with its own tools for five scenes, and `poker-table`, the big moments of the life on a card table in an old saloon, with its own
 tools for six scenes (`agent-context/tastes/who-is-actor/`).
