@@ -21,6 +21,9 @@ meaning; a composer or songwriter whose words were changed, kept back or written
 Not for: a singer whose life was lived in the open; a march or a public fight; a story of noise, speed, big stages or a quarrel in a band;
 a secret that is only gossip about somebody's body, love or illness.
 
+Example and template: `agent-context/styles/examples/who-is-singer/tastes/sheet-music/` (its `README.md` names the sample, and
+`template/` is the project a new video starts as a copy of).
+
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
 style says of that scene still holds (what it tells, when things come in, which photo to choose).
 

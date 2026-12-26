@@ -1,0 +1,1115 @@
+{
+  "name": "Who is singer, sheet music: template",
+  "kind": "short",
+  "concept": "who-is",
+  "videoStyle": "who-is-singer",
+  "taste": "sheet-music",
+  "tasteReason": "",
+  "language": "en",
+  "style": "black",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "face": "young-woman",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "musicRecordings": [],
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-breakthrough-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-breakthrough-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-breakthrough-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-breakthrough-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-breakthrough-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-own-record-clip.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-risk-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-risk-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-risk-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-risk-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-risk-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-risk-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-risk-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-secret-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-the-thanks-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-the-thanks-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-what-the-singer-built-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-what-the-singer-built-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-late-years-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-late-years-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-late-years-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-late-years-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s11-death-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s12-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-opening",
+      "title": "Opening: the singer's face, then a sheet of music on which a hidden word comes up",
+      "titleIsDefault": true,
+      "context": "The first seconds: the singer's face, the name, the best-known song, and that there was a secret.",
+      "turn": "from a loved song, to a singer with a secret",
+      "template": "sheet_secret",
+      "data": {
+        "src": "resource:template-s01-opening-1.jpg",
+        "title": "Best-Known Song",
+        "name": "Full Name",
+        "secrets": [
+          {
+            "id": "secret-1",
+            "text": "one hidden word"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "The singer's name, the best-known song by its title, and what it tells.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "open",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "name",
+              "targets": [],
+              "at": 0.08
+            },
+            {
+              "action": "title",
+              "targets": [],
+              "at": 0.33
+            }
+          ]
+        },
+        {
+          "words": "What the singer hid, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "reveal",
+              "targets": [
+                "secret-1"
+              ],
+              "at": 0.36
+            }
+          ],
+          "hold": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s02-beginning",
+      "title": "The beginning, on full screen photos that slide",
+      "titleIsDefault": true,
+      "context": "Answers what the opening left open: where the singer comes from, and what the singer wanted to get away from or to reach.",
+      "turn": "from the beginning, to the wish that drives the singer",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-1.jpg",
+            "y": 0.35
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-2.jpg",
+            "x": 0.45
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-3.jpg",
+            "x": 0.5
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-4.jpg",
+            "x": 0.72,
+            "y": 0.4
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "1900"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where and when the singer was born, joined to what the opening left open.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.35
+            }
+          ]
+        },
+        {
+          "words": "The moment of the childhood the wish comes from, and what the singer said of it later.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.36
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.66
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03-breakthrough",
+      "title": "From the first work to the breakthrough",
+      "titleIsDefault": true,
+      "context": "Takes up the wish, and tells the way to the first success.",
+      "turn": "from nobody, to a star",
+      "template": "tour_photos",
+      "data": {
+        "genre": "soul",
+        "stops": [
+          {
+            "id": "stop-1",
+            "src": "resource:template-s03-breakthrough-1.jpg",
+            "place": "City",
+            "from": {
+              "x": 0.35,
+              "y": 0.5
+            },
+            "to": {
+              "x": 0.6,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "stop-2",
+            "src": "resource:template-s03-breakthrough-2.jpg",
+            "place": "City",
+            "from": {
+              "x": 0.55,
+              "y": 0.4
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.45
+            }
+          },
+          {
+            "id": "stop-3",
+            "src": "resource:template-s03-breakthrough-3.jpg",
+            "from": {
+              "x": 0.35,
+              "y": 0.5
+            },
+            "to": {
+              "x": 0.55,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "stop-4",
+            "src": "resource:template-s03-breakthrough-4.jpg",
+            "from": {
+              "x": 0.5,
+              "y": 0.45
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "stop-5",
+            "src": "resource:template-s03-breakthrough-5.jpg",
+            "from": {
+              "x": 0.45,
+              "y": 0.4
+            },
+            "to": {
+              "x": 0.55,
+              "y": 0.4
+            }
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where the work took the singer.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "stop",
+              "targets": [
+                "stop-2"
+              ],
+              "at": 0.72
+            }
+          ]
+        },
+        {
+          "words": "What was different there, in one thing the singer could do.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-3"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the singer did there, and what came of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-4"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "stop",
+              "targets": [
+                "stop-5"
+              ],
+              "at": 0.66
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s04-own-record",
+      "title": "The singer's own record, over a free film on a TV",
+      "titleIsDefault": true,
+      "context": "The success was just told; now the viewer hears the singer's own voice for a moment.",
+      "turn": "from a name, to a voice",
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s04-own-record-clip.mp4",
+        "recording_width": 1280,
+        "recording_height": 720,
+        "layout": "tv",
+        "clip_start": 0,
+        "speed": 1,
+        "film_sound": false
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Why the singer stayed, and which record was made when.",
+          "mood": "neutral",
+          "take": 44,
+          "events": [
+            {
+              "action": "pause",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The exact words heard on the record.",
+          "mood": "neutral",
+          "recording": "resource:template-s04-own-record-clip.mp4@0-3.6",
+          "events": [
+            {
+              "action": "clear",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ],
+          "hold": 2.4
+        }
+      ]
+    },
+    {
+      "id": "s05-the-risk",
+      "title": "How the secret began, step by step on full screen photos",
+      "titleIsDefault": true,
+      "context": "Takes up what the singer owed or wanted, and tells who asked for the secret work.",
+      "turn": "from a star, to somebody with a secret",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s05-the-risk-1.jpg",
+            "x": 0.62
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s05-the-risk-2.jpg",
+            "x": 0.8,
+            "y": 0.4
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s05-the-risk-3.jpg",
+            "x": 0.42,
+            "y": 0.35
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s05-the-risk-4.jpg"
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s05-the-risk-5.jpg",
+            "x": 0.35
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s05-the-risk-6.jpg",
+            "x": 0.52
+          },
+          {
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s05-the-risk-7.jpg",
+            "x": 0.62,
+            "y": 0.6
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "1900"
+          },
+          {
+            "id": "label-2",
+            "text": "City"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When it began, and who asked what of the singer.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.08
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "\"What the singer answered, word for word.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the singer carried, wrote or hid, and how.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.55
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-2"
+              ],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "The moment it could have been found out.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s06-the-secret",
+      "title": "The secret is told: the hidden lines come up on the sheet",
+      "titleIsDefault": true,
+      "context": "Nobody had noticed; now what was hidden, and what it did.",
+      "turn": "from a risk, to what it was good for",
+      "template": "sheet_secret",
+      "data": {
+        "src": "resource:template-s06-the-secret-1.jpg",
+        "secrets": [
+          {
+            "id": "secret-1",
+            "text": "first hidden line"
+          },
+          {
+            "id": "secret-2",
+            "text": "second hidden line"
+          },
+          {
+            "id": "secret-3",
+            "text": "third hidden line"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Who told of it later, what was hidden, thing by thing, and what came of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "open",
+              "targets": [],
+              "at": 0.03
+            },
+            {
+              "action": "reveal",
+              "targets": [
+                "secret-1"
+              ],
+              "at": 0.52
+            },
+            {
+              "action": "reveal",
+              "targets": [
+                "secret-2"
+              ],
+              "at": 0.66
+            },
+            {
+              "action": "reveal",
+              "targets": [
+                "secret-3"
+              ],
+              "at": 0.88
+            }
+          ],
+          "hold": 1.4
+        }
+      ]
+    },
+    {
+      "id": "s07-the-thanks",
+      "title": "How it was thanked, one full screen photo to a sentence",
+      "titleIsDefault": true,
+      "context": "Takes up what the secret did, and tells who honoured the singer and who did not.",
+      "turn": "from a hero, to somebody who is refused",
+      "template": "spotlight_photo",
+      "data": {
+        "light": "none",
+        "photos": [
+          {
+            "src": "resource:template-s07-the-thanks-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s07-the-thanks-2.jpg",
+            "from_animation": 2
+          }
+        ],
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.14,
+            "y": 0.42,
+            "w": 0.7,
+            "h": 0.46,
+            "named_by": "honour"
+          },
+          {
+            "id": "spot-2",
+            "x": 0.36,
+            "y": 0.52,
+            "w": 0.6,
+            "h": 0.42,
+            "named_by": "refused"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What honour the singer got.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.45,
+              "seconds": 1.8
+            }
+          ]
+        },
+        {
+          "words": "Where the singer was refused all the same.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s08-what-the-singer-built",
+      "title": "What the singer made of it",
+      "titleIsDefault": true,
+      "context": "Takes up the refusal, and tells what the singer did against it.",
+      "turn": "from one who was shut out, to one who opens a door",
+      "template": "tour_photos",
+      "data": {
+        "genre": "soul",
+        "stops": [
+          {
+            "id": "stop-1",
+            "src": "resource:template-s08-what-the-singer-built-1.jpg",
+            "place": "Place",
+            "from": {
+              "x": 0.4,
+              "y": 0.5
+            },
+            "to": {
+              "x": 0.55,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "stop-2",
+            "src": "resource:template-s08-what-the-singer-built-2.jpg",
+            "from": {
+              "x": 0.42,
+              "y": 0.5
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What the singer did, where, and what it was to show.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "stop",
+              "targets": [
+                "stop-2"
+              ],
+              "at": 0.3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09-quote",
+      "title": "The singer's own words, written on the sheet",
+      "titleIsDefault": true,
+      "context": "The story the quote belongs to was just told: say what it is about, when and where it was said.",
+      "turn": "from what the singer did, to what the singer says of it",
+      "template": "sheet_quote",
+      "data": {
+        "src": "resource:template-s09-quote-1.jpg",
+        "lines": [
+          "The quote,",
+          "word",
+          "for",
+          "word."
+        ],
+        "who": "Full Name"
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When, where and about what the singer said this.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "open",
+              "targets": [],
+              "at": 0.55
+            }
+          ]
+        },
+        {
+          "words": "\"The quote, word for word.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "write",
+              "targets": [
+                "words"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "write",
+              "targets": [
+                "who"
+              ],
+              "at": 0.6
+            }
+          ],
+          "hold": 1.8
+        }
+      ]
+    },
+    {
+      "id": "s10-late-years",
+      "title": "The late years, one full screen photo to a sentence",
+      "titleIsDefault": true,
+      "context": "Takes up what the quote left open, and leads to the last work.",
+      "turn": "from a loss, to a singer who goes on",
+      "template": "spotlight_photo",
+      "data": {
+        "light": "none",
+        "photos": [
+          {
+            "src": "resource:template-s10-late-years-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s10-late-years-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s10-late-years-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s10-late-years-4.jpg",
+            "from_animation": 4
+          }
+        ],
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.33,
+            "y": 0.24,
+            "w": 0.22,
+            "h": 0.22,
+            "person": true,
+            "note": "1900"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What was lost, when, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "label",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.05,
+              "place": "top_left"
+            }
+          ]
+        },
+        {
+          "words": "Who helped, and how the two knew each other.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What this person did for the singer.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "The last work, with its year, its title and what it is about.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s11-death",
+      "title": "The death: the portrait pales, and one line of the song is changed by hand (only when the singer died)",
+      "titleIsDefault": true,
+      "context": "The last event of the life; only the closing question's own scene may follow.",
+      "turn": "from a singer who sings to the end, to what stays of the song",
+      "template": "sheet_farewell",
+      "data": {
+        "src": "resource:template-s11-death-1.jpg",
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000,
+        "song": {
+          "text": "One line and song",
+          "out": "and",
+          "in": "is"
+        }
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Of what and when the singer died, whom the singer left, and that the song's words were changed.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.1
+            },
+            {
+              "action": "song",
+              "targets": [],
+              "at": 0.56
+            },
+            {
+              "action": "strike",
+              "targets": [],
+              "at": 0.86
+            }
+          ]
+        },
+        {
+          "words": "\"The line of the song, as the singer changed it.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.4
+            }
+          ],
+          "hold": 1.2
+        }
+      ]
+    },
+    {
+      "id": "s12-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "After the death: a pause on the singer's last good photo, then the closing question alone.",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s12-question-1.jpg",
+        "face": {
+          "x": 0.36,
+          "y": 0.18,
+          "w": 0.36,
+          "h": 0.33
+        }
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question to the viewer for the comments.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 2.2
+        }
+      ]
+    }
+  ]
+}
