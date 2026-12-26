@@ -280,6 +280,8 @@ def cmd_build(args: argparse.Namespace) -> int:
                      f"{args.profile_name}, no worker, the presenter is "
                      f"{'a talking face' if args.is_talking else 'a still photo'}")
     args.logger.info(f"  folder : {display_path_utils.render_path(paths.output_root)}")
+    for side_face_line in studio_project_service.list_side_face_notes(project=project, media_dir=media_dir):
+        args.logger.warning(side_face_line)
     state = graph_state.new_run_state(NARRATE_PHASE, FINALIZE_PHASE)
     run_config = {"configurable": {"ctx": ctx}}
     with machine_awake_service.keep_awake():

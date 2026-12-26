@@ -39,6 +39,7 @@ from services import named_award_service
 from services import named_people_service
 from services import photo_cutout_service
 from services import photo_repeat_service
+from services import photo_side_service
 from services import picture_hold_service
 from services import picture_share_service
 from services import quote_face_service
@@ -93,6 +94,7 @@ PHOTO_SWEEPS_KEPT_SETTING = "photo_sweeps_kept"               # a style's design
 RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture and its sound start at most this far apart
 RESOURCE_PREFIX = "resource:"                                  # how a scene names a file of its project, with or without seconds after `@`
 WHOLE_FRAME_CLIP_TOOLS = ("footage_mix",)                      # the tools that play a film clip over the whole frame; a game tool (`screen_recording`, `arcade_machine`) cuts its own area out of a recording
+WHOLE_FRAME_PHOTO_TOOLS = ("footage_mix", "tour_photos", "spotlight_photo", "depth_photo")  # the tools that fill a tall frame with one photo
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
 CODE_DRAWN_CREDIT = "Illustration made by code"  # how a credit starts for a picture an agent drew by code (picture-protocol.md part 4), which never shows a real person
 DRAWING_PROMPT_PASSES = 3                                      # a drawing's prompt is written, then improved twice, before it is drawn
@@ -1825,6 +1827,22 @@ def _find_dive_step_refusal(max_enlarge: float,
     return (f"the picture {picture['id']} ({picture_width} px for {picture['width_km']} km) would be enlarged {enlargement:.1f} times "
             f"before the next one covers the frame, at most {max_enlarge:g}: the next picture, {next_picture['id']}, must show at least "
             f"{needed_km} km across (it shows {next_picture['width_km']} km), or give a picture between the two")
+
+
+def list_side_face_notes(project: dict,
+                         media_dir: Path) -> list[str]:
+    """Give me one console line for each photo that fills a tall video and whose main face stands in the 100 px a phone's player
+    cuts off each side (constitution rule 8); `media_dir` holds the project's pictures. The video is still built."""
+
+    width, height = project["resolution"]
+    if width >= height:
+        return []
+    scene_file_dict = {scene["id"]: _list_resource_files(scene.get("data") or {})
+                       for scene in project["scenes"] if scene.get("template") in WHOLE_FRAME_PHOTO_TOOLS}
+
+    return photo_side_service.list_notes(scene_file_dict=scene_file_dict,
+                                         media_dir=media_dir,
+                                         frame_aspect=width / height)
 
 
 def list_dive_picture_step_refusals(project: dict,
