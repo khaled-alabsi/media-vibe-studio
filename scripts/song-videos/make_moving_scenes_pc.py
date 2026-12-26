@@ -78,11 +78,11 @@ def _build_settings(scene: dict,
 
 
 def write_program_config(config_dir: Path) -> None:
-    """Write WanGP's own config with the folders that hold the weights."""
+    """Write WanGP's own config with the folders that hold the weights and PNG as the form of its pictures."""
 
     config_dir.mkdir(exist_ok=True)
     program_config = json.loads((WANGP_DIR / "wgp_config.json").read_text(encoding="utf-8-sig"))
-    program_config["checkpoints_paths"] = WEIGHT_DIR_LIST
+    program_config.update({"checkpoints_paths": WEIGHT_DIR_LIST, "image_output_codec": "png"})
     (config_dir / "wgp_config.json").write_text(json.dumps(program_config), encoding="utf-8")
 
 
@@ -103,7 +103,8 @@ def run_wangp(file_id: str,
                               errors="replace", check=False)
     clip_list = sorted(clip_dir.glob(f"*{ending}")) if clip_dir.is_dir() else []
     if finished.returncode != 0 or not clip_list:
-        print((finished.stdout + finished.stderr).strip()[-OUTPUT_TAIL_CHARACTERS:], flush=True)
+        last_words = (finished.stdout + finished.stderr).strip()[-OUTPUT_TAIL_CHARACTERS:]
+        print(last_words.encode("ascii", errors="replace").decode("ascii"), flush=True)  # Windows' console cannot print a progress bar's signs
         return False
     shutil.move(str(clip_list[-1]), str(folder / f"{file_id}{ending}"))
 
