@@ -1,0 +1,877 @@
+{
+ "name": "Annie Oakley: one dollar (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "annie-oakley-tender-guitar",
+ "thread": "A child is promised school and pay, and gets work and beatings; once she has money, she cannot spend it on herself and pays for other children.",
+ "taste": "medals",
+ "tasteReason": "She was a champion with a rifle who gave her money away in secret, and in her last years she had her own gold medals melted down for charity: the medals hang one by one as she wins, and at the end they melt and become coins.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Annie Oakley's portrait with her medals hangs in the show case, and her words come up on the card under it, before anything is said about them.",
+   "turn": "from an unknown voice, to somebody who sees beaten children at every dollar",
+   "template": "medal_quote",
+   "data": {
+    "src": "resource:p01-words.jpg",
+    "words": "If I ever spend one dollar foolishly I see the tear-stained faces of little helpless children, beaten as I was."
+   },
+   "animations": [
+    {
+     "words": "\"If I ever spend one dollar foolishly I see the tear-stained faces of little helpless children, beaten as I was.\"",
+     "mood": "neutral",
+     "hold": 0.8,
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-farm",
+   "title": "Who wrote it, and the farm",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them and why, and then the childhood they come from: the father's death, the poorhouse, the farmer's promise, the work, the night in the snow, the train.",
+   "turn": "from words with no owner, to a child who was promised school and had to run for her life",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "film",
+      "kind": "clip",
+      "src": "resource:1894-film-annie-oakley-archive-copy.mp4",
+      "clip_start": 20.8,
+      "clip_end": 27.4,
+      "crop": {
+       "x": 0.05,
+       "y": 0,
+       "width": 0.484,
+       "height": 1
+      }
+     },
+     {
+      "id": "page",
+      "kind": "photo",
+      "src": "resource:f02-page.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "rifle",
+      "kind": "photo",
+      "src": "resource:f03-rifle.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "winter",
+      "kind": "photo",
+      "src": "resource:f04-winter.jpg",
+      "move": "push_in",
+      "y": 0.7
+     },
+     {
+      "id": "young",
+      "kind": "photo",
+      "src": "resource:f05-young.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "baby",
+      "kind": "photo",
+      "src": "resource:f05-baby.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "school",
+      "kind": "photo",
+      "src": "resource:f06-school.jpg",
+      "move": "push_in",
+      "y": 0.45
+     },
+     {
+      "id": "churning",
+      "kind": "photo",
+      "src": "resource:f07-churning.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "milking",
+      "kind": "photo",
+      "src": "resource:f07-milking.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "asleep",
+      "kind": "photo",
+      "src": "resource:f08-asleep.jpg",
+      "move": "push_in",
+      "y": 0.55
+     },
+     {
+      "id": "snow",
+      "kind": "photo",
+      "src": "resource:f09-snow.jpg",
+      "move": "push_in",
+      "y": 0.7
+     },
+     {
+      "id": "train",
+      "kind": "photo",
+      "src": "resource:f10-train.jpg",
+      "move": "push_in",
+      "y": 0.5
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "The American sharpshooter Annie Oakley wrote these words in Ohio. She died soon after, in nineteen twenty-six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "as I was"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "page"
+       ],
+       "at": 0.52,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "People had asked why she gave money away, and spent so little on herself. She was thinking of her childhood.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "wrote these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rifle"
+       ],
+       "at": 0.18,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "When she was five, her father nearly froze in a blizzard, and died months later. That left the family poor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "her childhood"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "winter"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.77,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "So at nine, Annie lived in the county's poorhouse. A farmer came there for a girl to watch his baby.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "left the family poor",
+      "because": "her mother could not feed her, since his death \"left the family poor\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "baby"
+       ],
+       "at": 0.5,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "He promised her pay and school, so she went with him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "A farmer came there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "school"
+       ],
+       "at": 0.1,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "But she got no pay and no school. She rose at four, to milk, cook and wash.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "pay and school"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "milking"
+       ],
+       "at": 0.48,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "One winter night, she fell asleep over her sewing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "rose at four",
+      "because": "she \"rose at four, to milk, cook and wash\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "asleep"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "The woman of the house hit her, and pushed her out into the snow. She nearly froze before the farmer came home and let her in.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "fell asleep over her sewing",
+      "because": "the woman wanted the work done, and Annie \"fell asleep over her sewing\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "snow"
+       ],
+       "at": 0.3,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "She was there two years. One day, both went out. Annie ran to a train, and a stranger paid her fare.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the farmer came home and let her in"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "churning"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "train"
+       ],
+       "at": 0.5,
+       "how": "slide"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-home",
+   "title": "Home, and the debt",
+   "titleIsDefault": true,
+   "context": "She just ran to a train; now she is home with her mother, and the first money she earns pays her mother's debt.",
+   "turn": "from a child who runs away with nothing, to the one who saves her mother's house",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:g11-home.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:g12-game.jpg",
+      "from_animation": 2
+     }
+    ],
+    "light": "none",
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "At last she got home to her mother, who owed money on the house.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ran to a train"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So Annie hunted birds, sold them, and paid the whole debt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "owed money on the house",
+      "because": "her mother \"owed money on the house\""
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-medals",
+   "title": "The medals",
+   "titleIsDefault": true,
+   "context": "Hunting for her mother's debt taught her to shoot; now each success hangs a medal in the case that stood under her words.",
+   "turn": "from a girl who hunts for a debt, to the best paid star of the show after its owner",
+   "template": "medal_case",
+   "data": {
+    "name": "Annie Oakley",
+    "medals": [
+     {
+      "id": "match",
+      "sign": "target",
+      "silk": "red"
+     },
+     {
+      "id": "wedding",
+      "sign": "rifles",
+      "silk": "green"
+     },
+     {
+      "id": "show",
+      "sign": "star",
+      "silk": "blue"
+     },
+     {
+      "id": "pay",
+      "sign": "laurel",
+      "silk": "white"
+     },
+     {
+      "id": "crowds",
+      "sign": "target",
+      "silk": "red"
+     },
+     {
+      "id": "best",
+      "sign": "star",
+      "silk": "green"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She shot so well that she won a match against a travelling marksman, Frank Butler.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "hunted birds",
+      "because": "hunting had taught her to shoot, \"Annie hunted birds, sold them\""
+     },
+     "events": [
+      {
+       "action": "hang",
+       "targets": [
+        "match"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "Later she married Butler, and they joined Buffalo Bill's Wild West show. Only Buffalo Bill earned more there than Annie.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Frank Butler"
+     },
+     "events": [
+      {
+       "action": "hang",
+       "targets": [
+        "wedding",
+        "show"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "hang",
+       "targets": [
+        "pay",
+        "crowds",
+        "best"
+       ],
+       "at": 0.62
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-secret",
+   "title": "The secret",
+   "titleIsDefault": true,
+   "context": "She just earned more than anybody but the show's owner; now what she did with it: her own late school, and the girls she paid for.",
+   "turn": "from a woman who catches up on her own school, to one who pays for other girls'",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "reading",
+      "kind": "photo",
+      "src": "resource:h15-reading.jpg",
+      "move": "push_in",
+      "y": 0.6
+     },
+     {
+      "id": "class",
+      "kind": "photo",
+      "src": "resource:h16-class.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "girls",
+      "kind": "photo",
+      "src": "resource:h16-girls.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "tent",
+      "kind": "photo",
+      "src": "resource:h17-tent.jpg",
+      "move": "push_in",
+      "y": 0.4
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "But she still longed for school. As a grown woman, she finally went.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "earned more"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reading"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "And she paid for girl after girl to go to school.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "longed for school"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "class"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "girls"
+       ],
+       "at": 0.55,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "She kept that quiet, and she supported whole families too.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "paid for girl after girl"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tent"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-melted",
+   "title": "The medals are melted",
+   "titleIsDefault": true,
+   "context": "She supported whole families in secret; now the case with all her medals comes back once more, because she gives away even these.",
+   "turn": "from the last thing she had won, to money for others",
+   "template": "medal_case",
+   "data": {
+    "name": "Annie Oakley",
+    "coin": "One dollar",
+    "medals": [
+     {
+      "id": "match",
+      "sign": "target",
+      "silk": "red"
+     },
+     {
+      "id": "wedding",
+      "sign": "rifles",
+      "silk": "green"
+     },
+     {
+      "id": "show",
+      "sign": "star",
+      "silk": "blue"
+     },
+     {
+      "id": "pay",
+      "sign": "laurel",
+      "silk": "white"
+     },
+     {
+      "id": "crowds",
+      "sign": "target",
+      "silk": "red"
+     },
+     {
+      "id": "best",
+      "sign": "star",
+      "silk": "green"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Even when she was old and weak, she kept giving. She had her shooting medals melted down for money, and gave it to charity.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "supported whole families"
+     },
+     "events": [
+      {
+       "action": "melt",
+       "targets": [],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "",
+     "seconds": 2.5,
+     "events": [
+      {
+       "action": "coins",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-answer",
+   "title": "Why she wrote it",
+   "titleIsDefault": true,
+   "context": "The medals have become coins for charity; now the narrator says why: the child from the farm.",
+   "turn": "from a hard sentence, to the child behind it",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:k20-profile.jpg",
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "She never forgot the beaten child she had been. That is why she wrote those words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "to charity"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why she wrote them; the words stand under her portrait in the show case once more, and nobody speaks.",
+   "turn": "from her childhood, to one the viewer knows",
+   "template": "medal_quote",
+   "data": {
+    "src": "resource:p01-words.jpg",
+    "words": "If I ever spend one dollar foolishly I see the tear-stained faces of little helpless children, beaten as I was.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 8,
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood in the case once more; now one question to the viewer about the same thing.",
+   "turn": "from her giving, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:q21-older.jpg",
+    "face": {
+     "x": 0.38,
+     "y": 0.09,
+     "w": 0.18,
+     "h": 0.12
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What did you go without as a child, that you now give to others?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "p01-words.jpg",
+   "credit": "Annie Oakley, about 1888 (cut), J. Wood, New York, public domain, https://commons.wikimedia.org/wiki/File:Annie_Oakley_by_J_Wood.jpg"
+  },
+  {
+   "file": "1894-film-annie-oakley-archive-copy.mp4",
+   "credit": "\"Annie Oakley\", film of 1 November 1894 (cut), W. K. L. Dickson and William Heise for Thomas A. Edison, public domain, Library of Congress, https://archive.org/details/loc-film-00694108-annie-oakley"
+  },
+  {
+   "file": "f02-page.jpg",
+   "credit": "\"The Story of My Life\" by Annie Oakley, Victoria Daily Times, 24 December 1926 (cut, on a drawn desk), public domain, https://archive.org/details/victoriadailytimes19261224"
+  },
+  {
+   "file": "f03-rifle.jpg",
+   "credit": "Annie Oakley, 1888 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Annie_Oakley_1888.jpg"
+  },
+  {
+   "file": "f04-winter.jpg",
+   "credit": "George Henry Durrie, \"Hunter in Winter Wood\", 1860 (cut), public domain, https://commons.wikimedia.org/wiki/File:George_Henry_Durrie_-_Hunter_in_Winter_Wood_-_Google_Art_Project.jpg"
+  },
+  {
+   "file": "f05-young.jpg",
+   "credit": "Annie Oakley, 1880s (cut), Baker's Art Gallery, Columbus, public domain, https://commons.wikimedia.org/wiki/File:Annie_Oakley,_Baker%27s_Art_Gallery.jpg"
+  },
+  {
+   "file": "f05-baby.jpg",
+   "credit": "Winslow Homer, \"In Charge of Baby\", 1873 (cut), public domain, https://commons.wikimedia.org/wiki/File:Winslow_Homer_-_In_Charge_of_Baby.jpg"
+  },
+  {
+   "file": "f06-school.jpg",
+   "credit": "Winslow Homer, \"The Country School\", 1871 (cut), public domain, https://commons.wikimedia.org/wiki/File:Winslow_Homer_-_The_Country_School_(1871).jpg"
+  },
+  {
+   "file": "f07-churning.jpg",
+   "credit": "\"A Girl Churning\" after Eastman Johnson, printed 1888 (cut), no known copyright restrictions, https://commons.wikimedia.org/wiki/File:Eastman_Johnson_-_A_Girl_Churning.jpg"
+  },
+  {
+   "file": "f07-milking.jpg",
+   "credit": "Winslow Homer, \"Milking Time\", 1875 (cut), public domain, https://commons.wikimedia.org/wiki/File:Winslow_Homer_-_Milking_Time.jpg"
+  },
+  {
+   "file": "f08-asleep.jpg",
+   "credit": "Albert Anker, \"Sleeping Girl on a Wooden Bench\" (cut), public domain, https://commons.wikimedia.org/wiki/File:Albert_Anker_-_Schlafendes_M%C3%A4dchen_auf_einer_Holzbank.jpg"
+  },
+  {
+   "file": "f09-snow.jpg",
+   "credit": "George Henry Durrie, \"Farmyard in Winter\", 1858 (cut), public domain, https://commons.wikimedia.org/wiki/File:George_Henry_Durrie_-_Farmyard_in_Winter_-_Google_Art_Project.jpg"
+  },
+  {
+   "file": "f10-train.jpg",
+   "credit": "Train at the station of Kingston, Rhode Island, 1875 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Kingston_Rhode_Island_station_1875.png"
+  },
+  {
+   "file": "g11-home.jpg",
+   "credit": "Annie Oakley in a carved chair, 1880s (cut), Baker's Art Gallery, Columbus, public domain, https://commons.wikimedia.org/wiki/File:Annie_Oakley_c1880.jpg"
+  },
+  {
+   "file": "g12-game.jpg",
+   "credit": "Annie Oakley with a rifle and game (cut), J. Wood, New York, public domain, https://commons.wikimedia.org/wiki/File:Annie_Oakley_with_fresh_kill_by_J_Wood.png"
+  },
+  {
+   "file": "h15-reading.jpg",
+   "credit": "Annie Oakley before her tent, Chicago 1893 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Annie-ChicagoWorldsFAir-P.69.73.jpg"
+  },
+  {
+   "file": "h16-class.jpg",
+   "credit": "Arithmetic class, Washington, about 1899 (cut), Frances Benjamin Johnston, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Arithmetic_class,_6th_Division_LCCN2001702346.jpg"
+  },
+  {
+   "file": "h16-girls.jpg",
+   "credit": "Home economics class, Washington, about 1899 (cut), Frances Benjamin Johnston, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Home_economics_class,_2nd_Division_LCCN2001703614.jpg"
+  },
+  {
+   "file": "h17-tent.jpg",
+   "credit": "Annie Oakley in front of her tent, about 1889 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Annie_Oakley_in_front_of_tent_c1889.jpg"
+  },
+  {
+   "file": "k20-profile.jpg",
+   "credit": "Annie Oakley, about 1903 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Annie_Oakley_c1903.jpg"
+  },
+  {
+   "file": "q21-older.jpg",
+   "credit": "Annie Oakley with a gun Buffalo Bill gave her, 1922 (cut), New York World-Telegram, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Annie_Oakley_NYWTS.jpg"
+  }
+ ]
+}

@@ -1,0 +1,824 @@
+{
+  "name": "Quotation, medals: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "concept": "who-is",
+  "videoStyle": "quotation",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "taste": "medals",
+  "tasteReason": "",
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, in the show case",
+      "titleIsDefault": true,
+      "context": "The first seconds: the person's portrait hangs in the show case, and their words come up on the card under it, nothing before them.",
+      "turn": "from an unknown voice, to words the viewer wants explained",
+      "template": "medal_quote",
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "words": "The quotation, word for word: I would rather give it than keep it."
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: I would rather give it than keep it.\"",
+          "mood": "neutral",
+          "hold": 0.8,
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s02-childhood",
+      "title": "Full screen: who said it, and the hard years",
+      "titleIsDefault": true,
+      "context": "The words were just heard; now who said them, where and when, and the hard years they come from.",
+      "turn": "from words with no owner, to a child who was promised something and did not get it",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "clip",
+            "src": "resource:template-s02-childhood-1.mp4",
+            "clip_start": 20.8,
+            "clip_end": 27.4,
+            "crop": {
+              "x": 0.05,
+              "y": 0,
+              "width": 0.484,
+              "height": 1
+            }
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-2.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-3.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-4.jpg",
+            "move": "push_in",
+            "y": 0.7
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-5.jpg",
+            "move": "push_in",
+            "y": 0.4
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-6.jpg",
+            "move": "push_in",
+            "y": 0.5
+          },
+          {
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-7.jpg",
+            "move": "push_in",
+            "y": 0.45
+          },
+          {
+            "id": "shot-8",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-8.jpg",
+            "move": "push_in",
+            "y": 0.4
+          },
+          {
+            "id": "shot-9",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-9.jpg",
+            "move": "push_in",
+            "y": 0.5
+          },
+          {
+            "id": "shot-10",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-10.jpg",
+            "move": "push_in",
+            "y": 0.55
+          },
+          {
+            "id": "shot-11",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-11.jpg",
+            "move": "push_in",
+            "y": 0.7
+          },
+          {
+            "id": "shot-12",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-12.jpg",
+            "move": "push_in",
+            "y": 0.5
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "Who said these words, where, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.52,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the person had been asked. Which time of their life they thought of.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.18,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What happened to the family, at what age. What that left them with.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.77,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Where the person then lived. Who came there, and what for.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.5,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What was promised, and why they went along.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.1,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What they got instead. What a day was like.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-9"
+              ],
+              "at": 0.48,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "One night, and what went wrong.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-10"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What was done to them for it. How it ended.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-11"
+              ],
+              "at": 0.3,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "How long they stayed. How they got away, and who helped.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-8"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-12"
+              ],
+              "at": 0.5,
+              "how": "slide"
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s03-home",
+      "title": "Full screen: the first thing they gave",
+      "titleIsDefault": true,
+      "context": "The person just got away; now they are home, and what they earn first goes to somebody else.",
+      "turn": "from a child with nothing, to the one who helps",
+      "template": "spotlight_photo",
+      "data": {
+        "photos": [
+          {
+            "src": "resource:template-s03-home-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s03-home-2.jpg",
+            "from_animation": 2
+          }
+        ],
+        "light": "none",
+        "spots": []
+      },
+      "animations": [
+        {
+          "words": "Where they came home to, and what was owed there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What they did for it, and what they paid.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s04-medals",
+      "title": "The show case: each success hangs a medal",
+      "titleIsDefault": true,
+      "context": "What they did for others had taught them something; now each success hangs a medal in the case.",
+      "turn": "from somebody nobody knows, to a champion",
+      "template": "medal_case",
+      "data": {
+        "name": "The Person",
+        "medals": [
+          {
+            "id": "medal-1",
+            "sign": "target",
+            "silk": "red"
+          },
+          {
+            "id": "medal-2",
+            "sign": "rifles",
+            "silk": "green"
+          },
+          {
+            "id": "medal-3",
+            "sign": "star",
+            "silk": "blue"
+          },
+          {
+            "id": "medal-4",
+            "sign": "laurel",
+            "silk": "white"
+          },
+          {
+            "id": "medal-5",
+            "sign": "target",
+            "silk": "red"
+          },
+          {
+            "id": "medal-6",
+            "sign": "star",
+            "silk": "green"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What they won first, and against whom, with the full name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "hang",
+              "targets": [
+                "medal-1"
+              ],
+              "at": 0.35
+            }
+          ]
+        },
+        {
+          "words": "Where they went with it. How much they earned there, beside whom.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "hang",
+              "targets": [
+                "medal-2",
+                "medal-3"
+              ],
+              "at": 0.3
+            },
+            {
+              "action": "hang",
+              "targets": [
+                "medal-4",
+                "medal-5",
+                "medal-6"
+              ],
+              "at": 0.62
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s05-secret",
+      "title": "Full screen: what nobody was told",
+      "titleIsDefault": true,
+      "context": "The person just stood at the top; now what they did with it, and told nobody.",
+      "turn": "from somebody who has everything, to somebody who gives",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s05-secret-1.jpg",
+            "move": "push_in",
+            "y": 0.6
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s05-secret-2.jpg",
+            "move": "push_in",
+            "y": 0.5
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s05-secret-3.jpg",
+            "move": "push_in",
+            "y": 0.5
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s05-secret-4.jpg",
+            "move": "push_in",
+            "y": 0.4
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "What they still missed, and how they got it at last.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What they paid for others, again and again.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.55,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "That they kept it quiet, and what else they gave.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s06-melted",
+      "title": "The show case again: the medals are melted",
+      "titleIsDefault": true,
+      "context": "They gave in secret; now the case with all the medals comes back once more, because they give away even these.",
+      "turn": "from the last thing they had won, to money for others",
+      "template": "medal_case",
+      "data": {
+        "name": "The Person",
+        "coin": "One coin",
+        "medals": [
+          {
+            "id": "medal-1",
+            "sign": "target",
+            "silk": "red"
+          },
+          {
+            "id": "medal-2",
+            "sign": "rifles",
+            "silk": "green"
+          },
+          {
+            "id": "medal-3",
+            "sign": "star",
+            "silk": "blue"
+          },
+          {
+            "id": "medal-4",
+            "sign": "laurel",
+            "silk": "white"
+          },
+          {
+            "id": "medal-5",
+            "sign": "target",
+            "silk": "red"
+          },
+          {
+            "id": "medal-6",
+            "sign": "star",
+            "silk": "green"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "That they kept giving, and at what age. What they had done with the medals, and who got the money.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "melt",
+              "targets": [],
+              "at": 0.4
+            }
+          ]
+        },
+        {
+          "words": "",
+          "seconds": 2.5,
+          "events": [
+            {
+              "action": "coins",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s07-why",
+      "title": "Full screen: why the words were said",
+      "titleIsDefault": true,
+      "context": "The medals have become coins for others; now the narrator says why the words of the opening were said.",
+      "turn": "from a hard sentence, to the child behind it",
+      "template": "spotlight_photo",
+      "data": {
+        "src": "resource:template-s07-why-1.jpg",
+        "spots": []
+      },
+      "animations": [
+        {
+          "words": "What this person never forgot. That this is why they said the words of the opening.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s08-words-again",
+      "title": "The words again, still and silent",
+      "titleIsDefault": true,
+      "context": "The narrator has just said why the words were said; they stand in the show case once more, and nobody speaks.",
+      "turn": "from the words as a riddle, to the words understood",
+      "template": "medal_quote",
+      "data": {
+        "src": "resource:template-s08-words-again-1.jpg",
+        "words": "The quotation, word for word: I would rather give it than keep it.",
+        "still": true
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 8,
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s09-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "turn": "from the person's life, to the viewer's own",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s09-question-1.jpg",
+        "face": {
+          "x": 0.38,
+          "y": 0.09,
+          "w": 0.18,
+          "h": 0.12
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    }
+  ],
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-1.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-9.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-10.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-11.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-12.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-home-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-home-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-secret-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-secret-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-secret-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-secret-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-why-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ]
+}
