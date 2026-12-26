@@ -21,6 +21,17 @@ WORD_MARKS_SCRIPT = """
 """
 
 
+# every mark, and the marks a click can reach: a sign that has left the picture is hidden
+SHOWN_MARKS_SCRIPT = f"""
+  const readMarks = () => {{{WORD_MARKS_SCRIPT}}};
+  const all = readMarks();
+  document.querySelectorAll("[data-field]").forEach((element) => {{
+    if (getComputedStyle(element).visibility === "hidden") {{ element.removeAttribute("data-field"); }}
+  }});
+  return {{all, shown: readMarks()}};
+"""
+
+
 def find_frame(tool: str) -> tuple[int, int]:
     """Give me the frame the tool is drawn in: a tall one for a tool made only for tall videos, else a wide one."""
 
@@ -308,15 +319,16 @@ def test_a_page_that_shows_one_item_at_a_time_marks_the_one_on_screen():
     for tool in MARKED_AT_THE_END:
         example = json.loads((TEMPLATES / f"{tool}.contract.json").read_text(encoding="utf-8"))["example"]
         events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"}) for event in example["events"]]
-        cases.append(make_case(tool, example["data"], events, WORD_MARKS_SCRIPT, time=8.7, resolution=find_frame(tool)))
-    for (tool, paths), found in zip(MARKED_AT_THE_END.items(), probe(cases)):
-        if found is None:
+        cases.append(make_case(tool, example["data"], events, SHOWN_MARKS_SCRIPT, time=8.7, resolution=find_frame(tool)))
+    for (tool, paths), marks in zip(MARKED_AT_THE_END.items(), probe(cases)):
+        if marks is None:
             continue
+        found, shown = marks["all"], marks["shown"]
         missing = [path for path in paths if path not in found]
         harness.check(f"{tool} marks what is on screen", not missing, f"no mark for {missing}; marked {sorted(set(found))}")
         first_item = paths[0].rsplit(".", 1)[0] + ".0"
         if first_item not in paths:                                # a page that ends on all its items marks the first one too
-            harness.check(f"{tool} no longer marks its first item", first_item not in found, f"marked {sorted(set(found))}")
+            harness.check(f"{tool} no longer marks its first item", first_item not in shown, f"marked {sorted(set(shown))}")
 
 
 # tool: an action that writes words of its own on the picture

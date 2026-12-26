@@ -79,10 +79,10 @@
 
       return {...picture, faceList, findPlace};
     };
-    const main = {id: "main", field: "src", station: await loadFarewellStation(data.src, "the photo"), start: RIDE_SECONDS, ride: await loadFilm("tunnel")};
+    const main = {id: "main", field: "src", sourceField: "src", station: await loadFarewellStation(data.src, "the photo"), start: RIDE_SECONDS, ride: await loadFilm("tunnel")};
     const photoList = [];
     for (const [number, photo] of (data.photos || []).entries()) {
-      photoList.push({...photo, field: `photos.${number}.src`, station: await loadFarewellStation(photo.src, `the photo ${photo.id}`), start: Infinity, ride: null});
+      photoList.push({...photo, field: `photos.${number}`, sourceField: `photos.${number}.src`, station: await loadFarewellStation(photo.src, `the photo ${photo.id}`), start: Infinity, ride: null});
     }
 
     // 2. The words: the name, the years, the place, each on one line between the side margins.
@@ -149,7 +149,7 @@
         element.style.opacity = String(share);
       });
       const shown = state.stop || main;
-      kit.markField(canvas, shown.field, shown.field);
+      kit.markField(canvas, shown.field, shown.sourceField);
       const wordsBox = words.getBoundingClientRect();
       // what a test or a reviewer reads off the page
       window.trainFarewellState = {time, gone, lampList, rideName: state.rideName, came: state.came, photo: state.stop ? shown.id : null, lightHeight,
