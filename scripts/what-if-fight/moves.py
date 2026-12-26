@@ -78,12 +78,18 @@ ATTACKS = {
         (0.78, {"kick": 1.0, "twist": 62, "bend": -26, "side_bend": -16, "drive": 1.0, "head_turn": -38, "arm_r": 40}),
         (0.94, {"kick": 0.96, "twist": 72, "bend": -26, "side_bend": -16, "drive": 1.0, "head_turn": -40, "arm_r": 40}),
         (1.35, {"chamber": 0.8, "drive": 0.3, "twist": 16}), (1.6, {}), (2.0, {}))},
-    # the last kick: it lands, the other goes down on a knee, and the hand is held out to pull him up
-    "last_kick": {"length": 5.6, "contact": 0.78, "limb": ("foot", "r"), "target": "head", "chamber_at": 0.75, "keys": _keys(
-        (0.0, {}), (0.42, {"chamber": 1.0, "twist": -10, "drive": 0.5}),
-        (0.78, {"kick": 1.0, "twist": 62, "bend": -26, "side_bend": -16, "drive": 1.0, "head_turn": -38, "arm_r": 40}),
-        (0.94, {"kick": 0.96, "twist": 72, "bend": -26, "side_bend": -16, "drive": 1.0, "head_turn": -40, "arm_r": 40}),
-        (1.4, {"chamber": 0.7, "drive": 0.3, "twist": 14}), (1.8, {"f": -0.04}), (2.6, {"f": -0.04}),
+    # the rear hand that puts the other down: the attacker then waits while he gets up
+    "big_cross": {"length": 3.6, "contact": 0.72, "limb": ("hand", "r"), "target": "head", "keys": _keys(
+        (0.0, {}), (0.4, {"twist": -28, "h": -0.08, "arm_r": 10, "drive": 0.15}),
+        (0.72, {"punch_r": 1.0, "twist": 36, "bend": 16, "drive": 1.0, "lead_f": 0.18, "rear_up": 0.03}),
+        (0.95, {"punch_r": 0.9, "twist": 42, "bend": 18, "drive": 1.0, "lead_f": 0.18}),
+        (1.5, {"f": -0.12, "twist": 4}), (3.0, {"f": -0.12}), (3.6, {}))},
+    # the last kick: the lead foot into the front leg above the knee; he goes down, and the hand is held out to pull him up
+    "last_kick": {"length": 5.6, "contact": 0.65, "limb": ("foot", "l"), "target": "thigh", "chamber_at": 0.5, "keys": _keys(
+        (0.0, {}), (0.35, {"chamber": 1.0, "twist": 30, "bend": -6, "drive": 0.4}),
+        (0.65, {"kick": 1.0, "twist": 62, "bend": -14, "drive": 1.0, "head_turn": -40, "arm_l": 14, "arm_r": -10}),
+        (0.82, {"kick": 1.0, "twist": 62, "bend": -14, "drive": 1.0, "head_turn": -40}),
+        (1.3, {"chamber": 0.7, "drive": 0.3, "twist": 14}), (1.8, {"f": -0.04}), (2.6, {"f": -0.04}),
         (3.4, {"punch_r": 0.55, "f": 0.3, "h": -0.14, "bend": 16, "lead_f": 0.3}),
         (4.2, {"punch_r": 0.55, "f": 0.3, "h": -0.14, "bend": 16, "lead_f": 0.3}),
         (5.0, {"punch_r": 0.3, "f": 0.12, "lead_f": 0.12}), (5.6, {}))},
@@ -106,6 +112,13 @@ ANSWERS = {
         (0.14, {"flinch": 0.6, "bend": 24, "side_bend": 8, "h": -0.22, "f": -0.05, "lead_f": -0.14, "lead_up": 0.09}),
         (0.5, {"flinch": 0.3, "bend": 14, "h": -0.14, "f": -0.1, "lead_f": -0.12, "rear_f": -0.1}),
         (0.9, {"h": -0.04, "f": -0.04}))},
+    # he steps in to attack and meets the blow on the way
+    "stopped": {"lands": True, "keys": _keys(
+        (-0.55, {}), (-0.3, {"lead_f": 0.18, "lead_up": 0.08, "f": 0.06}),
+        (0.0, {"f": 0.2, "lead_f": 0.2, "rear_f": 0.04, "arm_r": 10}),
+        (0.14, {"flinch": 0.6, "bend": 26, "h": -0.2, "f": 0.1, "lead_f": 0.02, "rear_f": -0.04, "lead_up": 0.07}),
+        (0.5, {"flinch": 0.3, "bend": 14, "h": -0.14, "f": -0.08, "lead_f": -0.08, "rear_f": -0.1}),
+        (0.9, {"h": -0.04, "f": -0.04}))},
     "block": {"lands": False, "keys": _keys(
         (-0.35, {}), (-0.08, {"arm_l": -20, "arm_r": -24, "nod": 12, "bend": 8, "h": -0.05}),
         (0.12, {"arm_l": -20, "arm_r": -24, "nod": 14, "bend": 2, "f": -0.09, "rear_f": -0.1}),
@@ -122,6 +135,14 @@ ANSWERS = {
     "step_back": {"lands": False, "keys": _keys(
         (-0.4, {}), (-0.02, {"f": -0.34, "rear_f": -0.36, "lead_f": -0.3, "rear_up": 0.02}),
         (0.35, {"f": -0.34, "rear_f": -0.36, "lead_f": -0.32}), (0.95, {}))},
+    # knocked down on one knee, and up again by himself
+    "down": {"lands": True, "keys": _keys(
+        (-0.3, {}), (0.0, {}),
+        (0.16, {"flinch": 0.8, "nod": -28, "bend": -20, "f": -0.18, "rear_f": -0.24}),
+        (0.6, {"flinch": 0.4, "bend": 30, "h": -0.44, "f": -0.24, "rear_f": -0.5, "rear_s": 0.04, "arm_l": 34, "arm_r": 40, "nod": 16}),
+        (1.6, {"bend": 26, "h": -0.44, "f": -0.24, "rear_f": -0.5, "arm_l": 34, "arm_r": 40, "nod": -6}),
+        (2.4, {"bend": 10, "h": -0.1, "f": -0.14, "rear_f": -0.2}),
+        (2.85, {}))},
     # down on one knee, and up again by the winner's hand
     "knee": {"lands": True, "keys": _keys(
         (-0.3, {}), (0.0, {}),

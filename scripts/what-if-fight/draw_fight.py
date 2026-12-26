@@ -41,6 +41,7 @@ SLOW_BEFORE_S, SLOW_AFTER_S, SLOW_RATE = 0.1, 0.12, 0.2   # slow motion: this mu
 TAKEN_AFTER_S = 0.55           # the one hit has visibly taken a blow this long after it arrived
 RANDOM_SEED = 11
 SAMPLES = 24
+HELD_OUT_HAND_M = 0.9          # the height of the winner's hand held out to the other on his knee
 # who is who: the side each faces, the height, the bend of the hips in the stance, how far the hand joint stands behind the fist
 CAST = {
     "sparrow": {"forward": 1, "home_x": -0.58, "height": 1.71, "hip": -0.085, "fist_m": 0.085, "style": "kungfu",
@@ -187,7 +188,8 @@ class Fight:
         if part == "shin":
             point = fighters.find_joint(fighter, "calf_l").lerp(fighters.find_joint(fighter, "foot_l"), 0.4)
         else:
-            point = fighters.find_joint(fighter, "thigh_l").lerp(fighters.find_joint(fighter, "calf_l"), 0.55)
+            point = fighters.find_joint(fighter, "thigh_l").lerp(fighters.find_joint(fighter, "calf_l"), 0.65)
+            return point + Vector((-0.14 * forward, -0.03, 0))        # the foot stops at the cloth over the thigh
 
         return point + Vector((-0.07 * forward, 0, 0))
 
@@ -201,8 +203,9 @@ class Fight:
         forward = attacker["forward"]
         kind, side = attack["limb"]
         # 1. where the other stands as the blow arrives: before any dodge, so a blow that misses goes where he was
-        rest_dict = {blow["by"]: {}, other: {}}
-        self.pose_both(pose_dict=rest_dict, aim_dict={}, since=-1.0)
+        answer = moves.ANSWERS[blow["answer"]]
+        other_pose = moves.blend_keys(answer["keys"], 0.0) if answer["lands"] else {}
+        self.pose_both(pose_dict={blow["by"]: {}, other: other_pose}, aim_dict={}, since=-1.0)
         point = self._find_target_point(name=other, part=attack["target"], forward=forward)
 
         # 2. step the attacker, and move the aim, until the fist or the foot stands on that point
@@ -212,7 +215,7 @@ class Fight:
         for _ in range(6):
             aim = self._build_aim(attack=attack, forward=forward, point=point, aim_at=aim_at)
             pose = {**contact_pose, "f": contact_pose.get("f", 0.0) + step.x, "s": contact_pose.get("s", 0.0) + step.y}
-            self.pose_both(pose_dict={blow["by"]: pose, other: {}}, aim_dict={blow["by"]: aim}, since=-1.0)
+            self.pose_both(pose_dict={blow["by"]: pose, other: other_pose}, aim_dict={blow["by"]: aim}, since=-1.0)
             if kind == "hand":
                 reached = fighters.find_joint(attacker, f"hand_{side}")
                 shoulder = fighters.find_joint(attacker, f"upperarm_{side}")
@@ -242,7 +245,7 @@ class Fight:
             if any("punch_r" in pose for _, pose in attack["keys"]):
                 aim["hands"].setdefault("r", point)
         if kind == "foot" and any("punch_r" in pose for _, pose in attack["keys"]):
-            aim["hands"]["r"] = point + Vector((-0.2 * forward, 0, -0.75))       # the hand held out, waist high
+            aim["hands"]["r"] = Vector((point.x - 0.1 * forward, point.y, HELD_OUT_HAND_M))
 
         return aim
 
