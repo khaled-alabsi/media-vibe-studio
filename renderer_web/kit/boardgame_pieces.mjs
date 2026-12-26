@@ -165,8 +165,8 @@ function layWords(pen, textList, box, tool) {
   throw new Error(`${tool}: the words are too long for the card under the photo: cut them to the strongest sentence`);
 }
 
-// A card of the game, folded like a tent: the person's photo is printed on it, and each word comes up at its moment ([{from}]). Gives {front, wordList,
-// write(second)}; a word's `left`, `base` and `roomWidth` are its place on the card.
+// A card of the game, folded like a tent: the person's photo is printed on it, and each word comes up at its moment ([{from}]). Gives {front, photo: {top,
+// bottom}, wordList, write(second)}; `photo` is the part of the photo on the card, in shares of its height, and a word's `left`, `base` and `roomWidth` are its place on the card.
 export async function buildCard(scene, {src, faceList, textList, momentList, x, y, turn}, tool) {
   const canvas = makeCanvas(PIXELS.wide, PIXELS.high), pen = canvas.getContext("2d"), {edge, gap, pad} = PIXELS, box = {width: PIXELS.wide - 2 * edge, height: PIXELS.photo}, below = edge + box.height + gap;
 
@@ -179,7 +179,8 @@ export async function buildCard(scene, {src, faceList, textList, momentList, x, 
     pen.strokeRect(inset, inset, PIXELS.wide - 2 * inset, PIXELS.high - 2 * inset);
   });
   pen.imageSmoothingQuality = "high";
-  pen.drawImage(...await loadImage(src).then((image) => [image, ...placePhoto({image, faceList, src}, box, {leastPixels: LEAST_PHOTO_PIXELS, place: "on the card"})]), edge, edge, box.width, box.height);
+  const image = await loadImage(src), cut = placePhoto({image, faceList, src}, box, {leastPixels: LEAST_PHOTO_PIXELS, place: "on the card"});
+  pen.drawImage(image, ...cut, edge, edge, box.width, box.height);
   const wordList = layWords(pen, textList, {left: edge + pad, top: below, width: box.width - 2 * pad, height: PIXELS.high - below - edge - 2 * pad}, tool), still = makeCanvas(PIXELS.wide, PIXELS.high);
   still.getContext("2d").drawImage(canvas, 0, 0);
 
@@ -197,7 +198,8 @@ export async function buildCard(scene, {src, faceList, textList, momentList, x, 
   let shown = "";
 
   return {
-    front, wordList: wordList.map((word) => ({...word, left: (word.x / PIXELS.wide - 0.5) * CARD.wide, base: (0.5 - word.y / PIXELS.high) * CARD.high, roomWidth: word.width / PIXELS.wide * CARD.wide})),
+    front, photo: {top: cut[1] / image.naturalHeight, bottom: (cut[1] + cut[3]) / image.naturalHeight},
+    wordList: wordList.map((word) => ({...word, left: (word.x / PIXELS.wide - 0.5) * CARD.wide, base: (0.5 - word.y / PIXELS.high) * CARD.high, roomWidth: word.width / PIXELS.wide * CARD.wide})),
     write(second) {
       const partList = wordList.map((_, k) => clamp(share(second, momentList[k].from, momentList[k].from + WORD_SECONDS))), now = partList.map((part) => part.toFixed(2)).join();
       if (now === shown) {

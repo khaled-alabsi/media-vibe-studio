@@ -93,6 +93,17 @@ def test_the_card_at_the_end_holds_every_word_from_its_first_moment():
     harness.check("all words stand there at once", first["writtenCount"] == first["wordCount"], str(first)[:300])
 
 
+def test_a_large_face_keeps_its_hair_and_its_chin_on_the_card_defect():
+    # Defect: a close portrait stood on the card with its hair cut off at the top, since every face stood at the same height of the cut.
+    # Fix: the larger the face, the lower it stands, until the hair over it is on the card and the chin still is.
+    case = _make_case("boardgame_quote", {**_make_quote(), "src": _write_picture(926, 1396)}, [_event(1, "write")], time=0.0)
+    face = {"x": 0.254, "y": 0.236, "w": 0.484, "h": 0.431}
+    case["timeline"]["data"]["photo_faces"][0]["faces"] = [face]
+    [state] = page_probe.probe([case])
+    harness.check("the hair over the face is on the card", state["photo"]["top"] <= face["y"] - 0.35 * face["h"], str(state["photo"]))
+    harness.check("the chin is on the card", state["photo"]["bottom"] >= face["y"] + face["h"], str(state["photo"]))
+
+
 def test_the_figure_stands_on_the_field_the_voice_speaks_of_and_whole_in_the_picture():
     event_list = [_event(1, "hop", "two"), _event(2, "hop", "sea", "storm"), _event(2, "rival", "sea", at=0.6), _event(3, "show_board"), _event(3, "hop", "home", at=0.5)]
     state_list = page_probe.probe([_make_case("boardgame_trip", _make_trip(), event_list, time=time) for time in (2.4, 5.6, 9.3)])
