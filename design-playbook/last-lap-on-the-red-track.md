@@ -32,8 +32,8 @@ holds what is new in it: a race with a beginning and an end, running steps that 
 
 ## Steps
 
-1. **Write the race as a row of moments** and lay them on the song: she waits on the line, leaps on the first drop, chases the three, hears the bell before the last
-   chorus, tears the ribbon on the last drop, and lies on the track when it is over.
+1. **Write the race as a row of moments** and lay them on the song: she waits on the line, leaps on the first drop, chases the three, hears the bell where it is
+   sung and once more before the solo, tears the ribbon on the last drop, and lies on the track when it is over.
 2. **Draw the sprinter and each moment,** and the empty stadium twice, once with every lane line burning.
 3. **Film seven moving scenes:** the sprint from the side, the sprint from the front, the start, the three rivals, the bell, the ribbon and her face.
 4. **Read the steps off each scene.** Lay the feet of every third frame side by side, and write down the second in which a foot lands.
@@ -48,7 +48,7 @@ holds what is new in it: a race with a beginning and an end, running steps that 
 | Low to high sounds | each lane line is a sound of its own, and its light shoots towards us as far as the sound is loud |
 | The last beats before the first drop | she waits on the line, then leaps up and over the lens |
 | Quiet part | her face, with her eyes on the lens |
-| The bell in the song's last third | a brass bell swings up in two beats and falls back in two |
+| "The bell is ringing, one lap to go", and the breath before the solo | a brass bell swings up in two beats and falls back in two |
 | Last drop | the ribbon tears, and every line burns |
 
 ## Values that worked
