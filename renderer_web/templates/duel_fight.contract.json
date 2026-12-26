@@ -97,7 +97,7 @@
   "example": {
     "data": {"names": [{"id": "quick", "text": "Sparrow"}, {"id": "high", "text": "Tower"}], "stance": {"src": "sample:footage-clip.mp4"},
              "moves": [{"id": "jab", "src": "sample:screen-recording.mp4", "hit_at": 0.5, "done_at": 1.5, "lead": 0.5},
-                       {"id": "kick", "src": "sample:choose-recording.mp4", "hit_at": 0.5, "done_at": 1.5, "lead": -0.6}]},
+                       {"id": "kick", "src": "sample:footage-clip.mp4", "hit_at": 0.5, "done_at": 1.5, "lead": -0.6}]},
     "events": [
       {"animation": 1, "action": "name", "targets": ["quick"]},
       {"animation": 2, "action": "name", "targets": ["high"]},

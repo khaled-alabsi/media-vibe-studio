@@ -38,7 +38,7 @@
     // 1. The print: the name, the years, and the line of the song with the place of the word that is struck out.
     const lowest = song ? STAFF_TOP : NEXT_STAFF - 60, yearsY = lowest - 78, nameY = yearsY - 108;
     const printList = [{id: "name", text: data.name, y: nameY, ...NAME}, {id: "years", text: data.born ? `${data.born} – ${data.died}` : String(data.died), y: yearsY, ...YEARS}];
-    const strikeList = [], writingList = [];
+    const strikeList = [], writingList = [], partList = [];
     if (song) {
       await document.fonts.load(`${SONG.size}px "Libre Caslon Text"`);
       document.fonts.add(await new FontFace("Sheet Print", "url(../../assets/fonts/LibreCaslonText.ttf)").load());
@@ -53,6 +53,10 @@
         }
         pen.font = `${size}px "Sheet Print"`;
         const from = (PAGE.left + PAGE.right - pen.measureText(song.text).width) / 2 + pen.measureText(song.text.split(" ").slice(0, place).join(" ") + (place ? " " : "")).width, to = from + pen.measureText(song.out).width;
+        // the line in parts for the page's checks: the struck word is no word to read any more once another one is written over it
+        const wordList = song.text.split(" ");
+        partList.push(...[{id: "song-before", text: wordList.slice(0, place).join(" "), left: null, right: from - 14}, {id: "song-struck", text: song.out, left: from, right: to},
+                          {id: "song-after", text: wordList.slice(place + 1).join(" "), left: to + 14, right: null}].filter(({text}) => text));
         strikeList.push({id: "strike", from: from - 14, to: to + 14, y: SONG.y - 0.27 * size});
         writingList.push({id: "write", text: song.in, x: (from + to) / 2 - 30 - 0.19 * HAND_SIZE * song.in.length, y: SONG.y - 0.98 * size, size: HAND_SIZE, isWarmed: false});
       }
@@ -62,6 +66,8 @@
       staffList: [...(song ? [{top: STAFF_TOP, line: 1}] : []), {top: NEXT_STAFF, line: 2, isLast: true}],
       photo: {src: data.src, faceList: (data.photo_faces || []).find((one) => one.src === data.src)?.faces || [], top: PHOTO_TOP, bottom: nameY - NAME.size - 32}});
 
+    partList.forEach(({id, left, right}) => { sheet.boxDict[id] = {...sheet.boxDict.song, ...(left === null ? {} : {left}), ...(right === null ? {} : {right})}; });
+
     // 2. One moment of the page. The name comes once the whole sheet is seen.
     const startDict = Object.fromEntries(["remember", "song", "strike", "write"].map((action) => [action, findStart(action)])), nameStart = startDict.remember + 0.62 * OPEN_SECONDS;
     const findState = (moment) => ({
@@ -70,13 +76,15 @@
       shown: {name: comePrint(moment, nameStart), years: comePrint(moment, nameStart + 0.35), song: comePrint(moment, startDict.song), strike: share(moment, startDict.strike, startDict.strike + STRIKE_SECONDS),
               write: share(moment, startDict.write, startDict.write + WRITE_SECONDS)},
     });
-    const fieldDict = {name: "name", years: "died", song: "song.text", write: "song.in"};
-    const placeTexts = addSheetTexts({kit, parent: document.getElementById("texts"), sheet, textList: [...printList, ...writingList].map(({id, text}) => ({id, text, field: fieldDict[id]}))});
+    const fieldDict = {name: "name", years: "died", song: "song.text", "song-before": "song.text", "song-struck": "song.out", "song-after": "song.text", write: "song.in"};
+    const readList = [...printList.filter(({id}) => id !== "song" || !partList.length), ...partList, ...writingList];
+    const isRead = (id, shown) => (id === "song-struck" ? shown.song > 0.97 && !shown.write : shown[id.startsWith("song") ? "song" : id] > 0.97);
+    const placeTexts = addSheetTexts({kit, parent: document.getElementById("texts"), sheet, textList: readList.map(({id, text}) => ({id, text, field: fieldDict[id]}))});
     kit.markField(canvas, "src", "src");
     kit.onSeek((time) => {
       sheet.draw(time, findState);
       const {shown, near, pale} = findState(time);
-      placeTexts((id) => shown[id] > 0.97 && near < 0.01);
+      placeTexts((id) => isRead(id, shown) && near < 0.01);
       window.sheetState = {time, near, pale, shown, faceBoxes: sheet.listFaceBoxes(), wordTop: sheet.findBox({left: 0, right: 1, top: nameY - NAME.size, bottom: nameY}).top};
     });
     const doneDict = {remember: Math.max(PALE_SECONDS, OPEN_SECONDS), song: PRINT_SECONDS, strike: STRIKE_SECONDS, write: WRITE_SECONDS};

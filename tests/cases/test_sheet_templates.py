@@ -91,7 +91,7 @@ def test_each_sheet_contract_and_its_example_hold_together():
 
 
 def test_no_word_stands_on_the_sheet_before_its_event_and_all_stand_at_the_end():
-    last_dict = {"sheet_secret": 4, "sheet_quote": 5, "sheet_farewell": 4}
+    last_dict = {"sheet_secret": 4, "sheet_quote": 5, "sheet_farewell": 5}
     found_list = page_probe.probe([_make_case(tool, READ_WORDS, time) for tool in SHEET_TOOL_LIST for time in (0.1, page_probe.LATE)])
     for number, tool in enumerate(SHEET_TOOL_LIST):
         start, end = found_list[2 * number], found_list[2 * number + 1]
@@ -114,6 +114,17 @@ def test_warmth_brings_up_brown_writing_and_a_quotation_is_written_in_blue():
     harness.check("no brown writing stands on the last line before its warmth", before["brown"] < 30, str(before))
     harness.check("brown writing stands there after it", after["brown"] > 400, str(after))
     harness.check("a quotation is written in blue ink", quoted["blue"] > 400 and quoted["brown"] < quoted["blue"], str(quoted))
+
+
+def test_a_word_written_over_the_struck_one_passes_the_builds_scene_check_defect():
+    # Defect: the build refused every farewell that changes a word of the song, since the new word stands over the struck one.
+    # Fix: the page names the line in parts, and the struck word is no word to read any more once another one is written over it.
+    case = _make_case("sheet_farewell", READ_WORDS, page_probe.LATE)
+    finding_list = page_probe.find_scene_check_findings(timeline=case["timeline"], style=case["style"])
+    overlap_list = [finding.detail for finding in finding_list if finding.code == "TEXT_OVERLAP"]
+    harness.check("the scene check names no word over another one", overlap_list == [], str(overlap_list))
+    [found] = page_probe.probe([case])
+    harness.check("the words round the struck one still stand to be read", {"song-before", "write", "song-after"} <= set(found["shown"]), str(found["shown"]))
 
 
 def test_the_portrait_pales_and_a_word_to_strike_out_must_be_in_the_line():
