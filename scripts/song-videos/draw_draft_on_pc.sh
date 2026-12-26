@@ -34,11 +34,12 @@ done
 ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist $studies\\temp\\$effect mkdir $studies\\temp\\$effect" > /dev/null
 mkdir -p "temp/$effect"
 
-# 2. The drawing; the full drawings on this card go on whatever happens
+# 2. The drawing; the full drawings this draft pauses go on whatever happens, and those that stood still before it stay so
 name="RTX 5060"
 [ "$card" = "3060" ] && name="RTX 3060"
-bash "$here/pause_drawing.sh" "card-$card" < /dev/null || exit 1
-trap 'bash "$here/pause_drawing.sh" "card-$card" resume < /dev/null' EXIT
+pause_answer=$(bash "$here/pause_drawing.sh" "card-$card" < /dev/null) || { echo "STOPPED: the drawings on the card were not paused: $pause_answer"; exit 1; }
+printf '%s\n' "$pause_answer"
+case "$pause_answer" in *PAUSED:*) trap 'bash "$here/pause_drawing.sh" "card-$card" resume < /dev/null' EXIT ;; esac
 ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d $studies & del /q temp\\$effect\\draft*.mp4 2>nul & set PATH=%PATH%;C:\\Users\\Khale\\AppData\\Local\\Microsoft\\WinGet\\Links& $videos\\node\\node.exe song_visualizer\\render_visualizer.mjs --song $videos\\$song.flac --features $videos\\input\\$song.json --scenes $effect --card \"$name\" --smear 2 --output temp\\$effect\\draft.mp4" 2>&1 | tr -d '\r' | tail -3
 
 # 3. The phone's copy and the sheets
