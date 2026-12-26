@@ -1,6 +1,6 @@
 {
   "template": "medal_quote",
-  "hint": "A person's own words come up on a printed card under their photo, in the show case that later holds their medals",
+  "hint": "A person's own words come up on a printed card under their photo, in a show case for medals",
   "use_for": "the opening of a video that starts on a person's own words, in the medal look: an open show case of dark wood and blue velvet stands on a table in the sun, the person's photo hangs in it as a print, and each word comes up on the card under it while the voice says it. For a person who won medals or prizes and what they did with them. No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For a person whose story has no medals use `transcript_quote`",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
   "data_schema": {

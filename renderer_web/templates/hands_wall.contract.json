@@ -1,6 +1,6 @@
 {
   "template": "hands_wall",
-  "hint": "Photos hang in frames on the wall of a home, and the shadows of hands under them say what the voice tells",
+  "hint": "Photos hang in frames on a wall, and the shadows of hands under them say what the voice tells",
   "use_for": "a part of the story of a person who said much without words, in the look of the speaking hands: the person's photos hang in wooden frames on the papered wall of a home in the morning sun, the viewer goes along the wall from photo to photo, and under a photo the shadows of hands come up and say what the voice tells: two hands speak and spell a name, they stiffen, a child's hand comes to them, two hands make a bird, one hand shows one or two fingers, a hand sinks. For a silent actor, a mime, a dancer, a deaf person or a child of deaf parents. Subtitles stand under it. Tall video only. Needs one to five photos as the request's pictures (`resource:<file>`). A sentence that says nothing of hands, touching or silence gets a photo and no hand",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
   "data_schema": {

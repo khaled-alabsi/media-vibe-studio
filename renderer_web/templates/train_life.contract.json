@@ -1,6 +1,6 @@
 {
   "template": "train_life",
-  "hint": "A life as a journey by night train: each event is a station outside the window, its photo in a lamp's light",
+  "hint": "A life as a journey by night train: each event is a station, its photo in a lamp's light",
   "use_for": "the events of a life or of one part of it in time order, one photo to an event, in the night train look: every event is a station whose photo fills the window in the light of its lamp, with its year on an enamel sign that hangs from above and its place on a second sign under it; at each `show` the next photo comes over the one before in the light of the next lamp. The train itself is not seen here: in this look it rides past once in a video, at the death (`train_farewell`). Tall video only. Needs two to eight photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one. In the jewel case look use `jewel_necklace`, in a paper look `popup_life`, in a light look `year_ruler`, in the comic look `comic_page`, in a dark look with no train `film_reel`",
   "data_schema": {
     "type": "object",

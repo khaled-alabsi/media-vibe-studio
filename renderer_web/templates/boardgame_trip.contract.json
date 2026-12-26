@@ -1,6 +1,6 @@
 {
   "template": "boardgame_trip",
-  "hint": "A person's journey on a real old board game: their paper figure hops from field to field, a rival comes, a storm rocks the board",
+  "hint": "A person's journey on a real old board game: a paper figure hops on, past a rival and a storm",
   "use_for": "a part of the story of a person whose life turns on a journey, a race or a promise with a date, in the board game look: a real old board game lies on a table by a window, and a paper figure of the person on a wooden foot hops from field to field as the voice tells the way. A blue pawn is the one who races them, a storm darkens the room and rocks the board, and the viewer can go back until the whole way is seen. Subtitles stand under it. Tall video only. Needs a picture of a board that fits the story and a cut-out figure of the person as the request's pictures (`resource:<file>`). For the steps of a process use `board_path`; for a journey on a real map use the map tools",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
   "data_schema": {

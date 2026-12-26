@@ -6,6 +6,9 @@ Changes: the look and the tools of the words, of the story's big moments and of 
 the wall of a home, and the shadows of hands on that wall say what was said without a voice. The order of the parts, the words, the
 voice and the music stay the style's.
 
+Example and template: `agent-context/styles/examples/quotation/tastes/speaking-hands/` (its `README.md` names the sample, and `template/` is
+the project a new video starts from).
+
 Atmosphere: a home in the morning. Sun falls through a window on old wallpaper with small flowers, wooden frames hang on it, and somebody
 you do not see stands in the light and moves the hands.
 
