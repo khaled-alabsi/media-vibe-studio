@@ -14,6 +14,7 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Player in the empty arena](player-in-the-empty-arena.md) | A basketball player trains alone in photos and short moving scenes: the ball hits on the beat, and lamps on the empty seats play the song | Nobody Claps |
 | [Lifter in the thunderstorm](lifter-in-the-thunderstorm.md) | An old weightlifter alone in a factory hall: the barbell crashes on the beat, and the storm lights the windows as far as the sound reaches | Chalk and Thunder |
 | [Last lap on the red track](last-lap-on-the-red-track.md) | A sprinter runs the last lap at dusk: her steps land on the beat, and the lines of the lanes light up as far as the sound reaches | Last Lap |
+| [Runner up the moon stairs](runner-up-the-moon-stairs.md) | A hooded woman runs up an endless stairway to the moon: every step is a sound, and its line of light is as long as the sound is loud | Wolf on the Stairs |
 | [Giant athlete before fire](giant-athlete-before-fire.md) | A giant hooded athlete who breathes before a wall of fire whose flames play the song, and whose eyes turn red on the drop | Ghost in the Gym |
 | [Endless fractal dive](endless-fractal-dive.md) | One uncut flight into a world of folded forms in which the same world opens again and again | Endless Door |
 | [Living sketchbook](living-sketchbook.md) | A sketchbook on a desk whose drawings dance, draw themselves and stand up from the page | Two Left Feet |
