@@ -85,14 +85,14 @@ ATTACKS = {
         (0.95, {"punch_r": 0.9, "twist": 42, "bend": 18, "drive": 1.0, "lead_f": 0.18}),
         (1.5, {"f": -0.12, "twist": 4}), (3.0, {"f": -0.12}), (3.6, {}))},
     # the last kick: the lead foot into the front leg above the knee; he goes down, and the hand is held out to pull him up
-    "last_kick": {"length": 5.6, "contact": 0.65, "limb": ("foot", "l"), "target": "thigh", "chamber_at": 0.5, "keys": _keys(
+    "last_kick": {"length": 6.8, "contact": 0.65, "limb": ("foot", "l"), "target": "thigh", "chamber_at": 0.5, "keys": _keys(
         (0.0, {}), (0.35, {"chamber": 1.0, "twist": 30, "bend": -6, "drive": 0.4}),
         (0.65, {"kick": 1.0, "twist": 62, "bend": -14, "drive": 1.0, "head_turn": -40, "arm_l": 14, "arm_r": -10}),
         (0.82, {"kick": 1.0, "twist": 62, "bend": -14, "drive": 1.0, "head_turn": -40}),
         (1.3, {"chamber": 0.7, "drive": 0.3, "twist": 14}), (1.8, {"f": -0.04}), (2.6, {"f": -0.04}),
         (3.4, {"punch_r": 1.0, "arm_l": 55, "f": 0.4, "h": -0.14, "bend": 20, "lead_f": 0.38}),
-        (4.2, {"punch_r": 1.0, "arm_l": 55, "f": 0.4, "h": -0.14, "bend": 20, "lead_f": 0.38}),
-        (5.0, {"punch_r": 0.3, "f": 0.12, "lead_f": 0.12}), (5.6, {}))},
+        (5.4, {"punch_r": 1.0, "arm_l": 55, "f": 0.4, "h": -0.14, "bend": 20, "lead_f": 0.38}),
+        (6.2, {"punch_r": 0.3, "f": 0.12, "lead_f": 0.12}), (6.8, {}))},
 }
 
 # An answer: the other's key poses, their seconds counted from the blow's arrival; `lands` says whether the blow reaches him.
@@ -151,8 +151,9 @@ ANSWERS = {
         (1.8, {"bend": 18, "h": -0.42, "f": -0.2, "rear_f": -0.45, "arm_l": 30, "arm_r": 40, "nod": 16}),
         (2.8, {"bend": 12, "h": -0.42, "f": -0.2, "rear_f": -0.45, "arm_l": 30, "nod": -8}),
         (3.5, {"bend": 10, "h": -0.4, "f": -0.18, "rear_f": -0.45, "punch_r": 1.0, "arm_l": 55, "nod": -8}),
-        (4.3, {"h": -0.06, "f": -0.08, "rear_f": -0.14, "punch_r": 1.0, "arm_l": 45}),
-        (4.82, {}))},
+        (4.5, {"h": -0.06, "f": -0.08, "rear_f": -0.14, "punch_r": 1.0, "arm_l": 45}),
+        (5.4, {"h": -0.06, "f": -0.08, "rear_f": -0.14, "punch_r": 1.0, "arm_l": 45}),
+        (6.02, {}))},
 }
 
 
