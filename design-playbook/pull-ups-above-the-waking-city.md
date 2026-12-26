@@ -23,9 +23,9 @@ holds what is new in it: a lift that lies on the beat, and a skyline that plays 
 
 | Tool or model | What it does here | Licence |
 | --- | --- | --- |
-| FLUX.2 klein 4B | draws the woman, the roof and the city | Apache 2.0 |
-| Wan 2.2 TI2V 5B with the FastWan LoRA | makes the moving scenes from these pictures | Apache 2.0 |
-| BEN3, on the model server | cuts the woman out of her pictures | see the model server's record |
+| Z-Image Turbo | draws the woman, with pores and sweat on her skin | Apache 2.0 |
+| FLUX.2 klein 4B | draws the empty roof and the city | Apache 2.0 |
+| MiniMax H3 with the 8-step add-on by LightX2V | makes the moving scenes from these pictures | MiniMax H3 Community License, credit "Powered by MiniMax H3" |
 | 4xNomos8kDAT | enlarges the pictures for full HD | CC BY 4.0, credit "Photos enlarged with 4xNomos8kDAT by Philip Hofmann" |
 | three.js and shaders of our own | moves pictures, light, dust and windows | MIT |
 | the song visualizer of `mvs-sp` | reads the song and draws the video frame by frame | in its repository |
@@ -33,12 +33,13 @@ holds what is new in it: a lift that lies on the beat, and a skyline that plays 
 ## Steps
 
 1. **Draw three places twice,** once with dark windows and once with every window lit: the city from above, the roof with the bar, and the sky behind the bar.
-2. **Draw her at the highest point of a pull-up,** from the front and from behind. A picture model draws a whole body that hangs from a bar badly, and the body from the
-   hips up well.
-3. **Film her on the way down** from these two pictures, since the video model lets a body sink far better than it lifts one.
-4. **Play the way down backwards for the way up:** up in a beat and a half, held for half a beat at the top, then slowly down over two beats.
-5. **Film her face, her shout and the moment she stands up,** and press each into the length of its shot, so the stare ends on the drop.
-6. **Give the windows to the song:** each column of the skyline is one sound, and its windows burn from the street up to the height of that sound.
+2. **Draw her at the highest point of a pull-up,** from the front and from behind, from the hips up. Write into the picture's words that the bar stands between her and
+   the camera and that her neck is behind it. Draw two or three with other start numbers, since about half of them put the bar on the wrong side.
+3. **Draw the same moments once more in a tall frame,** because a tall cut of the wide picture loses her hands.
+4. **Film her on the way down** from these pictures, so that the first frame holds her whole head above the bar.
+5. **Play the way down backwards for the way up:** up in a beat and a half, held for half a beat at the top, then slowly down over two beats.
+6. **Film her face, her shout and the moment she stands up,** and press each into the length of its shot, so the stare ends on the drop.
+7. **Give the windows to the song:** each column of the skyline is one sound, and its windows burn from the street up to the height of that sound.
 
 ## How it follows the sound
 
@@ -54,16 +55,19 @@ holds what is new in it: a lift that lies on the beat, and a skyline that plays 
 
 ## Values that worked
 
-- **The path of a pull-up,** in beats and seconds of the film: `[[0, 3.66], [1.5, 0.75], [2, 0.4], [4, 3.66]]`.
-- **Colours:** orange sky, blue black city, yellow windows, one dark red shirt.
-- **Edge light:** `edgeColour` at `[0.45, 0.28, 0.14]`, dim enough that a cut-out figure does not look like a sticker.
+- **The path of a pull-up,** in beats and seconds of the film: `[[0, 3.1], [1.5, 1.05], [2, 0.8], [4, 3.1]]`.
+- **Colours:** orange sky, blue black city, yellow windows, one rust red shirt.
+- **No cut-out figure:** she is seen in filmed scenes and in two whole pictures, so no edge of hers can look pasted on.
 
 ## Faults it had, and what mended them
 
 | What one saw | What mended it |
 | --- | --- |
-| Filmed on the way up, she barely moved | she is filmed on the way down, and it runs backwards |
-| Her fist, filmed very close, grew an odd thumb | that view is gone |
+| The bar was behind her head, as no coach shows it | new pictures with the bar before her throat and her chin over it, checked at full size at the highest and the lowest point |
+| Her skin looked like plastic | another picture model, and pores, fine lines and sweat in the words |
+| Filmed on the way up, she barely moved, or her head left the picture | she is filmed on the way down, and it runs backwards |
+| Her hands were outside the tall picture | tall pictures and tall scenes of her own for the shots at the bar |
+| Falling chalk grew into pendants at her ears | "bare ears" in the words, and no dust named |
 | Her shout as a cut-out stood still | the filmed shout takes its place in every shot |
 
 ## Where its files are
