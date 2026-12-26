@@ -1,0 +1,1011 @@
+{
+ "name": "Who is place, horror: Halifax in Arabic",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "halifax-dread-maritime",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "وقفت مدينة عند نوافذها تشاهد سفينة تحترق، والفتاة التي فقدت عائلتها يومها أهدت المدينة الأجراس التي تتذكر بها.",
+ "people": [
+  {
+   "name": "فنسنت كولمان",
+   "pictures": [
+    "coleman.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Halifax",
+  "Canada",
+  "Boston",
+  "Europe",
+  "First World War",
+  "Mont-Blanc",
+  "Mi'kmaq",
+  "Massachusetts",
+  "Fort Needham",
+  "Christmas"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the cloud of the explosion over the harbour, said with the city's name and the year, then the destroyed street and the number of the dead.",
+   "turn": "من حريق يشاهده الناس إلى مدينة منكوبة",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:cloud-near.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:cloud-far.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:road.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "city",
+      "x": 0.1,
+      "y": 0.1,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "هاليفاكس، 1917"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "فِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَسَبْعَةَ عَشَرَ، وَقَفَ سُكَّانُ هَالِيفَاكْس عِنْدَ نَوَافِذِهِمْ يُشَاهِدُونَ سَفِينَةً تَحْتَرِقْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "city"
+       ],
+       "at": 0.6,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "في عام ألف وتسعمئة وسبعة عشر، وقف سكان هاليفاكس عند نوافذهم يشاهدون سفينة تحترق."
+    },
+    {
+     "words": "ثُمَّ انْفَجَرَتْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "سفينة تحترق"
+     },
+     "events": [],
+     "subtitle": "ثم انفجرت."
+    },
+    {
+     "words": "فَمَاتَ نَحْوُ أَلْفَيْ شَخْصٍ، مِئَاتٌ مِنْهُمْ أَطْفَالْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ثم انفجرت"
+     },
+     "events": [],
+     "subtitle": "فمات نحو ألفي شخص، مئات منهم أطفال."
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows that a ship exploded beside a city and how many people died: now where the city lies, and why its harbour was full of ships.",
+   "turn": "من اسم مجهول إلى ميناء في زمن الحرب",
+   "template": "place_dive",
+   "data": {
+    "name": "هاليفاكس",
+    "lat": 44.6666,
+    "lon": -63.5985,
+    "city": {
+     "name": "بوسطن",
+     "lat": 42.3603,
+     "lon": -71.0578
+    },
+    "pictures": [
+     {
+      "id": "w40",
+      "src": "resource:space-40km.jpg",
+      "width_km": 40
+     },
+     {
+      "id": "w22",
+      "src": "resource:space-22km.jpg",
+      "width_km": 22
+     },
+     {
+      "id": "w11",
+      "src": "resource:space-11km.jpg",
+      "width_km": 11
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "هَالِيفَاكْس مِينَاءٌ عَلَى السَّاحِلِ الشَّرْقِيِّ لِكَنَدَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "فمات نحو ألفي شخص"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.1,
+       "seconds": 2.4
+      }
+     ],
+     "subtitle": "هاليفاكس ميناء على الساحل الشرقي لكندا."
+    },
+    {
+     "words": "وَتَبْعُدُ عَنْهَا بُوسْطُنُ نَحْوَ سِتِّمِئَةٍ وَخَمْسِينَ كِيلُومِتْرَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "هاليفاكس ميناء"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w40"
+       ],
+       "at": 0.8,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "وتبعد عنها بوسطن نحو ستمئة وخمسين كيلومترا."
+    },
+    {
+     "words": "وَفِي الْحَرْبِ الْعَالَمِيَّةِ الْأُولَى، كَانَتِ السُّفُنُ الْمُتَّجِهَةُ إِلَى أُورُوبَّا تَتَجَمَّعُ فِي مِينَائِهَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "وتبعد عنها بوسطن"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w22"
+       ],
+       "at": 0.02,
+       "seconds": 1.2
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.05
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w11"
+       ],
+       "at": 0.5,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "وفي الحرب العالمية الأولى، كانت السفن المتجهة إلى أوروبا تتجمع في مينائها."
+    }
+   ]
+  },
+  {
+   "id": "s03-the-ship",
+   "title": "The ship",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the harbour where ships gathered in the war: now why a ship full of explosives was let in, and how it caught fire.",
+   "turn": "من ميناء مغلق أمام هذه السفن إلى سفينة تحترق فيه",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "port",
+      "kind": "photo",
+      "src": "resource:richmond.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "submarine",
+      "kind": "photo",
+      "src": "resource:submarine.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "ship",
+      "kind": "photo",
+      "src": "resource:mont-blanc.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "other",
+      "kind": "photo",
+      "src": "resource:imo.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "captain",
+      "kind": "photo",
+      "src": "resource:captain.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "قَبْلَ الْحَرْبِ، كَانَ دُخُولُ السُّفُنِ ذَاتِ الْحُمُولَةِ الْخَطِرَةِ مَمْنُوعَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "تتجمع في مينائها"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "port"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "قبل الحرب، كان دخول السفن ذات الحمولة الخطرة ممنوعا."
+    },
+    {
+     "words": "لَكِنَّ الْغَوَّاصَاتِ الْأَلْمَانِيَّةَ كَانَتْ خَطَرًا، فَخُفِّفَتِ الْقَاعِدَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ممنوعا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "submarine"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "لكن الغواصات الألمانية كانت خطرا، فخففت القاعدة."
+    },
+    {
+     "words": "فَدَخَلَتِ السَّفِينَةُ الْفَرَنْسِيَّةُ مُون بْلَان، وَعَلَيْهَا أَكْثَرُ مِنْ أَلْفَيْ طُنٍّ مِنَ الْمُتَفَجِّرَاتْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "فخففت القاعدة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "فدخلت السفينة الفرنسية مون بلان، وعليها أكثر من ألفي طن من المتفجرات."
+    },
+    {
+     "words": "وَفِي السَّادِسِ مِنْ دِيسَمْبِرَ، صَدَمَتْهَا سَفِينَةٌ أُخْرَى.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "السفينة الفرنسية مون بلان"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "other"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وفي السادس من ديسمبر، صدمتها سفينة أخرى."
+    },
+    {
+     "words": "فَأَشْعَلَ الشَّرَرُ الْوَقُودَ عَلَى سَطْحِهَا، وَفَرَّ طَاقَمُهَا بِالْقَوَارِبِ وَهُوَ يَصِيحُ مُحَذِّرَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "صدمتها سفينة أخرى"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "captain"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "فأشعل الشرر الوقود على سطحها، وفر طاقمها بالقوارب وهو يصيح محذرا."
+    }
+   ]
+  },
+  {
+   "id": "s04-the-watchers",
+   "title": "The people who watched",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows that the ship burns and what is in it: now the people on the shore who came to look, and the one man near them who learned of the explosives.",
+   "turn": "من ناس يشاهدون إلى رجل يعرف",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "children",
+      "src": "resource:schoolchildren.jpg",
+      "year": 1917
+     },
+     {
+      "id": "window",
+      "src": "resource:bay-window.jpg",
+      "year": 1917
+     },
+     {
+      "id": "coleman",
+      "src": "resource:coleman.jpg",
+      "year": 1917,
+      "caption": "فنسنت كولمان"
+     },
+     {
+      "id": "train",
+      "src": "resource:train.jpg",
+      "year": 1917
+     },
+     {
+      "id": "wire",
+      "src": "resource:telegraph.jpg",
+      "year": 1917
+     },
+     {
+      "id": "message",
+      "src": "resource:coleman.jpg",
+      "year": 1917
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "وَتَصَاعَدَ دُخَانٌ أَسْوَدُ، فَتَوَقَّفَ تَلَامِيذُ الْمَدَارِسِ لِيُشَاهِدُوهْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "فأشعل الشرر الوقود"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "children"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وتصاعد دخان أسود، فتوقف تلاميذ المدارس ليشاهدوه."
+    },
+    {
+     "words": "وَكَانَتْ فَتَاةٌ تُشَاهِدُ مِنْ نَافِذَةِ بَيْتِ عَائِلَتِهَا الْجَدِيدْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ليشاهدوه"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "window"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وكانت فتاة تشاهد من نافذة بيت عائلتها الجديد."
+    },
+    {
+     "words": "لَكِنَّ بَحَّارًا أَخْبَرَ فِنْسِنْت كُولْمَان، وَهُوَ مُوَظَّفٌ يُنَظِّمُ سَيْرَ الْقِطَارَاتِ، بِأَمْرِ الْمُتَفَجِّرَاتْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "تشاهد من نافذة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "coleman"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "coleman"
+       ],
+       "at": 0.25
+      }
+     ],
+     "subtitle": "لكن بحارا أخبر فنسنت كولمان، وهو موظف ينظم سير القطارات، بأمر المتفجرات."
+    },
+    {
+     "words": "فَهَمَّ كُولْمَان بِالرَّحِيلِ، لَكِنَّ قِطَارًا فِيهِ نَحْوُ ثَلَاثِمِئَةِ شَخْصٍ كَانَ قَادِمًا، فَعَادْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "بأمر المتفجرات"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "train"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "فهم كولمان بالرحيل، لكن قطارا فيه نحو ثلاثمئة شخص كان قادما، فعاد."
+    },
+    {
+     "words": "وَأَبْرَقَ لِإِيقَافِ الْقِطَارِ، وَيُقَالُ إِنَّهُ خَتَمَ بِهَذِهِ الْكَلِمَاتْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "قطارا فيه"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wire"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وأبرق لإيقاف القطار، ويقال إنه ختم بهذه الكلمات."
+    },
+    {
+     "words": "أَظُنُّ أَنَّ هَذِهِ سَتَكُونُ رِسَالَتِي الْأَخِيرَةَ، وَدَاعًا يَا رِفَاقْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "بهذه الكلمات"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "message"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "«أظن أن هذه ستكون رسالتي الأخيرة، وداعا يا رفاق.»"
+    }
+   ]
+  },
+  {
+   "id": "s05-the-blast",
+   "title": "What the blast did",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard Coleman's last message: now what the blast did to him, to the village across the water, to the girl's family and to those who stood at their windows, and who came to help.",
+   "turn": "من رسالة أخيرة إلى مدينة جريحة",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:convent.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "digging",
+      "kind": "photo",
+      "src": "resource:digging.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "wave",
+      "kind": "photo",
+      "src": "resource:imo-ashore.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "cove",
+      "kind": "photo",
+      "src": "resource:school.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "home",
+      "kind": "photo",
+      "src": "resource:ruins.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "glass",
+      "kind": "clip",
+      "src": "resource:shops.mp4",
+      "clip_start": 0,
+      "clip_end": 9,
+      "speed": 0.9
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "دَمَّرَ الِانْفِجَارُ الشَّوَارِعَ الْقَرِيبَةَ وَقَتَلَ كُولْمَان، أَمَّا الْقِطَارُ فَتَأَخَّرَ، وَسَاعَدَ رُكَّابُهُ فِي إِنْقَاذِ النَّاسْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "رسالتي الأخيرة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "digging"
+       ],
+       "at": 0.65,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "دمر الانفجار الشوارع القريبة وقتل كولمان، أما القطار فتأخر، وساعد ركابه في إنقاذ الناس."
+    },
+    {
+     "words": "وَرَفَعَ الِانْفِجَارُ مَوْجَةً دَمَّرَتْ قَرْيَةً لِشَعْبِ الْمِيكْمَاك، وَمَاتَ فِيهَا تِسْعَةُ أَشْخَاصٍ عَلَى الْأَقَلّْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "دمر الانفجار"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wave"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cove"
+       ],
+       "at": 0.35,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "ورفع الانفجار موجة دمرت قرية لشعب الميكماك، ومات فيها تسعة أشخاص على الأقل."
+    },
+    {
+     "words": "أَمَّا فَتَاةُ النَّافِذَةِ فَنَجَتْ، وَمَاتَ وَالِدَاهَا وَإِخْوَتُهَا وَأَخَوَاتُهَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ومات فيها"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "home"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "أما فتاة النافذة فنجت، ومات والداها وإخوتها وأخواتها."
+    },
+    {
+     "words": "وَأَصَابَ زُجَاجُ النَّوَافِذِ عُيُونَ كَثِيرٍ مِمَّنْ كَانُوا يُشَاهِدُونَ، وَفَقَدَ سِتَّةَ عَشَرَ شَخْصًا الْعَيْنَيْنِ مَعَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "فتاة النافذة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "glass"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وأصاب زجاج النوافذ عيون كثير ممن كانوا يشاهدون، وفقد ستة عشر شخصا العينين معا."
+    }
+   ]
+  },
+  {
+   "id": "s06-going-there",
+   "title": "Going there",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard how the two cities helped and thanked each other: now what the girl from the bay window gave to the city, and where a visitor finds it.",
+   "turn": "من فتاة بقيت وحدها إلى أجراس لمدينة",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:bells.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:tower.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "gift",
+      "x": 0.1,
+      "y": 0.2,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "1920"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "أَمَّا الْفَتَاةُ النَّاجِيَةُ، فَأَهْدَتْ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَعِشْرِينَ كَنِيسَةً عَشَرَةَ أَجْرَاسٍ تَكْرِيمًا لِعَائِلَتِهَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "وفقد ستة عشر شخصا"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "gift"
+       ],
+       "at": 0.5,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "أما الفتاة الناجية، فأهدت عام ألف وتسعمئة وعشرين كنيسة عشرة أجراس تكريما لعائلتها."
+    },
+    {
+     "words": "وَالْأَجْرَاسُ الْيَوْمَ فِي مُتَنَزَّهِ فُورْت نِيدَام، وَهُوَ مَفْتُوحٌ كُلَّ يَوْمْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "عشرة أجراس"
+     },
+     "events": [],
+     "subtitle": "والأجراس اليوم في متنزه فورت نيدام، وهو مفتوح كل يوم."
+    }
+   ]
+  },
+  {
+   "id": "s07-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the park where the bells hang: the camera rises from the harbour back up to the earth, while one sentence goes back to the windows of the opening.",
+   "turn": "من صباح للمشاهدة إلى يوم للذكرى",
+   "template": "place_dive",
+   "data": {
+    "name": "هاليفاكس",
+    "lat": 44.6666,
+    "lon": -63.5985,
+    "pictures": [
+     {
+      "id": "w22",
+      "src": "resource:space-22km.jpg",
+      "width_km": 22
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "وَهُنَاكَ، فِي كُلِّ سَادِسٍ مِنْ دِيسَمْبِرَ، تُقَامُ ذِكْرَى ذَلِكَ الصَّبَاحِ الَّذِي وَقَفَتْ فِيهِ هَالِيفَاكْس عِنْدَ نَوَافِذِهَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "في متنزه فورت نيدام"
+     },
+     "events": [],
+     "subtitle": "وهناك، في كل سادس من ديسمبر، تقام ذكرى ذلك الصباح الذي وقفت فيه هاليفاكس عند نوافذها."
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "cloud-near.jpg",
+   "prompt": "",
+   "credit": "The cloud of the explosion seen from the sea, 1917 (cut), public domain, Wikimedia Commons"
+  },
+  {
+   "file": "cloud-far.jpg",
+   "prompt": "",
+   "credit": "The smoke cloud of the Halifax Explosion, Nova Scotia Archives, 1917 (cut), no known restrictions, https://commons.wikimedia.org/wiki/File:Smoke_cloud_from_the_Halifax_Explosion,_probably_taken_off_McNabs_Island_(15318272793).jpg"
+  },
+  {
+   "file": "road.jpg",
+   "prompt": "",
+   "credit": "Campbell Road after the explosion, Nova Scotia Archives, January 1918 (cut), no known restrictions, https://commons.wikimedia.org/wiki/File:Campbell_Road_(later_Barrington_Street)_looking_north_from_Rector_Street_after_the_explosion_(15315649424).jpg"
+  },
+  {
+   "file": "space-40km.jpg",
+   "prompt": "",
+   "credit": "Halifax and the land around it from space, 26 July 2025, contains modified Copernicus Sentinel data 2025, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-22km.jpg",
+   "prompt": "",
+   "credit": "Halifax from space, 26 July 2025, contains modified Copernicus Sentinel data 2025, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-11km.jpg",
+   "prompt": "",
+   "credit": "Halifax harbour from space, 26 July 2025, contains modified Copernicus Sentinel data 2025, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "richmond.jpg",
+   "prompt": "",
+   "credit": "Halifax seen from a grain elevator, about 1900 (cut), public domain, https://commons.wikimedia.org/wiki/File:Halifax,_Nova_Scotia,_looking_north_from_a_grain_elevator_towards_Acadia_Sugar_Refinery,_ca._1900.jpg"
+  },
+  {
+   "file": "mont-blanc.jpg",
+   "prompt": "",
+   "credit": "The Mont-Blanc, 1899 (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:SS_Mont_Blanc,_in_1899.png"
+  },
+  {
+   "file": "imo.jpg",
+   "prompt": "",
+   "credit": "The Imo, about 1915 (cut), public domain, https://commons.wikimedia.org/wiki/File:SS_Imo_1915.jpg"
+  },
+  {
+   "file": "captain.jpg",
+   "prompt": "",
+   "credit": "Aimé Le Médec, captain of the Mont-Blanc, 1915 (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Aime_Le_Medec,_captain_of_the_SS_Mont_Blanc.png"
+  },
+  {
+   "file": "coleman.jpg",
+   "prompt": "",
+   "credit": "Vincent Coleman, before 1917 (enlarged), public domain, https://commons.wikimedia.org/wiki/File:Vince_coleman-face-pre1917.jpg"
+  },
+  {
+   "file": "convent.jpg",
+   "prompt": "",
+   "credit": "St. Joseph's Convent after the explosion, Nova Scotia Archives, 1917 (cut), no known restrictions, https://commons.wikimedia.org/wiki/File:St._Joseph%27s_Convent,_corner_of_Kaye_and_Gottingen_streets,_Halifax,_with_ruins_of_St._Joseph%27s_Roman_Catholic_Church_at_right_and_St._Joseph%27s_Girl_School_at_left_(15751858929).jpg"
+  },
+  {
+   "file": "digging.jpg",
+   "prompt": "",
+   "credit": "People searching the ruins of Halifax, a French magazine, 1918 (cut, enlarged), public domain, Wikimedia Commons"
+  },
+  {
+   "file": "imo-ashore.jpg",
+   "prompt": "",
+   "credit": "The Imo thrown ashore, 1918 (cut), public domain, https://commons.wikimedia.org/wiki/File:Halifax_explosion_-_Imo.jpg"
+  },
+  {
+   "file": "school.jpg",
+   "prompt": "",
+   "credit": "The school of Tufts Cove after the explosion, 1917 or 1918 (cut), public domain, https://commons.wikimedia.org/wiki/File:Damage_to_Tufts_Cove_School_after_Halifax_Explosion,_Tufts_Cove,_Dartmouth,_Nova_Scotia,_Canada,_1917-1918.jpg"
+  },
+  {
+   "file": "ruins.jpg",
+   "prompt": "",
+   "credit": "Halifax after the explosion, William James, 1917 (cut), public domain, https://commons.wikimedia.org/wiki/File:Halifax_after_the_Halifax_Explosion,_looking_toward_the_Dartmouth_side_of_the_harbour,_1917.jpg"
+  },
+  {
+   "file": "relief.jpg",
+   "prompt": "",
+   "credit": "A train among the ruins of Halifax, looking north toward Pier 8, W. G. MacLaughlan, 1917 (cut), public domain, https://commons.wikimedia.org/wiki/File:Looking_North_toward_Pier_8_from_Hillis_Foundry_after_Halifax_Explosion,_Halifax,_Nova_Scotia,_Canada,_ca._1917.jpg"
+  },
+  {
+   "file": "governor-1918.jpg",
+   "prompt": "",
+   "credit": "Governor Samuel McCall in Halifax, 1918 (cut), public domain, Wikimedia Commons"
+  },
+  {
+   "file": "tree.jpg",
+   "prompt": "",
+   "credit": "The Christmas tree from Nova Scotia on Boston Common, Louis Oliveira, 2010 (cut, enlarged), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:2010_Boston_Halifax_Christmas_tree_on_Boston_Common_USA_5273771973.jpg"
+  },
+  {
+   "file": "submarine.jpg",
+   "prompt": "",
+   "credit": "A German submarine on its way home, German official photograph, 1917 or 1918 (cut), U.S. National Archives, public domain, https://commons.wikimedia.org/wiki/File:U-boat_on_its_Homeward_Cruise_Meets_a_German_Submarine_Coming_to_the_Surface_-_NARA_-_56200246.jpg"
+  },
+  {
+   "file": "schoolchildren.jpg",
+   "prompt": "",
+   "credit": "A teacher with school children in Canada, between 1895 and the 1910s (cut), Archives of Ontario, public domain, https://commons.wikimedia.org/wiki/File:Woman_with_group_of_girls_and_boys_(I0056404).tif"
+  },
+  {
+   "file": "bay-window.jpg",
+   "prompt": "",
+   "credit": "Campbell Road in Halifax before the explosion, 1916 (cut), public domain, https://commons.wikimedia.org/wiki/File:Looking_south_on_Campbell_Road_(later_Barrington_Street)_towards_the_corner_of_East_Young_street,_Halifax,_prior_to_1917_explosion.jpg"
+  },
+  {
+   "file": "dockworkers.jpg",
+   "prompt": "",
+   "credit": "Dockworkers in New York, Lewis Hine, about 1912 (cut), public domain, https://commons.wikimedia.org/wiki/File:Stevedores_ny_1912.jpg"
+  },
+  {
+   "file": "train.jpg",
+   "prompt": "",
+   "credit": "Engine 249 of the Intercolonial Railway, before 1915 (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Intercolonial_railway_steam_locomotive_249j.jpg"
+  },
+  {
+   "file": "telegraph.jpg",
+   "prompt": "",
+   "credit": "A railway station's telegraph key, David Wilson, 2011 (cut), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Old_Fort_Depot_2011_Telegraph_Key,_Old_Fort,_NC.jpg"
+  },
+  {
+   "file": "shops.mp4",
+   "prompt": "",
+   "credit": "Boarded shop windows in Halifax, from a film by W. G. MacLaughlan, 1917 (cut), public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bells.jpg",
+   "prompt": "",
+   "credit": "The bells of the Halifax Memorial Bell Tower, Jesse David Hollington, 2003 (cut, enlarged), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Halifax_Memorial_Bell_Tower.jpg"
+  },
+  {
+   "file": "tower.jpg",
+   "prompt": "",
+   "credit": "The Halifax Explosion Memorial Bell Tower, Dennis G. Jarvis, 2008 (cut), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Halifax_Explosion_Memorial_Bell_Tower_(2285188993).jpg"
+  }
+ ],
+ "burnSubtitles": true
+}
