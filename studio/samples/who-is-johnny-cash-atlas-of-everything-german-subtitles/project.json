@@ -1,11 +1,10 @@
 {
  "name": "Who is Johnny Cash (Atlas of Everything, German subtitles)",
- "burnSubtitles": true,
  "kind": "short",
  "concept": "who-is",
  "videoStyle": "who-is-singer",
  "taste": "cell-wall",
- "tasteReason": "He was a singer who stood by people in prison: he sang for them for decades, nearly always for free, and spoke for them in the Senate. So his picture hangs on the wall of a cell, as the one thing the people in there chose to look at.",
+ "tasteReason": "He was a singer who stood by people in prison: he sang for them for decades, nearly always for free, so that they would know somebody out there cares. So his picture hangs on the wall of a cell, as the one thing the people in there chose to look at.",
  "language": "en",
  "style": "black",
  "resolution": [
@@ -16,18 +15,14 @@
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 42,
  "voiceSpeed": 1.1,
+ "burnSubtitles": true,
  "music": "johnny-cash-steadfast-train",
- "thread": "Johnny Cash sang for men in prison so that they would know somebody out there cares; when pills held him himself, others cared for him, and he went on caring until the end.",
+ "thread": "Johnny Cash sang for men in prison so that they would know somebody out there cares; when pills held him himself, others cared for him, and he went back to the prisoners.",
  "pictures": [
   {
    "file": "1955-sun-promo-photo-2-4x.png",
    "prompt": "Johnny Cash, signed portrait for Sun Records, 1955",
    "credit": "Sun Records publicity | Public domain | https://commons.wikimedia.org/wiki/File:Johnny_Cash_Promotional_Photo_2.jpg"
-  },
-  {
-   "file": "1971-him-aside.jpg",
-   "prompt": "Johnny Cash listening to a reporter, Israel 1971",
-   "credit": "IPPA photographer, Dan Hadani collection, National Library of Israel | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Radio_host_Yitzhak_Shimoni_interviewing_Mr._Johnny_Cash_(FL61604197).jpg"
   },
   {
    "file": "1972-bremen-stage.jpg",
@@ -55,6 +50,11 @@
    "credit": "Jeffhollett | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Johnny_Cash_Boyhood_Home_-_Front_of_House.jpg"
   },
   {
+   "file": "1971-him-aside.jpg",
+   "prompt": "Johnny Cash in Israel, 1971",
+   "credit": "IPPA photographer, Dan Hadani collection, National Library of Israel | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Radio_host_Yitzhak_Shimoni_interviewing_Mr._Johnny_Cash_(FL61604197).jpg"
+  },
+  {
    "file": "2021-dyess-bedroom-tall.jpg",
    "prompt": "The bedroom of the Cash boys in Dyess",
    "credit": "Dr. Blazer | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Johnny_Cash's_Childhood_Bedroom.jpg"
@@ -73,11 +73,6 @@
    "file": "1893-folsom-prison-4x.png",
    "prompt": "Folsom Prison, California, 1893",
    "credit": "Public domain | https://commons.wikimedia.org/wiki/File:Folsom_prison_in_1893_when_it_was_still_without_walls.jpg"
-  },
-  {
-   "file": "1955-portrait-tall-2.jpg",
-   "prompt": "Johnny Cash, portrait for Sun Records, 1955",
-   "credit": "Sun Records publicity | Public domain | https://commons.wikimedia.org/wiki/File:Johnny_Cash_Sun_Records_promotional_portrait.jpg"
   },
   {
    "file": "2017-castle-williams-cells.jpg",
@@ -115,8 +110,8 @@
    "credit": "IPPA photographer, Dan Hadani collection, National Library of Israel | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Radio_host_Yitzhak_Shimoni_interviewing_Mr._Johnny_Cash_(FL61604985).jpg"
   },
   {
-   "file": "1988-smiling-tall.jpg",
-   "prompt": "Johnny Cash in the White House, May 1988",
+   "file": "1988-both.jpg",
+   "prompt": "Johnny Cash and June Carter Cash in the White House, May 1988",
    "credit": "White House photo office | Public domain | https://commons.wikimedia.org/wiki/File:President_Ronald_Reagan_with_Jonny_Cash_and_June_Carter_Cash_in_The_Oval_Office_Study_-_DPLA_-_60de7ada49239d05f52b15685e666d96.jpg"
   },
   {
@@ -145,11 +140,6 @@
    "credit": "TaurusEmerald | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Johnny_Cash_Hurt_Chair.jpg"
   },
   {
-   "file": "2009-trent-reznor.jpg",
-   "prompt": "Trent Reznor on stage, August 2009",
-   "credit": "swimfinfan | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Trent_Reznor_(3866916949).jpg"
-  },
-  {
    "file": "1999-june-carter-opry-4x.png",
    "prompt": "June Carter Cash on stage at the Grand Ole Opry, 1999",
    "credit": "Larry D. Moore | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:JuneCarterAtGrandOleOpry1999.jpg"
@@ -170,8 +160,8 @@
    "id": "s01-opening",
    "title": "Opening: Johnny Cash's face",
    "titleIsDefault": true,
-   "context": "The first seconds: his face, his name, the song he is known for, and the people he sang for.",
-   "turn": "from a song about a prisoner, to a singer who goes into prisons",
+   "context": "The first seconds: his face, his name and the song he is known for, in which he sings as a prisoner; then the cells in which others have his picture.",
+   "turn": "from a singer who sounds like a prisoner, to a man who never was one",
    "template": "cell_wall",
    "data": {
     "src": "resource:1955-sun-promo-photo-2-4x.png",
@@ -179,7 +169,7 @@
     "title": "Folsom Prison Blues",
     "others": [
      {
-      "src": "resource:1988-smiling-tall.jpg"
+      "src": "resource:1972-washington-seated.jpg"
      },
      {
       "src": "resource:1972-bremen-stage.jpg"
@@ -213,38 +203,38 @@
      ]
     },
     {
-     "words": "In Folsom Prison Blues, Johnny Cash sang of a man locked up for a killing.",
-     "subtitle": "In „Folsom Prison Blues“ sang Johnny Cash von einem Mann, der im Gefängnis sitzt, weil er getötet hat.",
+     "words": "In Folsom Prison Blues, Johnny Cash sings as a man in prison for a killing.",
+     "subtitle": "In „Folsom Prison Blues“ singt Johnny Cash als ein Mann, der im Gefängnis sitzt, weil er getötet hat.",
      "mood": "neutral",
      "events": [
       {
        "action": "title",
        "targets": [],
-       "at": 0.05
+       "at": 0.06
       },
       {
        "action": "name",
        "targets": [],
-       "at": 0.38
+       "at": 0.3
       }
      ]
     },
     {
-     "words": "He never served a prison sentence himself. But for decades, he sang for prisoners.",
-     "subtitle": "Er selbst saß nie eine Haftstrafe ab. Aber jahrzehntelang sang er für Gefangene.",
+     "words": "But Johnny never served a prison sentence himself.",
+     "subtitle": "Johnny selbst saß aber nie eine Haftstrafe ab.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
-      "picksUp": "a man locked up"
+      "picksUp": "a man in prison"
      },
      "events": [
       {
        "action": "leave",
        "targets": [],
-       "at": 0.12
+       "at": 0.1
       }
      ],
-     "hold": 1.6
+     "hold": 3.2
     }
    ]
   },
@@ -252,8 +242,8 @@
    "id": "s02-brother-and-song",
    "title": "The brother, the Air Force and the song",
    "titleIsDefault": true,
-   "context": "He was no prisoner himself, and the viewer wonders where he came from; now the farm, his brother's death, and the song that made prisoners write to him.",
-   "turn": "from a boy with a brother, to a singer the prisoners ask for",
+   "context": "He never was a prisoner, and the viewer wonders who he was then; now the farm, his brother's death, and the song that made prisoners ask him to come.",
+   "turn": "from a farm boy who loses his brother, to a singer the prisoners ask for",
    "template": "footage_mix",
    "data": {
     "footage": [
@@ -273,11 +263,6 @@
       "src": "resource:undated-saw-table.jpg"
      },
      {
-      "id": "haunted",
-      "kind": "photo",
-      "src": "resource:1971-him-aside.jpg"
-     },
-     {
       "id": "recruits",
       "kind": "photo",
       "src": "resource:1951-lackland-recruits-4x.png"
@@ -288,28 +273,14 @@
       "src": "resource:1893-folsom-prison-4x.png"
      },
      {
-      "id": "young",
-      "kind": "photo",
-      "src": "resource:1955-portrait-tall-2.jpg"
-     },
-     {
       "id": "cells",
       "kind": "photo",
       "src": "resource:2017-castle-williams-cells.jpg"
-     }
-    ],
-    "texts": [
-     {
-      "id": "born",
-      "text": "1932"
      },
      {
-      "id": "death-year",
-      "text": "1944"
-     },
-     {
-      "id": "song-year",
-      "text": "1955"
+      "id": "plays",
+      "kind": "photo",
+      "src": "resource:1972-bremen-stage.jpg"
      }
     ]
    },
@@ -320,8 +291,8 @@
    },
    "animations": [
     {
-     "words": "Born in nineteen thirty-two, he came from a cotton farm in Arkansas.",
-     "subtitle": "Er wurde 1932 geboren und kam von einer Baumwollfarm in Arkansas.",
+     "words": "His way to that song began on a farm in Arkansas. A saw killed his brother Jack, who was still a teenager.",
+     "subtitle": "Sein Weg zu diesem Lied begann auf einer Farm in Arkansas. Sein Bruder Jack starb durch eine Säge, noch als Teenager.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -336,74 +307,30 @@
        "at": 0.0
       },
       {
-       "action": "text",
+       "action": "show",
+       "how": "slide",
        "targets": [
-        "born"
+        "saw"
        ],
-       "at": 0.12
-      }
-     ]
-    },
-    {
-     "words": "In nineteen forty-four, his mother wanted his brother Jack to go fishing. But Jack went to work, since the family needed money.",
-     "subtitle": "1944 wollte die Mutter, dass sein Bruder Jack angeln geht. Doch Jack ging arbeiten, denn die Familie brauchte Geld.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "came from a cotton farm"
-     },
-     "events": [
+       "at": 0.48
+      },
       {
        "action": "show",
        "how": "slide",
        "targets": [
         "bedroom"
        ],
-       "at": 0.0
-      },
-      {
-       "action": "text",
-       "targets": [
-        "death-year"
-       ],
-       "at": 0.06
-      },
-      {
-       "action": "show",
-       "how": "slide",
-       "targets": [
-        "saw"
-       ],
-       "at": 0.64
+       "at": 0.74
       }
      ]
     },
     {
-     "words": "There, a saw cut Jack, and he died. Johnny was haunted by it all his life.",
-     "subtitle": "Dort verletzte eine Säge Jack, und er starb. Das verfolgte Johnny sein Leben lang.",
+     "words": "Still grieving, Johnny joined the Air Force at eighteen. A film he saw there, about Folsom Prison, inspired his song.",
+     "subtitle": "Mit achtzehn ging Johnny, noch in Trauer, zur Luftwaffe. Dort brachte ihn ein Film über das Gefängnis Folsom auf sein Lied.",
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "Jack went to work"
-     },
-     "events": [
-      {
-       "action": "show",
-       "how": "slide",
-       "targets": [
-        "haunted"
-       ],
-       "at": 0.5
-      }
-     ]
-    },
-    {
-     "words": "In the Air Force, Johnny saw a film about Folsom Prison.",
-     "subtitle": "Bei der Luftwaffe sah Johnny einen Film über das Gefängnis Folsom.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "Johnny was haunted"
+      "picksUp": "A saw killed his brother Jack"
      },
      "events": [
       {
@@ -412,7 +339,7 @@
        "targets": [
         "recruits"
        ],
-       "at": 0.0
+       "at": 0.04
       },
       {
        "action": "show",
@@ -420,41 +347,34 @@
        "targets": [
         "folsom"
        ],
-       "at": 0.62
+       "at": 0.5
       }
      ]
     },
     {
-     "words": "It gave him the idea for the song he recorded in nineteen fifty-five. When prisoners heard it, they asked for concerts.",
-     "subtitle": "Der Film brachte ihn auf das Lied, das er 1955 aufnahm. Als Gefangene es hörten, baten sie um Konzerte.",
+     "words": "Prisoners who heard the song asked him to come. For decades, he played for them, nearly always for free.",
+     "subtitle": "Gefangene, die das Lied hörten, baten ihn zu kommen. Jahrzehntelang spielte er für sie, fast immer ohne Gage.",
      "mood": "neutral",
      "link": {
-      "kind": "goes_on",
-      "picksUp": "a film about Folsom Prison"
+      "kind": "question",
+      "picksUp": "inspired his song"
      },
      "events": [
       {
        "action": "show",
        "how": "slide",
        "targets": [
-        "young"
+        "cells"
        ],
-       "at": 0.05
-      },
-      {
-       "action": "text",
-       "targets": [
-        "song-year"
-       ],
-       "at": 0.46
+       "at": 0.0
       },
       {
        "action": "show",
        "how": "slide",
        "targets": [
-        "cells"
+        "plays"
        ],
-       "at": 0.62
+       "at": 0.5
       }
      ]
     }
@@ -464,8 +384,8 @@
    "id": "s03-his-voice",
    "title": "His own voice",
    "titleIsDefault": true,
-   "context": "Prisoners asked him for concerts, and the viewer wonders whether he went; now he tells prisoners himself why he came.",
-   "turn": "from a letter, to the reason for all his prison concerts",
+   "context": "He played for prisoners for decades, nearly always for free, and the viewer wonders why; now he tells prisoners the reason himself.",
+   "turn": "from a singer who plays for nothing, to the reason for it",
    "template": "screen_recording",
    "data": {
     "src": "resource:1980-soledad-film.mp4",
@@ -483,12 +403,12 @@
    },
    "animations": [
     {
-     "words": "He went, and nearly always for free. In nineteen eighty, he told prisoners what such concerts could do.",
-     "subtitle": "Er kam, und fast immer ohne Gage. 1980 erzählte er Gefangenen, was solche Konzerte bewirken können.",
+     "words": "He told prisoners in nineteen eighty what would happen if he came for free.",
+     "subtitle": "1980 erzählte er Gefangenen, was geschehen würde, wenn er umsonst käme.",
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "asked for concerts"
+      "picksUp": "nearly always for free"
      },
      "events": [
       {
@@ -504,7 +424,7 @@
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "what such concerts could do"
+      "picksUp": "what would happen if he came for free"
      },
      "recording": "resource:1980-soledad-film.mp4@83.6-88.4",
      "events": [
@@ -524,10 +444,10 @@
    ]
   },
   {
-   "id": "s04-on-tour",
-   "title": "On tour",
+   "id": "s04-the-pills",
+   "title": "The pills",
    "titleIsDefault": true,
-   "context": "He had told prisoners that somebody cares, and the viewer wonders who cared for him; now the tours and the pills.",
+   "context": "He had told prisoners that somebody cares, and the viewer wonders who cared for him; now the pills.",
    "turn": "from a man who cares for others, to a man who needs help",
    "template": "footage_mix",
    "data": {
@@ -535,7 +455,7 @@
      {
       "id": "stage",
       "kind": "photo",
-      "src": "resource:1972-bremen-stage.jpg"
+      "src": "resource:1971-him-aside.jpg"
      }
     ]
    },
@@ -546,11 +466,11 @@
    },
    "animations": [
     {
-     "words": "But Johnny himself had needed help. He took pills on tour to stay awake, and got addicted.",
-     "subtitle": "Doch Johnny hatte selbst Hilfe gebraucht. Auf Tournee nahm er Pillen, um wach zu bleiben, und wurde süchtig.",
+     "words": "Johnny himself had needed that, when he got addicted to pills.",
+     "subtitle": "Johnny hatte das selbst gebraucht, als er von Pillen abhängig wurde.",
      "mood": "neutral",
      "link": {
-      "kind": "contrast",
+      "kind": "question",
       "picksUp": "somebody out there cares"
      },
      "events": [
@@ -567,10 +487,10 @@
   },
   {
    "id": "s05-the-night",
-   "title": "The night in a Georgia jail",
+   "title": "The night in jail",
    "titleIsDefault": true,
-   "context": "The pills had got hold of him, and the viewer wonders how far they would take him; now the night in a jail and the jailer who speaks to him.",
-   "turn": "from a man who is addicted, to a man who is told the truth",
+   "context": "The pills had got hold of him, and the viewer wonders how far they would take him; now the night in a jail and the jailer who wanted to save him.",
+   "turn": "from a man who is addicted, to a man who hears that others care",
    "template": "cell_night",
    "data": {
     "days": 1
@@ -582,53 +502,53 @@
    },
    "animations": [
     {
-     "words": "In nineteen sixty-seven, a Georgia jail held him for a night.",
-     "subtitle": "1967 saß er in Georgia eine Nacht in einer Zelle.",
+     "words": "Police found pills on him in nineteen sixty-seven, and he spent the night in jail.",
+     "subtitle": "1967 fand die Polizei Pillen bei ihm, und er verbrachte die Nacht in einer Zelle.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "got addicted"
+      "picksUp": "addicted to pills"
      },
      "events": [
       {
        "action": "count",
        "targets": [],
-       "at": 0.6
+       "at": 0.72
       }
      ]
     },
     {
-     "words": "The jailer gave the pills back, and said Johnny could kill himself with them.",
-     "subtitle": "Der Gefängniswärter gab ihm die Pillen zurück und sagte, damit könne Johnny sich umbringen.",
+     "words": "The jailer gave the pills back, and let him go. Johnny, he said, was free to kill himself with them.",
+     "subtitle": "Der Gefängniswärter gab ihm die Pillen zurück und ließ ihn gehen. Er sagte, es stehe Johnny frei, sich damit umzubringen.",
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "a Georgia jail"
+      "picksUp": "spent the night in jail"
      },
      "events": [
       {
        "action": "pills",
        "targets": [],
-       "at": 0.2
+       "at": 0.12
       }
      ]
     },
     {
-     "words": "His wife, he added, was a Cash fan and had cried all night.",
-     "subtitle": "Seine eigene Frau, fügte der Wärter hinzu, sei ein Fan von Cash und habe die ganze Nacht geweint.",
+     "words": "But he had locked Johnny up to save his life. The jailer's wife, a Cash fan, had cried all night, and Johnny felt small.",
+     "subtitle": "Doch eingesperrt hatte er Johnny, um ihm das Leben zu retten. Die Frau des Wärters, ein Fan von Cash, hatte die ganze Nacht geweint, und Johnny kam sich klein vor.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
-      "picksUp": "could kill himself"
+      "picksUp": "free to kill himself with them"
      },
      "events": [
       {
        "action": "morning",
        "targets": [],
-       "at": 0.05
+       "at": 0.32
       }
      ],
-     "hold": 1.6
+     "hold": 1.2
     }
    ]
   },
@@ -636,8 +556,8 @@
    "id": "s06-june",
    "title": "June, Folsom and the wedding",
    "titleIsDefault": true,
-   "context": "The jailer had given him the choice, and the viewer wonders what he chose; now June who stayed, the concert at Folsom, and the marriages.",
-   "turn": "from a man others have to save, to a husband who sings for the prisoners again",
+   "context": "The jailer had given him the choice, and the viewer wonders what he does with the pills; now June who came to stay, the concert at Folsom, and the marriages.",
+   "turn": "from a man who could kill himself, to a man who sings for the prisoners again and has a family",
    "template": "tour_photos",
    "data": {
     "genre": "country",
@@ -667,32 +587,6 @@
       }
      },
      {
-      "id": "folsom",
-      "src": "resource:2007-folsom-gate.jpg",
-      "year": 1968,
-      "place": "Folsom Prison",
-      "from": {
-       "x": 0.45,
-       "y": 0.5
-      },
-      "to": {
-       "x": 0.55,
-       "y": 0.5
-      }
-     },
-     {
-      "id": "grammy",
-      "src": "resource:2000-his-grammy-2.jpg",
-      "from": {
-       "x": 0.5,
-       "y": 0.45
-      },
-      "to": {
-       "x": 0.5,
-       "y": 0.5
-      }
-     },
-     {
       "id": "writes",
       "src": "resource:1975-june-carter.jpg",
       "from": {
@@ -714,6 +608,30 @@
       "to": {
        "x": 0.5,
        "y": 0.45
+      }
+     },
+     {
+      "id": "folsom",
+      "src": "resource:2007-folsom-gate.jpg",
+      "from": {
+       "x": 0.45,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "grammy",
+      "src": "resource:2000-his-grammy-2.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
       }
      },
      {
@@ -749,12 +667,12 @@
    },
    "animations": [
     {
-     "words": "Johnny wanted to live. The singer June Carter stayed by him, and he flushed the pills away.",
-     "subtitle": "Johnny wollte leben. Die Sängerin June Carter blieb bei ihm, und er spülte die Pillen weg.",
+     "words": "So Johnny went to find help, and flushed the pills away. The singer June Carter stayed by him.",
+     "subtitle": "Also suchte Johnny Hilfe und spülte die Pillen weg. Die Sängerin June Carter blieb bei ihm.",
      "mood": "neutral",
      "link": {
-      "kind": "contrast",
-      "picksUp": "had cried all night"
+      "kind": "question",
+      "picksUp": "Johnny felt small"
      },
      "events": [
       {
@@ -769,17 +687,53 @@
        "targets": [
         "june"
        ],
-       "at": 0.3
+       "at": 0.6
       }
      ]
     },
     {
-     "words": "At Folsom Prison, he recorded his song live in nineteen sixty-eight. It won a Grammy.",
-     "subtitle": "Im Gefängnis Folsom nahm er sein Lied 1968 live auf. Es gewann einen Grammy.",
+     "words": "His hit Ring of Fire, about falling in love, had been written with her help.",
+     "subtitle": "Seinen Hit „Ring of Fire“, der vom Verlieben handelt, hatte sie schon mitgeschrieben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "June Carter stayed by him"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "writes"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "The two grew close, but Johnny was married. His wife Vivian Liberto, mother of his four daughters, divorced him over June and the pills.",
+     "subtitle": "Die beiden kamen sich näher, doch Johnny war verheiratet. Seine Frau Vivian Liberto, die Mutter seiner vier Töchter, ließ sich wegen June und der Pillen scheiden.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "falling in love"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "divorced"
+       ],
+       "at": 0.16
+      }
+     ]
+    },
+    {
+     "words": "Through it all, he went on singing for prisoners. Singing Folsom Prison Blues inside Folsom won him a Grammy. June sang at that concert too, in nineteen sixty-eight.",
+     "subtitle": "In all der Zeit sang er weiter für Gefangene. Für „Folsom Prison Blues“, gesungen im Gefängnis Folsom, bekam er einen Grammy. Bei diesem Konzert, 1968, sang auch June.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "Johnny wanted to live"
+      "picksUp": "divorced him over June and the pills"
      },
      "events": [
       {
@@ -794,157 +748,53 @@
        "targets": [
         "grammy"
        ],
-       "at": 0.8
-      }
-     ]
-    },
-    {
-     "words": "His hit Ring of Fire, about falling in love, was written with June's help.",
-     "subtitle": "Seinen Hit „Ring of Fire“, der vom Verlieben handelt, hatte June mitgeschrieben.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "his song"
-     },
-     "events": [
-      {
-       "action": "stop",
-       "targets": [
-        "writes"
-       ],
-       "at": 0.0
-      }
-     ]
-    },
-    {
-     "words": "But his wife, Vivian Liberto, divorced him over June and the pills. They had four daughters.",
-     "subtitle": "Doch seine Frau Vivian Liberto ließ sich wegen June und der Pillen scheiden. Johnny und Vivian hatten vier Töchter.",
-     "mood": "neutral",
-     "link": {
-      "kind": "contrast",
-      "picksUp": "falling in love"
-     },
-     "events": [
-      {
-       "action": "stop",
-       "targets": [
-        "divorced"
-       ],
-       "at": 0.0
-      }
-     ]
-    },
-    {
-     "words": "He asked June on stage to marry him. She said yes, and they had a son.",
-     "subtitle": "Auf der Bühne machte er June einen Heiratsantrag. Sie sagte Ja, und die beiden bekamen einen Sohn.",
-     "mood": "neutral",
-     "link": {
-      "kind": "question",
-      "picksUp": "June and the pills"
-     },
-     "events": [
+       "at": 0.5
+      },
       {
        "action": "stop",
        "targets": [
         "on-stage"
        ],
-       "at": 0.0
-      },
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "Weeks later, he asked June to marry him, at another concert. She said yes, they married, and had a son.",
+     "subtitle": "Wochen später machte er June bei einem anderen Konzert einen Heiratsantrag. Sie sagte Ja, die beiden heirateten und bekamen einen Sohn.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "June sang at that concert too"
+     },
+     "events": [
       {
        "action": "stop",
        "targets": [
         "son"
        ],
-       "at": 0.74
+       "at": 0.78
       }
      ]
     }
    ]
   },
   {
-   "id": "s07-his-words",
-   "title": "His words",
-   "titleIsDefault": true,
-   "context": "He had a new family, and the viewer wonders whether he would forget the men in prison; now he speaks for them in Washington.",
-   "turn": "from a singer in prisons, to a voice in the Senate",
-   "template": "cell_quote",
-   "data": {
-    "src": "resource:1972-washington-seated.jpg",
-    "lines": [
-     "The men in",
-     "prison have",
-     "to be treated",
-     "as human",
-     "beings"
-    ],
-    "who": "Johnny Cash"
-   },
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   },
-   "animations": [
-    {
-     "words": "In nineteen seventy-two, he said these words about prisoners to US senators.",
-     "subtitle": "1972 sagte er vor US-Senatoren diese Worte über Gefangene.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "He asked"
-     },
-     "events": [
-      {
-       "action": "open",
-       "targets": [],
-       "at": 0.5
-      }
-     ]
-    },
-    {
-     "words": "\"The men in prison have to be treated as human beings.\"",
-     "subtitle": "„Die Männer im Gefängnis müssen als Menschen behandelt werden.“",
-     "mood": "neutral",
-     "link": {
-      "kind": "question",
-      "picksUp": "these words about prisoners"
-     },
-     "events": [
-      {
-       "action": "write",
-       "targets": [
-        "words"
-       ],
-       "at": 0.0
-      },
-      {
-       "action": "write",
-       "targets": [
-        "who"
-       ],
-       "at": 0.6
-      }
-     ],
-     "hold": 3.0
-    }
-   ]
-  },
-  {
-   "id": "s08-hurt",
+   "id": "s07-hurt",
    "title": "Hurt",
    "titleIsDefault": true,
-   "context": "He had spoken for the prisoners, and the viewer wonders what he would sing at the end of his own life; now the song Hurt and June's death.",
-   "turn": "from a man who is looked after, to a man alone",
+   "context": "June had married him, and the viewer wonders whether she stayed; now they are together decades later, he records Hurt, and she dies.",
+   "turn": "from a man with a wife beside him, to a man who has lost her",
    "template": "spotlight_photo",
    "data": {
     "light": "none",
     "photos": [
      {
-      "src": "resource:2024-hurt-chair-tall.jpg",
+      "src": "resource:1988-both.jpg",
       "from_animation": 1
      },
      {
-      "src": "resource:2009-trent-reznor.jpg",
+      "src": "resource:2024-hurt-chair-tall.jpg",
       "from_animation": 2
      },
      {
@@ -958,12 +808,13 @@
     ],
     "spots": [
      {
-      "id": "year",
-      "x": 0.3,
-      "y": 0.2,
-      "w": 0.4,
-      "h": 0.4,
-      "note": "2002"
+      "id": "june",
+      "x": 0.7,
+      "y": 0.3,
+      "w": 0.22,
+      "h": 0.14,
+      "person": true,
+      "named_by": "June"
      }
     ]
    },
@@ -974,27 +825,37 @@
    },
    "animations": [
     {
-     "words": "In two thousand two, he recorded Hurt, a song about an old man looking back.",
-     "subtitle": "2002 nahm er „Hurt“ auf, ein Lied über einen alten Mann, der zurückblickt.",
+     "words": "Decades later, June was still beside him.",
+     "subtitle": "Jahrzehnte später war June noch immer an seiner Seite.",
      "mood": "neutral",
      "link": {
-      "kind": "contrast",
-      "picksUp": "The men in prison"
+      "kind": "question",
+      "picksUp": "they married"
      },
      "events": [
       {
-       "action": "label",
+       "action": "focus",
        "targets": [
-        "year"
+        "june"
        ],
-       "at": 0.05,
-       "place": "top_left"
+       "at": 0.2,
+       "seconds": 2.5
       }
      ]
     },
     {
-     "words": "Trent Reznor, its writer, saw Johnny's video and said the song wasn't his anymore.",
-     "subtitle": "Trent Reznor, der es geschrieben hatte, sah Johnnys Video und sagte, das Lied gehöre ihm nicht mehr.",
+     "words": "Seventy and very ill, he recorded Hurt, a song about an old man looking back.",
+     "subtitle": "Mit siebzig und schwer krank nahm er „Hurt“ auf, ein Lied über einen alten Mann, der zurückblickt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "still beside him"
+     },
+     "events": []
+    },
+    {
+     "words": "In its video, June watches Johnny as he sings. But after heart surgery, she died in May two thousand three.",
+     "subtitle": "Im Video dazu sieht June Johnny beim Singen zu. Doch im Mai 2003 starb sie nach einer Herzoperation.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -1003,38 +864,27 @@
      "events": []
     },
     {
-     "words": "June died the next May, after heart surgery.",
-     "subtitle": "June starb im Mai darauf, nach einer Herzoperation.",
+     "words": "Johnny spoke of her love at his last concert.",
+     "subtitle": "Bei seinem letzten Konzert sprach Johnny von ihrer Liebe.",
      "mood": "neutral",
      "link": {
-      "kind": "goes_on",
-      "picksUp": "the song"
-     },
-     "events": []
-    },
-    {
-     "words": "At his last concert, Johnny spoke of her love.",
-     "subtitle": "Bei seinem letzten Konzert sprach Johnny von Junes Liebe.",
-     "mood": "neutral",
-     "link": {
-      "kind": "contrast",
-      "picksUp": "June died"
+      "kind": "question",
+      "picksUp": "she died in May two thousand three"
      },
      "events": []
     }
    ]
   },
   {
-   "id": "s09-death",
+   "id": "s08-death",
    "title": "His death",
    "titleIsDefault": true,
    "context": "June was gone and he had sung his last concert; now he dies the same year, and his picture stays on the wall.",
-   "turn": "from a man alone, to what he leaves",
+   "turn": "from a man who sings of June once more, to a man who is gone",
    "template": "cell_farewell",
    "data": {
     "src": "resource:2002-him-4x.png",
     "name": "Johnny Cash",
-    "born": 1932,
     "died": 2003
    },
    "avatar": {
@@ -1044,21 +894,76 @@
    },
    "animations": [
     {
-     "words": "That September, Johnny died of diabetes. He left the songs he sang for prisoners.",
-     "subtitle": "Im September starb Johnny an Diabetes. Er hinterließ die Lieder, die er für Gefangene sang.",
+     "words": "That September, Johnny died of diabetes.",
+     "subtitle": "Im September desselben Jahres starb Johnny an Diabetes.",
      "mood": "neutral",
      "link": {
-      "kind": "goes_on",
+      "kind": "question",
       "picksUp": "his last concert"
      },
      "events": [
       {
        "action": "remember",
        "targets": [],
-       "at": 0.15
+       "at": 0.1
       }
      ],
-     "hold": 2.4
+     "hold": 3.2
+    }
+   ]
+  },
+  {
+   "id": "s09-his-words",
+   "title": "What he leaves",
+   "titleIsDefault": true,
+   "context": "He is dead, and the viewer wonders what stays of him; now the words he told the prisoners come back on the wall of their cell.",
+   "turn": "from a man who is gone, to what he left with the prisoners",
+   "template": "cell_quote",
+   "data": {
+    "src": "resource:1972-washington-seated.jpg",
+    "lines": [
+     "Somebody",
+     "out there",
+     "cares"
+    ],
+    "who": "Johnny Cash"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "He left prisoners a message that stays. Somebody out there cares.",
+     "subtitle": "Er hinterließ den Gefangenen eine Botschaft, die bleibt: Da draußen kümmert sich jemand.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Johnny died"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "write",
+       "targets": [
+        "who"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "write",
+       "targets": [
+        "words"
+       ],
+       "at": 0.64
+      }
+     ],
+     "hold": 3.0
     }
    ]
   },
@@ -1067,7 +972,7 @@
    "title": "The question to the viewer",
    "titleIsDefault": true,
    "musicInPauses": "up",
-   "context": "He left the songs he sang for prisoners; after a pause over a photo of him with June, who had stood by him, the video asks the viewer about somebody of their own.",
+   "context": "He left behind that somebody out there cares; after a pause over a photo of him with June, who had stood by him, the video asks the viewer about somebody of their own.",
    "template": "depth_photo",
    "data": {
     "src": "resource:1988-both-2.jpg",

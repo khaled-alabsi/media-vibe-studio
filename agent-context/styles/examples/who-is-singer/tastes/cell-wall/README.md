@@ -13,14 +13,14 @@ each photo's `x`, `y`, `from` and `to` anew: they belong to the photo, not to th
 | Scene | Tool | What it holds |
 |---|---|---|
 | 1 Opening | `cell_wall` | 1.6 s of the singer's face alone, then the wall with the name and the song's title scratched in; the camera leaves for the other cells, each with a picture of the singer (kept in every video) |
-| 2 The beginning | `footage_mix`, `how` `slide` | eight full screen photos, three of them with a year |
+| 2 The beginning | `footage_mix`, `how` `slide` | seven full screen photos |
 | 3 The singer's own voice | `screen_recording`, `layout` tv | a free film in which the singer speaks: still while the narrator leads in, then with its sound |
 | 4 The trouble begins | `footage_mix` | one full screen photo of the singer at work |
 | 5 The night in a cell | `cell_night` | an empty bunk: the days are scratched, the pills land, and the morning sun comes in |
-| 6 The way back | `tour_photos` | eight full screen photos, one of them with a year and a place |
-| 7 A quote | `cell_quote` | the singer's face, then the words scratched into the wall line by line |
-| 8 The late years | `spotlight_photo` | four full screen photos, one to a sentence |
-| 9 The death | `cell_farewell` | only when the singer died: the empty cell, its door open, and the picture that stays |
+| 6 The way back | `tour_photos` | eight full screen photos |
+| 7 The late years | `spotlight_photo` | four full screen photos, one to a sentence |
+| 8 The death | `cell_farewell` | only when the singer died: the empty cell, its door open, and the picture that stays |
+| 9 What stays | `cell_quote` | the words of the film once more, scratched into the wall line by line beside the singer's face |
 | 10 The question | `depth_photo` | a pause of 1.5 s in which the singer comes forward, then the closing question alone (kept in every video) |
 
 When no source tells of a night in a cell, leave scene 5 out, and tell the trouble in full screen photos. When no free film of the
