@@ -68,6 +68,9 @@ song, then take or build a design in it.
 | [Cathedral of black honey](cathedral-of-black-honey.md) | A hive as large as a mountain in which a nearly black honey with gold inside coils, falls and floods the nave | Black Honey |
 | [House whose wallpaper is alive](house-whose-wallpaper-is-alive.md) | An old bedroom at night whose walls breathe with the bass, and something large walks behind the paper | The Room Breathes |
 | [House that dances](house-that-dances.md) | An old house seen cut open at night in which every thing plays in the band, until the whole house jumps | Lauter |
+| [Lipstick that paints a pastel house](lipstick-that-paints-a-pastel-house.md) | A black lipstick as large as a rocket paints over a sweet pastel house, room by room, and at last a whole town | Black Lipstick |
+| [Night served as dinner](night-served-as-dinner.md) | A city lies on an endless table as a slice of cake, and somebody nobody sees bites into it on the beat | Eat the Night |
+| [Crocodile of broken windows](crocodile-of-broken-windows.md) | Broken windows fly together into a crocodile of coloured glass that bites back on the beat | Glass Teeth |
 
 ### Actor videos
 
