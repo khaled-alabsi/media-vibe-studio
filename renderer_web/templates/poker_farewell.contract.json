@@ -1,6 +1,6 @@
 {
   "template": "poker_farewell",
-  "hint": "A person's death in the poker table look: the lamp goes down, and name and years stand on a brass plate",
+  "hint": "A person's death at the poker table: the lamp goes down, name and years stand on a brass plate",
   "use_for": "the moment the voice tells that the person the video is about died, in the poker table look: their photo stands as a large card on the green felt; at the words of the death (`remember`) the lamp goes down until only a small pool of light is left on the card, and a brass plate with the name and the years (born to died) slides up before it; up to two more photos (the family, the grave) may follow on their own cards at their `show`. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only the death of the video's own person, once in a video; in the highway look use `highway_farewell`, in the jewel case look `jewel_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
   "data_schema": {

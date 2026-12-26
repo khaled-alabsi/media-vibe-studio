@@ -143,7 +143,7 @@ export function makePlate(lineList) {
   const front = new THREE.MeshPhysicalMaterial({ map: toTexture(canvas), bumpMap: new THREE.CanvasTexture(bump), bumpScale: 0.5, metalness: 0.5, roughness: 0.42 });
   const brass = new THREE.MeshStandardMaterial({ color: "#b98f42", metalness: 1, roughness: 0.35 });
   const plate = lay(new THREE.Mesh(new THREE.BoxGeometry(PLATE.width, height, 0.016), [brass, brass, brass, brass, front, brass])), unit = PLATE.width / wide;
-  plate.userData = { height, lineList: boxList.map(({ text, row, size, long }) => ({ text, y: (tall / 2 - row) * unit, width: long * unit, height: size * unit })) };
+  plate.userData = { width: PLATE.width, height, lineList: boxList.map(({ text, row, size, long }) => ({ text, y: (tall / 2 - row) * unit, width: long * unit, height: size * unit })) };
   return plate;
 }
 export const standPlate = (plate, { x, z, rise }) => { plate.position.set(x, FELT + plate.userData.height / 2, z + 0.5 * (1 - rise)); plate.rotation.x = -0.22; };

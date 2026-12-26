@@ -1,6 +1,6 @@
 {
   "template": "poker_place",
-  "hint": "A place comes free at the right moment: a card leaves its row, the person's card takes the place and turns over to their photo",
+  "hint": "A lucky free place: a card leaves its row, the person's card takes it and turns over to their photo",
   "use_for": "the lucky chance of a life in the poker table look: somebody leaves, the person takes the free place, and everything follows from it (a parking space before an agent's door, a part another actor gave up, a seat that came free). Seen from above, two rows of cards lie along a lane on the green felt; the person's card comes along the lane, another player's hand takes one card out of its row, the person's card goes into the gap and turns over: it is their photo. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only a story with a free place in it, once in a video",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
   "data_schema": {

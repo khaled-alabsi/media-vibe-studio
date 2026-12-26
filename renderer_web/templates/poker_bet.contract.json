@@ -1,6 +1,6 @@
 {
   "template": "poker_bet",
-  "hint": "One person against a mighty rival: a few stacks of chips against towers, a stack taken, a raise, all in, and the towers fall",
+  "hint": "One person against a mighty rival: small stacks of chips against towers, all in, the towers fall",
   "use_for": "a fight of the person against somebody far stronger in the poker table look, where the person puts everything at risk (an actor against a film studio, a singer against a record company): near the viewer the person's photo as a card leaning on chips, with four small stacks beside it; far across the felt the rival's five tall towers, and a brass plate with the rival's name at `rival`. The rival takes a stack (`take`), the person pushes one into the middle (`raise`), then all the others (`allin`), and at last the rival's towers fall one after the other (`win`). Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only a fight a source tells, never real gambling",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
   "data_schema": {

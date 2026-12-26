@@ -53,11 +53,12 @@ export async function openPokerScene({ timeline, kit, toolName, photoList: specL
   const findFaceBoxes = ({ photo, card }) => photo.faceList.map((face) => film.toFrame(card, { x: face.x * card.userData.width, y: face.y * card.userData.height, width: face.width * card.userData.width, height: face.height * card.userData.height }));
   const isShownAt = (time) => ({ from, until }) => time >= from && time <= until;
 
-  // Letters never stand on a face.
+  // Neither letters nor the plate or card they are on stand over a face; a plate farther from the viewer than the photo hides nothing of it.
   for (const words of wordList) {
     const time = Math.min(words.until, words.from + 0.5), stand = standList.find(isShownAt(time));
     film.placeAll(time);
-    const box = film.toFrame(words.thing, words.box);
+    const isBeforePhoto = stand !== undefined && words.thing.position.z > stand.card.position.z;
+    const box = film.toFrame(words.thing, isBeforePhoto ? { x: 0, y: 0, width: words.thing.userData.width, height: words.thing.userData.height } : words.box);
     if (stand && findFaceBoxes(stand).some((face) => face.left < box.right + FACE_ROOM_PX && face.right > box.left - FACE_ROOM_PX && face.top < box.bottom + FACE_ROOM_PX && face.bottom > box.top - FACE_ROOM_PX)) {
       throw new Error(`${toolName}: the words "${words.text}" would stand on a face of the photo ${stand.photo.id ?? stand.photo.src}: choose a photo with the face in its upper two thirds, or cut it with more room under the chin`);
     }

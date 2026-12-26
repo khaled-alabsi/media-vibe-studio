@@ -1,6 +1,6 @@
 {
   "template": "popup_farewell",
-  "hint": "A person's death in the pop-up book look: the paper trees fold away, and a sign with the name stands up",
+  "hint": "A person's death in a pop-up book: the paper trees fold away, and a sign with the name stands up",
   "use_for": "the moment the voice tells that the person the video is about died, in the pop-up book look: the person stands on an evening page between paper trees under the moon; at the words of the death (`remember`) the trees and the hills fold away, and a paper sign with the name, the years (born to died) and the place stands up before them; after that up to two more photos (the funeral, a friend, the grave) may stand up as cards in the person's place at their `show`, while the sign stays. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), whole or cut out, with room under the chin. Fits only the death of the video's own person, once in a video; in the comic look use `comic_farewell`, in the jewel case look `jewel_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`",
   "data_schema": {
     "type": "object",
