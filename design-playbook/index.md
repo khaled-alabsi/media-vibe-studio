@@ -29,6 +29,9 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Garden that grows out of embers](garden-that-grows-out-of-embers.md) | Plants of slow, clear fire grow in a night garden, round a tree that reaches the clouds | Slow Fire Garden |
 | [Mountains that stand up](mountains-that-stand-up.md) | A range of mountains rises to its feet in a storm and stands shoulder to shoulder | Stand Like Mountains |
 | [Pinball city](pinball-city.md) | A red sports car is the ball in a pinball table as large as a city | Run the Red Light |
+| [Silent film that sound colours](silent-film-that-sound-colours.md) | A grey stage of painted boards turns to colour and becomes real where a shout passes | Kill the Silence |
+| [Scrap queen on the chessboard](scrap-queen-on-the-chessboard.md) | A chess queen of scrap fights an army of white marble on a board as large as a land | Queen of the Wreckage |
+| [Sheep that jump every fence](sheep-that-jump-every-fence.md) | A small black sheep leads its flock over fences that grow with the song, up to the moon | Über den Zaun |
 
 ### Actor videos
 
