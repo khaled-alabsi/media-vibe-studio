@@ -77,6 +77,9 @@ song, then take or build a design in it.
 | [Theatre of empty masks](theatre-of-empty-masks.md) | A stage machine turns thousands of masks on the beat, and in every silence they stand still and look at you | Nobody Behind the Eyes |
 | [Storm that dances](storm-that-dances.md) | A tornado dances over a wide plain, and lightning strikes beside its foot on the drums | Ich bin das Gewitter |
 | [Red boots that break every rule](red-boots-that-break-every-rule.md) | A pair of red boots with nobody in them walks through grey places full of rules and leaves a trail of colour | No Permission |
+| [Town that stands up and runs](town-that-stands-up-and-runs.md) | A crooked old town stands up on iron legs, hooks itself together and runs over wheat, water and snow | Riot Machine |
+| [Garden that breaks the concrete](garden-that-breaks-the-concrete.md) | With every beat a slab of a grey city breaks and a wild garden comes through, until the city is a jungle | Concrete Heart |
+| [Scrap beast that eats the world](scrap-beast-that-eats-the-world.md) | A beast of torn metal grows with every bite, from cans to cars to a city block and the moon | Devour |
 
 ### Actor videos
 
