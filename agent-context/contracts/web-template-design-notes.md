@@ -400,6 +400,17 @@
 - One photo to a sentence, or two to a long one: a photo that stays longer than about 8 seconds needs another after it.
 - A place and a year come at least 2 seconds before the next `show`, so they can be read.
 
+## `medal_case`
+
+- Hang a medal only at words of something the person won or reached, and melt them only when a source says they were melted.
+- The medals are drawn and no copies of real ones: say so in the video's description.
+- Give a sentence of more than about 6 seconds two medals at two words, or tell it on full screen photos.
+
+## `medal_quote`
+
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- At the end of the video use the same photo and the same words with `still`.
+
 ## `memorial_fade`
 
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.

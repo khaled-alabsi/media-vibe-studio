@@ -57,10 +57,10 @@ def test_every_style_file_lists_its_designs_where_the_concept_check_reads_them_d
     harness.check("the concepts, styles and tastes name each other", (result.returncode, result.stdout) == (0, ""), result.stdout + result.stderr)
 
 
-def test_a_quotation_video_has_six_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
+def test_a_quotation_video_has_seven_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
     name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style="quotation")
-    harness.check("the six accepted designs are there to choose from",
-                  set(name_list) == {"cinema", "red-thread", "book", "playing-cards", "gramophone", "board-game"}, str(name_list))
+    harness.check("the seven accepted designs are there to choose from",
+                  set(name_list) == {"cinema", "red-thread", "book", "playing-cards", "gramophone", "board-game", "medals"}, str(name_list))
     theme_list = [video_design_service.load_design_themes(context_dir=config.AGENT_CONTEXT_DIR, style="quotation", design_name=name)
                   for name in name_list]
     thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]

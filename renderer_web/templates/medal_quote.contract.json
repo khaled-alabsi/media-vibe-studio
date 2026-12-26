@@ -1,0 +1,51 @@
+{
+  "template": "medal_quote",
+  "hint": "A person's own words come up on a printed card under their photo, in the show case that later holds their medals",
+  "use_for": "the opening of a video that starts on a person's own words, in the medal look: an open show case of dark wood and blue velvet stands on a table in the sun, the person's photo hangs in it as a print, and each word comes up on the card under it while the voice says it. For a person who won medals or prizes and what they did with them. No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For a person whose story has no medals use `transcript_quote`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "words"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A .jpg or .png file, shown as a print in the case",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, the person who said the words; the print shows a part of it a little higher than wide, with the face whole. A printed name on the photo is seen too: cut it off when the voice has not said the name yet"
+      },
+      "words": {
+        "title": "The person's words",
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 130,
+        "hint": "For example: I never wanted to be famous. I wanted to be great.",
+        "description": "the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"
+      },
+      "still": {
+        "title": "All the words at once, with no voice",
+        "type": "boolean",
+        "hint": "For the end of the video, where the words come back once",
+        "description": "true for the card that brings the words back at the end of the video: every word stands on it, and the narrator says nothing. Leave it out for the opening"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "write": {
+      "hint": "The words start to come up on the card",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the person's words come up on the card one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word"
+    }
+  },
+  "design_notes": [
+    "Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.",
+    "At the end of the video use the same photo and the same words with `still`."
+  ],
+  "example": {
+    "data": {"src": "sample:example-young-tall.jpg", "words": "I never wanted to be famous. I wanted to be great."},
+    "events": [{"animation": 1, "action": "write", "targets": []}]
+  }
+}

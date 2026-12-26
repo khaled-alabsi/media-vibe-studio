@@ -142,6 +142,8 @@ MARKED_AT_THE_END = {
     "card_table": ["cards"],
     "boardgame_quote": ["src", "words"],
     "boardgame_trip": ["figure"],
+    "medal_quote": ["src", "words"],
+    "medal_case": ["medals"],
     "gramophone_quote": ["src", "words"],
     "gramophone_table": ["things"],
     "thread_cloth": ["photos.2", "photos.2.src", "photos.2.items.0", "photos.2.items.0.text", "photos.2.items.1"],

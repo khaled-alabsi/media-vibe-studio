@@ -1,0 +1,84 @@
+{
+  "template": "medal_case",
+  "hint": "A person's gold medals are hung up in a show case, fall into a melting pot, and turn into coins",
+  "use_for": "a part of the story of a person who won medals or prizes, in the medal look: an open show case of dark wood and blue velvet stands on a table in the sun, and gold medals on silk ribbons are hung up in it as the voice tells of the successes. At their word the medals leave their ribbons, fall into a melting pot, turn red and run together, and silver coins fall on the table: for a person who gave up what they had won. Subtitles stand under it. Tall video only. Needs no picture: the medals are drawn. For real photos of an award use `footage_mix`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["name", "medals"],
+    "properties": {
+      "name": {
+        "title": "The name on the medals",
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 20,
+        "hint": "For example: Ada Example",
+        "description": "the person's name, struck round the upper edge of every medal; one name on all of them. No year: a drawn medal claims none"
+      },
+      "medals": {
+        "title": "The medals",
+        "item_name": {"word": "Medal", "boxes": ["id"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 6,
+        "description": "the medals in the order they hang: 3 beside each other in the upper row, then 3 in the lower one. A medal that no `hang` names hangs there from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "sign", "silk"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "sign": {"title": "What stands on it", "type": "string", "enum": ["laurel", "star", "target", "rifles"], "description": "the relief in the middle: a wreath round a 1, a star, a shooting target, or two crossed rifles for a marksman"},
+            "silk": {"title": "The ribbon", "type": "string", "enum": ["red", "green", "blue", "white"], "description": "the colour of its silk; give medals beside each other different ones"}
+          }
+        }
+      },
+      "coin": {
+        "title": "The words on the coins",
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 14,
+        "hint": "Left out: One dollar",
+        "description": "what the coins are called, struck round their upper edge, for example `One dollar`. Only for a scene with `coins`"
+      }
+    }
+  },
+  "ids": {"medal": "medals[].id"},
+  "actions": {
+    "hang": {
+      "hint": "These medals are hung up in the case",
+      "targets": "one or more medal ids, in the order they are hung up",
+      "target_ids": "medal",
+      "does": "each medal comes in and is hung on its pin, a third of a second after the one before, and swings until it is still. The viewer stands near the row the first ones go to, and goes back once to the whole case when the other row gets one"
+    },
+    "melt": {
+      "hint": "The medals fall into the pot and melt",
+      "targets": "none",
+      "plays_once": true,
+      "does": "a melting pot stands before the case; all medals leave their ribbons one after the other, fall into it, turn red, sink and run together into liquid gold. It takes about 5 seconds, so put it on the first words that tell of it"
+    },
+    "coins": {
+      "hint": "Silver coins fall on the table",
+      "targets": "none",
+      "plays_once": true,
+      "does": "six silver coins fall on the table before the pot, one after the other: what the gold brought. It comes once the medals have melted"
+    }
+  },
+  "design_notes": [
+    "Hang a medal only at words of something the person won or reached, and melt them only when a source says they were melted.",
+    "The medals are drawn and no copies of real ones: say so in the video's description.",
+    "Give a sentence of more than about 6 seconds two medals at two words, or tell it on full screen photos."
+  ],
+  "example": {
+    "data": {
+      "name": "Ada Example",
+      "medals": [{"id": "first", "sign": "target", "silk": "red"}, {"id": "second", "sign": "star", "silk": "green"}, {"id": "third", "sign": "laurel", "silk": "blue"}, {"id": "fourth", "sign": "laurel", "silk": "white"}]
+    },
+    "events": [
+      {"animation": 1, "action": "hang", "targets": ["first", "second"]},
+      {"animation": 1, "action": "hang", "targets": ["third"], "at": 0.6},
+      {"animation": 2, "action": "hang", "targets": ["fourth"]}
+    ]
+  }
+}

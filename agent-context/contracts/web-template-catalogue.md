@@ -2056,6 +2056,47 @@ Actions:
 {"template":"matrix","header":"Matrix","web_data":{"x_axis":{"name":"Effort","low":"Small","high":"Large"},"y_axis":{"name":"Value","low":"Low","high":"High"},"quadrants":{"top_left":"Quick wins","top_right":"Big bets","bottom_left":"Fill-ins","bottom_right":"Money pits"},"items":[{"id":"cache","text":"Add a cache","x":0.2,"y":0.8}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"place"}]},{"animation":3,"events":[{"action":"highlight","targets":["top_left"]}]}]}
 ```
 
+## `medal_case`
+
+Use for: a part of the story of a person who won medals or prizes, in the medal look: an open show case of dark wood and blue velvet stands on a table in the sun, and gold medals on silk ribbons are hung up in it as the voice tells of the successes. At their word the medals leave their ribbons, fall into a melting pot, turn red and run together, and silver coins fall on the table: for a person who gave up what they had won. Subtitles stand under it. Tall video only. Needs no picture: the medals are drawn. For real photos of an award use `footage_mix`.
+
+`web_data` shape:
+
+```json
+{"required":["name","medals"],"properties":{"name":{"type":"string","minLength":2,"maxLength":20,"description":"the person's name, struck round the upper edge of every medal; one name on all of them. No year: a drawn medal claims none"},"medals":{"type":"array","minItems":1,"maxItems":6,"description":"the medals in the order they hang: 3 beside each other in the upper row, then 3 in the lower one. A medal that no `hang` names hangs there from the scene's start","items":{"required":["id","sign","silk"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"sign":{"type":"string","enum":["laurel","star","target","rifles"],"description":"the relief in the middle: a wreath round a 1, a star, a shooting target, or two crossed rifles for a marksman"},"silk":{"type":"string","enum":["red","green","blue","white"],"description":"the colour of its silk; give medals beside each other different ones"}}}},"coin":{"type":"string","minLength":2,"maxLength":14,"description":"what the coins are called, struck round their upper edge, for example `One dollar`. Only for a scene with `coins`"}}}
+```
+
+Ids:
+- medal: medals[].id
+
+Actions:
+- `hang` (targets: one or more medal ids, in the order they are hung up): each medal comes in and is hung on its pin, a third of a second after the one before, and swings until it is still. The viewer stands near the row the first ones go to, and goes back once to the whole case when the other row gets one
+- `melt` (targets: none): a melting pot stands before the case; all medals leave their ribbons one after the other, fall into it, turn red, sink and run together into liquid gold. It takes about 5 seconds, so put it on the first words that tell of it
+- `coins` (targets: none): six silver coins fall on the table before the pot, one after the other: what the gold brought. It comes once the medals have melted
+
+```json
+{"template":"medal_case","header":"Medal case","web_data":{"name":"Ada Example","medals":[{"id":"first","sign":"target","silk":"red"},{"id":"second","sign":"star","silk":"green"},{"id":"third","sign":"laurel","silk":"blue"},{"id":"fourth","sign":"laurel","silk":"white"}]},"animations":[{"animation":1,"events":[{"action":"hang","targets":["first","second"]},{"action":"hang","targets":["third"],"at":0.6}]},{"animation":2,"events":[{"action":"hang","targets":["fourth"]}]}]}
+```
+
+## `medal_quote`
+
+Use for: the opening of a video that starts on a person's own words, in the medal look: an open show case of dark wood and blue velvet stands on a table in the sun, the person's photo hangs in it as a print, and each word comes up on the card under it while the voice says it. For a person who won medals or prizes and what they did with them. No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For a person whose story has no medals use `transcript_quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words; the print shows a part of it a little higher than wide, with the face whole. A printed name on the photo is seen too: cut it off when the voice has not said the name yet"},"words":{"type":"string","minLength":2,"maxLength":130,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"still":{"type":"boolean","description":"true for the card that brings the words back at the end of the video: every word stands on it, and the narrator says nothing. Leave it out for the opening"}}}
+```
+
+Ids:
+
+Actions:
+- `write` (targets: none): the person's words come up on the card one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
+
+```json
+{"template":"medal_quote","header":"Medal quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great."},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]}]}
+```
+
 ## `memorial_fade`
 
 Use for: the moment the voice tells that the person the video is about died, in a video with a light look: the colour photo fills the tall frame; at the words of the death (`remember`) its colour drains away while the camera draws back, the lower part of the photo pales into light paper of the photo's own tone, and on that paper the name, a thin line in the accent colour, the years (born to died) and the place rise in one after the other. Needs one photo of the person as one of the request's pictures (`resource:<file>`), tall or cut tall, with the face in its upper third, and the box of the face, which you read off the photo yourself. Fits only the death of the video's own person, once in a video; in a dark look use `memorial_photo`, which frames the portrait on a dark wall.

@@ -141,7 +141,7 @@ export function buildRain(scene) {
 export const inQuotationMarks = (words) => inPrint(`"${String(words).trim().replaceAll('"', "")}"`).split(/\s+/);
 
 // The words in centred lines, in the largest letters that fit the box: [{text, row, x, y, size, width}].
-function layWords(pen, textList, box, tool) {
+export function layWords(pen, textList, box, tool) {
   for (let size = LETTERS.most; size >= LETTERS.least; size -= 2) {
     pen.font = `600 ${size}px "${FONT}"`;
     const rowList = [[]];

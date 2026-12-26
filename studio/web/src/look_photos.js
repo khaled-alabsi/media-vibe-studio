@@ -409,6 +409,11 @@ const WORDS = {
     write: (entry, content) => ({data: {src: content.src, words: content.words, board: entry.example.data.board}, events: null}),
     settings: ["board", "still"],
   },
+  medal_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.words}),
+    write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
+    settings: ["still"],
+  },
   sound_quote: {
     read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),
     write: (entry, content) => ({data: {src: content.src, words: content.words, who: content.who || NEW_WORDS}, events: null}),

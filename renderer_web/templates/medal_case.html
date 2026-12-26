@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>medal_case</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A person's gold medals in a show case: they are hung up, melted in a pot, and turned into coins. Everything is drawn in the canvas. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #b9a582; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {name, medals: [{id, sign, silk}], coin?}; events: hang (medals), melt, coins (none). When each happens is worked out in `medal_plan.mjs`.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {openMedalCase} from "../kit/medal_kit.mjs";
+  import {planCase} from "../kit/medal_plan.mjs";
+
+  const ACTIONS = ["hang", "melt", "coins"], SEEN_AFTER = 1.5, COIN_NAME = "One dollar";
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const {name, medals: medalList, coin = COIN_NAME} = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+
+    // What happens when, from the events in the order of the words.
+    const eventList = timeline.events.filter((event) => ACTIONS.includes(event.action))
+      .map((event) => ({event, action: event.action, targetList: event.targets, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const {viewList, ...plan} = planCase({medalList, eventList, sceneEnd});
+    const room = await openMedalCase({canvas, width, height, viewList, medals: {name, coinName: coin, ...plan}, tool: "medal_case", isQuick: isQuickView(timeline)});
+    kit.markField(canvas, "medals", "medals");
+
+    kit.onSeek((time) => {
+      room.draw(time);
+      window.medalState = room.readCase(time);
+    });
+    room.draw(0);
+
+    // The layout report looks at the case once each thing has happened.
+    for (const {event, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SEEN_AFTER));
+    }
+  });
+</script>
+</body>
+</html>
