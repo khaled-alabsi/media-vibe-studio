@@ -20,7 +20,7 @@ export const TOOL_FAMILIES = [
                                        "poster_fold", "poster_tear", "poster_column", "sound_bars", "sound_rings", "sound_string", "thread_cloth", "book_pages", "card_table", "gramophone_table", "sea_shore", "sea_steps", "sea_dawn", "march_walk",
                                        "highway_life", "highway_roles", "highway_photo"]},
   {name: "Look here on a photo", tools: ["spotlight_photo", "brush_photo", "face_tour", "depth_photo"]},
-  {name: "Somebody's words", tools: ["transcript_quote", "clipping_photo", "poster_quote", "sound_quote", "sea_sand", "march_quote", "thread_quote", "book_quote", "card_quote", "gramophone_quote", "comic_quote", "jewel_quote", "popup_quote", "train_quote", "highway_quote"]},
+  {name: "Somebody's words", tools: ["transcript_quote", "clipping_photo", "poster_quote", "sound_quote", "sea_sand", "march_quote", "thread_quote", "book_quote", "card_quote", "gramophone_quote", "boardgame_quote", "comic_quote", "jewel_quote", "popup_quote", "train_quote", "highway_quote"]},
   {name: "Who is it", tools: ["set_take", "stage_bar", "poster_print", "march_rise"]},
   {name: "Bar chart", tools: ["bar_panels", "racing_bars"]},
   {name: "Flow of amounts", tools: ["sankey", "funnel"]},

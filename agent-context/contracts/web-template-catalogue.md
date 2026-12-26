@@ -200,6 +200,50 @@ Actions:
 {"template":"board_path","header":"Board path","web_data":{"stops":[{"id":"build","label":"Build","note":"the whole app"},{"id":"check","label":"Check","note":"14 requirements"},{"id":"repair","label":"Repair","note":"only the faults"},{"id":"score","label":"Score"}],"pieces":[{"id":"big","name":"27B","colour":"#2563eb"},{"id":"small","name":"Inkling","colour":"#ea580c"}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"move","targets":["big","check"]},{"action":"move","targets":["small","check"]}]}]}
 ```
 
+## `boardgame_quote`
+
+Use for: the opening of a video that starts on a person's own words, in the board game look: a card of an old board game stands on a table by a window, the person's photo printed on it, and each word comes up under the photo while the voice says it; the board lies behind it. For a person whose story is a journey, a race or a promise with a date. No subtitles are burned over this scene. Tall video only. Needs one photo of the person and a picture of the board as the request's pictures (`resource:<file>`), and the words as they are spoken. For a story with no journey use `transcript_quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","words","board"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words; the card shows a part of it about as wide as high, with the face whole"},"words":{"type":"string","minLength":2,"maxLength":130,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"board":{"type":"string","description":"`resource:<file>`: the same picture of the board as in the video's `boardgame_trip` scenes, at least 1600 px on its short side"},"still":{"type":"boolean","description":"true for the card that brings the words back at the end of the video: every word stands on it, and the narrator says nothing. Leave it out for the opening"}}}
+```
+
+Ids:
+
+Actions:
+- `write` (targets: none): the person's words come up on the card one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
+
+```json
+{"template":"boardgame_quote","header":"Boardgame quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great.","board":"sample:example-board-game.jpg"},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]}]}
+```
+
+## `boardgame_trip`
+
+Use for: a part of the story of a person whose life turns on a journey, a race or a promise with a date, in the board game look: a real old board game lies on a table by a window, and a paper figure of the person on a wooden foot hops from field to field as the voice tells the way. A blue pawn is the one who races them, a storm darkens the room and rocks the board, and the viewer can go back until the whole way is seen. Subtitles stand under it. Tall video only. Needs a picture of a board that fits the story and a cut-out figure of the person as the request's pictures (`resource:<file>`). For the steps of a process use `board_path`; for a journey on a real map use the map tools.
+
+`web_data` shape:
+
+```json
+{"required":["board","figure","fields","starts_on"],"properties":{"board":{"type":"string","description":"`resource:<file>`: the board, free to use, cut at its edges; at least 1600 px on its short side, better 5000, since the viewer goes near its fields"},"figure":{"type":"string","description":"`resource:<file>`: the person whole, cut out with nothing behind them, at least 500 px high; a white edge round them looks like cut card"},"fields":{"type":"array","minItems":2,"maxItems":30,"description":"only the fields a piece stands on, each with the middle of its place on the board's picture","items":{"required":["id","x","y"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"x":{"type":"number","minimum":0,"maximum":100,"description":"where the field's middle lies, in parts of 100 of the picture's width from its left edge"},"y":{"type":"number","minimum":0,"maximum":100,"description":"where the field's middle lies, in parts of 100 of the picture's height from its top edge"}}}},"starts_on":{"type":"string","maxLength":24,"description":"the `id` of the field the figure stands on as the scene opens"}}}
+```
+
+Ids:
+- field: fields[].id
+
+Actions:
+- `hop` (targets: one or more field ids, in the order it hops): the figure hops from field to field, a hop of half a second each, faster from 5 fields on, and the viewer follows it. It must have landed before the next `hop`
+- `rival` (targets: one or more field ids, in the order it hops): a blue pawn, the one who races the person, comes to the first field it is given and hops on through the others. The viewer stays with the person's figure, so name fields near it
+- `storm` (targets: none): the room goes dark, rain falls, lightning lights the board, it rocks like a ship, and the figure sways, until a `calm` or the scene's end. For a real storm or the hardest hour of the way, at least 2.5 seconds long
+- `calm` (targets: none): the rain stops, the sun comes back and the board lies still
+- `show_board` (targets: none): the viewer goes back until the whole way is in the picture, and stays there until a `storm` or a `show_figure`. For the promise, the whole distance, and the end
+- `show_figure` (targets: none): the viewer goes low and near to the figure, for what the person thinks or says; the next `hop` goes beside it again
+
+```json
+{"template":"boardgame_trip","header":"Boardgame trip","web_data":{"board":"sample:example-board-game.jpg","figure":"sample:example-board-figure.png","fields":[{"id":"day-1","x":15.6,"y":5.2},{"id":"day-2","x":25.2,"y":5.2},{"id":"day-3","x":34.7,"y":5.3},{"id":"day-55","x":48.2,"y":24.3},{"id":"day-56","x":57.7,"y":25.6},{"id":"home","x":48.0,"y":55.6}],"starts_on":"day-1"},"animations":[{"animation":1,"events":[{"action":"hop","targets":["day-2","day-3"]}]},{"animation":2,"events":[{"action":"hop","targets":["day-55","day-56"]},{"action":"storm","targets":[],"at":0.4}]},{"animation":3,"events":[{"action":"calm","targets":[]},{"action":"hop","targets":["home"],"at":0.3}]}]}
+```
+
 ## `book_pages`
 
 Use for: a part of a story told over photos, in the book look: a real old book lies open on a wooden table in the daylight of a window. Each page holds one photo as a print, or two side by side, and under it the sentence the voice reads, in book type. At each `turn` a hand's pull lifts the page, it bends, falls over and the next one lies open; at a `tear` the outer half of the page is torn off, for a parting or a loss (with two photos side by side the one on the right goes). A page may be empty, for a silence or somebody who is gone. No subtitles are burned over this scene: the pages hold the words. Tall video only. One scene can hold a whole story, up to 32 pages. Needs one or more photos as the request's pictures (`resource:<file>`). For a film clip use `footage_mix`; for photos in no book use `footage_mix` or `year_ruler`.

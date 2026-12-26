@@ -28,7 +28,7 @@ FACE_READING_TOOLS = ("spotlight_photo", "film_reel", "tour_photos", "stage_bar"
                       "train_photo", "train_life", "train_quote", "train_farewell",
                       "poster_print", "poster_fold", "poster_tear", "poster_column", "poster_wall", "poster_quote",
                       "sound_bars", "sound_rings", "sound_string", "sound_wave", "sound_quote", "thread_quote", "thread_cloth",
-                      "book_quote", "book_pages", "card_quote", "card_table", "gramophone_quote", "gramophone_table",
+                      "book_quote", "book_pages", "card_quote", "card_table", "gramophone_quote", "gramophone_table", "boardgame_quote",
                       "sea_shore", "sea_steps", "sea_dawn", "sea_prints", "sea_sand", "sea_farewell",
                       "march_rise", "march_walk", "march_quote", "march_farewell",
                       "highway_photo", "highway_life", "highway_quote", "highway_farewell",

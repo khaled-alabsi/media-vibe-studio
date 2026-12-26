@@ -1,0 +1,107 @@
+{
+  "template": "boardgame_trip",
+  "hint": "A person's journey on a real old board game: their paper figure hops from field to field, a rival comes, a storm rocks the board",
+  "use_for": "a part of the story of a person whose life turns on a journey, a race or a promise with a date, in the board game look: a real old board game lies on a table by a window, and a paper figure of the person on a wooden foot hops from field to field as the voice tells the way. A blue pawn is the one who races them, a storm darkens the room and rocks the board, and the viewer can go back until the whole way is seen. Subtitles stand under it. Tall video only. Needs a picture of a board that fits the story and a cut-out figure of the person as the request's pictures (`resource:<file>`). For the steps of a process use `board_path`; for a journey on a real map use the map tools",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["board", "figure", "fields", "starts_on"],
+    "properties": {
+      "board": {
+        "title": "The board",
+        "type": "string",
+        "hint": "A picture of the whole board, seen from straight above, cut at its edges",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: the board, free to use, cut at its edges; at least 1600 px on its short side, better 5000, since the viewer goes near its fields"
+      },
+      "figure": {
+        "title": "The person's figure",
+        "type": "string",
+        "hint": "A .png of the person cut out, from head to foot",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: the person whole, cut out with nothing behind them, at least 500 px high; a white edge round them looks like cut card"
+      },
+      "fields": {
+        "title": "The fields the story uses",
+        "item_name": {"word": "Field", "boxes": ["id"]},
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 30,
+        "description": "only the fields a piece stands on, each with the middle of its place on the board's picture",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "x", "y"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "x": {"title": "From the left, in percent", "type": "number", "minimum": 0, "maximum": 100, "description": "where the field's middle lies, in parts of 100 of the picture's width from its left edge"},
+            "y": {"title": "From the top, in percent", "type": "number", "minimum": 0, "maximum": 100, "description": "where the field's middle lies, in parts of 100 of the picture's height from its top edge"}
+          }
+        }
+      },
+      "starts_on": {
+        "title": "Where the figure stands first",
+        "type": "string",
+        "maxLength": 24,
+        "description": "the `id` of the field the figure stands on as the scene opens"
+      }
+    }
+  },
+  "ids": {"field": "fields[].id"},
+  "actions": {
+    "hop": {
+      "hint": "The figure hops to these fields, one after the other",
+      "targets": "one or more field ids, in the order it hops",
+      "target_ids": "field",
+      "does": "the figure hops from field to field, a hop of half a second each, faster from 5 fields on, and the viewer follows it. It must have landed before the next `hop`"
+    },
+    "rival": {
+      "hint": "The other player comes, or hops to these fields",
+      "targets": "one or more field ids, in the order it hops",
+      "target_ids": "field",
+      "does": "a blue pawn, the one who races the person, comes to the first field it is given and hops on through the others. The viewer stays with the person's figure, so name fields near it"
+    },
+    "storm": {
+      "hint": "A storm comes over the board",
+      "targets": "none",
+      "does": "the room goes dark, rain falls, lightning lights the board, it rocks like a ship, and the figure sways, until a `calm` or the scene's end. For a real storm or the hardest hour of the way, at least 2.5 seconds long"
+    },
+    "calm": {
+      "hint": "The storm is over",
+      "targets": "none",
+      "does": "the rain stops, the sun comes back and the board lies still"
+    },
+    "show_board": {
+      "hint": "The viewer sees the whole board",
+      "targets": "none",
+      "does": "the viewer goes back until the whole way is in the picture, and stays there until a `storm` or a `show_figure`. For the promise, the whole distance, and the end"
+    },
+    "show_figure": {
+      "hint": "The viewer goes near to the figure",
+      "targets": "none",
+      "does": "the viewer goes low and near to the figure, for what the person thinks or says; the next `hop` goes beside it again"
+    }
+  },
+  "design_notes": [
+    "Let the figure do what the voice says: it hops where the person travels, goes back where they lose days, stands where they are held.",
+    "Let the storm rage only at words of a storm or of the hardest hour, and end it at the words that end it.",
+    "Look at the pictures of the fields the viewer goes near: an old game can mock people. Go past such fields in the whole view, or name others.",
+    "Give every sentence of more than about 6 seconds two actions, or tell it on full screen photos."
+  ],
+  "example": {
+    "data": {
+      "board": "sample:example-board-game.jpg",
+      "figure": "sample:example-board-figure.png",
+      "fields": [{"id": "day-1", "x": 15.6, "y": 5.2}, {"id": "day-2", "x": 25.2, "y": 5.2}, {"id": "day-3", "x": 34.7, "y": 5.3}, {"id": "day-55", "x": 48.2, "y": 24.3}, {"id": "day-56", "x": 57.7, "y": 25.6}, {"id": "home", "x": 48.0, "y": 55.6}],
+      "starts_on": "day-1"
+    },
+    "events": [
+      {"animation": 1, "action": "hop", "targets": ["day-2", "day-3"]},
+      {"animation": 2, "action": "hop", "targets": ["day-55", "day-56"]},
+      {"animation": 2, "action": "storm", "targets": [], "at": 0.4},
+      {"animation": 3, "action": "calm", "targets": []},
+      {"animation": 3, "action": "hop", "targets": ["home"], "at": 0.3}
+    ]
+  }
+}

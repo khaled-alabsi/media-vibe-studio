@@ -130,6 +130,8 @@ const TOOL_ACTION_WORDS = {
   card_quote: {print: "Bring the words up in ink"},
   card_table: {deal: "Deal a card", join: "Lay a card beside it", lean: "Lean it on the other", leave: "Let it slide away", turn: "Turn it over", look: "Go near to a card", fan: "Deal the empty cards",
                reveal: "Turn the empty cards", dim: "Let the daylight go", light: "Bring the daylight back"},
+  boardgame_quote: {write: "Bring the words up on the card"},
+  boardgame_trip: {hop: "Hop to a field", rival: "Move the other player", storm: "Let a storm come", calm: "End the storm", show_board: "Show the whole board", show_figure: "Go near to the figure"},
   gramophone_quote: {write: "Bring the words up on the sleeve"},
   gramophone_table: {place: "Put a photo or telegram down", stop: "Stop the record and the music", play: "Let the record play on", show_machine: "Show the whole gramophone", show_record: "Go close to the record"},
   book_quote: {mark: "Underline the words"},

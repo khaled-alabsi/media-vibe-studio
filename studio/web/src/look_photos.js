@@ -404,6 +404,11 @@ const WORDS = {
     write: (entry, content) => ({data: {src: content.src, words: content.words, record: entry.example.data.record}, events: null}),
     settings: ["record", "still"],
   },
+  boardgame_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.words}),
+    write: (entry, content) => ({data: {src: content.src, words: content.words, board: entry.example.data.board}, events: null}),
+    settings: ["board", "still"],
+  },
   sound_quote: {
     read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),
     write: (entry, content) => ({data: {src: content.src, words: content.words, who: content.who || NEW_WORDS}, events: null}),

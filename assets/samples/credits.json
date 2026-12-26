@@ -2,6 +2,24 @@
   "about": "The sample pictures a tool's example scene uses that are not drawn by scripts/draw_example_pictures.py: where each comes from, its author and licence. A credit is never drawn on screen (constitution rule 29).",
   "pictures": [
     {
+      "file": "example-board-game.jpg",
+      "what": "the board of the game \"Round the World with Nellie Bly\", cut at its edges; 1700 x 1746 px",
+      "source_url": "https://commons.wikimedia.org/wiki/Category:Round_the_World_with_Nellie_Bly",
+      "author": "McLoughlin Brothers, New York, 1890",
+      "licence": "public domain",
+      "used_by": "the example scenes of the `boardgame_quote` and `boardgame_trip` web templates",
+      "made": "made smaller, JPEG quality 86"
+    },
+    {
+      "file": "example-board-figure.png",
+      "what": "the figure of Nellie Bly from the same board, cut out with a white edge; 408 x 800 px",
+      "source_url": "https://commons.wikimedia.org/wiki/Category:Round_the_World_with_Nellie_Bly",
+      "author": "McLoughlin Brothers, New York, 1890",
+      "licence": "public domain",
+      "used_by": "the example scene of the `boardgame_trip` web template",
+      "made": "cut out and made smaller"
+    },
+    {
       "file": "example-space-region.jpg",
       "what": "the Cyclades round Santorini from space, 150 km wide and 267 km tall, Santorini in the middle; 2700 x 4800 px, about 56 m a pixel",
       "source_url": "https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless&srs=EPSG:4326&bbox=24.5930,35.1982,26.2670,37.6018",

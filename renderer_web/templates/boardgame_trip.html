@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>boardgame_trip</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A person's journey on a real old board game: board, figure, the other player and the storm are drawn in the canvas. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #b9a582; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {board, figure, fields: [{id, x, y}], starts_on}
+  // events: hop, rival (fields, one after the other), storm, calm, show_board, show_figure (none). When each happens is worked out in `boardgame_plan.mjs`.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {openBoardGame} from "../kit/boardgame_kit.mjs";
+  import {planTrip} from "../kit/boardgame_plan.mjs";
+
+  const ACTIONS = ["hop", "rival", "storm", "calm", "show_board", "show_figure"], SEEN_AFTER = 1.7;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const {board, figure, fields, starts_on: startsOn} = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height}), placeDict = Object.fromEntries(fields.map(({id, x, y}) => [id, {x, y}]));
+    if (!placeDict[startsOn]) {
+      throw new Error(`boardgame_trip: the figure starts on "${startsOn}", and no field has that name: write one of ${Object.keys(placeDict).join(", ")}`);
+    }
+
+    // What happens when, from the events in the order of the words.
+    const eventList = timeline.events.filter((event) => ACTIONS.includes(event.action))
+      .map((event) => ({event, action: event.action, targetList: event.targets, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const {viewList, ...plan} = planTrip({eventList, startsOn, sceneEnd});
+    const game = await openBoardGame({canvas, width, height, board, viewList, trip: {figure, placeDict, ...plan}, tool: "boardgame_trip", isQuick: isQuickView(timeline)});
+    kit.markField(canvas, "figure", "figure");
+
+    kit.onSeek((time) => {
+      game.draw(time);
+      window.boardgameState = game.readTrip(time);
+    });
+    game.draw(0);
+
+    // The layout report looks at the board once each thing has happened.
+    for (const {event, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SEEN_AFTER));
+    }
+  });
+</script>
+</body>
+</html>

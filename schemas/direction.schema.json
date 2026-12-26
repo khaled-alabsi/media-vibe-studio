@@ -93,6 +93,8 @@
             "bits",
             "board_mock",
             "board_path",
+            "boardgame_quote",
+            "boardgame_trip",
             "book_pages",
             "book_quote",
             "breakdown",

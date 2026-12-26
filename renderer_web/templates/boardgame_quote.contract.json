@@ -1,0 +1,59 @@
+{
+  "template": "boardgame_quote",
+  "hint": "A person's own words come up on a card of the old board game that tells their journey",
+  "use_for": "the opening of a video that starts on a person's own words, in the board game look: a card of an old board game stands on a table by a window, the person's photo printed on it, and each word comes up under the photo while the voice says it; the board lies behind it. For a person whose story is a journey, a race or a promise with a date. No subtitles are burned over this scene. Tall video only. Needs one photo of the person and a picture of the board as the request's pictures (`resource:<file>`), and the words as they are spoken. For a story with no journey use `transcript_quote`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "words", "board"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A .jpg or .png file, printed on the card",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, the person who said the words; the card shows a part of it about as wide as high, with the face whole"
+      },
+      "words": {
+        "title": "The person's words",
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 130,
+        "hint": "For example: I never wanted to be famous. I wanted to be great.",
+        "description": "the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"
+      },
+      "board": {
+        "title": "The board",
+        "type": "string",
+        "hint": "A picture of the whole board, seen from straight above, cut at its edges",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: the same picture of the board as in the video's `boardgame_trip` scenes, at least 1600 px on its short side"
+      },
+      "still": {
+        "title": "All the words at once, with no voice",
+        "type": "boolean",
+        "hint": "For the end of the video, where the words come back once",
+        "description": "true for the card that brings the words back at the end of the video: every word stands on it, and the narrator says nothing. Leave it out for the opening"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "write": {
+      "hint": "The words start to come up on the card",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the person's words come up on the card one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word"
+    }
+  },
+  "design_notes": [
+    "Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.",
+    "Take a board whose print is free to use, and name it in the credits.",
+    "At the end of the video use the same photo, the same words and the same board with `still`."
+  ],
+  "example": {
+    "data": {"src": "sample:example-young-tall.jpg", "words": "I never wanted to be famous. I wanted to be great.", "board": "sample:example-board-game.jpg"},
+    "events": [{"animation": 1, "action": "write", "targets": []}]
+  }
+}

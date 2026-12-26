@@ -15,6 +15,19 @@
 - To show how each game turned out, give the game a `result` (`good` or `bad`) and name it in a `judge` event when the words give the verdict, with the menu on the screen (after a `back`): its name lights green with a check mark or amber with a cross and stays lit to the end of the scene, so the menu ends as a list of verdicts. A game with no `result` is never lit. A `judge` with no target lights every game that has a result, one after another.
 - `colour` is the sign's, the screen frame's and the side stripes' colour; the machine itself is black like the real ones, in a dark room. A video about several games can give each opening scene the same colour.
 
+## `boardgame_quote`
+
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- Take a board whose print is free to use, and name it in the credits.
+- At the end of the video use the same photo, the same words and the same board with `still`.
+
+## `boardgame_trip`
+
+- Let the figure do what the voice says: it hops where the person travels, goes back where they lose days, stands where they are held.
+- Let the storm rage only at words of a storm or of the hardest hour, and end it at the words that end it.
+- Look at the pictures of the fields the viewer goes near: an old game can mock people. Go past such fields in the whole view, or name others.
+- Give every sentence of more than about 6 seconds two actions, or tell it on full screen photos.
+
 ## `book_pages`
 
 - One page holds one sentence or two short ones, and its photo shows what they say. Turn the page at nearly every sentence: a page that lies open for more than about 6 seconds needs a second page or a shorter sentence.
