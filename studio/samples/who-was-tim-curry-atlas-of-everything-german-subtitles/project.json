@@ -1,0 +1,1143 @@
+{
+ "name": "Who was Tim Curry (Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceSpeed": 1.1,
+ "voiceTake": 42,
+ "music": "tim-curry-defiance-glam",
+ "thread": "As a boy Tim Curry copied any voice he heard; one voice from a bus made him famous, a stroke like his father's took his own voice away, and he got it back in time to read his life story aloud.",
+ "pictures": [
+  {
+   "file": "1979-curry-street-4x.jpg",
+   "prompt": "Tim Curry on a street, looking at the viewer, 1979",
+   "credit": "Larry Williams for A&M Records | Public domain | https://commons.wikimedia.org/wiki/File:Tim_Curry_(1979_A%26M_Records_publicity_photo).jpg"
+  },
+  {
+   "file": "1978-cinema-banner.jpg",
+   "prompt": "The banner of The Rocky Horror Picture Show over a cinema's doors in Merced, California, January 1978",
+   "credit": "Robin Adams | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:UA_Cinema_Rocky_Horror_1978.jpg"
+  },
+  {
+   "file": "1973-london-bus-157.jpg",
+   "prompt": "A red double-decker bus in London, April 1973",
+   "credit": "John Parkin | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:LT_Bus_RT_4234_route_157_-_geograph.org.uk_-_1532633.jpg"
+  },
+  {
+   "file": "grappenhall-church-4x.jpg",
+   "prompt": "St Wilfrid's Church in Grappenhall, the village Tim Curry was born in",
+   "credit": "Ian Cunliffe | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Grappenhall_-_St_Wilfrid's_Church_-_geograph.org.uk_-_1172594.jpg"
+  },
+  {
+   "file": "1954-plymouth-hoe.jpg",
+   "prompt": "The naval memorial on Plymouth Hoe, his family's town, 1954",
+   "credit": "Ben Brooksbank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Plymouth,_The_Hoe_1954_-_geograph.org.uk_-_4584158.jpg"
+  },
+  {
+   "file": "1957-ambulance-front.jpg",
+   "prompt": "A British ambulance of 1957 from the front",
+   "credit": "Craig Murphy | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:1957_Bedford_CA_ambulance_(GSN_675),_SVBM,_16_May_2010_(1).jpg"
+  },
+  {
+   "file": "1957-ambulance-side-4x.jpg",
+   "prompt": "The same British ambulance of 1957 from the side",
+   "credit": "Craig Murphy | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:1957_Bedford_CA_ambulance_(GSN_675),_SVBM,_16_May_2010_(2).jpg"
+  },
+  {
+   "file": "1973-westminster-bridge-4x.jpg",
+   "prompt": "Big Ben and a black taxi in London, 1973",
+   "credit": "Fortepan / Schiffer Pál | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Westminster_híd,_háttérben_a_Big_Ben._Fortepan_30422.jpg"
+  },
+  {
+   "file": "2011-stage-door.jpg",
+   "prompt": "The stage door of the Shaftesbury Theatre in London, where Tim Curry first acted in Hair",
+   "credit": "Garry Knight | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Stage_Door_(5346179295).jpg"
+  },
+  {
+   "file": "1990-stage-solo.jpg",
+   "prompt": "The Rocky Horror Show on a stage in Verona, 1990: the scientist alone in the light",
+   "credit": "L'Ospite Inatteso | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_Rocky_Horror_Show,_Verona_25.02.1990_9.jpg"
+  },
+  {
+   "file": "1990-stage-cast.jpg",
+   "prompt": "The Rocky Horror Show on a stage in Verona, 1990: the scientist and the cast",
+   "credit": "L'Ospite Inatteso | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_Rocky_Horror_Show,_Verona_25.02.1990_11.jpg"
+  },
+  {
+   "file": "2006-obrien-4x.jpg",
+   "prompt": "Richard O'Brien, who wrote The Rocky Horror Show, 2006",
+   "credit": "cpchannel | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Richard_O%27Brien_cropped.jpg"
+  },
+  {
+   "file": "2025-royal-court.jpg",
+   "prompt": "The Royal Court Theatre in London, where The Rocky Horror Show opened",
+   "credit": "Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1226628_II_Royal_Court_Theatre,_Sloane_Square_Kensington_and_Chelsea_London_20250611_0001.jpg"
+  },
+  {
+   "file": "1978-curry-portrait-4x.jpg",
+   "prompt": "Portrait of Tim Curry, April 1978",
+   "credit": "A&M Records | Public domain | https://commons.wikimedia.org/wiki/File:Tim_Curry_(1978_A%26M_Records_publicity_photo).jpg"
+  },
+  {
+   "file": "2025-belasco.jpg",
+   "prompt": "Inside the Belasco Theatre on Broadway",
+   "credit": "Epicgenius | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Belasco_Theatre_May_2025_01.jpg"
+  },
+  {
+   "file": "1978-cinema-midnight.jpg",
+   "prompt": "A cinema's lit sign for The Rocky Horror Picture Show at midnight, 1978",
+   "credit": "Mark James Miller | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:UA_Cinema_Rocky_Horror.jpg"
+  },
+  {
+   "file": "1978-fans-4x.jpg",
+   "prompt": "Two fans dressed as figures of the film in Los Angeles, 1978",
+   "credit": "LisaSutton | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Garrett3.jpg"
+  },
+  {
+   "file": "1979-strand.jpg",
+   "prompt": "Fans act the film in a cinema, 1979",
+   "credit": "Mark Miller | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Strand_Theater_Rocky_Horror.jpg"
+  },
+  {
+   "file": "1979-curry-face-4x.jpg",
+   "prompt": "Tim Curry's face, 1979",
+   "credit": "Larry Williams for A&M Records | Public domain | https://commons.wikimedia.org/wiki/File:Tim_Curry_(1979_A%26M_Records_publicity_photo).jpg"
+  },
+  {
+   "file": "1994-curry-portrait-4x.jpg",
+   "prompt": "Tim Curry smiling in a dinner jacket at the Emmys, 1994",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Tim_Curry_cropped.jpg"
+  },
+  {
+   "file": "2009-emmy-4x.jpg",
+   "prompt": "A golden Emmy statuette",
+   "credit": "Bill Ingalls, NASA | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:NASA_Television_2009_Philo_T._Farnsworth_Primetime_Emmy_Award.jpg"
+  },
+  {
+   "file": "1954-plymouth-hoe-drake.jpg",
+   "prompt": "Plymouth Hoe with the statue of Francis Drake, 1954",
+   "credit": "Ben Brooksbank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Plymouth,_The_Hoe_1954_-_geograph.org.uk_-_4584158.jpg"
+  },
+  {
+   "file": "2025-curry-face-4x.jpg",
+   "prompt": "Tim Curry's face, September 2025",
+   "credit": "Kevin Paul | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Tim_Curry_-_Rocky_Horror_50th.jpg"
+  },
+  {
+   "file": "1975-new-york-skyline.jpg",
+   "prompt": "New York at dusk, January 1975",
+   "credit": "Thomas J. O'Halloran, Library of Congress | Public domain | https://commons.wikimedia.org/wiki/File:New_York_City_skyline_at_dusk.jpg"
+  },
+  {
+   "file": "american-ambulance-4x.jpg",
+   "prompt": "An American ambulance on a street",
+   "credit": "Kurtkaiser | CC0 | https://commons.wikimedia.org/wiki/File:Ambulance_Emergency_Vehicle.jpg"
+  },
+  {
+   "file": "2025-curry-wheelchair.jpg",
+   "prompt": "Tim Curry in his wheelchair on a stage in Los Angeles, September 2025",
+   "credit": "Kevin Paul | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Tim_Curry_-_Rocky_Horror_50th.jpg"
+  },
+  {
+   "file": "2005-curry-4x.jpg",
+   "prompt": "Tim Curry speaking, February 2005",
+   "credit": "G.P. Chicken | Public domain | https://commons.wikimedia.org/wiki/File:Tim_Curry_01.jpg"
+  },
+  {
+   "file": "1981-tiffany-fans.jpg",
+   "prompt": "Fans dressed as figures of the film, 1981",
+   "credit": "Amadscientist | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Tiffany_Theater_Rocky_Horror_1981.jpg"
+  },
+  {
+   "file": "1978-curry-memorial-4x.jpg",
+   "prompt": "Portrait of Tim Curry, April 1978",
+   "credit": "A&M Records | Public domain | https://commons.wikimedia.org/wiki/File:Tim_Curry_(1978_A%26M_Records_publicity_photo)_(Cropped).jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Tim Curry's face",
+   "context": "The first seconds: his face, the film everybody knows, the voice from a bus, and his name.",
+   "turn": "from a scientist in a film, to a man who took a stranger's voice",
+   "template": "stage_bar",
+   "data": {
+    "src": "resource:1979-curry-street-4x.jpg",
+    "face": {
+     "x": 0.33,
+     "y": 0.1,
+     "w": 0.3,
+     "h": 0.25
+    },
+    "genre": "rock",
+    "kicker": "Known for",
+    "song": "The Rocky Horror Picture Show",
+    "name": "Tim Curry",
+    "shots": [
+     {
+      "src": "resource:1978-cinema-banner.jpg",
+      "from": {
+       "x": 0.48,
+       "y": 0.62
+      },
+      "to": {
+       "x": 0.52,
+       "y": 0.68
+      }
+     },
+     {
+      "src": "resource:1973-london-bus-157.jpg",
+      "from": {
+       "x": 0.47,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "You may know the scientist who sings in a corset, in The Rocky Horror Picture Show.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "bar",
+       "targets": [],
+       "at": 0.03
+      },
+      {
+       "action": "print",
+       "targets": [
+        "song"
+       ],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "Vielleicht kennen Sie den Wissenschaftler, der im Korsett singt, aus der „Rocky Horror Picture Show“."
+    },
+    {
+     "words": "His voice belonged to a woman on a bus, until the actor copied it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the scientist who sings"
+     },
+     "events": [],
+     "subtitle": "Seine Stimme gehörte einer Frau in einem Bus, bis der Schauspieler sie nachahmte."
+    },
+    {
+     "words": "That actor was Tim Curry, who had copied voices since he was a boy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the actor copied it"
+     },
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "name"
+       ],
+       "at": 0.15
+      }
+     ],
+     "subtitle": "Dieser Schauspieler war Tim Curry, der schon als Junge Stimmen nachahmte."
+    }
+   ]
+  },
+  {
+   "id": "s02-home",
+   "title": "Home",
+   "context": "The opening left open whose voices the boy copied; now his mother's accent, his father's stroke and what his father asked of him.",
+   "turn": "from a boy who copies his mother, to a boy who must look after her",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:grappenhall-church-4x.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1954-plymouth-hoe.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1957-ambulance-front.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1957-ambulance-side-4x.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": []
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "He was born in England in nineteen forty-six, and copied the New York accent of his mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "copied voices since he was a boy"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Er wurde 1946 in England geboren und ahmte den New Yorker Akzent seiner Mutter nach."
+    },
+    {
+     "words": "But his father had a stroke in nineteen fifty-eight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the New York accent of his mother"
+     },
+     "events": [],
+     "subtitle": "Doch 1958 erlitt sein Vater einen Schlaganfall."
+    },
+    {
+     "words": "While he was taken to hospital, he told Tim to look after his mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his father had a stroke"
+     },
+     "events": [],
+     "subtitle": "Als Sanitäter den Vater wegbrachten, sagte er zu Tim, er solle auf seine Mutter aufpassen."
+    },
+    {
+     "words": "There, his father caught pneumonia, and died within weeks.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "taken to hospital"
+     },
+     "events": [],
+     "subtitle": "Im Krankenhaus bekam der Vater eine Lungenentzündung und starb binnen Wochen."
+    }
+   ]
+  },
+  {
+   "id": "s03-audition",
+   "title": "The audition",
+   "context": "His father is dead, and the viewer wonders what becomes of the boy; he acts in London, gets the part of his life and says what he thinks of risk.",
+   "turn": "from a boy without a father, to an actor with the part of his life",
+   "template": "tour_photos",
+   "data": {
+    "genre": "rock",
+    "stops": [
+     {
+      "id": "door",
+      "src": "resource:2011-stage-door.jpg",
+      "from": {
+       "x": 0.0,
+       "y": 0.6
+      },
+      "to": {
+       "x": 0.0,
+       "y": 0.3
+      }
+     },
+     {
+      "id": "london",
+      "src": "resource:1973-westminster-bridge-4x.jpg",
+      "year": 1973,
+      "place": "London",
+      "from": {
+       "x": 0.5,
+       "y": 0.6
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "obrien",
+      "src": "resource:2006-obrien-4x.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "court",
+      "src": "resource:2025-royal-court.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.7
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "stage",
+      "src": "resource:1990-stage-solo.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.6
+      }
+     },
+     {
+      "id": "cast",
+      "src": "resource:1990-stage-cast.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.6
+      }
+     },
+     {
+      "id": "tim",
+      "src": "resource:1978-curry-portrait-4x.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.4
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "Without his father, Tim grew up and became an actor in London.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "died within weeks"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "door"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Tim wuchs ohne seinen Vater auf und wurde Schauspieler in London."
+    },
+    {
+     "words": "There, in nineteen seventy-three, the actor Richard O'Brien wanted a singing muscleman for his show.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "an actor in London"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "london"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "obrien"
+       ],
+       "at": 0.58
+      }
+     ],
+     "subtitle": "Dort suchte der Schauspieler Richard O'Brien 1973 einen singenden Muskelmann für seine Show."
+    },
+    {
+     "words": "So Tim came to the audition in boots he had sprayed silver.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "wanted a singing muscleman"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "court"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Also kam Tim in Stiefeln zum Vorsprechen, die er silbern besprüht hatte."
+    },
+    {
+     "words": "But he got another part, the scientist Frank-N-Furter, in The Rocky Horror Show.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "came to the audition"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch er bekam eine andere Rolle: den Wissenschaftler Frank-N-Furter in der „Rocky Horror Show“."
+    },
+    {
+     "words": "Had that part felt risky? This was his answer in twenty twenty-five.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he got another part"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "cast"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Hatte sich diese Rolle riskant angefühlt? Das war 2025 seine Antwort:"
+    },
+    {
+     "words": "\"I like risky. I would choose risky over anything.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "This was his answer"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "tim"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Ich mag das Riskante. Ich würde das Riskante allem anderen vorziehen.“"
+    }
+   ]
+  },
+  {
+   "id": "s04-broadway",
+   "title": "Broadway",
+   "context": "He has said he likes risk, and the viewer wonders whether it pays off; the show fails on Broadway, he drinks, and then the film finds its crowd.",
+   "turn": "from a man who likes a risk, to a man at home with a bottle whose film finds its crowd",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "belasco",
+      "kind": "photo",
+      "src": "resource:2025-belasco.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "newyork",
+      "kind": "photo",
+      "src": "resource:1975-new-york-skyline.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "midnight",
+      "kind": "photo",
+      "src": "resource:1978-cinema-midnight.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "But on Broadway, the show failed in nineteen seventy-five.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "I would choose risky over anything"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "belasco"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch am Broadway fiel die Show 1975 durch."
+    },
+    {
+     "words": "Back home, Tim drank vodka for about a month.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the show failed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "newyork"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Wieder zu Hause trank Tim etwa einen Monat lang Wodka."
+    },
+    {
+     "words": "But later, crowds came to see the film at midnight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "drank vodka for about a month"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "midnight"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch später kamen die Leute in Scharen, um den Film um Mitternacht zu sehen."
+    }
+   ]
+  },
+  {
+   "id": "s05-impostor",
+   "title": "The impostor",
+   "context": "Crowds come at midnight, and the viewer wonders whether they know him; he goes to his own film and is taken for one of his imitators.",
+   "turn": "from a film with a crowd, to a star nobody believes",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1978-fans-4x.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1979-strand.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1979-curry-face-4x.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": []
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "So Tim phoned a cinema for seats in nineteen seventy-six. They said he was the third Tim Curry to call.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "crowds came to see the film"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Also bestellte Tim 1976 per Telefon Plätze in einem Kino. Dort hieß es, er sei der dritte Tim Curry, der anrufe."
+    },
+    {
+     "words": "There, the ticket woman pulled him out of his seat as an impostor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the third Tim Curry to call"
+     },
+     "events": [],
+     "subtitle": "Im Kino zog die Frau vom Kartenschalter Tim als Hochstapler aus seinem Sitz."
+    },
+    {
+     "words": "So he showed her his passport, and she said sorry.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "as an impostor"
+     },
+     "events": [],
+     "subtitle": "Also zeigte er ihr seinen Pass, und sie entschuldigte sich."
+    }
+   ]
+  },
+  {
+   "id": "s06-songs",
+   "title": "The songs",
+   "context": "His passport has proved who he is, and the viewer wonders what he does with his name; he wants to sing, and the two songs hang on the wall.",
+   "turn": "from the singer of one film song, to a singer without a hit of his own",
+   "template": "gold_disc_wall",
+   "data": {
+    "genre": "rock",
+    "artist": "Tim Curry",
+    "records": [
+     {
+      "id": "sweet",
+      "title": "Sweet Transvestite",
+      "year": 1975
+     },
+     {
+      "id": "rock",
+      "title": "I Do the Rock",
+      "year": 1979
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "His song in that film was Sweet Transvestite, and he wanted to be a singer too.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he showed her his passport"
+     },
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "sweet"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Sein Lied in diesem Film war „Sweet Transvestite“, und er wollte auch Sänger sein."
+    },
+    {
+     "words": "But I Do the Rock, a song of his own, was no big hit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he wanted to be a singer too"
+     },
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "rock"
+       ],
+       "at": 0.3
+      }
+     ],
+     "hold": 0.7,
+     "subtitle": "Doch „I Do the Rock“, ein eigenes Lied, wurde kein großer Hit."
+    }
+   ]
+  },
+  {
+   "id": "s07-family",
+   "title": "The clown and the family",
+   "context": "His own song was no hit, and the viewer wonders what he does now; millions watch him as a clown, his voice wins a prize, and his family dies.",
+   "turn": "from a singer without a hit, to a famous voice who has lost his family",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "smile",
+      "kind": "photo",
+      "src": "resource:1994-curry-portrait-4x.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     },
+     {
+      "id": "emmy",
+      "kind": "photo",
+      "src": "resource:2009-emmy-4x.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "hoe",
+      "kind": "photo",
+      "src": "resource:1954-plymouth-hoe-drake.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "face",
+      "kind": "photo",
+      "src": "resource:2025-curry-face-4x.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "But millions watched him in nineteen ninety, as the clown in Stephen King's It.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "was no big hit"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "smile"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch 1990 sahen ihn Millionen als Clown in Stephen Kings „Es“."
+    },
+    {
+     "words": "He also won a Daytime Emmy, for his voice as Captain Hook.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "millions watched him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "emmy"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Für seine Stimme als Captain Hook gewann er auch einen Daytime Emmy."
+    },
+    {
+     "words": "But in nineteen ninety-nine, he lost his mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "won a Daytime Emmy"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hoe"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch 1999 verlor er seine Mutter."
+    },
+    {
+     "words": "Two years later, a brain tumour killed his sister Judy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he lost his mother"
+     },
+     "events": [],
+     "subtitle": "Zwei Jahre später starb seine Schwester Judy an einem Hirntumor."
+    },
+    {
+     "words": "It was his greatest tragedy, he told a newspaper in twenty twenty-five.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "killed his sister Judy"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Das sei die größte Tragödie seines Lebens, sagte er 2025 einer Zeitung."
+    },
+    {
+     "words": "He had no children, and never married.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his greatest tragedy"
+     },
+     "events": [],
+     "subtitle": "Er hatte keine Kinder und heiratete nie."
+    }
+   ]
+  },
+  {
+   "id": "s08-voice",
+   "title": "The stroke and the voice",
+   "context": "His mother and his sister are dead and he has no children, and the viewer wonders what happens to him; a stroke like his father's takes his voice, and the voice comes back.",
+   "turn": "from a man of many voices who cannot speak, to a man who reads his life story aloud",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "ambulance",
+      "src": "resource:american-ambulance-4x.jpg"
+     },
+     {
+      "id": "chair",
+      "src": "resource:2025-curry-wheelchair.jpg",
+      "focus": 15
+     },
+     {
+      "id": "speaks",
+      "src": "resource:2005-curry-4x.jpg",
+      "focus": 40
+     },
+     {
+      "id": "fans",
+      "src": "resource:1981-tiffany-fans.jpg",
+      "focus": 20
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "Like his father, Tim had a stroke, in two thousand twelve.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "never married"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "ambulance"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Wie sein Vater erlitt Tim einen Schlaganfall, im Jahr 2012."
+    },
+    {
+     "words": "And the man who copied voices could not speak for weeks.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Tim had a stroke"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "chair"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Und der Mann, der Stimmen nachahmte, konnte wochenlang nicht sprechen."
+    },
+    {
+     "words": "But he got his voice back. He wrote the story of his life, and read it aloud.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "could not speak for weeks"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch er bekam seine Stimme zurück. Er schrieb seine Lebensgeschichte auf und las sie laut vor."
+    },
+    {
+     "words": "At seventy-nine, he said Frank-N-Furter gave many teenagers permission to be different.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he got his voice back"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "fans"
+       ],
+       "at": 0.35
+      }
+     ],
+     "subtitle": "Mit 79 sagte er im Fernsehen, Frank-N-Furter habe vielen Teenagern erlaubt, anders zu sein."
+    }
+   ]
+  },
+  {
+   "id": "s09-death",
+   "title": "His death",
+   "context": "He speaks again at seventy-nine, and the viewer wonders how long he has; now his death.",
+   "turn": "from a man who speaks again, to a voice that stays in a book",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:1978-curry-memorial-4x.jpg",
+    "face": {
+     "x": 0.13,
+     "y": 0.16,
+     "w": 0.63,
+     "h": 0.52
+    },
+    "name": "Tim Curry",
+    "died": 2026
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "In August twenty twenty-six, Tim died of heart disease at home.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "At seventy-nine"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.08,
+       "seconds": 5
+      }
+     ],
+     "hold": 1.0,
+     "subtitle": "Im August 2026 starb Tim zu Hause an einer Herzkrankheit."
+    }
+   ]
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "context": "The viewer has followed one man's voice from boyhood to his book; after a pause over a last photo of him, the video asks which voice they would know.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1994-curry-portrait-4x.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.08,
+     "w": 0.4,
+     "h": 0.37
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "With your eyes closed, which actor's voice would you know?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.2,
+     "subtitle": "Welche Schauspielerstimme würden Sie mit geschlossenen Augen erkennen?"
+    }
+   ]
+  }
+ ],
+ "burnSubtitles": true
+}
