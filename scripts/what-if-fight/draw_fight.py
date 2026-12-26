@@ -43,6 +43,7 @@ SLOW_MOMENT, SLOW_REPLAY = (0.1, 0.12, 0.2), (0.3, 0.4, 0.3)
 HIT_SOUNDS = {"head": "head", "chin": "head", "belly": "body", "shin": "leg", "thigh": "leg"}   # by the part a blow meets
 FALL_AFTER_S = 0.65            # a knee is on the ground this long after the blow that puts the other down
 PORTRAITS = {"portrait_sparrow": "sparrow", "portrait_tower": "tower"}     # stills of one fighter's head and shoulders
+STILL_SIZES = {"faceoff": (1080, 1389)}     # 7:9, the shape `duel_poster.contract.json` asks of the drawing on its back
 TAKEN_AFTER_S = 0.55           # the one hit has visibly taken a blow this long after it arrived
 RANDOM_SEED = 11
 SAMPLES = 24
@@ -472,7 +473,11 @@ def draw_still(fight: Fight,
         fight.pose_picture(name=name)
         bpy.context.scene.render.filepath = str(out_dir / f"{name}.png")
         bpy.context.scene.render.image_settings.file_format = "PNG"
+        render = bpy.context.scene.render
+        clip_size = (render.resolution_x, render.resolution_y)
+        render.resolution_x, render.resolution_y = STILL_SIZES.get(name, clip_size)
         bpy.ops.render.render(write_still=True)
+        render.resolution_x, render.resolution_y = clip_size
         bpy.context.scene.render.image_settings.file_format = "JPEG"
         print("STILL", wanted, "seconds", round(time.time() - started, 1))
         return
