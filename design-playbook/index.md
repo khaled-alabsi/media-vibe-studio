@@ -32,6 +32,9 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Silent film that sound colours](silent-film-that-sound-colours.md) | A grey stage of painted boards turns to colour and becomes real where a shout passes | Kill the Silence |
 | [Scrap queen on the chessboard](scrap-queen-on-the-chessboard.md) | A chess queen of scrap fights an army of white marble on a board as large as a land | Queen of the Wreckage |
 | [Sheep that jump every fence](sheep-that-jump-every-fence.md) | A small black sheep leads its flock over fences that grow with the song, up to the moon | Über den Zaun |
+| [Old radio with a third eye](old-radio-with-a-third-eye.md) | A green tuning tube shuts like an eye, and behind it each radio station is a world of its own | Third Eye Radio |
+| [Palace of water stairs](palace-of-water-stairs.md) | Endless stairs of standing water, in which each kick makes a ring that climbs the flight | Liquid Stairs |
+| [Ram through every wall](ram-through-every-wall.md) | A mountain ram goes headfirst through one wall after the other, each into another land | Kopf durch die Wand |
 
 ### Actor videos
 
