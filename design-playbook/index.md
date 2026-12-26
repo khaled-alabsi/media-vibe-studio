@@ -50,6 +50,7 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | --- | --- | --- |
 | [Red thread](red-thread.md) | Photos printed on one long cloth, words that a needle stitches, and a red thread that ties and tears | Marie Dressler |
 | [Speaking hands](speaking-hands.md) | Photos on the wall of a sunlit home, and shadows of hands that say what was said without a voice | Lon Chaney |
+| [Motorcycle in pieces](motorcycle-in-pieces.md) | A motorcycle falls into its parts in a workshop and is built anew round its engine | Keanu Reeves |
 
 ## Add a design
 
