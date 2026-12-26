@@ -2,7 +2,8 @@
 picture sheets, and how far the head stands from its first place in every frame, so eyes that burn can follow it.
 
 Usage, from the program folder:
-  .venv/bin/python scripts/song-videos/pack_living_face.py <clip.mp4> <effect> [--seconds 8]
+  .venv/bin/python scripts/song-videos/pack_living_face.py <clip.mp4> <effect> --still <picture.png> --mouth 0.3 0.5 0.7 0.86 [--seconds 8]
+A character that does not sing keeps his lips still: the closed mouth of the still picture lies over every frame and moves with the head.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-face-<number>.jpg   100 frames each, 10 beside each other
   kit/<effect>-face-track.js          the number of frames, their speed, and one move per frame, in shares of the frame's width
@@ -22,7 +23,8 @@ CELL = 400                                                    # a frame's width 
 COLUMNS = 10                                                  # 10 x 400 = 4000 px, inside the 4096 px every graphics card takes
 FRAMES_A_SHEET = COLUMNS * COLUMNS
 FACE_BOX = (0.28, 0.2, 0.72, 0.8)                             # the share of the frame that holds the face alone, not the hood's edge
-SMOOTHING_FRAMES = 5                                          # a head moves slowly: what is faster is the measurement's own jitter
+MOUTH_SOFTNESS = 0.16                                         # the share of the oval's half width over which the closed mouth fades into the frame, set by eye
+SMOOTHING_FRAMES = 5                                         # a head moves slowly: what is faster is the measurement's own jitter
 
 
 def _read_frames(clip_path: Path,
@@ -60,6 +62,57 @@ def _measure_moves(frame_list: list[np.ndarray]) -> np.ndarray:
     return smooth_array / width
 
 
+def _draw_soft_oval(shape: tuple[int, int],
+                    box: tuple[float, float, float, float]) -> np.ndarray:
+    """Give me a mask that is 1 inside an oval in this box and falls softly to 0 at its edge."""
+
+    height, width = shape
+    left, top, right, bottom = box
+    row_grid, column_grid = np.mgrid[0:height, 0:width]
+    aside = (column_grid / width - (left + right) / 2) / ((right - left) / 2)
+    down = (row_grid / height - (top + bottom) / 2) / ((bottom - top) / 2)
+    distance = np.power(np.abs(aside) ** 3 + np.abs(down) ** 3, 1 / 3)    # nearly a box with round corners: a chin fills one better than a circle
+
+    return np.clip((1.0 - distance) / MOUTH_SOFTNESS, 0.0, 1.0).astype(np.float32)
+
+
+def _keep_mouth_closed(frame_list: list[np.ndarray],
+                       still: np.ndarray,
+                       mouth_box: tuple[float, float, float, float]) -> tuple[list[np.ndarray], float, float]:
+    """Lay the closed mouth of the still picture over every frame, moved with the head, and tell me how much the lips moved before and after."""
+
+    height, width = still.shape[:2]
+    still_gray = cv2.cvtColor(still, cv2.COLOR_BGR2GRAY)
+    left, top, right, _ = mouth_box
+    upper_face = np.zeros((height, width), dtype=np.uint8)
+    upper_face[round(FACE_BOX[1] * height):round(top * height), round(left * width):round(right * width)] = 255    # eyes and nose say where the head is
+    mouth_mask = _draw_soft_oval(shape=(height, width), box=mouth_box)
+    stop_rule = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 60, 1e-5)
+    head_move = np.eye(2, 3, dtype=np.float32)
+
+    closed_list, before_list, after_list = [], [], []
+    for frame in frame_list:
+        # 1. Where the head is: from the still picture to this frame, starting from the last frame's answer
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        _, head_move = cv2.findTransformECC(still_gray, gray, head_move, cv2.MOTION_AFFINE, stop_rule, upper_face, 5)
+
+        # 2. The still picture's mouth at that place, as bright as this frame is round it
+        moved_still = cv2.warpAffine(still, head_move, (width, height), borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+        mask = cv2.warpAffine(mouth_mask, head_move, (width, height))
+        ring = (mask > 0.02) & (mask < 0.6)
+        gain = np.clip((frame[ring].mean(axis=0) + 1) / (moved_still[ring].mean(axis=0) + 1), 0.8, 1.25)
+        cover = mask[..., None]
+        closed = np.clip(frame * (1 - cover) + moved_still * gain * cover, 0, 255).astype(np.uint8)
+        closed_list.append(closed)
+
+        # 3. How far the mouth is from the closed one, seen from the head
+        core = mask > 0.95
+        before_list.append(np.abs(frame[core] - moved_still[core] * gain).mean() / 255)
+        after_list.append(np.abs(closed[core] - moved_still[core] * gain).mean() / 255)
+
+    return closed_list, max(before_list), max(after_list)
+
+
 def _write_sheets(frame_list: list[np.ndarray],
                   effect: str) -> int:
     """Write the frames into picture sheets and give me how many sheets there are."""
@@ -80,10 +133,16 @@ def main() -> None:
     parser.add_argument("clip", type=Path)
     parser.add_argument("effect")
     parser.add_argument("--seconds", type=float, default=8.0, help="how much of the clip is packed (default 8)")
+    parser.add_argument("--still", type=Path, required=True, help="the picture the clip was made from, with a closed mouth")
+    parser.add_argument("--mouth", type=float, nargs=4, required=True, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"),
+                        help="the box from right under the nose to under the chin, in shares of the picture")
     options = parser.parse_args()
 
-    # 1. The frames and the head's moves
+    # 1. The frames with his mouth closed, since he does not speak, and the head's moves
     frame_list, fps = _read_frames(clip_path=options.clip, seconds=options.seconds)
+    still = cv2.resize(cv2.imread(str(options.still)), frame_list[0].shape[1::-1], interpolation=cv2.INTER_AREA)
+    frame_list, before, after = _keep_mouth_closed(frame_list=frame_list, still=still, mouth_box=tuple(options.mouth))
+    print(f"MOUTH CLOSED: it differs from the closed one by at most {after:.3f} of full brightness, {before:.3f} before")
     move_array = _measure_moves(frame_list)
 
     # 2. The sheets, and the track the effect loads as a module
