@@ -85,17 +85,12 @@ def cmd_draw(args: argparse.Namespace) -> int:
     """Draw each picture of the list and print its seconds; exit 0 when all were drawn, 1 when one failed, 2 when the
     list cannot be drawn or no server answers."""
 
-    # 1. Read the list, and the ids asked for
+    # 1. Read the drawings asked for
     try:
-        job_list = drawing_list_service.load_drawing_jobs(list_path=args.list_path)
+        chosen_job_list = drawing_list_service.load_drawing_jobs(list_path=args.list_path, asked_id_list=args.only)
     except (ValueError, OSError) as unusable:
         print(f"REFUSED: {unusable}")
         return 2
-    unknown_id_list = sorted(set(args.only) - {job.job_id for job in job_list})
-    if unknown_id_list:
-        print(f"REFUSED: the list has no drawing named {', '.join(unknown_id_list)}")
-        return 2
-    chosen_job_list = [job for job in job_list if not args.only or job.job_id in args.only]
 
     # 2. A server that answers, started here when it is down
     out_dir = args.out or args.list_path.parent / "drawings"

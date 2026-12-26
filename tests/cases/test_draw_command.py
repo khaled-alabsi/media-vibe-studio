@@ -167,6 +167,28 @@ def test_a_drawing_whose_reference_photo_is_missing_is_refused_by_name():
                       printed.getvalue())
 
 
+def test_a_portrait_is_drawn_before_the_drawings_that_take_it_as_their_reference_defect():
+    # Defect: `--only` with the first portrait was refused, since other drawings of the list name that portrait as their
+    # reference and it was not drawn yet. Fix: only the drawings asked for must have their reference photo.
+    with tempfile.TemporaryDirectory() as folder, _serve_stand_in() as server_url:
+        list_path = Path(folder) / "draw-jobs.json"
+        list_path.write_text(json.dumps({"ref_dir": folder, "film_look": LOOK,
+                                         "jobs": [{"id": "portrait", "look": "film", "seed": 1, "prompt": "A runner."},
+                                                  {"id": "sprint", "look": "film", "ref": "portrait.png", "seed": 2,
+                                                   "prompt": "The same runner sprints."}]}), encoding="utf-8")
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            portrait_code = draw_command.cmd_draw(_parse(str(list_path), "--only", "portrait", "--server", server_url))
+            sprint_code = draw_command.cmd_draw(_parse(str(list_path), "--only", "sprint", "--server", server_url))
+            unknown_code = draw_command.cmd_draw(_parse(str(list_path), "--only", "jump", "--server", server_url))
+        harness.check("the portrait is drawn", portrait_code == 0 and (Path(folder) / "drawings" / "portrait.png").is_file(),
+                      printed.getvalue())
+        harness.check("the drawing whose reference is missing is refused by name when it is asked for",
+                      sprint_code == 2 and "drawing 'sprint': its reference photo" in printed.getvalue(), printed.getvalue())
+        harness.check("a name the list does not hold is still refused",
+                      unknown_code == 2 and "the list has no drawing named jump" in printed.getvalue(), printed.getvalue())
+
+
 def test_a_model_server_that_does_not_answer_is_started_before_the_first_drawing_defect():
     # Defect: the model server died twice with the session that started it, and every drawing loop then failed until a
     # person started it again by hand. Fix: `mvs draw` starts the model server mvs-sp at its address when nobody answers.

@@ -49,17 +49,25 @@ def _read_job(job: dict,
                           reference_path=reference_path, seed=int(job.get("seed", 0)))
 
 
-def load_drawing_jobs(list_path: Path) -> list[DrawingJobSpec]:
-    """Give me every drawing of the list file, in its order; ValueError naming the first one that cannot be drawn."""
+def load_drawing_jobs(list_path: Path,
+                      asked_id_list: list[str] | None = None) -> list[DrawingJobSpec]:
+    """Give me the drawings of the list file asked for, or every one, in the list's order; ValueError naming the first one
+    that cannot be drawn or that the list does not hold."""
 
     list_dict = json.loads(list_path.read_text(encoding="utf-8-sig"))
+    raw_job_list = list_dict.get("jobs", [])
+    if asked_id_list:
+        unknown_id_list = sorted(set(asked_id_list) - {job.get("id", "") for job in raw_job_list})
+        if unknown_id_list:
+            raise ValueError(f"the list has no drawing named {', '.join(unknown_id_list)}")
+        raw_job_list = [job for job in raw_job_list if job.get("id", "") in asked_id_list]
+
     reference_dir = Path(list_dict.get("ref_dir", ""))
-    has_reference = any(job.get("ref") for job in list_dict.get("jobs", []))
+    has_reference = any(job.get("ref") for job in raw_job_list)
     if has_reference and not reference_dir.is_dir():
         raise ValueError(f"the list's ref_dir {reference_dir} is no folder")
-    job_list = [_read_job(job=job, list_dict=list_dict, reference_dir=reference_dir) for job in list_dict.get("jobs", [])]
 
-    return job_list
+    return [_read_job(job=job, list_dict=list_dict, reference_dir=reference_dir) for job in raw_job_list]
 
 
 def is_server_up(endpoint: ModelEndpointSpec) -> bool:
