@@ -1,0 +1,963 @@
+{
+ "name": "Who was James Garner (poker table)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "poker-table",
+ "tasteReason": "the owner pointed back to this table for him: a calm charmer who started with bad cards, got a lucky place, and risked his career against two studios",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "james-garner-easy-saloon-strings",
+ "drawingLook": "engraving-source",
+ "thread": "A boy whom nobody took care of learned to fend for himself, became an actor by accident, stood up to two studios, and in the end had somebody who took care of him.",
+ "pictures": [
+  {
+   "file": "role-notebook.jpg",
+   "credit": "An open book, 2020, Dietmar Rabich, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Aufgeschlagenes_Buch_--_2020_--_4204_(bw).jpg"
+  },
+  {
+   "file": "role-tunnel.jpg",
+   "credit": "A timbered tunnel in the gold mine museum of Złoty Stok, 2016 (cut), Jacek Halicki, CC BY 3.0, https://commons.wikimedia.org/wiki/File:2016_Muzeum_Kopalni_Złota_w_Złotym_Stoku,_tunel_1.jpg"
+  },
+  {
+   "file": "role-trailer.jpg",
+   "credit": "A 1968 Banner travel trailer, 2019, Mr. Satterly, CC0, Wikimedia Commons"
+  },
+  {
+   "file": "role-racing-car.jpg",
+   "credit": "James Garner in his racing car at Royat, 1966, Robert Huhardeaux, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:James_Garner,_1966,_Royat,_tournage_du_film_Grand_Prix.jpg"
+  },
+  {
+   "file": "role-steamboat.jpg",
+   "credit": "\"Rounding a Bend\" on the Mississippi, 1866, Frances Flora Bond Palmer for Currier and Ives, The Metropolitan Museum of Art, CC0, Wikimedia Commons"
+  },
+  {
+   "file": "maverick.jpg",
+   "credit": "James Garner as Bret Maverick, Warner Bros. Television, public domain, https://commons.wikimedia.org/wiki/File:James_Garner_Bret_Maverick.JPG"
+  },
+  {
+   "file": "buddwing.jpg",
+   "credit": "James Garner in Mister Buddwing, 1966 (cut, enlarged), not credited, public domain, https://commons.wikimedia.org/wiki/File:James_Garner_and_Katharine_Ross_in_Mr._Buddwing.jpg"
+  },
+  {
+   "file": "windmill.jpg",
+   "credit": "A windmill in blown sand in Oklahoma, 1930s (cut, enlarged), Farm Security Administration, public domain, Flickr photo 29495519700"
+  },
+  {
+   "file": "farm.jpg",
+   "credit": "Dust Bowl in Texas County, Oklahoma (cut, enlarged), United States Department of Agriculture, public domain, https://commons.wikimedia.org/wiki/File:Dust_Bowl_in_Texas_County,_Oklahoma.jpg"
+  },
+  {
+   "file": "wheels.jpg",
+   "credit": "Wagon wheels on an Oklahoma farm, 1930s (cut, enlarged), Farm Security Administration, public domain, Flickr photo 29676749522"
+  },
+  {
+   "file": "storm.jpg",
+   "credit": "Dust storm near Beaver, Oklahoma, 14 July 1935 (cut, enlarged), United States National Archives, public domain, https://catalog.archives.gov/id/195354"
+  },
+  {
+   "file": "toronto.jpg",
+   "credit": "James Garner in Toronto, 1960 (enlarged), Ashley and Crippen, City of Toronto Archives, Wikimedia Commons"
+  },
+  {
+   "file": "stars.jpg",
+   "credit": "Warner Brothers television western stars, 1959 (cut), ABC Television, public domain, https://commons.wikimedia.org/wiki/File:Warner_Brothers_television_westerns_stars_1959_(2).jpg"
+  },
+  {
+   "file": "premiere.jpg",
+   "credit": "James Garner and Karen Steele, Maverick, 1957 (cut), Warner Bros., public domain, https://commons.wikimedia.org/wiki/File:James_Garner_Karen_Steele_Maverick_premiere_1957.jpg"
+  },
+  {
+   "file": "family59.jpg",
+   "credit": "James Garner and his family, 1959 (cut), Topix, Modern Screen, public domain, https://commons.wikimedia.org/wiki/File:Jim_Garner_and_his_family,_1959.jpg"
+  },
+  {
+   "file": "gigi.jpg",
+   "credit": "James Garner and family, 1961 (cut), Macfadden, TV-Radio Mirror, public domain, https://commons.wikimedia.org/wiki/File:James_Garner_and_family_1961.jpg"
+  },
+  {
+   "file": "1958-savings-bonds-message.mp4",
+   "credit": "A Message from James Garner, 1958, United States Department of the Treasury, public domain, https://archive.org/details/AMessageFromJamesGarner"
+  },
+  {
+   "file": "fletcher.jpg",
+   "credit": "James Garner in Maverick, 1959 (cut, enlarged), Warner Brothers, public domain, https://commons.wikimedia.org/wiki/File:James_Garner_Louise_Fletcher_Maverick_1959.JPG"
+  },
+  {
+   "file": "rockford.jpg",
+   "credit": "James Garner in The Rockford Files, 1977 (cut, enlarged), NBC Television, public domain, https://commons.wikimedia.org/wiki/File:James_Garner_James_Whitmore_Jr._Rockford_Files_1977.JPG"
+  },
+  {
+   "file": "emmy.jpg",
+   "credit": "The Emmy on the stage of the Emmy Awards, at the rehearsal (cut, enlarged), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Rehearsal_(2078346200).jpg"
+  },
+  {
+   "file": "smog.jpg",
+   "credit": "Universal Studios seen through smog, May 1972 (cut), Gene Daniels, United States National Archives, public domain, https://catalog.archives.gov/id/542580"
+  },
+  {
+   "file": "evening.jpg",
+   "credit": "James Garner at the Emmy Awards, 1994 (cut, enlarged), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:James_Garner_(2076405435).jpg"
+  },
+  {
+   "file": "quote.jpg",
+   "credit": "James Garner at the Emmy Awards, 1987, Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:James_Garner.jpg"
+  },
+  {
+   "file": "lois.jpg",
+   "credit": "Lois Garner and her daughter Kim, 1961 (cut, enlarged), Macfadden, TV-Radio Mirror, public domain, https://commons.wikimedia.org/wiki/File:James_Garner_and_family_1961.jpg"
+  },
+  {
+   "file": "gena.jpg",
+   "credit": "Gena Rowlands, 1992 (cut, one corner of the background covered, enlarged), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Gena_Rowlands_1992.jpg"
+  },
+  {
+   "file": "farewell.jpg",
+   "credit": "James Garner in Nichols, 1971 (cut, enlarged), not credited, public domain, https://commons.wikimedia.org/wiki/File:James_Garner_and_Margot_Kidder_in_Nichols_(1971).jpg"
+  },
+  {
+   "file": "sally.jpg",
+   "credit": "Sally Field, 2018 (cut), Rhododendrites, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Sally_Field_(11205)_(cropped).jpg"
+  },
+  {
+   "file": "question.jpg",
+   "credit": "James Garner in Nichols, 1971 (cut, enlarged), NBC, public domain, https://commons.wikimedia.org/wiki/File:James_Garner_and_Margot_Kidder_1971.png"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: his best known roles are dealt as cards on a saloon table, the gambler's steamboat last.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "poker_roles",
+   "data": {
+    "frames": [
+     {
+      "id": "notebook",
+      "src": "resource:role-notebook.jpg"
+     },
+     {
+      "id": "trailer",
+      "src": "resource:role-trailer.jpg"
+     },
+     {
+      "id": "racing-car",
+      "src": "resource:role-racing-car.jpg"
+     },
+     {
+      "id": "tunnel",
+      "src": "resource:role-tunnel.jpg"
+     },
+     {
+      "id": "steamboat",
+      "src": "resource:role-steamboat.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the gambler and the fighter",
+   "titleIsDefault": true,
+   "context": "After the roles, whose last card was a gambler's steamboat: the man who played that gambler, with his name.",
+   "turn": "from a gambler who avoids a fight to a man who takes on two studios",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "poker_photo",
+   "data": {
+    "photos": [
+     {
+      "id": "maverick",
+      "src": "resource:maverick.jpg"
+     },
+     {
+      "id": "garner",
+      "src": "resource:buddwing.jpg",
+      "caption": "James Garner"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Maverick, the television gambler who would rather talk than shoot.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "maverick"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But James Garner fought two Hollywood studios.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "rather talk than shoot"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "garner"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "garner"
+       ],
+       "at": 0.12
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s02-boy",
+   "title": "The boy in Oklahoma",
+   "titleIsDefault": true,
+   "context": "The opening said he fought two studios; now the first fight of his life, at home, when he was a boy.",
+   "turn": "from a little boy with a family to a boy who feeds himself",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "windmill",
+      "kind": "photo",
+      "src": "resource:windmill.jpg"
+     },
+     {
+      "id": "farm",
+      "kind": "photo",
+      "src": "resource:farm.jpg"
+     },
+     {
+      "id": "wheels",
+      "kind": "photo",
+      "src": "resource:wheels.jpg"
+     },
+     {
+      "id": "storm",
+      "kind": "photo",
+      "src": "resource:storm.jpg"
+     }
+    ],
+    "texts": [
+     {
+      "id": "born",
+      "text": "1928"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He had fought before, at home in Oklahoma, where he was born in nineteen twenty-eight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "fought two Hollywood studios"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "windmill"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "born"
+       ],
+       "at": 0.72
+      }
+     ],
+     "hold": 0.6
+    },
+    {
+     "words": "His mother died when he was little. At fifteen, he learned a botched abortion had killed her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he was born"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "farm"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "His father's new wife, Wilma, beat him. At fourteen, he knocked her down. She left, and so did his father.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His mother died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wheels"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "storm"
+       ],
+       "at": 0.7,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "So he fed himself, job after job.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "so did his father"
+     },
+     "events": [],
+     "hold": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s03-parking",
+   "title": "The parking space",
+   "titleIsDefault": true,
+   "context": "He has just fed himself with one job after another; now a free parking space brings him the job that stays.",
+   "turn": "from a man with no trade to an actor",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "poker_place",
+   "data": {
+    "src": "resource:toronto.jpg",
+    "row": "cars",
+    "leaver": "woman"
+   },
+   "animations": [
+    {
+     "words": "At twenty-five, he drove past producer Paul Gregory's Los Angeles office. Gregory had once told him to act. Should he go in?",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "job after job"
+     },
+     "events": [
+      {
+       "action": "come",
+       "targets": [],
+       "at": 0.14
+      }
+     ]
+    },
+    {
+     "words": "A lady pulled out of a parking space there. He pulled in.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Should he go in"
+     },
+     "events": [
+      {
+       "action": "leave",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "take",
+       "targets": [],
+       "at": 0.76
+      }
+     ]
+    },
+    {
+     "words": "If she had stayed, he said, he would probably have driven on.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He pulled in"
+     },
+     "events": []
+    },
+    {
+     "words": "But inside, Gregory gave him a silent part in a play.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "driven on"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [],
+       "at": 0.1
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s04-maverick",
+   "title": "Maverick and the family",
+   "titleIsDefault": true,
+   "context": "His first part had no words; now speaking parts make him a star, and he comes home to a family of his own.",
+   "turn": "from a silent part to a star with a wife and two daughters",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stars",
+      "kind": "photo",
+      "src": "resource:stars.jpg"
+     },
+     {
+      "id": "premiere",
+      "kind": "photo",
+      "src": "resource:premiere.jpg"
+     },
+     {
+      "id": "family",
+      "kind": "photo",
+      "src": "resource:family59.jpg"
+     },
+     {
+      "id": "gigi",
+      "kind": "photo",
+      "src": "resource:gigi.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Small speaking parts won him a Warner Brothers contract. In nineteen fifty-seven, he was Maverick.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a silent part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stars"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "premiere"
+       ],
+       "at": 0.6,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "Off screen, he had married Lois Clarke after two weeks of dinners. He adopted her daughter Kim, and Gigi was born.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he was Maverick"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "family"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "gigi"
+       ],
+       "at": 0.8,
+       "how": "slide"
+      }
+     ],
+     "hold": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s05-voice",
+   "title": "His own voice, the savings film",
+   "titleIsDefault": true,
+   "context": "He now has two daughters; a government film of 1958 lets the viewer hear him speak to other parents.",
+   "turn": "from a television gambler to a father who plans",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1958-savings-bonds-message.mp4",
+    "clip_start": 21,
+    "recording_width": 616,
+    "recording_height": 418,
+    "layout": "tv",
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "In a government film, he told parents to save money.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Gigi was born"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But you know, even more important is planning for your child's future, and your own too.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "to save money"
+     },
+     "recording": "resource:1958-savings-bonds-message.mp4@21-26",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-warner",
+   "title": "The fight with Warner Brothers",
+   "titleIsDefault": true,
+   "context": "He has just told parents to plan for the future; now his studio takes away the pay his own family lives on.",
+   "turn": "from a star without pay to a man who wins against his studio",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "poker_bet",
+   "data": {
+    "src": "resource:fletcher.jpg",
+    "rival": "Warner Brothers"
+   },
+   "animations": [
+    {
+     "words": "In nineteen sixty, Warner Brothers stopped his pay during a writers' strike.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "your child's future"
+     },
+     "events": [
+      {
+       "action": "rival",
+       "targets": [],
+       "at": 0.22
+      },
+      {
+       "action": "take",
+       "targets": [],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "He walked out, and the studio sued him. Everyone told him he would never work again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "stopped his pay"
+     },
+     "events": [
+      {
+       "action": "raise",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "allin",
+       "targets": [],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "But he won in court.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never work again"
+     },
+     "events": [
+      {
+       "action": "win",
+       "targets": [],
+       "at": 0.1
+      }
+     ],
+     "hold": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s07-rockford",
+   "title": "Rockford and Universal",
+   "titleIsDefault": true,
+   "context": "He won against his first studio and could work again; now the series that work brought him, and the second studio.",
+   "turn": "from a hit series to nine years against its studio",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:rockford.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:emmy.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:smog.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:evening.jpg",
+      "from_animation": 4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Then came his series The Rockford Files. His detective gets beaten up and is seldom paid.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he won in court"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The role won him an Emmy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His detective"
+     },
+     "events": [],
+     "hold": 0.4
+    },
+    {
+     "words": "When injuries stopped him, the studio Universal sued him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "won him an Emmy"
+     },
+     "events": []
+    },
+    {
+     "words": "He sued back over the show's profits. After nine years, Universal settled.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Universal sued him"
+     },
+     "events": [],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s08-quote",
+   "title": "His own words on his childhood",
+   "titleIsDefault": true,
+   "context": "He has just outlasted a studio for nine years; now he says what taught him never to wait for help.",
+   "turn": "from the fighter to the boy he had been",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "poker_quote",
+   "data": {
+    "src": "resource:quote.jpg",
+    "text": "Having to fend for myself at an early age taught me that nobody else was going to take care of me."
+   },
+   "animations": [
+    {
+     "words": "In twenty eleven, he said what childhood had taught him. \"Having to fend for myself at an early age taught me that nobody else was going to take care of me.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "After nine years, Universal settled"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.3,
+       "seconds": 4.5
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s09-lois",
+   "title": "Lois",
+   "titleIsDefault": true,
+   "context": "He said nobody else was going to take care of him; now the one person who would.",
+   "turn": "from nobody who takes care of him to a wife who would",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:lois.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:gena.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:lois.jpg",
+      "from_animation": 3
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But he had Lois.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "take care of me"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 0.8
+    },
+    {
+     "words": "In the film The Notebook, he read to a woman with Alzheimer's.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he had Lois"
+     },
+     "events": []
+    },
+    {
+     "words": "He said Lois would do the same for him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he read to a woman"
+     },
+     "events": [],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s10-farewell",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "Lois would have taken care of him; they are still together when he dies, and a co-star says what he was.",
+   "turn": "from a marriage that lasted to a friend's last word",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "poker_farewell",
+   "data": {
+    "src": "resource:farewell.jpg",
+    "name": "James Garner",
+    "born": 1928,
+    "died": 2014,
+    "photos": [
+     {
+      "id": "sally",
+      "src": "resource:sally.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Lois was still his wife when he died in twenty fourteen, of a heart attack.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Lois would do the same"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.42
+      }
+     ],
+     "hold": 0.6
+    },
+    {
+     "words": "His co-star Sally Field then called him a diamond.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sally"
+       ],
+       "at": 0.0
+      }
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s11-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his co-star's word: his face once more, close, a pause, then the closing question alone.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:question.jpg",
+    "face": {
+     "x": 0.33,
+     "y": 0.28,
+     "w": 0.47,
+     "h": 0.29
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favorite James Garner role?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ]
+  }
+ ]
+}
