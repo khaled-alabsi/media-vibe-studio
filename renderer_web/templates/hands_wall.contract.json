@@ -1,0 +1,126 @@
+{
+  "template": "hands_wall",
+  "hint": "Photos hang in frames on the wall of a home, and the shadows of hands under them say what the voice tells",
+  "use_for": "a part of the story of a person who said much without words, in the look of the speaking hands: the person's photos hang in wooden frames on the papered wall of a home in the morning sun, the viewer goes along the wall from photo to photo, and under a photo the shadows of hands come up and say what the voice tells: two hands speak and spell a name, they stiffen, a child's hand comes to them, two hands make a bird, one hand shows one or two fingers, a hand sinks. For a silent actor, a mime, a dancer, a deaf person or a child of deaf parents. Subtitles stand under it. Tall video only. Needs one to five photos as the request's pictures (`resource:<file>`). A sentence that says nothing of hands, touching or silence gets a photo and no hand",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["photos"],
+    "properties": {
+      "photos": {
+        "title": "The photos on the wall",
+        "item_name": {"word": "Photo", "boxes": ["id"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5,
+        "description": "the photos in the order they hang, from left to right, which is the order the viewer sees them; the scene opens at the first",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "A .jpg or .png file, shown in the frame",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures; the frame shows a part of it three quarters as wide as high, with the largest face whole"
+            }
+          }
+        }
+      },
+      "spell": {
+        "title": "The word the hand spells",
+        "type": "string",
+        "pattern": "^[ABCDFILNOSUVWY]+$",
+        "minLength": 2,
+        "maxLength": 6,
+        "hint": "For example: LON",
+        "description": "a short name in capital letters that the right hand spells again and again while it talks (`talk`), in the American finger alphabet, which holds these letters here: A B C D F I L N O S U V W Y. Only for a person of a country with that alphabet, and only a name that fits the sentence. Left out, the hands move with no letters"
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "show": {
+      "hint": "The viewer goes to this photo",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the viewer goes along the wall to this photo; hands that are up sink away, and the sun is bright again. Each photo is shown once, and never one the viewer has passed"
+    },
+    "raise_hands": {
+      "hint": "Two hands come up under the photo",
+      "targets": "none",
+      "does": "the shadows of two hands come up under the photo and rest there: the hands of somebody the sentence names"
+    },
+    "talk": {
+      "hint": "The two hands speak",
+      "targets": "none",
+      "does": "the two hands speak until the next event: the right one spells the word of `spell`, the left one opens and closes. Hands that are not up yet come up first"
+    },
+    "stiffen": {
+      "hint": "The two hands stiffen and sink a little",
+      "targets": "none",
+      "does": "the two hands close halfway, sink a little and stay still, and the sun fades: an illness, old age or fear stops them. It takes 4 seconds"
+    },
+    "help": {
+      "hint": "A child's hand comes to the stiff hand",
+      "targets": "none",
+      "does": "a smaller hand comes up and is laid at the stiff one, and the sun comes back: somebody helps. Only after `stiffen`"
+    },
+    "bird": {
+      "hint": "Two small hands make a bird that flies",
+      "targets": "none",
+      "does": "two small hands cross at the wrists and beat like a bird's wings until the next event: a child acts out a story"
+    },
+    "raise_hand": {
+      "hint": "One hand comes up and lies low",
+      "targets": "none",
+      "does": "the shadow of one hand comes up under the photo and rests low"
+    },
+    "one_finger": {
+      "hint": "The hand shows one finger",
+      "targets": "none",
+      "does": "one hand raises one finger and holds it; it comes up first when it is not there yet"
+    },
+    "two_fingers": {
+      "hint": "The hand shows two fingers",
+      "targets": "none",
+      "does": "one hand raises two fingers and holds them; it comes up first when it is not there yet"
+    },
+    "lower": {
+      "hint": "The hand goes down to rest",
+      "targets": "none",
+      "does": "the one hand opens and rests low again, before its next sign"
+    },
+    "sink": {
+      "hint": "The hands sink out of the light",
+      "targets": "none",
+      "does": "every hand sinks slowly out of the picture and the sun fades: a death, or a silence"
+    },
+    "both_one": {
+      "hint": "Two hands beside each other show one finger",
+      "targets": "none",
+      "does": "two hands come up beside each other, each with one finger raised, and the sun comes back: two people with the same sign"
+    }
+  },
+  "design_notes": [
+    "Show a hand only after the voice has said whose it is or what it says, and only where the sentence speaks of hands, a sign, touching or silence.",
+    "A hand shows the very number of fingers the voice says.",
+    "Give a sentence of more than about 6 seconds a second event, or tell it on full screen photos."
+  ],
+  "example": {
+    "data": {
+      "photos": [{"id": "young", "src": "sample:example-young-tall.jpg"}, {"id": "older", "src": "sample:example-later-tall.jpg"}],
+      "spell": "ADA"
+    },
+    "events": [
+      {"animation": 1, "action": "raise_hands", "targets": []},
+      {"animation": 1, "action": "talk", "targets": [], "at": 0.4},
+      {"animation": 2, "action": "show", "targets": ["older"]},
+      {"animation": 2, "action": "one_finger", "targets": [], "at": 0.6}
+    ]
+  }
+}

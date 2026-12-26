@@ -276,6 +276,17 @@
 - Write only words a source quotes on the telegram.
 - Give every sentence of more than about 6 seconds two actions, or tell it on full screen photos.
 
+## `hands_quote`
+
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- At the end of the video use the same photo and the same words with `still`.
+
+## `hands_wall`
+
+- Show a hand only after the voice has said whose it is or what it says, and only where the sentence speaks of hands, a sign, touching or silence.
+- A hand shows the very number of fingers the voice says.
+- Give a sentence of more than about 6 seconds a second event, or tell it on full screen photos.
+
 ## `hardware_stack`
 
 - The machine's numbers come from a measurement of that machine (the model server's load lines, the system's memory report), never from memory: give every part the exact gigabytes it takes in every block it sits on, one decimal, and the context as its own part, because the prompt's memory is what makes a long prompt fit or not.

@@ -1422,6 +1422,56 @@ Actions:
 {"template":"graph_walk","header":"Graph walk","web_data":{"start":"a","frontier":"queue","nodes":[{"id":"a","label":"A"},{"id":"b","label":"B"},{"id":"c","label":"C"}],"edges":[{"from":"a","to":"b"},{"from":"a","to":"c"}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"visit","targets":["a"]},{"action":"frontier","targets":["b","c"]}]},{"animation":3,"events":[{"action":"explore","targets":["a->b"]},{"action":"visit","targets":["b"],"at":0.4},{"action":"frontier","targets":["c"],"at":0.4}]},{"animation":4,"events":[{"action":"explore","targets":["a->c"]},{"action":"visit","targets":["c"],"at":0.4},{"action":"frontier","targets":[],"at":0.4}]}]}
 ```
 
+## `hands_quote`
+
+Use for: the opening of a video that starts on a person's own words, in the look of the speaking hands: the person's photo hangs in a wooden frame on the papered wall of a home in the morning sun, and each word comes up under it while the voice says it. For somebody who said much without words (a silent actor, a mime, a dancer, a deaf person or a child of deaf parents). No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For a person whose story has no hands in it use `transcript_quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words; the frame shows a part of it a little wider than high, with the face whole. A printed name on the photo is seen too: cut it off when the voice has not said the name yet"},"words":{"type":"string","minLength":2,"maxLength":130,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"still":{"type":"boolean","description":"true for the frame that brings the words back at the end of the video: every word stands in it, and the narrator says nothing. Leave it out for the opening"}}}
+```
+
+Ids:
+
+Actions:
+- `write` (targets: none): the person's words come up under the photo one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
+
+```json
+{"template":"hands_quote","header":"Hands quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great."},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]}]}
+```
+
+## `hands_wall`
+
+Use for: a part of the story of a person who said much without words, in the look of the speaking hands: the person's photos hang in wooden frames on the papered wall of a home in the morning sun, the viewer goes along the wall from photo to photo, and under a photo the shadows of hands come up and say what the voice tells: two hands speak and spell a name, they stiffen, a child's hand comes to them, two hands make a bird, one hand shows one or two fingers, a hand sinks. For a silent actor, a mime, a dancer, a deaf person or a child of deaf parents. Subtitles stand under it. Tall video only. Needs one to five photos as the request's pictures (`resource:<file>`). A sentence that says nothing of hands, touching or silence gets a photo and no hand.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":5,"description":"the photos in the order they hang, from left to right, which is the order the viewer sees them; the scene opens at the first","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures; the frame shows a part of it three quarters as wide as high, with the largest face whole"}}}},"spell":{"type":"string","pattern":"^[ABCDFILNOSUVWY]+$","minLength":2,"maxLength":6,"description":"a short name in capital letters that the right hand spells again and again while it talks (`talk`), in the American finger alphabet, which holds these letters here: A B C D F I L N O S U V W Y. Only for a person of a country with that alphabet, and only a name that fits the sentence. Left out, the hands move with no letters"}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the viewer goes along the wall to this photo; hands that are up sink away, and the sun is bright again. Each photo is shown once, and never one the viewer has passed
+- `raise_hands` (targets: none): the shadows of two hands come up under the photo and rest there: the hands of somebody the sentence names
+- `talk` (targets: none): the two hands speak until the next event: the right one spells the word of `spell`, the left one opens and closes. Hands that are not up yet come up first
+- `stiffen` (targets: none): the two hands close halfway, sink a little and stay still, and the sun fades: an illness, old age or fear stops them. It takes 4 seconds
+- `help` (targets: none): a smaller hand comes up and is laid at the stiff one, and the sun comes back: somebody helps. Only after `stiffen`
+- `bird` (targets: none): two small hands cross at the wrists and beat like a bird's wings until the next event: a child acts out a story
+- `raise_hand` (targets: none): the shadow of one hand comes up under the photo and rests low
+- `one_finger` (targets: none): one hand raises one finger and holds it; it comes up first when it is not there yet
+- `two_fingers` (targets: none): one hand raises two fingers and holds them; it comes up first when it is not there yet
+- `lower` (targets: none): the one hand opens and rests low again, before its next sign
+- `sink` (targets: none): every hand sinks slowly out of the picture and the sun fades: a death, or a silence
+- `both_one` (targets: none): two hands come up beside each other, each with one finger raised, and the sun comes back: two people with the same sign
+
+```json
+{"template":"hands_wall","header":"Hands wall","web_data":{"photos":[{"id":"young","src":"sample:example-young-tall.jpg"},{"id":"older","src":"sample:example-later-tall.jpg"}],"spell":"ADA"},"animations":[{"animation":1,"events":[{"action":"raise_hands","targets":[]},{"action":"talk","targets":[],"at":0.4}]},{"animation":2,"events":[{"action":"show","targets":["older"]},{"action":"one_finger","targets":[],"at":0.6}]}]}
+```
+
 ## `hardware_stack`
 
 Use for: what a machine holds and how much of each memory a model really takes: memory blocks stacked top to bottom (a graphics card's memory, the main memory, the disk), each a chip with one cell per few gigabytes, a big disk as one bar at its real size. Give `parts` for a measured machine: the model, its context (the memory the prompt takes while it works) and anything else, each with the exact gigabytes it takes in each block it sits on (a model split over the card and the main memory is one part with two places), and each block's `used_gb` for what the system and other programs already hold (a disk is never empty). Each part shows its exact size under its block, with a colour key under the stack. Without `parts`, `file` is one file of whole gigabytes that fills the cells block after block. For explaining the hardware a model runs on, never a model that runs elsewhere. Set `arcade` for the 8-bit look, wide video only.

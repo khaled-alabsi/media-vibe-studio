@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hands_wall</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A person's photos in frames on the wall of a home, and the shadows of hands that speak under them. Everything is drawn in the canvas. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #e4d8bd; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {photos: [{id, src}], spell?}; events: show (one photo) and what the hands do (none). What happens when is worked out in `hands_plan.mjs`.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {openWall} from "../kit/hands_kit.mjs";
+  import {planWall} from "../kit/hands_plan.mjs";
+
+  const SEEN_AFTER = 1.5;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const {photos: photoList, spell = "", photo_faces: photoFaces = []} = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+
+    // What happens when, from the events in the order of the words.
+    const eventList = timeline.events.map((event) => ({event, action: event.action, targetList: event.targets, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const {placeDict, ...plan} = planWall({photoList, spell, eventList, sceneEnd});
+    const framed = photoList.map(({id, src}) => ({id, src, x: placeDict[id], faceList: photoFaces.find((entry) => entry.src === src)?.faces || []}));
+    const wall = await openWall({canvas, width, height, photoList: framed, ...plan, tool: "hands_wall", isQuick: isQuickView(timeline)});
+    kit.markField(canvas, "photos", "photos");
+
+    kit.onSeek((time) => {
+      wall.draw(time);
+      window.handsState = wall.readWall(time);
+    });
+    wall.draw(0);
+
+    // The layout report looks at the wall once each thing has happened.
+    for (const {event, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SEEN_AFTER));
+    }
+  });
+</script>
+</body>
+</html>

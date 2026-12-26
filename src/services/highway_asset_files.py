@@ -1,12 +1,13 @@
 """The photographed surfaces, skies, rocks and things of the highway look (`renderer_web/kit/highway/`), 116 MB: where each file goes
 below `assets/downloaded/highway/`, where it comes from and its SHA-256.
 
-All but the hand are from Poly Haven (CC0). The hand is the WebXR input profiles' generic hand (MIT)."""
+All but the hands are from Poly Haven (CC0). The hands are the WebXR input profiles' generic hand (MIT); the speaking hands
+(`renderer_web/kit/hand_pieces.mjs`) use them too."""
 
 from __future__ import annotations
 
 HAVEN = "https://dl.polyhaven.org/file/ph-assets"
-HAND_URL = "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0.20/dist/profiles/generic-hand/right.glb"
+HAND_FOLDER_URL = "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0.20/dist/profiles/generic-hand"
 
 # the file below the folder, its address below HAVEN, its SHA-256
 HAVEN_FILES = (
@@ -123,8 +124,9 @@ HAVEN_FILES = (
     ("models/wild_rooibos_bush/wild_rooibos_bush.gltf", "Models/gltf/1k/wild_rooibos_bush/wild_rooibos_bush_1k.gltf",
      "7f3fb17e4606e33d0bc4239c4901c9610b4bd17fe26b6780ba11ab4493f25d29"),
 )
-HAND_FILE = ("hands/right.glb", HAND_URL, "291790c14f7f88a7f9bd35330c47392ed8e8d395ae6728f4bb7089f1bc1f2b96")
+HAND_FILES = (("right.glb", "291790c14f7f88a7f9bd35330c47392ed8e8d395ae6728f4bb7089f1bc1f2b96"),
+              ("left.glb", "bc67783144944ea1cda54d9247885825ea5fb9d4651469fe7d00be517a5c2b87"))
 
 # every file as (target below assets/downloaded/, address, SHA-256)
-HIGHWAY_FILES = tuple((f"highway/{target}", f"{HAVEN}/{tail}", sha256) for target, tail, sha256 in HAVEN_FILES) + (
-    (f"highway/{HAND_FILE[0]}", *HAND_FILE[1:]),)
+HIGHWAY_FILES = (tuple((f"highway/{target}", f"{HAVEN}/{tail}", sha256) for target, tail, sha256 in HAVEN_FILES)
+                 + tuple((f"highway/hands/{name}", f"{HAND_FOLDER_URL}/{name}", sha256) for name, sha256 in HAND_FILES))
