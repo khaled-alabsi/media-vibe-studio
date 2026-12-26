@@ -33,6 +33,11 @@ SURFACE_URL = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/{stem}/{s
 SURFACES = ("cobblestone_floor_08", "brick_wall_006", "weathered_planks")
 SURFACE_KINDS = ("diff", "nor_gl", "rough")
 BLOCK_BYTES = 1 << 20                                      # one request for this much, so a zip's small reads cost few requests
+CC0 = "CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/"
+PACK_CREDIT = f"MakeHuman system assets by the MakeHuman Community, https://static.makehumancommunity.org, {CC0}"
+SURFACE_CREDIT = f"Poly Haven, https://polyhaven.com/a/{{stem}}, {CC0}"
+ADDON_CREDIT = ("MPFB add-on by the MakeHuman Community, https://extensions.blender.org/add-ons/mpfb/, GPL-3.0-or-later, "
+                "https://www.gnu.org/licenses/gpl-3.0.html (a tool only: no video holds any of it)")
 
 
 class RangeFile(io.RawIOBase):
@@ -108,7 +113,7 @@ def fetch_pack_files(assets_dir: Path) -> None:
             raise SystemExit(f"the asset pack holds nothing under {', '.join(missing_list)}")
         for name in member_list:
             _save(path=assets_dir / name, content=pack.read(name))
-            print("fetched", name)
+            print(f"fetched {name} ({PACK_CREDIT})")
     _save(path=done_path, content="\n".join(member_list).encode())
 
 
@@ -122,7 +127,7 @@ def fetch_surfaces(textures_dir: Path) -> None:
                 continue
             with _open_url(url=SURFACE_URL.format(stem=stem, kind=kind)) as answer:
                 _save(path=path, content=answer.read())
-            print("fetched", path.name)
+            print(f"fetched {path.name} ({SURFACE_CREDIT.format(stem=stem)})")
 
 
 def fetch_addon(blender: Path,
@@ -141,6 +146,7 @@ def fetch_addon(blender: Path,
     subprocess.run([str(blender), "--command", "extension", "install-file", "--repo", "user_default", "--enable", str(zip_path)],
                    env={**os.environ, "BLENDER_USER_RESOURCES": str(user_dir)}, check=True)
     zip_path.unlink()
+    print(f"installed {ADDON_CREDIT}")
 
 
 def main() -> None:
