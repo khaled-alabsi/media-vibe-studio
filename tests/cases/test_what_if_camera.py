@@ -95,6 +95,20 @@ def test_a_shot_of_the_two_keeps_both_heads_off_the_frames_edges_defect() -> Non
     harness.check("the head that is farther off stands 120 px inside the frame", far_edge_px <= 1080 / 2 - 120, f"{far_edge_px:.0f} px")
 
 
+def test_the_camera_glides_back_when_a_blow_throws_a_head_defect() -> None:
+    # defect: the camera jumped back by a metre within two pictures, at the moment a blow threw the other's head
+    # fix: it knows the whole blow before, and glides there over the pictures around, always far enough for each picture
+    name_dict = _load_definitions(file_name="effects.py", wanted={"find_pair_room", "_find_window", "glide_pair_rooms"},
+                                  name_dict={"HEAD_ROOM_M": 0.16, "KEPT_HALF_WIDTH": 0.165})
+    pair_list = [([-0.5, 0.5], [-0.4, 0.4]) if index < 24 else ([-0.6, 0.5], [-0.8, 0.4]) for index in range(48)]
+    room_list = name_dict["glide_pair_rooms"](pair_list=pair_list, glide=10)
+    step_list = [abs(after[1] - before[1]) for before, after in zip(room_list, room_list[1:])]
+    harness.check("no step of the camera is longer than 15 cm", max(step_list) < 0.15, f"{max(step_list):.2f} m")
+    is_kept = all(far >= name_dict["find_pair_room"](hip_list=[middle], head_list=head_list)[1] - 1e-9
+                  for (middle, far), (_, head_list) in zip(room_list, pair_list))
+    harness.check("every picture is taken from far enough", is_kept)
+
+
 def test_a_cut_between_two_shots_smears_no_picture_defect() -> None:
     # defect: the pictures on both sides of a cut were smeared, since the camera flew from one shot to the next in between
     # fix: the camera keeps its place until the middle between the two pictures and stands in the next shot right after it

@@ -31,6 +31,29 @@ def find_pair_room(hip_list: list[float],
     return middle, reach / KEPT_HALF_WIDTH
 
 
+def _find_window(value_list: list[float],
+                 index: int,
+                 glide: int) -> list[float]:
+    return value_list[max(0, index - glide):index + glide + 1]
+
+
+def glide_pair_rooms(pair_list: list[tuple[list[float], list[float]]],
+                     glide: int) -> list[tuple[float, float]]:
+    """Give me `find_pair_room` for every picture of a clip, from the hips and heads in each, so that the camera glides over
+    `glide` pictures to both sides and never jumps back when a blow throws a head."""
+
+    hip_middle_list = [sum(hip_list) / len(hip_list) for hip_list, _ in pair_list]
+    middle_list = [sum(window) / len(window)
+                   for window in (_find_window(value_list=hip_middle_list, index=index, glide=glide) for index in range(len(pair_list)))]
+    far_list = [find_pair_room(hip_list=[middle], head_list=head_list)[1] for middle, (_, head_list) in zip(middle_list, pair_list)]
+    # the farthest of the pictures around, then the mean of those: every one of them is far enough for the picture itself
+    held_list = [max(_find_window(value_list=far_list, index=index, glide=glide)) for index in range(len(far_list))]
+
+    return [(middle, sum(window) / len(window))
+            for middle, window in ((middle_list[index], _find_window(value_list=held_list, index=index, glide=glide))
+                                   for index in range(len(held_list)))]
+
+
 class Effects:
     def __init__(self):
         water = make_material(name="water", colour=(0.6, 0.74, 1.0), rough=0.05, emit=0.3, alpha=0.22)

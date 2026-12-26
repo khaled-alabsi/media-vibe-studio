@@ -48,6 +48,7 @@ TAKEN_AFTER_S = 0.55           # the one hit has visibly taken a blow this long 
 RANDOM_SEED = 11
 SAMPLES = 24
 HELD_OUT_HAND_M = 0.9          # the height of the winner's hand held out to the other on his knee
+CAMERA_GLIDE_FRAMES = 10        # the camera of a blow glides over this many pictures to both sides
 FEINT_AT = Vector((0.0, 0.0, 1.55))     # a feint between blows goes to the middle between the two, at the height of a head
 # who is who: the side each faces, the height, the bend of the hips in the stance, how far the hand joint stands behind the fist
 CAST = {
@@ -134,6 +135,7 @@ class Fight:
 
         self.hurt_dict = hurt_dict
         self.shot, self.last_shot, self.last_view = None, None, None      # the camera's shot now, and what the last frame held
+        self.room_dict = {}                                               # by frame: what the camera glides by (`plan_camera`)
         random.seed(RANDOM_SEED)
         self.motions = fighters.load_motions(HERE / "motions.json")
         self.fighter_dict = {}
@@ -357,15 +359,36 @@ class Fight:
         self.shot = shot
         self.effects.draw(since=seen_since, point=solved["point"], forward=forward)
         effects.place_camera(camera=self.camera, shot=shot, share=share, point=solved["point"], forward=forward,
-                             since=seen_since, t=film_second, pair_room=self._find_pair_room())
+                             since=seen_since, t=film_second,
+                             pair_room=self.room_dict.get(round(film_second * FPS)) or self._find_pair_room())
 
-    def _find_pair_room(self) -> tuple[float, float]:
-        """The middle between the two as they stand now, and how far off the camera has to be to hold both heads."""
+    def _read_pair(self) -> tuple[list[float], list[float]]:
+        """Where the hips and the heads of the two are along the yard, as they stand now."""
 
         hip_list, head_list = ([fighters.find_joint(fighter, joint).x for fighter in self.fighter_dict.values()]
                                for joint in ("spine_02", "head"))
 
+        return hip_list, head_list
+
+    def _find_pair_room(self) -> tuple[float, float]:
+        """The middle between the two as they stand now, and how far off the camera has to be to hold both heads."""
+
+        hip_list, head_list = self._read_pair()
+
         return effects.find_pair_room(hip_list=hip_list, head_list=head_list)
+
+    def plan_camera(self,
+                    blow: dict,
+                    solved: dict,
+                    frame_count: int) -> None:
+        """Play the whole blow once before it is drawn, so that the camera knows where the two will stand and glides there."""
+
+        self.room_dict = {}
+        pair_list = []
+        for frame in range(frame_count):
+            self.set_clip_moment(blow=blow, solved=solved, film_second=frame / FPS)
+            pair_list.append(self._read_pair())
+        self.room_dict = dict(enumerate(effects.glide_pair_rooms(pair_list=pair_list, glide=CAMERA_GLIDE_FRAMES)))
 
     def pose_picture(self,
                      name: str) -> None:
@@ -411,6 +434,7 @@ class Fight:
 
     def clear_keys(self) -> None:
         self.last_shot, self.last_view = None, None
+        self.room_dict = {}
         for obj in bpy.data.objects:
             obj.animation_data_clear()
             if obj.data is not None and hasattr(obj.data, "animation_data_clear"):
@@ -470,6 +494,8 @@ def draw_clip(fight: Fight,
     frames_dir = out_dir / "frames" / name
     fight.clear_keys()
     solved = fight.solve_blow(blow) if blow else None
+    if blow is not None:
+        fight.plan_camera(blow=blow, solved=solved, frame_count=frame_count)
     for frame in range(frame_count):
         fight.key_frame(blow=blow, solved=solved, frame=frame, is_hurt_stance=name == "stance_hurt")
     scene = bpy.context.scene
