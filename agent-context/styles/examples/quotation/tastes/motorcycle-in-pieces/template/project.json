@@ -1,0 +1,768 @@
+{
+  "name": "Quotation, motorcycle in pieces: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "concept": "who-is",
+  "videoStyle": "quotation",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "taste": "motorcycle-in-pieces",
+  "tasteReason": "",
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, over the motorcycle",
+      "titleIsDefault": true,
+      "context": "The first seconds: a large print of the person hangs in a workshop over a motorcycle, and their words come up under it.",
+      "turn": "from an unknown voice, to words the viewer wants explained",
+      "template": "workshop_quote",
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "words": "The quotation, word for word: I fell, and I learned how to ride."
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: I fell, and I learned how to ride.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s02-ride",
+      "title": "Full screen: who said it, and the last ride",
+      "titleIsDefault": true,
+      "context": "The words were just heard; now who said them, what they mean, and the ride as far as the place of the crash.",
+      "turn": "from a riddle, to somebody in danger",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s02-ride-1.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s02-ride-2.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s02-ride-3.jpg",
+            "move": "push_in",
+            "y": 0.5
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s02-ride-4.jpg",
+            "move": "push_in",
+            "y": 0.75
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s02-ride-5.jpg",
+            "move": "push_in",
+            "y": 0.7
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s02-ride-6.jpg",
+            "move": "push_in",
+            "y": 0.75
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "Who said these words, where, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What they were asked, or what they were speaking of.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the hardest word of the quotation means.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "When the crash was, and who the person was then.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Which road it was, and how they came to the bend.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.62,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What went through their head.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s03-crash",
+      "title": "The motorcycle falls into its parts",
+      "titleIsDefault": true,
+      "context": "The person was just heard in danger; now the crash, told by a motorcycle that falls apart in the workshop.",
+      "turn": "from a fast ride, to somebody lying on the road",
+      "template": "workshop_motorcycle",
+      "data": {
+        "motorcycle": "ridden"
+      },
+      "animations": [
+        {
+          "words": "The crash, and how the person lay there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stand",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "crash",
+              "targets": [],
+              "at": 0.12
+            }
+          ]
+        },
+        {
+          "words": "What they did with the helmet, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "helmet",
+              "targets": [],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "What came along the road, and what it ran over.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "crush",
+              "targets": [],
+              "at": 0.72
+            }
+          ]
+        },
+        {
+          "words": "Who helped, and after how long. What stayed with them.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pieces",
+              "targets": [],
+              "at": 0.12
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s04-answer",
+      "title": "Full screen: what they learned, and what not",
+      "titleIsDefault": true,
+      "context": "The person just lived through the crash; now what they said they had learned, and whether they kept to it.",
+      "turn": "from a lesson learned, to somebody who follows it only years later",
+      "template": "spotlight_photo",
+      "data": {
+        "light": "none",
+        "photos": [
+          {
+            "src": "resource:template-s04-answer-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s04-answer-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s04-answer-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s04-answer-4.jpg",
+            "from_animation": 4
+          },
+          {
+            "src": "resource:template-s04-answer-5.jpg",
+            "from_animation": 5
+          },
+          {
+            "src": "resource:template-s04-answer-6.jpg",
+            "from_animation": 6
+          }
+        ],
+        "spots": []
+      },
+      "animations": [
+        {
+          "words": "What they said they had learned first.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The question that led to the words.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "Whether the lesson held. What they answered.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What happened on the rides after it.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "Why they had ridden that way.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "When they gave it up.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s05-hooked",
+      "title": "Full screen: why they never stopped",
+      "titleIsDefault": true,
+      "context": "The person just gave something up; now what they kept, where the love of it began, and what they wanted years later.",
+      "turn": "from somebody who could stop, to somebody who wants something new",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s05-hooked-1.jpg",
+            "move": "across"
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s05-hooked-2.jpg",
+            "move": "push_in",
+            "y": 0.45
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s05-hooked-3.jpg",
+            "move": "across"
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s05-hooked-4.jpg",
+            "move": "across"
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s05-hooked-5.jpg",
+            "move": "push_in",
+            "y": 0.5
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "What they did not give up. When and where they had learned it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.6,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Who had let them try it, and what it did to them.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Whom they asked years later, with the full name, and what for. What they asked for then.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.62,
+              "how": "slide"
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s06-anew",
+      "title": "The motorcycle is built anew",
+      "titleIsDefault": true,
+      "context": "Something new was just asked for; now the workshop comes back, and a new motorcycle grows round the engine.",
+      "turn": "from somebody who breaks things, to somebody who has one built",
+      "template": "workshop_motorcycle",
+      "data": {
+        "motorcycle": "ridden"
+      },
+      "animations": [
+        {
+          "words": "What was taken apart down to the engine, and what was built around it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "strip",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "build",
+              "targets": [],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "How long it took. What the person said after the first ride.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "done",
+              "targets": [],
+              "at": 0.32
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s07-hill",
+      "title": "Full screen: what came of it, and why",
+      "titleIsDefault": true,
+      "context": "The person just rode the new motorcycle; now what came of it, and back to the road the words come from.",
+      "turn": "from a success, back to the road that nearly killed them",
+      "template": "spotlight_photo",
+      "data": {
+        "light": "none",
+        "photos": [
+          {
+            "src": "resource:template-s07-hill-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s07-hill-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s07-hill-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s07-hill-4.jpg",
+            "from_animation": 4
+          },
+          {
+            "src": "resource:template-s07-hill-5.jpg",
+            "from_animation": 5
+          }
+        ],
+        "spots": []
+      },
+      "animations": [
+        {
+          "words": "What the other one answered, and what the person did.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What they founded or built together, with its name.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "Where they rode it, and when.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What they had learned on the road of the crash.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "That this is why they said the words.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s08-words-again",
+      "title": "The words again, over the new motorcycle",
+      "titleIsDefault": true,
+      "context": "The narrator has just said why the words were said; they stand under the print once more, and nobody speaks.",
+      "turn": "from the words as a riddle, to the words understood",
+      "template": "workshop_quote",
+      "data": {
+        "src": "resource:template-s08-words-again-1.jpg",
+        "words": "The quotation, word for word: I fell, and I learned how to ride.",
+        "motorcycle": "anew",
+        "still": true
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 7,
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s09-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "turn": "from the person's life, to the viewer's own",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s09-question-1.jpg",
+        "face": {
+          "x": 0.33,
+          "y": 0.16,
+          "w": 0.62,
+          "h": 0.46
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    }
+  ],
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-ride-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-ride-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-ride-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-ride-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-ride-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-ride-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-answer-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-answer-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-answer-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-answer-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-answer-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-answer-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-hooked-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-hooked-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-hooked-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-hooked-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-hooked-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-hill-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-hill-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-hill-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-hill-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-hill-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "credits": null
+}

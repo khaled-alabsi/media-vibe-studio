@@ -15,9 +15,9 @@ video of this style starts as a copy of `template/` in `output/<name>/`: put the
 redesigned to the person's story.
 
 Example and template are in the design `cinema`. The designs `red-thread`, `book`, `playing-cards`, `gramophone`,
-`board-game`, `medals` and `speaking-hands` (`agent-context/tastes/quotation/`) have their own example and template in
-`tastes/red-thread/`, `tastes/book/`, `tastes/playing-cards/`, `tastes/gramophone/`, `tastes/board-game/`, `tastes/medals/` and
-`tastes/speaking-hands/`.
+`board-game`, `medals`, `speaking-hands` and `motorcycle-in-pieces` (`agent-context/tastes/quotation/`) have their own example and
+template in `tastes/red-thread/`, `tastes/book/`, `tastes/playing-cards/`, `tastes/gramophone/`, `tastes/board-game/`, `tastes/medals/`,
+`tastes/speaking-hands/` and `tastes/motorcycle-in-pieces/`.
 
 | Scene | Tool | What it holds |
 |---|---|---|
