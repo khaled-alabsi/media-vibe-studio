@@ -9,7 +9,7 @@ const ALPHABET = {A: "A", B: "B", C: "C", D: "D", F: "F", I: "I", L: "L", N: "N"
 const SIDEWAYS = {C: 0.75, O: 0.75};                                                  // letters one reads from the side
 const LETTER = {seconds: 0.57, slip: 0.2, pause: 1.3}, FLAP = {seconds: 0.42, up: 0.5}, HIDDEN = {seconds: 0.01, before: 0.03};
 // Where the viewer stands: how high they look, and how far from the wall.
-const VIEW = {near: {y: 0.62, far: 7.9}, hands: {y: -0.15, far: 9.6}, low: {y: -0.34, far: 9.3}}, DRIFT = {part: 0.955, least: 1.5}, WALK = {lead: 0.5, seconds: 1.3}, OPENING_REACH = 0.4;
+const VIEW = {near: {y: 0.62, far: 7.9}, hands: {y: -0.15, far: 9.6}, low: {y: -0.2, far: 9.9}}, DRIFT = {part: 0.955, least: 1.5}, WALK = {lead: 0.5, seconds: 1.3}, OPENING_REACH = 0.4;
 const SUN = {full: 1, ill: 0.72, dusk: 0.62};
 
 const refuse = (reason) => { throw new Error(`hands_wall: ${reason}`); };
