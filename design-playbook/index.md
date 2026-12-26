@@ -11,6 +11,7 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | Design | What the viewer sees | First video |
 | --- | --- | --- |
 | [Sport film of photos](sport-film-of-photos.md) | One athlete in pictures that look like photos, cut on the beat: his steps fall on the kick, and the light behind him plays the song | Dead Straight Road |
+| [Player in the empty arena](player-in-the-empty-arena.md) | A basketball player trains alone in photos and short moving scenes: the ball hits on the beat, and lamps on the empty seats play the song | Nobody Claps |
 | [Giant athlete before fire](giant-athlete-before-fire.md) | A giant hooded athlete who breathes before a wall of fire whose flames play the song, and whose eyes turn red on the drop | Ghost in the Gym |
 | [Endless fractal dive](endless-fractal-dive.md) | One uncut flight into a world of folded forms in which the same world opens again and again | Endless Door |
 | [Living sketchbook](living-sketchbook.md) | A sketchbook on a desk whose drawings dance, draw themselves and stand up from the page | Two Left Feet |
