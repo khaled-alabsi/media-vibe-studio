@@ -30,6 +30,9 @@ The description file comes from scripts/youtube_description.py. A video goes up 
 A song on another channel than the music channel gets that channel's `advertising_line` (channels.json) as its text's first line.
 A song (YT_STYLE=song) is refused when the channel already has it in the same shape, public or planned.
 An 8K video is refused when its title or its tags do not say 8K ("Endless Door - PJ ABSI (8K)").
+A sport film, a song's video of generated pictures that look like photos, goes up with YouTube's label for AI-generated content on
+  every channel: it is known by the picture's name in its file name ("<song>-nightsprint-tall-mvs.mp4").
+  `youtube_upload.py is-sport-film <file name>` says yes or no, for the script that posts on TikTok.
 A list of chapters is refused when YouTube would not show it: not from 0:00 on, a chapter under 10 seconds, fewer than three.
 An upload or an update is refused when its title or description holds "#Shorts" or its tags hold "Shorts". The owner:
 "when we want to publish a video we add tags. But one of the tags is short, which I find is stupid. Because if we're
@@ -86,6 +89,7 @@ VIDEO_LANGUAGE = os.environ.get("YT_LANGUAGE", "")                  # the langua
 VIDEO_STYLE = os.environ.get("YT_STYLE", "")                        # the video's style, as its project names it in videoStyle
 VIDEO_LOCATION = os.environ.get("YT_LOCATION", "")                  # the place the video is tagged with; empty means one of the channel's `video_locations`, picked at random
 VIDEO_END_LOGO = os.environ.get("YT_END_LOGO", "")                 # "yes" once the channel's end logo was added to the video
+SPORT_FILM_FOLDER = Path(__file__).resolve().parent.parent / "internal/works/song-visualizer/sport-style"  # one picture list for each sport film
 
 
 def login() -> None:
@@ -578,6 +582,27 @@ def build_upload_body(title: str,
     return "snippet,status,recordingDetails", body
 
 
+def is_sport_film(video_name: str,
+                  film_folder: Path = SPORT_FILM_FOLDER) -> bool:
+    """Tell me whether this file is a sport film: its name holds the picture's name of one of the lists in `film_folder`."""
+
+    effect_list = [json.loads(list_path.read_text(encoding="utf-8"))["pack"]["effect"] for list_path in film_folder.glob("*.json")]
+
+    return any(re.search(rf"-{re.escape(effect)}[-.]", video_name) for effect in effect_list)
+
+
+def build_upload_status(privacy: str,
+                        publish_at: str,
+                        has_ai_label: bool) -> dict:
+    """Give me the status a video goes up with: its privacy or its publish time, and the label for AI-generated content."""
+
+    status = {"privacyStatus": "private", "publishAt": publish_at} if publish_at else {"privacyStatus": privacy}
+    if has_ai_label:
+        status["containsSyntheticMedia"] = True
+
+    return status
+
+
 def find_shorts_playlist(channel: str,
                          style: str,
                          width: int,
@@ -638,7 +663,12 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
                                     width=width,
                                     height=height,
                                     own_list=find_own_list(channel=CHANNEL or FIRST_CHANNEL_NAME))
-    status = {"privacyStatus": "private", "publishAt": publish_at} if publish_at else {"privacyStatus": privacy}
+    has_ai_label = is_sport_film(video_name=video.name)
+    status = build_upload_status(privacy=privacy,
+                                 publish_at=publish_at,
+                                 has_ai_label=has_ai_label)
+    if has_ai_label:
+        print("the label for AI-generated content: on")
     location = choose_video_location(channel=CHANNEL or FIRST_CHANNEL_NAME, requested=VIDEO_LOCATION)
     parts, body = build_upload_body(title=title, description=description, tag_list=TAGS, status=status, location=location)
     if location:
@@ -691,6 +721,8 @@ if __name__ == "__main__":
         print(f"in the playlist {sys.argv[3]}: https://www.youtube.com/playlist?list={made_id}")
     elif sys.argv[1] == "update":
         update(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif sys.argv[1] == "is-sport-film":
+        print("yes" if is_sport_film(video_name=sys.argv[2]) else "no")
     elif sys.argv[1] == "archive":
         archive(sys.argv[2], remote_file.build_file(text=sys.argv[3]))
     elif sys.argv[1] == "privacy":

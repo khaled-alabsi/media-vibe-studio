@@ -28,5 +28,10 @@ echo "$day"
 case "$day" in *WARNING*) stop "the first day with no song is more than 30 days ahead" ;; esac
 public_at="$(printf '%s\n' "$day" | grep -oE '20[0-9-]+T[0-9:]+Z')"
 [ -n "$public_at" ] || stop "no free day was found"
-nice -n 15 node scripts/tiktok_post.mjs "$mode" "$copy" "$texts/$name-tiktok.txt" "$texts/$name-tall-cover.png" --at "$public_at" || stop "TikTok's page did not take $name"
+# a sport film's pictures look like photos: it goes up with TikTok's label for AI-generated content
+is_sport_film="$(.venv/bin/python scripts/youtube_upload.py is-sport-film "$name-tall-tiktok.mp4")"
+ai_label=()
+case "$is_sport_film" in yes) ai_label=(--ai-label) ;; no) ;; *) stop "it is not clear whether $name is a sport film" ;; esac
+echo "AI LABEL: $is_sport_film"
+nice -n 15 node scripts/tiktok_post.mjs "$mode" "$copy" "$texts/$name-tiktok.txt" "$texts/$name-tall-cover.png" ${ai_label[@]+"${ai_label[@]}"} --at "$public_at" || stop "TikTok's page did not take $name"
 [ "$mode" = try ] && echo "TRIED $name for $public_at" || echo "PLANNED $name for $public_at"
