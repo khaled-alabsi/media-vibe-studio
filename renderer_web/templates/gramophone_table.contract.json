@@ -1,6 +1,6 @@
 {
   "template": "gramophone_table",
-  "hint": "A singer's story round the gramophone that plays their own record: the song stops with the needle and goes on with it",
+  "hint": "A singer's story round a gramophone with their record: the song stops and goes on with the needle",
   "use_for": "a part of the story of a singer or a musician, in the gramophone look: a gramophone plays their record on a table in the sun, sleeves with their photos are put down before it, and a telegram can lie down on the still record. When the needle is lifted the video's music stops, and it plays on when the needle goes down, so a blow in the person's life is seen and heard. Very limited use: only for a person whose own record is free to use and is the video's music (`musicRecordings`), never for anybody else. Subtitles stand under it. Tall video only. One scene can hold up to 8 things. Needs photos as the request's pictures (`resource:<file>`). For a film clip or for anybody else use `footage_mix`",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
   "data_schema": {

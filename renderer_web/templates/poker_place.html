@@ -32,7 +32,7 @@
   const STEP_LIST = [["come", 0], ["leave", COME_SECONDS], ["take", FREE_AFTER], ["turn", TAKE_SECONDS]];
 
   D2V.defineTemplate(async ({timeline, kit}) => {
-    const {src, row = "cars", leaver = "woman"} = timeline.data, at = {};
+    const {src} = timeline.data, row = timeline.data.row ?? "cars", leaver = timeline.data.leaver ?? "woman", at = {};
     let earliest = null, before = null;
     for (const [action, least] of STEP_LIST) {
       const event = timeline.events.find((one) => one.action === action);

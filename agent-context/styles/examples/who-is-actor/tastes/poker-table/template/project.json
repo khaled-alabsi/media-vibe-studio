@@ -1,0 +1,890 @@
+{
+  "name": "Who is actor, poker table: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "black",
+  "concept": "who-is",
+  "videoStyle": "who-is-actor",
+  "taste": "poker-table",
+  "tasteReason": "",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "drawingLook": "engraving-source",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s00-roles-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-childhood-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-lucky-chance-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-first-success-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-first-success-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-first-success-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-first-success-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-voice-clip.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-fight-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-second-success-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-second-success-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-second-success-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-second-success-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-somebody-close-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-somebody-close-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-somebody-close-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-farewell-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-farewell-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s11-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s00-roles",
+      "title": "Opening: the roles as court cards dealt on the table",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "The video's first seconds: the roles a viewer may know the person from, the best known one last.",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "poker_roles",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s00-roles-1.jpg"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s00-roles-2.jpg"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s00-roles-3.jpg"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s00-roles-4.jpg"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s00-roles-5.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 5,
+          "events": [
+            {
+              "action": "run",
+              "targets": [],
+              "seconds": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s01-opening",
+      "title": "Opening: the person's face on two cards",
+      "titleIsDefault": true,
+      "context": "After the roles: the face from the best known role's years, then another one with the name.",
+      "turn": "from a role everybody knows, to the fight behind it",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "poker_photo",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s01-opening-1.jpg"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s01-opening-2.jpg",
+            "caption": "Full Name"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The best known role, by its name, and what that character is like.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The person's full name, inside the most surprising true fact.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.12
+            }
+          ],
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s02-childhood",
+      "title": "The childhood: full screen photos, one sliding to the next",
+      "titleIsDefault": true,
+      "context": "Answers what the opening left open: where the person learned it.",
+      "turn": "from a child with a family, to a child alone",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-1.jpg"
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-2.jpg"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-3.jpg"
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s02-childhood-4.jpg"
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "1900"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Where and when the person was born, joined to what the opening left open.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.72
+            }
+          ],
+          "hold": 0.6
+        },
+        {
+          "words": "What was lost at home, and how the person learned of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Who hurt the child, and what the child did.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.7,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the child did then.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s03-lucky-chance",
+      "title": "The lucky chance: a free place in a row of cards",
+      "titleIsDefault": true,
+      "context": "The person has no trade yet; one small chance decides.",
+      "turn": "from nobody, to the first part",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "poker_place",
+      "data": {
+        "src": "resource:template-s03-lucky-chance-1.jpg",
+        "row": "cars",
+        "leaver": "woman"
+      },
+      "animations": [
+        {
+          "words": "When and where the chance came, and who could give it. The question the person had to answer.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "come",
+              "targets": [],
+              "at": 0.14
+            }
+          ]
+        },
+        {
+          "words": "Who made room, and that the person took the place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "leave",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "take",
+              "targets": [],
+              "at": 0.76
+            }
+          ]
+        },
+        {
+          "words": "What the person said would have happened if nobody had made room.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What the person was given.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [],
+              "at": 0.1
+            }
+          ],
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s04-first-success",
+      "title": "The first success and the family: full screen photos",
+      "titleIsDefault": true,
+      "context": "Takes up the first part: what it led to, at work and at home.",
+      "turn": "from a small part, to a star with a family",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s04-first-success-1.jpg"
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s04-first-success-2.jpg"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s04-first-success-3.jpg"
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s04-first-success-4.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "How the small part led to the best known one, with the year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.6,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Whom the person married, how it began, and every child by name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.8,
+              "how": "slide"
+            }
+          ],
+          "hold": 0.8
+        }
+      ]
+    },
+    {
+      "id": "s05-voice",
+      "title": "The person's own voice, on a television",
+      "titleIsDefault": true,
+      "context": "A free film or recording of the person, introduced before it plays; left out when none is free.",
+      "turn": "from what everybody knows of the person, to another side of them",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s05-voice-clip.mp4",
+        "clip_start": 0,
+        "recording_width": 1280,
+        "recording_height": 720,
+        "layout": "tv",
+        "speed": 1,
+        "film_sound": false
+      },
+      "animations": [
+        {
+          "words": "What the recording is about, who speaks, when and where.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pause",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The person's own words, word for word.",
+          "mood": "neutral",
+          "recording": "resource:template-s05-voice-clip.mp4@0-5.0",
+          "events": [
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s06-fight",
+      "title": "The fight against somebody stronger: a bet against towers of chips",
+      "titleIsDefault": true,
+      "context": "The success the person now has to lose.",
+      "turn": "from a star without a say, to somebody who won",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "poker_bet",
+      "data": {
+        "src": "resource:template-s06-fight-1.jpg",
+        "rival": "The Stronger One"
+      },
+      "animations": [
+        {
+          "words": "Who the stronger one was, when, and what they took away.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "rival",
+              "targets": [],
+              "at": 0.22
+            },
+            {
+              "action": "take",
+              "targets": [],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "What the person did, and what everybody told them would happen.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "raise",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "allin",
+              "targets": [],
+              "at": 0.55
+            }
+          ]
+        },
+        {
+          "words": "How it ended.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "win",
+              "targets": [],
+              "at": 0.1
+            }
+          ],
+          "hold": 0.8
+        }
+      ]
+    },
+    {
+      "id": "s07-second-success",
+      "title": "The second success and its price: full screen photos in the dark",
+      "titleIsDefault": true,
+      "context": "Takes up the won fight: the next work, and what it cost.",
+      "turn": "from a new success, to a longer fight",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "spotlight_photo",
+      "data": {
+        "light": "none",
+        "photos": [
+          {
+            "src": "resource:template-s07-second-success-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s07-second-success-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s07-second-success-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s07-second-success-4.jpg",
+            "from_animation": 4
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The next best known work, by its title, and what the person's character is like.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What it brought, such as an award, shown as that very award.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 0.4
+        },
+        {
+          "words": "What went wrong.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What the person did, and how it ended.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s08-quote",
+      "title": "A quote, on a card on the table",
+      "titleIsDefault": true,
+      "context": "The story the quote belongs to was just told: say what it is about, when and where it was said.",
+      "turn": "from what happened, to what the person says to it",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "poker_quote",
+      "data": {
+        "src": "resource:template-s08-quote-1.jpg",
+        "text": "The quote, word for word."
+      },
+      "animations": [
+        {
+          "words": "When the person said this, and what about. Then the quote, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.3,
+              "seconds": 4.5
+            }
+          ],
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s09-somebody-close",
+      "title": "Somebody close: full screen photos in the dark",
+      "titleIsDefault": true,
+      "context": "Takes up what the quote says, with the one who stayed.",
+      "turn": "from being alone, to somebody who stayed",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "spotlight_photo",
+      "data": {
+        "light": "none",
+        "photos": [
+          {
+            "src": "resource:template-s09-somebody-close-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s09-somebody-close-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s09-somebody-close-3.jpg",
+            "from_animation": 3
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who stayed.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.0
+            }
+          ],
+          "hold": 0.8
+        },
+        {
+          "words": "A late work, by its title, and one moment of it.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What the person said of the one who stayed.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s10-farewell",
+      "title": "The death, only when the person died: the lamp goes down over one card",
+      "titleIsDefault": true,
+      "context": "The last event of the life; only the closing question's own scene may follow.",
+      "turn": "from the last years, to what others said",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "poker_farewell",
+      "data": {
+        "src": "resource:template-s10-farewell-1.jpg",
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000,
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s10-farewell-2.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who was still there, and when and of what the person died.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.42
+            }
+          ],
+          "hold": 0.6
+        },
+        {
+          "words": "What a colleague said then.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            }
+          ],
+          "hold": 0.6
+        }
+      ]
+    },
+    {
+      "id": "s11-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "After the death: a pause on the person's last good photo, then the closing question alone.",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s11-question-1.jpg",
+        "face": {
+          "x": 0.33,
+          "y": 0.28,
+          "w": 0.47,
+          "h": 0.29
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question to the viewer for the comments, such as their favourite role of the person.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 2.6
+        }
+      ]
+    }
+  ]
+}

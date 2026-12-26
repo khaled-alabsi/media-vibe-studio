@@ -1321,6 +1321,32 @@ def test_a_scene_keeps_its_cached_clip_when_a_kit_nothing_names_yet_is_added_def
         scene_build_service.WEB_RENDERER_DIR = old_dir
 
 
+def test_a_kit_in_a_folder_of_its_own_counts_only_for_the_pages_that_use_it_defect():
+    # Defect: a design whose kit files lie in a folder of their own (`kit/highway/`) changed the key of every scene of every
+    # video, so one edit of a motorcycle's wheel made the program draw a sea scene again.
+    # Fix: a kit file counts the same way at every depth below `kit/`: only when the page, the runner or a kit they use names it.
+    old_dir = scene_build_service.WEB_RENDERER_DIR
+    web_dir = Path(tempfile.mkdtemp())
+    (web_dir / "templates").mkdir()
+    (web_dir / "kit" / "highway").mkdir(parents=True)
+    (web_dir / "templates" / "sea_steps.html").write_text('<script src="../kit/page_kit.js"></script>', encoding="utf-8")
+    (web_dir / "templates" / "highway_life.html").write_text('import {ride} from "../kit/highway/ride.mjs";', encoding="utf-8")
+    (web_dir / "kit" / "page_kit.js").write_text("const kit = 1;", encoding="utf-8")
+    (web_dir / "kit" / "highway" / "ride.mjs").write_text('import "./machines.mjs";', encoding="utf-8")
+    (web_dir / "kit" / "highway" / "machines.mjs").write_text("const wheel = 1;", encoding="utf-8")
+    scene_build_service.WEB_RENDERER_DIR = web_dir
+    try:
+        sea_before = scene_build_service._compute_renderer_hash("sea_steps")
+        highway_before = scene_build_service._compute_renderer_hash("highway_life")
+        (web_dir / "kit" / "highway" / "machines.mjs").write_text("const wheel = 2;", encoding="utf-8")
+        harness.check("the motorcycle's wheel leaves the sea scene's key as it was",
+                      scene_build_service._compute_renderer_hash("sea_steps") == sea_before)
+        harness.check("the motorcycle's wheel changes the highway scene's key, though only another kit file names it",
+                      scene_build_service._compute_renderer_hash("highway_life") != highway_before)
+    finally:
+        scene_build_service.WEB_RENDERER_DIR = old_dir
+
+
 def test_a_caption_leaves_with_its_animation_unless_the_next_animation_brings_one_defect():
     # Defect: a caption stayed on screen through the later animations, under narration it no longer matched. Fix: an animation with
     # no caption of its own clears the one before.

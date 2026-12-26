@@ -1,6 +1,6 @@
 {
   "template": "highway_roles",
-  "hint": "A person's best known roles with no words: a ride past yellow road signs, a thing of one role on each",
+  "hint": "A person's best known roles with no words: a ride past road signs, a thing of one role on each",
   "use_for": "the opening run over a person's best known roles in the highway look, with no words and only the music: the viewer sits on a motorcycle on a desert road in the morning, both gloved hands on the grips, and rides past one large yellow road sign after the other, left and right in turn, with the thing of one role on each; then the ride pulls over and stops before the last sign, the best known role. Tall video only. Needs four to eight signs in the order of the ride, each with a real thing the tool has (`thing`) or a drawing made for this video on a clear ground (`src`). One animation with empty words; in the comic look use `comic_roles`, in the jewel case look `jewel_roles`, in a light look `role_run`",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
   "data_schema": {

@@ -24,8 +24,8 @@ a rebel of the open road (`highway` tells that better).
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
 else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Start a new video of this taste as a copy of its template when `agent-context/styles/examples/who-is-actor/tastes/poker-table/`
-holds one, and before that as a copy of the film set taste's template with the tools below in its scenes.
+Example and template: `agent-context/styles/examples/who-is-actor/tastes/poker-table/` (`README.md` lists them). Start a new
+video of this taste as a copy of its `template/`.
 
 The owner, of the first draft: "Yes, the design look nice, beautiful, but I don't know if it is fit for the character ... I'm not sure what
 the design want to tell us." When a later draft for the same actor showed a kitchen, he pointed back to this table.

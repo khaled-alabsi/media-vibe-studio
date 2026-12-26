@@ -79,7 +79,8 @@ def _list_web_files_of_template(template_name: str,
     shared_list = [path for path in web_files if templates_dir not in path.parents]
     if not page.is_file():
         return shared_list
-    left_out_list = [path for path in shared_list if path.parent.name == WEB_KIT_DIR_NAME]
+    kit_dir = WEB_RENDERER_DIR / WEB_KIT_DIR_NAME
+    left_out_list = [path for path in shared_list if kit_dir in path.parents]
     counted_list = [page, *(path for path in shared_list if path not in left_out_list)]
     for counted in counted_list:                              # grows while it is read: a kit that counts can name another
         text = counted.read_text(encoding="utf-8")

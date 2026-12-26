@@ -20,6 +20,8 @@ SIDE_MARGIN = 120                                              # what a phone's 
 LOWEST_LINE = 1500                                             # and the subtitles' and buttons' room starts here
 FRAME_WIDTH = 1080
 LOW_FACE = {"x": 0.1, "y": 0.55, "w": 0.8, "h": 0.45}         # a face where the plate and the words' card stand
+SIDE_FACE = {"x": 0.14, "y": 0.84, "w": 0.14, "h": 0.15}      # a face behind the plate's left end, beside a short name's letters
+HIGH_FACE = {"x": 0.2, "y": 0.1, "w": 0.6, "h": 0.5}           # a face well over the plate
 READ_STATE = "return window.pokerState;"
 
 
@@ -84,6 +86,17 @@ def test_a_name_stands_on_its_plate_only_once_it_is_said_and_never_over_a_face()
     harness.check("the next photo stands with no name", after["photoId"] == "later" and _list_texts(after) == [], str(after))
     error = _find_error(_make_case("poker_photo", data, event_list, 4.0, [LOW_FACE]))
     harness.check("a face where the plate stands is refused", "would stand on a face" in error, error)
+
+
+def test_a_face_behind_the_plate_beside_a_short_name_is_refused_defect():
+    # Defect: a plate with a short name lay over a face beside the letters, and no check refused it, since only the letters' box was compared.
+    # Fix: the whole plate, or the whole card a quote is written on, is compared with the faces of the photo behind it.
+    data = {"photos": [{"id": "young", "src": _write_photo(1400), "caption": "Al"}]}
+    event_list = [(1, _event("show", "young")), (1, _event("caption", "young", at=0.5))]
+    error = _find_error(_make_case("poker_photo", data, event_list, 4.0, [SIDE_FACE]))
+    harness.check("a face behind the plate's end is refused", "would stand on a face" in error, error)
+    [rest] = page_probe.probe([_make_case("poker_photo", data, event_list, 4.0, [HIGH_FACE])])
+    harness.check("a face over the plate is taken", _list_texts(rest) == ["Al"], str(rest["wordList"]))
 
 
 def test_the_free_place_needs_its_four_moves_in_time():

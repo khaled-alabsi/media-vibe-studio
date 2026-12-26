@@ -1,6 +1,6 @@
 {
   "template": "highway_farewell",
-  "hint": "A person's death in the highway look: name and years on the last billboard, then a rider leaves into the evening",
+  "hint": "A person's death on the highway: name and years on the last billboard, and a rider leaves",
   "use_for": "the moment the voice tells that the person the video is about died, in the highway look: the viewer stands before a billboard with the person's photo in the last light of the evening; at the words of the death (`remember`) the name rises over it in metal letters and a brass plate with the years (born to died) turns up on its lower edge; up to two more photos (a friend, the grave) may follow on their own billboards at their `show`; in the scene's last 2.6 seconds the ride goes on, and another rider passes and leaves into the dusk. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only the death of the video's own person, once in a video; in the jewel case look use `jewel_farewell`, in the comic look `comic_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
   "data_schema": {
