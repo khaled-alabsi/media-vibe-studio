@@ -40,5 +40,10 @@ Styles:
 - `techno`: a techno song with few words, carried by animated scenes, with short video model scenes of the singer
   listening, dancing and banging her head cut in on the song's parts, the avatar used little.
 
-The owner has not decided yet how the styles and their tastes split: "We are not sure yet how we will do that. We
+A song's video with no singing avatar, drawn by the song visualizer of mvs-sp, follows one of three other styles
+instead: the sport film for workout music, the fractal dive for techno, the 3D world for every other song. They stand
+in `design-playbook/music-video-styles/`: read its `index.md` and the page of your style to their last lines before
+you design the picture. The points above on the singer and her mouth do not hold for them.
+
+The owner has not decided yet how the styles of the avatar and their tastes split: "We are not sure yet how we will do that. We
 might have different styles on the tastes."
