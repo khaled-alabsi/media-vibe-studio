@@ -37,6 +37,7 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Palace of water stairs](palace-of-water-stairs.md) | Endless stairs of standing water, in which each kick makes a ring that climbs the flight | Liquid Stairs |
 | [Ram through every wall](ram-through-every-wall.md) | A mountain ram goes headfirst through one wall after the other, each into another land | Kopf durch die Wand |
 | [Town of wolf shadows](town-of-wolf-shadows.md) | An old town at three at night, over whose moonlit walls runs a pack of shadows that nothing throws | Wolf Hour |
+| [Map that burns into land](map-that-burns-into-land.md) | Fire runs along the roads of a huge paper map, and the real land comes out where the drawing burns away | Burn the Map |
 
 ### Actor videos
 
