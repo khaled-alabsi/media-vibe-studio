@@ -318,9 +318,8 @@ class Fight:
             self._light_faces()
             self.effects.draw(since=-1.0, point=Vector((0, 0, 0)), forward=1)
             self.shot = "stance"
-            sparrow, tower = (fighters.find_joint(fighter, "spine_02") for fighter in self.fighter_dict.values())
-            effects.place_camera(camera=self.camera, shot="stance", share=0.0, point=sparrow.lerp(tower, 0.5), forward=1, since=-1.0,
-                                 t=film_second)
+            effects.place_camera(camera=self.camera, shot="stance", share=0.0, point=Vector((0, 0, 0)), forward=1, since=-1.0,
+                                 t=film_second, pair_room=self._find_pair_room())
             return
         attack, answer = moves.ATTACKS[blow["attack"]], moves.ANSWERS[blow["answer"]]
         contact, length = attack["contact"], attack["length"]
@@ -358,7 +357,15 @@ class Fight:
         self.shot = shot
         self.effects.draw(since=seen_since, point=solved["point"], forward=forward)
         effects.place_camera(camera=self.camera, shot=shot, share=share, point=solved["point"], forward=forward,
-                             since=seen_since, t=film_second)
+                             since=seen_since, t=film_second, pair_room=self._find_pair_room())
+
+    def _find_pair_room(self) -> tuple[float, float]:
+        """The middle between the two as they stand now, and how far off the camera has to be to hold both heads."""
+
+        hip_list, head_list = ([fighters.find_joint(fighter, joint).x for fighter in self.fighter_dict.values()]
+                               for joint in ("spine_02", "head"))
+
+        return effects.find_pair_room(hip_list=hip_list, head_list=head_list)
 
     def pose_picture(self,
                      name: str) -> None:

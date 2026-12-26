@@ -83,6 +83,18 @@ def _draw_shots() -> dict:
     return camera.kept["location"]
 
 
+def test_a_shot_of_the_two_keeps_both_heads_off_the_frames_edges_defect() -> None:
+    # defect: after a blow the two stood at the left and the right edge, where a phone's player cuts 100 px off each side
+    # fix: every shot of the two looks at the middle between them, from far enough that both heads stay 120 px inside
+    name_dict = _load_definitions(file_name="effects.py", wanted={"find_pair_room"},
+                                  name_dict={"HEAD_ROOM_M": 0.16, "KEPT_HALF_WIDTH": 0.165})
+    middle, least_far = name_dict["find_pair_room"](hip_list=[-0.5, 0.9], head_list=[-0.7, 0.8])
+    harness.check("the camera looks at the middle between the hips", abs(middle - 0.2) < 1e-9, str(middle))
+    focal_px = 46 / 36 * 1920                        # the drawn camera: a 46 mm lens, 36 mm to the frame's height
+    far_edge_px = (0.9 + 0.16) / least_far * focal_px
+    harness.check("the head that is farther off stands 120 px inside the frame", far_edge_px <= 1080 / 2 - 120, f"{far_edge_px:.0f} px")
+
+
 def test_a_cut_between_two_shots_smears_no_picture_defect() -> None:
     # defect: the pictures on both sides of a cut were smeared, since the camera flew from one shot to the next in between
     # fix: the camera keeps its place until the middle between the two pictures and stands in the next shot right after it

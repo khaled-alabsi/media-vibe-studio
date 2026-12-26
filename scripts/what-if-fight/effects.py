@@ -16,6 +16,19 @@ LENS_MM = 46
 JOLT_S = 0.09                              # the camera shakes this long after a blow lands
 STANCE_PERIOD_S = moves.STANCE_PERIOD_S    # the ready stance's camera swings once in this long, as the stance loops
 PORTRAIT_DEGREES = 40                      # a portrait is taken this far round from the side, towards the fighter's front
+HEAD_ROOM_M = 0.16                         # from a head's joint to the outside of its hair
+KEPT_HALF_WIDTH = 0.165                    # so many metres to a side, at one metre's distance, stay 120 px inside the tall frame
+
+
+def find_pair_room(hip_list: list[float],
+                   head_list: list[float]) -> tuple[float, float]:
+    """Give me (the middle between the two fighters, how far off the camera stands at least so that a phone's edges cut no head),
+    from where their hips and their heads are along the yard. The hips give the middle: they do not jerk when a head is hit."""
+
+    middle = sum(hip_list) / len(hip_list)
+    reach = max(abs(head - middle) for head in head_list) + HEAD_ROOM_M
+
+    return middle, reach / KEPT_HALF_WIDTH
 
 
 class Effects:
@@ -89,25 +102,27 @@ def _find_view(shot: str,
                share: float,
                point: Vector,
                forward: int,
-               t: float) -> tuple[Vector, Vector]:
-    """Give me (where the camera stands, what it looks at) for one shot, `share` of the way through it."""
+               t: float,
+               pair_room: tuple[float, float]) -> tuple[Vector, Vector]:
+    """Give me (where the camera stands, what it looks at) for one shot, `share` of the way through it. `pair_room` is what
+    `find_pair_room` gives for this moment."""
 
-    middle = Vector((0.0, 0.0, 1.02))
+    pair_middle, least_far = pair_room
+    middle = Vector((pair_middle, 0.0, 1.02))
     if shot == "portrait":                                 # one fighter's head and shoulders, `point` his head
         target = point + Vector((0.0, 0.0, -0.14))
         return _circle(target, PORTRAIT_DEGREES * forward, 1.7, target.z + 0.02), target
     if shot == "faceoff":                                  # the two eye to eye, both whole
         return _circle(middle, 0.0, 3.8, 1.0), middle
-    if shot == "stance":                                   # `point` the middle between the two, so neither leaves the frame
+    if shot == "stance":                                   # the two circling each other
         swing = math.sin(t * 2 * math.pi / STANCE_PERIOD_S)
-        target = Vector((point.x, 0.0, middle.z))
-        return _circle(target, -30 + 9 * swing, 3.8, 0.74), target
+        return _circle(middle, -30 + 9 * swing, max(3.8, least_far), 0.74), middle
     if shot == "side":                                     # a punch from the side, both heads in the frame
-        target = Vector((0.0, -0.05, 1.22 - 0.04 * share))
-        return _circle(target, (-10 + 6 * share) * forward, 3.55 - 0.45 * share, 1.14), target
+        target = Vector((pair_middle, -0.05, 1.22 - 0.04 * share))
+        return _circle(target, (-10 + 6 * share) * forward, max(3.55 - 0.45 * share, least_far), 1.14), target
     if shot == "low":                                      # from the floor, looking up at both
         target = middle + Vector((0.0, 0.0, 0.05))
-        return _circle(target, (-44 + 22 * share) * forward, 2.95 - 0.3 * share, 0.34), target
+        return _circle(target, (-44 + 22 * share) * forward, max(2.95 - 0.3 * share, least_far), 0.34), target
     if shot == "leg":                                      # close on the leg or the body a low blow meets
         target = point + Vector((-0.04 * forward, 0, 0.14))
         return _circle(target, (-30 + 18 * share) * forward, 2.2 - 0.18 * share, 0.4 + 0.1 * share), target
@@ -116,7 +131,7 @@ def _find_view(shot: str,
         return _circle(target, (-24 + 16 * share) * forward, 2.0 - 0.2 * share, target.z - 0.08), target
     if shot == "orbit":                                    # round the two while the blow changes the fight
         target = middle + Vector((0.0, 0, -0.06))
-        return _circle(target, (-46 + 78 * share) * forward, 3.6 - 0.35 * share, 0.55 + 0.3 * share), target
+        return _circle(target, (-46 + 78 * share) * forward, max(3.6 - 0.35 * share, least_far), 0.55 + 0.3 * share), target
 
     raise ValueError(f"no camera shot named {shot!r}")
 
@@ -140,10 +155,11 @@ def place_camera(camera,
                  point: Vector,
                  forward: int,
                  since: float,
-                 t: float) -> None:
+                 t: float,
+                 pair_room: tuple[float, float] = (0.0, 0.0)) -> None:
     """Stand the camera for `shot`, shaken just after a blow lands (`since` seconds ago, negative before it)."""
 
-    place, target = _find_view(shot=shot, share=ramp(share, 0.0, 1.0), point=point, forward=forward, t=t)
+    place, target = _find_view(shot=shot, share=ramp(share, 0.0, 1.0), point=point, forward=forward, t=t, pair_room=pair_room)
     if 0 <= since < JOLT_S:
         shake = Vector((math.sin(since * 420), math.cos(since * 330), math.sin(since * 510)))
         place = place + shake * 0.028 * (1 - since / JOLT_S)
