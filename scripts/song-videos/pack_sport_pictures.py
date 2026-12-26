@@ -132,11 +132,11 @@ def pack_pictures(server: str,
         box_dict[picture_id] = [round(float(value), 5) for value in (left / width, 1 - bottom / height, (right - left) / width, (bottom - top) / height)]
         print(f"packed {picture_id}: {right - left} x {bottom - top}", flush=True)
 
-    lines = ",\n".join(f'  "{picture_id}": {{box: {json.dumps(box)}}}' for picture_id, box in box_dict.items())
+    lines = "".join(f'  "{picture_id}": {{box: {json.dumps(box)}}},\n' for picture_id, box in box_dict.items())  # none for a film without cut-outs
     places = ", ".join(f'"{picture_id}"' for picture_id in pack["places"])
     text = ("// Written by media-vibe-studio's scripts/song-videos/pack_sport_pictures.py: the empty places, and where each cut-out athlete lies in the picture\n"
             "// (left, bottom, width and height, in shares of it)\n"
-            f"export const PLACE_LIST = [{places}];\nexport const ATHLETE_DICT = {{\n{lines},\n}};\n")
+            f"export const PLACE_LIST = [{places}];\nexport const ATHLETE_DICT = {{\n{lines}}};\n")
     (VISUALIZER / f"kit/{effect}-pictures.js").write_text(data=text, encoding="utf-8")
 
 
