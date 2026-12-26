@@ -1,9 +1,9 @@
-# Example and template of the who-is singer style, taste sea and daylight
+# Template of the who-is singer style, taste sea and daylight
 
-**The example** is the Studio sample "Who is Harry Belafonte" (`studio/samples/who-is-harry-belafonte/`). Open its `project.json`
-before you plan a video of this taste: it shows every scene's tool, its data, its context, its spoken words and its events.
+**This taste has no example yet**, and `mvs pick-design` does not offer it: no video made in it was accepted. The first accepted one
+becomes the example, and the template is made again from it.
 
-**The template** is `template/`: the example's 11 scenes, tools, events and moves, with every picture a grey card of the same
+**The template** is `template/`: 11 scenes with their tools, events and moves, with every picture a grey card of a photo's
 size that names what goes there, every spoken line a sentence that says what it tells, and every song, name, place, year and quote
 a placeholder. A new video of this taste starts as a copy of `template/` in `output/<name>/`: put the singer's photos into `media/`
 and write the words. The portrait above the wet sand in the opening, one night that turns to day and the closing question are kept in
@@ -21,11 +21,10 @@ to the photo, not to the scene.
 | 7 The best moment, step by step | `sea_dawn` | seven photos; the danger stands in night light until the help comes |
 | 8 What came of it | `sea_steps` | four photos of the later years |
 | 9 A quote | `sea_sand` | a portrait above, the words pressed into the sand under it |
-| 10 The death | `memorial_fade` | only when the singer died |
+| 10 The death | `memorial_fade`; put `sea_farewell` in its place, as the taste says | only when the singer died |
 | 11 The question | `depth_photo` | a pause of 1.5 s in which the singer comes forward, then the closing question alone (kept in every video) |
 
 When no free film of the singer speaking exists, leave scene 6 out.
 
-The template is made by a script of the owner's private repository from the example, with `--taste sea-and-daylight`. When the
-taste changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
-same change.
+When a video of this taste becomes the owner's approved example, give it a scene plan in the template script of the owner's
+private repository, and make the template again from that example in the same change.

@@ -25,8 +25,8 @@ scandal or a quarrel in a band.
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
 style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Example and template: `agent-context/styles/examples/who-is-singer/tastes/sea-and-daylight/` (its `README.md` names the sample, and
-`template/` is the project a new video starts as a copy of).
+Template: `agent-context/styles/examples/who-is-singer/tastes/sea-and-daylight/template/`, the project a new video starts as a copy of.
+No video made in this taste was accepted yet, so it has no example, and `mvs pick-design` does not offer it.
 
 ## Every worker
 

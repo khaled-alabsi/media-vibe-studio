@@ -3,12 +3,13 @@
 Fits: a short biography of one singer or band, told by a narrator over photos, as a tall YouTube Short of up to three
 minutes. An actor has `who-is-actor`, a place `who-is-place`.
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: four designs of the whole video
-(`agent-context/tastes/who-is-singer/`), `stage-and-records`, the look this file describes; `concert-poster`, printed
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes, each a design of its own
+(`agent-context/tastes/who-is-singer/`): `stage-and-records`, the look this file describes; `concert-poster`, printed
 concert posters in daylight colours; `sound-picture`, photos in the shapes of sound (columns, rings, a plucked string,
-a wave); and `sea-and-daylight`, photos on a beach with footprints from one to the next, words pressed into sand and a night that
-turns to day.
-The last three have their own tools for the opening, the life, the songs, the quote and the death.
+a wave); and `street-march`, photos and words on signs carried past a brick wall in a peaceful march, for an activist.
+A fifth, `sea-and-daylight`, photos on a beach with footprints and words pressed into sand, is not offered by `mvs pick-design`: no
+video in it was accepted yet.
+All but `stage-and-records` have their own tools for the opening, the quote and the death, and some for the life and the songs.
 A project with no taste is made as this file says.
 
 Choose the design of every new video as constitution rule 44 says, by the theme of its story, read from its `thread`: what the singer

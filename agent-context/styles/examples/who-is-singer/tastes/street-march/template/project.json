@@ -1,0 +1,1048 @@
+{
+  "name": "Who is singer, street march: template",
+  "kind": "short",
+  "concept": "who-is",
+  "videoStyle": "who-is-singer",
+  "language": "en",
+  "style": "black",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "face": "young-woman",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-turning-point-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-turning-point-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-turning-point-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-turning-point-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-songs-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-songs-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-songs-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-movement-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-movement-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-movement-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-own-voice-clip.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-death-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s11-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-opening",
+      "title": "Opening: the singer's face on a sign, raised before the wall",
+      "titleIsDefault": true,
+      "context": "The first seconds: the singer's face, the best-known song, the surprising fact and the name.",
+      "turn": "from a song everybody knows, to the person behind it",
+      "template": "march_rise",
+      "data": {
+        "src": "resource:template-s01-opening-1.jpg",
+        "song": "Best-Known Song",
+        "name": "Full Name"
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "The best-known song, by its title.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "song",
+              "targets": [],
+              "at": 0.78
+            }
+          ]
+        },
+        {
+          "words": "The singer's name, and the most surprising true fact about the song or the singer.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "name",
+              "targets": [],
+              "at": 0.2
+            }
+          ],
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s02-beginning",
+      "title": "Where the sense of right and wrong comes from, on carried signs",
+      "titleIsDefault": true,
+      "context": "Answers what the opening left open: where the singer comes from, and who said what is right.",
+      "turn": "from the beginning, to a rule the singer keeps for life",
+      "template": "march_walk",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s02-beginning-1.jpg",
+            "place": "City",
+            "year": 1900,
+            "aim": {
+              "x": 0.625,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s02-beginning-2.jpg",
+            "place": "City"
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s02-beginning-3.jpg"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where and when the singer was born, joined to what the opening left open.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "year",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.28
+            },
+            {
+              "action": "place",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.8
+            }
+          ]
+        },
+        {
+          "words": "The moment of the childhood that gave the singer this rule.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.1
+            },
+            {
+              "action": "place",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.45
+            }
+          ]
+        },
+        {
+          "words": "\"What somebody told the singer then, word for word.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.0
+            }
+          ],
+          "hold": 0.2
+        }
+      ]
+    },
+    {
+      "id": "s03-turning-point",
+      "title": "The turning point, on full screen photos that slide",
+      "titleIsDefault": true,
+      "context": "Takes up what the childhood left open, and tells how the big thing began.",
+      "turn": "from nobody, to somebody on a stage",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s03-turning-point-1.jpg",
+            "x": 0.42,
+            "y": 0.6
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s03-turning-point-2.jpg",
+            "y": 0.3
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s03-turning-point-3.jpg",
+            "x": 0.6,
+            "y": 0.35
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s03-turning-point-4.jpg",
+            "x": 0.5,
+            "y": 0.3
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What the singer lived from, and what changed it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.72
+            }
+          ]
+        },
+        {
+          "words": "What the singer did next, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.27
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.66
+            }
+          ],
+          "hold": 0.2
+        }
+      ]
+    },
+    {
+      "id": "s04-songs",
+      "title": "The songs, one full screen photo to a sentence",
+      "titleIsDefault": true,
+      "context": "The best-known songs, each with one detail of what it tells or how it came to be.",
+      "turn": "from a singer among others, to a voice of one's own",
+      "template": "spotlight_photo",
+      "data": {
+        "photos": [
+          {
+            "src": "resource:template-s04-songs-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s04-songs-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s04-songs-3.jpg",
+            "from_animation": 3
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What the singer wanted to sing about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The best-known song, by its title, and what it tells.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "The next song or album, by its title, and what came of it.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s05-movement",
+      "title": "The person who brings the singer to the movement, on carried signs",
+      "titleIsDefault": true,
+      "context": "Takes up what the success left open: whom the singer meets, and what this person asks.",
+      "turn": "from a known singer, to somebody in the service of a movement",
+      "template": "march_walk",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s05-movement-1.jpg",
+            "place": "Full Name",
+            "year": 1900
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s05-movement-2.jpg",
+            "aim": {
+              "x": 0.65,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s05-movement-3.jpg",
+            "aim": {
+              "x": 0.62,
+              "y": 0.5
+            }
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Who came, when, and what this person wanted.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "year",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.12
+            },
+            {
+              "action": "place",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.36
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.88
+            }
+          ]
+        },
+        {
+          "words": "What the two did, and what the singer decided.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.3
+            }
+          ],
+          "hold": 0.2
+        }
+      ]
+    },
+    {
+      "id": "s06-own-voice",
+      "title": "In their own words: the clip on a TV",
+      "titleIsDefault": true,
+      "context": "What the viewer has just heard, told now in the singer's own speaking voice, never a song.",
+      "turn": "from the narrator's words, to the singer's own voice",
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s06-own-voice-clip.mp4",
+        "recording_width": 1280,
+        "recording_height": 720,
+        "layout": "tv",
+        "clip_start": 0,
+        "speed": 1,
+        "film_sound": false
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When and where the singer said it, and what it is about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pause",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The exact words heard in the clip.",
+          "mood": "neutral",
+          "recording": "resource:template-s06-own-voice-clip.mp4@0-6.0",
+          "events": [
+            {
+              "action": "clear",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ],
+          "hold": 1.2
+        }
+      ]
+    },
+    {
+      "id": "s07-danger",
+      "title": "The best moment, told step by step on full screen photos",
+      "titleIsDefault": true,
+      "context": "The event a viewer tells to somebody else: what the singer risks for the cause, and how it ends.",
+      "turn": "from safety, to a risk that is outlived",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s07-danger-1.jpg",
+            "x": 0.55
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s07-danger-2.jpg",
+            "x": 0.42
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s07-danger-3.jpg",
+            "y": 0.3
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s07-danger-4.jpg",
+            "x": 0.5,
+            "y": 0.4
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s07-danger-5.jpg",
+            "x": 0.5,
+            "y": 0.45
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s07-danger-6.jpg",
+            "x": 0.5,
+            "y": 0.55
+          },
+          {
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s07-danger-7.jpg",
+            "x": 0.5,
+            "y": 0.55
+          },
+          {
+            "id": "shot-8",
+            "kind": "photo",
+            "src": "resource:template-s07-danger-8.jpg",
+            "x": 0.4
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "1900"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where and when it happened, and what was wrong there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.05
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.53
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.77
+            }
+          ]
+        },
+        {
+          "words": "What the singer chose to do, and what could be lost.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.48
+            }
+          ]
+        },
+        {
+          "words": "Who came along.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What happened at the worst moment.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What brought the help, and how it ended.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-8"
+              ],
+              "at": 0.5
+            }
+          ],
+          "hold": 0.2
+        }
+      ]
+    },
+    {
+      "id": "s08-late-years",
+      "title": "What came of it",
+      "titleIsDefault": true,
+      "context": "Takes up what the danger left open, and leads into the later years.",
+      "turn": "from one person helped, to many",
+      "template": "tour_photos",
+      "data": {
+        "genre": "soul",
+        "stops": [
+          {
+            "id": "stop-1",
+            "src": "resource:template-s08-late-years-1.jpg",
+            "from": {
+              "x": 0.5,
+              "y": 0.55
+            },
+            "to": {
+              "x": 0.6,
+              "y": 0.45
+            }
+          },
+          {
+            "id": "stop-2",
+            "src": "resource:template-s08-late-years-2.jpg",
+            "from": {
+              "x": 0.45,
+              "y": 0.5
+            },
+            "to": {
+              "x": 0.55,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "stop-3",
+            "src": "resource:template-s08-late-years-3.jpg",
+            "place": "Full Name",
+            "year": 1900,
+            "from": {
+              "x": 0.45,
+              "y": 0.5
+            },
+            "to": {
+              "x": 0.55,
+              "y": 0.45
+            }
+          },
+          {
+            "id": "stop-4",
+            "src": "resource:template-s08-late-years-4.jpg",
+            "from": {
+              "x": 0.5,
+              "y": 0.45
+            },
+            "to": {
+              "x": 0.6,
+              "y": 0.45
+            }
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What was still in danger, and what the singer did.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What happened then, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-2"
+              ],
+              "at": 0.55
+            }
+          ]
+        },
+        {
+          "words": "What the singer did for others later, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-3"
+              ],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "What came of that.",
+          "mood": "neutral",
+          "take": 44,
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-4"
+              ],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09-quote",
+      "title": "A quote, printed on signs",
+      "titleIsDefault": true,
+      "context": "The story the quote belongs to was just told: say what it is about, when and where it was said.",
+      "turn": "from what the singer did, to what the singer says of it",
+      "template": "march_quote",
+      "data": {
+        "src": "resource:template-s09-quote-1.jpg",
+        "lines": [
+          "The quote,",
+          "word",
+          "for",
+          "word."
+        ],
+        "who": "Full Name"
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When, where and about what the singer said this.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "open",
+              "targets": [],
+              "at": 0.66
+            }
+          ]
+        },
+        {
+          "words": "\"The quote, word for word.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "print",
+              "targets": [
+                "words"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "print",
+              "targets": [
+                "who"
+              ],
+              "at": 0.6
+            }
+          ],
+          "hold": 2.8
+        }
+      ]
+    },
+    {
+      "id": "s10-death",
+      "title": "The death: one sign is set down, and the march goes on (only when the singer died)",
+      "titleIsDefault": true,
+      "context": "The last event of the life; only the closing question's own scene may follow.",
+      "turn": "from a singer who went on, to what the singer left behind",
+      "template": "march_farewell",
+      "data": {
+        "src": "resource:template-s10-death-1.jpg",
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000,
+        "signs": [
+          {
+            "id": "sign-1",
+            "text": "Song Title"
+          },
+          {
+            "id": "sign-2",
+            "text": "A few words"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Of what and when the singer died.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "Whom and what the singer left behind.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "join",
+              "targets": [],
+              "at": 0.05
+            },
+            {
+              "action": "sign",
+              "targets": [
+                "sign-1"
+              ],
+              "at": 0.42
+            },
+            {
+              "action": "sign",
+              "targets": [
+                "sign-2"
+              ],
+              "at": 0.74
+            }
+          ],
+          "hold": 1.6
+        }
+      ]
+    },
+    {
+      "id": "s11-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "After the death: a pause on the singer's last good photo, then the closing question alone.",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s11-question-1.jpg",
+        "face": {
+          "x": 0.3,
+          "y": 0.18,
+          "w": 0.48,
+          "h": 0.6
+        }
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question to the viewer for the comments.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 2.2
+        }
+      ]
+    }
+  ],
+  "taste": "street-march",
+  "tasteReason": ""
+}
