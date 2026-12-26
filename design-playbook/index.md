@@ -93,6 +93,13 @@ song, then take or build a design in it.
 | [Two giants in a torn world](two-giants-in-a-torn-world.md) | A giant of ice and a giant of lava fight across a torn world, and their blows land on the beat | War Inside |
 | [Black sun over a black sea](black-sun-over-a-black-sea.md) | A black sun rises from a black sea, and each of its rays is a sound | Black Sun |
 | [Graveyard that plays the song](graveyard-that-plays-the-song.md) | Tombstones rise and sink with the music while skeletons climb out and jump to the beat | Rise of the Dead |
+| [Shadow that boxes alone](shadow-that-boxes-alone.md) | A shadow without a man boxes on a cellar wall, and the real bag takes its blows on the beat | Shadow Boxer |
+| [Camper van on an endless summer](camper-van-on-an-endless-summer.md) | An old van with guitars on its roof drives from the desert through a storm and a fair to the sea | Gasoline Summer |
+| [Terrace that floats till sunrise](terrace-that-floats-till-sunrise.md) | A roof terrace with two cups of tea leaves its house in each chorus and floats over an old city | Stay Till Sunrise |
+| [White palace full of paint](white-palace-full-of-paint.md) | A crack runs through a white palace on the beat, and under the plaster all is painted in wild colours | Not Your Angel |
+| [Castle that the tide takes](castle-that-the-tide-takes.md) | A castle of sand grows tower by tower, and the sea takes it and gives it back | The Tide Knows |
+| [Footprints on the moon](footprints-on-the-moon.md) | Bare footprints dance over the moon by themselves, and something wakes in each one | Barefoot on the Moon |
+| [River in the grain of a table](river-in-the-grain-of-a-table.md) | The grain of an old table becomes a river that carries small things with a light in each | River in My Wrist |
 
 ### Actor videos
 
