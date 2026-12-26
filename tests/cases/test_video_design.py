@@ -4,6 +4,8 @@ import argparse
 import contextlib
 import io
 import json
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -43,6 +45,16 @@ def test_every_design_of_the_singer_style_says_its_atmosphere_and_its_themes():
     thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]
     harness.check("each one says all three in more than a few words", thin_list == [], str(thin_list))
     harness.check("no two designs fit the same stories", len({theme_dict["themes"] for theme_dict in theme_list}) == len(name_list), "")
+
+
+def test_every_style_file_lists_its_designs_where_the_concept_check_reads_them_defect():
+    # Defect: the singer style's list of designs was reworded, the concept check found none of the five, and every test still passed.
+    # Fix: the concept check runs with the design tests.
+    result = subprocess.run([sys.executable, str(config.AGENT_CONTEXT_DIR.parent / "scripts" / "check_concepts.py")],
+                            capture_output=True,
+                            text=True,
+                            check=False)
+    harness.check("the concepts, styles and tastes name each other", (result.returncode, result.stdout) == (0, ""), result.stdout + result.stderr)
 
 
 def test_a_quotation_video_has_five_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
