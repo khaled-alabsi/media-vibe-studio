@@ -708,7 +708,7 @@ Use for: the imagined what-if fight itself: two fighters drawn in 3D stand ready
 `web_data` shape:
 
 ```json
-{"required":["names","stance","moves"],"properties":{"names":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","minLength":1,"maxLength":12}}}},"stance":{"required":["src"],"properties":{"src":"<src>"}},"moves":{"type":"array","minItems":1,"maxItems":30,"items":{"required":["id","src","hit_at","done_at"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":"<src>","hit_at":{"type":"number","minimum":0,"maximum":60},"done_at":{"type":"number","minimum":0,"maximum":60},"lead":{"type":"number","minimum":-1,"maximum":1},"stance":{"required":["src"],"properties":{"src":"<src>"}}}}}}}
+{"required":["names","stance","moves"],"properties":{"names":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","minLength":1,"maxLength":12}}}},"stance":{"required":["src"],"properties":{"src":"<src>"}},"moves":{"type":"array","minItems":1,"maxItems":30,"items":{"required":["id","src","hit_at","done_at"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":"<src>","hit_at":{"type":"number","minimum":0,"maximum":60},"done_at":{"type":"number","minimum":0,"maximum":60},"lead":{"type":"number","minimum":-1,"maximum":1},"sounds":{"type":"array","maxItems":4,"items":{"required":["sound","at"],"properties":{"sound":{"type":"string","enum":["head","body","leg","block","fall"]},"at":{"type":"number","minimum":0,"maximum":60}}}},"stance":{"required":["src"],"properties":{"src":"<src>"}}}}}}}
 ```
 
 Where the shape shows `"<name>"`, it stands for the part written here:
@@ -724,7 +724,7 @@ Actions:
 - `strike` (targets: one blow id): the named blow's clip fills the frame and plays once from its start, then the two stand ready again. Put it on the word that names the attack. The words after it must last until the clip's `done_at`, or the scene is refused
 
 ```json
-{"template":"duel_fight","header":"Duel fight","web_data":{"names":[{"id":"quick","text":"Sparrow"},{"id":"high","text":"Tower"}],"stance":{"src":"sample:footage-clip.mp4"},"moves":[{"id":"jab","src":"sample:screen-recording.mp4","hit_at":0.5,"done_at":1.5,"lead":0.5},{"id":"kick","src":"sample:choose-recording.mp4","hit_at":0.5,"done_at":1.5,"lead":-0.6}]},"animations":[{"animation":1,"events":[{"action":"name","targets":["quick"]}]},{"animation":2,"events":[{"action":"name","targets":["high"]},{"action":"strike","targets":["jab"]}]},{"animation":3,"events":[{"action":"strike","targets":["kick"]}]}]}
+{"template":"duel_fight","header":"Duel fight","web_data":{"names":[{"id":"quick","text":"Sparrow"},{"id":"high","text":"Tower"}],"stance":{"src":"sample:footage-clip.mp4"},"moves":[{"id":"jab","src":"sample:screen-recording.mp4","hit_at":0.5,"done_at":1.5,"lead":0.5},{"id":"kick","src":"sample:footage-clip.mp4","hit_at":0.5,"done_at":1.5,"lead":-0.6}]},"animations":[{"animation":1,"events":[{"action":"name","targets":["quick"]}]},{"animation":2,"events":[{"action":"name","targets":["high"]},{"action":"strike","targets":["jab"]}]},{"animation":3,"events":[{"action":"strike","targets":["kick"]}]}]}
 ```
 
 ## `duel_files`

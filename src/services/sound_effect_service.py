@@ -52,6 +52,8 @@ EFFECT_LEAD_SECONDS = 0.15                                    # an arrival or ve
 VERDICT_GAP_SECONDS = 0.6                                     # between the bright and the low sound of one result that has good and bad sides
 VERDICT_TONE_DEFAULT = "good"                                 # a lineup side that never chose a result kind (its form's default)
 DEFAULT_SOUND_SET = "standard"
+# what a blow of a drawn fight (`duel_fight`) sounds like when it lands: the names its data may give a sound
+IMPACT_EFFECTS = {"head": "hit-head", "body": "hit-body", "leg": "hit-leg", "block": "hit-block", "fall": "hit-fall"}
 # a fallback text card stays quiet; a chalkboard carries over from scene to scene and makes only its own pen sound
 NO_EFFECT_TEMPLATES = {"card", "chalkboard"}
 
@@ -167,6 +169,23 @@ def _find_cut_in_animations(timeline: dict,
     return [photo["from_animation"] for photo in photo_list[1:] if "paint_in" not in actions_by_animation.get(photo["from_animation"], [])]
 
 
+def _find_impact_list(timeline: dict) -> list[tuple[float, str]]:
+    """Give me (second in the scene, effect id) for every sound of a fight's blows, none past the next blow's word."""
+
+    if timeline.get("template") != "duel_fight":
+        return []
+    move_by_id = {move["id"]: move for move in (timeline.get("data") or {}).get("moves", [])}
+    strike_list = sorted((float(event.get("start") or 0.0), str(event["targets"][0])) for event in timeline.get("events", [])
+                         if event.get("action") == "strike")
+    end_list = [start for start, _ in strike_list[1:]] + [float("inf")]
+    impact_list = []
+    for (start, move_id), end in zip(strike_list, end_list):
+        impact_list.extend((start + float(sound["at"]), IMPACT_EFFECTS[sound["sound"]])
+                           for sound in move_by_id[move_id].get("sounds", []) if start + float(sound["at"]) < end)
+
+    return impact_list
+
+
 def build_effect_plan(scene_list: list[dict],
                       sound_set: str = DEFAULT_SOUND_SET) -> list[tuple[float, str]]:
     """Give me (time in the video, effect id) for every animation that shows a moment worth a sound: each scene's arrival,
@@ -187,6 +206,8 @@ def build_effect_plan(scene_list: list[dict],
         timeline = scene["timeline"]
         if timeline.get("template") in NO_EFFECT_TEMPLATES:
             continue
+        if sound_set != SILENT_SOUND_SET:                     # a fight's hits are part of what is seen, in every other set
+            planned.extend((scene["start"] + second, effect) for second, effect in _find_impact_list(timeline=timeline))
         # a verdict sounds on its own, besides the animation's one effect, and is no highlight
         for event in timeline.get("events", []):
             for position, tone in enumerate(_find_verdict_tone_list(timeline=timeline, event=event)):
