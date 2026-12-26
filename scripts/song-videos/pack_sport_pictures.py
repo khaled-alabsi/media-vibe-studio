@@ -28,7 +28,8 @@ SERVER = "https://models.home.fromvoid.space/v1"                 # the server th
 WIDEST = 2304                                                    # a tall video shows a picture 1920 px high, which is 3360 px wide: larger files bring little
 MARGIN = 6                                                       # free pixels round a cut-out, so its edge never touches the file's edge
 SEEN = 24                                                        # a cover under this (of 255) is dust the model left beside the body
-QUALITY = 90                                                     # WebP: no blocks seen at full size
+PART_SHARE = 0.3                                                 # a part of the cut-out at least this large beside the largest one belongs to the athlete
+QUALITY = 90                                                    # WebP: no blocks seen at full size
 WAIT_S = 1800                                                    # one enlargement took over 110 s on the home server
 
 
@@ -69,13 +70,15 @@ def _load_cover(server: str,
         _ask_server(server=server, service="background-removal", picture_path=folder / f"{picture_id}.png").save(cut_path)
     cover = np.array(Image.open(cut_path).convert("RGBA").getchannel("A").resize(size=size, resample=Image.BICUBIC))
 
-    # only the largest body stays: what stands apart from it is dust or a second thing
+    # the largest part stays, and every part nearly as large, such as the other leg; what is small beside it is dust or a second thing
     count, label_array, stats, _ = cv2.connectedComponentsWithStats((cover > SEEN).astype(np.uint8))
     if count < 2:
         raise SystemExit(f"STOPPED: nobody was found in {picture_id}")
-    largest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    area_array = stats[:, cv2.CC_STAT_AREA].copy()
+    area_array[0] = 0
+    kept_list = np.where(area_array >= area_array.max() * PART_SHARE)[0]
 
-    return np.where(label_array == largest, cover, 0).astype(np.uint8)
+    return np.where(np.isin(label_array, kept_list), cover, 0).astype(np.uint8)
 
 
 def _spread_colour(colour: np.ndarray,
