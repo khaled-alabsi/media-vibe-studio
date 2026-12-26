@@ -5,7 +5,9 @@ Usage, from the program folder:
 Without an id it packs every scene of the list's `scenes` part whose clip is there. A scene's `keep` ([from, to] in seconds) leaves out the rest.
 A scene's `clean` (a list of boxes, each [left, top, right, bottom] in shares of the frame) names the parts of the clothes on which the video model drew a
 mark or a label: every bright spot that lies whole inside a box is painted out in every frame. `clean_dark` does the same for a dark or coloured mark on
-light cloth. A scene's `darken` (a list of such boxes) names parts of the
+light cloth, and `clean_streak` for a white streak on a coloured ground: a lightning that stands still behind a window.
+`mirror` (boxes with a fifth number, the middle of the thing) covers a part by the mirror image of its other side, for a streak whose glow is too wide to paint out:
+half a window by its clean half. A scene's `darken` (a list of such boxes) names parts of the
 place that sink into darkness, softly at their edges: somebody the model put into an empty hall.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
@@ -28,7 +30,9 @@ QUALITY = 88                                                  # WebP: no blocks 
 MARK_LIGHT = 45                                               # so much brighter (of 255) than the cloth round it: a yellow mark on dark red had about 150
 MARK_WIDEST = 51                                              # pixels, an odd number: a mark takes less than half of a square this wide
 MARK_EDGE = 4                                                # pixels painted out round a mark, its soft edge
-DARK_EDGE = 0.03                                              # of the frame's width: so softly a darkened part ends, tried on the seats of an arena
+STREAK_EDGE = 12                                              # pixels painted out round a streak, its glow: a lightning in a window glowed about so wide
+MIRROR_EDGE = 10                                              # pixels in which a mirrored part passes into the picture round it
+DARK_EDGE = 0.03                                          # of the frame's width: so softly a darkened part ends, tried on the seats of an arena
 DARK_LIGHT = 0.06                                             # of its light is left in a darkened part, as in the black corners of these halls
 
 
@@ -83,6 +87,45 @@ def _paint_out_marks(frame: np.ndarray,
     return cv2.inpaint(frame, mark, MARK_EDGE, cv2.INPAINT_TELEA)
 
 
+def _lay_mirror(frame: np.ndarray,
+                box: list[float],
+                centre: float) -> np.ndarray:
+    """Give me the frame with the part in the box covered by the mirror image of the same part on the other side of `centre`, softly at its edges."""
+
+    height, width = frame.shape[:2]
+    left, right = round(box[0] * width), round(box[2] * width)
+    top, bottom = round(box[1] * height), round(box[3] * height)
+    other_right = round(2 * centre * width) - left
+    mirror = frame[top:bottom, other_right - (right - left):other_right][:, ::-1].astype(np.float32)
+    cover = np.zeros((height, width), dtype=np.float32)
+    cover[top + MIRROR_EDGE:bottom - MIRROR_EDGE, left + MIRROR_EDGE:right - MIRROR_EDGE] = 1
+    cover = cv2.GaussianBlur(src=cover, ksize=(0, 0), sigmaX=MIRROR_EDGE / 2)[top:bottom, left:right, None]
+    covered = frame.copy()
+    covered[top:bottom, left:right] = (frame[top:bottom, left:right] * (1 - cover) + mirror * cover).astype(np.uint8)
+
+    return covered
+
+
+def _paint_out_streak(frame: np.ndarray,
+                      box: list[float]) -> np.ndarray:
+    """Give me the frame without the white streak inside the box, such as a lightning that stands still behind a window; the streak may cross the box's edge."""
+
+    height, width = frame.shape[:2]
+    left, right = round(box[0] * width), round(box[2] * width)
+    top, bottom = round(box[1] * height), round(box[3] * height)
+    # a white streak on a blue window is as bright as the window in its blue, and brighter in its red
+    whiteness = frame[top:bottom, left:right].min(axis=2)
+    ground = cv2.medianBlur(src=whiteness, ksize=MARK_WIDEST)
+    is_streak = whiteness.astype(np.int16) - ground > MARK_LIGHT
+    streak = np.zeros((height, width), dtype=np.uint8)
+    streak[top:bottom, left:right][is_streak] = 255
+    if not streak.any():
+        return frame
+    streak = cv2.dilate(src=streak, kernel=np.ones((2 * STREAK_EDGE + 1, 2 * STREAK_EDGE + 1), dtype=np.uint8))
+
+    return cv2.inpaint(frame, streak, MARK_EDGE, cv2.INPAINT_TELEA)
+
+
 def _build_darkness(box_list: list[list[float]],
                     width: int,
                     height: int) -> np.ndarray:
@@ -105,6 +148,10 @@ def _write_sheets(effect: str,
     for field, is_mark_dark in (("clean", False), ("clean_dark", True)):
         for box in scene.get(field, []):
             frame_list = [_paint_out_marks(frame=frame, box=box, is_mark_dark=is_mark_dark) for frame in frame_list]
+    for box in scene.get("clean_streak", []):
+        frame_list = [_paint_out_streak(frame=frame, box=box) for frame in frame_list]
+    for *box, centre in scene.get("mirror", []):
+        frame_list = [_lay_mirror(frame=frame, box=box, centre=centre) for frame in frame_list]
     height, width = frame_list[0].shape[:2]
     if scene.get("darken"):
         light = _build_darkness(box_list=scene["darken"], width=width, height=height)
