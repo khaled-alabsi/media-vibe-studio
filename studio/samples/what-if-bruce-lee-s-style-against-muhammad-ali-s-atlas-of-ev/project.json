@@ -1,0 +1,1292 @@
+{
+ "name": "What if: Bruce Lee's style against Muhammad Ali's, Atlas of Everything, German subtitles",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "what-if",
+ "videoStyle": "what-if-fight",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceSpeed": 1.1,
+ "voiceTake": 42,
+ "music": "fight-driving-drums",
+ "drawingLook": "comic",
+ "thread": "Can a small fighter who kicks beat a tall boxer, in a yard where kicks are allowed?",
+ "pictures": [
+  {
+   "file": "2015-bruce-lee-statue.jpg",
+   "credit": "Statue of Bruce Lee, Hong Kong, 2015, Jan Bockaert, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:2015-01-23_statue_of_Bruce_Lee_at_Hong_Kong.jpg"
+  },
+  {
+   "file": "2016-bruce-lee-statue-cut.jpg",
+   "credit": "Statue of Bruce Lee (cut), Avenue of Stars, Hong Kong, Ank Kumar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Bruce_Lee_Statue_at_Avenue_of_Stars,_HongKong_(Ank_Kumar)_01.jpg"
+  },
+  {
+   "file": "1971-ali-at-the-bag.jpg",
+   "credit": "Muhammad Ali training, Miami, 1971, Larry Spitzer, public domain, https://commons.wikimedia.org/wiki/File:Muhammad_Ali_training_for_Fight_of_the_Century_(1).jpg"
+  },
+  {
+   "file": "1967-ali-portrait.jpg",
+   "credit": "Muhammad Ali, 1967, Ira Rosenberg, World Journal Tribune, public domain, https://commons.wikimedia.org/wiki/File:Muhammad_Ali_NYWTS.jpg"
+  },
+  {
+   "file": "1976-inoki-kicks-ali.jpg",
+   "credit": "Antonio Inoki and Muhammad Ali, Tokyo, 1976, Associated Press, public domain, https://commons.wikimedia.org/wiki/File:Inoki_kicking_Ali.jpg"
+  },
+  {
+   "file": "portrait_sparrow.png",
+   "credit": "3D render made for this video; body, skin, hair and shoes: MakeHuman system assets, CC0; surfaces: Poly Haven, CC0"
+  },
+  {
+   "file": "portrait_tower.png",
+   "credit": "3D render made for this video; body, skin, hair and shoes: MakeHuman system assets, CC0; surfaces: Poly Haven, CC0"
+  },
+  {
+   "file": "faceoff.png",
+   "credit": "3D render made for this video; bodies, skins, hair and shoes: MakeHuman system assets, CC0; surfaces: Poly Haven, CC0"
+  },
+  {
+   "file": "stance.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "stance_hurt.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "jab_hit.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "cross_hit.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "cross_hit_again.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "low_kick_first.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "jab_duck.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "body_tower.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "knockdown.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "knockdown_again.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "low_kick_side.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "jab_block.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "low_kick_floor.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "body_sparrow.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "body_sparrow_again.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "cross_late.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "cross_miss.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "chain.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; arm moves: Quaternius, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "stop_kick.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "stop_kick_again.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "last_kick.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "last_kick_again.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; Poly Haven surfaces, CC0"
+  },
+  {
+   "file": "bow.mp4",
+   "credit": "3D film made for this video; MakeHuman system assets, CC0; Poly Haven surfaces, CC0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-poster",
+   "title": "Opening: the poster",
+   "titleIsDefault": true,
+   "context": "The video's first second: the two real fighters stand against each other on a fight poster that says the fight is imagined.",
+   "turn": "from two men who never met to two invented fighters in a yard where kicks are allowed",
+   "template": "duel_poster",
+   "data": {
+    "tag": "Imagined fight",
+    "fighters": [
+     {
+      "id": "lee",
+      "src": "resource:2016-bruce-lee-statue-cut.jpg",
+      "name": "Bruce Lee"
+     },
+     {
+      "id": "ali",
+      "src": "resource:1971-ali-at-the-bag.jpg",
+      "name": "Muhammad Ali"
+     }
+    ],
+    "back": {
+     "src": "resource:faceoff.png",
+     "names": [
+      {
+       "id": "sparrow",
+       "text": "Sparrow"
+      },
+      {
+       "id": "tower",
+       "text": "Tower"
+      }
+     ],
+     "rule": "Kicks allowed"
+    }
+   },
+   "animations": [
+    {
+     "words": "Picture the style of small martial artist Bruce Lee against tall boxer Muhammad Ali's.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lee"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ali"
+       ],
+       "at": 0.6
+      },
+      {
+       "action": "clash",
+       "targets": [],
+       "at": 0.9
+      }
+     ],
+     "subtitle": "Stell dir vor: der Stil des kleinen Kampfkünstlers Bruce Lee gegen den des großen Boxers Muhammad Ali."
+    },
+    {
+     "words": "Our invented Sparrow moves like Lee, and our Tower boxes like Ali.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "style"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "name",
+       "targets": [
+        "sparrow"
+       ],
+       "at": 0.23
+      },
+      {
+       "action": "name",
+       "targets": [
+        "tower"
+       ],
+       "at": 0.62
+      }
+     ],
+     "subtitle": "Unser erfundener Sparrow bewegt sich wie Lee, unser Tower boxt wie Ali."
+    },
+    {
+     "words": "Kicking is allowed here.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "moves"
+     },
+     "events": [
+      {
+       "action": "rule",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 0.8,
+     "subtitle": "Tritte sind hier erlaubt."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-fight",
+   "title": "The imagined fight",
+   "titleIsDefault": true,
+   "context": "The poster named the two invented fighters and said that kicks are allowed; now they fight.",
+   "turn": "from an even start to the small fighter on the ground, with the tall one's front leg found",
+   "template": "duel_fight",
+   "data": {
+    "names": [
+     {
+      "id": "sparrow",
+      "text": "Sparrow"
+     },
+     {
+      "id": "tower",
+      "text": "Tower"
+     }
+    ],
+    "stance": {
+     "src": "resource:stance.mp4"
+    },
+    "moves": [
+     {
+      "id": "jab_hit",
+      "src": "resource:jab_hit.mp4",
+      "hit_at": 0.55,
+      "done_at": 1.1,
+      "lead": 0.2,
+      "sounds": [
+       {
+        "sound": "head",
+        "at": 0.55
+       }
+      ]
+     },
+     {
+      "id": "cross_hit",
+      "src": "resource:cross_hit.mp4",
+      "hit_at": 1.08,
+      "done_at": 2.11,
+      "lead": 0.4,
+      "sounds": [
+       {
+        "sound": "head",
+        "at": 1.08
+       }
+      ]
+     },
+     {
+      "id": "cross_hit_again",
+      "src": "resource:cross_hit_again.mp4",
+      "hit_at": 1.38,
+      "done_at": 2.86,
+      "sounds": [
+       {
+        "sound": "head",
+        "at": 1.38
+       }
+      ]
+     },
+     {
+      "id": "low_kick_first",
+      "src": "resource:low_kick_first.mp4",
+      "hit_at": 1.0,
+      "done_at": 2.03,
+      "lead": 0.3,
+      "sounds": [
+       {
+        "sound": "leg",
+        "at": 1.0
+       }
+      ]
+     },
+     {
+      "id": "jab_duck",
+      "src": "resource:jab_duck.mp4",
+      "hit_at": 0.55,
+      "done_at": 1.1
+     },
+     {
+      "id": "body_tower",
+      "src": "resource:body_tower.mp4",
+      "hit_at": 0.7,
+      "done_at": 1.25,
+      "lead": 0.45,
+      "sounds": [
+       {
+        "sound": "body",
+        "at": 0.7
+       }
+      ]
+     },
+     {
+      "id": "knockdown",
+      "src": "resource:knockdown.mp4",
+      "hit_at": 1.12,
+      "done_at": 2.15,
+      "lead": 0.75,
+      "sounds": [
+       {
+        "sound": "head",
+        "at": 1.12
+       },
+       {
+        "sound": "fall",
+        "at": 2.25
+       }
+      ]
+     },
+     {
+      "id": "knockdown_again",
+      "src": "resource:knockdown_again.mp4",
+      "hit_at": 1.42,
+      "done_at": 2.9,
+      "sounds": [
+       {
+        "sound": "head",
+        "at": 1.42
+       },
+       {
+        "sound": "fall",
+        "at": 3.0
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "With a quick, straight jab, the Tower snaps the Sparrow's head back.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Kicking"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "jab_hit"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "name",
+       "targets": [
+        "tower"
+       ],
+       "at": 0.45
+      },
+      {
+       "action": "name",
+       "targets": [
+        "sparrow"
+       ],
+       "at": 0.65
+      }
+     ],
+     "subtitle": "Mit einem schnellen, geraden Jab schlägt der Tower den Kopf des Sparrow zurück."
+    },
+    {
+     "words": "Then the Tower's right hand lands hard.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "jab"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "cross_hit"
+       ],
+       "at": 0.25
+      }
+     ],
+     "hold": 0.5,
+     "subtitle": "Dann trifft die rechte Hand des Tower hart."
+    },
+    {
+     "words": "This punch is his long and heavy one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "right hand"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "cross_hit_again"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Das ist sein langer, schwerer Schlag."
+    },
+    {
+     "words": "The Sparrow answers with a kick to the Tower's front leg.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "punch"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "low_kick_first"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Der Sparrow antwortet mit einem Tritt gegen das vordere Bein des Tower."
+    },
+    {
+     "words": "The Tower needs that leg for his right hand.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "front leg"
+     },
+     "events": [],
+     "subtitle": "Dieses Bein braucht der Tower für seine rechte Hand."
+    },
+    {
+     "words": "The Sparrow ducks under the next jab, but the Tower hits his body.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Tower"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "jab_duck"
+       ],
+       "at": 0.23
+      },
+      {
+       "action": "strike",
+       "targets": [
+        "body_tower"
+       ],
+       "at": 0.74
+      }
+     ],
+     "subtitle": "Der Sparrow duckt sich unter dem nächsten Jab, doch der Tower trifft ihn am Körper."
+    },
+    {
+     "words": "Then a big right hand drops the Sparrow.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "hits"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "knockdown"
+       ],
+       "at": 0.15
+      }
+     ],
+     "subtitle": "Dann wirft eine starke Rechte den Sparrow um."
+    },
+    {
+     "words": "Its drive comes from the Tower's back leg.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "right hand"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "knockdown_again"
+       ],
+       "at": 0.0
+      }
+     ],
+     "hold": 2.0,
+     "subtitle": "Ihre Kraft kommt aus dem hinteren Bein des Tower."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-our-world",
+   "title": "Our world",
+   "titleIsDefault": true,
+   "context": "The Sparrow is down and has found the Tower's front leg; our world shows what each real man had and the one real fight of Ali against kicks.",
+   "turn": "from an invented leg to a real one: a heavy boxer's leg swelled from kicks",
+   "template": "duel_files",
+   "data": {
+    "tag": "Imagined fight",
+    "pages": [
+     {
+      "id": "lee-page",
+      "name": "Bruce Lee",
+      "side": "first",
+      "photos": [
+       {
+        "id": "lee-statue",
+        "src": "resource:2015-bruce-lee-statue.jpg"
+       }
+      ],
+      "facts": [
+       {
+        "id": "lee-weight",
+        "label": "Weight",
+        "value": "64 kilos"
+       },
+       {
+        "id": "lee-kick",
+        "label": "His kick",
+        "value": "Stops attacks"
+       }
+      ]
+     },
+     {
+      "id": "ali-page",
+      "name": "Muhammad Ali",
+      "side": "second",
+      "photos": [
+       {
+        "id": "ali-face",
+        "src": "resource:1967-ali-portrait.jpg"
+       }
+      ],
+      "facts": [
+       {
+        "id": "ali-weight",
+        "label": "Weight",
+        "value": "About 99 kilos"
+       }
+      ]
+     },
+     {
+      "id": "test-page",
+      "name": "Ali, 1976",
+      "side": "evidence",
+      "photos": [
+       {
+        "id": "test-photo",
+        "src": "resource:1976-inoki-kicks-ali.jpg"
+       }
+      ],
+      "facts": [
+       {
+        "id": "test-rules",
+        "label": "Rules",
+        "value": "Special rules"
+       },
+       {
+        "id": "test-floor",
+        "label": "Inoki",
+        "value": "Kicks from floor"
+       },
+       {
+        "id": "test-leg",
+        "label": "Ali's left leg",
+        "value": "Swollen"
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The real Bruce Lee weighed sixty-four kilos.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "leg"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [
+        "lee-page"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "fact",
+       "targets": [
+        "lee-weight"
+       ],
+       "at": 0.65
+      }
+     ],
+     "subtitle": "Der echte Bruce Lee wog 64 Kilo."
+    },
+    {
+     "words": "His style held one kick made to stop an attack.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Bruce Lee"
+     },
+     "events": [
+      {
+       "action": "fact",
+       "targets": [
+        "lee-kick"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "Zu seinem Stil gehörte ein Tritt, der einen Angriff stoppen soll."
+    },
+    {
+     "words": "Muhammad Ali once weighed about ninety-nine kilos.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "kick"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [
+        "ali-page"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "fact",
+       "targets": [
+        "ali-weight"
+       ],
+       "at": 0.64
+      }
+     ],
+     "hold": 0.9,
+     "subtitle": "Muhammad Ali wog einmal etwa 99 Kilo."
+    },
+    {
+     "words": "Ali met wrestler Antonio Inoki in nineteen seventy-six, under special rules.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Muhammad Ali"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [
+        "test-page"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "fact",
+       "targets": [
+        "test-rules"
+       ],
+       "at": 0.82
+      }
+     ],
+     "subtitle": "1976 traf Ali auf den Ringer Antonio Inoki, nach besonderen Regeln."
+    },
+    {
+     "words": "Inoki kicked at Ali's legs from the floor, to stay away from his punches.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Inoki"
+     },
+     "events": [
+      {
+       "action": "fact",
+       "targets": [
+        "test-floor"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Inoki trat vom Boden aus gegen Alis Beine, um dessen Schlägen fernzubleiben."
+    },
+    {
+     "words": "The kicks left Ali with a swollen left leg.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "kicked"
+     },
+     "events": [
+      {
+       "action": "fact",
+       "targets": [
+        "test-leg"
+       ],
+       "at": 0.6
+      }
+     ],
+     "hold": 2.0,
+     "subtitle": "Von den Tritten schwoll Alis linkes Bein an."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-fight-end",
+   "title": "The fight to its end",
+   "titleIsDefault": true,
+   "context": "Our world showed that kicks swelled the real boxer's leg; the Sparrow gets up and goes for the Tower's leg again.",
+   "turn": "from the Sparrow on the ground to his win by kicking the Tower's leg, with the rule that would turn it round",
+   "template": "duel_fight",
+   "data": {
+    "names": [
+     {
+      "id": "sparrow",
+      "text": "Sparrow"
+     },
+     {
+      "id": "tower",
+      "text": "Tower"
+     }
+    ],
+    "lead_at_start": 0.75,
+    "stance": {
+     "src": "resource:stance.mp4"
+    },
+    "moves": [
+     {
+      "id": "low_kick_side",
+      "src": "resource:low_kick_side.mp4",
+      "hit_at": 1.0,
+      "done_at": 2.03,
+      "lead": 0.4,
+      "sounds": [
+       {
+        "sound": "leg",
+        "at": 1.0
+       }
+      ],
+      "stance": {
+       "src": "resource:stance_hurt.mp4"
+      }
+     },
+     {
+      "id": "jab_block",
+      "src": "resource:jab_block.mp4",
+      "hit_at": 0.55,
+      "done_at": 1.1,
+      "sounds": [
+       {
+        "sound": "block",
+        "at": 0.55
+       }
+      ]
+     },
+     {
+      "id": "low_kick_floor",
+      "src": "resource:low_kick_floor.mp4",
+      "hit_at": 0.6,
+      "done_at": 1.15,
+      "lead": 0.2,
+      "sounds": [
+       {
+        "sound": "leg",
+        "at": 0.6
+       }
+      ]
+     },
+     {
+      "id": "body_sparrow",
+      "src": "resource:body_sparrow.mp4",
+      "hit_at": 0.7,
+      "done_at": 1.25,
+      "lead": -0.05,
+      "sounds": [
+       {
+        "sound": "body",
+        "at": 0.7
+       }
+      ]
+     },
+     {
+      "id": "body_sparrow_again",
+      "src": "resource:body_sparrow_again.mp4",
+      "hit_at": 1.4,
+      "done_at": 2.88,
+      "sounds": [
+       {
+        "sound": "body",
+        "at": 1.4
+       }
+      ]
+     },
+     {
+      "id": "cross_late",
+      "src": "resource:cross_late.mp4",
+      "hit_at": 0.68,
+      "done_at": 1.23,
+      "lead": 0.15,
+      "sounds": [
+       {
+        "sound": "head",
+        "at": 0.68
+       }
+      ]
+     },
+     {
+      "id": "cross_miss",
+      "src": "resource:cross_miss.mp4",
+      "hit_at": 0.68,
+      "done_at": 1.23
+     },
+     {
+      "id": "chain",
+      "src": "resource:chain.mp4",
+      "hit_at": 1.05,
+      "done_at": 1.6,
+      "lead": -0.2,
+      "sounds": [
+       {
+        "sound": "head",
+        "at": 1.05
+       }
+      ]
+     },
+     {
+      "id": "stop_kick",
+      "src": "resource:stop_kick.mp4",
+      "hit_at": 1.05,
+      "done_at": 2.08,
+      "lead": -0.45,
+      "sounds": [
+       {
+        "sound": "leg",
+        "at": 1.05
+       }
+      ]
+     },
+     {
+      "id": "stop_kick_again",
+      "src": "resource:stop_kick_again.mp4",
+      "hit_at": 1.35,
+      "done_at": 2.83,
+      "sounds": [
+       {
+        "sound": "leg",
+        "at": 1.35
+       }
+      ]
+     },
+     {
+      "id": "last_kick",
+      "src": "resource:last_kick.mp4",
+      "hit_at": 1.05,
+      "done_at": 2.08,
+      "lead": -0.95,
+      "sounds": [
+       {
+        "sound": "leg",
+        "at": 1.05
+       },
+       {
+        "sound": "fall",
+        "at": 2.18
+       }
+      ]
+     },
+     {
+      "id": "last_kick_again",
+      "src": "resource:last_kick_again.mp4",
+      "hit_at": 1.35,
+      "done_at": 2.83,
+      "sounds": [
+       {
+        "sound": "leg",
+        "at": 1.35
+       },
+       {
+        "sound": "fall",
+        "at": 2.93
+       }
+      ]
+     },
+     {
+      "id": "bow",
+      "src": "resource:bow.mp4",
+      "hit_at": 0.5,
+      "done_at": 1.05
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The Sparrow gets up and kicks the Tower's leg.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "leg"
+     },
+     "events": [
+      {
+       "action": "name",
+       "targets": [
+        "sparrow"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "strike",
+       "targets": [
+        "low_kick_side"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "name",
+       "targets": [
+        "tower"
+       ],
+       "at": 0.73
+      }
+     ],
+     "subtitle": "Der Sparrow steht auf und tritt gegen das Bein des Tower."
+    },
+    {
+     "words": "On a hurt leg, the Tower's right hand is weaker.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "leg"
+     },
+     "events": [],
+     "subtitle": "Mit einem verletzten Bein ist die rechte Hand des Tower schwächer."
+    },
+    {
+     "words": "The Tower jabs into raised arms, and a low kick comes back.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Tower's"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "jab_block"
+       ],
+       "at": 0.21
+      },
+      {
+       "action": "strike",
+       "targets": [
+        "low_kick_floor"
+       ],
+       "at": 0.7
+      }
+     ],
+     "subtitle": "Der Jab des Tower trifft nur erhobene Arme, und ein tiefer Tritt kommt zurück."
+    },
+    {
+     "words": "The Sparrow's fist lands in the Tower's body.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "low kick"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "body_sparrow"
+       ],
+       "at": 0.25
+      }
+     ],
+     "subtitle": "Die Faust des Sparrow landet im Körper des Tower."
+    },
+    {
+     "words": "That takes power from the punches that follow.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "body"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "body_sparrow_again"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Das nimmt den nächsten Schlägen die Kraft."
+    },
+    {
+     "words": "But the Tower's right hand still lands.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "punches"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "cross_late"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "Aber die Rechte des Tower trifft noch immer."
+    },
+    {
+     "words": "The Tower misses with the next punch, and the Sparrow lands three.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "right hand"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "cross_miss"
+       ],
+       "at": 0.27
+      },
+      {
+       "action": "strike",
+       "targets": [
+        "chain"
+       ],
+       "at": 0.75
+      }
+     ],
+     "subtitle": "Der nächste Schlag des Tower geht vorbei, und der Sparrow landet drei."
+    },
+    {
+     "words": "The Tower lunges, straight into a stopping kick.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Tower"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "stop_kick"
+       ],
+       "at": 0.26
+      }
+     ],
+     "hold": 0.4,
+     "subtitle": "Der Tower stürmt vor, direkt in einen Stopptritt."
+    },
+    {
+     "words": "The kick meets him in the middle of his step.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "stopping kick"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "stop_kick_again"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Der Tritt trifft ihn mitten im Schritt."
+    },
+    {
+     "words": "The Sparrow's next kick lands above the knee.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "kick"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "last_kick"
+       ],
+       "at": 0.45
+      }
+     ],
+     "subtitle": "Der nächste Tritt des Sparrow landet über dem Knie."
+    },
+    {
+     "words": "The Tower gives up, and the Sparrow offers his hand.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "kick"
+     },
+     "events": [],
+     "subtitle": "Der Tower gibt auf, und der Sparrow reicht ihm die Hand."
+    },
+    {
+     "words": "The Tower's leg has taken too many kicks.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Tower"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "last_kick_again"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Das Bein des Tower hat zu viele Tritte abbekommen."
+    },
+    {
+     "words": "The Sparrow wins here, because he kicked that leg.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "leg"
+     },
+     "events": [
+      {
+       "action": "strike",
+       "targets": [
+        "bow"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Hier gewinnt der Sparrow, weil er gegen dieses Bein getreten hat."
+    },
+    {
+     "words": "In a ring, without kicks, the Tower wins.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "kicked"
+     },
+     "events": [],
+     "hold": 1.0,
+     "subtitle": "In einem Ring, ohne Tritte, gewinnt der Tower."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "Both results are said; the two invented fighters face each other once more and the viewer is asked for the next pair.",
+   "template": "duel_poster",
+   "data": {
+    "fighters": [
+     {
+      "id": "sparrow",
+      "src": "resource:portrait_sparrow.png",
+      "name": "Sparrow"
+     },
+     {
+      "id": "tower",
+      "src": "resource:portrait_tower.png",
+      "name": "Tower"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.8,
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sparrow"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "tower"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "clash",
+       "targets": [],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "Which two styles should meet next?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.0,
+     "subtitle": "Welche zwei Stile sollen als Nächstes aufeinandertreffen?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
