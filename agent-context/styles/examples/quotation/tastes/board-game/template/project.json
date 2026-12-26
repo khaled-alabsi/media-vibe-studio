@@ -1,0 +1,871 @@
+{
+  "name": "Quotation, board game: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "concept": "who-is",
+  "videoStyle": "quotation",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-words-board.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-held-back-board.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-held-back-figure.png",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-9.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-10.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-full-screen-11.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-home-board.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-home-figure.png",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-own-book-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-own-book-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-own-book-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-own-book-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-own-book-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-why-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-why-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-words-again-board.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, on a card of the board game",
+      "titleIsDefault": true,
+      "context": "The first seconds: the person's portrait stands on a card on the open board, and their words come up under it, nothing before them.",
+      "turn": "from an unknown voice, to words the viewer wants explained",
+      "template": "boardgame_quote",
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "words": "The quotation, word for word: I would rather fail than be late.",
+        "board": "resource:template-s01-words-board.jpg"
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: I would rather fail than be late.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s02-held-back",
+      "title": "The board: the promise, and what holds the person back",
+      "titleIsDefault": true,
+      "context": "The words were just heard; now who said them and where on the way, what was promised, and the storm that comes.",
+      "turn": "from words with no owner, to a person with a promise and too little time",
+      "template": "boardgame_trip",
+      "data": {
+        "board": "resource:template-s02-held-back-board.jpg",
+        "figure": "resource:template-s02-held-back-figure.png",
+        "fields": [
+          {
+            "id": "field-1",
+            "x": 57.7,
+            "y": 25.6
+          },
+          {
+            "id": "field-2",
+            "x": 66.2,
+            "y": 30.6
+          }
+        ],
+        "starts_on": "field-1"
+      },
+      "animations": [
+        {
+          "words": "Who said these words, where on the way, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show_figure",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the person had promised, with its date: the whole board is seen. What held them back now: the storm comes.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show_board",
+              "targets": [],
+              "at": 0.1
+            },
+            {
+              "action": "storm",
+              "targets": [],
+              "at": 0.68
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s03-full-screen",
+      "title": "Full screen: the promise and the race",
+      "titleIsDefault": true,
+      "context": "The storm holds the figure; now full screen photos and a film tell where the promise came from, the start, and the rival.",
+      "turn": "from a doubt, to a person on the way home",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-1.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-2.jpg",
+            "move": "pull_out"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-3.jpg",
+            "move": "pull_out"
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-4.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-5.jpg",
+            "move": "push_in",
+            "y": 0.4
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-6.jpg",
+            "move": "pull_out",
+            "y": 0.4
+          },
+          {
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-7.jpg",
+            "move": "push_in"
+          },
+          {
+            "id": "shot-8",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-8.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-9",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-9.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-10",
+            "kind": "clip",
+            "src": "resource:template-s03-full-screen-10.mp4",
+            "clip_start": 0,
+            "clip_end": 9
+          },
+          {
+            "id": "shot-11",
+            "kind": "photo",
+            "src": "resource:template-s03-full-screen-11.jpg",
+            "move": "push_in",
+            "y": 0.6
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "Whose idea the way was, and when. What stood behind it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.53,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What somebody answered, and why they doubted.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the person said to that. \"Their words, as they stand.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "How they got their chance, and what they answered.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "The start, with its month and year, and one thing they took along.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Where they heard of the rival. Who that was, with the full name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-8"
+              ],
+              "at": 0.36,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the person thought of the race.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-9"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What was to take them home. What a helper had promised.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-10"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-11"
+              ],
+              "at": 0.46,
+              "how": "slide"
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s04-home",
+      "title": "The board again: the hardest hour and the arrival",
+      "titleIsDefault": true,
+      "context": "The board comes back for the hardest hour: the storm drives the figure back, the sun returns, and the figure reaches the goal.",
+      "turn": "from a storm that breaks the promise, to the goal",
+      "template": "boardgame_trip",
+      "data": {
+        "board": "resource:template-s04-home-board.jpg",
+        "figure": "resource:template-s04-home-figure.png",
+        "fields": [
+          {
+            "id": "field-1",
+            "x": 57.7,
+            "y": 25.6
+          },
+          {
+            "id": "field-2",
+            "x": 66.2,
+            "y": 30.6
+          },
+          {
+            "id": "field-3",
+            "x": 27.2,
+            "y": 45.5
+          },
+          {
+            "id": "field-4",
+            "x": 52.0,
+            "y": 38.7
+          },
+          {
+            "id": "field-5",
+            "x": 60.5,
+            "y": 40.9
+          },
+          {
+            "id": "field-6",
+            "x": 54.5,
+            "y": 56.0
+          }
+        ],
+        "starts_on": "field-2"
+      },
+      "animations": [
+        {
+          "words": "What went wrong on the way, and what time it cost: the figure hops back.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "storm",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "hop",
+              "targets": [
+                "field-1"
+              ],
+              "at": 0.55
+            }
+          ]
+        },
+        {
+          "words": "What the person said or feared then.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show_figure",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Who helped, and how: the figure goes on.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "hop",
+              "targets": [
+                "field-2"
+              ],
+              "at": 0.46
+            }
+          ]
+        },
+        {
+          "words": "Where they came next. What was in the way there, and how they got past it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "calm",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "hop",
+              "targets": [
+                "field-3"
+              ],
+              "at": 0.12
+            },
+            {
+              "action": "hop",
+              "targets": [
+                "field-4",
+                "field-5"
+              ],
+              "at": 0.72
+            }
+          ]
+        },
+        {
+          "words": "The arrival: who was there, and what they did.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "hop",
+              "targets": [
+                "field-6"
+              ],
+              "at": 0.36
+            }
+          ]
+        },
+        {
+          "words": "How long the way took. How long the rival's took.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show_board",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "rival",
+              "targets": [
+                "field-4",
+                "field-5"
+              ],
+              "at": 0.55
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s05-own-book",
+      "title": "The person's own book: an older promise",
+      "titleIsDefault": true,
+      "context": "The way has just ended; now the person's own book lies open and tells an earlier time they kept their word.",
+      "turn": "from one kept promise, to the habit of a life",
+      "template": "book_pages",
+      "data": {
+        "title": "The Person's Own Book",
+        "first_page": 5,
+        "pages": [
+          {
+            "id": "page-1",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1890."
+          },
+          {
+            "id": "page-2",
+            "src": "resource:template-s05-own-book-2.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1890."
+          },
+          {
+            "id": "page-3",
+            "src": "resource:template-s05-own-book-3.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1890."
+          },
+          {
+            "id": "page-4",
+            "src": "resource:template-s05-own-book-4.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1890."
+          },
+          {
+            "id": "page-5",
+            "src": "resource:template-s05-own-book-5.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1890."
+          },
+          {
+            "id": "page-6",
+            "src": "resource:template-s05-own-book-6.jpg",
+            "text": "The words the voice reads while this page lies open, as a book prints them: 1890."
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "That it was not the first time. When and where it was, and what was asked.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "turn",
+              "targets": [
+                "page-2"
+              ],
+              "at": 0.31
+            }
+          ]
+        },
+        {
+          "words": "What the person had to do for it. What nobody knew yet.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "turn",
+              "targets": [
+                "page-4"
+              ],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "How it ended. What they wrote of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-5"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "\"One short sentence of theirs.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "turn",
+              "targets": [
+                "page-6"
+              ],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s06-why",
+      "title": "Full screen: why the words were said",
+      "titleIsDefault": true,
+      "context": "The person's own sentence was just read; now the narrator says why the words of the opening were said.",
+      "turn": "from a hard sentence, to the promise behind it",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s06-why-1.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s06-why-2.jpg",
+            "move": "push_in",
+            "y": 0.42
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "What a promise was to this person. Why that made them say the words of the opening.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.47,
+              "how": "slide"
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s07-words-again",
+      "title": "The words again, still and silent",
+      "titleIsDefault": true,
+      "context": "The narrator has just said why the words were said; they stand on the card of the game once more, and nobody speaks.",
+      "turn": "from the words as a riddle, to the words understood",
+      "template": "boardgame_quote",
+      "data": {
+        "src": "resource:template-s07-words-again-1.jpg",
+        "words": "The quotation, word for word: I would rather fail than be late.",
+        "board": "resource:template-s07-words-again-board.jpg",
+        "still": true
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 7,
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s08-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "turn": "from the person's life, to the viewer's own",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s08-question-1.jpg",
+        "face": {
+          "x": 0.3,
+          "y": 0.3,
+          "w": 0.42,
+          "h": 0.3
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    }
+  ],
+  "taste": "board-game",
+  "tasteReason": ""
+}

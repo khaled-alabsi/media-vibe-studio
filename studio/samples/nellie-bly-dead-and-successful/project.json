@@ -1,0 +1,903 @@
+{
+ "name": "Nellie Bly: dead and successful (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "nellie-bly-against-the-clock-strings",
+ "thread": "She had promised to go around the world in seventy-five days; a storm nearly made her break her word, and to break it seemed worse to her than to die.",
+ "pictures": [
+  {
+   "file": "b01-words.jpg",
+   "credit": "Nellie Bly, about 1890 (cut), H. J. Myers, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Nellie_Bly_2.jpg"
+  },
+  {
+   "file": "g01-board.jpg",
+   "credit": "Board game \"Round the World with Nellie Bly\", McLoughlin Bros., 1890, public domain, scan: Beinecke Library, Yale University, https://collections.library.yale.edu/catalog/10589864"
+  },
+  {
+   "file": "g02-figure.png",
+   "credit": "Nellie Bly in her travel coat, 1890 (cut out), \"The New York World's Correspondent\", unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Nellie_Bly,_The_New_York_correspondent.jpg"
+  },
+  {
+   "file": "f04-idea.jpg",
+   "credit": "Nellie Bly, about 1890 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Bly,_Nellie.jpg"
+  },
+  {
+   "file": "f05-world.jpg",
+   "credit": "The World Building, New York, printed 1893 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:(King1893NYC)_pg627_THE_WORLD_BUILDING._PARK_ROW_AND_FRANKFORT_STREET.jpg"
+  },
+  {
+   "file": "f06-answer.jpg",
+   "credit": "Nellie Bly, about 1890 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Nellie_Bly.jpg"
+  },
+  {
+   "file": "f07-ready.jpg",
+   "credit": "Nellie Bly in her travel coat with her bag, 1889 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Nellie_Bly_in_traveling_cloak.jpg"
+  },
+  {
+   "file": "f07-coat.jpg",
+   "credit": "Nellie Bly waves with her cap, 1889 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Nellie_Bly_1889.jpg"
+  },
+  {
+   "file": "f09-hong-kong.jpg",
+   "credit": "The harbour of Hong Kong, about 1900 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:City_of_Victoria,_Hong_Kong.jpg"
+  },
+  {
+   "file": "f09-bisland.jpg",
+   "credit": "Elizabeth Bisland, engraving, 1890 (cut), unnamed artist, public domain, https://commons.wikimedia.org/wiki/File:Miss_Elisabetta_Bisland_(xilografia).jpg"
+  },
+  {
+   "file": "f13-white.jpg",
+   "credit": "Nellie Bly, 1890s (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Nellie_Bly3.jpg"
+  },
+  {
+   "file": "f14-steamer-1897.mp4",
+   "credit": "Film \"S.S. Coptic Sailing Away\", Edison company, 1897 (cut), public domain, Library of Congress, https://archive.org/details/loc-film-00694293-s-s-coptic-sailing-away"
+  },
+  {
+   "file": "f11-oceanic.jpg",
+   "credit": "\"The Oceanic\", painting by William Lionel Wyllie (cut), public domain, https://commons.wikimedia.org/wiki/File:William_Lionel_Wyllie_-_The_Oceanic_(cropped).jpg"
+  },
+  {
+   "file": "p2-hospital.jpg",
+   "credit": "The hospital on Blackwell's Island, New York, printed 1893, unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:468_NEW-YORK_CITY_ASYLUM_FOR_THE_INSANE_(WOMAN)_BLACKWELL%27S_ISLAND.jpg"
+  },
+  {
+   "file": "p3-practices.jpg",
+   "credit": "Drawing from \"Ten Days in a Mad-House\", 1887, signed \"McD\", public domain, https://commons.wikimedia.org/wiki/File:Nellie_bly_practicing_insanity.png"
+  },
+  {
+   "file": "p4-boat.jpg",
+   "credit": "Drawing from \"Ten Days in a Mad-House\", 1887, public domain, https://commons.wikimedia.org/wiki/File:Nellie_Bly-Mad-House-09.png"
+  },
+  {
+   "file": "f14-correspondent.jpg",
+   "credit": "Nellie Bly, \"The New York World's Correspondent\", 1890 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Nellie_Bly,_The_New_York_correspondent.jpg"
+  },
+  {
+   "file": "f03-game-box.jpg",
+   "credit": "Cover of the board game \"Round the World with Nellie Bly\", McLoughlin Bros., 1890 (cut), public domain, scan: Beinecke Library, Yale University, https://collections.library.yale.edu/catalog/10589864"
+  },
+  {
+   "file": "f03-stormy-field.jpg",
+   "credit": "A field of the board game \"Round the World with Nellie Bly\", McLoughlin Bros., 1890 (cut), public domain, scan: Beinecke Library, Yale University, https://collections.library.yale.edu/catalog/10589864"
+  },
+  {
+   "file": "f21-roses.jpg",
+   "credit": "Nellie Bly, 1890s (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Elizabeth_Cochrane_(Nellie_Bly).jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Nellie Bly's portrait stands on a card of the old board game about her trip, and her words come up under it, before anything is said about them.",
+   "turn": "from an unknown voice, to somebody who fears being late more than death",
+   "template": "boardgame_quote",
+   "data": {
+    "src": "resource:b01-words.jpg",
+    "words": "I would rather go in dead and successful than alive and behind time.",
+    "board": "resource:g01-board.jpg"
+   },
+   "animations": [
+    {
+     "words": "\"I would rather go in dead and successful than alive and behind time.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-storm",
+   "title": "The storm",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, on the ship, what she had promised, and the storm that holds her figure on the field \"Stormy, go back 10 days\".",
+   "turn": "from words with no owner, to a woman with a promise and too little time",
+   "template": "boardgame_trip",
+   "data": {
+    "board": "resource:g01-board.jpg",
+    "figure": "resource:g02-figure.png",
+    "fields": [
+     {
+      "id": "day-56",
+      "x": 57.7,
+      "y": 25.6
+     },
+     {
+      "id": "day-57",
+      "x": 66.2,
+      "y": 30.6
+     }
+    ],
+    "starts_on": "day-56"
+   },
+   "animations": [
+    {
+     "words": "The reporter Nellie Bly said these words on a steamship, in January eighteen ninety.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I would rather"
+     },
+     "events": [
+      {
+       "action": "show_figure",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She had promised her editor a trip around the world in seventy-five days. Now a storm held her ship back.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "on a steamship"
+     },
+     "events": [
+      {
+       "action": "show_board",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "storm",
+       "targets": [],
+       "at": 0.68
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-promise",
+   "title": "The promise and the race",
+   "titleIsDefault": true,
+   "context": "The storm holds her ship; now full screen photos tell where the promise came from: her idea, \"only a man could\", her answer, the start with one bag, the other woman, and the ship that is to take her home.",
+   "turn": "from \"only a man\", to a woman who races home over the Pacific",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "idea",
+      "kind": "photo",
+      "src": "resource:f21-roses.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "game",
+      "kind": "photo",
+      "src": "resource:f03-game-box.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "newspaper",
+      "kind": "photo",
+      "src": "resource:f05-world.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "answer",
+      "kind": "photo",
+      "src": "resource:f06-answer.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "ready",
+      "kind": "photo",
+      "src": "resource:f07-ready.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "sails",
+      "kind": "photo",
+      "src": "resource:f07-coat.jpg",
+      "move": "pull_out",
+      "y": 0.4
+     },
+     {
+      "id": "hong-kong",
+      "kind": "photo",
+      "src": "resource:f09-hong-kong.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "bisland",
+      "kind": "photo",
+      "src": "resource:f09-bisland.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "promise",
+      "kind": "photo",
+      "src": "resource:f13-white.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "steamer",
+      "kind": "clip",
+      "src": "resource:f14-steamer-1897.mp4",
+      "clip_start": 0,
+      "clip_end": 9
+     },
+     {
+      "id": "oceanic",
+      "kind": "photo",
+      "src": "resource:f11-oceanic.jpg",
+      "move": "push_in",
+      "y": 0.6
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "The trip was her own idea, in eighteen eighty-eight. In a novel, a man did it in eighty days.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "had promised"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "idea"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "game"
+       ],
+       "at": 0.53,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "As she told it, her New York newspaper's manager said only a man could. This was her answer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "her own idea"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "newspaper"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "\"Start the man, and I'll start the same day for some other newspaper and beat him.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "her answer"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "answer"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "A year later, her editor asked if she could leave in two days. She said that she could start this minute.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I'll start"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ready"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "So she sailed for Europe, in November eighteen eighty-nine, with a single handbag.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "could start this minute"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sails"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "In Hong Kong, she heard that another woman was ahead of her. It was the writer Elizabeth Bisland, going the other way.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she sailed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hong-kong"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "bisland"
+       ],
+       "at": 0.36,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "But Bly said that she only wanted to keep her promise.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ahead of her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "promise"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "In January, the steamship Oceanic took her toward America. Over the engines, the chief engineer had written, \"We'll win or die.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "keep her promise"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "steamer"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "oceanic"
+       ],
+       "at": 0.46,
+       "how": "slide"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-home",
+   "title": "The storm and the way home",
+   "titleIsDefault": true,
+   "context": "The engineer's motto was just heard on the way to America; now the board comes back for the hardest days: the storm drives her figure back, the sun returns, the train, and home in the middle.",
+   "turn": "from a storm that breaks her promise, to the record",
+   "template": "boardgame_trip",
+   "data": {
+    "board": "resource:g01-board.jpg",
+    "figure": "resource:g02-figure.png",
+    "fields": [
+     {
+      "id": "day-56",
+      "x": 57.7,
+      "y": 25.6
+     },
+     {
+      "id": "day-57",
+      "x": 66.2,
+      "y": 30.6
+     },
+     {
+      "id": "day-68",
+      "x": 27.2,
+      "y": 45.5
+     },
+     {
+      "id": "day-71",
+      "x": 52.0,
+      "y": 38.7
+     },
+     {
+      "id": "day-72",
+      "x": 60.5,
+      "y": 40.9
+     },
+     {
+      "id": "home",
+      "x": 54.5,
+      "y": 56.0
+     }
+    ],
+    "starts_on": "day-57"
+   },
+   "animations": [
+    {
+     "words": "But the storm began and did not stop. The ship moved far too slowly.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "We'll win"
+     },
+     "events": [
+      {
+       "action": "storm",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "hop",
+       "targets": [
+        "day-56"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "She said that if she failed, she would never go back to New York.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "far too slowly",
+      "because": "the slow ship would make her late, so she feared that she failed"
+     },
+     "events": [
+      {
+       "action": "show_figure",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The engineer begged her not to talk that way. He pushed his engines hard, and even prayed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never go back"
+     },
+     "events": [
+      {
+       "action": "hop",
+       "targets": [
+        "day-57"
+       ],
+       "at": 0.46
+      }
+     ]
+    },
+    {
+     "words": "The ship reached San Francisco in time. But snow had closed the railroad. So a special train took her home.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his engines"
+     },
+     "events": [
+      {
+       "action": "calm",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "hop",
+       "targets": [
+        "day-68"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "hop",
+       "targets": [
+        "day-71",
+        "day-72"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "Near New York, thousands cheered as she stepped onto the platform. Three men stopped their watches.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "took her home"
+     },
+     "events": [
+      {
+       "action": "hop",
+       "targets": [
+        "home"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "Her trip took seventy-two days. Bisland took seventy-six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "stopped their watches"
+     },
+     "events": [
+      {
+       "action": "show_board",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "rival",
+       "targets": [
+        "day-71",
+        "day-72"
+       ],
+       "at": 0.55
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-older-promise",
+   "title": "An older promise",
+   "titleIsDefault": true,
+   "context": "Her trip just ended in time; now her own book of 1887 lies open and tells an older promise, with its own drawings.",
+   "turn": "from one kept promise, to the habit of a life",
+   "template": "book_pages",
+   "data": {
+    "title": "Ten Days in a Mad-House",
+    "first_page": 5,
+    "pages": [
+     {
+      "id": "before",
+      "text": "She had kept a hard promise before."
+     },
+     {
+      "id": "hospital",
+      "src": "resource:p2-hospital.jpg",
+      "text": "In 1887, her newspaper wanted a report from inside a mental hospital."
+     },
+     {
+      "id": "pretends",
+      "src": "resource:p3-practices.jpg",
+      "text": "To get in, she had to pretend that she was insane."
+     },
+     {
+      "id": "boat",
+      "src": "resource:p4-boat.jpg",
+      "text": "And her editor did not know yet how to get her out."
+     },
+     {
+      "id": "out",
+      "src": "resource:f21-roses.jpg",
+      "text": "After ten days, she was out again. Later, she wrote these words."
+     },
+     {
+      "id": "did",
+      "src": "resource:f06-answer.jpg",
+      "text": "\"I said I could and I would. And I did.\""
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She had kept a hard promise before. In eighteen eighty-seven, her newspaper wanted a report from inside a mental hospital.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "seventy-two days"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "before"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "hospital"
+       ],
+       "at": 0.31
+      }
+     ]
+    },
+    {
+     "words": "To get in, she had to pretend that she was insane. And her editor did not know yet how to get her out.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "from inside a mental hospital"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "pretends"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "boat"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "After ten days, she was out again. Later, she wrote these words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "get her out"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "out"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"I said I could and I would. And I did.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "did"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-her-word",
+   "title": "Why she said it",
+   "titleIsDefault": true,
+   "context": "Her words \"And I did\" were just read; now the narrator says why, on that ship, being late seemed worse to her than death.",
+   "turn": "from a hard sentence, to the promise behind it",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "word",
+      "kind": "photo",
+      "src": "resource:f14-correspondent.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "ship",
+      "kind": "photo",
+      "src": "resource:f03-stormy-field.jpg",
+      "move": "push_in",
+      "y": 0.42
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Once she had given her word, she had to keep it. So on that ship, being late felt worse to her than dying.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "And I did"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "word"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.47,
+       "how": "slide"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why she spoke them; the words stand on her card of the game once more, and nobody speaks.",
+   "turn": "from a promise of 1890, to one the viewer knows",
+   "template": "boardgame_quote",
+   "data": {
+    "src": "resource:b01-words.jpg",
+    "words": "I would rather go in dead and successful than alive and behind time.",
+    "board": "resource:g01-board.jpg",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7,
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the card once more; now one question to the viewer about the same thing.",
+   "turn": "from her promise, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:f04-idea.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.3,
+     "w": 0.42,
+     "h": 0.3
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which promise did you keep, although it was hard?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "taste": "board-game",
+ "tasteReason": "She was a reporter who raced against the calendar to keep a promise, and in 1890 a board game of that race was sold: her figure goes from day to day, the storm holds it, and it reaches the middle in time."
+}

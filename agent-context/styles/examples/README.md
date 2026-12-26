@@ -21,7 +21,7 @@ made from it, both in this folder, in the same change that keeps the video.
 | local-model-configuration | none | none | none |
 | news | none | the worked example written in the style's own file | none |
 | podcast | none | none | none |
-| quotation | `quotation/` | the sample `studio/samples/keanu-reeves-quotation/`; the taste red thread: the sample `studio/samples/marie-dressler-something-for-others/`; the taste book: the sample `studio/samples/ellen-terry-happy-or-miserable/`; the taste playing cards: the sample `studio/samples/harry-houdini-one-word/`; the taste gramophone: the sample `studio/samples/harry-lauder-heart-is-breaking/` | `quotation/template/`, `tastes/red-thread/template/`, `tastes/book/template/`, `tastes/playing-cards/template/` and `tastes/gramophone/template/` |
+| quotation | `quotation/` | the sample `studio/samples/keanu-reeves-quotation/`; the taste red thread: the sample `studio/samples/marie-dressler-something-for-others/`; the taste book: the sample `studio/samples/ellen-terry-happy-or-miserable/`; the taste playing cards: the sample `studio/samples/harry-houdini-one-word/`; the taste gramophone: the sample `studio/samples/harry-lauder-heart-is-breaking/`; the taste board game: the sample `studio/samples/nellie-bly-dead-and-successful/` | `quotation/template/`, `tastes/red-thread/template/`, `tastes/book/template/`, `tastes/playing-cards/template/`, `tastes/gramophone/template/` and `tastes/board-game/template/` |
 | software-explainer | none | none | none |
 | techno | none | none yet: its first clip becomes it | none, by the owner's word for music videos |
 | title-fight | none | none | none |
