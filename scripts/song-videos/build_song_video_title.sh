@@ -1,13 +1,15 @@
 #!/bin/bash
 # Prints the YouTube title of a song's video, long or short: "<song title> - PJ ABSI", with no words that explain the video.
 # Usage: bash build_song_video_title.sh <song> "<song title>"      (dead-or-free "Dead or Free" prints: Dead or Free - PJ ABSI)
-# It refuses, with the reason and exit status 1, a title that holds any word the song's folder name does not have.
+# It refuses, with the reason and exit status 1, a title that holds any word the song's folder name does not have. The folder name may say
+# more than the title in one way only: the version of a song made again (gasoline-summer-woman "Gasoline Summer").
 set -u
 song="$1"
 song_title="$2"
-title_as_folder_name="$(printf '%s' "$song_title" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//')"
+title_as_folder_name="$(printf '%s' "$song_title" | sed 's/Ä/ae/g; s/ä/ae/g; s/Ö/oe/g; s/ö/oe/g; s/Ü/ue/g; s/ü/ue/g; s/ß/ss/g' | sed "s/'//g" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//')"
+song_without_version="$(printf '%s' "$song" | sed -E 's/-(techno|woman|rock|few-words|short-intro)$//')"
 
-if [ -z "$song_title" ] || [ "$title_as_folder_name" != "$song" ]; then
+if [ -z "$song_title" ] || { [ "$title_as_folder_name" != "$song" ] && [ "$title_as_folder_name" != "$song_without_version" ]; }; then
   echo "\"$song_title\" is not the title of the song $song alone: give the song's title, with no artist and no text about the video"
   exit 1
 fi

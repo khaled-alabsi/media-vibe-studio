@@ -9,13 +9,15 @@
 #   An 8K file gets "(8K)" behind the title and the tag 8K by itself.
 # It needs in youtube/ <song>-<effect>.txt and -thumbnail.jpg, and for a full HD file the line "<song> <effect>" in accepted-songs-8k.txt, the list of finished songs.
 # The copy with the text MVS is made on the PC right before the upload and deleted there once the video is up (8K: about 3 GB, 5 to 10 minutes).
+#   `mark` in place of `upload` only makes that copy, so that the next video of a row is ready when its turn comes; it ends with MARKED.
+# RAW_COPY=later leaves the raw copy out, which takes longer than the upload: upload_songs_to_studio.py stores those after its uploads.
 # It ends with UPLOAD ENDED, or STOPPED and the reason.
 set -u
 export PATH="/opt/homebrew/bin:$PATH"
 
 stop() { echo "STOPPED: $1"; exit 1; }
 
-[ "$#" -eq 5 ] && [ "$1" = upload ] || stop "say: upload <song> <effect> \"<song title>\" \"<tags, comma>\""
+[ "$#" -eq 5 ] && { [ "$1" = upload ] || [ "$1" = mark ]; } || stop "say: upload <song> <effect> \"<song title>\" \"<tags, comma>\""
 song="$2"
 name="$2-$3"
 song_title="$4"
@@ -45,11 +47,12 @@ case "$video" in
 esac
 echo "FILE $raw_video"
 
-bash "$folder/wait_for_other_videos.sh" || stop "another video still goes up first"
+[ "$1" = mark ] || bash "$folder/wait_for_other_videos.sh" || stop "another video still goes up first"
 scp -q -o BatchMode=yes -o ConnectTimeout=15 "$folder/mark_long_video_pc.cmd" "pc:C:/Users/Khale/song-visualizer/" || stop "the marking script did not reach the PC"
 marking="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "C:\\Users\\Khale\\song-visualizer\\mark_long_video_pc.cmd $video" 2>&1 | tr -d '\r')"
 printf '%s\n' "$marking" | grep -qxF "MARKED $video" || { printf '%s\n' "$marking" | tail -5; stop "the PC did not mark $name"; }
 is_on_pc "$marked_video" || stop "$marked_video is not on the PC"
+[ "$1" = mark ] && { echo "MARKED $name"; exit 0; }
 
 # 2. The video, on the next free day for a long song video
 days="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind long --song --plan media-vibe-studios:0)"
@@ -65,7 +68,7 @@ ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $video-mvs.mp4 $video-mvs.t
 .venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" long
 
 # 3. The raw copy and the calendar
-.venv/bin/python internal/works/home-share-copy/store_copy.py "pc:$raw_video"
+[ "${RAW_COPY:-now}" = later ] || .venv/bin/python internal/works/home-share-copy/store_copy.py "pc:$raw_video"
 .venv/bin/python internal/works/upload-schedule/upload_schedule.py refresh
 date
 echo "UPLOAD ENDED"

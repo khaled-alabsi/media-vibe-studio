@@ -1,10 +1,12 @@
 #!/bin/bash
 # Uploads an accepted song's short video to Media Vibe Studios, planned for the next day that has no song yet, with its
-# tall cover and in its two playlists, "Music shorts" and the one of its music type; then stores both raw 1080p videos on the home share server. The long one goes up with upload_long_song.sh.
+# tall cover and in its two playlists, "Music shorts" and the one of its music type; then stores the raw video on the home share server. The long one goes up with upload_long_song.sh.
 # Usage: bash upload_loved_song.sh <song> <effect> "<song title>" short "<tags, comma>"
 #   the video is called "<song title> - PJ ABSI" on YouTube, with no words that explain it: give the song's own title alone.
 #   Start several at once if you like: each waits until the one before it has ended.
-# It needs the watermarked copies on the PC (watermark_loved_song_pc.cmd), and in youtube/ the texts <song>-<effect>.txt and -short.txt, read by you
+# The copy with the text MVS is made on the PC right before the upload when it is not there yet, and deleted there once the video is up.
+# RAW_COPY=later leaves the raw copy out: upload_songs_to_studio.py stores those after its uploads.
+# It needs in youtube/ the texts <song>-<effect>.txt and -short.txt, read by you
 # before, with <song>-<effect>-thumbnail.jpg and -tall-cover.png. The PC keeps every video.
 # It ends with UPLOADS ENDED, or with STOPPED and the reason. TikTok is posted apart, since it plans at most 30 days ahead.
 set -u
@@ -51,7 +53,13 @@ echo "$$" > "$lock/pid"
 trap 'rm -f "$lock/pid"; rmdir "$lock"' EXIT
 bash "$folder/wait_for_other_videos.sh" || stop "another video still goes up first"
 prepare_pc_reader || stop "the PC does not answer"
-for file in "$name.mp4" "$name-tall.mp4" "$name-tall-mvs.mp4"; do is_on_pc "$videos/$file" || stop "$file is not on the PC"; done
+is_on_pc "$videos/$name-tall.mp4" || stop "$name-tall.mp4 is not on the PC"
+tall_video="D:\\song-visualizer-out\\$name-tall"      # the folder `out` leads there
+if ! is_on_pc "$videos/$name-tall-mvs.mp4"; then
+  scp -q -o BatchMode=yes -o ConnectTimeout=15 "$folder/mark_long_video_pc.cmd" "pc:C:/Users/Khale/song-visualizer/" || stop "the marking script did not reach the PC"
+  marking="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "C:\\Users\\Khale\\song-visualizer\\mark_long_video_pc.cmd $tall_video" 2>&1 | tr -d '\r')"
+  printf '%s\n' "$marking" | grep -qxF "MARKED $tall_video" || { printf '%s\n' "$marking" | tail -5; stop "the PC did not mark $name-tall"; }
+fi
 
 # 2. The short video, on the next free song day
 days="$(.venv/bin/python "$schedule" free-day --kind short --song --plan media-vibe-studios:0)"
@@ -60,11 +68,12 @@ public_at="$(printf '%s\n' "$days" | grep '^media-vibe-studios' | grep -oE '20[0
 [ -n "$public_at" ] || stop "no free day for the short video"
 upload "pc:$videos/$name-tall-mvs.mp4" "$title" "$texts/$name-short.txt" private "$public_at"
 echo "SHORT https://www.youtube.com/watch?v=$video_id at $public_at $title"
+ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $tall_video-mvs.mp4 & if exist $tall_video-mvs.txt del $tall_video-mvs.txt" || echo "WARNING: $name-tall-mvs.mp4 is still on the PC"
 .venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$texts/$name-tall-cover.png"
 .venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" short
 
-# 3. The raw copies and the calendar
-.venv/bin/python internal/works/home-share-copy/store_copy.py "pc:$videos/$name.mp4" "pc:$videos/$name-tall.mp4"
+# 3. The raw copy and the calendar
+[ "${RAW_COPY:-now}" = later ] || .venv/bin/python internal/works/home-share-copy/store_copy.py "pc:$videos/$name-tall.mp4"
 .venv/bin/python "$schedule" refresh
 date
 echo "UPLOADS ENDED"
