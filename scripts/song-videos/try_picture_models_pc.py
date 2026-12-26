@@ -1,10 +1,12 @@
 """Draws the same pictures with another picture model, so that two models can be laid side by side: is this skin or plastic?
 
-It runs on the PC, started by try_picture_models.sh. "zimage" is Z-Image Turbo, drawn here with diffusers from words alone; "qwen" is
-Qwen-Image 2.1 Turbo and "h3-image" MiniMax H3-Image in its smaller 20B build, both through WanGP and with a reference picture.
+It runs on the PC, started by try_picture_models.sh. "klein" is FLUX.2 klein 4B and "zimage" is Z-Image Turbo, both drawn here with diffusers;
+"qwen" is Qwen-Image 2.1 Turbo and "h3-image" MiniMax H3-Image in its smaller 20B build, both through WanGP. All but "zimage", which draws from
+words alone, take a reference picture.
 
-Usage: python try_picture_models_pc.py <folder with pictures.json> <zimage|qwen|h3-image> <number of the card as PyTorch counts>
-pictures.json is a list of {"id", "prompt", "seed", "size"}, and "reference" for a picture of a person drawn before. It writes <id>-<model>.png.
+Usage: python try_picture_models_pc.py <folder with pictures.json> <klein|zimage|qwen|h3-image> <number of the card as PyTorch counts>
+pictures.json is a list of {"id", "prompt", "seed", "size"}, and "reference" for a picture of a person drawn before. It writes <id>-<model>.png,
+and for the two models drawn here a line for each picture into runs.jsonl: its seconds, the load's seconds and the card's peak memory.
 """
 
 from __future__ import annotations
@@ -17,8 +19,10 @@ from pathlib import Path
 
 import make_moving_scenes_pc
 
-ZIMAGE_REPOSITORY = "Disty0/Z-Image-Turbo-SDNQ-uint4-svd-r32"   # the build bench-lab tested on this PC
-ZIMAGE_STEPS = 9                                                # settings/image-models.json
+DIFFUSERS_MODEL_DICT = {                                        # builds, steps and guidance from mvs-sp's settings/image-models.json
+    "klein": {"repository": "Disty0/FLUX.2-klein-4B-SDNQ-4bit-dynamic", "pipeline": "Flux2KleinPipeline", "steps": 4, "guidance": 1.0},
+    "zimage": {"repository": "Disty0/Z-Image-Turbo-SDNQ-uint4-svd-r32", "pipeline": "ZImagePipeline", "steps": 9, "guidance": 0.0},
+}
 H3_SIZE_DICT = {"1344x768": "2720x1536", "768x1344": "1536x2720"}  # H3-Image draws at 4 megapixels or more (its settings in WanGP)
 WANGP_SETTINGS_DICT = {                                         # each model's own steps and sampler, from WanGP's defaults folder
     "qwen": {"model_type": "qwen_image_21_turbo_7B", "num_inference_steps": 8, "sample_solver": "qwen21_turbo"},
@@ -58,29 +62,45 @@ def _draw_with_wangp(picture_list: list[dict],
         print(f"{'drawn' if is_made else 'FAILED'} {picture['id']} in {time.time() - started:.0f} s", flush=True)
 
 
-def _draw_with_zimage(picture_list: list[dict],
-                      folder: Path,
-                      card_number: str) -> None:
-    """Draw every picture with Z-Image Turbo; only the part that works sits on the card."""
+def _draw_with_diffusers(picture_list: list[dict],
+                         model_name: str,
+                         folder: Path,
+                         card_number: str) -> None:
+    """Draw every picture with a model diffusers runs; only the part that works sits on the card."""
 
     os.environ.update({"CUDA_VISIBLE_DEVICES": card_number, "HF_HUB_OFFLINE": "1"})
     import diffusers  # noqa: PLC0415  the other models run without it, in WanGP's own environment
-    import sdnq  # noqa: PLC0415, F401  diffusers reads this 4-bit build only once it is loaded
+    import PIL.Image  # noqa: PLC0415
+    import sdnq  # noqa: PLC0415, F401  diffusers reads these 4-bit builds only once it is loaded
     import torch  # noqa: PLC0415  it reads the card's number when it is loaded
 
-    pipeline = diffusers.ZImagePipeline.from_pretrained(ZIMAGE_REPOSITORY, torch_dtype=torch.bfloat16)
+    model = DIFFUSERS_MODEL_DICT[model_name]
+    load_started = time.time()
+    pipeline = getattr(diffusers, model["pipeline"]).from_pretrained(model["repository"], torch_dtype=torch.bfloat16)
     pipeline.enable_model_cpu_offload()
+    load_seconds = round(time.time() - load_started, 1)
+
     for picture in picture_list:
+        torch.cuda.reset_peak_memory_stats()
         started = time.time()
         width, height = [int(side) for side in picture["size"].split("x")]
+        reference_dict = {}
+        if picture.get("reference") and model_name == "klein":
+            reference_dict["image"] = PIL.Image.open(folder / picture["reference"]).convert("RGB")
         drawn = pipeline(prompt=picture["prompt"],
                          width=width,
                          height=height,
-                         num_inference_steps=ZIMAGE_STEPS,
-                         guidance_scale=0.0,
-                         generator=torch.Generator("cpu").manual_seed(picture["seed"]))
-        drawn.images[0].save(folder / f"{picture['id']}-zimage.png")
-        print(f"drawn {picture['id']} in {time.time() - started:.0f} s", flush=True)
+                         num_inference_steps=model["steps"],
+                         guidance_scale=model["guidance"],
+                         generator=torch.Generator("cpu").manual_seed(picture["seed"]),
+                         **reference_dict)
+        drawn.images[0].save(folder / f"{picture['id']}-{model_name}.png")
+        seconds = round(time.time() - started, 1)
+        run_record = {"model": model_name, "id": picture["id"], "size": [width, height], "seed": picture["seed"], "seconds": seconds,
+                      "load_seconds": load_seconds, "peak_card_gb": round(torch.cuda.max_memory_allocated() / 1024 ** 3, 2)}
+        with (folder / "runs.jsonl").open("a", encoding="utf-8") as runs_file:
+            runs_file.write(json.dumps(run_record) + "\n")
+        print(f"drawn {picture['id']} in {seconds:.0f} s {json.dumps(run_record)}", flush=True)
 
 
 def main() -> None:
@@ -88,8 +108,8 @@ def main() -> None:
 
     folder, model_name, card_number = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3]
     picture_list = json.loads((folder / "pictures.json").read_text(encoding="utf-8"))
-    if model_name == "zimage":
-        _draw_with_zimage(picture_list=picture_list, folder=folder, card_number=card_number)
+    if model_name in DIFFUSERS_MODEL_DICT:
+        _draw_with_diffusers(picture_list=picture_list, model_name=model_name, folder=folder, card_number=card_number)
     else:
         _draw_with_wangp(picture_list=picture_list, model_name=model_name, folder=folder, card_number=card_number)
 
