@@ -168,7 +168,7 @@
   "scenes": [
     {
       "id": "s01-opening",
-      "title": "Opening: the singer's face on a sign, raised before the wall",
+      "title": "Opening: the singer's face on a raised sign",
       "titleIsDefault": true,
       "context": "The first seconds: the singer's face, the best-known song, the surprising fact and the name.",
       "turn": "from a song everybody knows, to the person behind it",
@@ -211,7 +211,7 @@
     },
     {
       "id": "s02-beginning",
-      "title": "Where the sense of right and wrong comes from, on carried signs",
+      "title": "Where the sense of right and wrong comes from",
       "titleIsDefault": true,
       "context": "Answers what the opening left open: where the singer comes from, and who said what is right.",
       "turn": "from the beginning, to a rule the singer keeps for life",
@@ -303,7 +303,7 @@
     },
     {
       "id": "s03-turning-point",
-      "title": "The turning point, on full screen photos that slide",
+      "title": "The turning point, on photos that slide",
       "titleIsDefault": true,
       "context": "Takes up what the childhood left open, and tells how the big thing began.",
       "turn": "from nobody, to somebody on a stage",
@@ -445,7 +445,7 @@
     },
     {
       "id": "s05-movement",
-      "title": "The person who brings the singer to the movement, on carried signs",
+      "title": "Who brings the singer to the movement",
       "titleIsDefault": true,
       "context": "Takes up what the success left open: whom the singer meets, and what this person asks.",
       "turn": "from a known singer, to somebody in the service of a movement",
@@ -580,7 +580,7 @@
     },
     {
       "id": "s07-danger",
-      "title": "The best moment, told step by step on full screen photos",
+      "title": "The best moment, told step by step",
       "titleIsDefault": true,
       "context": "The event a viewer tells to somebody else: what the singer risks for the cause, and how it ends.",
       "turn": "from safety, to a risk that is outlived",
@@ -935,9 +935,9 @@
     },
     {
       "id": "s10-death",
-      "title": "The death: one sign is set down, and the march goes on (only when the singer died)",
+      "title": "The death: one sign is set down",
       "titleIsDefault": true,
-      "context": "The last event of the life; only the closing question's own scene may follow.",
+      "context": "Only when the singer died: the last event of the life, and only the closing question's own scene may follow.",
       "turn": "from a singer who went on, to what the singer left behind",
       "template": "march_farewell",
       "data": {

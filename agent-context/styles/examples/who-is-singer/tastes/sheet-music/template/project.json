@@ -171,7 +171,7 @@
   "scenes": [
     {
       "id": "s01-opening",
-      "title": "Opening: the singer's face, then a sheet of music on which a hidden word comes up",
+      "title": "Opening: the singer's face on a sheet of music",
       "titleIsDefault": true,
       "context": "The first seconds: the singer's face, the name, the best-known song, and that there was a secret.",
       "turn": "from a loved song, to a singer with a secret",
@@ -466,7 +466,7 @@
     },
     {
       "id": "s04-own-record",
-      "title": "The singer's own record, over a free film on a TV",
+      "title": "The singer's own record, over a film on a TV",
       "titleIsDefault": true,
       "context": "The success was just told; now the viewer hears the singer's own voice for a moment.",
       "turn": "from a name, to a voice",
@@ -520,7 +520,7 @@
     },
     {
       "id": "s05-the-risk",
-      "title": "How the secret began, step by step on full screen photos",
+      "title": "How the secret began, step by step",
       "titleIsDefault": true,
       "context": "Takes up what the singer owed or wanted, and tells who asked for the secret work.",
       "turn": "from a star, to somebody with a secret",
@@ -685,7 +685,7 @@
     },
     {
       "id": "s06-the-secret",
-      "title": "The secret is told: the hidden lines come up on the sheet",
+      "title": "The secret is told: the hidden lines come up",
       "titleIsDefault": true,
       "context": "Nobody had noticed; now what was hidden, and what it did.",
       "turn": "from a risk, to what it was good for",
@@ -750,7 +750,7 @@
     },
     {
       "id": "s07-the-thanks",
-      "title": "How it was thanked, one full screen photo to a sentence",
+      "title": "How it was thanked, one photo to a sentence",
       "titleIsDefault": true,
       "context": "Takes up what the secret did, and tells who honoured the singer and who did not.",
       "turn": "from a hero, to somebody who is refused",
@@ -937,7 +937,7 @@
     },
     {
       "id": "s10-late-years",
-      "title": "The late years, one full screen photo to a sentence",
+      "title": "The late years, one photo to a sentence",
       "titleIsDefault": true,
       "context": "Takes up what the quote left open, and leads to the last work.",
       "turn": "from a loss, to a singer who goes on",
@@ -1013,9 +1013,9 @@
     },
     {
       "id": "s11-death",
-      "title": "The death: the portrait pales, and one line of the song is changed by hand (only when the singer died)",
+      "title": "The death: one line of the song is changed",
       "titleIsDefault": true,
-      "context": "The last event of the life; only the closing question's own scene may follow.",
+      "context": "Only when the singer died: the last event of the life, and only the closing question's own scene may follow.",
       "turn": "from a singer who sings to the end, to what stays of the song",
       "template": "sheet_farewell",
       "data": {

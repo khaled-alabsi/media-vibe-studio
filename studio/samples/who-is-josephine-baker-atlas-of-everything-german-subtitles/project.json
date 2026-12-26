@@ -1,0 +1,1238 @@
+{
+ "name": "Who is Josephine Baker (Atlas of Everything, German subtitles)",
+ "burnSubtitles": true,
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "taste": "sheet-music",
+ "tasteReason": "She was a singer who hid something: in the war her sheet music carried secret writing, so handwriting comes up between the staves of a sheet of music, and at the end one word of her own song is changed.",
+ "language": "en",
+ "style": "black",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "josephine-baker-longing-paris",
+ "musicRecordings": [
+  "resource:1926-i-wonder-where-my-baby-is.m4a"
+ ],
+ "thread": "As a child Josephine Baker watched Black homes burn in America and ran; she wanted a place that let her in, France did, she risked her life for it, and then she told America what it had refused her.",
+ "pictures": [
+  {
+   "file": "1930-nadar-portrait.jpg",
+   "prompt": "Josephine Baker, studio portrait, about 1930",
+   "credit": "Paul Nadar | Public domain | https://commons.wikimedia.org/wiki/File:Joséphine_Baker_-_photographie_Nadar.jpg"
+  },
+  {
+   "file": "1900s-child.jpg",
+   "prompt": "Josephine Baker as a small child",
+   "credit": "Public domain | https://commons.wikimedia.org/wiki/File:Joséphine_Baker_enfant_-_médaillon.jpg"
+  },
+  {
+   "file": "1903-eads-bridge-st-louis-crowd.jpg",
+   "prompt": "The Eads Bridge over the Mississippi in St. Louis, 1903",
+   "credit": "Public domain | https://commons.wikimedia.org/wiki/File:Pedestrian_and_trolley_traffic_on_Eads_Bridge_during_1903_flood.jpg"
+  },
+  {
+   "file": "1917-fire.jpg",
+   "prompt": "The fire in East St. Louis, July 1917",
+   "credit": "Underwood and Underwood | Public domain | https://commons.wikimedia.org/wiki/File:Fire_near_the_East_St._Louis_Public_Library_during_the_1917_race_riot.jpg"
+  },
+  {
+   "file": "1958-finland-portrait-2.jpg",
+   "prompt": "Josephine Baker talking, Finland 1958",
+   "credit": "V. K. Hietanen, JOKA | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Josephine_Baker,_the_French_vedette,_in_1958_(JOKAVKH2D05-3).tif"
+  },
+  {
+   "file": "1925-new-york.jpg",
+   "prompt": "A street in New York under the elevated railway, 1920s",
+   "credit": "Nationaal Archief, Spaarnestad Photo | Public domain | https://commons.wikimedia.org/wiki/File:New_York,_Verenigde_Staten_van_Noord-Amerika_(VS),_SFA002006186.jpg"
+  },
+  {
+   "file": "1927-with-cigarette.jpg",
+   "prompt": "Josephine Baker in Paris, 1927",
+   "credit": "Nationaal Archief, Spaarnestad Photo | Public domain | https://commons.wikimedia.org/wiki/File:Josephine_Baker,_de_ster_van_de_'Folies_Bergeres'_in_Parijs,_met_sigaret,_SFA022000126.jpg"
+  },
+  {
+   "file": "1933-helsinki-arrival.jpg",
+   "prompt": "Josephine Baker walking along a train, Helsinki 1933",
+   "credit": "Aarne Pietinen Oy, Finnish Heritage Agency | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Varieteetaiteilija_Josephine_Baker_seurueineen_tulossa_(HK19670603-11092).tif"
+  },
+  {
+   "file": "1927-paris-laughing.jpg",
+   "prompt": "Josephine Baker laughing, Paris 1927",
+   "credit": "Agence Meurisse | Public domain | https://commons.wikimedia.org/wiki/File:Mistinguett_-_Josephine_Baker,_1927.jpg"
+  },
+  {
+   "file": "1928-the-hague-film.mp4",
+   "prompt": "Josephine Baker arrives in The Hague, newsreel, 1928",
+   "credit": "Polygoon-Profilti, Netherlands Institute for Sound and Vision | CC BY-SA 3.0 NL | https://commons.wikimedia.org/wiki/File:Aankomst_Josephine_Baker-524881.ogv"
+  },
+  {
+   "file": "1926-i-wonder-where-my-baby-is.m4a",
+   "prompt": "I Wonder Where My Baby Is Tonight, sung by Josephine Baker, 1926",
+   "credit": "Songwriters Walter Donaldson and Gus Kahn | Public Domain Mark | https://archive.org/details/josephine-baker-i-wonder-where-my-baby-is"
+  },
+  {
+   "file": "1940-paris-barricades-4x.jpg",
+   "prompt": "French soldiers at a barricade in Paris, 1940",
+   "credit": "U.S. War Department film | Public domain | https://commons.wikimedia.org/wiki/File:French_troops_barricades_paris_1940.png"
+  },
+  {
+   "file": "1936-tour-de-france-start.jpg",
+   "prompt": "Josephine Baker at the start of the Tour de France, 1936",
+   "credit": "Nationaal Archief | Public domain | https://commons.wikimedia.org/wiki/File:Josephine_Baker_bij_de_start_van_de_Tour_de_France._1936.jpg"
+  },
+  {
+   "file": "1936-collecting-at-les-halles.jpg",
+   "prompt": "Josephine Baker among workers of the Paris market Les Halles, 1936",
+   "credit": "Paris-Soir | Public domain | https://commons.wikimedia.org/wiki/File:Joséphine_Baker_quête_aux_Halles.jpg"
+  },
+  {
+   "file": "1940-german-guard-close.jpg",
+   "prompt": "A German guard at the Hôtel des Invalides, Paris 1940",
+   "credit": "Atlantic Photo, Nationaal Archief | CC0 | https://commons.wikimedia.org/wiki/File:Duitse_wachtpost_bij_de_ingangspoort_van_het_Hotel_des_Invalides_te_Parijs,_Bestanddeelnr_31043_002.tif"
+  },
+  {
+   "file": "1945-lisbon-boats-only.jpg",
+   "prompt": "Boats in the harbour of Lisbon, 1940s",
+   "credit": "Toni Frissell, Library of Congress | Public domain | https://commons.wikimedia.org/wiki/File:Toni_Frissell,_tourist_photographing_boats_in_Lisbon_cph.3g12113.jpg"
+  },
+  {
+   "file": "1928-the-hague-station.jpg",
+   "prompt": "Josephine Baker surrounded by men on a station platform, 1928",
+   "credit": "Nationaal Archief, Spaarnestad Photo | Public domain | https://commons.wikimedia.org/wiki/File:Josephine_Baker_bij_aankomst_op_het_station_van_Den_Haag,_SFA022000115.jpg"
+  },
+  {
+   "file": "1950-rotterdam-suitcases.jpg",
+   "prompt": "Josephine Baker steps off a train beside her suitcases, 1950",
+   "credit": "Jack de Nijs, Anefo | CC0 | https://commons.wikimedia.org/wiki/File:Aankomst_Josephine_Baker_Rotterdam,_Bestanddeelnr_903-8559.jpg"
+  },
+  {
+   "file": "1954-piano.jpg",
+   "prompt": "Josephine Baker over sheet music at a grand piano, 1954",
+   "credit": "Daan Noske, Anefo | CC0 | https://commons.wikimedia.org/wiki/File:Josephine_Baker_in_Amsterdam,_Bestanddeelnr_906-3468.jpg"
+  },
+  {
+   "file": "1946-free-france-medal-4x.jpg",
+   "prompt": "Josephine Baker's medal for the volunteers of Free France, on its certificate",
+   "credit": "JoJan | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Josephine_Baker_-_Milandes_038.jpg"
+  },
+  {
+   "file": "1951-stork-club-entrance-4x.jpg",
+   "prompt": "The door of the Stork Club, New York, October 1951",
+   "credit": "The New York Age | Public domain | https://commons.wikimedia.org/wiki/File:Stork_Club_pickets_1951.jpg"
+  },
+  {
+   "file": "1931-comic-costume.jpg",
+   "prompt": "Josephine Baker in a stage costume with big sleeves, 1931",
+   "credit": "Agence Rol | Public domain | https://commons.wikimedia.org/wiki/File:Joséphine_Baker_-_btv1b532407856.jpg"
+  },
+  {
+   "file": "2009-chateau-les-milandes.jpg",
+   "prompt": "Josephine Baker's castle, Les Milandes",
+   "credit": "Amanda Read | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Chateau_Les_Milandes.jpg"
+  },
+  {
+   "file": "1959-rotterdam-ten-children-1.jpg",
+   "prompt": "Josephine Baker with ten of her children, 1959",
+   "credit": "Herbert Behrens, Anefo | CC0 | https://commons.wikimedia.org/wiki/File:Josephine_Baker_met_haar_10_kinderen_bezoekt_Rotterdam,_Bestanddeelnr_910-5757.jpg"
+  },
+  {
+   "file": "1961-milandes-portrait-1.jpg",
+   "prompt": "Josephine Baker, close portrait, 1961",
+   "credit": "Jack de Nijs, Anefo | CC0 | https://commons.wikimedia.org/wiki/File:Josephine_Baker_in_Kasteel_Les_Milandes_Portret_J_B,_Bestanddeelnr_912-6499.jpg"
+  },
+  {
+   "file": "1969-schiphol-arrival.jpg",
+   "prompt": "Josephine Baker at an airport, 1969",
+   "credit": "Eric Koch, Anefo | CC0 | https://commons.wikimedia.org/wiki/File:Franse_zangeres_Josephine_Baker_arriveert_op_Schiphol,_Bestanddeelnr_922-7781.jpg"
+  },
+  {
+   "file": "1956-grace-kelly-close.jpg",
+   "prompt": "Grace Kelly, January 1956",
+   "credit": "Los Angeles Times | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Grace_Kelly_1956_crop.jpg"
+  },
+  {
+   "file": "1969-spain.jpg",
+   "prompt": "Josephine Baker with her children, 1969",
+   "credit": "Anefo | CC0 | https://commons.wikimedia.org/wiki/File:Josephine_Baker_met_pleegkinderen_op_vakantie_in_Spanje,_Bestanddeelnr_922-6298.jpg"
+  },
+  {
+   "file": "1960-amsterdam-night-show.jpg",
+   "prompt": "Josephine Baker singing on stage, 1960",
+   "credit": "Harry Pot, Anefo | CC0 | https://commons.wikimedia.org/wiki/File:Nachtoptreden_van_Josephine_Baker_in_het_Citytheater_te_Amsterdam,_Bestanddeelnr_911-7658.jpg"
+  },
+  {
+   "file": "1954-calm.jpg",
+   "prompt": "Josephine Baker, calm portrait, 1954",
+   "credit": "Daan Noske, Anefo | CC0 | https://commons.wikimedia.org/wiki/File:Josephine_Baker_in_Amsterdam,_Bestanddeelnr_906-3496.jpg"
+  },
+  {
+   "file": "1972-helsinki-1.jpg",
+   "prompt": "Josephine Baker laughing, Helsinki 1972",
+   "credit": "JOKA, Finnish press archive | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Josephine_Baker_in_Helsinki_1972_(JOKAHBL3F_C25-1).tif"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Josephine Baker's face",
+   "titleIsDefault": true,
+   "context": "The first seconds: her face, her name, the song she is known for, and the secret in her sheet music.",
+   "turn": "from a loved song, to a singer with a secret",
+   "template": "sheet_secret",
+   "data": {
+    "src": "resource:1930-nadar-portrait.jpg",
+    "title": "J'ai deux amours",
+    "name": "Josephine Baker",
+    "secrets": [
+     {
+      "id": "secret",
+      "text": "secrets"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Josephine Baker sang J'ai deux amours, a song of two loves, her country and Paris.",
+     "subtitle": "Josephine Baker sang „J'ai deux amours“, ein Lied von zwei Lieben: ihrem Land und Paris.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.08
+      },
+      {
+       "action": "title",
+       "targets": [],
+       "at": 0.33
+      }
+     ]
+    },
+    {
+     "words": "In the war, her sheet music carried secrets.",
+     "subtitle": "Im Krieg trugen ihre Notenblätter Geheimnisse.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "sang J'ai deux amours"
+     },
+     "events": [
+      {
+       "action": "reveal",
+       "targets": [
+        "secret"
+       ],
+       "at": 0.68
+      }
+     ],
+     "hold": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s02-glow",
+   "title": "The glow over the river",
+   "titleIsDefault": true,
+   "context": "She carried secrets, and the viewer wonders why a singer would do that; now the night that made her run.",
+   "turn": "from a poor child in St. Louis, to a girl who runs",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "child",
+      "kind": "photo",
+      "src": "resource:1900s-child.jpg",
+      "y": 0.35
+     },
+     {
+      "id": "river",
+      "kind": "photo",
+      "src": "resource:1903-eads-bridge-st-louis-crowd.jpg",
+      "x": 0.45
+     },
+     {
+      "id": "fire",
+      "kind": "photo",
+      "src": "resource:1917-fire.jpg",
+      "x": 0.5
+     },
+     {
+      "id": "speaking",
+      "kind": "photo",
+      "src": "resource:1958-finland-portrait-2.jpg",
+      "x": 0.72,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "born",
+      "text": "1906"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In nineteen oh six, she was born poor, in St. Louis.",
+     "subtitle": "1906 kam sie in St. Louis zur Welt, in Armut.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "carried secrets"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "child"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "born"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "At eleven, she saw a glow over the river. White mobs were burning Black homes. She said later that this sight had made her run.",
+     "subtitle": "Mit elf sah sie einen Feuerschein über dem Fluss. Weiße Banden brannten Häuser von Schwarzen nieder. Dieser Anblick, sagte sie später, habe sie davonlaufen lassen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "in St. Louis"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "river"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "speaking"
+       ],
+       "at": 0.66
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-paris",
+   "title": "From New York to Paris",
+   "titleIsDefault": true,
+   "context": "She ran, and the viewer wonders where she could run to; now New York, the train in France, and the revue in Paris.",
+   "turn": "from a girl who runs, to a star of Paris",
+   "template": "tour_photos",
+   "data": {
+    "genre": "soul",
+    "stops": [
+     {
+      "id": "new-york",
+      "src": "resource:1925-new-york.jpg",
+      "place": "New York",
+      "from": {
+       "x": 0.35,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.6,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "hired",
+      "src": "resource:1927-with-cigarette.jpg",
+      "place": "Paris",
+      "from": {
+       "x": 0.55,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.45
+      }
+     },
+     {
+      "id": "train",
+      "src": "resource:1933-helsinki-arrival.jpg",
+      "from": {
+       "x": 0.35,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "comic",
+      "src": "resource:1931-comic-costume.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "star",
+      "src": "resource:1927-paris-laughing.jpg",
+      "from": {
+       "x": 0.45,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.4
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Dancing brought her to New York. A revue of Black American dancers brought her to Paris.",
+     "subtitle": "Das Tanzen brachte sie nach New York. Eine Revue mit schwarzen Tänzern aus Amerika brachte sie nach Paris.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "made her run"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "new-york"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "hired"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "On the train in France, she could sit where she liked.",
+     "subtitle": "Im Zug in Frankreich durfte sie sitzen, wo sie wollte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Black American dancers"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "train"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In that revue, La Revue Nègre, she was the comic dancer. At nineteen, she was a star.",
+     "subtitle": "In dieser Revue, „La Revue Nègre“, war sie die komische Tänzerin. Mit neunzehn war sie ein Star.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she could sit where she liked"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "comic"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "star"
+       ],
+       "at": 0.66
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-her-record",
+   "title": "Her own record",
+   "titleIsDefault": true,
+   "context": "Paris had made her a star at nineteen; now she stays, and the viewer hears her own voice.",
+   "turn": "from a star of one revue, to a voice on a record",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1928-the-hague-film.mp4",
+    "recording_width": 960,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 105.8,
+    "speed": 1,
+    "film_sound": false
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "So she stayed in Paris, and she recorded this love song in nineteen twenty-six.",
+     "subtitle": "Also blieb sie in Paris, und 1926 nahm sie dieses Liebeslied auf.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "she was a star"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "I wonder where my baby is tonight.",
+     "subtitle": "„Ich frage mich, wo mein Liebster heute Nacht ist.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "this love song"
+     },
+     "recording": "resource:1926-i-wonder-where-my-baby-is.m4a@105.8-109.4",
+     "events": [
+      {
+       "action": "clear",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 2.4
+    }
+   ]
+  },
+  {
+   "id": "s05-captain",
+   "title": "The captain and the border",
+   "titleIsDefault": true,
+   "context": "France had given her a stage and a home, and the viewer wonders what she would give for it; now the war and the captain who asks her.",
+   "turn": "from a star, to a spy at the border",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "war",
+      "kind": "photo",
+      "src": "resource:1940-paris-barricades-4x.jpg",
+      "x": 0.62
+     },
+     {
+      "id": "asked",
+      "kind": "photo",
+      "src": "resource:1936-tour-de-france-start.jpg",
+      "x": 0.8,
+      "y": 0.4
+     },
+     {
+      "id": "people",
+      "kind": "photo",
+      "src": "resource:1936-collecting-at-les-halles.jpg",
+      "x": 0.42,
+      "y": 0.35
+     },
+     {
+      "id": "guard",
+      "kind": "photo",
+      "src": "resource:1940-german-guard-close.jpg"
+     },
+     {
+      "id": "lisbon",
+      "kind": "photo",
+      "src": "resource:1945-lisbon-boats-only.jpg",
+      "x": 0.35
+     },
+     {
+      "id": "officials",
+      "kind": "photo",
+      "src": "resource:1928-the-hague-station.jpg",
+      "x": 0.52
+     },
+     {
+      "id": "luggage",
+      "kind": "photo",
+      "src": "resource:1950-rotterdam-suitcases.jpg",
+      "x": 0.62,
+      "y": 0.6
+     }
+    ],
+    "texts": [
+     {
+      "id": "year",
+      "text": "1939"
+     },
+     {
+      "id": "place",
+      "text": "Lisbon"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In nineteen thirty-nine, France was at war. Captain Abtey asked the star to be a spy. She answered him.",
+     "subtitle": "1939 war Frankreich im Krieg. Hauptmann Abtey bat den Star, als Spionin zu arbeiten. Sie antwortete ihm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "my baby"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "war"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "year"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "asked"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "\"The people of Paris have given me everything. I am ready, captain, to give them my life.\"",
+     "subtitle": "„Die Menschen von Paris haben mir alles gegeben. Ich bin bereit, Hauptmann, ihnen mein Leben zu geben.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "She answered him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "people"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The Germans took Paris. As if on tour, she carried secret reports to Lisbon.",
+     "subtitle": "Die Deutschen nahmen Paris ein. Wie auf einer Tournee brachte sie geheime Berichte nach Lissabon.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I am ready, captain"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "guard"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "lisbon"
+       ],
+       "at": 0.62
+      },
+      {
+       "action": "text",
+       "targets": [
+        "place"
+       ],
+       "at": 0.84
+      }
+     ]
+    },
+    {
+     "words": "At the border, officials gathered round the star. Nobody searched her luggage.",
+     "subtitle": "An der Grenze drängten sich die Beamten um den Star. Niemand durchsuchte das Gepäck.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "As if on tour"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "officials"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "luggage"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-hidden-ink",
+   "title": "The hidden ink",
+   "titleIsDefault": true,
+   "context": "Nobody had searched her luggage, and the viewer wonders what they missed; now what stood on her music.",
+   "turn": "from a promise, to secrets that reach London",
+   "template": "sheet_secret",
+   "data": {
+    "src": "resource:1954-piano.jpg",
+    "secrets": [
+     {
+      "id": "airfields",
+      "text": "airfields"
+     },
+     {
+      "id": "agents",
+      "text": "German agents"
+     },
+     {
+      "id": "london",
+      "text": "to London"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "The captain later wrote that airfields and German agents stood on her music in invisible ink. The reports reached London.",
+     "subtitle": "Der Hauptmann schrieb später, auf ihren Noten hätten in Geheimtinte Flugplätze und deutsche Agenten gestanden. Die Berichte erreichten London.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Nobody searched her luggage"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.03
+      },
+      {
+       "action": "reveal",
+       "targets": [
+        "airfields"
+       ],
+       "at": 0.26
+      },
+      {
+       "action": "reveal",
+       "targets": [
+        "agents"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "reveal",
+       "targets": [
+        "london"
+       ],
+       "at": 0.88
+      }
+     ],
+     "hold": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s07-stork-club",
+   "title": "The Stork Club",
+   "titleIsDefault": true,
+   "context": "The secrets had reached London, and the viewer wonders how her two countries would thank her; now France's medals and America's closed door.",
+   "turn": "from a hero of France, to a guest nobody serves",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1946-free-france-medal-4x.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1951-stork-club-entrance-4x.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "medal",
+      "x": 0.14,
+      "y": 0.42,
+      "w": 0.7,
+      "h": 0.46,
+      "named_by": "medals"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "France honoured her with medals.",
+     "subtitle": "Frankreich verlieh ihr Orden.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "reached London"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "medal"
+       ],
+       "at": 0.45,
+       "seconds": 1.8
+      }
+     ]
+    },
+    {
+     "words": "But the Stork Club in New York often refused Black guests. She waited an hour for her food.",
+     "subtitle": "Doch der Stork Club in New York wies schwarze Gäste oft ab. Sie wartete eine Stunde auf ihr Essen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "with medals"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s08-children",
+   "title": "The twelve children",
+   "titleIsDefault": true,
+   "context": "A New York club had kept her waiting, and the viewer wonders where everybody would be let in; now the home she opens to children of the whole world.",
+   "turn": "from one who was shut out, to one who lets everybody in",
+   "template": "tour_photos",
+   "data": {
+    "genre": "soul",
+    "stops": [
+     {
+      "id": "castle",
+      "src": "resource:2009-chateau-les-milandes.jpg",
+      "place": "Les Milandes",
+      "from": {
+       "x": 0.4,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "children",
+      "src": "resource:1959-rotterdam-ten-children-1.jpg",
+      "from": {
+       "x": 0.42,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "At her castle in France, she adopted twelve children of many races. They were to show that racial hate is not natural.",
+     "subtitle": "In ihrem Schloss in Frankreich adoptierte sie zwölf Kinder aus vielen Ländern der Welt. Die Kinder sollten zeigen, dass Rassenhass nicht natürlich ist.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "refused Black guests"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "castle"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "children"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s09-words",
+   "title": "Her words",
+   "titleIsDefault": true,
+   "context": "Her family was to show that hate is not natural, and the viewer wonders whether America would hear it; now she tells it herself in Washington.",
+   "turn": "from a guest who was refused, to a voice the crowd listens to",
+   "template": "sheet_quote",
+   "data": {
+    "src": "resource:1961-milandes-portrait-1.jpg",
+    "lines": [
+     "I could not walk",
+     "into a hotel in America",
+     "and get a cup of coffee,",
+     "and that made me mad."
+    ],
+    "who": "Josephine Baker"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In nineteen sixty-three, at the March on Washington, she said what America had refused her.",
+     "subtitle": "1963 sagte sie beim Marsch auf Washington, was Amerika ihr verweigert hatte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "racial hate"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "\"I could not walk into a hotel in America and get a cup of coffee, and that made me mad.\"",
+     "subtitle": "„Ich konnte in Amerika nicht in ein Hotel gehen und eine Tasse Kaffee bekommen, und das machte mich wütend.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "what America had refused her"
+     },
+     "events": [
+      {
+       "action": "write",
+       "targets": [
+        "words"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "write",
+       "targets": [
+        "who"
+       ],
+       "at": 0.6
+      }
+     ],
+     "hold": 2.2
+    }
+   ]
+  },
+  {
+   "id": "s10-castle",
+   "title": "The castle and the friend",
+   "titleIsDefault": true,
+   "context": "She had told America what it refused her, and the viewer wonders who would take her in; now the lost castle, the friend, and the last show.",
+   "turn": "from a castle that is lost, to a singer who sings on",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1969-schiphol-arrival.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1956-grace-kelly-close.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1969-spain.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1960-amsterdam-night-show.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "year",
+      "x": 0.33,
+      "y": 0.24,
+      "w": 0.22,
+      "h": 0.22,
+      "person": true,
+      "note": "1969"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Six years later, she lost the castle, since it cost more than she earned.",
+     "subtitle": "Sechs Jahre später verlor sie das Schloss, denn es kostete mehr, als sie verdiente.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "walk into a hotel"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "year"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "At the Stork Club, Grace Kelly had seen her wait.",
+     "subtitle": "Im Stork Club hatte Grace Kelly sie warten sehen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she lost the castle"
+     },
+     "events": []
+    },
+    {
+     "words": "As Princess of Monaco, she now gave the family a home.",
+     "subtitle": "Nun war Grace Kelly Fürstin von Monaco und gab der Familie ein Zuhause.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Grace Kelly"
+     },
+     "events": []
+    },
+    {
+     "words": "Josephine went on singing. In nineteen seventy-five, she starred in Joséphine, a Paris show of her life.",
+     "subtitle": "Josephine sang weiter. 1975 war sie der Star von „Joséphine“, einer Pariser Show über ihr Leben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a home"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s11-death",
+   "title": "Her death",
+   "titleIsDefault": true,
+   "context": "She was on a Paris stage again with her own life; now she dies days later and leaves a song with other words.",
+   "turn": "from a woman who sings to the end, to a song with other words",
+   "template": "sheet_farewell",
+   "data": {
+    "src": "resource:1954-calm.jpg",
+    "name": "Josephine Baker",
+    "born": 1906,
+    "died": 1975,
+    "song": {
+     "text": "My country and Paris",
+     "out": "and",
+     "in": "is"
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Days later, she died of a stroke. She left behind her children, and J'ai deux amours. She had changed its words.",
+     "subtitle": "Tage später starb sie an einem Schlaganfall. Sie hinterließ ihre Kinder und „J'ai deux amours“. Den Text des Liedes hatte sie geändert.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she starred in Joséphine"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "song",
+       "targets": [],
+       "at": 0.56
+      },
+      {
+       "action": "strike",
+       "targets": [],
+       "at": 0.86
+      }
+     ]
+    },
+    {
+     "words": "\"My country is Paris.\"",
+     "subtitle": "„Mein Land ist Paris.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "She had changed its words"
+     },
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.4
+      }
+     ],
+     "hold": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s12-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "Her song had named Paris her country; after a pause over a new photo of her, the video asks the viewer about a place of their own.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1972-helsinki-1.jpg",
+    "face": {
+     "x": 0.36,
+     "y": 0.18,
+     "w": 0.36,
+     "h": 0.33
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Where did you feel welcome for the first time?",
+     "subtitle": "Wo hast du dich zum ersten Mal willkommen gefühlt?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.2
+    }
+   ]
+  }
+ ]
+}
