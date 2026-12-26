@@ -1040,7 +1040,7 @@ you found: the scene, the old words, what was wrong, the new words.
   the script, scene by scene, one by one. It reads each sentence alone, up to its full stop, as a listener who cannot see
   the text, and refuses as `major` one that sounds unfinished. Every fix it writes keeps
   the script inside the style's length (about 2.2 words a second for the whole narration, its pauses included, then the
-  recordings added; a Short's narration stays under about 170 s): a fix that adds words
+  recordings added; a Short's narration stays under about 170 s, which 320 words in 22 lines already fill): a fix that adds words
   names the event it cuts to pay for them, the one with the lowest score first. **Why:** two
   rounds of this check on singer Shorts wrote fixes that together added 60 words to scripts already near 180 seconds,
   and each round's rewrite came back with new faults from the cuts made blind. The rules it checks: at most one number to a
