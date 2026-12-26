@@ -14,6 +14,7 @@ const SEARCH_WORDS = {
   duel_rows: "compare, comparison, duel",
   duel_poster: "what if, fight, fighters, versus",
   duel_files: "what if, fight, fighter facts",
+  duel_fight: "what if, fight, 3d, attack",
   duel_strip: "what if, fight, comic panels",
   duel_verdict: "what if, fight, winner",
   compare: "comparison, side by side",

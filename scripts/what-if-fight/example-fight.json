@@ -1,0 +1,7 @@
+{
+  "blows": [
+    {"id": "jab", "by": "tower", "attack": "jab", "answer": "duck", "camera": "side", "slow": true},
+    {"id": "kick", "by": "sparrow", "attack": "low_kick", "answer": "take_leg", "camera": "low",
+     "impact_camera": "leg", "after_camera": "orbit", "slow": true}
+  ]
+}

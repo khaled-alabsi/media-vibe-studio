@@ -1256,7 +1256,8 @@ def test_every_agenda_look_fills_a_tall_frame_with_its_own_picture_and_names_a_p
 
 
 TALL_MIN_WORD_PX = 44                                         # the smallest words a phone reads, as drawn on the screen
-EXAMPLE_LAST_EXTRA_S = 2.0                                    # a wall of records zooms out for 3.3 s after its last song, and refuses a shorter end
+EXAMPLE_SENTENCE_S = 3.0                                      # as long as a short spoken sentence: a farewell refuses its next photo before the first has gone, and a quote measured sooner is still coming in
+EXAMPLE_LAST_EXTRA_S = 2.0                                  # a wall of records zooms out for 3.3 s after its last song, and refuses a shorter end
 WORKER_DRAWN_TEMPLATES = {"motion"}                           # laid out by a worker for the frame it is told
 WIDE_ONLY_TEMPLATES = {"screen_recording", "lineup", "breakdown", "process_path", "board_path", "pc_build", "bar_panels", "hardware_stack", "score_screen", "retro_dialogue"}                  # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
 OWN_TITLE_IDS = {"chalkboard": "title", "arcade_machine": "title", "stat_blocks": "heading"}   # they write their title themselves
@@ -1266,7 +1267,7 @@ WHOLE_FRAME_TEMPLATES = {"face_tour", "place_dive"}
 
 
 def _build_example_spec(template: str) -> tuple[dict, list[dict]]:
-    """A scene of `template`'s contract example, one animation per animation its events name, and its animations."""
+    """A scene of `template`'s contract example, and its animations: every one up to the last that has an event."""
 
     example = web_template_contract_service.load_web_template_contracts()[template].example
     animation_number_list = sorted({event["animation"] for event in example["events"]})
@@ -1275,8 +1276,8 @@ def _build_example_spec(template: str) -> tuple[dict, list[dict]]:
                       for number in animation_number_list]
     spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": example["data"],
             "animations": animation_spec_list}
-    animations = [{"index": number, "start": AGENDA_ANIMATION_S * 2 * (number - 1), "end": AGENDA_ANIMATION_S * 2 * number}
-             for number in range(1, len(animation_spec_list) + 1)]
+    animations = [{"index": number, "start": EXAMPLE_SENTENCE_S * (number - 1), "end": EXAMPLE_SENTENCE_S * number}
+             for number in range(1, animation_number_list[-1] + 1)]
     animations[-1]["end"] += EXAMPLE_LAST_EXTRA_S
 
     return spec, animations
@@ -1339,6 +1340,18 @@ def test_every_web_template_fills_a_tall_frame_beside_the_presenter_with_words_a
                            - WIDE_ONLY_TEMPLATES)
     for name, passed, detail in _check_tall_templates(template_list=template_list, render_scene=_render_web_scene):
         harness.check(name, passed, detail)
+
+
+def test_the_scene_of_an_example_holds_the_sentence_that_has_no_event_of_its_own_defect():
+    # Defect: a farewell's example shows something in its first and its third sentence and nothing in the second. Its test scene
+    # had one sentence for each with an event, two in all, so the third did not exist and the tool was never drawn.
+    # Fix: the scene has every sentence up to the last one with an event.
+    for template in ("train_farewell", "poker_place"):
+        spec, animations = _build_example_spec(template=template)
+        event_number_list = [animation["animation"] for animation in spec["animations"]]
+        index_list = [animation["index"] for animation in animations]
+        harness.check(f"{template}: the scene has each sentence up to its last event", index_list == list(range(1, max(event_number_list) + 1)),
+                      f"{index_list} for events in {event_number_list}")
 
 
 def test_a_tall_template_whose_render_fails_is_one_failed_check_and_the_others_are_still_checked_defect():

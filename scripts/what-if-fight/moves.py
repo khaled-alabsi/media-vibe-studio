@@ -1,0 +1,218 @@
+"""The blows of the fight as poses in time. A blow is an attack (who swings what at which part) and the other's answer to
+it, each a few key poses; between two keys every number eases from one to the next. Every clip starts and ends on the
+ready stance, so any blow can follow any other."""
+
+from __future__ import annotations
+
+import math
+
+from shapes import smooth
+
+STANCE_PERIOD_S = 4.0          # the ready stance repeats after this long
+BLEND_IN_S = 0.3               # a clip leaves the stance's bounce this fast
+BLEND_OUT_S = 0.45             # and takes it up again this long before its end
+
+# every number a pose holds, all 0 in the ready stance:
+# f, s, h: the hips forward (to the other), to the side, up (metres); twist: the pelvis turned (degrees); bend, side_bend:
+# the back bent forward, to the side; head_turn, nod, tilt: the neck; lead_f, lead_s, lead_up and rear_*: the two feet;
+# punch_l, punch_r: how far an arm is straightened at its target; arm_l, arm_r: an upper arm raised (negative) or dropped;
+# drive: how much of the distance to the target the attacker steps; chamber: the kicking knee drawn up; kick: the foot
+# sent to its target; flinch: how much of the hit reaction of the motion library
+
+GUARD_ARM = -25                # both upper arms raised by this many degrees: it undoes the fighters' forward lean
+
+
+def _keys(*key_list: tuple) -> list:
+
+    return [(at, dict(pose)) for at, pose in key_list]
+
+
+# An attack: its length and the second its blow arrives, the limb, the part aimed at and the attacker's key poses.
+ATTACKS = {
+    # the lead hand, straight
+    "jab": {"length": 1.6, "contact": 0.55, "limb": ("hand", "l"), "target": "head", "keys": _keys(
+        (0.0, {}), (0.25, {"twist": -6, "h": -0.03, "drive": 0.1}),
+        (0.55, {"punch_l": 1.0, "twist": 14, "bend": 8, "drive": 1.0, "lead_f": 0.12, "lead_up": 0.01}),
+        (0.72, {"punch_l": 0.95, "twist": 12, "bend": 7, "drive": 1.0, "lead_f": 0.12}),
+        (1.1, {"drive": 0.25, "twist": -3}), (1.6, {}))},
+    # the rear hand, straight, with the hips behind it
+    "cross": {"length": 1.8, "contact": 0.68, "limb": ("hand", "r"), "target": "head", "keys": _keys(
+        (0.0, {}), (0.35, {"twist": -22, "h": -0.06, "arm_r": 8, "drive": 0.1}),
+        (0.68, {"punch_r": 1.0, "twist": 30, "bend": 12, "drive": 1.0, "lead_f": 0.14, "rear_up": 0.02}),
+        (0.86, {"punch_r": 0.95, "twist": 34, "bend": 14, "drive": 1.0, "lead_f": 0.14}),
+        (1.3, {"drive": 0.25, "twist": 6}), (1.8, {}))},
+    # three quick straight hands, the last one the hardest
+    "chain": {"length": 1.9, "contact": 1.05, "limb": ("hand", "l"), "target": "head", "keys": _keys(
+        (0.0, {}), (0.2, {"drive": 0.3, "twist": -6}),
+        (0.45, {"punch_l": 1.0, "twist": 12, "drive": 0.8, "lead_f": 0.1}),
+        (0.75, {"punch_r": 1.0, "twist": -12, "drive": 0.9, "lead_f": 0.12}),
+        (1.05, {"punch_l": 1.0, "twist": 16, "bend": 9, "drive": 1.0, "lead_f": 0.14}),
+        (1.45, {"drive": 0.2}), (1.9, {}))},
+    # the rear hand up under the chin, from a dip
+    "uppercut": {"length": 1.9, "contact": 0.75, "limb": ("hand", "r"), "target": "chin", "keys": _keys(
+        (0.0, {}), (0.42, {"h": -0.2, "bend": 20, "twist": -20, "arm_r": 40, "drive": 0.6}),
+        (0.75, {"punch_r": 0.9, "h": 0.02, "twist": 24, "bend": -4, "drive": 1.0, "lead_f": 0.12}),
+        (0.95, {"punch_r": 0.6, "h": 0.04, "twist": 26, "bend": -6, "drive": 0.9, "arm_r": -20}),
+        (1.4, {"drive": 0.2}), (1.9, {}))},
+    # the rear hand into the ribs, dropped low
+    "body": {"length": 1.8, "contact": 0.7, "limb": ("hand", "r"), "target": "belly", "keys": _keys(
+        (0.0, {}), (0.38, {"h": -0.2, "bend": 16, "twist": -20, "drive": 0.3}),
+        (0.7, {"punch_r": 1.0, "h": -0.2, "twist": 30, "bend": 24, "drive": 1.0, "lead_f": 0.16}),
+        (0.9, {"punch_r": 0.9, "h": -0.18, "twist": 30, "bend": 22, "drive": 1.0, "lead_f": 0.16}),
+        (1.35, {"drive": 0.2}), (1.8, {}))},
+    # the rear foot low into the shin
+    "low_kick": {"length": 1.7, "contact": 0.6, "limb": ("foot", "r"), "target": "shin", "chamber_at": 0.34, "keys": _keys(
+        (0.0, {}), (0.3, {"chamber": 1.0, "twist": -14, "bend": 2, "drive": 0.4, "h": -0.02}),
+        (0.6, {"kick": 1.0, "twist": 32, "bend": -8, "drive": 1.0, "head_turn": -22, "arm_r": 26, "arm_l": -8}),
+        (0.72, {"kick": 1.0, "twist": 36, "bend": -9, "drive": 1.0, "head_turn": -22, "arm_r": 26}),
+        (1.05, {"chamber": 0.8, "drive": 0.4, "twist": 8}), (1.3, {}), (1.7, {}))},
+    # the lead foot sideways into the thigh, to stop the other coming in
+    "side_kick": {"length": 1.8, "contact": 0.65, "limb": ("foot", "l"), "target": "thigh", "chamber_at": 0.5, "keys": _keys(
+        (0.0, {}), (0.35, {"chamber": 1.0, "twist": 30, "bend": -6, "drive": 0.4}),
+        (0.65, {"kick": 1.0, "twist": 62, "bend": -14, "drive": 1.0, "head_turn": -40, "arm_l": 14, "arm_r": -10}),
+        (0.82, {"kick": 1.0, "twist": 62, "bend": -14, "drive": 1.0, "head_turn": -40}),
+        (1.2, {"chamber": 0.8, "drive": 0.3, "twist": 20}), (1.45, {}), (1.8, {}))},
+    # the rear foot round to the head
+    "high_kick": {"length": 2.0, "contact": 0.78, "limb": ("foot", "r"), "target": "head", "chamber_at": 0.75, "keys": _keys(
+        (0.0, {}), (0.42, {"chamber": 1.0, "twist": -10, "drive": 0.5}),
+        (0.78, {"kick": 1.0, "twist": 62, "bend": -26, "side_bend": -16, "drive": 1.0, "head_turn": -38, "arm_r": 40}),
+        (0.94, {"kick": 0.96, "twist": 72, "bend": -26, "side_bend": -16, "drive": 1.0, "head_turn": -40, "arm_r": 40}),
+        (1.35, {"chamber": 0.8, "drive": 0.3, "twist": 16}), (1.6, {}), (2.0, {}))},
+    # the rear hand that puts the other down: the attacker then waits while he gets up
+    "big_cross": {"length": 3.6, "contact": 0.72, "limb": ("hand", "r"), "target": "head", "keys": _keys(
+        (0.0, {}), (0.4, {"twist": -28, "h": -0.08, "arm_r": 10, "drive": 0.15}),
+        (0.72, {"punch_r": 1.0, "twist": 36, "bend": 16, "drive": 1.0, "lead_f": 0.18, "rear_up": 0.03}),
+        (0.95, {"punch_r": 0.9, "twist": 42, "bend": 18, "drive": 1.0, "lead_f": 0.18}),
+        (1.5, {"f": -0.12, "twist": 4}), (3.0, {"f": -0.12}), (3.6, {}))},
+    # the last kick: the lead foot into the front leg above the knee; he goes down, and the hand is held out to pull him up
+    "last_kick": {"length": 5.6, "contact": 0.65, "limb": ("foot", "l"), "target": "thigh", "chamber_at": 0.5, "keys": _keys(
+        (0.0, {}), (0.35, {"chamber": 1.0, "twist": 30, "bend": -6, "drive": 0.4}),
+        (0.65, {"kick": 1.0, "twist": 62, "bend": -14, "drive": 1.0, "head_turn": -40, "arm_l": 14, "arm_r": -10}),
+        (0.82, {"kick": 1.0, "twist": 62, "bend": -14, "drive": 1.0, "head_turn": -40}),
+        (1.3, {"chamber": 0.7, "drive": 0.3, "twist": 14}), (1.8, {"f": -0.04}), (2.6, {"f": -0.04}),
+        (3.4, {"punch_r": 0.55, "f": 0.3, "h": -0.14, "bend": 16, "lead_f": 0.3}),
+        (4.2, {"punch_r": 0.55, "f": 0.3, "h": -0.14, "bend": 16, "lead_f": 0.3}),
+        (5.0, {"punch_r": 0.3, "f": 0.12, "lead_f": 0.12}), (5.6, {}))},
+}
+
+# An answer: the other's key poses, their seconds counted from the blow's arrival; `lands` says whether the blow reaches him.
+ANSWERS = {
+    "take_head": {"lands": True, "keys": _keys(
+        (-0.3, {}), (0.0, {}),
+        (0.14, {"flinch": 0.7, "nod": -26, "bend": -16, "f": -0.14, "h": -0.04, "rear_f": -0.16}),
+        (0.45, {"flinch": 0.5, "nod": -10, "bend": -6, "f": -0.18, "rear_f": -0.18, "lead_f": -0.1}),
+        (0.85, {"f": -0.08, "rear_f": -0.06}))},
+    "take_body": {"lands": True, "keys": _keys(
+        (-0.3, {}), (0.0, {}),
+        (0.14, {"flinch": 0.6, "bend": 30, "h": -0.16, "f": -0.1, "rear_f": -0.14}),
+        (0.5, {"flinch": 0.3, "bend": 24, "h": -0.12, "f": -0.14, "rear_f": -0.14, "arm_r": 14}),
+        (0.9, {"bend": 6, "f": -0.05}))},
+    "take_leg": {"lands": True, "keys": _keys(
+        (-0.3, {}), (0.0, {}),
+        (0.14, {"flinch": 0.6, "bend": 24, "side_bend": 8, "h": -0.22, "f": -0.05, "lead_f": -0.14, "lead_up": 0.09}),
+        (0.5, {"flinch": 0.3, "bend": 14, "h": -0.14, "f": -0.1, "lead_f": -0.12, "rear_f": -0.1}),
+        (0.9, {"h": -0.04, "f": -0.04}))},
+    # he steps in to attack and meets the blow on the way
+    "stopped": {"lands": True, "keys": _keys(
+        (-0.55, {}), (-0.3, {"lead_f": 0.18, "lead_up": 0.08, "f": 0.06}),
+        (0.0, {"f": 0.2, "lead_f": 0.2, "rear_f": 0.04, "arm_r": 10}),
+        (0.14, {"flinch": 0.6, "bend": 26, "h": -0.2, "f": 0.1, "lead_f": 0.02, "rear_f": -0.04, "lead_up": 0.07}),
+        (0.5, {"flinch": 0.3, "bend": 14, "h": -0.14, "f": -0.08, "lead_f": -0.08, "rear_f": -0.1}),
+        (0.9, {"h": -0.04, "f": -0.04}))},
+    "block": {"lands": False, "keys": _keys(
+        (-0.35, {}), (-0.08, {"arm_l": -20, "arm_r": -24, "nod": 12, "bend": 8, "h": -0.05}),
+        (0.12, {"arm_l": -20, "arm_r": -24, "nod": 14, "bend": 2, "f": -0.09, "rear_f": -0.1}),
+        (0.6, {"arm_l": -6, "arm_r": -8}), (0.9, {}))},
+    "duck": {"lands": False, "keys": _keys(
+        (-0.35, {}), (-0.03, {"h": -0.34, "bend": 30, "nod": 8}), (0.2, {"h": -0.34, "bend": 30, "nod": 8}),
+        (0.75, {}))},
+    "slip": {"lands": False, "keys": _keys(
+        (-0.35, {}), (-0.02, {"h": -0.18, "s": 0.16, "side_bend": -20, "bend": 8, "tilt": 8}),
+        (0.22, {"h": -0.18, "s": 0.16, "side_bend": -20, "bend": 8, "tilt": 8}), (0.75, {}))},
+    "lean_back": {"lands": False, "keys": _keys(
+        (-0.35, {}), (-0.02, {"bend": -26, "f": -0.14, "rear_f": -0.14, "nod": 10, "h": -0.05}),
+        (0.22, {"bend": -26, "f": -0.14, "rear_f": -0.14, "nod": 10, "h": -0.05}), (0.7, {}))},
+    "step_back": {"lands": False, "keys": _keys(
+        (-0.4, {}), (-0.02, {"f": -0.34, "rear_f": -0.36, "lead_f": -0.3, "rear_up": 0.02}),
+        (0.35, {"f": -0.34, "rear_f": -0.36, "lead_f": -0.32}), (0.95, {}))},
+    # knocked down on one knee, and up again by himself
+    "down": {"lands": True, "keys": _keys(
+        (-0.3, {}), (0.0, {}),
+        (0.16, {"flinch": 0.8, "nod": -28, "bend": -20, "f": -0.18, "rear_f": -0.24}),
+        (0.6, {"flinch": 0.4, "bend": 30, "h": -0.44, "f": -0.24, "rear_f": -0.5, "rear_s": 0.04, "arm_l": 34, "arm_r": 40, "nod": 16}),
+        (1.6, {"bend": 26, "h": -0.44, "f": -0.24, "rear_f": -0.5, "arm_l": 34, "arm_r": 40, "nod": -6}),
+        (2.4, {"bend": 10, "h": -0.1, "f": -0.14, "rear_f": -0.2}),
+        (2.85, {}))},
+    # down on one knee, and up again by the winner's hand
+    "knee": {"lands": True, "keys": _keys(
+        (-0.3, {}), (0.0, {}),
+        (0.16, {"flinch": 0.8, "nod": -28, "bend": -18, "f": -0.14, "rear_f": -0.2}),
+        (0.7, {"flinch": 0.4, "bend": 26, "h": -0.42, "f": -0.2, "rear_f": -0.45, "rear_s": 0.04, "arm_l": 30, "arm_r": 40, "nod": 12}),
+        (1.8, {"bend": 18, "h": -0.42, "f": -0.2, "rear_f": -0.45, "arm_l": 30, "arm_r": 40, "nod": 16}),
+        (2.8, {"bend": 12, "h": -0.42, "f": -0.2, "rear_f": -0.45, "arm_l": 30, "nod": -8}),
+        (3.5, {"bend": 10, "h": -0.4, "f": -0.18, "rear_f": -0.45, "punch_r": 0.45, "arm_l": 30, "nod": -8}),
+        (4.3, {"h": -0.06, "f": -0.08, "rear_f": -0.14, "punch_r": 0.45}),
+        (4.82, {}))},
+}
+
+
+def blend_keys(key_list: list,
+               at: float) -> dict:
+    """Give me the pose at second `at` of a list of key poses; a number a key leaves out is 0 there."""
+
+    if at <= key_list[0][0]:
+        return dict(key_list[0][1])
+    for (start, before), (end, after) in zip(key_list, key_list[1:]):
+        if at <= end:
+            share = smooth((at - start) / (end - start))
+            return {name: before.get(name, 0.0) * (1 - share) + after.get(name, 0.0) * share for name in {*before, *after}}
+
+    return dict(key_list[-1][1])
+
+
+def stance_pose(is_short: bool,
+                t: float,
+                is_hurt: bool = False) -> dict:
+    """Give me the ready stance at second `t`: the short one bounces on both feet, the tall one circles his weight, and one
+    with a hurt front leg stands on his rear leg and lifts the front foot now and then."""
+
+    beat = 2 * math.pi * t / STANCE_PERIOD_S
+    if is_hurt:
+        test_step = max(0.0, math.sin(beat * 2)) ** 4
+        return {"h": -0.035 + 0.008 * math.sin(beat * 2), "f": -0.085, "s": -0.04, "bend": 5,
+                "lead_f": -0.09 - 0.04 * test_step, "lead_up": 0.075 * test_step, "twist": -5}
+    if is_short:
+        hop = max(0.0, math.sin(beat * 6))
+        return {"h": 0.022 * math.sin(beat * 6), "f": 0.04 * math.sin(beat * 2), "lead_up": 0.022 * hop, "rear_up": 0.022 * hop,
+                "lead_f": 0.03 * math.sin(beat * 2)}
+    step_lead, step_rear = max(0.0, math.sin(beat * 3)), max(0.0, -math.sin(beat * 3))
+
+    return {"h": 0.014 * math.sin(beat * 6 + 2.1), "f": 0.035 * math.sin(beat), "s": 0.035 * math.sin(beat * 2),
+            "lead_up": 0.04 * step_lead, "rear_up": 0.04 * step_rear, "lead_s": 0.05 * math.sin(beat * 2),
+            "twist": 6 * math.sin(beat * 2)}
+
+
+def add_poses(*weighted_list: tuple) -> dict:
+    """Give me the sum of (pose, weight) pairs."""
+
+    total = {}
+    for pose, weight in weighted_list:
+        for name, value in pose.items():
+            total[name] = total.get(name, 0.0) + value * weight
+
+    return total
+
+
+def find_stance_part(is_short: bool,
+                     at: float,
+                     length: float,
+                     is_hurt_before: bool = False,
+                     is_hurt_after: bool = False) -> dict:
+    """Give me how much of the stance's bounce a clip holds at second `at`: all of it at both ends, none in between."""
+
+    leaving = 1 - smooth(at / BLEND_IN_S)
+    returning = smooth((at - (length - BLEND_OUT_S)) / BLEND_OUT_S)
+    first = stance_pose(is_short=is_short, t=at, is_hurt=is_hurt_before)
+    last = stance_pose(is_short=is_short, t=at - length, is_hurt=is_hurt_after)
+
+    return add_poses((first, leaving), (last, returning))

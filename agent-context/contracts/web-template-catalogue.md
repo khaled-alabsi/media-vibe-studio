@@ -701,6 +701,32 @@ Actions:
 {"template":"dialogue","header":"Dialogue","web_data":{"characters":[{"id":"mia","name":"Mia","side":"left"},{"id":"sam","name":"Sam","side":"right"}],"lines":[{"id":"q","by":"mia","text":"Why is the site slow on Mondays?"},{"id":"a","by":"sam","text":"Everyone logs in at nine."}]},"animations":[{"animation":1,"events":[{"action":"enter","targets":["mia","sam"]}]},{"animation":2,"events":[{"action":"say","targets":["q"]}]},{"animation":3,"events":[{"action":"say","targets":["a"]}]}]}
 ```
 
+## `duel_fight`
+
+Use for: the imagined what-if fight itself: two fighters drawn in 3D stand ready in a loop, at `strike` the clip of one blow fills the frame from the word that names it, with its own camera, slow motion and dust, then the two stand ready again, and a bar at the top moves towards whoever is ahead once a blow has landed. Tall video only. Needs one clip for the two standing ready and one for each blow (`resource:<file>.mp4`), 9:16, of the invented fighters alone, with no words in it.
+
+`web_data` shape:
+
+```json
+{"required":["names","stance","moves"],"properties":{"names":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","minLength":1,"maxLength":12}}}},"stance":{"required":["src"],"properties":{"src":"<src>"}},"moves":{"type":"array","minItems":1,"maxItems":30,"items":{"required":["id","src","hit_at","done_at"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":"<src>","hit_at":{"type":"number","minimum":0,"maximum":60},"done_at":{"type":"number","minimum":0,"maximum":60},"lead":{"type":"number","minimum":-1,"maximum":1},"stance":{"required":["src"],"properties":{"src":"<src>"}}}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<src>`: `{"type":"string","minLength":1}`
+
+Ids:
+- move: moves[].id
+- fighter: names[].id
+
+Actions:
+- `name` (targets: one fighter id): the named fighter's name comes in at the end of the bar. The bar shows no name before this: put it on the word that first says the name
+- `strike` (targets: one blow id): the named blow's clip fills the frame and plays once from its start, then the two stand ready again. Put it on the word that names the attack. The words after it must last until the clip's `done_at`, or the scene is refused
+
+```json
+{"template":"duel_fight","header":"Duel fight","web_data":{"names":[{"id":"quick","text":"Sparrow"},{"id":"high","text":"Tower"}],"stance":{"src":"sample:footage-clip.mp4"},"moves":[{"id":"jab","src":"sample:screen-recording.mp4","hit_at":0.5,"done_at":1.5,"lead":0.5},{"id":"kick","src":"sample:choose-recording.mp4","hit_at":0.5,"done_at":1.5,"lead":-0.6}]},"animations":[{"animation":1,"events":[{"action":"name","targets":["quick"]}]},{"animation":2,"events":[{"action":"name","targets":["high"]},{"action":"strike","targets":["jab"]}]},{"animation":3,"events":[{"action":"strike","targets":["kick"]}]}]}
+```
+
 ## `duel_files`
 
 Use for: the real facts of each fighter before an imagined fight, in one scene: a page for each, coming in from the right one after the other, with the name in the fighter's colour, one or two real photos that keep their own shape and are never cut, and up to four fact plates (a label and a value) that slide in as they are said; a third page with the closest real test keeps the colour of neither. Tall video only. Needs free photos as the request's pictures (`resource:<file>`). For the two together use `duel_poster`.
@@ -991,7 +1017,7 @@ Actions:
 - `text` (targets: text ids): each named words come in as a tag (a dark plate with an accent bar, the same tag the other place tools draw) at the word that names them, in the top left corner unless their `place` says otherwise, and go with the item they came in on
 
 ```json
-{"template":"footage_mix","header":"Footage mix","web_data":{"footage":[{"id":"first-clip","kind":"clip","src":"sample:footage-clip.mp4","clip_start":0},{"id":"region","kind":"photo","src":"sample:example-space-region.jpg","move":"push_in"},{"id":"second-clip","kind":"clip","src":"sample:footage-clip.mp4","clip_start":2.5}],"texts":[{"id":"where","text":"From above"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["first-clip"]}]},{"animation":2,"events":[{"action":"show","targets":["region"]},{"action":"text","targets":["where"]}]},{"animation":3,"events":[{"action":"show","targets":["second-clip"],"how":"slide"}]}]}
+{"template":"footage_mix","header":"Footage mix","web_data":{"footage":[{"id":"first-clip","kind":"clip","src":"sample:footage-clip.mp4","clip_start":0},{"id":"region","kind":"photo","src":"sample:example-space-region.jpg","move":"push_in"},{"id":"second-clip","kind":"clip","src":"sample:footage-clip.mp4","clip_start":1}],"texts":[{"id":"where","text":"From above"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["first-clip"]}]},{"animation":2,"events":[{"action":"show","targets":["region"]},{"action":"text","targets":["where"]}]},{"animation":3,"events":[{"action":"show","targets":["second-clip"],"how":"slide"}]}]}
 ```
 
 ## `function_plot`
@@ -3010,6 +3036,71 @@ Actions:
 
 ```json
 {"template":"set_take","header":"Set take","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"rows":[{"id":"role","label":"Known as","text":"the ship's captain"},{"id":"name","label":"Name","text":"Ada Example","big":true}]},"animations":[{"animation":1,"events":[{"action":"focus","targets":[]},{"action":"slate","targets":[]},{"action":"write","targets":["role"]}]},{"animation":2,"events":[{"action":"write","targets":["name"]},{"action":"clap","targets":[]}]}]}
+```
+
+## `sheet_farewell`
+
+Use for: the moment the voice tells that the singer the video is about died, in the sheet music look: the portrait is printed on a sheet of music; at `remember` the camera draws back, the portrait pales, and the name and the years are printed under it; at `song` a line of their song is printed under the notes, at `strike` a hand strikes one word of it out and at `write` writes another one over it. Tall video only, once in a video. Needs one photo of the person as the request's picture (`resource:<file>`), a calm portrait. Other light looks have `march_farewell`, `memorial_fade`, dark ones `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a calm portrait at least 1000 px wide; the sheet prints it with the face whole"},"name":{"type":"string","maxLength":28,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it"},"song":{"required":["text"],"description":"a short line of the person's song, or what it says, printed under the notes at `song`; with `out` and `in`, a hand changes one word of it as the person did","properties":{"text":{"type":"string","maxLength":26,"description":"the line as it was first sung, three to five words"},"out":{"type":"string","maxLength":12,"description":"one word of `text`, written as it stands there; it needs a `strike` event"},"in":{"type":"string","maxLength":12,"description":"the word the person sang in its place; it needs a `write` event"}}}}}
+```
+
+Ids:
+
+Actions:
+- `remember` (targets: none): the camera draws back from the face to the whole sheet, the portrait pales, and the name and the years are printed under it, all in about two and a half seconds. Put it on the words of the death
+- `song` (targets: none): the line is printed under the notes in half a second. Put it on the word that names the song
+- `strike` (targets: none): a line of ink goes through the word `out` in half a second. Put it on the words that say it was changed
+- `write` (targets: none): the word `in` is written over the struck one in under a second. Put it on the words that say the new line
+
+```json
+{"template":"sheet_farewell","header":"Sheet farewell","web_data":{"src":"sample:example-later.jpg","name":"Ada Example","born":1931,"died":2019,"song":{"text":"my home and you","out":"and","in":"is"}},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":2,"events":[{"action":"song","targets":[]}]},{"animation":3,"events":[{"action":"strike","targets":[]},{"action":"write","targets":[],"at":0.4}]}]}
+```
+
+## `sheet_quote`
+
+Use for: a singer's or musician's own words in the sheet music look: the portrait is printed on a sheet of music, the camera is close on the face while the narrator leads in to the words and draws back at `open`; at `write` the words are written in blue ink between the staves while the voice speaks them, then the name is printed under the portrait. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `march_quote`, `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote.
+
+`web_data` shape:
+
+```json
+{"required":["src","lines"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words, at least 1000 px wide; the sheet prints it with the face whole"},"lines":{"type":"array","minItems":1,"maxItems":5,"description":"the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks, cut where a speaker would take a breath: three to five words to a line","items":{"type":"string","maxLength":28}},"who":{"type":"string","maxLength":30,"description":"the name of the person who said the words"}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the camera goes from the face to the whole sheet in about two seconds. Put it on the last words before the quotation
+- `write` (targets: one of the names words and who): `words`: the lines are written one after the other over the time the voice speaks them, so put it at the start of the animation that speaks them; `who`: the name is printed under the portrait
+
+```json
+{"template":"sheet_quote","header":"Sheet quote","web_data":{"src":"sample:example-photo.jpg","lines":["I would do","it all again."],"who":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"write","targets":["words"]}]},{"animation":3,"events":[{"action":"write","targets":["who"]}]}]}
+```
+
+## `sheet_secret`
+
+Use for: a singer or musician who hid something, in the sheet music look: a printed sheet of music lies on a wooden table in daylight with the person's portrait on it; the camera is close on the face first and draws back at `open`; a title and a name are printed onto the sheet (`title`, `name`), and at `reveal` warmth goes over the space between two staves and brown handwriting comes up that was not there before. For the opening, and once more for the moment the secret is told. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `march_rise`, `poster_print`, and in the dark `stage_bar`.
+
+`web_data` shape:
+
+```json
+{"required":["src","secrets"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a portrait at least 1000 px wide; the sheet prints it with the face whole"},"title":{"type":"string","maxLength":24,"description":"the song, as the voice says it; it needs its own `title` event"},"name":{"type":"string","maxLength":28,"description":"the person's name under the portrait, as the voice says it; it needs its own `name` event"},"secrets":{"type":"array","minItems":1,"maxItems":3,"description":"what was hidden, one line between two staves each, in the order the voice says them: short words the voice says in this scene","items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","maxLength":24,"description":"the hidden words as a hand wrote them; they need their own `reveal` event"}}}}}}
+```
+
+Ids:
+- secret: secrets[].id
+
+Actions:
+- `open` (targets: none): the camera goes from the face to the whole sheet in about two seconds. Put it early in the first sentence; left out, it draws back in time for the first words on the sheet
+- `title` (targets: none): the title is printed at the head of the sheet in half a second. Put it on the words that say it, at least 1.5 seconds after `open`
+- `name` (targets: none): the name is printed under the portrait in half a second. Put it on the word that says it
+- `reveal` (targets: one hidden line's id): a warm light goes along the space between two staves in about a second and a half, and the named line comes up in brown handwriting behind it and stays. Put it on the first word that says it
+
+```json
+{"template":"sheet_secret","header":"Sheet secret","web_data":{"src":"sample:example-photo.jpg","title":"Home Again","name":"Ada Example","secrets":[{"id":"secret","text":"the airfields"}]},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"title","targets":[]},{"action":"name","targets":[],"at":0.5}]},{"animation":3,"events":[{"action":"reveal","targets":["secret"]}]}]}
 ```
 
 ## `sketch_strip`

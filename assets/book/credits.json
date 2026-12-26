@@ -1,5 +1,5 @@
 {
-  "about": "The pictures the old book of the `book_quote` and `book_pages` web templates is drawn with (renderer_web/kit/book_kit.mjs).",
+  "about": "The pictures the old book of the `book_quote` and `book_pages` web templates is drawn with (renderer_web/kit/book_kit.mjs), and the paper and the table of `sheet_secret`, `sheet_quote` and `sheet_farewell` (renderer_web/kit/sheet_kit.mjs).",
   "files": [
     {"file": "old-paper.jpg", "what": "the paper of an old page with no print on it", "source": "scan of a page of The Story of My Life by Ellen Terry (1908)", "source_url": "https://archive.org", "licence": "public domain",
      "changed": "the print taken out, the tone evened"},

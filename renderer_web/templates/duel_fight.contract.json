@@ -1,0 +1,108 @@
+{
+  "template": "duel_fight",
+  "hint": "A fight that is watched: drawn clips of each blow, and a bar of who is ahead",
+  "use_for": "the imagined what-if fight itself: two fighters drawn in 3D stand ready in a loop, at `strike` the clip of one blow fills the frame from the word that names it, with its own camera, slow motion and dust, then the two stand ready again, and a bar at the top moves towards whoever is ahead once a blow has landed. Tall video only. Needs one clip for the two standing ready and one for each blow (`resource:<file>.mp4`), 9:16, of the invented fighters alone, with no words in it",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["names", "stance", "moves"],
+    "properties": {
+      "names": {
+        "title": "The two names on the bar",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "shown_text": "text",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "text"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "text": {"title": "Name", "type": "string", "minLength": 1, "maxLength": 12}
+          }
+        }
+      },
+      "stance": {
+        "title": "The two standing ready",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["src"],
+        "properties": {
+          "src": {"title": "The clip that loops", "type": "string", "minLength": 1, "media": "recording",
+                  "prefix_choices": [{"value": "resource:", "title": "A clip you added"},
+                                     {"value": "sample:", "title": "The sample recording"}],
+                  "hint": "Its last quarter second repeats its first"}
+        }
+      },
+      "moves": {
+        "title": "The blows",
+        "item_name": {"word": "Blow", "boxes": ["id"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 30,
+        "shown_text": "id",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src", "hit_at", "done_at"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {"title": "The clip of the blow", "type": "string", "minLength": 1, "media": "recording",
+                    "prefix_choices": [{"value": "resource:", "title": "A clip you added"},
+                                       {"value": "sample:", "title": "The sample recording"}],
+                    "hint": "It begins and ends on the two standing ready"},
+            "hit_at": {"title": "Second the blow lands", "type": "number", "minimum": 0, "maximum": 60},
+            "done_at": {"title": "Second it has been taken", "type": "number", "minimum": 0, "maximum": 60,
+                        "hint": "From here the next blow may start"},
+            "lead": {"title": "Who is ahead after it", "type": "number", "minimum": -1, "maximum": 1, "hint": "-1 the left fighter, 1 the right one"},
+            "stance": {
+              "title": "How the two stand from this blow on",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["src"],
+              "properties": {
+                "src": {"title": "The clip that loops", "type": "string", "minLength": 1, "media": "recording",
+                        "prefix_choices": [{"value": "resource:", "title": "A clip you added"},
+                                           {"value": "sample:", "title": "The sample recording"}],
+                        "hint": "For a blow that leaves a mark, such as a hurt leg"}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"move": "moves[].id", "fighter": "names[].id"},
+  "actions": {
+    "name": {
+      "hint": "A fighter's name comes onto the bar",
+      "targets": "one fighter id",
+      "target_ids": "fighter",
+      "does": "the named fighter's name comes in at the end of the bar. The bar shows no name before this: put it on the word that first says the name"
+    },
+    "strike": {
+      "hint": "A blow is struck",
+      "targets": "one blow id",
+      "target_ids": "move",
+      "does": "the named blow's clip fills the frame and plays once from its start, then the two stand ready again. Put it on the word that names the attack. The words after it must last until the clip's `done_at`, or the scene is refused"
+    }
+  },
+  "design_notes": [
+    "Put each `strike` on the word that names the attack, and explain the attack in the words that follow while its clip plays.",
+    "Move `lead` with each blow that changes who is ahead, and leave it near the middle until the last one.",
+    "When a blow leaves a mark, such as a hurt leg, give it the `stance` clip in which the two stand that way: it plays after this and every later blow.",
+    "The clips hold the camera, the slow motion and the dust: write no label and ask for no effect over them."
+  ],
+  "example": {
+    "data": {"names": [{"id": "quick", "text": "Sparrow"}, {"id": "high", "text": "Tower"}], "stance": {"src": "sample:footage-clip.mp4"},
+             "moves": [{"id": "jab", "src": "sample:screen-recording.mp4", "hit_at": 0.5, "done_at": 1.5, "lead": 0.5},
+                       {"id": "kick", "src": "sample:choose-recording.mp4", "hit_at": 0.5, "done_at": 1.5, "lead": -0.6}]},
+    "events": [
+      {"animation": 1, "action": "name", "targets": ["quick"]},
+      {"animation": 2, "action": "name", "targets": ["high"]},
+      {"animation": 2, "action": "strike", "targets": ["jab"]},
+      {"animation": 3, "action": "strike", "targets": ["kick"]}
+    ]
+  }
+}

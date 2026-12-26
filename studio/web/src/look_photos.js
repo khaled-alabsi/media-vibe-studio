@@ -422,6 +422,10 @@ const WORDS = {
     read: (data) => ({src: data.src, items: [], words: data.lines.join(" "), who: data.who}),
     write: (entry, content) => ({data: {src: content.src, lines: cutIntoSigns(content.words, entry.dataSchema.properties.lines), who: content.who || NEW_WORDS}, events: null}),
   },
+  sheet_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.lines.join(" "), who: data.who}),
+    write: (entry, content) => ({data: {src: content.src, lines: cutIntoSigns(content.words, entry.dataSchema.properties.lines), who: content.who || NEW_WORDS}, events: null}),
+  },
 };
 // a quotation cut into as few signs of even length as hold it, at most as many as the tool takes; the user moves a word on where a breath falls elsewhere
 function cutIntoSigns(words, {maxItems, items: {maxLength}}) {
@@ -478,6 +482,10 @@ const WHO = {
     read: (data) => ({src: data.src, items: [], name: data.name, known: data.song}),
     write: (entry, content) => ({data: {src: content.src, song: content.known || NEW_WORDS, name: content.name}, events: null}),
   },
+  sheet_secret: {
+    read: (data) => ({src: data.src, items: [], name: data.name, known: data.title}),
+    write: (entry, content) => ({data: {src: content.src, title: content.known || NEW_WORDS, name: content.name, secrets: [{...entry.example.data.secrets[0], text: NEW_WORDS}]}, events: null}),
+  },
 };
 
 const readMemorial = (data) => ({...data, items: []});
@@ -505,5 +513,6 @@ export const PHOTO_LOOKS = {
                           popup_farewell: {read: readMemorial, write: writeFarewell}, train_farewell: {read: readMemorial, write: writeFarewell},
                           highway_farewell: {read: readMemorial, write: writeSandFarewell},
                           sea_farewell: {read: readMemorial, write: writeSandFarewell},
-                          march_farewell: {read: ({signs, ...data}) => readMemorial(data), write: writeSandFarewell}}),
+                          march_farewell: {read: ({signs, ...data}) => readMemorial(data), write: writeSandFarewell},
+                          sheet_farewell: {read: ({song, ...data}) => readMemorial(data), write: writeSandFarewell}}),
 };

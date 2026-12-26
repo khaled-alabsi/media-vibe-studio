@@ -144,6 +144,13 @@
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.
 - The depth shows best on a photo with a room, a crowd or a stage behind the person; on a plain black background only the person's step forward shows.
 
+## `duel_fight`
+
+- Put each `strike` on the word that names the attack, and explain the attack in the words that follow while its clip plays.
+- Move `lead` with each blow that changes who is ahead, and leave it near the middle until the last one.
+- When a blow leaves a mark, such as a hurt leg, give it the `stance` clip in which the two stand that way: it plays after this and every later blow.
+- The clips hold the camera, the slow motion and the dust: write no label and ask for no effect over them.
+
 ## `duel_files`
 
 - `tag` stands over every page: it says the fight is imagined while the real people are shown.
@@ -617,6 +624,23 @@
 - When the photo itself is the picture of the first sentence (the person as the role the voice names), let it stand whole through that sentence: put `slate` on the second sentence and give the board the rows of the second and third.
 - Two or three rows at most, the name last and `big`. The burned-in subtitles show every spoken word, so keep a row to the few words that name the thing.
 - Use it once in a video, for the opening on the person's photo; it has no zoom of its own beyond a slow push in.
+
+## `sheet_farewell`
+
+- Choose a calm portrait a family could put on the funeral card.
+- Leave `out` and `in` away when the person never changed the song; the line then stands as it is.
+- Give the scene at least 2 seconds after the last word, so it can be read.
+
+## `sheet_quote`
+
+- The whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.
+- Four lines read best; no line holds a single small word such as `the`.
+
+## `sheet_secret`
+
+- The hidden writing is the meaning of this look: use it only for a person whose story holds something hidden in the music, and at most twice in a video.
+- Give the scene at least 2 seconds after the last hidden line, so it can be read.
+- The notes are a waltz made for the program, nobody's song.
 
 ## `sketch_strip`
 

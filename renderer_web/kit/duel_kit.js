@@ -3,6 +3,8 @@
 // the photo's shape and the page is designed around it.
 (function () {
   const FRAME_EDGE_PX = 14;          // the white edge of `.duel-frame`
+  const METER_MIDDLE_PX = 415;       // half of `.duel-meter`'s width
+  const KNOT_REACH_SHARE = 0.9;      // a fighter fully ahead leaves a bit of the other colour past the knot
   const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
   const mix = (from, to, share) => from + (to - from) * share;
   const findShare = (time, start, seconds) => clamp((time - start) / seconds);
@@ -83,5 +85,33 @@
       .sort((first, second) => first.start - second.start);
   }
 
-  window.DuelKit = {clamp, mix, findShare, smoothstep, slam, loadPicture, fitInside, makeFrame, makeElement, fitLine, loadFonts, listEvents};
+  // The bar of who is ahead, at the top of a fight: the two names at its ends, each from its `name` event on, and a knot that
+  // `moveKnot` sets, -1 the left fighter fully, 1 the right one.
+  function buildMeter(parent, names, kit) {
+    const meter = makeElement(parent, "duel-meter");
+    const nameList = [{elementId: "leftName", edge: "left"}, {elementId: "rightName", edge: "right"}].map(({elementId, edge}, side) => {
+      const element = makeElement(meter, "duel-end duel-lettering", names[side].text, {[edge]: "0"});
+      element.id = elementId;
+      kit.registerText(elementId, element);
+      kit.markField(element, `names.${side}`, `names.${side}.text`);
+
+      return {id: names[side].id, element};
+    });
+    const knot = makeElement(makeElement(meter, "duel-bar"), "duel-knot");
+    knot.id = "knot";
+    const moveKnot = (lead) => {
+      knot.style.left = `${METER_MIDDLE_PX + METER_MIDDLE_PX * KNOT_REACH_SHARE * lead}px`;
+    };
+    const showNames = (time, nameEventList) => {
+      nameList.forEach(({id, element}) => {
+        element.style.visibility = nameEventList.some((event) => event.target === id && time >= event.start) ? "visible" : "hidden";
+      });
+    };
+    moveKnot(0);
+
+    return {moveKnot, showNames};
+  }
+
+  window.DuelKit = {clamp, mix, findShare, smoothstep, slam, loadPicture, fitInside, makeFrame, makeElement, fitLine, loadFonts, listEvents,
+                    buildMeter};
 })();

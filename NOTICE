@@ -46,6 +46,11 @@ under the MIT licence, in renderer_web/vendor/pixelfx/. It adapts MIT-licensed c
 Hollow Crown. The folder keeps the licence (LICENSE) and the credits (NOTICE.md) with the code; pixelfx's own font is not
 copied.
 
+scripts/what-if-fight/motions.json holds two arm moves (Punch_Jab, Hit_Chest) of the Universal Animation Library by
+Quaternius, https://quaternius.com, CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/. The other files the 3D
+fight is drawn from are not part of this repository: scripts/what-if-fight/fetch_assets.py downloads them and names each
+one's source and licence.
+
 Files that `mvs fetch-assets` downloads into assets/downloaded/ (fonts, voices, models) are not part of this
 repository. Each comes under the licence of its own source; the source addresses are listed in
 src/services/asset_fetch_service.py and src/services/highway_asset_files.py (skies, surfaces and models by Poly Haven, CC0; the

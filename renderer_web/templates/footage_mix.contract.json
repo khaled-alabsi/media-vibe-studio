@@ -168,7 +168,7 @@
       "footage": [
         {"id": "first-clip", "kind": "clip", "src": "sample:footage-clip.mp4", "clip_start": 0},
         {"id": "region", "kind": "photo", "src": "sample:example-space-region.jpg", "move": "push_in"},
-        {"id": "second-clip", "kind": "clip", "src": "sample:footage-clip.mp4", "clip_start": 2.5}
+        {"id": "second-clip", "kind": "clip", "src": "sample:footage-clip.mp4", "clip_start": 1}
       ],
       "texts": [{"id": "where", "text": "From above"}]
     },
