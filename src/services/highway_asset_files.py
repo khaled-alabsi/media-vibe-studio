@@ -1,5 +1,6 @@
-"""The photographed surfaces, skies, rocks and things of the highway look (`renderer_web/kit/highway/`), 116 MB: where each file goes
-below `assets/downloaded/highway/`, where it comes from and its SHA-256.
+"""The photographed surfaces, skies, rocks and things of the highway look (`renderer_web/kit/highway/`), and the bricks and the concrete of
+the motorcycle's workshop (`renderer_web/kit/workshop_kit.mjs`), 126 MB: where each file goes below `assets/downloaded/highway/`, where
+it comes from and its SHA-256.
 
 All but the hands are from Poly Haven (CC0). The hands are the WebXR input profiles' generic hand (MIT); the speaking hands
 (`renderer_web/kit/hand_pieces.mjs`) use them too."""
@@ -11,6 +12,18 @@ HAND_FOLDER_URL = "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0
 
 # the file below the folder, its address below HAVEN, its SHA-256
 HAVEN_FILES = (
+    ("surfaces/whitewashed_brick_Diffuse.jpg", "Textures/jpg/2k/whitewashed_brick/whitewashed_brick_diff_2k.jpg",
+     "9df7f0c55f147a4866f38507d468bf2a499990e29daccaf6c16d09b8f963e728"),
+    ("surfaces/whitewashed_brick_nor_gl.jpg", "Textures/jpg/2k/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg",
+     "606c18d81cef870d659d2737383db7b8bb3b2460b82d08c9a7da141fee33f45d"),
+    ("surfaces/whitewashed_brick_Rough.jpg", "Textures/jpg/2k/whitewashed_brick/whitewashed_brick_rough_2k.jpg",
+     "7477212995b24c20baa4b8e96e15c71e1672a54c2acbbc2a2b4f7e4d6af5e67f"),
+    ("surfaces/concrete_floor_worn_001_Diffuse.jpg", "Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_diff_2k.jpg",
+     "e29b45cdcd6d02fae3c087c456196ffa750779a9b62e7071aa3831dc322a0cc4"),
+    ("surfaces/concrete_floor_worn_001_nor_gl.jpg", "Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_2k.jpg",
+     "3b782137e34d63fd59b2e92b4e27b2ee4d082caf9dd23f00dc7ab4da5513daef"),
+    ("surfaces/concrete_floor_worn_001_Rough.jpg", "Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_rough_2k.jpg",
+     "b904992f0d75da2c41edf832bbb838622cca076f48f7913065a152c3b640690e"),
     ("surfaces/asphalt_02_Diffuse.jpg", "Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg",
      "28f5ba8690553f192c0e5e1a5ff40f34765b4b93f4cc7059b1a3e9c795b6c28c"),
     ("surfaces/asphalt_02_nor_gl.jpg", "Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg",

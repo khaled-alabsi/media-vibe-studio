@@ -830,6 +830,17 @@
 - The box's title is printed on its cover when it comes close, so tip a box at a moment the voice does not say that title.
 - Use a photo of the role as free of rights (a stage still, a press photo), never a film poster, and give each box the year of that role only when the photo shows that role.
 
+## `workshop_motorcycle`
+
+- One scene holds the crash or the rebuilding, never both.
+- Put `crush` only on words that say a helmet was run over.
+- Give a sentence of more than about 6 seconds a second event, or tell it on full screen photos.
+
+## `workshop_quote`
+
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- At the end of the video use the same photo and the same words with `still`, and `anew` when the video has built the motorcycle again.
+
 ## `year_ruler`
 
 - One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a frame of another year.

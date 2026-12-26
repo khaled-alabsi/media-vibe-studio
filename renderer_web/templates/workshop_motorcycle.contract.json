@@ -1,0 +1,80 @@
+{
+  "template": "workshop_motorcycle",
+  "hint": "A motorcycle in a workshop falls into its parts, or is built anew round its engine",
+  "use_for": "a crash, or a new beginning, in the story of a rider, in the look of the motorcycle in pieces: a motorcycle of no brand stands in a bright workshop, a helmet on its seat; it tips over and falls into its thirteen parts, a truck of which only the shadow is seen runs over the helmet; or its parts are taken off down to the engine, and new ones come one after the other until a new motorcycle stands there. No road, no person and no blood are shown. Subtitles stand under it. Tall video only. It needs no picture. It is never the very motorcycle of a real crash: the voice names no brand while it shows. For a sentence about the person use a full screen photo",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "motorcycle": {
+        "title": "The motorcycle at the scene's start",
+        "type": "string",
+        "enum": ["ridden", "anew"],
+        "enum_titles": {"ridden": "The blue one, ridden for years", "anew": "The red one, built anew"},
+        "description": "`ridden` (left out): the blue motorcycle with its scratches; `anew`: the red one. The parts that come in `build` are always the red one's"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "stand": {
+      "hint": "The viewer looks at the motorcycle, whole",
+      "targets": "none",
+      "does": "the motorcycle stands there whole, the helmet on its seat, and the viewer comes slowly closer. Only before the `crash` or the `strip`"
+    },
+    "crash": {
+      "hint": "The motorcycle falls into its parts",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the motorcycle tips over and falls into its thirteen parts, which hit the floor, bounce and lie there; the helmet falls among them. It takes 2 seconds. Put it on the word of the crash"
+    },
+    "helmet": {
+      "hint": "The viewer goes close to the helmet",
+      "targets": "none",
+      "does": "the viewer goes close to the helmet on the floor. Only after the `crash`"
+    },
+    "crush": {
+      "hint": "A truck's shadow runs over the helmet and crushes it",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the shadow of a truck runs over the floor, and behind it the helmet lies crushed, its shell broken, on the tracks of a tyre. Only where the voice says so, and at least 2.1 seconds after the `crash`"
+    },
+    "pieces": {
+      "hint": "The viewer sees all the parts from above",
+      "targets": "none",
+      "does": "the viewer goes back and up and sees all the parts on the floor. Only after the `crash`"
+    },
+    "strip": {
+      "hint": "Everything is taken off but the engine",
+      "targets": "none",
+      "plays_once": true,
+      "does": "part after part is lifted off and taken away until the engine stands alone on a block of wood. It takes until the next event, 4.5 seconds at most"
+    },
+    "build": {
+      "hint": "New parts come, and a new motorcycle grows round the engine",
+      "targets": "none",
+      "plays_once": true,
+      "does": "twelve new red parts come one after the other and are put on the engine, until a new motorcycle stands there. It takes until the next event, and at least 3.5 seconds. After the `strip`, or first in a scene that opens on the engine alone"
+    },
+    "done": {
+      "hint": "The viewer looks at the new motorcycle",
+      "targets": "none",
+      "does": "the viewer goes back and looks at the new motorcycle. Only after the `build`"
+    }
+  },
+  "design_notes": [
+    "One scene holds the crash or the rebuilding, never both.",
+    "Put `crush` only on words that say a helmet was run over.",
+    "Give a sentence of more than about 6 seconds a second event, or tell it on full screen photos."
+  ],
+  "example": {
+    "data": {},
+    "events": [
+      {"animation": 1, "action": "stand", "targets": []},
+      {"animation": 1, "action": "crash", "targets": [], "at": 0.5},
+      {"animation": 2, "action": "pieces", "targets": [], "at": 0.3}
+    ]
+  }
+}

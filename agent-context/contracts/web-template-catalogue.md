@@ -3929,6 +3929,51 @@ Actions:
 {"template":"video_shelf","header":"Video shelf","web_data":{"boxes":[{"id":"young","src":"sample:example-young.jpg","title":"First role","year":"1956","focus_x":40},{"id":"later","src":"sample:example-later.jpg","title":"Later role","year":"1966","focus_x":50},{"id":"latest","src":"sample:example-photo.jpg","title":"Last role","year":"1971","focus_x":45}]},"animations":[{"animation":1,"events":[{"action":"tip","targets":["young"]}]},{"animation":2,"events":[{"action":"tip","targets":["latest"]}]}]}
 ```
 
+## `workshop_motorcycle`
+
+Use for: a crash, or a new beginning, in the story of a rider, in the look of the motorcycle in pieces: a motorcycle of no brand stands in a bright workshop, a helmet on its seat; it tips over and falls into its thirteen parts, a truck of which only the shadow is seen runs over the helmet; or its parts are taken off down to the engine, and new ones come one after the other until a new motorcycle stands there. No road, no person and no blood are shown. Subtitles stand under it. Tall video only. It needs no picture. It is never the very motorcycle of a real crash: the voice names no brand while it shows. For a sentence about the person use a full screen photo.
+
+`web_data` shape:
+
+```json
+{"required":[],"properties":{"motorcycle":{"type":"string","enum":["ridden","anew"],"description":"`ridden` (left out): the blue motorcycle with its scratches; `anew`: the red one. The parts that come in `build` are always the red one's"}}}
+```
+
+Ids:
+
+Actions:
+- `stand` (targets: none): the motorcycle stands there whole, the helmet on its seat, and the viewer comes slowly closer. Only before the `crash` or the `strip`
+- `crash` (targets: none): the motorcycle tips over and falls into its thirteen parts, which hit the floor, bounce and lie there; the helmet falls among them. It takes 2 seconds. Put it on the word of the crash
+- `helmet` (targets: none): the viewer goes close to the helmet on the floor. Only after the `crash`
+- `crush` (targets: none): the shadow of a truck runs over the floor, and behind it the helmet lies crushed, its shell broken, on the tracks of a tyre. Only where the voice says so, and at least 2.1 seconds after the `crash`
+- `pieces` (targets: none): the viewer goes back and up and sees all the parts on the floor. Only after the `crash`
+- `strip` (targets: none): part after part is lifted off and taken away until the engine stands alone on a block of wood. It takes until the next event, 4.5 seconds at most
+- `build` (targets: none): twelve new red parts come one after the other and are put on the engine, until a new motorcycle stands there. It takes until the next event, and at least 3.5 seconds. After the `strip`, or first in a scene that opens on the engine alone
+- `done` (targets: none): the viewer goes back and looks at the new motorcycle. Only after the `build`
+
+```json
+{"template":"workshop_motorcycle","header":"Workshop motorcycle","web_data":{},"animations":[{"animation":1,"events":[{"action":"stand","targets":[]},{"action":"crash","targets":[],"at":0.5}]},{"animation":2,"events":[{"action":"pieces","targets":[],"at":0.3}]}]}
+```
+
+## `workshop_quote`
+
+Use for: the opening of a video that starts on a person's own words, in the look of the motorcycle in pieces: a large print of the person hangs on the brick wall of a bright workshop, a motorcycle stands under it with a helmet on its seat, and each word comes up under the photo while the voice says it. For somebody whose story is told on a motorcycle: a rider, a racer, a builder, a person who crashed and rode again. No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), best in riding clothes, and the words as they are spoken. For a person whose story holds no motorcycle use `transcript_quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words; the print shows a part of it a little wider than high, with the face whole. A printed name on the photo is seen too: cut it off when the voice has not said the name yet"},"words":{"type":"string","minLength":2,"maxLength":130,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"motorcycle":{"type":"string","enum":["ridden","anew"],"description":"`ridden` (left out): the blue motorcycle with its scratches, for the opening; `anew`: the red one the video has built in `workshop_motorcycle`, for the end of the video"},"still":{"type":"boolean","description":"true for the frame that brings the words back at the end of the video: every word stands in it, and the narrator says nothing. Leave it out for the opening"}}}
+```
+
+Ids:
+
+Actions:
+- `write` (targets: none): the person's words come up under the photo one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
+
+```json
+{"template":"workshop_quote","header":"Workshop quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great."},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]}]}
+```
+
 ## `year_ruler`
 
 Use for: the events of a life in time order, one photo to an event: a low band at the top of the frame holds the year in large numerals and a ruler of year ticks under a needle in the accent colour; the photo of the event fills the frame below it. At each `show` the ruler runs to the event's year and its photo pushes the one before out to the side; a white tab with a bar in the accent colour slides in at `caption` with a place or a name. The band is never white: it takes the colour of the top edge of the photo on screen and runs softly into it, so the photo seems to go on behind the year. Needs two to sixteen photos as the request's pictures (`resource:<file>`), each with the year the voice says over it. Stay in this one scene for the whole life: enter it once and leave it only when the life is told.

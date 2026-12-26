@@ -419,6 +419,11 @@ const WORDS = {
     write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
     settings: ["still"],
   },
+  workshop_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.words}),
+    write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
+    settings: ["motorcycle", "still"],
+  },
   sound_quote: {
     read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),
     write: (entry, content) => ({data: {src: content.src, words: content.words, who: content.who || NEW_WORDS}, events: null}),
