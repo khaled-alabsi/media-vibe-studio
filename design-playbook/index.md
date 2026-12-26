@@ -80,6 +80,10 @@ song, then take or build a design in it.
 | [Town that stands up and runs](town-that-stands-up-and-runs.md) | A crooked old town stands up on iron legs, hooks itself together and runs over wheat, water and snow | Riot Machine |
 | [Garden that breaks the concrete](garden-that-breaks-the-concrete.md) | With every beat a slab of a grey city breaks and a wild garden comes through, until the city is a jungle | Concrete Heart |
 | [Scrap beast that eats the world](scrap-beast-that-eats-the-world.md) | A beast of torn metal grows with every bite, from cans to cars to a city block and the moon | Devour |
+| [Locomotive that lays its own rails](locomotive-that-lays-its-own-rails.md) | A black steam locomotive throws down its own rails as it runs, and the way behind it falls away | No Way Back |
+| [Two silks that talk](two-silks-that-talk.md) | Two long silks, one rose and one blue, dance through slow places, and the one who sings moves and glows | Say It Slowly |
+| [Army of iron drummers](army-of-iron-drummers.md) | Iron drummers wake up in a fortress, one, ten, ten thousand, and their steps burst the walls | Blood Riot |
+| [Porcelain bull that turns to gold](porcelain-bull-that-turns-to-gold.md) | Blow after blow falls on a giant bull of black porcelain, and gold fills every crack until he is gold | Never Kneel |
 
 ### Actor videos
 
