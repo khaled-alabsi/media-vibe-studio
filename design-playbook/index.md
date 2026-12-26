@@ -15,6 +15,10 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Endless fractal dive](endless-fractal-dive.md) | One uncut flight into a world of folded forms in which the same world opens again and again | Endless Door |
 | [Living sketchbook](living-sketchbook.md) | A sketchbook on a desk whose drawings dance, draw themselves and stand up from the page | Two Left Feet |
 | [Burning motorcycle race](burning-motorcycle-race.md) | Three motorcycles with wheels of fire race through a night city that lights up on the beat | Street Fire |
+| [Lighthouse against the black sea](lighthouse-against-the-black-sea.md) | A lighthouse fights a sea of black liquid that rises in needles on the bass | Black Water |
+| [Elevator of parties](elevator-of-parties.md) | Two dancers of mirror tiles ride up a tower in which every floor is another party | Midnight Elevator |
+| [Steel falcon under the ceiling](steel-falcon-under-the-ceiling.md) | A falcon of blades flies when the song is loud and falls when it goes silent | No Gods |
+| [Two street lamps walk home](two-street-lamps-walk-home.md) | Two old street lamps miss the last tram and walk home through the city | Letzte Bahn |
 
 ## Add a design
 
