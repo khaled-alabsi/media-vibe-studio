@@ -33,7 +33,7 @@ export function placePhoto({image, faceList = [], src}, box, {leastPixels, place
                     + `${Math.ceil(box.width * leastPixels)} x ${Math.ceil(box.height * leastPixels)}`);
   }
   const left = face ? clamp((face.x + face.w / 2) * image.naturalWidth - wide / 2, 0, image.naturalWidth - wide) : (image.naturalWidth - wide) / 2;
-  const faceDown = face ? Math.min(faceAt, 1 - 0.54 * face.h * image.naturalHeight / high) : 0;      // how far down the cut the middle of the face stands, its chin still inside
+  const faceShare = face ? face.h * image.naturalHeight / high : 0, faceDown = Math.min(Math.max(faceAt, 0.92 * faceShare), 1 - 0.54 * faceShare);     // how far down the cut the middle of the face stands: a large face lower, so its hair (0.42 of the face, looked at on portraits) is in the cut, and its chin always
   const top = face ? clamp((face.y + face.h / 2) * image.naturalHeight - high * faceDown, 0, image.naturalHeight - high) : (image.naturalHeight - high) * 0.3;
 
   return [left, top, wide, high];

@@ -86,7 +86,8 @@ export async function openBoardGame({canvas, width, height, board: boardFile, tr
   };
 
   return {
-    // The written lines of the card where they stand: {rowList: [{text, x, y, width, size}]}.
+    // The written lines of the card where they stand, and the part of the photo it shows, in shares of the photo's height: {rowList: [{text, x, y, width,
+    // size}], photo: {top, bottom}}.
     placePage(_, time = 0) {
       setStill(time);
       const rowList = [];
@@ -95,7 +96,7 @@ export async function openBoardGame({canvas, width, height, board: boardFile, tr
         rowList.push({text: words.map((word) => word.text).join(" "), x: from.x, y: from.y, width: to.x - from.x, size: last.size * (to.x - from.x) / (last.x + last.width - words[0].x)});
       }
 
-      return {rowList};
+      return {rowList, photo: card.photo};
     },
     // What a viewer sees at a second: {field, isHopping, rivalField, storm, box}; `box` is the figure's place in the picture.
     readTrip(time) {

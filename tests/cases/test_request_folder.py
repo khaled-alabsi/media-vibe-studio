@@ -31,6 +31,7 @@ from services import picture_source_service
 from services import request_folder_service
 from services import run_input_service
 from services import timeline_compile_service
+from services import web_template_contract_service
 from utils import request_markdown_utils
 
 # What the owner writes, one marker per section, so a message shows exactly which sections reached it. The text above
@@ -298,6 +299,28 @@ def test_a_film_shelfs_portrait_and_can_photos_are_drawn_from_the_runs_copy_defe
                                                    report=unknown, resource_dir=resource_dir)
     harness.check("a portrait that names no picture is refused by name", harness.codes(unknown) == {"RESOURCE_UNKNOWN"},
                   str(unknown.findings))
+
+
+def _find_given_picture_fields(schema: dict) -> set[str]:
+    """Give me the name of every field below `schema` that takes a file of the request (`resource:<file>`)."""
+
+    name_set = set()
+    for name, field in schema.get("properties", {}).items():
+        if any(choice["value"] == "resource:" for choice in field.get("prefix_choices", [])):
+            name_set.add(name)
+        name_set |= _find_given_picture_fields(field) | _find_given_picture_fields(field.get("items", {}))
+
+    return name_set
+
+
+def test_every_field_that_takes_a_given_picture_is_turned_into_its_file_defect():
+    # Defect: a video in the board game look failed to draw, "The source image cannot be decoded": its tools name the board and the
+    # figure in fields of their own, and only `src` and `photo` fields were turned into files.
+    # Fix: these fields are turned into files too, and this test reads every tool's contract for a field nobody turns into one.
+    contract_dict = web_template_contract_service.load_web_template_contracts()
+    missing_dict = {tool: name_set for tool, contract in contract_dict.items()
+                    if (name_set := _find_given_picture_fields(contract.data_schema) - set(picture_source_service.PICTURE_FIELD_NAMES))}
+    harness.check("no tool has a picture field the program leaves as `resource:<file>`", missing_dict == {}, str(missing_dict))
 
 
 def test_a_resource_name_is_drawn_from_the_runs_copy_and_an_unknown_one_is_refused_by_name():
