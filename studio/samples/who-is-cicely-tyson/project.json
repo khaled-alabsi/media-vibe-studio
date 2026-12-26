@@ -1,0 +1,1498 @@
+{
+ "name": "Who was Cicely Tyson (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "tasteReason": "She was known for her craft, prepared each part for months, and was honoured late: a Tony at eighty-eight and an Oscar at ninety-three; the ruler of years shows how long that took.",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "cicely-tyson-evening-windows",
+ "thread": "A strict mother did not want her daughter to act; the daughter left home for it, chose her parts with care, and at ninety-three, with an Oscar in her hand, answered her mother.",
+ "drawingLook": "watercolour",
+ "pictures": [
+  {
+   "file": "role-1-secretary.png",
+   "drawn": true,
+   "prompt": "A green typewriter with a blank sheet stands on a brown desk, beside it a pile of yellow folders with tabs and a red pencil on top, and a red coffee cup on a saucer. Behind it a window on red brick houses, some windows lit, with fire stairs of three landings and ladders on the middle house.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "typewriter, books, cup, window onto brick blocks with a fire escape; a writing or office job in New York",
+    "accepted": true,
+    "prompt_passes": [
+     "A typewriter on an office desk in New York.",
+     "A typewriter with folders and a coffee cup on a desk before a window on brick houses.",
+     "A green typewriter with a blank sheet stands on a brown desk, beside it a pile of yellow folders with tabs and a red pencil on top, and a red coffee cup on a saucer. Behind it a window on red brick houses, some windows lit, with fire stairs of three landings and ladders on the middle house."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a typewriter with folders and a cup on a desk before a window on brick houses",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the fire stairs read clearly, the folders look a bit like a stack of books",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "nothing broken, the fire escape reads right",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an office or writing job in New York",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-lantern.png",
+   "drawn": true,
+   "prompt": "A lantern with a burning flame stands on a dark bank, its light fades out on the ground round it. A trail of shoe prints leads past it down to the water of a swamp with bare trees and reeds. High in the dark blue night one bright star, with small ones round it.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "lantern, shoe prints, river at night, bright star; escape to freedom by night",
+    "accepted": true,
+    "prompt_passes": [
+     "A lantern by a river at night.",
+     "A burning lantern on a river bank at night, shoe prints beside it and one bright star.",
+     "A lantern with a burning flame stands on a dark bank, its light fades out on the ground round it. A trail of shoe prints leads past it down to the water of a swamp with bare trees and reeds. High in the dark blue night one bright star, with small ones round it."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a burning lantern, shoe prints down to the water, a bright star",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the shoe prints reach the water, the light is in rings",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the trees stand on small round islands, which is minor",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "escape to freedom by night",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-classroom.png",
+   "drawn": true,
+   "prompt": "A teacher's desk with two drawers, on it a globe and three coloured books with a red apple on top. Behind it a wooden framed clean green blackboard with chalk and a sponge on its ledge. Before it two pupils' desks with a blank sheet on each and a chair.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "blackboard, teacher's desk, globe, apple, two pupil desks; a teacher",
+    "accepted": true,
+    "prompt_passes": [
+     "A classroom with a blackboard.",
+     "A teacher's desk with a globe, books and an apple before a blackboard.",
+     "A teacher's desk with two drawers, on it a globe and three coloured books with a red apple on top. Behind it a wooden framed clean green blackboard with chalk and a sponge on its ledge. Before it two pupils' desks with a blank sheet on each and a chair."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a teacher's desk before a blackboard, with two pupils' desks",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "two clear pupils' desks with chairs and sheets make it a school",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the empty board is a bit flat",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a teacher",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-hound.png",
+   "drawn": true,
+   "prompt": "A brown hound with a red collar sits in a ploughed field and howls, its head thrown back, its mouth open. Behind it a small wooden cabin on posts with a tin roof, a lit window and a smoking chimney, young green plants at the sides, a pale sun.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "a howling hound before a wooden cabin; a poor rural Southern family story",
+    "accepted": true,
+    "prompt_passes": [
+     "A hound before a cabin.",
+     "A howling hound in a field before a small wooden cabin with a smoking chimney.",
+     "A brown hound with a red collar sits in a ploughed field and howls, its head thrown back, its mouth open. Behind it a small wooden cabin on posts with a tin roof, a lit window and a smoking chimney, young green plants at the sides, a pale sun."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a howling hound in a ploughed field before a cabin",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the front leg joins the body naturally, the howling hound reads at once",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the lower jaw sits a little loose, not noticed in two thirds of a second",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a poor rural Southern family story",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-fountain.png",
+   "drawn": true,
+   "prompt": "A drinking fountain of grey stones with a wide bowl and a small metal spout, from which a jet of water rises and falls into the bowl, stands on a path. A brown walking stick hangs with its crook over the rim. Behind it a white courthouse with pillars and steps, green trees at both sides, a blue sky with two clouds.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "a drinking fountain with a cane hooked on it, before a public building; an old person at a courthouse fountain",
+    "accepted": true,
+    "prompt_passes": [
+     "A drinking fountain and a walking stick.",
+     "A stone drinking fountain with a walking stick on its rim before a white courthouse.",
+     "A drinking fountain of grey stones with a wide bowl and a small metal spout, from which a jet of water rises and falls into the bowl, stands on a path. A brown walking stick hangs with its crook over the rim. Behind it a white courthouse with pillars and steps, green trees at both sides, a blue sky with two clouds."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a stone drinking fountain with a stick on its rim before a courthouse",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the spout looks like a fountain nozzle, the stick hangs on the rim",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the base looks a bit like a well, the metal nozzle reads right",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the courthouse and the stick say the role",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-bus-stop.png",
+   "drawn": true,
+   "prompt": "A brown suitcase with two straps, on it a cream hat with a blue band and small flowers, stands on a wooden bench at a country bus stop, a post with a blank blue sign beside it. A round old blue bus comes from far away on the road, on the left an old grey house with a crooked porch in dry fields, a low sun.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "a suitcase and flowered hat on a bench by a bus stop sign, with a bus coming; an older woman going on a journey home",
+    "accepted": true,
+    "prompt_passes": [
+     "A suitcase and a hat at a bus stop.",
+     "A suitcase with a flowered hat on a bench at a country bus stop, an old bus coming.",
+     "A brown suitcase with two straps, on it a cream hat with a blue band and small flowers, stands on a wooden bench at a country bus stop, a post with a blank blue sign beside it. A round old blue bus comes from far away on the road, on the left an old grey house with a crooked porch in dry fields, a low sun."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a suitcase with a hat on a bench at a bus stop, an old bus coming",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the blank blue sign and the centred handle read correctly, the hat hangs off the left end of the suitcase",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "nothing that hurts the reading",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the suitcase, hat and bus say the journey home",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-7-pot.png",
+   "drawn": true,
+   "prompt": "In front a large wooden mortar with its pestle, beside it a clay pot with a pressed pattern that steams over a small fire between two stones. Behind it two round clay huts with pointed straw roofs and a baobab with a swollen trunk and few leaves.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "a clay pot on a fire and a mortar with its pestle, before huts and a baobab; a West African village in the past",
+    "accepted": true,
+    "prompt_passes": [
+     "A mortar and a clay pot in a village.",
+     "A wooden mortar with its pestle beside a steaming clay pot, two round huts and a baobab behind.",
+     "In front a large wooden mortar with its pestle, beside it a clay pot with a pressed pattern that steams over a small fire between two stones. Behind it two round clay huts with pointed straw roofs and a baobab with a swollen trunk and few leaves."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a mortar with its pestle and a steaming clay pot before two huts and a baobab",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the pestle sits inside the mortar, the pot, huts and baobab read clearly",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the pestle ends inside the mortar",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a West African village in the past, nothing hurtful",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "opening.jpg",
+   "credit": "Cicely Tyson in Utrecht, 1973 (cut), Hans Peters / Anefo, Nationaal Archief, CC0, https://commons.wikimedia.org/wiki/File:Cicely_Tyson_1973.jpg"
+  },
+  {
+   "file": "street.jpg",
+   "credit": "Children playing leapfrog in Harlem, about 1930 (cut, enlarged), United States National Archives, public domain, https://commons.wikimedia.org/wiki/File:Leapfrog_in_harlem.jpg"
+  },
+  {
+   "file": "harlem-1943.jpg",
+   "credit": "Street scene in Harlem, 1943 (cut), Roger Smith, Office of War Information, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Street_scene_harlem_1943.jpg"
+  },
+  {
+   "file": "court-1942.jpg",
+   "credit": "The courtyard of the Harlem River Houses, 1942 (cut), Federal Writers' Project, New York City Municipal Archives, public domain, https://commons.wikimedia.org/wiki/File:View_of_Harlem_River_Houses_Courtyard_(1942).jpg"
+  },
+  {
+   "file": "office.jpg",
+   "credit": "A teletype operator, 1940s (cut), United States National Archives, public domain, https://catalog.archives.gov/id/535825"
+  },
+  {
+   "file": "street-1954.jpg",
+   "credit": "34th Street in New York, 1954 (cut, enlarged), Click Americana, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Old_Woolworth%27s_storefront_on_34th_Street_in_New_York_City_in_1954.jpg"
+  },
+  {
+   "file": "camera.jpg",
+   "credit": "An Arriflex film camera (cut), Biswarup Ganguly, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Arriflex_-_35mm_Cine_Camera_-_Kolkata_2012-09-27_1144.JPG"
+  },
+  {
+   "file": "houses.jpg",
+   "credit": "Houses in New York, 1930s (cut), Annemarie Schwarzenbach, Swiss National Library, public domain, https://commons.wikimedia.org/wiki/File:CH-NB_-_USA,_New_York-NY-_Häuser_-_Annemarie_Schwarzenbach_-_SLA-Schwarzenbach-A-5-11-310.jpg"
+  },
+  {
+   "file": "canal-1973.jpg",
+   "credit": "Cicely Tyson in Utrecht, 1973 (cut), Hans Peters / Anefo, Nationaal Archief, CC0, https://commons.wikimedia.org/wiki/File:Amerikaanse_filmster_Cicely_Tyson_tijdens_persconferentie_in_Utrecht,_Bestanddeelnr_926-2469.jpg"
+  },
+  {
+   "file": "telephone.jpg",
+   "credit": "A Western Electric 302 telephone (the carpet round it extended), ProhibitOnions, public domain, https://commons.wikimedia.org/wiki/File:WesternElectric302.jpg"
+  },
+  {
+   "file": "family.jpg",
+   "credit": "Sharecroppers chopping cotton in Greene County, Georgia, 1941 (cut), Jack Delano, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Greene_Co_Ga1941_Delano.jpg"
+  },
+  {
+   "file": "pretty.jpg",
+   "credit": "Cicely Tyson beside a film projector in Utrecht, 1973 (cut), Hans Peters / Anefo, Nationaal Archief, CC BY-SA 3.0 NL, https://commons.wikimedia.org/wiki/File:Cicely_Tyson_1973b.jpg"
+  },
+  {
+   "file": "alone.jpg",
+   "credit": "Hoe culture in the South, near Eutaw, Alabama, 1936 (cut), Dorothea Lange, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Hoe_culture_in_the_South,_near_Eutaw,_Alabama,_8b29687.jpg"
+  },
+  {
+   "file": "oscars.jpg",
+   "credit": "Cicely Tyson and Arthur Mitchell arriving at the Academy Awards, 1973 (cut), Steve Fontanini, Los Angeles Times, UCLA Library, CC BY-SA 4.0, Wikimedia Commons"
+  },
+  {
+   "file": "blue.jpg",
+   "credit": "Cicely Tyson at the Kennedy Center, 1981 (cut), White House Photographic Office, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "lawyer.jpg",
+   "credit": "The lawyer and judge Constance Baker Motley (cut), Lynn Gilbert, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Constance_Baker_Motley_©Lynn_Gilbert.jpg"
+  },
+  {
+   "file": "jane.jpg",
+   "credit": "Cicely Tyson in The Autobiography of Miss Jane Pittman, 1974 (enlarged), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Cicely_Tyson_Autobiography_of_Miss_Jane_Pittman_1974.JPG"
+  },
+  {
+   "file": "aged.jpg",
+   "credit": "A home for the aged in Eureka, Illinois, 1951 (cut, enlarged), Mennonite Church USA Archives, no known restrictions, https://commons.wikimedia.org/wiki/File:Home_For_The_Aged_1951_(6942860700).jpg"
+  },
+  {
+   "file": "emmy.jpg",
+   "credit": "Cicely Tyson with her Emmy, 1994 (cut, enlarged), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Cicely_Tyson_(1994).jpg"
+  },
+  {
+   "file": "her82.jpg",
+   "credit": "Cicely Tyson at Schiphol airport, 1982 (cut), Marcel Antonisse / Anefo, Nationaal Archief, CC BY-SA 3.0 NL, https://commons.wikimedia.org/wiki/File:Miles_Davis_and_Cicely_Tyson_1982.jpg"
+  },
+  {
+   "file": "miles.jpg",
+   "credit": "Miles Davis at Schiphol airport, 1982 (cut), Marcel Antonisse / Anefo, Nationaal Archief, CC BY-SA 3.0 NL, https://commons.wikimedia.org/wiki/File:Miles_Davis_and_Cicely_Tyson_1982.jpg"
+  },
+  {
+   "file": "yellow.jpg",
+   "credit": "Cicely Tyson at the Emmys, 1992 (cut, enlarged), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Cicely_Tyson_(1992).jpg"
+  },
+  {
+   "file": "bus.jpg",
+   "credit": "A Greyhound bus, 1938 (cut, its destination sign cleared), Harris and Ewing, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Greyhound_bus_LCCN2016873733.jpg"
+  },
+  {
+   "file": "proud.jpg",
+   "credit": "Cicely Tyson, 2012 (cut), David Shankbone, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Cicely_Tyson_2012_Shankbone_2.JPG"
+  },
+  {
+   "file": "tony.jpg",
+   "credit": "Radio City Music Hall before the Tony Awards of 2013 (cut), Goldnpuppy, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Tony_Awards_Marquee.jpg"
+  },
+  {
+   "file": "honorary-award.jpg",
+   "credit": "An honorary Oscar, 2017 (cut, the certificate behind it blurred), Waltramp, public domain, https://commons.wikimedia.org/wiki/File:Honorary_Academy_Award.JPG"
+  },
+  {
+   "file": "quote-wide.jpg",
+   "credit": "Cicely Tyson, 2012 (cut, the lettering on the wall taken out),David Shankbone, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Cicely_Tyson_2012_Shankbone.JPG"
+  },
+  {
+   "file": "party-1997.jpg",
+   "credit": "Cicely Tyson, 1997, John Mathew Smith, celebrity-photos.com, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Cicely_Tyson.jpg"
+  },
+  {
+   "file": "farewell-1999.jpg",
+   "credit": "Cicely Tyson, 1999 (enlarged), John Mathew Smith, celebrity-photos.com, CC BY-SA 2.0, https://www.flickr.com/photos/36277035@N06/47327457231"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: seven of her roles pass before her face, each as the things of that role, the mother's village of Roots last.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "secretary",
+      "src": "resource:role-1-secretary.png"
+     },
+     {
+      "id": "lantern",
+      "src": "resource:role-2-lantern.png"
+     },
+     {
+      "id": "classroom",
+      "src": "resource:role-3-classroom.png"
+     },
+     {
+      "id": "hound",
+      "src": "resource:role-4-hound.png"
+     },
+     {
+      "id": "fountain",
+      "src": "resource:role-5-fountain.png"
+     },
+     {
+      "id": "bus_stop",
+      "src": "resource:role-6-bus-stop.png"
+     },
+     {
+      "id": "pot",
+      "src": "resource:role-7-pot.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: two mothers",
+   "titleIsDefault": true,
+   "context": "After the roles, whose last picture was the village of Roots: the woman who played the mother there, with her name.",
+   "turn": "from a mother on television to a mother at home who says no",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "person",
+      "kind": "photo",
+      "src": "resource:opening.jpg",
+      "move": "push_in",
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Cicely Tyson",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know her as Binta, the mother in Roots.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "person"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But Cicely Tyson's own mother did not want her to act.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the mother in Roots"
+     },
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.08
+      }
+     ],
+     "hold": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s02-life",
+   "title": "The life, in time order",
+   "titleIsDefault": true,
+   "context": "Her own mother did not want her to act; now what that mother was like, how the girl came to stand on her own, and what she did with the freedom she paid for.",
+   "turn": "from a girl who obeys to an actress nominated for an Oscar",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "birth",
+      "src": "resource:street.jpg",
+      "year": 1924
+     },
+     {
+      "id": "marriage",
+      "src": "resource:harlem-1943.jpg",
+      "year": 1942
+     },
+     {
+      "id": "leaves",
+      "src": "resource:court-1942.jpg",
+      "year": 1945
+     },
+     {
+      "id": "work",
+      "src": "resource:office.jpg",
+      "year": 1945
+     },
+     {
+      "id": "stranger",
+      "src": "resource:street-1954.jpg",
+      "year": 1954
+     },
+     {
+      "id": "film",
+      "src": "resource:camera.jpg",
+      "year": 1956
+     },
+     {
+      "id": "home",
+      "src": "resource:houses.jpg",
+      "year": 1956
+     },
+     {
+      "id": "moves_out",
+      "src": "resource:canal-1973.jpg",
+      "year": 1956
+     },
+     {
+      "id": "silent",
+      "src": "resource:telephone.jpg",
+      "year": 1956
+     },
+     {
+      "id": "farmers",
+      "src": "resource:family.jpg",
+      "year": 1972
+     },
+     {
+      "id": "pretty",
+      "src": "resource:pretty.jpg",
+      "year": 1972
+     },
+     {
+      "id": "rebecca",
+      "src": "resource:alone.jpg",
+      "year": 1972
+     },
+     {
+      "id": "nominated",
+      "src": "resource:oscars.jpg",
+      "year": 1973
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Born in New York in nineteen twenty-four, Cicely had a mother who allowed no movies.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "did not want her to act"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "birth"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "Pregnant at eighteen, Cicely married Kenneth Franklin, as her mother insisted.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a mother who allowed no movies"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "marriage"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "When her only child was two, Cicely left Kenneth.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Cicely married Kenneth Franklin"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "leaves"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "She worked to support her daughter. A stranger told her to model.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Cicely left Kenneth",
+      "because": "she now earned alone, to support her daughter"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "work"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "stranger"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "Modeling brought her first film, in nineteen fifty-six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "A stranger told her to model"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Her mother feared acting meant sin. She said Cicely could act, or live at home.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "her first film",
+      "because": "to her mother acting was sin"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "home"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "But Cicely felt she was put here to act, and moved out. Her mother did not speak to her for two years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "could act, or live at home"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "moves_out"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "silent"
+       ],
+       "at": 0.54
+      }
+     ]
+    },
+    {
+     "words": "After sixteen years of acting came the film Sounder, about Black sharecroppers. She wanted to play the mother, but was called too pretty.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she was put here to act"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "farmers"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "pretty"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "Months later, the part was hers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "was called too pretty"
+     },
+     "events": []
+    },
+    {
+     "words": "Her character, Rebecca, farms alone while her husband Nathan is jailed. The role brought Cicely an Oscar nomination.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the part was hers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rebecca"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "nominated"
+       ],
+       "at": 0.62
+      }
+     ],
+     "hold": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s03-jane",
+   "title": "Jane Pittman",
+   "titleIsDefault": true,
+   "context": "She has an Oscar nomination and could take any part now; the next offer shows what she would not play.",
+   "turn": "from a refused film to two Emmys",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:blue.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:lawyer.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:jane.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:aged.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:emmy.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "jane",
+      "x": 0.36,
+      "y": 0.1,
+      "w": 0.24,
+      "h": 0.17,
+      "person": true,
+      "note": "Miss Jane Pittman"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She turned down a film about an unmarried mother of six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "an Oscar nomination"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She wanted to show women as doctors and lawyers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "She turned down a film"
+     },
+     "events": []
+    },
+    {
+     "words": "Six weeks later, she got the film The Autobiography of Miss Jane Pittman.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "She wanted to show women"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "jane"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "Jane was born into slavery. Had Cicely accepted the other film, she could not have played Jane.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Miss Jane Pittman"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "jane"
+       ],
+       "at": 0.02,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "To play her at a hundred and ten, she studied old people in nursing homes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she could not have played Jane"
+     },
+     "events": []
+    },
+    {
+     "words": "The role won her two Emmys.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "To play her at a hundred and ten"
+     },
+     "events": [],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s04-off-screen",
+   "title": "Miles Davis and The Trip to Bountiful",
+   "titleIsDefault": true,
+   "context": "She has won two Emmys on the screen; now her life off it, and the one part she still wished for.",
+   "turn": "from a marriage that ends to a Tony, and to her mother",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "her",
+      "kind": "photo",
+      "src": "resource:her82.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "miles",
+      "kind": "photo",
+      "src": "resource:miles.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "wish",
+      "kind": "photo",
+      "src": "resource:yellow.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "bus",
+      "kind": "photo",
+      "src": "resource:bus.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "asked",
+      "kind": "photo",
+      "src": "resource:proud.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "tony",
+      "kind": "photo",
+      "src": "resource:tony.jpg",
+      "move": "push_in",
+      "y": 0.7
+     },
+     {
+      "id": "mother",
+      "kind": "photo",
+      "src": "resource:court-1942.jpg",
+      "move": "push_in",
+      "y": 0.6
+     },
+     {
+      "id": "oscar",
+      "kind": "photo",
+      "src": "resource:honorary-award.jpg",
+      "move": "push_in",
+      "y": 0.45
+     }
+    ],
+    "texts": [
+     {
+      "id": "miles_name",
+      "text": "Miles Davis",
+      "place": "bottom"
+     },
+     {
+      "id": "bountiful",
+      "text": "The Trip to Bountiful",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Off screen, she tried to save the trumpeter Miles Davis from cocaine, and married him. He was unfaithful, and she divorced him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The role won her two Emmys"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "her"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "miles"
+       ],
+       "at": 0.28,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "miles_name"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "Before the divorce, she saw the film The Trip to Bountiful. Its old woman runs away to her home town. Cicely wanted such a part.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she divorced him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wish"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "bountiful"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "show",
+       "targets": [
+        "bus"
+       ],
+       "at": 0.54,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "Twenty-eight years later, Hallie Foote, the film writer's daughter, asked to meet Cicely. At eighty-eight, Cicely played the old woman on Broadway and won a Tony.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Cicely wanted such a part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "asked"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "tony"
+       ],
+       "at": 0.58,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "Her mother had died, after saying she was proud of Cicely.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "won a Tony"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "At ninety-three, holding an honorary Oscar, Cicely spoke to her mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Her mother had died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.12,
+       "how": "slide"
+      }
+     ],
+     "hold": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s05-quote",
+   "title": "Her answer to her mother",
+   "titleIsDefault": true,
+   "context": "Her mother is dead and had been proud; with the honorary Oscar in her hand, she now speaks to her.",
+   "turn": "from the daughter who left to the daughter who answers",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "Mom, I know you didn't want me to do this, but I did, and here it is.",
+    "author": "Cicely Tyson, 2018",
+    "face": {
+     "src": "resource:quote-wide.jpg",
+     "focus": 25
+    }
+   },
+   "animations": [
+    {
+     "words": "\"Mom, I know you didn't want me to do this, but I did, and here it is.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Cicely spoke to her mother"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.04
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.7
+      }
+     ],
+     "hold": 1.6
+    }
+   ]
+  },
+  {
+   "id": "s06-death",
+   "title": "Her death",
+   "titleIsDefault": true,
+   "context": "She has answered her mother; now her own death, the last event of the life, and what a younger actress owes her.",
+   "turn": "from a life told to a life that others go on with",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:farewell-1999.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.33,
+     "w": 0.46,
+     "h": 0.38
+    },
+    "name": "Cicely Tyson",
+    "born": 1924,
+    "died": 2021
+   },
+   "animations": [
+    {
+     "words": "Cicely died in twenty twenty-one, after her book came out.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "here it is"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "When she died, the actress Viola Davis wrote that Cicely gave her permission to dream.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Cicely died"
+     },
+     "events": [],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After the word of the younger actress: her own face once more, a pause, then the closing question alone.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:party-1997.jpg",
+    "face": {
+     "x": 0.25,
+     "y": 0.3,
+     "w": 0.5,
+     "h": 0.44
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favorite Cicely Tyson role?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ]
+  }
+ ]
+}
