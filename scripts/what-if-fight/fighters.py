@@ -106,7 +106,8 @@ def _cut_garment(base,
                  flare: float = 0.0,
                  smooth_steps: int = 2,
                  wrinkle: float = 0.0,
-                 keep=None):
+                 keep=None,
+                 even_edge: int = 0):
     """A piece of clothing cut from the body's own mesh between two heights and pushed out, so it moves with the body."""
 
     obj = base.copy()
@@ -135,6 +136,16 @@ def _cut_garment(base,
     for level, clear in ((low, "clear_inner"), (high, "clear_outer")):
         geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
         bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, level), plane_no=(0, 0, 1), **{clear: True})
+
+    # an edge that follows the body's own faces is ragged: each of its points moves towards the middle of its two neighbours
+    for _ in range(even_edge):
+        move_dict = {}
+        for vert in bm.verts:
+            near_list = [edge.other_vert(vert).co for edge in vert.link_edges if edge.is_boundary]
+            if len(near_list) == 2:
+                move_dict[vert] = vert.co.lerp((near_list[0] + near_list[1]) / 2, 0.5)
+        for vert, place in move_dict.items():
+            vert.co = place
 
     # smoothed first and pushed out after, since smoothing draws a mesh inwards and lets the skin through
     inner_list = [vert for vert in bm.verts if not vert.is_boundary]
@@ -263,6 +274,10 @@ def dress(assets_dir: Path,
     if style == "kungfu":
         teal = _make_cloth(name="teal", colour=(0.012, 0.17, 0.19))
         _cut_garment(base, rig, "trousers", legs, teal, ankle + 0.03, waist, 0.013, flare=0.075, smooth_steps=10, wrinkle=0.008)
+        # a sleeveless top: the bare chest of this body bends into two points and takes hard shadows from the raised fists
+        torso = {"pelvis", "spine_01", "spine_02", "spine_03", "clavicle_l", "clavicle_r"}
+        _cut_garment(base, rig, "vest", torso, _make_cloth(name="dark_teal", colour=(0.006, 0.065, 0.078)), waist - 0.05,
+                     bones["neck_01"].head_local.z - 0.02, 0.012, smooth_steps=8, even_edge=12)
         _cut_garment(base, rig, "sash", middle, _make_cloth(name="sash", colour=(0.02, 0.02, 0.025)), waist - 0.07,
                      waist + 0.004, 0.022, smooth_steps=8)
         _cut_garment(base, rig, "wraps", hands, _make_cloth(name="wrap", colour=(0.55, 0.5, 0.4)), -1.0, 3.0, 0.006,
