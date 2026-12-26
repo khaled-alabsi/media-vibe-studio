@@ -24,6 +24,7 @@ and the light on the horizon plays the song.
 | --- | --- | --- |
 | FLUX.2 klein 4B | draws the athlete and the places | Apache 2.0 |
 | BEN3, on the model server | cuts the athlete out of the picture | see the model server's record |
+| Wan 2.2 TI2V 5B with the FastWan LoRA | makes short moving scenes from the athlete's pictures | Apache 2.0 |
 | 4xNomos8kDAT | enlarges each picture four times for the full HD video | CC BY 4.0, credit "Photos enlarged with 4xNomos8kDAT by Philip Hofmann" |
 | three.js and shaders of our own | moves the pictures, draws dust, fog, sand and light | MIT |
 | the song visualizer of `mvs-sp` | reads the song and draws the video frame by frame | in its repository |
@@ -44,6 +45,20 @@ and the light on the horizon plays the song.
 10. **Draw a draft** in the small pictures and watch it whole.
 11. **Enlarge the pictures** with `enlarge_sport_pictures.sh`, pack them again and draw both videos in full HD.
 
+## Short moving scenes
+
+Since a video model needs minutes for each second of film, it makes four to six scenes of 2 to 4 seconds, and the pictures carry the rest.
+
+1. **Start from the picture that holds the most energy.** A ball held up gives a hard bounce, and a ball on the floor only trembles.
+2. **Name a deed with a start and an end,** like "he slams the ball to the floor, it bounces up to his hand". A state like "he hangs in the air" comes out as a still
+   picture.
+3. **Make the scenes** with `make_moving_scenes.sh`, and look at every fourth frame on one sheet. Leave out the frames in which a ball floats.
+4. **Leave out the first four frames,** which are darker than the rest, and paint out the marks and numbers the model likes to put on clothes. `pack_moving_scenes.py`
+   does both from the values `keep` and `clean` of the song's list.
+5. **Lay the hit on the beat.** Read the second in which the ball touches the floor and the second in which it is highest. The film then plays between these two, so
+   that every beat of the song is a bounce.
+6. **End a throw on the cut.** The ball that flies at the viewer fills the picture at the very moment the next shot begins.
+
 ## How it follows the sound
 
 | Sound | What moves |
@@ -59,6 +74,7 @@ and the light on the horizon plays the song.
 - **Pictures:** 1344 x 768, about 90 to 160 seconds each on the RTX 3060 beside other work.
 - **Two poses make a run:** one strong stride and its mirrored copy, changed twice a beat.
 - **Size of a standing athlete:** 0.84 of the picture's height wide, 0.82 tall, so that head, arms and feet stay in the frame.
+- **A moving scene:** 1248 x 704 at 24 frames a second in 3 steps, 1.5 to 5 minutes for 3 to 5 seconds on an RTX 3060.
 - **Length of a shot:** 6 to 8 beats in the loud parts, one single shot through a quiet part.
 - **The road runs by itself:** the ground of the photo is moved towards the eye from the point where the road ends. No video model is needed.
 
@@ -71,14 +87,18 @@ and the light on the horizon plays the song.
 | The far man in the fog came nearer without moving his legs | he is mirrored on the beat inside the photo |
 | Arms cut by the frame in the tall video | a size of its own for the tall video |
 | An orange bar on the horizon of a place | the place was drawn again |
+| A brand's mark and a number grew on the shirt in a moving scene | the spot is painted out in every frame, and the frames where an arm crosses it are left out |
+| A scene changed the collar of the shirt halfway | the scene is not used, a photo takes its place |
 
 ## Where its files are
 
 - **Kit for every sport film:** `mvs-sp`, `song_visualizer/kit/sportfilm-*.js`
 - **Scene of Dead Straight Road:** `mvs-sp`, `song_visualizer/scenes/nightsprint.js`, its pictures `song_visualizer/assets/nightsprint-*.webp`
-- **Packing and enlarging:** `scripts/song-videos/pack_sport_pictures.py` and `enlarge_sport_pictures.sh` in this repository
+- **Scene of Nobody Claps:** `mvs-sp`, `song_visualizer/scenes/nightcourt.js`, its pictures and moving scenes `song_visualizer/assets/nightcourt-*.webp`
+- **Packing, enlarging and moving scenes:** `pack_sport_pictures.py`, `enlarge_sport_pictures.sh`, `make_moving_scenes.sh` and `pack_moving_scenes.py` in
+  `scripts/song-videos/` of this repository
 
 ## Ideas for the next video in it
 
-- Short moving scenes from a video model, started from the athlete's pictures, as loops of whole beats between the picture shots.
-- An equalizer that is a thing of the place: the seats of an arena, the lamps of a stadium, the plates of a rack.
+- An equalizer that is a thing of the place, as the lamps on the seats of the arena are in Nobody Claps: the windows of a hall in a thunderstorm, the lamps of a
+  stadium, the plates of a rack.
