@@ -1,0 +1,941 @@
+{
+  "name": "Who is actor, night train: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "black",
+  "concept": "who-is",
+  "videoStyle": "who-is-actor",
+  "taste": "night-train",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "drawingLook": "solid-thing",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "scenes": [
+    {
+      "id": "s01-roles",
+      "title": "Opening: the roles in a carriage's windows",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "The video's first seconds: a lit carriage rolls past with one thing of each role, the best known one last.",
+      "template": "train_roles",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s01-roles-1.jpg"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s01-roles-2.jpg"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s01-roles-3.jpg"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s01-roles-4.jpg"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s01-roles-5.jpg"
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s01-roles-6.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 4,
+          "events": [
+            {
+              "action": "run",
+              "targets": [],
+              "seconds": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02-opening",
+      "title": "Opening: the face in a passing lamp's light",
+      "titleIsDefault": true,
+      "context": "After the roles: the face of the person whose best known thing stood in the last window, then the name.",
+      "turn": "from a role everybody knows, to what the person had to learn or leave for it",
+      "template": "train_photo",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s02-opening-1.jpg"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s02-opening-2.jpg",
+            "caption": "Full Name"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The best known role, by its name, and what that character is like. What the actor behind it was like.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The person's full name, inside the most surprising true fact.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.722
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03-journey",
+      "title": "The journey to the best known part",
+      "titleIsDefault": true,
+      "context": "Answers what the opening left open: where the person came from, and how the part came to them.",
+      "turn": "from the first home, to the place of the best known work",
+      "template": "train_life",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s03-journey-1.jpg",
+            "caption": "Place"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s03-journey-2.jpg",
+            "ride": "valley",
+            "caption": "Place"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s03-journey-3.jpg",
+            "ride": "river",
+            "caption": "Place"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s03-journey-4.jpg",
+            "ride": "city",
+            "caption": "Place"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s03-journey-5.jpg",
+            "year": 1900,
+            "ride": "palms",
+            "caption": "Place"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who wanted the person, and what they were doing until then.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "caption",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.425
+            }
+          ],
+          "hold": 1.0
+        },
+        {
+          "words": "Who advised them, and what the advice was. What would not have happened if they had followed it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.123
+            },
+            {
+              "action": "show",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.719
+            }
+          ]
+        },
+        {
+          "words": "What spoke for going, and what they would leave behind.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.693
+            }
+          ],
+          "hold": 1.0
+        },
+        {
+          "words": "The year they decided, and the place they left for.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.083
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.833
+            }
+          ],
+          "hold": 0.8
+        }
+      ]
+    },
+    {
+      "id": "s04-conflict",
+      "title": "The conflict: full screen photos that slide",
+      "titleIsDefault": true,
+      "context": "The person has just arrived; now they meet the people they work with, and it goes wrong.",
+      "turn": "from somebody who is sure, to somebody who is told that they were wrong",
+      "template": "footage_mix",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s04-conflict-1.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s04-conflict-2.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s04-conflict-3.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s04-conflict-4.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s04-conflict-5.jpg",
+            "move": "push_in",
+            "y": 0.5
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s04-conflict-6.jpg",
+            "move": "push_in",
+            "y": 0.35
+          }
+        ],
+        "tag": {
+          "look": "sign"
+        },
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "Full Name",
+            "place": "bottom"
+          },
+          {
+            "id": "label-2",
+            "text": "Full Name",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the others did, and what the person did about it. Who spoke up, and what they said.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "how": "slide",
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "how": "slide",
+              "at": 0.484
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.578
+            }
+          ]
+        },
+        {
+          "words": "What the person answered, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "how": "slide",
+              "at": 0.0
+            }
+          ],
+          "hold": 0.6
+        },
+        {
+          "words": "What the others did then. Where the person went. Who told them the truth, and what it was.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "how": "slide",
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "how": "slide",
+              "at": 0.243
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "how": "slide",
+              "at": 0.464
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-2"
+              ],
+              "at": 0.614
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05-quote",
+      "title": "A quote, printed on a train ticket",
+      "titleIsDefault": true,
+      "context": "The story the quote belongs to was just told: say what it is about, when and where it was said.",
+      "turn": "from what happened, to what the person learned from it",
+      "template": "train_quote",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s05-quote-1.jpg",
+        "text": "The quote, word for word."
+      },
+      "animations": [
+        {
+          "words": "When and where the person said this, and what about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "seconds": 8,
+              "at": 0.853
+            }
+          ]
+        },
+        {
+          "words": "The quote, word for word.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 0.8
+        }
+      ]
+    },
+    {
+      "id": "s06-price",
+      "title": "The price of the success: full screen photos",
+      "titleIsDefault": true,
+      "context": "Takes up what the quote says: the person acts on it, and the same success makes them fear for something else.",
+      "turn": "from somebody who has what they wanted, to somebody afraid of losing something else",
+      "template": "spotlight_photo",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "light": "none",
+        "photos": [
+          {
+            "src": "resource:template-s06-price-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s06-price-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s06-price-3.jpg",
+            "from_animation": 3
+          }
+        ],
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.7,
+            "y": 0.34,
+            "w": 0.27,
+            "h": 0.42,
+            "named_by": "what it is about"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the person changed after that, by one example.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the success could cost them, and what they did against it.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "The work that came of it, by its title, and what it is about. Where they showed it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "spot-1"
+              ],
+              "seconds": 2.8,
+              "at": 0.457
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07-return",
+      "title": "The return: full screen photos",
+      "titleIsDefault": true,
+      "context": "The fear was answered; now the video comes back to the best known part.",
+      "turn": "from somebody who is done with the part, to somebody who takes it up again",
+      "template": "footage_mix",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s07-return-1.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s07-return-2.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s07-return-3.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s07-return-4.jpg",
+            "move": "push_in",
+            "y": 0.5,
+            "boxes": [
+              {
+                "id": "shot-4-part-1",
+                "x": 0.16,
+                "y": 0.47,
+                "w": 0.68,
+                "h": 0.36,
+                "named_by": "the character does"
+              }
+            ]
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s07-return-5.jpg",
+            "move": "push_in",
+            "y": 0.6
+          }
+        ],
+        "tag": {
+          "look": "sign"
+        },
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "Full Name",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "How the person left the part. Who wanted it back, and what the person said first.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "how": "slide",
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "how": "slide",
+              "at": 0.443
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.537
+            }
+          ]
+        },
+        {
+          "words": "What changed their mind.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "how": "slide",
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The later work, by its title and its year. What the character does in it. Who came back with them.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "how": "slide",
+              "at": 0.0
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "shot-4-part-1"
+              ],
+              "seconds": 2.4,
+              "at": 0.514
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "how": "slide",
+              "at": 0.703
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s08-death",
+      "title": "The death: the train enters a tunnel",
+      "titleIsDefault": true,
+      "context": "Only when the person died: the last event of the life; only the closing question's own scene may follow.",
+      "turn": "from the person, to what the person left behind",
+      "template": "train_farewell",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s08-death-1.jpg",
+        "name": "Full Name",
+        "died": 2000,
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s08-death-2.jpg",
+            "name": "A Friend's Name"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s08-death-3.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "When the person died, and of what, as the closest source says it. Who they left behind, each one by name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "seconds": 3.2,
+              "at": 0.025
+            }
+          ]
+        },
+        {
+          "words": "What a friend said, and on what occasion. What stays of the best known part.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.145
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.581
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "context": "After the death: a pause on the person's last good photo, then the closing question alone.",
+      "turn": "What the scene changes for the person, from what to what.",
+      "template": "depth_photo",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s09-question-1.jpg",
+        "face": {
+          "x": 0.392,
+          "y": 0.21,
+          "w": 0.588,
+          "h": 0.503
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pop",
+              "targets": []
+            }
+          ],
+          "seconds": 1.5
+        },
+        {
+          "words": "One question to the viewer for the comments, such as their favourite moment with the person.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 2.6
+        }
+      ],
+      "musicInPauses": "up"
+    }
+  ],
+  "pictures": [
+    {
+      "file": "template-s01-roles-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-roles-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-roles-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-roles-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-roles-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-roles-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-opening-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-journey-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-journey-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-journey-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-journey-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-journey-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-conflict-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-conflict-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-conflict-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-conflict-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-conflict-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-conflict-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-price-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-price-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-price-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-return-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-return-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-return-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-return-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-return-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-death-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-death-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-death-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "tasteReason": ""
+}

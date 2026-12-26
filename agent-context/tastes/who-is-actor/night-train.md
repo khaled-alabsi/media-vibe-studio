@@ -24,8 +24,8 @@ train.
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
 else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Start a new video of this taste as a copy of its template when `agent-context/styles/examples/who-is-actor/tastes/night-train/`
-holds one, and before that as a copy of the film set taste's template with the tools below in its scenes.
+Example and template: `agent-context/styles/examples/who-is-actor/tastes/night-train/` (`README.md` lists them). Start a new
+video of this taste as a copy of its `template/`.
 
 The owner, of the draft this taste was built from: "Yes". Of the drafts before it: "Try less and more random water drops", "this same
 water drop image sliding is boring , and let you wonder about the meaning", "Make the water drop reflection of the image less and
@@ -71,7 +71,8 @@ blurry", and of a train drawn in flat shapes: "The train is very cheap".
   every country the video uses in one list and give none twice, over two journeys too. A photo that stands for less than about 4.5
   seconds gets no ride, so give an event at least two sentences.
 - The quote: `train_quote`. A photo with the speaker's face in its upper half and room under the chin. The lead-in and the quote are one
-  animation, with `show` at the lead-in's last words, so the ticket slides up as the words begin.
+  animation, with `show` at the lead-in's last words, so the ticket slides up as the words begin. When the speaker's own recording plays
+  the quote, the recording is an animation of its own after the lead-in, and `show` stays at the lead-in's last words.
 - The death: `train_farewell`. A calm photo with the chest under the face; `remember` on the words of the death, and after it one photo
   for each sentence that follows (a friend who spoke of the person, the grave), at most two. Give a friend's photo the friend's
   `name`, so nobody takes the friend for the one who died. A video about a living person has no such
