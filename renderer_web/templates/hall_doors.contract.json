@@ -1,0 +1,39 @@
+{
+  "template": "hall_doors",
+  "hint": "Somebody's picture outside a concert hall whose doors are chained shut",
+  "use_for": "the opening of a video about a performer who was shut out and performed all the same, in the open hall look: the portrait is a framed poster on a wooden stand on the steps of a white marble concert hall; the camera is close on the face, at `open` it draws back over rows of chairs under the open sky, at `name` the name is printed under the portrait, and at `doors` the camera goes to the tall doors beside it, which are shut with a chain and a lock. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `cell_wall`, `march_rise`, `sheet_secret`, `poster_print`, and in the dark `stage_bar`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 18},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A portrait of the person",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a portrait with a clear look, at least 700 px wide; the poster shows it with the face whole"
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 22, "hint": "For example Anna Berg", "description": "the person's name, printed under the portrait as on a concert poster"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "open": {"hint": "The camera draws back and shows the open air", "targets": "none", "does": "the camera goes from the face back over the rows of chairs in about three seconds. Put it on the words that say the person performed outside"},
+    "name": {"hint": "The name is printed under the portrait", "targets": "none", "does": "the name comes in on the poster. Put it at the word that says the name"},
+    "doors": {"hint": "The camera goes to the chained doors", "targets": "none", "does": "the camera goes to the doors beside the picture in about three seconds. Put it on the words that say who was kept out"}
+  },
+  "design_notes": [
+    "Put `doors` at least 3 seconds after `open`, or the camera leaves the open air before a viewer has seen it.",
+    "The hall is no real one: never name a real hall over it. Show a real hall by a photo of that very hall."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "name": "Ada Example"},
+    "events": [
+      {"animation": 1, "action": "name", "targets": []},
+      {"animation": 1, "action": "open", "targets": [], "at": 0.4},
+      {"animation": 2, "action": "doors", "targets": [], "at": 0.5}
+    ]
+  }
+}

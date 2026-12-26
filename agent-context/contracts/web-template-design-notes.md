@@ -276,6 +276,21 @@
 - Write only words a source quotes on the telegram.
 - Give every sentence of more than about 6 seconds two actions, or tell it on full screen photos.
 
+## `hall_doors`
+
+- Put `doors` at least 3 seconds after `open`, or the camera leaves the open air before a viewer has seen it.
+- The hall is no real one: never name a real hall over it. Show a real hall by a photo of that very hall.
+
+## `hall_farewell`
+
+- Choose a calm portrait a family could put on the funeral card.
+- Give the scene at least 8 seconds, so the name and the years can be read.
+
+## `hall_quote`
+
+- The whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.
+- All lines have letters of one size, which the longest line sets: cut the words so that the lines come out alike.
+
 ## `hands_quote`
 
 - Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.

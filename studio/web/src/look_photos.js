@@ -445,6 +445,10 @@ const WORDS = {
     read: (data) => ({src: data.src, items: [], words: data.lines.join(" "), who: data.who}),
     write: (entry, content) => ({data: {src: content.src, lines: cutIntoSigns(content.words, entry.dataSchema.properties.lines), who: content.who || NEW_WORDS}, events: null}),
   },
+  hall_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.lines.join(" ")}),
+    write: (entry, content) => ({data: {src: content.src, lines: cutIntoSigns(content.words, entry.dataSchema.properties.lines)}, events: null}),
+  },
 };
 // a quotation cut into as few signs of even length as hold it, at most as many as the tool takes; the user moves a word on where a breath falls elsewhere
 function cutIntoSigns(words, {maxItems, items: {maxLength}}) {
@@ -509,6 +513,10 @@ const WHO = {
     read: (data) => ({src: data.src, items: [], name: data.name, known: data.title}),
     write: (entry, content) => ({data: {src: content.src, name: content.name, title: content.known || NEW_WORDS, others: entry.example.data.others}, events: null}),
   },
+  hall_doors: {
+    read: (data) => ({src: data.src, items: [], name: data.name}),
+    write: (entry, content) => ({data: {src: content.src, name: content.name}, events: null}),
+  },
 };
 
 const readMemorial = (data) => ({...data, items: []});
@@ -538,5 +546,6 @@ export const PHOTO_LOOKS = {
                           sea_farewell: {read: readMemorial, write: writeSandFarewell},
                           march_farewell: {read: ({signs, ...data}) => readMemorial(data), write: writeSandFarewell},
                           sheet_farewell: {read: ({song, ...data}) => readMemorial(data), write: writeSandFarewell},
-                          cell_farewell: {read: readMemorial, write: writeSandFarewell}}),
+                          cell_farewell: {read: readMemorial, write: writeSandFarewell},
+                          hall_farewell: {read: readMemorial, write: writeSandFarewell}}),
 };

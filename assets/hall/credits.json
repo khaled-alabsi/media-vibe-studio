@@ -1,0 +1,11 @@
+{
+  "about": "The surfaces of the marble concert hall that `hall_doors`, `hall_quote` and `hall_farewell` draw, tracked in git. A credit line is never drawn on screen (constitution rule 29).",
+  "pictures": [
+    {"file": "marble-colour.jpg", "what": "the stone of the hall's walls, columns and steps: its colour, made paler by the kit", "source": "Poly Haven, Marble 01", "source_url": "https://polyhaven.com/a/marble_01", "licence": "CC0 1.0", "changed": "saved smaller"},
+    {"file": "marble-rough.jpg", "what": "the stone of the hall's walls, columns and steps: how dull it is", "source": "Poly Haven, Marble 01", "source_url": "https://polyhaven.com/a/marble_01", "licence": "CC0 1.0", "changed": "saved smaller"},
+    {"file": "marble-bumps.jpg", "what": "the stone of the hall's walls, columns and steps: how it stands out", "source": "Poly Haven, Marble 01", "source_url": "https://polyhaven.com/a/marble_01", "licence": "CC0 1.0", "changed": "saved smaller"},
+    {"file": "oak-colour.jpg", "what": "the wood of the doors, the frame and the stand: its colour, made warmer by the kit", "source": "Poly Haven, Mocha Oak Veneer", "source_url": "https://polyhaven.com/a/mocha_oak_veneer", "licence": "CC0 1.0", "changed": "saved smaller"},
+    {"file": "oak-rough.jpg", "what": "the wood of the doors, the frame and the stand: how dull it is", "source": "Poly Haven, Mocha Oak Veneer", "source_url": "https://polyhaven.com/a/mocha_oak_veneer", "licence": "CC0 1.0", "changed": "saved smaller"},
+    {"file": "oak-bumps.jpg", "what": "the wood of the doors, the frame and the stand: how its grain stands out", "source": "Poly Haven, Mocha Oak Veneer", "source_url": "https://polyhaven.com/a/mocha_oak_veneer", "licence": "CC0 1.0", "changed": "saved smaller"}
+  ]
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hall_doors</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The page draws the letters; the words in #texts are the same ones at the same place, unseen, for the page's checks and for a click in the studio. */
+  #hall { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #d9d5cc; }
+  #picture, #texts { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="hall"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // Somebody's framed picture outside a concert hall, under the open sky: the camera draws back from the face over rows of chairs, then goes to the doors
+  // beside the picture, which are shut with a chain.
+  // data: {src, name?}; events: open, name, doors.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {addHallTexts, ease, openHall, share} from "../kit/hall_kit.mjs";
+
+  const OPEN_SECONDS = 2.8, DOORS_SECONDS = 2.8, NAME_SECONDS = 0.5;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), data = timeline.data, canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const findStart = (action) => eventList.find(({event}) => event.action === action)?.start ?? Infinity;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const openStart = Math.min(findStart("open"), findStart("doors") - OPEN_SECONDS), doorsStart = Math.max(findStart("doors"), openStart + OPEN_SECONDS), nameStart = findStart("name");
+    const hall = await openHall({canvas, width, height, isQuick: isQuickView(timeline), place: "outside",
+                                 photo: {src: data.src, faceList: (data.photo_faces || []).find((one) => one.src === data.src)?.faces || [], margin: data.name || null}});
+    const findState = (moment) => ({
+      near: 1 - ease(share(moment, openStart, openStart + OPEN_SECONDS)), way: ease(share(moment, doorsStart, doorsStart + DOORS_SECONDS)), drift: share(moment, 0, sceneEnd),
+      shown: {margin: ease(share(moment, nameStart, nameStart + NAME_SECONDS))},
+    });
+    // The name counts as read only once the camera is near enough: from the far view it is as small as a poster across a square.
+    const placeTexts = addHallTexts({kit, parent: document.getElementById("texts"), hall, textList: data.name ? [{id: "margin", text: data.name, field: "name"}] : []});
+    kit.markField(canvas, "src", "src");
+    kit.onSeek((time) => {
+      hall.draw(time, findState);
+      const {near, way, shown} = findState(time);
+      placeTexts(() => shown.margin > 0.97 && way > 0.99);
+      window.hallState = {time, near, way, shown, faceBoxes: hall.listFaceBoxes(), frame: hall.findFrame()};
+    });
+    const doneDict = {open: OPEN_SECONDS, name: NAME_SECONDS, doors: DOORS_SECONDS};
+    eventList.forEach(({event, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + doneDict[event.action] + 0.15)));
+  });
+</script>
+</body>
+</html>

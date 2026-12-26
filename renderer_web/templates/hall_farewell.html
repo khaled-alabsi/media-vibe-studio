@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hall_farewell</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The page draws the letters; the words in #texts are the same ones at the same place, unseen, for the page's checks and for a click in the studio. */
+  #hall { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #d9d5cc; }
+  #picture, #texts { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="hall"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // The death of a performer whom a hall once shut out: the picture stands in the light on the stage inside, the camera draws back over the rows of seats and
+  // out through the open doors, and the name and the years are cut into the stone over them.
+  // data: {src, name, born?, died}; events: remember.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {addHallTexts, ease, findCarveSeconds, fitHigh, loadCapitals, openHall, share} from "../kit/hall_kit.mjs";
+
+  const BACK_SECONDS = 3.8, NAME = {y: 5.18, high: 0.31, room: 3.35}, YEARS = {y: 4.72, high: 0.24};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), data = timeline.data, canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const rememberStart = eventList.find(({event}) => event.action === "remember")?.start ?? Infinity, nameStart = rememberStart + 0.8 * BACK_SECONDS;
+    await loadCapitals();
+    const years = data.born ? `${data.born} – ${data.died}` : String(data.died), nameEnd = nameStart + findCarveSeconds(data.name);
+    const lineList = [{id: "name", text: data.name, x: 0, y: NAME.y, high: fitHigh([data.name], NAME.high, NAME.room), start: nameStart, end: nameEnd},
+                      {id: "years", text: years, x: 0, ...YEARS, start: nameEnd, end: nameEnd + findCarveSeconds(years)}];
+    const hall = await openHall({canvas, width, height, isQuick: isQuickView(timeline), place: "stage", lineList,
+                                 photo: {src: data.src, faceList: (data.photo_faces || []).find((one) => one.src === data.src)?.faces || []}});
+    const findState = (moment) => ({near: 1 - ease(share(moment, rememberStart, rememberStart + BACK_SECONDS)), drift: share(moment, 0, sceneEnd),
+                                    shown: Object.fromEntries(lineList.map(({id, start, end}) => [id, share(moment, start, end)]))});
+    const placeTexts = addHallTexts({kit, parent: document.getElementById("texts"), hall, textList: lineList.map(({id, text}) => ({id, text, field: id === "name" ? "name" : "died"}))});
+    kit.markField(canvas, "src", "src");
+    kit.onSeek((time) => {
+      hall.draw(time, findState);
+      const {shown, near} = findState(time);
+      placeTexts((id) => shown[id] > 0.97 && near < 0.01);
+      window.hallState = {time, near, shown, faceBoxes: hall.listFaceBoxes(), frame: hall.findFrame(), wordBottom: Math.max(...hall.idList.map((id) => hall.findBox(id).bottom))};
+    });
+    eventList.forEach(({event}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, lineList[1].end + 0.15)));
+  });
+</script>
+</body>
+</html>

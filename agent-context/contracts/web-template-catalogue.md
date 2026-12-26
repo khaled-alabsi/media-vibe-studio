@@ -1422,6 +1422,66 @@ Actions:
 {"template":"graph_walk","header":"Graph walk","web_data":{"start":"a","frontier":"queue","nodes":[{"id":"a","label":"A"},{"id":"b","label":"B"},{"id":"c","label":"C"}],"edges":[{"from":"a","to":"b"},{"from":"a","to":"c"}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"visit","targets":["a"]},{"action":"frontier","targets":["b","c"]}]},{"animation":3,"events":[{"action":"explore","targets":["a->b"]},{"action":"visit","targets":["b"],"at":0.4},{"action":"frontier","targets":["c"],"at":0.4}]},{"animation":4,"events":[{"action":"explore","targets":["a->c"]},{"action":"visit","targets":["c"],"at":0.4},{"action":"frontier","targets":[],"at":0.4}]}]}
 ```
 
+## `hall_doors`
+
+Use for: the opening of a video about a performer who was shut out and performed all the same, in the open hall look: the portrait is a framed poster on a wooden stand on the steps of a white marble concert hall; the camera is close on the face, at `open` it draws back over rows of chairs under the open sky, at `name` the name is printed under the portrait, and at `doors` the camera goes to the tall doors beside it, which are shut with a chain and a lock. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `cell_wall`, `march_rise`, `sheet_secret`, `poster_print`, and in the dark `stage_bar`.
+
+`web_data` shape:
+
+```json
+{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a portrait with a clear look, at least 700 px wide; the poster shows it with the face whole"},"name":{"type":"string","maxLength":22,"description":"the person's name, printed under the portrait as on a concert poster"}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the camera goes from the face back over the rows of chairs in about three seconds. Put it on the words that say the person performed outside
+- `name` (targets: none): the name comes in on the poster. Put it at the word that says the name
+- `doors` (targets: none): the camera goes to the doors beside the picture in about three seconds. Put it on the words that say who was kept out
+
+```json
+{"template":"hall_doors","header":"Hall doors","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"name","targets":[]},{"action":"open","targets":[],"at":0.4}]},{"animation":2,"events":[{"action":"doors","targets":[],"at":0.5}]}]}
+```
+
+## `hall_farewell`
+
+Use for: the moment the voice tells that the performer the video is about died, in the open hall look: the camera is close on the framed picture on the lit stage of a concert hall; at `remember` it draws back over the rows of red seats and out through the open doors, and the name and the years are cut into the stone over them. Tall video only, once in a video. Needs one photo of the person as the request's picture (`resource:<file>`), a calm portrait. Other light looks have `cell_farewell`, `sheet_farewell`, `march_farewell`, `memorial_fade`, dark ones `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a calm portrait at least 700 px wide; the frame shows it with the face whole"},"name":{"type":"string","maxLength":22,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the video says it"}}}
+```
+
+Ids:
+
+Actions:
+- `remember` (targets: none): the camera goes from the face back over the seats and through the open doors in about four seconds, then the name and the years are cut into the stone. Put it on the words of the death
+
+```json
+{"template":"hall_farewell","header":"Hall farewell","web_data":{"src":"sample:example-later.jpg","name":"Ada Example","born":1931,"died":2019},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]}]}
+```
+
+## `hall_quote`
+
+Use for: a person's own words in the open hall look: the portrait stands framed before the white marble wall of a concert hall, the camera is close on the face while the narrator leads in to the words and draws back at `open`; at `write` the words are cut into the stone over the picture line by line while the voice speaks them. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `cell_quote`, `march_quote`, `sheet_quote`, `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote.
+
+`web_data` shape:
+
+```json
+{"required":["src","lines"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words, at least 700 px wide; the frame shows it with the face whole"},"lines":{"type":"array","minItems":1,"maxItems":6,"description":"the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks: two to three words to a line, at most 15 letters, so that the letters stay large","items":{"type":"string","maxLength":18}}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the camera goes from the face back to the wall in about two and a half seconds. Put it on the last words before the quotation
+- `write` (targets: none): the lines are cut one after the other over the time the voice speaks them, so put it at the start of the animation that speaks them
+
+```json
+{"template":"hall_quote","header":"Hall quote","web_data":{"src":"sample:example-photo.jpg","lines":["I would do","it all again."]},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"write","targets":[]}]}]}
+```
+
 ## `hands_quote`
 
 Use for: the opening of a video that starts on a person's own words, in the look of the speaking hands: the person's photo hangs in a wooden frame on the papered wall of a home in the morning sun, and each word comes up under it while the voice says it. For somebody who said much without words (a silent actor, a mime, a dancer, a deaf person or a child of deaf parents). No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For a person whose story has no hands in it use `transcript_quote`.

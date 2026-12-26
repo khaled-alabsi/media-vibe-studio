@@ -58,6 +58,20 @@
       "credit": null
     },
     {
+      "file": "Cinzel.ttf",
+      "name": "Cinzel",
+      "kind": "a variable TrueType font of capitals drawn after Roman stone inscriptions",
+      "author": "The Cinzel Project Authors",
+      "derived_from": null,
+      "licence": "SIL Open Font License 1.1 (Cinzel-OFL.txt)",
+      "licence_url": "http://scripts.sil.org/OFL",
+      "source_url": "https://github.com/NDISCOVER/Cinzel",
+      "covers": "Latin capitals with the accents of English, German, French and Spanish, digits and punctuation",
+      "used_by": "the `hall_doors`, `hall_quote` and `hall_farewell` web templates: the words cut into the stone and the name on the poster",
+      "changed": null,
+      "credit": null
+    },
+    {
       "file": "LaBelleAurore.ttf",
       "name": "La Belle Aurore",
       "kind": "a TrueType font of a flowing handwriting in ink",

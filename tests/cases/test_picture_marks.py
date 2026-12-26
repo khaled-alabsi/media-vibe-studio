@@ -173,6 +173,9 @@ MARKED_AT_THE_END = {
     "cell_quote": ["src", "lines.0", "lines.1", "who"],
     "cell_farewell": ["src", "name", "died"],
     "cell_night": ["days"],
+    "hall_doors": ["src"],                                                    # the name is left behind once the camera is at the doors; test_hall_templates reads it
+    "hall_quote": ["src", "lines.0", "lines.1"],
+    "hall_farewell": ["src", "name", "died"],
     "highway_roles": ["frames.3", "frames.3.thing"],
     "highway_photo": ["photos.1", "photos.1.caption"],
     "highway_life": ["frames.2", "frames.2.year", "frames.2.caption"],
