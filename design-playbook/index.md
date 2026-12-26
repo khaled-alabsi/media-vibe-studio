@@ -62,6 +62,7 @@ song, then take or build a design in it.
 | [Hare on the burning bridge](hare-on-the-burning-bridge.md) | A hare of embers runs over an endless bridge, one bound to every beat, and behind it everything burns away | Brennt die Brücke |
 | [Old shoes round the world](old-shoes-round-the-world.md) | Two worn canvas shoes walk round a world of scraps on a table, as in a stop motion film | Kaputte Schuhe |
 | [Bronze hands that play the storm](bronze-hands-that-play-the-storm.md) | Two giant hands of bronze rise from the ice, hold a thunderstorm and pluck its lightning like strings | Thunder in My Hands |
+| [Wild horses between two lands](wild-horses-between-two-lands.md) | A herd of wild horses falls upwards from one land to another that hangs over it as its sky | Gravity Is a Rumour |
 | [House that dances](house-that-dances.md) | An old house seen cut open at night in which every thing plays in the band, until the whole house jumps | Lauter |
 
 ### Actor videos
