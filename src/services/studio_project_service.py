@@ -142,7 +142,7 @@ NO_TITLES_SETTING = "no_scene_titles"                        # a concept's desig
 VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
 FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design setting: every video of it opens on a film strip of the person's roles
 FILM_STRIP_TOOL = "sketch_strip"                              # the tool that draws that strip
-ROLE_RUN_TOOLS = (FILM_STRIP_TOOL, "role_run", "comic_roles", "jewel_roles", "popup_roles", "highway_roles", "poker_roles")  # the tools that run a person's drawn roles past before their face: the strip, and the own ones of the film-set, comic, jewel case, pop-up book, highway and poker table looks
+ROLE_RUN_TOOLS = (FILM_STRIP_TOOL, "role_run", "comic_roles", "jewel_roles", "popup_roles", "highway_roles", "poker_roles", "train_roles")  # the tools that run a person's drawn roles past before their face: the strip, and the own ones of the film-set, comic, jewel case, pop-up book, highway, poker table and night train looks
 TOOLS_LEFT_OUT_SETTING = "tools_left_out"                     # a style's design setting: the tools no scene of its videos is made with
 WORKER_TOOL_ADVICE_DICT = {                                    # what an agent does instead of a tool only a person picks
     "title": "say the title over the first scene's picture and take the card out",

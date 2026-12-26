@@ -1003,6 +1003,16 @@ def test_an_actor_video_that_opens_on_the_silent_run_of_drawn_roles_is_built_def
                   len(list_refusals([strip, face], videoStyle="who-is-politician")) == 1, "")
 
 
+def test_every_design_may_open_an_actor_video_on_its_own_roles_defect():
+    # Defect: an actor video in the night train design was refused for opening on a drawing, though its train of roles is the
+    # opening its design asks for, since the new roles tool was missing from the list of tools that run the roles past.
+    # Fix: the train's tool is on that list, and every tool named `<design>_roles` must be.
+    roles_tool_set = {path.name.removesuffix(".contract.json") for path in (Path(__file__).resolve().parents[2] / "renderer_web" / "templates").glob("*_roles.contract.json")}
+    harness.check("the designs' roles tools are found", "train_roles" in roles_tool_set, str(roles_tool_set))
+    missing_list = sorted(roles_tool_set - set(studio_project_service.ROLE_RUN_TOOLS))
+    harness.check("every design's roles tool may open an actor's video", missing_list == [], str(missing_list))
+
+
 def test_a_long_actor_video_with_a_welcome_scene_after_its_introduction_is_refused_defect():
     # Defect: the long actor style asked for a welcome scene after the film strip and the introduction, a greeting over
     # a route of the video's stops, which the owner refused in a long video: "I don't like the welcome scene ... we
