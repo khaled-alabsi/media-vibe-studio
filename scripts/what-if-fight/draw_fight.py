@@ -136,6 +136,7 @@ class Fight:
         self.hurt_dict = hurt_dict
         self.shot, self.last_shot, self.last_view = None, None, None      # the camera's shot now, and what the last frame held
         self.room_dict = {}                                               # by frame: what the camera glides by (`plan_camera`)
+        self.hit_shift_dict = {}                                          # by frame: how far the hit one was pushed
         random.seed(RANDOM_SEED)
         self.motions = fighters.load_motions(HERE / "motions.json")
         self.fighter_dict = {}
@@ -353,12 +354,16 @@ class Fight:
         shot, share = blow["camera"], at / length
         if since >= -slow_before and blow.get("impact_camera"):
             shot, share = blow["impact_camera"], (since + slow_before) / 0.6
-        if since >= slow_after and blow.get("after_camera"):
-            shot, share = blow["after_camera"], (since - slow_after) / max(0.1, length - contact - slow_after)
+        if since >= slow_after and blow.get("impact_camera"):     # never stay close to the end: the hit one would leave the picture
+            shot = blow.get("after_camera", blow["camera"])
+            share = (since - slow_after) / max(0.1, length - contact - slow_after)
         seen_since = since if has_contact(answer) else -1.0
         self.shot = shot
         self.effects.draw(since=seen_since, point=solved["point"], forward=forward)
-        effects.place_camera(camera=self.camera, shot=shot, share=share, point=solved["point"], forward=forward,
+        seen_point = solved["point"]
+        if shot == "leg":
+            seen_point = seen_point + Vector((self.hit_shift_dict.get(round(film_second * FPS), 0.0), 0.0, 0.0))
+        effects.place_camera(camera=self.camera, shot=shot, share=share, point=seen_point, forward=forward,
                              since=seen_since, t=film_second,
                              pair_room=self.room_dict.get(round(film_second * FPS)) or self._find_pair_room())
 
@@ -383,12 +388,22 @@ class Fight:
                     frame_count: int) -> None:
         """Play the whole blow once before it is drawn, so that the camera knows where the two will stand and glides there."""
 
-        self.room_dict = {}
-        pair_list = []
+        self.room_dict, self.hit_shift_dict = {}, {}
+        contact = moves.ATTACKS[blow["attack"]]["contact"]
+        pair_list, contact_index = [], frame_count - 1
         for frame in range(frame_count):
             self.set_clip_moment(blow=blow, solved=solved, film_second=frame / FPS)
             pair_list.append(self._read_pair())
+            if find_action_second(film_second=frame / FPS, contact=contact, window=find_slow_window(blow)) >= contact:
+                contact_index = min(contact_index, frame)
         self.room_dict = dict(enumerate(effects.glide_pair_rooms(pair_list=pair_list, glide=CAMERA_GLIDE_FRAMES)))
+        other_index = list(self.fighter_dict).index(solved["other"])
+        hip_list = [hips[other_index] for hips, _ in pair_list]
+        head_list = [heads[other_index] for _, heads in pair_list]
+        self.hit_shift_dict = dict(enumerate(effects.glide_hit_shifts(hip_list=hip_list,
+                                                                      head_list=head_list,
+                                                                      contact_index=contact_index,
+                                                                      glide=CAMERA_GLIDE_FRAMES)))
 
     def pose_picture(self,
                      name: str) -> None:

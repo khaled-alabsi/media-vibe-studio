@@ -17,6 +17,7 @@ JOLT_S = 0.09                              # the camera shakes this long after a
 STANCE_PERIOD_S = moves.STANCE_PERIOD_S    # the ready stance's camera swings once in this long, as the stance loops
 PORTRAIT_DEGREES = 40                      # a portrait is taken this far round from the side, towards the fighter's front
 HEAD_ROOM_M = 0.16                         # from a head's joint to the outside of its hair
+LEG_SHOT_AIM_M = 1.0                       # aimed lower than this, the camera close on a leg cuts the head of the one it belongs to
 KEPT_HALF_WIDTH = 0.165                    # so many metres to a side, at one metre's distance, stay 120 px inside the tall frame
 
 
@@ -52,6 +53,23 @@ def glide_pair_rooms(pair_list: list[tuple[list[float], list[float]]],
     return [(middle, sum(window) / len(window))
             for middle, window in ((middle_list[index], _find_window(value_list=held_list, index=index, glide=glide))
                                    for index in range(len(held_list)))]
+
+
+def glide_hit_shifts(hip_list: list[float],
+                     head_list: list[float],
+                     contact_index: int,
+                     glide: int) -> list[float]:
+    """Give me how far a close camera goes along with the one who was hit in every picture of a clip, from where his hips and his
+    head are in each: as far as the one of them that the blow at `contact_index` pushed farther, so that his face stays whole."""
+
+    push_list = [0.0] * len(hip_list)
+    for index in range(contact_index + 1, len(hip_list)):
+        push_list[index] = max(hip_list[index] - hip_list[contact_index], head_list[index] - head_list[contact_index], key=abs)
+    # the farthest push of the pictures around, then the mean of those: the camera is there before he is
+    held_list = [max(_find_window(value_list=push_list, index=index, glide=glide), key=abs) for index in range(len(push_list))]
+
+    return [sum(window) / len(window)
+            for window in (_find_window(value_list=held_list, index=index, glide=glide) for index in range(len(held_list)))]
 
 
 class Effects:
@@ -147,8 +165,9 @@ def _find_view(shot: str,
         target = middle + Vector((0.0, 0.0, 0.05))
         return _circle(target, (-44 + 22 * share) * forward, max(2.95 - 0.3 * share, least_far), 0.34), target
     if shot == "leg":                                      # close on the leg or the body a low blow meets
-        target = point + Vector((-0.04 * forward, 0, 0.14))
-        return _circle(target, (-30 + 18 * share) * forward, 2.2 - 0.18 * share, 0.4 + 0.1 * share), target
+        target = point + Vector((-0.04 * forward, 0, 0.18))
+        target.z = max(target.z, LEG_SHOT_AIM_M)
+        return _circle(target, (-30 + 18 * share) * forward, 2.42 - 0.18 * share, 0.4 + 0.1 * share), target
     if shot == "face":                                     # close on the face a high blow meets
         target = point + Vector((0.0, 0, -0.12))
         return _circle(target, (-24 + 16 * share) * forward, 2.0 - 0.2 * share, target.z - 0.08), target
