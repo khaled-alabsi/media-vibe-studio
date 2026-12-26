@@ -16,7 +16,7 @@
  "voiceSpeed": 1.0,
  "music": "patrick-stewart-warm-smile-strings",
  "drawingLook": "solid-thing",
- "thread": "A serious actor from the English stage scolded his Star Trek colleagues for having fun, they taught him to laugh, and the part he later refused to play again brought them back to his side.",
+ "thread": "A serious man from the English stage scolded his Star Trek colleagues for joking, learned from them that work and fun go together, and when he played the captain again as an old man they came back to his side.",
  "scenes": [
   {
    "id": "s01-roles",
@@ -76,8 +76,8 @@
    "id": "s02-opening",
    "title": "Opening: Captain Picard and the man behind him",
    "titleIsDefault": true,
-   "context": "After the roles: the face of the man whose captain's rocket stood in the last window, and what he had to learn.",
-   "turn": "from a famous captain to a serious man who had to learn to laugh",
+   "context": "After the roles: the face of the man whose captain's rocket stood in the last window, and how serious he was when he got the part.",
+   "turn": "from a famous captain to the serious man who got the part",
    "template": "train_photo",
    "avatar": {
     "shape": "none",
@@ -91,15 +91,15 @@
       "src": "resource:p-2015-black-tie.jpg"
      },
      {
-      "id": "grin",
-      "src": "resource:p-1990s-grin.jpg",
+      "id": "serious",
+      "src": "resource:p-2007-microphone.jpg",
       "caption": "Patrick Stewart"
      }
     ]
    },
    "animations": [
     {
-     "words": "Captain Picard explores space, and would rather talk than fight. The actor behind him had to learn to laugh.",
+     "words": "Captain Picard of Star Trek explores space, and would rather talk than fight.",
      "mood": "neutral",
      "events": [
       {
@@ -112,27 +112,27 @@
      ]
     },
     {
-     "words": "The others on Star Trek: The Next Generation taught Patrick Stewart how.",
+     "words": "When Patrick Stewart got this part, he was not a funny man. He thought an actor had to be serious all the time.",
      "mood": "neutral",
      "events": [
       {
        "action": "show",
        "targets": [
-        "grin"
+        "serious"
        ],
        "at": 0.0
       },
       {
        "action": "caption",
        "targets": [
-        "grin"
+        "serious"
        ],
-       "at": 0.722
+       "at": 0.045
       }
      ],
      "link": {
-      "kind": "question",
-      "picksUp": "had to learn to laugh"
+      "kind": "contrast",
+      "picksUp": "Captain Picard of Star Trek"
      }
     }
    ]
@@ -142,7 +142,7 @@
    "title": "The offer",
    "titleIsDefault": true,
    "context": "The opening left a serious man on a famous show; now the video says how a Shakespeare actor from England came to it.",
-   "turn": "from the English stage to a set in Los Angeles",
+   "turn": "from the stage in England to a set in Los Angeles",
    "template": "train_life",
    "avatar": {
     "shape": "none",
@@ -157,35 +157,24 @@
       "caption": "Stratford-upon-Avon"
      },
      {
-      "id": "mckellen",
-      "src": "resource:p-mckellen.jpg",
-      "caption": "Ian McKellen",
-      "ride": "valley"
+      "id": "lecture",
+      "src": "resource:p-royce-front.jpg",
+      "caption": "Los Angeles"
      },
      {
       "id": "gate",
-      "src": "resource:p-studio-gate.jpg",
-      "caption": "Hollywood",
-      "ride": "river"
-     },
-     {
-      "id": "theatre",
-      "src": "resource:p-young-vic.jpg",
-      "caption": "London",
-      "ride": "city"
+      "src": "resource:p-studio-gate.jpg"
      },
      {
       "id": "airport",
       "src": "resource:p-1987-airport.jpg",
-      "year": 1987,
-      "caption": "Los Angeles",
-      "ride": "palms"
+      "year": 1987
      }
     ]
    },
    "animations": [
     {
-     "words": "Producer Robert Justman wanted this serious Shakespeare actor as captain.",
+     "words": "Until then, he had played Shakespeare in England. But at a lecture in Los Angeles, he read from the plays.",
      "mood": "neutral",
      "events": [
       {
@@ -193,88 +182,52 @@
        "targets": [
         "stratford"
        ],
-       "at": 0.425
-      }
-     ],
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "Patrick Stewart"
-     },
-     "hold": 1.0
-    },
-    {
-     "words": "Ian McKellen, a fellow actor, told him not to leave the theatre. Had he listened, he would never have been Picard.",
-     "mood": "neutral",
-     "events": [
+       "at": 0.113
+      },
       {
        "action": "show",
        "targets": [
-        "mckellen"
+        "lecture"
        ],
-       "at": 0.0
+       "at": 0.472
       },
       {
        "action": "caption",
        "targets": [
-        "mckellen"
+        "lecture"
        ],
-       "at": 0.123
-      },
+       "at": 0.66
+      }
+     ],
+     "link": {
+      "kind": "question",
+      "picksUp": "serious all the time"
+     }
+    },
+    {
+     "words": "The producer Robert Justman heard him, and wanted him for a new Star Trek series. Stewart accepted, and moved to California in nineteen eighty-seven.",
+     "mood": "neutral",
+     "events": [
       {
        "action": "show",
        "targets": [
         "gate"
        ],
-       "at": 0.719
-      }
-     ],
-     "link": {
-      "kind": "contrast",
-      "picksUp": "wanted this serious Shakespeare actor"
-     }
-    },
-    {
-     "words": "But this chance might never return, he thought, and the theatre would wait.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "theatre"
-       ],
-       "at": 0.693
-      }
-     ],
-     "link": {
-      "kind": "contrast",
-      "picksUp": "Had he listened"
-     },
-     "hold": 1.0
-    },
-    {
-     "words": "So in nineteen eighty-seven he signed, and left England for Los Angeles.",
-     "mood": "neutral",
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "airport"
-       ],
-       "at": 0.083
+       "at": 0.289
       },
       {
-       "action": "caption",
+       "action": "show",
        "targets": [
         "airport"
        ],
-       "at": 0.833
+       "at": 0.852
       }
      ],
      "link": {
-      "kind": "cause",
-      "picksUp": "this chance might never return"
+      "kind": "goes_on",
+      "picksUp": "he read from the plays"
      },
-     "hold": 0.8
+     "hold": 1.0
     }
    ]
   },
@@ -282,8 +235,8 @@
    "id": "s04-meeting",
    "title": "The meeting",
    "titleIsDefault": true,
-   "context": "He has just arrived in Los Angeles; now the serious man meets a cast that likes to joke.",
-   "turn": "from a man who forbids fun to a man who is told that he was wrong",
+   "context": "He has just moved to California; now the serious man meets a cast that likes to joke.",
+   "turn": "from a man who forbids jokes to a man who is told that he was wrong",
    "template": "footage_mix",
    "avatar": {
     "shape": "none",
@@ -353,7 +306,7 @@
    },
    "animations": [
     {
-     "words": "On set, the others joked around. He angrily called a meeting. The actress Denise Crosby told him they needed some fun sometimes.",
+     "words": "On set, the other actors liked to joke, and he scolded them for it. The actress Denise Crosby said they needed some fun sometimes.",
      "mood": "neutral",
      "events": [
       {
@@ -370,23 +323,23 @@
         "crosby"
        ],
        "how": "slide",
-       "at": 0.484
+       "at": 0.523
       },
       {
        "action": "text",
        "targets": [
         "crosby-name"
        ],
-       "at": 0.578
+       "at": 0.615
       }
      ],
      "link": {
       "kind": "question",
-      "picksUp": "left England for Los Angeles"
+      "picksUp": "moved to California"
      }
     },
     {
-     "words": "He answered in these words. \"We are not here to have fun!\"",
+     "words": "Stewart had one answer. \"We are not here to have fun!\"",
      "mood": "neutral",
      "events": [
       {
@@ -400,12 +353,12 @@
      ],
      "link": {
       "kind": "contrast",
-      "picksUp": "some fun sometimes"
+      "picksUp": "they needed some fun sometimes"
      },
      "hold": 0.6
     },
     {
-     "words": "Then they all burst out laughing. He stormed off to his trailer. There another actor, Brent Spiner, told him he had misjudged the situation.",
+     "words": "Then they all burst out laughing. He stormed off, and the actor Brent Spiner told him he was wrong.",
      "mood": "neutral",
      "events": [
       {
@@ -422,7 +375,7 @@
         "lot"
        ],
        "how": "slide",
-       "at": 0.243
+       "at": 0.343
       },
       {
        "action": "show",
@@ -430,14 +383,14 @@
         "spiner"
        ],
        "how": "slide",
-       "at": 0.464
+       "at": 0.545
       },
       {
        "action": "text",
        "targets": [
         "spiner-name"
        ],
-       "at": 0.614
+       "at": 0.646
       }
      ],
      "link": {
@@ -465,19 +418,19 @@
    },
    "animations": [
     {
-     "words": "In Chicago in twenty eleven, he said what the show's first year taught him.",
+     "words": "In twenty eleven, in Chicago, Stewart said what that first year had taught him.",
      "mood": "neutral",
      "events": [
       {
        "action": "show",
        "targets": [],
        "seconds": 8,
-       "at": 0.853
+       "at": 0.861
       }
      ],
      "link": {
       "kind": "question",
-      "picksUp": "misjudged the situation"
+      "picksUp": "he was wrong"
      }
     },
     {
@@ -486,7 +439,7 @@
      "events": [],
      "link": {
       "kind": "question",
-      "picksUp": "what the show's first year taught him"
+      "picksUp": "what that first year had taught him"
      },
      "recording": "resource:2011-chicago-comic-con-stewart.mp3@28.4-37.1",
      "hold": 0.8
@@ -497,8 +450,8 @@
    "id": "s06-stage",
    "title": "The stage",
    "titleIsDefault": true,
-   "context": "He has said that work and fun go together; now he acts on it, and the same success makes him fear for his stage.",
-   "turn": "from a man who laughs at work to a man afraid for his stage",
+   "context": "He has said that work and fun go together; now he acts on it with the cast, and goes back to the theatre he misses.",
+   "turn": "from a man who laughs at work to a man back in the theatre",
    "template": "spotlight_photo",
    "avatar": {
     "shape": "none",
@@ -534,7 +487,7 @@
    },
    "animations": [
     {
-     "words": "In the show's second year, he asked everyone for one funny thing a day.",
+     "words": "In the show's second year, he called the actors together. He asked everyone for one funny thing a day.",
      "mood": "neutral",
      "events": [
       {
@@ -549,7 +502,7 @@
      }
     },
     {
-     "words": "But the show's success frightened him. Years away from the stage could cost him his nerve. So he made plays to perform alone.",
+     "words": "Work was fun now, but he missed the theatre. So on Broadway, he played A Christmas Carol alone.",
      "mood": "neutral",
      "events": [],
      "link": {
@@ -558,7 +511,7 @@
      }
     },
     {
-     "words": "One was A Christmas Carol, where spirits soften a greedy old man. On Broadway, he played every character.",
+     "words": "In it, a greedy old man learns to be kind, and Stewart was every character.",
      "mood": "neutral",
      "events": [
       {
@@ -567,12 +520,12 @@
         "old-man"
        ],
        "seconds": 2.8,
-       "at": 0.457
+       "at": 0.093
       }
      ],
      "link": {
       "kind": "goes_on",
-      "picksUp": "plays to perform alone"
+      "picksUp": "A Christmas Carol"
      }
     }
    ]
@@ -581,7 +534,7 @@
    "id": "s07-return",
    "title": "The return",
    "titleIsDefault": true,
-   "context": "His stage was safe; now the video comes back to Picard, the part he had left behind.",
+   "context": "He is back on the stage; now the video comes back to the screen and to Picard, the part he had left behind.",
    "turn": "from a man who is done with Picard to a man with his old crew beside him",
    "template": "footage_mix",
    "avatar": {
@@ -611,6 +564,13 @@
       "src": "resource:p-2010-serious.jpg",
       "move": "push_in",
       "y": 0.35
+     },
+     {
+      "id": "gate",
+      "kind": "photo",
+      "src": "resource:p-studio-gate.jpg",
+      "move": "push_in",
+      "y": 0.5
      },
      {
       "id": "vineyard",
@@ -650,7 +610,7 @@
    },
    "animations": [
     {
-     "words": "After the series and films, he was done with Picard. Years later, producer Alex Kurtzman's team wanted Picard back. Stewart met them, only to refuse.",
+     "words": "On screen, he was done with Picard after his last Star Trek film. Years later, the producer Alex Kurtzman wanted him back.",
      "mood": "neutral",
      "events": [
       {
@@ -667,23 +627,23 @@
         "kurtzman"
        ],
        "how": "slide",
-       "at": 0.443
+       "at": 0.648
       },
       {
        "action": "text",
        "targets": [
         "kurtzman-name"
        ],
-       "at": 0.537
+       "at": 0.795
       }
      ],
      "link": {
       "kind": "contrast",
-      "picksUp": "he played every character"
+      "picksUp": "Stewart was every character"
      }
     },
     {
-     "words": "But they asked who Picard would be as an old man. He grew curious, and accepted.",
+     "words": "Stewart went to meet him, only to explain why he would refuse. Then he heard that Picard would be an old man now, like himself.",
      "mood": "neutral",
      "events": [
       {
@@ -692,16 +652,34 @@
         "old"
        ],
        "how": "slide",
-       "at": 0.0
+       "at": 0.646
       }
      ],
      "link": {
       "kind": "contrast",
-      "picksUp": "only to refuse"
+      "picksUp": "Kurtzman wanted him back"
      }
     },
     {
-     "words": "In twenty twenty, Star Trek: Picard began. Stewart's retired captain leaves his vineyard for adventure. For the last season, his old crew came back.",
+     "words": "That made him curious, and he accepted. If he had refused, he would never have played Picard again.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gate"
+       ],
+       "how": "slide",
+       "at": 0.404
+      }
+     ],
+     "link": {
+      "kind": "cause",
+      "picksUp": "an old man now, like himself"
+     }
+    },
+    {
+     "words": "In twenty twenty, Star Trek: Picard began. The retired captain leaves his vineyard for adventure. In the last season, his old crew came back.",
      "mood": "neutral",
      "events": [
       {
@@ -718,7 +696,7 @@
         "vines"
        ],
        "seconds": 2.4,
-       "at": 0.514
+       "at": 0.496
       },
       {
        "action": "show",
@@ -726,12 +704,12 @@
         "crew"
        ],
        "how": "slide",
-       "at": 0.703
+       "at": 0.695
       }
      ],
      "link": {
-      "kind": "cause",
-      "picksUp": "and accepted"
+      "kind": "question",
+      "picksUp": "he would never have played Picard again"
      }
     }
    ]
@@ -766,23 +744,23 @@
    },
    "animations": [
     {
-     "words": "He died in October twenty twenty-six, of brain diseases, Alzheimer's among them. He had two children, Daniel and Sophie.",
+     "words": "Patrick Stewart died in October twenty twenty-six, of Alzheimer's and another brain disease. He left two children, Daniel and Sophie.",
      "mood": "neutral",
      "events": [
       {
        "action": "remember",
        "targets": [],
        "seconds": 3.2,
-       "at": 0.025
+       "at": 0.12
       }
      ],
      "link": {
       "kind": "goes_on",
-      "picksUp": "his old crew came back"
+      "picksUp": "his old crew"
      }
     },
     {
-     "words": "After his death, LeVar Burton from Picard's crew called him family. Captain Picard and that crew are still on screen.",
+     "words": "The actors he had once scolded mourned him. LeVar Burton, one of them, called him family. And Captain Picard is still on screen.",
      "mood": "neutral",
      "events": [
       {
@@ -790,19 +768,19 @@
        "targets": [
         "burton"
        ],
-       "at": 0.145
+       "at": 0.344
       },
       {
        "action": "show",
        "targets": [
         "screen"
        ],
-       "at": 0.581
+       "at": 0.703
       }
      ],
      "link": {
-      "kind": "contrast",
-      "picksUp": "two children"
+      "kind": "goes_on",
+      "picksUp": "He left"
      }
     }
    ]
@@ -867,14 +845,9 @@
    "credit": "kitmasterbloke | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:DMU_Class_117_leaving_Stratford_Upon_Avon_1984.jpg"
   },
   {
-   "file": "p-mckellen.jpg",
-   "prompt": "Ian McKellen at the BAFTA awards, 2007",
-   "credit": "S Pakhrin | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:BAFTA_2007_(387059718).jpg"
-  },
-  {
-   "file": "p-young-vic.jpg",
-   "prompt": "The Young Vic theatre in London, 2012",
-   "credit": "Robin Sones | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:The_Young_Vic_Theatre,_The_Cut_SE1_-_geograph.org.uk_-_2810416.jpg, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+   "file": "p-royce-front.jpg",
+   "prompt": "Royce Hall in Los Angeles, the hall of his 1986 lecture, in 2020",
+   "credit": "Derbear8 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Royce_Hall_-_Front_View.jpg"
   },
   {
    "file": "p-1987-airport.jpg",
