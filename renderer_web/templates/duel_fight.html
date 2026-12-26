@@ -17,8 +17,8 @@
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/duel_kit.js"></script>
 <script>
-  // data: {names: [{id, text}, {id, text}] (left, right), stance: {src}, moves: [{id, src, hit_at, done_at, lead: -1..1}]}:
-  // every `src` is a video file. `hit_at` is the second of a move's clip at which its blow lands, `done_at` the second by which
+  // data: {names: [{id, text}, {id, text}] (left, right), stance: {src}, moves: [{id, src, hit_at, done_at, lead: -1..1,
+  // stance: {src}}]}: a move's `stance` is how the two stand from that blow on. Every `src` is a video file. `hit_at` is the second of a move's clip at which its blow lands, `done_at` the second by which
   // the one hit has taken it, `lead` who is ahead once it landed, -1 the left fighter fully, 1 the right one.
   // events: strike (a move's id: its clip starts), name (a fighter's id: the name comes onto the bar).
   // The stance clip loops, so its last quarter second (never played) repeats its first; a move's clip begins and ends on the
@@ -91,9 +91,13 @@
     for (const [number, move] of data.moves.entries()) {
       const video = await loadClip(move.src);
       kit.markField(video, `moves.${number}.src`, `moves.${number}.src`);
-      moveById.set(move.id, {...move, video, playSeconds: video.duration - LAST_FRAME_MARGIN_S});
+      let standVideo = null;               // how the two stand from this blow on, when it changes that
+      if (move.stance) {
+        standVideo = await loadClip(move.stance.src);
+        kit.markField(standVideo, `moves.${number}.stance.src`, `moves.${number}.stance.src`);
+      }
+      moveById.set(move.id, {...move, video, standVideo, playSeconds: video.duration - LAST_FRAME_MARGIN_S});
     }
-    const loopSeconds = stanceVideo.duration - LAST_FRAME_MARGIN_S;
 
     // 2. The blows in the order their words come, each refused when it could not be seen to land and be taken.
     const strikeList = listEvents(timeline, kit, "strike").map((strike) => ({start: strike.start, move: moveById.get(strike.target)}));
@@ -121,7 +125,9 @@
       const last = begun[begun.length - 1];
       const since = last ? time - last.start : time;
       const isStriking = Boolean(last) && since < last.move.playSeconds;
-      const video = isStriking ? last.move.video : stanceVideo;
+      const standing = begun.reduce((before, strike) => strike.move.standVideo ?? before, stanceVideo);
+      const video = isStriking ? last.move.video : standing;
+      const loopSeconds = standing.duration - LAST_FRAME_MARGIN_S;
       const clipSecond = isStriking ? since : (last ? since - last.move.playSeconds : since) % loopSeconds;
       videoBySource.forEach((one) => { one.style.visibility = one === video ? "visible" : "hidden"; });
 

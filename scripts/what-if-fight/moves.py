@@ -171,10 +171,16 @@ def blend_keys(key_list: list,
 
 
 def stance_pose(is_short: bool,
-                t: float) -> dict:
-    """Give me the ready stance at second `t`: the short one bounces on both feet, the tall one circles his weight."""
+                t: float,
+                is_hurt: bool = False) -> dict:
+    """Give me the ready stance at second `t`: the short one bounces on both feet, the tall one circles his weight, and one
+    with a hurt front leg stands on his rear leg and lifts the front foot now and then."""
 
     beat = 2 * math.pi * t / STANCE_PERIOD_S
+    if is_hurt:
+        test_step = max(0.0, math.sin(beat * 2)) ** 4
+        return {"h": -0.035 + 0.008 * math.sin(beat * 2), "f": -0.085, "s": -0.04, "bend": 5,
+                "lead_f": -0.09 - 0.04 * test_step, "lead_up": 0.075 * test_step, "twist": -5}
     if is_short:
         hop = max(0.0, math.sin(beat * 6))
         return {"h": 0.022 * math.sin(beat * 6), "f": 0.04 * math.sin(beat * 2), "lead_up": 0.022 * hop, "rear_up": 0.022 * hop,
@@ -199,10 +205,14 @@ def add_poses(*weighted_list: tuple) -> dict:
 
 def find_stance_part(is_short: bool,
                      at: float,
-                     length: float) -> dict:
+                     length: float,
+                     is_hurt_before: bool = False,
+                     is_hurt_after: bool = False) -> dict:
     """Give me how much of the stance's bounce a clip holds at second `at`: all of it at both ends, none in between."""
 
     leaving = 1 - smooth(at / BLEND_IN_S)
     returning = smooth((at - (length - BLEND_OUT_S)) / BLEND_OUT_S)
+    first = stance_pose(is_short=is_short, t=at, is_hurt=is_hurt_before)
+    last = stance_pose(is_short=is_short, t=at - length, is_hurt=is_hurt_after)
 
-    return add_poses((stance_pose(is_short=is_short, t=at), leaving), (stance_pose(is_short=is_short, t=at - length), returning))
+    return add_poses((first, leaving), (last, returning))

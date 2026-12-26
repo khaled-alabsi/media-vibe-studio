@@ -28,6 +28,10 @@ BLENDER_USER_RESOURCES="$PWD/.cache/what-if-fight/blender-user" blender --backgr
 The out folder gets one `.mp4` for each clip and `clips.json` with each clip's `hit_at` and `done_at`, which the
 project's `duel_fight` data takes. The clips go into the video's `media/` folder.
 
+A blow of the list with `"hurts": true` leaves the one it hits with a hurt front leg. The clips after it start and end on
+that way of standing, and `stance_hurt.mp4` is drawn beside `stance.mp4`: give it to that blow in the `duel_fight` data
+(`moves[].stance`).
+
 The fight list, the attacks, the answers and the cameras are described at the top of `draw_fight.py` and in `moves.py`.
 
 ## Where the parts come from

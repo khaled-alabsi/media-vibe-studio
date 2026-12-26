@@ -664,8 +664,12 @@ Use for: the imagined what-if fight itself: two fighters drawn in 3D stand ready
 `web_data` shape:
 
 ```json
-{"required":["names","stance","moves"],"properties":{"names":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","minLength":1,"maxLength":12}}}},"stance":{"required":["src"],"properties":{"src":{"type":"string","minLength":1}}},"moves":{"type":"array","minItems":1,"maxItems":30,"items":{"required":["id","src","hit_at","done_at"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","minLength":1},"hit_at":{"type":"number","minimum":0,"maximum":60},"done_at":{"type":"number","minimum":0,"maximum":60},"lead":{"type":"number","minimum":-1,"maximum":1}}}}}}
+{"required":["names","stance","moves"],"properties":{"names":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","minLength":1,"maxLength":12}}}},"stance":{"required":["src"],"properties":{"src":"<src>"}},"moves":{"type":"array","minItems":1,"maxItems":30,"items":{"required":["id","src","hit_at","done_at"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":"<src>","hit_at":{"type":"number","minimum":0,"maximum":60},"done_at":{"type":"number","minimum":0,"maximum":60},"lead":{"type":"number","minimum":-1,"maximum":1},"stance":{"required":["src"],"properties":{"src":"<src>"}}}}}}}
 ```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<src>`: `{"type":"string","minLength":1}`
 
 Ids:
 - move: moves[].id

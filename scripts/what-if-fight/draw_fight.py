@@ -5,8 +5,9 @@ blow of a fight list, so that one changed blow is drawn again alone.
         <fight.json> <out folder> [--percent 100] [--only stance,<id>,...] [--stills <id>@hit,<id>@1.2,stance@0]
 
 Run `fetch_assets.py` once before. A fight list is `{"blows": [{"id", "by": "sparrow"|"tower", "attack", "answer",
-"camera", "impact_camera", "after_camera", "slow": true|false}]}`; the attacks and answers are those of `moves.py`, the
-cameras `side`, `low`, `leg`, `face` and `orbit`. Written beside the clips: `clips.json`, each clip's `hit_at`, `done_at`
+"camera", "impact_camera", "after_camera", "slow": true|false, "hurts": true|false}]}`; the attacks and answers are those of
+`moves.py`, the cameras `side`, `low`, `leg`, `face` and `orbit`. A blow with `"hurts": true` leaves the one it hits with a
+hurt front leg: every clip from then on stands him that way, and the clip `stance_hurt` is the two standing ready after it. Written beside the clips: `clips.json`, each clip's `hit_at`, `done_at`
 and length, which the project's `duel_fight` data takes.
 """
 
@@ -56,6 +57,24 @@ CAST = {
                         "cupsize": 0.5, "firmness": 0.5, "race": {"asian": 0.0, "caucasian": 0.0, "african": 1.0}}},
 }
 LEAD_HOME, REAR_HOME = (0.14, 0.14), (-0.28, -0.17)        # each foot's place in the stance: forward, to the side
+HURT_DRIVE = 0.75              # one with a hurt front leg steps only this much of the way into a blow that misses
+HURT_LEAD_STEP = 0.4           # and moves his front foot only this much of a blow's step
+STANCE_NAMES = ("stance", "stance_hurt")     # the two standing ready, before and after a leg is hurt
+
+
+def find_hurt_names(blow_list: list) -> dict:
+    """Give me, for each blow's id, who is hurt as its clip starts and as it ends: a blow with `"hurts": true` leaves the
+    one it hits hurt from then on. The entry `None` holds who is hurt after the last blow."""
+
+    hurt_dict, hurt = {}, frozenset()
+    for blow in blow_list:
+        before = hurt
+        if blow.get("hurts"):
+            hurt = hurt | {name for name in CAST if name != blow["by"]}
+        hurt_dict[blow["id"]] = (before, hurt)
+    hurt_dict[None] = (hurt, hurt)
+
+    return hurt_dict
 
 
 def find_film_second(action_second: float,
@@ -87,7 +106,10 @@ def find_action_second(film_second: float,
 
 
 class Fight:
-    def __init__(self):
+    def __init__(self,
+                 hurt_dict: dict):
+
+        self.hurt_dict = hurt_dict
         random.seed(RANDOM_SEED)
         self.motions = fighters.load_motions(HERE / "motions.json")
         self.fighter_dict = {}
@@ -252,12 +274,16 @@ class Fight:
     def set_clip_moment(self,
                         blow: dict | None,
                         solved: dict | None,
-                        film_second: float) -> None:
+                        film_second: float,
+                        is_hurt_stance: bool = False) -> None:
         """Stand everything as it is at `film_second` of a clip: of the ready stance when there is no blow."""
 
         yard.move_rain(sheet_list=self.rain, t=film_second)
+        hurt_before, hurt_after = self.hurt_dict[blow["id"] if blow else None]
         if blow is None:
-            pose_dict = {name: moves.stance_pose(is_short=name == "sparrow", t=film_second) for name in self.fighter_dict}
+            hurt = hurt_after if is_hurt_stance else frozenset()
+            pose_dict = {name: moves.stance_pose(is_short=name == "sparrow", t=film_second, is_hurt=name in hurt)
+                         for name in self.fighter_dict}
             self.pose_both(pose_dict=pose_dict, aim_dict={}, since=-1.0)
             self._light_faces()
             self.effects.draw(since=-1.0, point=Vector((0, 0, 0)), forward=1)
@@ -271,11 +297,16 @@ class Fight:
         attacker_pose = moves.blend_keys(attack["keys"], at)
         other_pose = moves.blend_keys(answer["keys"], since)
         drive = attacker_pose.get("drive", 0.0)
+        if blow["by"] in hurt_before:                    # he steps less, so a blow that misses also comes up short
+            attacker_pose["lead_f"] = attacker_pose.get("lead_f", 0.0) * HURT_LEAD_STEP
+            if not answer["lands"] and blow["answer"] != "block":
+                drive *= HURT_DRIVE
         attacker_pose["f"] = attacker_pose.get("f", 0.0) + solved["step"].x * drive
         attacker_pose["s"] = attacker_pose.get("s", 0.0) + solved["step"].y * drive
         pose_dict = {}
         for name, own in ((blow["by"], attacker_pose), (solved["other"], other_pose)):
-            stance = moves.find_stance_part(is_short=name == "sparrow", at=at, length=length)
+            stance = moves.find_stance_part(is_short=name == "sparrow", at=at, length=length,
+                                            is_hurt_before=name in hurt_before, is_hurt_after=name in hurt_after)
             pose_dict[name] = moves.add_poses((own, 1.0), (stance, 1.0))
         aim_dict = {blow["by"]: solved["aim"]}
         if "punch_r" in other_pose:                        # the hand that takes the winner's
@@ -302,9 +333,10 @@ class Fight:
     def key_frame(self,
                   blow: dict | None,
                   solved: dict | None,
-                  frame: int) -> None:
+                  frame: int,
+                  is_hurt_stance: bool = False) -> None:
         bpy.context.scene.frame_set(frame)
-        self.set_clip_moment(blow=blow, solved=solved, film_second=frame / FPS)
+        self.set_clip_moment(blow=blow, solved=solved, film_second=frame / FPS, is_hurt_stance=is_hurt_stance)
         for sheet, _ in self.rain:
             sheet.keyframe_insert("location", frame=frame)
         for fighter in self.fighter_dict.values():
@@ -370,7 +402,7 @@ def draw_clip(fight: Fight,
     fight.clear_keys()
     solved = fight.solve_blow(blow) if blow else None
     for frame in range(frame_count):
-        fight.key_frame(blow=blow, solved=solved, frame=frame)
+        fight.key_frame(blow=blow, solved=solved, frame=frame, is_hurt_stance=name == "stance_hurt")
     scene = bpy.context.scene
     scene.frame_start, scene.frame_end = 0, frame_count - 1
     scene.render.filepath = f"{frames_dir}/f"
@@ -390,7 +422,7 @@ def draw_still(fight: Fight,
                blow_dict: dict,
                wanted: str,
                out_dir: Path) -> None:
-    """Draw one picture: `<id>@hit`, `<id>@<second>` or `stance@<second>`."""
+    """Draw one picture: `<id>@hit`, `<id>@<second>`, `stance@<second>` or `stance_hurt@<second>`."""
 
     started = time.time()
     name, _, when = wanted.partition("@")
@@ -400,7 +432,7 @@ def draw_still(fight: Fight,
     second = find_timing(blow)["hit_at"] + 0.15 if when == "hit" else float(when)
     frame = int(second * FPS)
     for near in range(max(0, frame - 1), frame + 2):
-        fight.key_frame(blow=blow, solved=solved, frame=near)
+        fight.key_frame(blow=blow, solved=solved, frame=near, is_hurt_stance=name == "stance_hurt")
     bpy.context.scene.frame_set(frame)
     bpy.context.scene.render.filepath = str(out_dir / f"still-{name}-{when}.jpg")
     bpy.ops.render.render(write_still=True)
@@ -415,7 +447,7 @@ def read_fight(path: Path) -> dict:
         for key, known in (("by", CAST), ("attack", moves.ATTACKS), ("answer", moves.ANSWERS)):
             if blow.get(key) not in known:
                 raise SystemExit(f"the blow {blow.get('id')!r} has no known {key}: {blow.get(key)!r}; known: {', '.join(known)}")
-        if blow["id"] == "stance" or blow["id"] in blow_dict:
+        if blow["id"] in STANCE_NAMES or blow["id"] in blow_dict:
             raise SystemExit(f"the blow id {blow['id']!r} is taken")
         blow_dict[blow["id"]] = blow
 
@@ -432,13 +464,15 @@ def main() -> None:
     parser.add_argument("--ffmpeg", default=shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     blow_dict = read_fight(args.fight)
-    name_list = [name for name in args.only.split(",") if name] or ["stance", *blow_dict]
-    unknown_list = [name for name in name_list if name != "stance" and name not in blow_dict]
+    hurt_dict = find_hurt_names(list(blow_dict.values()))
+    stance_list = list(STANCE_NAMES) if hurt_dict[None][0] else ["stance"]
+    name_list = [name for name in args.only.split(",") if name] or [*stance_list, *blow_dict]
+    unknown_list = [name for name in name_list if name not in stance_list and name not in blow_dict]
     if unknown_list:
         raise SystemExit(f"the fight list has no blow {', '.join(unknown_list)}")
     out_dir = args.out.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    fight = Fight()
+    fight = Fight(hurt_dict=hurt_dict)
     set_up_render(percent=args.percent)
     if args.stills:
         for wanted in args.stills.split(","):

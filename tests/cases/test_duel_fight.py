@@ -8,6 +8,7 @@ from support import page_probe
 
 STANCE_FILE = "footage-clip.mp4"              # 7.00 s: its loop is 6.75 s long
 BLOW_FILE = "screen-recording.mp4"            # 6.72 s: it is played up to second 6.47
+CHANGED_STANCE_FILE = "choose-recording.mp4"  # a third clip, told apart from the two above by its name
 NAMES = [{"id": "quick", "text": "Sparrow"}, {"id": "high", "text": "Tower"}]
 CLOCK_SLACK_S = 0.1                           # a seek lands on the nearest picture of the clip
 
@@ -79,6 +80,16 @@ def test_a_blow_that_has_played_out_gives_the_frame_back_to_the_stance() -> None
     [after] = _read_moments(_make_data([_make_move("jab")]), [_strike(1, "jab")], [8.7])
     # the strike is the second event of the first animation (0 to 3 s), so its clip starts at 1.5 s and is played for 6.47 s
     harness.check("the stance plays again from its own start", _is_playing(after, STANCE_FILE, 8.7 - 1.5 - 6.47), str(after))
+
+
+def test_from_a_blow_with_its_own_stance_on_the_two_stand_that_way() -> None:
+    hurting = {**_make_move("kick"), "stance": {"src": f"sample:{CHANGED_STANCE_FILE}"}}
+    data = _make_data([hurting, _make_move("jab")])
+    # the second blow starts at 6 s and is played for 6.47 s: the name at the fifth sentence keeps the scene long enough
+    event_list = [_strike(1, "kick"), _strike(3, "jab"), (5, {"action": "name", "targets": ["high"]})]
+    [after_both] = _read_moments(data, event_list, [13.0])
+    harness.check("the stance the blow brought is kept after a later blow without one",
+                  _is_playing(after_both, CHANGED_STANCE_FILE, 13.0 - 6.0 - 6.47), str(after_both))
 
 
 def test_the_bar_of_who_leads_moves_only_when_the_blow_lands() -> None:
