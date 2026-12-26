@@ -85,6 +85,9 @@ video (CC0 first), each written down with its source.
 - The two fill the tall frame: the camera is low and close.
 - A blow that lands is a short flash at the very point, dust or drops thrown off it, the body giving way and the cloth
   moving.
+- Before a whole fight is drawn, look at a large still of each camera with each fighter facing it, and of every gesture
+  the words name (a hand offered, a knee on the ground). A bare chest that reads as another body from one camera is
+  covered by a fight top, and a gesture that cannot be seen is drawn larger.
 
 ## Assembly
 
