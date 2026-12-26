@@ -1,0 +1,49 @@
+#!/bin/bash
+# Draws a whole video of an effect that is still in work on the PC, in the folder for studies, and brings back a copy small enough for a phone and two sheets
+# with one picture for each second. The full drawings on that card wait meanwhile and go on afterwards, also when the draft fails.
+# Usage: bash draw_draft_on_pc.sh <effect> <song> [5060|3060]
+# Ends with DRAFT HERE or STOPPED. The song must be measured (song-visualizer\input\<song>.json) and the page must name the effect.
+set -u
+effect=${1:?the effect}
+song=${2:?the song}
+card=${3:-5060}
+here=$(cd "$(dirname "$0")" && pwd)
+studies='C:\Users\Khale\song-studies'
+studies_copy="pc:C:/Users/Khale/song-studies"
+videos='C:\Users\Khale\song-visualizer'
+ffmpeg='C:\Users\Khale\AppData\Local\Microsoft\WinGet\Links\ffmpeg.exe'
+cd ~/projects/mvs-sp || exit 1
+grep -q "scenes/$effect.js" song_visualizer/visualizer_page.html || { echo "STOPPED: the page does not name $effect"; exit 1; }
+
+# 1. The files: the effect with the shared kits, the page, and the code of every other scene the page names and the folder lacks
+on_pc=$(ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "dir /b $studies\\song_visualizer\\scenes\\*.js" | tr -d '\r')
+printf '%s\n' "$on_pc" | grep -q '\.js$' || { echo "STOPPED: the PC did not name its scenes"; exit 1; }
+files=()
+while IFS= read -r file; do files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f \( -name 'foldworld-*.js' -o -name 'sportfilm-*.js' -o -name song.js -o -name stage.js -o -name "$effect*.js" \))
+while IFS= read -r file; do files+=("$file"); done < <(find song_visualizer/assets -maxdepth 1 -type f -name "$effect*")
+files+=("song_visualizer/scenes/$effect.js")
+while IFS= read -r named; do
+  [ "$named" = "$effect" ] || printf '%s\n' "$on_pc" | grep -qxF "$named.js" && continue
+  files+=("song_visualizer/scenes/$named.js")
+  while IFS= read -r file; do files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f -name "$named*.js")
+done < <(grep -oE 'scenes/[A-Za-z0-9_-]+\.js' song_visualizer/visualizer_page.html | sed 's|scenes/||; s|\.js$||' | sort -u)
+files+=(song_visualizer/visualizer_page.html)
+for file in "${files[@]}"; do
+  scp -q "$file" "$studies_copy/$file" || { echo "STOPPED: $file was not copied"; exit 1; }
+done
+ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist $studies\\temp\\$effect mkdir $studies\\temp\\$effect" > /dev/null
+mkdir -p "temp/$effect"
+
+# 2. The drawing; the full drawings on this card go on whatever happens
+name="RTX 5060"
+[ "$card" = "3060" ] && name="RTX 3060"
+bash "$here/pause_drawing.sh" "card-$card" < /dev/null || exit 1
+trap 'bash "$here/pause_drawing.sh" "card-$card" resume < /dev/null' EXIT
+ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d $studies & del /q temp\\$effect\\draft*.mp4 2>nul & set PATH=%PATH%;C:\\Users\\Khale\\AppData\\Local\\Microsoft\\WinGet\\Links& $videos\\node\\node.exe song_visualizer\\render_visualizer.mjs --song $videos\\$song.flac --features $videos\\input\\$song.json --scenes $effect --card \"$name\" --smear 2 --output temp\\$effect\\draft.mp4" 2>&1 | tr -d '\r' | tail -3
+
+# 3. The phone's copy and the sheets
+ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d $studies\\temp\\$effect & $ffmpeg -nostdin -v error -y -i draft.mp4 -vf scale=1280:720 -c:v h264_nvenc -preset p6 -b:v 1850k -maxrate 2300k -bufsize 4M -c:a aac -b:a 160k -movflags +faststart draft-phone.mp4 & $ffmpeg -nostdin -v error -y -i draft-phone.mp4 -vf fps=1,scale=240:-1,tile=8x12 -frames:v 1 draft-sheet-1.jpg & $ffmpeg -nostdin -v error -y -ss 96 -i draft-phone.mp4 -vf fps=1,scale=240:-1,tile=8x12 -frames:v 1 draft-sheet-2.jpg"
+for file in draft-phone.mp4 draft-sheet-1.jpg draft-sheet-2.jpg; do
+  scp -q "$studies_copy/temp/$effect/$file" "temp/$effect/" || { echo "STOPPED: $file did not come back"; exit 1; }
+done
+echo "DRAFT HERE: ~/projects/mvs-sp/temp/$effect/draft-sheet-1.jpg, draft-sheet-2.jpg, draft-phone.mp4"
