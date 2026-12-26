@@ -4,7 +4,7 @@
 # the home share server. Both videos are read from the PC over SSH while they go up: nothing is saved on this machine, and the PC keeps them.
 # Check the video on the PC first, and look at its pictures: fetch_8k_check_pictures.sh.
 # Usage: bash upload_long_song_8k.sh upload <song> <effect> "<song title>" "<tags, comma>"
-#   the video is called "<song title> - PJ ABSI" on YouTube, with no words that explain it: give the song's own title alone.
+#   the video is called "<song title> - PJ ABSI (8K)" on YouTube and gets the tag 8K, with no words that explain it: give the song's own title alone.
 # It needs <song>-<effect>-8k.mp4 on the PC (render_8k_queue_pc.cmd), and in youtube/ <song>-<effect>.txt and -thumbnail.jpg.
 # The copy with the text MVS is made on the PC right before the upload and deleted there once the video is up: about 3 GB, made from the plain video in 5 to 10 minutes.
 # It ends with UPLOAD ENDED, or STOPPED and the reason.
@@ -17,7 +17,7 @@ stop() { echo "STOPPED: $1"; exit 1; }
 song="$2"
 name="$2-$3"
 song_title="$4"
-export YT_TAGS="$5" YT_STYLE=song YT_CHECKED=yes
+export YT_TAGS="$5, 8K" YT_STYLE=song YT_CHECKED=yes
 folder="$(cd "$(dirname "$0")" && pwd)"
 texts="$folder/../../internal/works/song-visualizer/youtube"
 marked_video="D:/song-videos-8k/$name-8k-mvs.mp4"
@@ -27,6 +27,7 @@ cd "$HOME/projects/media-vibe-studio" || exit 1
 
 # 1. Everything it needs is there before anything goes out
 title="$(bash "$folder/build_song_video_title.sh" "$song" "$song_title")" || stop "$title"
+title="$title (8K)"      # people search for 8K videos, and youtube_upload.py refuses an 8K video that does not say it
 for file in "$texts/$name.txt" "$texts/$name-thumbnail.jpg"; do [ -s "$file" ] || stop "$file is missing"; done
 grep -qF "\"$song_title\":" internal/works/song-library/song-types.json || stop "$song_title has no music type: add its line to internal/works/song-library/song-types.json"
 prepare_pc_reader || stop "the PC does not answer"
