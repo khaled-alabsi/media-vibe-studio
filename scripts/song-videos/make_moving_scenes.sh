@@ -1,0 +1,31 @@
+#!/bin/bash
+# Makes the short moving scenes of a sport film on the PC, each starting on one of its pictures, and brings them back beside the pictures.
+# Usage: bash make_moving_scenes.sh <list.json> [--card <0 = RTX 5060 Ti, 1 = RTX 3060>] [<scene id> ...]
+# The list's `scenes` part holds {"id", "picture", "prompt", "seconds", "seed"}; with no id given, all of them are made. Ends with SCENES MADE or STOPPED.
+set -u
+list=${1:?the list of the film}
+shift
+card=1
+if [ "${1:-}" = "--card" ]; then card=${2:?the number of the card}; shift 2; fi
+here=$(cd "$(dirname "$0")" && pwd)
+effect=$(basename "$list" .json)
+folder=$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["ref_dir"])' "$list") || exit 1
+pick='import json,sys; print(json.dumps([s for s in json.load(open(sys.argv[1]))["scenes"] if len(sys.argv) < 3 or s["id"] in sys.argv[2:]]))'
+scenes=$(/usr/bin/python3 -c "$pick" "$list" "$@") || exit 1
+names=$(printf '%s' "$scenes" | /usr/bin/python3 -c 'import json,sys; print(" ".join(s["id"] for s in json.load(sys.stdin)))')
+pictures=$(printf '%s' "$scenes" | /usr/bin/python3 -c 'import json,sys; print(" ".join(sorted({s["picture"] for s in json.load(sys.stdin)})))')
+[ -n "$names" ] || { echo "STOPPED: the list holds no such scene"; exit 1; }
+
+there="D:/mvs-moving-scenes/$effect"
+ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist ${there//\//\\} mkdir ${there//\//\\}" || { echo "STOPPED: the PC does not answer"; exit 1; }
+work=$(mktemp -d)
+printf '%s' "$scenes" > "$work/scenes.json"
+scp -q "$here/make_moving_scenes_pc.py" "$work/scenes.json" "pc:$there/" || { echo "STOPPED: the PC took no file"; exit 1; }
+for name in $pictures; do
+  scp -q "$folder/$name.png" "pc:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }
+done
+ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d ${there//\//\\} & C:\\Users\\Khale\\mvs-server\\.venv\\Scripts\\python make_moving_scenes_pc.py . $card 2>&1" | tr -d '\r'
+for name in $names; do
+  scp -q "pc:$there/$name.mp4" "$folder/$name.mp4" || { echo "STOPPED: $name did not come back"; exit 1; }
+done
+echo "SCENES MADE: $names"
