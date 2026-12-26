@@ -63,6 +63,22 @@ def find_first_play(file_name: str,
     return None
 
 
+def find_line_window_list(scene_list: list[dict]) -> tuple[tuple[float, float], ...]:
+    """Give me the seconds of the video in which a line plays a recording: the songs of the whole video are silent there, so
+    a song never sings over another one or over the person's own words. `scene_list` is the one `find_first_play` reads."""
+
+    window_list = []
+    for scene in scene_list:
+        for animation in scene["animations"]:
+            recording = str(animation.get("recording") or "")
+            if recording:
+                from_text, to_text = recording.rpartition("@")[2].split("-", 1)
+                start = scene["start"] + animation["start"]
+                window_list.append((start, start + float(to_text) - float(from_text)))
+
+    return tuple(window_list)
+
+
 def _build_repeated_sound(samples: np.ndarray,
                           length: int) -> np.ndarray:
     """Give me the sound played round and round until it is `length` samples long."""

@@ -465,6 +465,8 @@ def assemble_video(scene_clips: list[dict],
             is_gramophone_video = record_player_sound_service.is_gramophone_video(scene_list=sound_scene_list)
             quiet_window_list = film_sound_plan.quiet_window_list if film_sound_plan else ()
             quiet_window_list += record_player_sound_service.find_quiet_window_list(scene_list=sound_scene_list, total_seconds=total_seconds)
+            if len(recording_music_list) > 1:                    # one alone is silent there in its own track
+                quiet_window_list += recording_music_service.find_line_window_list(scene_list=placed_scene_list)
             mix_request = MusicMixRequest(narration_file=narration_file, track_file=track_file, seconds=total_seconds,
                                           output_file=work_dir / "narration-music.wav", voice_effect=voice_effect,
                                           level_db=record_player_sound_service.RECORD_LEVEL_DB if is_gramophone_video else None,

@@ -6,12 +6,15 @@ the build; no case starts FFmpeg."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 
 from support import harness
 
 from services import recording_music_service
 from services import studio_project_service
+from services import video_assembly_service
 
 RATE = 100                                                    # samples a second: enough to read a level at a second
 VIDEO_SECONDS = 60.0
@@ -70,6 +73,17 @@ def test_the_first_play_is_found_in_the_videos_seconds():
     found = recording_music_service.find_first_play(file_name="song.mp3", scene_list=scene_list)
     harness.check("scene start and line start are added, the file's seconds are read", found == (34.0, 117.9, 129.9), str(found))
     harness.check("a file no line plays has none", recording_music_service.find_first_play(file_name="other.mp3", scene_list=scene_list) is None, "")
+
+
+def test_the_songs_of_the_whole_video_are_silent_while_a_line_plays_a_recording_defect():
+    # Defect: with two songs as the music of the whole video, a line that played a third recording was heard over a song that went on under it.
+    # Fix: the music is turned off for the seconds in which a line plays a recording.
+    scene_list = [{"start": 0.0, "animations": [{"start": 0.5, "text": "The narrator."}]},
+                  {"start": 30.0, "animations": [{"start": 4.0, "text": "She sang.", "recording": "resource:film.webm@43-53"}]}]
+    window_list = recording_music_service.find_line_window_list(scene_list=scene_list)
+    harness.check("the line's own seconds are the only silent ones", window_list == ((34.0, 44.0),), str(window_list))
+    source = Path(video_assembly_service.__file__).read_text(encoding="utf-8")
+    harness.check("the build hands them to the music", "recording_music_service.find_line_window_list(scene_list=placed_scene_list)" in source, "")
 
 
 def test_a_project_is_refused_when_its_one_recording_is_played_nowhere():
