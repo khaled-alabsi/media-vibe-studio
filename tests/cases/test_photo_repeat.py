@@ -139,6 +139,27 @@ def test_grey_photos_with_large_black_areas_are_no_colour_photos_defect() -> Non
     assert len(stage_refusal_list) == 1 and "3 times" in stage_refusal_list[0], stage_refusal_list
 
 
+def test_the_board_and_the_figure_of_a_board_game_are_no_photos_shown_again_defect() -> None:
+    # The defect: a video in the board game look was refused as "the same photo comes 4 times", since its two opening and closing cards
+    # and its two board scenes lie on the same board. The fix counts the photo on the card, and no longer the game's board and figure.
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        _write_photo(path=media_dir / "board.png", background=(60, 140, 220), clothes=(200, 40, 40), head_left=70)
+        _write_photo(path=media_dir / "figure.png", background=(30, 110, 40), clothes=(240, 220, 30), head_left=80)
+        _write_photo(path=media_dir / "person.png", background=(210, 200, 160), clothes=(150, 140, 110), head_left=55)
+        card_scene = {"id": "s01-words", "template": "boardgame_quote",
+                      "data": {"src": "resource:person.png", "board": "resource:board.png"}}
+        board_scene = {"id": "s02-way", "template": "boardgame_trip",
+                       "data": {"board": "resource:board.png", "figure": "resource:figure.png"}}
+        game_project = {"scenes": [card_scene, board_scene, board_scene, board_scene, card_scene], "pictures": []}
+        overused_project = {"scenes": [card_scene, board_scene, card_scene, card_scene], "pictures": []}
+        game_refusal_list = studio_project_service.list_repeated_photo_refusals(project=game_project, media_dir=media_dir)
+        overused_refusal_list = studio_project_service.list_repeated_photo_refusals(project=overused_project, media_dir=media_dir)
+
+    assert game_refusal_list == [], game_refusal_list
+    assert len(overused_refusal_list) == 1 and "3 times (person.png)" in overused_refusal_list[0], overused_refusal_list
+
+
 def test_a_photo_too_large_to_read_is_refused_by_name_defect() -> None:
     # The defect: a satellite photo of 235 million pixels stopped the build's photo check with a traceback from the
     # picture library, naming no photo. The fix refuses that photo by name and asks for it cut to what the video shows.

@@ -7,12 +7,13 @@ words are ones the person really said and quotation sites do not list. Not for a
 stuff that never shown as quotation. That is our goal. And then we try to find the story behind it and then go deeper
 in the character."
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: five designs of the whole video
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: six designs of the whole video
 (`agent-context/tastes/quotation/`), `cinema`, the look this file describes, with photos that fill the screen, a film reel and
 real film; `red-thread`, photos printed on linen and sewn together, on which one red thread shows what each sentence tells;
 `book`, the story read in a real old book on a table, whose pages turn and tear; `playing-cards`, for a playful character, whose
-people are real playing cards on a cloth that are dealt, lean on each other and are turned face down; and `gramophone`, of very limited
-use, only for a singer or musician whose own record is free to use: it plays on a gramophone, stops with the story and plays on.
+people are real playing cards on a cloth that are dealt, lean on each other and are turned face down; `gramophone`, of very limited
+use, only for a singer or musician whose own record is free to use: it plays on a gramophone, stops with the story and plays on;
+and `board-game`, for a journey or a race against time: the person's figure hops over a real old board game, through a storm to the goal.
 The scene plan chooses one of them by the person and the story.
 
 A project of this style names it (`"videoStyle": "quotation"`). Follow the concept's rules for every worker first;

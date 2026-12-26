@@ -110,6 +110,7 @@ WELCOME_PLACE = 2                                              # the welcome's p
 WELCOME_PLACE_AFTER_FILM_STRIP = 3                             # its place in a style that opens on a film strip: the strip, the introduction, the welcome
 PLACE_WORDS = {2: "second", 3: "third"}                        # how a refusal names each of those places
 DIVE_TEMPLATE = "place_dive"                                   # the fall from space onto a place
+GAME_PIECE_KEYS_BY_TEMPLATE = {"boardgame_quote": ("board",), "boardgame_trip": ("board", "figure")}   # the pictures that are the game itself, on the table in every scene of its look, and no photos shown again
 ANIMATION_CHECK_LEFT_OUT_TEMPLATES = {"motion", "agenda", "layer_stack"}   # their data or events are changed by the build before its check
 DIVE_PAGE_NAME = "place_dive.html"                             # its page, which holds the numbers its near-city refusal uses
 DIVE_CITY_ACTION = "city"                                      # the fall's step that shows the nearest city a viewer knows
@@ -852,8 +853,11 @@ def list_repeated_photo_refusals(project: dict,
 
     dive_scene_list = [scene for scene in project["scenes"] if scene.get("template") == "place_dive"]
     space_set = set(_list_resource_files(dive_scene_list))
+    photo_data_list = [{key: value for key, value in (scene.get("data") or {}).items()
+                        if key not in GAME_PIECE_KEYS_BY_TEMPLATE.get(scene.get("template"), ())}
+                       for scene in project["scenes"]]
 
-    return photo_repeat_service.list_refusals(used_file_list=_list_resource_files(project["scenes"]),
+    return photo_repeat_service.list_refusals(used_file_list=_list_resource_files(photo_data_list),
                                               picture_list=project.get("pictures") or [],
                                               space_set=space_set,
                                               media_dir=media_dir)

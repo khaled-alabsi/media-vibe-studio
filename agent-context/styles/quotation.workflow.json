@@ -10,6 +10,6 @@
     "script": ["chosen-quotation"]
   },
   "settings": {
-    "design": {"quote_shows_speaker_face": true, "tools_left_out": ["set_take"], "video_designs": ["cinema", "red-thread", "book", "playing-cards", "gramophone"]}
+    "design": {"quote_shows_speaker_face": true, "tools_left_out": ["set_take"], "video_designs": ["cinema", "red-thread", "book", "playing-cards", "gramophone", "board-game"]}
   }
 }
