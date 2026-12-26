@@ -1,5 +1,5 @@
 #!/bin/bash
-# Brings a finished effect to the PC's drawing folder (its kit files, the shared kit of folded worlds, its scene, and last the page that names it), compares each
+# Brings a finished effect to the PC's drawing folder (its kit files, its own pictures `assets/<effect>*`, the shared kit of folded worlds, its scene, and last the page that names it), compares each
 # file on both sides, and then brings the list of videos to draw.
 # Usage: bash bring_effect_to_pc.sh <effect>
 set -u
@@ -10,7 +10,7 @@ cd ~/projects/mvs-sp/song_visualizer || exit 1
 grep -q "scenes/$effect.js" visualizer_page.html || { echo "STOPPED: the page does not name $effect"; exit 1; }
 
 files=()
-while IFS= read -r file; do files+=("$file"); done < <(find kit -maxdepth 1 -type f \( -name "$effect*.js" -o -name 'foldworld-*.js' \))
+while IFS= read -r file; do files+=("$file"); done < <(find kit -maxdepth 1 -type f \( -name "$effect*.js" -o -name 'foldworld-*.js' \); find assets -maxdepth 1 -type f -name "$effect*")
 files+=("scenes/$effect.js" visualizer_page.html)      # the page last: a video that starts now must find what the page names
 for file in "${files[@]}"; do
   scp -q "$file" "pc:C:/Users/Khale/song-visualizer/song_visualizer/$file" || { echo "STOPPED: $file was not copied"; exit 1; }

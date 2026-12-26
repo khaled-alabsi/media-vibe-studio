@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs an effect's own still script on the PC and brings its pictures back, so nothing is drawn on the Mac.
-# It copies the effect's scene, kit files, page and scripts, the song's measurements when the PC lacks them, runs
+# It copies the effect's scene, kit files, own pictures (assets/<effect>*), page and scripts, the song's measurements when the PC lacks them, runs
 # `node temp/<effect>/<script> <arguments>` there and fetches every picture the run wrote into temp/<effect>/ on the Mac.
 # Usage: bash draw_stills_on_pc.sh <effect> <song> <script, such as stills.mjs> [the script's arguments ...]
 set -u
@@ -23,6 +23,12 @@ kit_files=()
 while IFS= read -r file; do kit_files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f \( -name "$effect*.js" -o -name 'foldworld-*.js' \))
 [ "${#kit_files[@]}" -gt 0 ] && { scp -q "${kit_files[@]}" "$pc_copy/song_visualizer/kit/" || exit 1; }
 [ -f "song_visualizer/scenes/$effect.js" ] && { scp -q "song_visualizer/scenes/$effect.js" "$pc_copy/song_visualizer/scenes/" || exit 1; }
+asset_files=()      # pictures of the effect's own, such as a cut-out figure
+while IFS= read -r file; do asset_files+=("$file"); done < <(find song_visualizer/assets -maxdepth 1 -type f -name "$effect*")
+if [ "${#asset_files[@]}" -gt 0 ]; then
+  ssh -n pc "if not exist $pc_dir\\song_visualizer\\assets mkdir $pc_dir\\song_visualizer\\assets" >/dev/null
+  scp -q "${asset_files[@]}" "$pc_copy/song_visualizer/assets/" || exit 1
+fi
 has_song=$(ssh -n pc "if exist $pc_dir\\temp\\loved\\$song.json echo yes" | tr -d '\r ')
 [ "$has_song" = "yes" ] || scp -q "temp/loved/$song.json" "$pc_copy/temp/loved/" || exit 1
 
