@@ -64,6 +64,7 @@ holds what is new in it: a stairway that plays the song, and feet that land on e
 | Only the sides of the stairway glowed, and none of it in the tall frame | each step is one sound, and its light runs out from the middle |
 | The hood vanished while she ran, and her hair stood up | "stays pulled up over her head the whole time and covers all of her head" in the prompt, and another seed |
 | A thin line of light round her legs and braids, as round a sticker | less than half the light on her edges (`edgeColour`), and the filmed shout in place of the cut-out one |
+| Her legs alone, cut out of a still picture, stood on the steps without climbing | that view is gone: a close view of feet is always a filmed one |
 
 ## Where its files are
 
