@@ -42,6 +42,8 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Map that burns into land](map-that-burns-into-land.md) | Fire runs along the roads of a huge paper map, and the real land comes out where the drawing burns away | Burn the Map |
 | [Hammer that builds a bridge](hammer-that-builds-a-bridge.md) | Giant hammers rise out of the mist and build an iron bridge over a gorge, one glowing piece with each blow | Hammer and Heart |
 | [Heart of mirrors](heart-of-mirrors.md) | A heart of small mirrors with cracks of gold breaks into shoes, fish and a crown, and is whole again | Mirror Ball Heart |
+| [Hare on the burning bridge](hare-on-the-burning-bridge.md) | A hare of embers runs over an endless bridge, one bound to every beat, and behind it everything burns away | Brennt die Brücke |
+| [Old shoes round the world](old-shoes-round-the-world.md) | Two worn canvas shoes walk round a world of scraps on a table, as in a stop motion film | Kaputte Schuhe |
 | [House that dances](house-that-dances.md) | An old house seen cut open at night in which every thing plays in the band, until the whole house jumps | Lauter |
 
 ### Actor videos
