@@ -40,6 +40,8 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Town of wolf shadows](town-of-wolf-shadows.md) | An old town at three at night, over whose moonlit walls runs a pack of shadows that nothing throws | Wolf Hour |
 | [Map that burns into land](map-that-burns-into-land.md) | Fire runs along the roads of a huge paper map, and the real land comes out where the drawing burns away | Burn the Map |
 | [Hammer that builds a bridge](hammer-that-builds-a-bridge.md) | Giant hammers rise out of the mist and build an iron bridge over a gorge, one glowing piece with each blow | Hammer and Heart |
+| [Heart of mirrors](heart-of-mirrors.md) | A heart of small mirrors with cracks of gold breaks into shoes, fish and a crown, and is whole again | Mirror Ball Heart |
+| [House that dances](house-that-dances.md) | An old house seen cut open at night in which every thing plays in the band, until the whole house jumps | Lauter |
 
 ### Actor videos
 
