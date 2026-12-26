@@ -26,6 +26,9 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Room that plays by itself](room-that-plays-by-itself.md) | A small room without a player, in which every sound lays a turning ring round a chair until the room flies | One Room Orchestra |
 | [Salt flat that draws sound](salt-flat-that-draws-sound.md) | Grains of salt run into rings, stars and flowers on a mirror without an end | Salt and Echo |
 | [Small car down an endless hill](small-car-down-an-endless-hill.md) | A tiny old car loses its parts one by one, and they roll after it as a parade | No Brakes |
+| [Garden that grows out of embers](garden-that-grows-out-of-embers.md) | Plants of slow, clear fire grow in a night garden, round a tree that reaches the clouds | Slow Fire Garden |
+| [Mountains that stand up](mountains-that-stand-up.md) | A range of mountains rises to its feet in a storm and stands shoulder to shoulder | Stand Like Mountains |
+| [Pinball city](pinball-city.md) | A red sports car is the ball in a pinball table as large as a city | Run the Red Light |
 
 ### Actor videos
 
