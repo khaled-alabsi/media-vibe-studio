@@ -4,7 +4,7 @@
  "concept": "who-is",
  "videoStyle": "who-is-singer",
  "language": "en",
- "style": "whiteboard",
+ "style": "black",
  "resolution": [
   1080,
   1920
@@ -17,7 +17,12 @@
  "thread": "Harry Belafonte's mother told him as a poor boy never to let injustice go by unchallenged; singing gave him fame and money, and he used both to challenge it, once at the risk of his life.",
  "pictures": [
   {
-   "file": "1970-rio-airport.jpg",
+   "file": "1964-amsterdam-airport-tall.jpg",
+   "prompt": "Harry Belafonte signing a book at Amsterdam airport, 1964",
+   "credit": "Hugo van Gelderen, Anefo | CC0 | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_op_Schiphol_voor_Sight_Seeing_in_Amsterdam,_Bestanddeelnr_916-4005.jpg"
+  },
+  {
+   "file": "1970-rio-airport-grey.jpg",
    "prompt": "Harry Belafonte smiling, Rio de Janeiro, 1970",
    "credit": "Correio da Manhã | Public domain | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_no_Galeão_(RJ),_1970.tif"
   },
@@ -42,8 +47,8 @@
    "credit": "National Archives | Public domain | https://catalog.archives.gov/id/535801"
   },
   {
-   "file": "1936-harlem-theatre-tall.jpg",
-   "prompt": "A crowd in front of the Lafayette Theatre in Harlem, 1936",
+   "file": "1936-harlem-theatre-crowd-tall.jpg",
+   "prompt": "A cheering crowd at the Lafayette Theatre in Harlem, beside a sign that says standing room only, 1936",
    "credit": "Federal Theatre Project | Public domain | https://commons.wikimedia.org/wiki/File:Lafayette-Theatre-Macbeth-1936-1.jpg"
   },
   {
@@ -57,17 +62,17 @@
    "credit": "Gerald Smith, NBC | Public domain | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_and_Nat_King_Cole_1957.jpg"
   },
   {
-   "file": "1983-singing.jpg",
+   "file": "1983-singing-tall.jpg",
    "prompt": "Harry Belafonte singing on stage, 1983",
    "credit": "Heinz Hirndorf, Bundesarchiv | CC BY-SA 3.0 DE | https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-1983-1025-052,_Berlin,_Konzert_mit_Harry_Belfonte.jpg"
   },
   {
-   "file": "1900s-loading-bananas.jpg",
+   "file": "1900s-loading-bananas-tall.jpg",
    "prompt": "Workers loading bananas onto boats, Montego Bay, Jamaica, early 1900s",
    "credit": "Public domain | https://commons.wikimedia.org/wiki/File:%22Loading_Bananas_on_Lighters,_Montego_Bay,_Jamaica%22_early_20th_century_(imp-cswc-GB-237-CSWC47-LS12-017).jpg"
   },
   {
-   "file": "1965-drums.jpg",
+   "file": "1965-drums-tall.jpg",
    "prompt": "Harry Belafonte playing the drums, 1965",
    "credit": "Los Angeles Times | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_plays_the_drums.jpg"
   },
@@ -97,12 +102,12 @@
    "credit": "Federal Bureau of Investigation | Public domain | https://commons.wikimedia.org/wiki/File:Chaney,_Goodman,_Schwerner_station_wagon,_1964.jpg"
   },
   {
-   "file": "1963-march-close-up.jpg",
-   "prompt": "Harry Belafonte speaking into a microphone at the March on Washington, 1963",
-   "credit": "US Information Agency, National Archives | Public domain | https://commons.wikimedia.org/wiki/File:Civil_Rights_March_on_Washington,_D.C._(Close-up_view_of_Actor_and_Vocalist_Harry_Belafonte.)_-_NARA_-_542075.tif"
+   "file": "1963-march-with-poitier-night.jpg",
+   "prompt": "Sidney Poitier and Harry Belafonte at the March on Washington, 1963, coloured in blue",
+   "credit": "US Information Agency | Public domain | https://commons.wikimedia.org/wiki/File:Poitier_Belafonte_Heston_Civil_Rights_March_1963.jpg"
   },
   {
-   "file": "1963-plane.jpg",
+   "file": "1963-plane-tall.jpg",
    "prompt": "Harry Belafonte and other actors arriving by plane, 1963",
    "credit": "Marion S. Trikosko, Library of Congress | No known restrictions | https://commons.wikimedia.org/wiki/File:Harry_Belafonte_and_other_Hollywood_actors_arrive_by_chartered_plane.jpg"
   },
@@ -112,7 +117,7 @@
    "credit": "CBS | Public domain | https://commons.wikimedia.org/wiki/File:Sidney_Poitier_1967_CBS_portrait.jpg"
   },
   {
-   "file": "1963-march-with-poitier.jpg",
+   "file": "1963-march-two-friends.jpg",
    "prompt": "Sidney Poitier and Harry Belafonte at the March on Washington, 1963",
    "credit": "US Information Agency | Public domain | https://commons.wikimedia.org/wiki/File:Poitier_Belafonte_Heston_Civil_Rights_March_1963.jpg"
   },
@@ -132,7 +137,7 @@
    "credit": "Herman Hiller, New York World-Telegram and Sun | Public domain | https://commons.wikimedia.org/wiki/File:Coretta_Scott_King_1964.jpg"
   },
   {
-   "file": "1984-michael-jackson.jpg",
+   "file": "1984-michael-jackson-room-above.jpg",
    "prompt": "Michael Jackson at the White House, May 1984",
    "credit": "White House Photo Office | Public domain | https://commons.wikimedia.org/wiki/File:Michael_Jackson_1984.jpg"
   },
@@ -169,16 +174,11 @@
    "titleIsDefault": true,
    "context": "The first seconds: his face, the song everybody dances to, what he called it, and his name.",
    "turn": "from a song everybody dances to, to a man with a name",
-   "template": "sea_shore",
+   "template": "march_rise",
    "data": {
-    "photos": [
-     {
-      "id": "young",
-      "src": "resource:1970-rio-airport.jpg",
-      "song": "Day-O",
-      "name": "Harry Belafonte"
-     }
-    ]
+    "src": "resource:1970-rio-airport-grey.jpg",
+    "song": "Day-O",
+    "name": "Harry Belafonte"
    },
    "avatar": {
     "shape": "none",
@@ -192,9 +192,7 @@
      "events": [
       {
        "action": "song",
-       "targets": [
-        "young"
-       ],
+       "targets": [],
        "at": 0.78
       }
      ]
@@ -209,9 +207,7 @@
      "events": [
       {
        "action": "name",
-       "targets": [
-        "young"
-       ],
+       "targets": [],
        "at": 0.2
       }
      ],
@@ -225,7 +221,7 @@
    "titleIsDefault": true,
    "context": "The song of rebellion left open what he rebelled against; now the poor boy and the rule his mother gave him.",
    "turn": "from a boy in a poor family, to a boy with a rule for his life",
-   "template": "sea_steps",
+   "template": "march_walk",
    "data": {
     "photos": [
      {
@@ -234,7 +230,7 @@
       "place": "New York",
       "year": 1927,
       "aim": {
-       "x": 0.33,
+       "x": 0.625,
        "y": 0.5
       }
      },
@@ -319,7 +315,7 @@
        "at": 0.0
       }
      ],
-     "hold": 0.5
+     "hold": 0.2
     }
    ]
   },
@@ -329,30 +325,35 @@
    "titleIsDefault": true,
    "context": "The rule left open how a poor boy could challenge injustice; now the man who mops halls and gets theatre tickets.",
    "turn": "from a man who mops halls, to a man on a stage",
-   "template": "sea_prints",
+   "template": "footage_mix",
    "data": {
-    "prints": [
+    "footage": [
      {
       "id": "halls",
+      "kind": "photo",
       "src": "resource:1940s-janitors.jpg",
-      "title": "Mopping halls",
-      "aim": {
-       "x": 0.45,
-       "y": 0.6
-      }
+      "x": 0.42,
+      "y": 0.6
      },
      {
       "id": "tickets",
-      "src": "resource:1936-harlem-theatre-tall.jpg",
-      "title": "Theatre tickets"
+      "kind": "photo",
+      "src": "resource:1936-harlem-theatre-crowd-tall.jpg",
+      "y": 0.3
      },
      {
       "id": "stage",
-      "src": "resource:1944-paul-robeson.jpg"
+      "kind": "photo",
+      "src": "resource:1944-paul-robeson.jpg",
+      "x": 0.6,
+      "y": 0.35
      },
      {
       "id": "jazz",
-      "src": "resource:1957-with-nat-king-cole.jpg"
+      "kind": "photo",
+      "src": "resource:1957-with-nat-king-cole.jpg",
+      "x": 0.5,
+      "y": 0.3
      }
     ]
    },
@@ -371,25 +372,19 @@
      },
      "events": [
       {
-       "action": "title",
+       "action": "show",
        "targets": [
         "halls"
        ],
-       "at": 0.33
+       "at": 0.0
       },
       {
        "action": "show",
+       "how": "slide",
        "targets": [
         "tickets"
        ],
-       "at": 0.56
-      },
-      {
-       "action": "title",
-       "targets": [
-        "tickets"
-       ],
-       "at": 0.88
+       "at": 0.72
       }
      ]
     },
@@ -403,6 +398,7 @@
      "events": [
       {
        "action": "show",
+       "how": "slide",
        "targets": [
         "stage"
        ],
@@ -410,13 +406,14 @@
       },
       {
        "action": "show",
+       "how": "slide",
        "targets": [
         "jazz"
        ],
        "at": 0.66
       }
      ],
-     "hold": 0.5
+     "hold": 0.2
     }
    ]
   },
@@ -426,35 +423,20 @@
    "titleIsDefault": true,
    "context": "He sang jazz only for the money, and the viewer wonders what he would really sing about; now the songs of the islands' workers.",
    "turn": "from a young man on a stage, to the voice of the workers of the islands",
-   "template": "sea_dawn",
+   "template": "spotlight_photo",
    "data": {
     "photos": [
      {
-      "id": "singing",
-      "src": "resource:1983-singing.jpg",
-      "aim": {
-       "x": 0.62,
-       "y": 0.45
-      }
+      "src": "resource:1983-singing-tall.jpg",
+      "from_animation": 1
      },
      {
-      "id": "bananas",
-      "src": "resource:1900s-loading-bananas.jpg",
-      "night": true,
-      "place": "Day-O",
-      "aim": {
-       "x": 0.55,
-       "y": 0.5
-      }
+      "src": "resource:1900s-loading-bananas-tall.jpg",
+      "from_animation": 2
      },
      {
-      "id": "drums",
-      "src": "resource:1965-drums.jpg",
-      "place": "Calypso",
-      "aim": {
-       "x": 0.62,
-       "y": 0.5
-      }
+      "src": "resource:1965-drums-tall.jpg",
+      "from_animation": 3
      }
     ]
    },
@@ -473,10 +455,8 @@
      },
      "events": [
       {
-       "action": "show",
-       "targets": [
-        "singing"
-       ],
+       "action": "light_up",
+       "targets": [],
        "at": 0.0
       }
      ]
@@ -488,29 +468,7 @@
       "kind": "goes_on",
       "picksUp": "Black life with dignity"
      },
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "bananas"
-       ],
-       "at": 0.0
-      },
-      {
-       "action": "place",
-       "targets": [
-        "bananas"
-       ],
-       "at": 0.08
-      },
-      {
-       "action": "dawn",
-       "targets": [
-        "bananas"
-       ],
-       "at": 0.5
-      }
-     ]
+     "events": []
     },
     {
      "words": "His record company doubted his album of such songs, Calypso. It sold a million copies.",
@@ -519,22 +477,7 @@
       "kind": "contrast",
       "picksUp": "Harry sings their plea"
      },
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "drums"
-       ],
-       "at": 0.0
-      },
-      {
-       "action": "place",
-       "targets": [
-        "drums"
-       ],
-       "at": 0.6
-      }
-     ]
+     "events": []
     }
    ]
   },
@@ -544,14 +487,14 @@
    "titleIsDefault": true,
    "context": "The album made him rich and famous, and the viewer wonders what he would do with it; now the preacher who asks him for help.",
    "turn": "from a famous singer, to a man in the service of Martin Luther King",
-   "template": "sea_prints",
+   "template": "march_walk",
    "data": {
-    "prints": [
+    "photos": [
      {
       "id": "king",
       "src": "resource:1964-king.jpg",
-      "title": "Martin Luther King",
-      "foot": "1956"
+      "place": "Martin Luther King",
+      "year": 1956
      },
      {
       "id": "bus",
@@ -586,14 +529,14 @@
      },
      "events": [
       {
-       "action": "foot",
+       "action": "year",
        "targets": [
         "king"
        ],
        "at": 0.12
       },
       {
-       "action": "title",
+       "action": "place",
        "targets": [
         "king"
        ],
@@ -604,7 +547,7 @@
        "targets": [
         "bus"
        ],
-       "at": 0.78
+       "at": 0.88
       }
      ]
     },
@@ -624,7 +567,7 @@
        "at": 0.3
       }
      ],
-     "hold": 0.6
+     "hold": 0.2
     }
    ]
   },
@@ -695,55 +638,66 @@
    "titleIsDefault": true,
    "context": "His fight came from his family, and the viewer wonders how far he would go for it; now the night he risks his life.",
    "turn": "from money raised in safety, to two friends who carry it through the night",
-   "template": "sea_dawn",
+   "template": "footage_mix",
    "data": {
-    "photos": [
+    "footage": [
      {
       "id": "mississippi",
+      "kind": "photo",
       "src": "resource:1964-volunteers-outside.jpg",
-      "place": "Mississippi",
-      "year": 1964,
-      "aim": {
-       "x": 0.6,
-       "y": 0.5
-      }
+      "x": 0.55
      },
      {
       "id": "car",
+      "kind": "photo",
       "src": "resource:1964-burnt-car.jpg",
-      "aim": {
-       "x": 0.42,
-       "y": 0.5
-      }
+      "x": 0.42
      },
      {
       "id": "phone",
-      "src": "resource:1963-march-close-up.jpg"
+      "kind": "photo",
+      "src": "resource:1964-amsterdam-airport-tall.jpg",
+      "y": 0.3
      },
      {
       "id": "plane",
-      "src": "resource:1963-plane.jpg",
-      "aim": {
-       "x": 0.42,
-       "y": 0.4
-      }
+      "kind": "photo",
+      "src": "resource:1963-plane-tall.jpg",
+      "x": 0.5,
+      "y": 0.4
      },
      {
       "id": "sidney",
-      "src": "resource:1967-sidney-poitier.jpg"
+      "kind": "photo",
+      "src": "resource:1967-sidney-poitier.jpg",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "night",
+      "kind": "photo",
+      "src": "resource:1963-march-with-poitier-night.jpg",
+      "x": 0.5,
+      "y": 0.55
      },
      {
       "id": "friends",
-      "src": "resource:1963-march-with-poitier.jpg",
-      "night": true
+      "kind": "photo",
+      "src": "resource:1963-march-two-friends.jpg",
+      "x": 0.5,
+      "y": 0.55
      },
      {
       "id": "cheering",
+      "kind": "photo",
       "src": "resource:1964-volunteers-cheering.jpg",
-      "aim": {
-       "x": 0.35,
-       "y": 0.5
-      }
+      "x": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "year",
+      "text": "1964"
      }
     ]
    },
@@ -762,18 +716,18 @@
      },
      "events": [
       {
-       "action": "year",
+       "action": "show",
        "targets": [
         "mississippi"
        ],
-       "at": 0.03
+       "at": 0.0
       },
       {
-       "action": "place",
+       "action": "text",
        "targets": [
-        "mississippi"
+        "year"
        ],
-       "at": 0.3
+       "at": 0.05
       },
       {
        "action": "show",
@@ -784,6 +738,7 @@
       },
       {
        "action": "show",
+       "how": "slide",
        "targets": [
         "phone"
        ],
@@ -801,6 +756,7 @@
      "events": [
       {
        "action": "show",
+       "how": "slide",
        "targets": [
         "plane"
        ],
@@ -818,6 +774,7 @@
      "events": [
       {
        "action": "show",
+       "how": "slide",
        "targets": [
         "sidney"
        ],
@@ -836,7 +793,7 @@
       {
        "action": "show",
        "targets": [
-        "friends"
+        "night"
        ],
        "at": 0.0
       }
@@ -851,7 +808,7 @@
      },
      "events": [
       {
-       "action": "dawn",
+       "action": "show",
        "targets": [
         "friends"
        ],
@@ -859,13 +816,14 @@
       },
       {
        "action": "show",
+       "how": "slide",
        "targets": [
         "cheering"
        ],
-       "at": 0.66
+       "at": 0.5
       }
      ],
-     "hold": 0.6
+     "hold": 0.2
     }
    ]
   },
@@ -875,31 +833,59 @@
    "titleIsDefault": true,
    "context": "The two friends were through, and the viewer wonders whether King would be safe; now the insurance, King's death, and the next people Harry helps.",
    "turn": "from one family he helped, to help for a whole country",
-   "template": "sea_steps",
+   "template": "tour_photos",
    "data": {
-    "photos": [
+    "genre": "soul",
+    "stops": [
      {
       "id": "king",
       "src": "resource:1964-king-press-conference.jpg",
-      "aim": {
+      "from": {
+       "x": 0.5,
+       "y": 0.55
+      },
+      "to": {
        "x": 0.6,
-       "y": 0.4
+       "y": 0.45
       }
      },
      {
       "id": "coretta",
-      "src": "resource:1964-coretta-king.jpg"
+      "src": "resource:1964-coretta-king.jpg",
+      "from": {
+       "x": 0.45,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.5
+      }
      },
      {
       "id": "star",
-      "src": "resource:1984-michael-jackson.jpg",
+      "src": "resource:1984-michael-jackson-room-above.jpg",
       "place": "Michael Jackson",
-      "year": 1984
+      "year": 1984,
+      "from": {
+       "x": 0.45,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.45
+      }
      },
      {
       "id": "poster",
       "src": "resource:1985-with-quincy-jones.jpg",
-      "place": "We Are the World"
+      "from": {
+       "x": 0.5,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.6,
+       "y": 0.45
+      }
      }
     ]
    },
@@ -918,7 +904,7 @@
      },
      "events": [
       {
-       "action": "show",
+       "action": "stop",
        "targets": [
         "king"
        ],
@@ -935,7 +921,7 @@
      },
      "events": [
       {
-       "action": "show",
+       "action": "stop",
        "targets": [
         "coretta"
        ],
@@ -952,25 +938,11 @@
      },
      "events": [
       {
-       "action": "show",
+       "action": "stop",
        "targets": [
         "star"
        ],
-       "at": 0.24
-      },
-      {
-       "action": "year",
-       "targets": [
-        "star"
-       ],
-       "at": 0.38
-      },
-      {
-       "action": "place",
-       "targets": [
-        "star"
-       ],
-       "at": 0.58
+       "at": 0.3
       }
      ]
     },
@@ -984,18 +956,11 @@
      },
      "events": [
       {
-       "action": "show",
+       "action": "stop",
        "targets": [
         "poster"
        ],
        "at": 0.0
-      },
-      {
-       "action": "place",
-       "targets": [
-        "poster"
-       ],
-       "at": 0.22
       }
      ]
     }
@@ -1007,10 +972,15 @@
    "titleIsDefault": true,
    "context": "He had helped a movement, a family and a country, and the viewer wonders when the singer became a fighter; now his own answer.",
    "turn": "from what he did, to who he had been all along",
-   "template": "sea_sand",
+   "template": "march_quote",
    "data": {
     "src": "resource:2011-tribeca-party.jpg",
-    "words": "I was long an activist before I became an artist.",
+    "lines": [
+     "I was long",
+     "an activist",
+     "before I became",
+     "an artist."
+    ],
     "who": "Harry Belafonte"
    },
    "avatar": {
@@ -1054,10 +1024,10 @@
        "targets": [
         "who"
        ],
-       "at": 0.72
+       "at": 0.6
       }
      ],
-     "hold": 2.6
+     "hold": 2.8
     }
    ]
   },
@@ -1067,18 +1037,22 @@
    "titleIsDefault": true,
    "context": "He had said that he was an activist first; now how long he stayed one, and what he left.",
    "turn": "from a man who kept his mother's rule, to what stays of him",
-   "template": "memorial_fade",
+   "template": "march_farewell",
    "data": {
     "src": "resource:2011-vienna.jpg",
-    "face": {
-     "x": 0.34,
-     "y": 0.14,
-     "w": 0.21,
-     "h": 0.44
-    },
     "name": "Harry Belafonte",
     "born": 1927,
-    "died": 2023
+    "died": 2023,
+    "signs": [
+     {
+      "id": "song",
+      "text": "Day-O"
+     },
+     {
+      "id": "count",
+      "text": "An honest count"
+     }
+    ]
    },
    "avatar": {
     "shape": "none",
@@ -1097,8 +1071,7 @@
       {
        "action": "remember",
        "targets": [],
-       "at": 0.32,
-       "seconds": 5
+       "at": 0.3
       }
      ]
     },
@@ -1109,7 +1082,28 @@
       "kind": "goes_on",
       "picksUp": "Harry died"
      },
-     "events": []
+     "events": [
+      {
+       "action": "join",
+       "targets": [],
+       "at": 0.05
+      },
+      {
+       "action": "sign",
+       "targets": [
+        "song"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "sign",
+       "targets": [
+        "count"
+       ],
+       "at": 0.74
+      }
+     ],
+     "hold": 1.6
     }
    ]
   },
@@ -1155,6 +1149,6 @@
    ]
   }
  ],
- "taste": "sea-and-daylight",
- "tasteReason": "A singer who fights for others: his best-known song waits for the daylight after a night of loading boats, his family came from the islands, and he outlives one dangerous night in Mississippi."
+ "taste": "street-march",
+ "tasteReason": "He was an activist: he marched in Washington and Montgomery, served Martin Luther King and carried money through Mississippi at night."
 }
