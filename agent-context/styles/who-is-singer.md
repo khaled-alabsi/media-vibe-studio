@@ -3,8 +3,8 @@
 Fits: a short biography of one singer or band, told by a narrator over photos, as a tall YouTube Short of up to three
 minutes. An actor has `who-is-actor`, a place `who-is-place`.
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes, each a design of its own
-(`agent-context/tastes/who-is-singer/`): `stage-and-records`, the look this file describes; `concert-poster`, printed
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: five, each a design of its own
+(`agent-context/tastes/who-is-singer/`), `stage-and-records`, the look this file describes; `concert-poster`, printed
 concert posters in daylight colours; `sound-picture`, photos in the shapes of sound (columns, rings, a plucked string,
 a wave); and `street-march`, photos and words on signs carried past a brick wall in a peaceful march, for an activist.
 A fifth, `sea-and-daylight`, photos on a beach with footprints and words pressed into sand, is not offered by `mvs pick-design`: no
