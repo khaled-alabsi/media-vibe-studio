@@ -25,7 +25,7 @@ const SUN_DICT = {
   bunk: {place: [2.2, 3.4, 4.4], target: [0.05, 1.02, 0], power: 300, angle: 0.17},
 };
 const TIER_SUN = {place: [-7, 9, 19], target: [0, 1.4, 0], power: 1500, angle: 0.42};
-export const WORD_ROOM = 0.9;                                                 // the width of the wall a line of words may take, inside the band a phone leaves
+export const WORD_ROOM = 0.88;                                               // the width of the wall a line of words may take, inside the band a phone leaves
 
 const loadTexture = async (name, isColour, repeat) => {
   const texture = await new THREE.TextureLoader().loadAsync(`../../assets/cell/${name}.jpg`);

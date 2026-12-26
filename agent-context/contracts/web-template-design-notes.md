@@ -77,6 +77,26 @@
 - Use `fan` and `reveal` once in a video, for a number of people the voice says and who never answered.
 - Let the light go once in a video, where the words themselves put it out or an evening ends.
 
+## `cell_farewell`
+
+- Choose a calm portrait a family could put on the funeral card.
+- Give the scene at least 6 seconds, so the name and the years can be read.
+
+## `cell_night`
+
+- Use it only for time a source says somebody spent in a cell, and give the number of days the source gives.
+- The light moves for the whole scene; still give a scene over 10 seconds a second event.
+
+## `cell_quote`
+
+- The whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.
+- All lines have letters of one size, which the longest line sets: cut the words so that the lines come out alike.
+
+## `cell_wall`
+
+- The words of the scene say that the person came to people in prison; without them a viewer may take the cell for the person's own.
+- Give the scene at least 2 seconds after `leave` has ended, so the other cells can be seen.
+
 ## `chalkboard`
 
 - `web_data` describes the whole board as it stands at the end of the scene, and the events say which parts the teacher writes live in this scene.

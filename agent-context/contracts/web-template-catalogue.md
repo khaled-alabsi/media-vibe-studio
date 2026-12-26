@@ -377,6 +377,87 @@ Actions:
 {"template":"card_table","header":"Card table","web_data":{"cards":[{"id":"son","src":"sample:example-young-tall.jpg","rank":"J","suit":"spade"},{"id":"mother","src":"sample:example-later-tall.jpg","rank":"Q","suit":"heart","face_down":true}],"fan_count":5},"animations":[{"animation":1,"events":[{"action":"deal","targets":["son"]},{"action":"join","targets":["mother"],"at":0.6}]},{"animation":2,"events":[{"action":"turn","targets":["mother"],"at":0.2},{"action":"lean","targets":["mother"],"at":0.7}]},{"animation":3,"events":[{"action":"fan","targets":[]},{"action":"reveal","targets":[],"at":0.8}]}]}
 ```
 
+## `cell_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the cell wall look: the camera is close on the print on the wall; at `remember` it draws back through the open door, the cell is empty, its bunk is stripped, the sun stands in it, and the name and the years are scratched under the picture that stayed. Tall video only, once in a video. Needs one photo of the person as the request's picture (`resource:<file>`), a calm portrait. Other light looks have `sheet_farewell`, `march_farewell`, `memorial_fade`, dark ones `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a calm portrait at least 800 px wide; the print shows it with the face whole"},"name":{"type":"string","maxLength":22,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the video says it"}}}
+```
+
+Ids:
+
+Actions:
+- `remember` (targets: none): the camera goes from the face back through the open door in about three seconds, then the name and the years are scratched under the picture. Put it on the words of the death
+
+```json
+{"template":"cell_farewell","header":"Cell farewell","web_data":{"src":"sample:example-later.jpg","name":"Ada Example","born":1931,"died":2019},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]}]}
+```
+
+## `cell_night`
+
+Use for: words that tell of somebody's time in a cell, when no photo shows it: the camera looks at an empty bunk while the light of a barred window moves over it from dawn to day; at `count` the days are scratched into the wall one after the other, and at `pills` a glass of pills comes to lie on the blanket. No person is shown. Tall video only. Needs no picture.
+
+`web_data` shape:
+
+```json
+{"required":["days"],"properties":{"days":{"type":"integer","minimum":1,"maximum":20,"description":"how many days or nights the voice tells of, one stroke each; they need a `count` event"}}}
+```
+
+Ids:
+
+Actions:
+- `count` (targets: none): the strokes are scratched into the wall, one for each day, in half a second to three seconds. Put it on the words that say how long it was
+- `pills` (targets: none): a brown glass of pills lands on the blanket in half a second, some of them rolled out of it. Put it on the word that names them, only when the voice speaks of pills
+
+```json
+{"template":"cell_night","header":"Cell night","web_data":{"days":3},"animations":[{"animation":1,"events":[{"action":"count","targets":[]}]},{"animation":2,"events":[{"action":"pills","targets":[]}]}]}
+```
+
+## `cell_quote`
+
+Use for: a person's own words in the cell wall look: the portrait is a print taped to the painted wall of a cell, the camera is close on the face while the narrator leads in to the words and draws back at `open`; at `write` the words are scratched into the wall line by line while the voice speaks them, then the name under the print. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `march_quote`, `sheet_quote`, `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote.
+
+`web_data` shape:
+
+```json
+{"required":["src","lines"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words, at least 600 px wide; the print shows it with the face whole"},"lines":{"type":"array","minItems":1,"maxItems":5,"description":"the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks: two to three words to a line, at most 14 letters, so that the letters stay large","items":{"type":"string","maxLength":18}},"who":{"type":"string","maxLength":24,"description":"the name of the person who said the words"}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the camera goes from the face to the wall in about two seconds. Put it on the last words before the quotation
+- `write` (targets: one of the names words and who): `words`: the lines are scratched one after the other over the time the voice speaks them, so put it at the start of the animation that speaks them; `who`: the name is scratched under the print
+
+```json
+{"template":"cell_quote","header":"Cell quote","web_data":{"src":"sample:example-photo.jpg","lines":["I would do","it all again."],"who":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"write","targets":["words"]}]},{"animation":3,"events":[{"action":"write","targets":["who"]}]}]}
+```
+
+## `cell_wall`
+
+Use for: the opening of a video about somebody who stood by people in prison or people others forgot, in the cell wall look: the portrait is a print taped to the painted wall of a cell in morning light; the camera is close on the face first and draws back at `open`; a name and a title are scratched into the wall under it (`name`, `title`); at `leave` the camera goes out through the door, the door of bars slides shut, and the cells beside and above it are seen with the same person on their walls. It says that others hung the picture there, so never use it as the cell of the person on it. Tall video only. Needs one portrait as the request's picture (`resource:<file>`), and up to eight more for the other cells. Other looks have `march_rise`, `sheet_secret`, `poster_print`, and in the dark `stage_bar`.
+
+`web_data` shape:
+
+```json
+{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a portrait at least 700 px wide; the print shows it with the face whole"},"name":{"type":"string","maxLength":22,"description":"the person's name, scratched under the print, as the voice says it; it needs its own `name` event"},"title":{"type":"string","maxLength":26,"description":"the song or the work, scratched under the name on one or two lines, as the voice says it; it needs its own `title` event"},"others":{"type":"array","maxItems":8,"description":"other photos of the same person for the cells seen at `leave`, the nearest cells first; cells with no photo show counted days alone","items":{"required":["src"],"properties":{"src":{"type":"string","description":"`resource:<file>`: another photo of the same person, at least 200 px wide"}}}}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the camera goes from the face to the wall in about two seconds. Put it early in the first sentence; left out, it draws back in time for the first words
+- `name` (targets: none): the name is scratched into the wall under the print in about a second. Put it on the word that says it
+- `title` (targets: none): the title is scratched under the name in one to two and a half seconds. Put it on the words that say it, at least 1.5 seconds after `open`
+- `leave` (targets: none): the camera goes back through the open door in about three seconds, the door slides shut, and the cells round it are seen. Put it on the words that tell of the many, once every word on the wall has been read
+
+```json
+{"template":"cell_wall","header":"Cell wall","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","title":"Home Again","others":[{"src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"name","targets":[]},{"action":"title","targets":[],"at":0.5}]},{"animation":3,"events":[{"action":"leave","targets":[]}]}]}
+```
+
 ## `chalkboard`
 
 Use for: a teacher writing on a real school chalkboard, stroke by stroke at a hand's pace: the scene's title, words (each alone, in a chalk box or circle, its meaning written small beneath), arrows between them and a sentence or two with a line under it, every piece in a chalk colour; the board carries over from scene to scene, so what earlier scenes wrote is already on it and a scene writes only what it teaches; for a lesson's words and sentences, a grammar rule, a vocabulary set or a small chain of ideas; a cell may hold a hand-written formula (a fraction, a power, a root, a small matrix, a sum, an integral, a limit, a Greek letter, a comparison sign) for a maths lesson; the board may be several screens wide (`parts`), the camera gliding from one part to the next; a figure with angles and lengths built like a ruler and compass drawing (a triangle, a circle, Pythagoras) is the `geometry` template's.
