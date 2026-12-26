@@ -1,0 +1,868 @@
+{
+ "name": "Keanu Reeves, the demon ride (Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceSpeed": 1.1,
+ "voiceTake": 42,
+ "music": "keanu-reeves-workshop-slide-guitar",
+ "thread": "He rode fast when things went badly, one such ride nearly killed him, and after more crashes he stopped riding out his anger, but never stopped riding.",
+ "taste": "motorcycle-in-pieces",
+ "tasteReason": "He crashed on a dark hill road and nearly died; years later his motorcycle was taken down to its engine, and a new one was built around it.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Keanu Reeves in riding leathers on a print in a workshop, over a motorcycle, and his words come up under him before anything is said about them.",
+   "turn": "from an unknown voice, to somebody who nearly died of a ride",
+   "template": "workshop_quote",
+   "data": {
+    "src": "resource:k01-portrait.jpg",
+    "words": "Now I know that if I want to take a demon ride and I don't want to die ... then I shouldn't take it."
+   },
+   "animations": [
+    {
+     "words": "\"Now I know that if I want to take a demon ride and I don't want to die ... then I shouldn't take it.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Jetzt weiß ich: Wenn ich einen Dämonenritt machen will und nicht sterben will ... dann sollte ich ihn lassen.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-ride",
+   "title": "The demon ride",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and to whom, what a demon ride is, and the ride of 1988 as far as the bend.",
+   "turn": "from a riddle, to a man who thinks that he is going to die",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "looks",
+      "kind": "photo",
+      "src": "resource:k02-looks-at-us.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "microphone",
+      "kind": "photo",
+      "src": "resource:k03-with-microphone.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "winding",
+      "kind": "photo",
+      "src": "resource:k04-winding-road.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "hills",
+      "kind": "photo",
+      "src": "resource:k05-hills-from-air.jpg",
+      "move": "push_in",
+      "y": 0.75
+     },
+     {
+      "id": "dark",
+      "kind": "photo",
+      "src": "resource:k06-dark-road.jpg",
+      "move": "push_in",
+      "y": 0.7
+     },
+     {
+      "id": "bend",
+      "kind": "photo",
+      "src": "resource:k07-sharp-bend.jpg",
+      "move": "push_in",
+      "y": 0.75
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Keanu Reeves gave this answer to Rolling Stone magazine in two thousand.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Now I know"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "looks"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Diese Antwort gab Keanu Reeves im Jahr 2000 der Zeitschrift Rolling Stone."
+    },
+    {
+     "words": "He had been asked what a motorcycle crash had taught him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "this answer"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "microphone"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Man hatte ihn gefragt, was ihn ein Motorradunfall gelehrt habe."
+    },
+    {
+     "words": "To him, a demon ride meant riding fast when things go badly.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a motorcycle crash"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "winding"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Ein Dämonenritt, das hieß für ihn: schnell fahren, wenn es einem schlecht geht."
+    },
+    {
+     "words": "One demon ride ended in that crash. It was nineteen eighty-eight, and he was a Hollywood actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a demon ride"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Ein solcher Ritt endete 1988 mit jenem Unfall. Damals war er Schauspieler in Hollywood."
+    },
+    {
+     "words": "The road through the hills was dark, and he came fast into a sharp bend.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ended in that crash"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dark"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "bend"
+       ],
+       "at": 0.62,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Die Straße durch die Hügel war dunkel, und er kam schnell in eine scharfe Kurve."
+    },
+    {
+     "words": "He said in his head: \"I'm going to die.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "fast into a sharp bend",
+      "because": "he came \"fast into a sharp bend\""
+     },
+     "events": [],
+     "subtitle": "Im Kopf sagte er sich: „Ich werde sterben.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-crash",
+   "title": "The crash",
+   "titleIsDefault": true,
+   "context": "He was just heard to think that he is going to die in the bend; now the crash, told by a motorcycle that falls into its parts in the workshop.",
+   "turn": "from a fast ride, to a man on the road who may die",
+   "template": "workshop_motorcycle",
+   "data": {
+    "motorcycle": "ridden"
+   },
+   "animations": [
+    {
+     "words": "Then came the crash, and he lay there hurt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I'm going to die"
+     },
+     "events": [
+      {
+       "action": "stand",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "crash",
+       "targets": [],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "Dann stürzte er und lag verletzt da."
+    },
+    {
+     "words": "He took off his helmet, because he could not breathe.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "lay there hurt"
+     },
+     "events": [
+      {
+       "action": "helmet",
+       "targets": [],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Er nahm den Helm ab, weil er keine Luft bekam."
+    },
+    {
+     "words": "Next came a truck. He got out of its way, but it ran over his helmet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "took off his helmet"
+     },
+     "events": [
+      {
+       "action": "crush",
+       "targets": [],
+       "at": 0.72
+      }
+     ],
+     "subtitle": "Dann kam ein Lastwagen. Keanu wich ihm aus, doch der Lastwagen überrollte den Helm."
+    },
+    {
+     "words": "He called for help, and had to wait half an hour. He lived, but with a thick scar up his stomach.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "got out of its way"
+     },
+     "events": [
+      {
+       "action": "pieces",
+       "targets": [],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "Er rief um Hilfe und musste eine halbe Stunde warten. Er überlebte, mit einer dicken Narbe den Bauch hinauf."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-answer",
+   "title": "The answer",
+   "titleIsDefault": true,
+   "context": "He just lived through the crash of 1988; now full screen photos tell what he answered the writer in 2000, and whether he kept to it.",
+   "turn": "from a lesson learned, to a man who stops riding out his anger only after more crashes",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:k12-norton.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:k13-speaks.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:k24-calm.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:k14-cliff-road.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:k16-norton-near.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:k17-sunset.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "And what did he tell the writer? First, how to brake and lean.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He lived"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Und was sagte er dem Journalisten? Zuerst, wie man bremst und sich in die Kurve legt."
+    },
+    {
+     "words": "But the writer asked if there was no moral lesson. Then came Keanu's answer about the demon ride.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "how to brake"
+     },
+     "events": [],
+     "subtitle": "Doch der Journalist fragte, ob es keine moralische Lehre gebe. Da kam Keanus Antwort über den Dämonenritt."
+    },
+    {
+     "words": "Was that the end of his demon rides? Keanu said, \"Yeah. Well, I had to get a couple more out of my system.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "answer about the demon ride"
+     },
+     "events": [],
+     "subtitle": "War das das Ende seiner Dämonenritte? Keanu sagte: „Ja. Na ja, ein paar mussten noch raus.“"
+    },
+    {
+     "words": "There were more crashes. He broke teeth, an arm and a leg.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a couple more"
+     },
+     "events": [],
+     "subtitle": "Es gab weitere Unfälle. Er brach sich Zähne, einen Arm und ein Bein."
+    },
+    {
+     "words": "When he was young, he said later, he rode fast to let his anger out.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "more crashes"
+     },
+     "events": [],
+     "subtitle": "Als junger Mann, sagte er später, fuhr er schnell, um seine Wut loszuwerden."
+    },
+    {
+     "words": "He gave that up after enough crashes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "to let his anger out"
+     },
+     "events": [],
+     "subtitle": "Nach genug Unfällen ließ er das sein."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-hooked",
+   "title": "The first ride",
+   "titleIsDefault": true,
+   "context": "He just gave up riding out his anger; now what he did not give up, where he learned to ride, and what he asks a builder for years later.",
+   "turn": "from a man who could quit, to one who wants a motorcycle of his own",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "racer",
+      "kind": "photo",
+      "src": "resource:k18-with-a-racer.jpg",
+      "move": "across"
+     },
+     {
+      "id": "munich",
+      "kind": "photo",
+      "src": "resource:k19-munich.jpg",
+      "move": "push_in",
+      "y": 0.45
+     },
+     {
+      "id": "enduro",
+      "kind": "photo",
+      "src": "resource:k20-enduro.jpg",
+      "move": "across"
+     },
+     {
+      "id": "harley",
+      "kind": "photo",
+      "src": "resource:k22-harley.jpg",
+      "move": "across"
+     },
+     {
+      "id": "engine",
+      "kind": "photo",
+      "src": "resource:k23-custom-engine.jpg",
+      "move": "push_in",
+      "y": 0.5
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "But he never gave up riding. He had learned it in the mid-eighties, while filming in Munich.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "gave that up"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "racer"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "munich"
+       ],
+       "at": 0.6,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Doch das Motorradfahren gab er nie auf. Gelernt hatte er es Mitte der Achtziger, bei Dreharbeiten in München."
+    },
+    {
+     "words": "A young woman there had let him ride her motorcycle, and he was hooked.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He had learned it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "enduro"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Eine junge Frau hatte ihn dort auf ihrem Motorrad fahren lassen, und er kam nicht mehr davon los."
+    },
+    {
+     "words": "Years later, he wanted Gard Hollinger, a motorcycle builder, to change his Harley. When he saw Hollinger's work, he asked for a custom motorcycle.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he was hooked"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "harley"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "engine"
+       ],
+       "at": 0.62,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Jahre später sollte der Motorradbauer Gard Hollinger seine Harley umbauen. Als Keanu Hollingers Arbeit sah, wollte er ein eigens gebautes Motorrad."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-anew",
+   "title": "Built anew",
+   "titleIsDefault": true,
+   "context": "He just asked for a custom motorcycle; now the workshop comes back, and the motorcycle that fell apart is taken down to its engine and built anew.",
+   "turn": "from a man who breaks motorcycles, to one who has one built",
+   "template": "workshop_motorcycle",
+   "data": {
+    "motorcycle": "ridden"
+   },
+   "animations": [
+    {
+     "words": "They took his motorcycle apart down to its engine, and built a new one around it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked for a custom motorcycle"
+     },
+     "events": [
+      {
+       "action": "strip",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "build",
+       "targets": [],
+       "at": 0.62
+      }
+     ],
+     "subtitle": "Sie zerlegten sein Motorrad bis auf den Motor und bauten ein neues darum herum."
+    },
+    {
+     "words": "That took almost four years. After riding it, Keanu asked, \"Could we make some more of these?\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "built a new one"
+     },
+     "events": [
+      {
+       "action": "done",
+       "targets": [],
+       "at": 0.32
+      }
+     ],
+     "subtitle": "Das dauerte fast vier Jahre. Nach der ersten Fahrt fragte Keanu: „Könnten wir davon noch mehr bauen?“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-hill",
+   "title": "The hill",
+   "titleIsDefault": true,
+   "context": "He just asked for more such motorcycles; now the company that came of it, the hill in England, and back to the dark road the words come from.",
+   "turn": "from a hill before a crowd, back to the road that nearly killed him",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:k21-in-a-garage.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:k25-orange-arch-near.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:k26-red-arch-near.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:k06-dark-road.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:k07-sharp-bend.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "Hollinger said no at first, but Keanu went on asking.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Could we make some more"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Hollinger sagte zuerst nein, doch Keanu fragte immer wieder."
+    },
+    {
+     "words": "So the two men founded a motorcycle company, called Arch.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "went on asking",
+      "because": "he \"went on asking\" until Hollinger agreed"
+     },
+     "events": [],
+     "subtitle": "So gründeten die beiden eine Motorradfirma namens Arch."
+    },
+    {
+     "words": "He rode an Arch up a hill in England in two thousand sixteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a motorcycle company, called Arch"
+     },
+     "events": [],
+     "subtitle": "2016 fuhr Keanu auf einer Arch einen Hügel in England hinauf."
+    },
+    {
+     "words": "But the dark hill road had taught him how a demon ride can end.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a hill in England"
+     },
+     "events": [],
+     "subtitle": "Doch die dunkle Straße in den Hügeln hatte ihn gelehrt, wie ein Dämonenritt enden kann."
+    },
+    {
+     "words": "This crash was behind his answer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "how a demon ride can end"
+     },
+     "events": [],
+     "subtitle": "Dieser Unfall steckte hinter seiner Antwort."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he gave the answer; the words stand under his print once more, silent and still, and under it stands the motorcycle that was built anew.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "workshop_quote",
+   "data": {
+    "src": "resource:k01-portrait.jpg",
+    "words": "Now I know that if I want to take a demon ride and I don't want to die ... then I shouldn't take it.",
+    "motorcycle": "anew",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7,
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood under his print once more; now one question to the viewer about the same thing.",
+   "turn": "from his bad days, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:k27-eyes-down.jpg",
+    "face": {
+     "x": 0.33,
+     "y": 0.16,
+     "w": 0.62,
+     "h": 0.46
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "And what do you do when things go badly?",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Und was machen Sie, wenn es Ihnen schlecht geht?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "k01-portrait.jpg",
+   "credit": "Keanu Reeves at Goodwood, 2016, Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114700AA_(27624285860).jpg"
+  },
+  {
+   "file": "k02-looks-at-us.jpg",
+   "credit": "Keanu Reeves in Austin, 2014 (cut, enlarged), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/20501074884/"
+  },
+  {
+   "file": "k03-with-microphone.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest, 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615292435).jpg"
+  },
+  {
+   "file": "k04-winding-road.jpg",
+   "credit": "Angeles Crest Highway, 2019 (cut), Antony-22, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Angeles_Crest_Highway_2019.jpg"
+  },
+  {
+   "file": "k05-hills-from-air.jpg",
+   "credit": "The Topanga hills from the air, 2015 (cut, enlarged), Ken Lund, CC BY-SA 2.0, https://www.flickr.com/photos/75683070@N00/21587014375"
+  },
+  {
+   "file": "k06-dark-road.jpg",
+   "credit": "Topanga Canyon Boulevard, 2013 (cut), Dougtone, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:California_State_Highway_27_-_11385947365.jpg"
+  },
+  {
+   "file": "k07-sharp-bend.jpg",
+   "credit": "A bend of Topanga Canyon Boulevard, 2013 (cut), Dougtone, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:California_State_Highway_27_-_11386000764.jpg"
+  },
+  {
+   "file": "k12-norton.jpg",
+   "credit": "1971 Norton Commando, 2015 (cut), Bob Adams, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:1971_Norton_Commando_(17298958319).jpg"
+  },
+  {
+   "file": "k13-speaks.jpg",
+   "credit": "Keanu Reeves on stage, 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_(10615316225).jpg"
+  },
+  {
+   "file": "k14-cliff-road.jpg",
+   "credit": "Angeles Crest Highway, 2006 (cut), Rich Niewiroski Jr., CC BY 2.5, https://commons.wikimedia.org/wiki/File:AngelesCrestHighway-001.jpg"
+  },
+  {
+   "file": "k16-norton-near.jpg",
+   "credit": "1973 Norton Commando (cut, enlarged), Yesterdays Antique Motorcycles, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:1973_Norton_Commando_750_Interstate_right_hand_side.jpg"
+  },
+  {
+   "file": "k17-sunset.jpg",
+   "credit": "Sunset from Angeles Crest Highway, 2014 (cut), Shawn Hinsey, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Sunset_from_Angeles_Crest_Highway_in_the_San_Gabriel_Mountains.jpg"
+  },
+  {
+   "file": "k18-with-a-racer.jpg",
+   "credit": "Keanu Reeves and the racer Marc Márquez in Austin, 2015, Box Repsol, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_and_Marc_M%C3%A1rquez_2015_Austin.jpeg"
+  },
+  {
+   "file": "k19-munich.jpg",
+   "credit": "The New Town Hall of Munich, 1985 (cut), Gerd Eichmann, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Muenchen-14-Blick_vom_Alten_Peter-Rathaus-1985-gje.jpg"
+  },
+  {
+   "file": "k20-enduro.jpg",
+   "credit": "Yamaha XT500 of 1986, JokielGram, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Yamaha_XT500_1U6_1986.jpg"
+  },
+  {
+   "file": "k21-in-a-garage.jpg",
+   "credit": "Keanu Reeves in Austin, 2015 (cut), Box Repsol, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_and_Marc_M%C3%A1rquez_2015_Austin.jpeg"
+  },
+  {
+   "file": "k22-harley.jpg",
+   "credit": "Harley-Davidson Dyna Wide Glide, Mossirl64, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:2002_Harley_Davidson_Dyna_Wideglide_TwinCam_88.jpg"
+  },
+  {
+   "file": "k23-custom-engine.jpg",
+   "credit": "Engine of an ARCH KRGT-1, 2020 (cut), Stefan Rohner, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:ARCH_KRGT-1.jpg"
+  },
+  {
+   "file": "k24-calm.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut, enlarged), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806575494).jpg"
+  },
+  {
+   "file": "k25-orange-arch-near.jpg",
+   "credit": "An Arch motorcycle at Goodwood, 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0624_110812AA_(27809819261).jpg"
+  },
+  {
+   "file": "k26-red-arch-near.jpg",
+   "credit": "An Arch motorcycle at Goodwood, 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0624_113114AA_(27785370762).jpg"
+  },
+  {
+   "file": "k27-eyes-down.jpg",
+   "credit": "Keanu Reeves in Austin, 2014 (cut, enlarged), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/20935491360/"
+  }
+ ],
+ "credits": null,
+ "burnSubtitles": true
+}
