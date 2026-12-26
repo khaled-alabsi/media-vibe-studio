@@ -88,3 +88,8 @@ right. He should never have to repeat himself.
 3. Before a draft is sent, an audit agent looks at the picture of every scene against this file and the style, fixes
    what is wrong in the Studio, and rebuilds; the owner is not asked to find these faults himself.
 4. The owner is told in plain words which scenes are new designs and which still use the style's usual tools.
+5. Give every design a file of its own in `design-playbook/` at the repository's root, music videos included. Copy its
+   `template.md` in the turn you start the design, and write in it step by step how you made it, the inspiration behind it,
+   the tools, and every other detail another worker needs to make it again. Add the design with a short description to
+   `design-playbook/index.md` in the same turn. A design whose file is missing or has an empty part is not done. When a later
+   video uses the design, add that video and what it did better.
