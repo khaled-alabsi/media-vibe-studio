@@ -4,7 +4,7 @@ It runs on the PC, started by make_moving_scenes.sh, with Wan 2.2 TI2V 5B (Aliba
 through WanGP, which has a Python environment of its own.
 
 Usage: python make_moving_scenes_pc.py <folder with scenes.json and the pictures> <number of the card as PyTorch counts>
-scenes.json is a list of {"id", "picture", "prompt", "seconds", "seed"}. It writes <id>.mp4 beside each picture and leaves out a scene
+scenes.json is a list of {"id", "picture", "prompt", "seconds", "seed"}, and "size": "704x1280" for a scene of a tall picture. It writes <id>.mp4 beside each picture and leaves out a scene
 that has one newer than its picture and its words.
 """
 
@@ -24,7 +24,7 @@ WEIGHT_DIR_LIST = [r"C:\models\video\wan2gp\ckpts",              # the text read
 FRAMES_PER_SECOND = 24                                           # the rate the model makes its films at
 FRAME_STEP = 4                                                   # its frame count is a multiple of 4 plus 1
 MAX_FRAMES = 121                                                 # what it was trained on: 5 seconds
-SIZE = "1280x704"                                                # the size it was trained on
+DEFAULT_SIZE = "1280x704"                                        # the size it was trained on; it was trained on 704x1280 too
 NEGATIVE_PROMPT = ("text, letters, logo, watermark, blurry, deformed hands, extra limbs, extra fingers, distorted face, "
                    "second person, cut to another scene")
 OUTPUT_TAIL_CHARACTERS = 1500                                    # how much of the program's last words a failure shows
@@ -36,7 +36,7 @@ def _build_settings(scene: dict,
 
     steps = round(scene["seconds"] * FRAMES_PER_SECOND / FRAME_STEP)
 
-    return {"model_type": "ti2v_2_2_fastwan", "prompt": scene["prompt"], "negative_prompt": NEGATIVE_PROMPT, "resolution": SIZE,
+    return {"model_type": "ti2v_2_2_fastwan", "prompt": scene["prompt"], "negative_prompt": NEGATIVE_PROMPT, "resolution": scene.get("size", DEFAULT_SIZE),
             "video_length": min(MAX_FRAMES, steps * FRAME_STEP + 1), "num_inference_steps": 3, "guidance_scale": 1, "flow_shift": 3,
             "seed": scene["seed"], "image_prompt_type": "S", "image_start": str(folder / f"{scene['picture']}.png")}
 
