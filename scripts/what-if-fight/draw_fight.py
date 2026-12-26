@@ -48,6 +48,7 @@ TAKEN_AFTER_S = 0.55           # the one hit has visibly taken a blow this long 
 RANDOM_SEED = 11
 SAMPLES = 24
 HELD_OUT_HAND_M = 0.9          # the height of the winner's hand held out to the other on his knee
+FEINT_AT = Vector((0.0, 0.0, 1.55))     # a feint between blows goes to the middle between the two, at the height of a head
 # who is who: the side each faces, the height, the bend of the hips in the stance, how far the hand joint stands behind the fist
 CAST = {
     "sparrow": {"forward": 1, "home_x": -0.58, "height": 1.71, "hip": -0.085, "fist_m": 0.085, "style": "kungfu",
@@ -121,11 +122,18 @@ def find_action_second(film_second: float,
     return contact + after + (film_second - start - slow_film_s)
 
 
+def has_contact(answer: dict) -> bool:
+    """Say whether the blow touches the other: where it was thrown at, or the guard that stops it."""
+
+    return answer["lands"] or "meets" in answer
+
+
 class Fight:
     def __init__(self,
                  hurt_dict: dict):
 
         self.hurt_dict = hurt_dict
+        self.shot, self.last_shot, self.last_view = None, None, None      # the camera's shot now, and what the last frame held
         random.seed(RANDOM_SEED)
         self.motions = fighters.load_motions(HERE / "motions.json")
         self.fighter_dict = {}
@@ -220,7 +228,10 @@ class Fight:
         fighter = self.fighter_dict[name]
         if part in ("head", "chin"):
             rise = 0.09 if part == "head" else 0.0
-            return fighters.find_joint(fighter, "head") + Vector((-0.09 * forward, 0, rise))
+            return fighters.find_joint(fighter, "head") + Vector((-0.135 * forward, 0, rise))        # the skin of the face
+        if part == "guard":
+            hands = fighters.find_joint(fighter, "hand_l").lerp(fighters.find_joint(fighter, "hand_r"), 0.5)
+            return hands + Vector((-0.07 * forward, 0, 0.02))
         if part == "belly":
             return fighters.find_joint(fighter, "spine_02") + Vector((-0.13 * forward, 0, 0))
         if part == "shin":
@@ -244,9 +255,9 @@ class Fight:
         kind, side = attack["limb"]
         # 1. where the other stands as the blow arrives: before any dodge, so a blow that misses goes where he was
         answer = moves.ANSWERS[blow["answer"]]
-        other_pose = moves.blend_keys(answer["keys"], 0.0) if answer["lands"] else {}
+        other_pose = moves.blend_keys(answer["keys"], 0.0) if has_contact(answer) else {}
         self.pose_both(pose_dict={blow["by"]: {}, other: other_pose}, aim_dict={}, since=-1.0)
-        point = self._find_target_point(name=other, part=attack["target"], forward=forward)
+        point = self._find_target_point(name=other, part=answer.get("meets", attack["target"]), forward=forward)
 
         # 2. step the attacker, and move the aim, until the fist or the foot stands on that point
         step = Vector((0.0, 0.0, 0.0))
@@ -302,9 +313,11 @@ class Fight:
             hurt = hurt_after if is_hurt_stance else frozenset()
             pose_dict = {name: moves.stance_pose(is_short=name == "sparrow", t=film_second, is_hurt=name in hurt)
                          for name in self.fighter_dict}
-            self.pose_both(pose_dict=pose_dict, aim_dict={}, since=-1.0)
+            feint_aim = {"hands": {"l": FEINT_AT, "r": FEINT_AT}}
+            self.pose_both(pose_dict=pose_dict, aim_dict={name: feint_aim for name in self.fighter_dict}, since=-1.0)
             self._light_faces()
             self.effects.draw(since=-1.0, point=Vector((0, 0, 0)), forward=1)
+            self.shot = "stance"
             effects.place_camera(camera=self.camera, shot="stance", share=0.0, point=Vector((0, 0, 0)), forward=1, since=-1.0,
                                  t=film_second)
             return
@@ -340,9 +353,11 @@ class Fight:
             shot, share = blow["impact_camera"], (since + slow_before) / 0.6
         if since >= slow_after and blow.get("after_camera"):
             shot, share = blow["after_camera"], (since - slow_after) / max(0.1, length - contact - slow_after)
-        self.effects.draw(since=since if answer["lands"] else -1.0, point=solved["point"], forward=forward)
+        seen_since = since if has_contact(answer) else -1.0
+        self.shot = shot
+        self.effects.draw(since=seen_since, point=solved["point"], forward=forward)
         effects.place_camera(camera=self.camera, shot=shot, share=share, point=solved["point"], forward=forward,
-                             since=since if answer["lands"] else -1.0, t=film_second)
+                             since=seen_since, t=film_second)
 
     def pose_picture(self,
                      name: str) -> None:
@@ -380,10 +395,14 @@ class Fight:
         for light in self.face_light_list:
             light.keyframe_insert("location", frame=frame)
             light.keyframe_insert("rotation_euler", frame=frame)
-        effects.key_camera(camera=self.camera, frame=frame)
+        is_cut = self.last_shot is not None and self.shot != self.last_shot
+        view_before_cut = self.last_view if is_cut else None
+        effects.key_camera(camera=self.camera, frame=frame, view_before_cut=view_before_cut)
+        self.last_shot, self.last_view = self.shot, effects.read_view(self.camera)
         self.effects.key(frame=frame)
 
     def clear_keys(self) -> None:
+        self.last_shot, self.last_view = None, None
         for obj in bpy.data.objects:
             obj.animation_data_clear()
             if obj.data is not None and hasattr(obj.data, "animation_data_clear"):

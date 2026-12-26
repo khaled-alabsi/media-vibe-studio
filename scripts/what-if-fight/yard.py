@@ -153,6 +153,8 @@ def build_fighter_lights() -> list:
     make_light("SPOT", 420, (0.35, 0.6, 1.0), (-2.3, 2.3, 2.9), (-0.55, 0, 1.2), angle=55)       # a rim behind each
     make_light("SPOT", 420, (1.0, 0.5, 0.2), (2.3, 2.3, 2.9), (0.55, 0, 1.25), angle=55)
     make_light("AREA", 16, (0.45, 0.6, 1.0), (2.5, -3.0, 1.2), (0, 0, 0.8), size=2.5)
+    # on the tall one's back and shoulder: seen from behind him, his dark skin is lost against the dark wall without it
+    make_light("AREA", 60, (0.55, 0.72, 1.0), (3.1, -1.1, 2.7), (0.6, 0, 1.25), size=0.7)
     # a soft light on each face, aimed again at every picture: the tall one's darker skin takes more
     short_face = make_light("SPOT", 35, (1.0, 0.84, 0.68), (1.5, -1.6, 2.1), (-0.5, 0, 1.55), angle=24)
     tall_face = make_light("SPOT", 130, (1.0, 0.84, 0.68), (-1.5, -1.6, 2.2), (0.5, 0, 1.75), angle=24)

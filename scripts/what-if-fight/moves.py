@@ -31,30 +31,30 @@ def _keys(*key_list: tuple) -> list:
 # What is done in the loop between blows: (its second, how long to each side, the pose at its height). The tall one's
 # answers come just after the short one's: he steps back as the other steps in, and in when the other draws back.
 SHORT_DONE = (
-    (1.1, 0.8, {"f": 0.16, "lead_f": 0.16, "lead_up": 0.06}),                              # steps in and out again
-    (2.8, 0.6, {"arm_l": -34, "twist": 14, "f": 0.08, "lead_f": 0.1}),                     # feints with the front hand
-    (4.5, 1.1, {"s": 0.2, "lead_s": 0.12, "rear_s": 0.14, "rear_up": 0.03}),               # circles one way
-    (6.3, 0.9, {"f": -0.14, "bend": 13, "arm_l": 26, "arm_r": 22, "rear_f": -0.1}),        # draws back and breathes
-    (7.9, 0.8, {"f": 0.16, "lead_f": 0.16, "lead_up": 0.06}),
-    (9.4, 1.1, {"s": -0.2, "lead_s": -0.12, "rear_s": -0.14, "lead_up": 0.03}),            # circles back
-    (10.8, 0.7, {"arm_r": -34, "twist": -14, "f": 0.08}),                                  # feints with the rear hand
+    (1.1, 0.8, {"f": 0.26, "lead_f": 0.26, "rear_f": 0.12, "lead_up": 0.09}),              # steps in and out again
+    (2.8, 0.6, {"punch_l": 0.55, "twist": 18, "f": 0.12, "lead_f": 0.14}),                 # feints with the front hand
+    (4.5, 1.1, {"s": 0.32, "lead_s": 0.24, "rear_s": 0.26, "rear_up": 0.05}),              # circles one way
+    (6.3, 0.9, {"f": -0.24, "bend": 16, "arm_l": 28, "arm_r": 24, "rear_f": -0.2}),        # draws back and breathes
+    (7.9, 0.8, {"f": 0.26, "lead_f": 0.26, "rear_f": 0.12, "lead_up": 0.09}),
+    (9.4, 1.1, {"s": -0.32, "lead_s": -0.24, "rear_s": -0.26, "lead_up": 0.05}),           # circles back
+    (10.8, 0.7, {"punch_r": 0.5, "twist": -18, "f": 0.12}),                                # feints with the rear hand
 )
 TALL_DONE = (
-    (1.35, 0.8, {"f": -0.14, "rear_f": -0.14, "rear_up": 0.04}),
-    (2.95, 0.6, {"bend": -12, "f": -0.1, "arm_l": -10}),                                   # pulls his head back
-    (4.6, 1.1, {"s": 0.2, "lead_s": 0.12, "rear_s": 0.14, "lead_up": 0.03}),
-    (6.1, 0.9, {"f": 0.14, "lead_f": 0.16, "lead_up": 0.05}),
-    (7.8, 0.8, {"f": -0.12, "rear_f": -0.12, "bend": 10, "arm_l": 24, "arm_r": 20}),
-    (9.3, 1.1, {"s": -0.2, "lead_s": -0.12, "rear_s": -0.14, "rear_up": 0.03}),
-    (10.8, 0.7, {"arm_l": -36, "twist": 16, "f": 0.08, "lead_f": 0.1}),
+    (1.35, 0.8, {"f": -0.24, "rear_f": -0.24, "lead_f": -0.1, "rear_up": 0.06}),
+    (2.95, 0.6, {"bend": -16, "f": -0.16, "rear_f": -0.1, "arm_l": -10}),                  # pulls his head back
+    (4.6, 1.1, {"s": 0.32, "lead_s": 0.24, "rear_s": 0.26, "lead_up": 0.05}),
+    (6.1, 0.9, {"f": 0.24, "lead_f": 0.26, "rear_f": 0.1, "lead_up": 0.08}),
+    (7.8, 0.8, {"f": -0.22, "rear_f": -0.22, "bend": 13, "arm_l": 26, "arm_r": 22}),
+    (9.3, 1.1, {"s": -0.32, "lead_s": -0.24, "rear_s": -0.26, "rear_up": 0.05}),
+    (10.8, 0.7, {"punch_l": 0.5, "twist": 18, "f": 0.12, "lead_f": 0.14}),
 )
 HURT_DONE = (
-    (1.0, 0.9, {"lead_up": 0.08, "lead_f": -0.12, "bend": 6}),                             # shakes the leg out
-    (3.2, 1.0, {"bend": 14, "nod": 14, "arm_l": 26, "arm_r": 26, "h": -0.04}),             # breathes, looks down
-    (5.2, 1.0, {"f": -0.14, "rear_f": -0.16, "lead_f": -0.12, "rear_up": 0.04}),           # limps back
-    (7.2, 1.0, {"s": -0.16, "rear_s": -0.14, "lead_s": -0.1, "rear_up": 0.05}),            # hops aside
-    (9.0, 0.9, {"lead_up": 0.08, "lead_f": 0.12, "f": 0.1}),                               # tries a step
-    (10.8, 0.7, {"arm_l": -34, "twist": 12, "f": 0.06}),
+    (1.0, 0.9, {"lead_up": 0.2, "lead_f": -0.16, "bend": 12, "side_bend": 6}),             # holds the leg up
+    (3.2, 1.0, {"bend": 24, "nod": 20, "arm_l": 40, "arm_r": 40, "h": -0.1}),              # bends over it and breathes
+    (5.2, 1.0, {"f": -0.24, "rear_f": -0.28, "lead_f": -0.2, "rear_up": 0.05, "bend": 8}),           # limps back
+    (7.2, 1.0, {"s": -0.26, "rear_s": -0.24, "lead_s": -0.2, "rear_up": 0.07, "lead_up": 0.12}),     # hops aside
+    (9.0, 0.9, {"lead_up": 0.14, "lead_f": 0.14, "f": 0.08, "h": -0.05, "bend": 10}),                # tries a step
+    (10.8, 0.7, {"arm_l": 30, "arm_r": 24, "bend": 14, "f": -0.06}),
 )
 
 
@@ -164,10 +164,12 @@ ANSWERS = {
         (0.14, {"flinch": 0.6, "bend": 26, "h": -0.2, "f": 0.1, "lead_f": 0.02, "rear_f": -0.04, "lead_up": 0.07}),
         (0.5, {"flinch": 0.3, "bend": 14, "h": -0.14, "f": -0.08, "lead_f": -0.08, "rear_f": -0.1}),
         (0.9, {"h": -0.04, "f": -0.04}))},
-    "block": {"lands": False, "keys": _keys(
-        (-0.35, {}), (-0.08, {"arm_l": -20, "arm_r": -24, "nod": 12, "bend": 8, "h": -0.05}),
-        (0.12, {"arm_l": -20, "arm_r": -24, "nod": 14, "bend": 2, "f": -0.09, "rear_f": -0.1}),
-        (0.6, {"arm_l": -6, "arm_r": -8}), (0.9, {}))},
+    # both hands up before the face: `meets` names what the blow arrives at in place of the part it was thrown at
+    "block": {"lands": False, "meets": "guard", "keys": _keys(
+        (-0.35, {}), (-0.08, {"arm_l": -38, "arm_r": -42, "nod": 12, "bend": 8, "h": -0.05}),
+        (0.0, {"arm_l": -38, "arm_r": -42, "nod": 12, "bend": 8, "h": -0.05}),
+        (0.12, {"arm_l": -30, "arm_r": -34, "nod": 14, "bend": 0, "f": -0.12, "rear_f": -0.12}),
+        (0.4, {"arm_l": -34, "arm_r": -38, "nod": 12, "bend": 4, "f": -0.08, "rear_f": -0.08}), (0.9, {}))},
     "duck": {"lands": False, "keys": _keys(
         (-0.35, {}), (-0.03, {"h": -0.34, "bend": 30, "nod": 8}), (0.2, {"h": -0.34, "bend": 30, "nod": 8}),
         (0.75, {}))},
@@ -236,7 +238,8 @@ def stance_pose(is_short: bool,
 
     beat = 2 * math.pi * t / BOUNCE_PERIOD_S
     if is_hurt:
-        base = {"h": -0.035 + 0.008 * math.sin(beat * 2), "f": -0.085, "s": -0.04, "bend": 5, "lead_f": -0.09, "twist": -5}
+        base = {"h": -0.06 + 0.012 * math.sin(beat * 2), "f": -0.14, "s": -0.04, "bend": 13, "side_bend": 5, "lead_f": -0.1,
+                "lead_up": 0.05, "arm_l": 12, "arm_r": 10, "twist": -8}
         done_list = HURT_DONE
     elif is_short:
         hop = max(0.0, math.sin(beat * 6))

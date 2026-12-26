@@ -49,6 +49,17 @@ def _find_still_second(moves: types.ModuleType,
     return None
 
 
+def test_a_blocked_blow_meets_raised_hands_defect() -> None:
+    # defect: the words said "hits raised arms", and the glove went past the hands, held at the chin, into the face
+    # fix: the blow is aimed at the guard, and both hands are up before the face when it arrives
+    moves = _load_moves()
+    answer = moves.ANSWERS["block"]
+    harness.check("a blocked blow is aimed at the guard", answer.get("meets") == "guard", f"it meets {answer.get('meets')!r}")
+    pose = moves.blend_keys(answer["keys"], 0.0)
+    for arm in ("arm_l", "arm_r"):
+        harness.check(f"{arm} is up as the blow arrives", pose.get(arm, 0.0) <= -34, f"raised by {-pose.get(arm, 0.0):.0f} degrees")
+
+
 def test_the_two_never_only_stand_for_two_seconds() -> None:
     moves = _load_moves()
     for name, is_short, is_hurt in (("the short one", True, False), ("the tall one", False, False), ("the tall one, hurt", False, True)):

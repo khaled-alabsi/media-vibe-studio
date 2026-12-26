@@ -151,8 +151,29 @@ def place_camera(camera,
     camera.data.dof.focus_distance = (target - place).length
 
 
-def key_camera(camera,
-               frame: int) -> None:
+def read_view(camera) -> tuple:
+    """Give me where the camera stands, how it is turned and how far off it is sharp."""
+
+    return tuple(camera.location), tuple(camera.rotation_euler), camera.data.dof.focus_distance
+
+
+def _insert_view(camera,
+                 view: tuple,
+                 frame: float) -> None:
+    camera.location, camera.rotation_euler, camera.data.dof.focus_distance = view
     camera.keyframe_insert("location", frame=frame)
     camera.keyframe_insert("rotation_euler", frame=frame)
     camera.data.dof.keyframe_insert("focus_distance", frame=frame)
+
+
+def key_camera(camera,
+               frame: int,
+               view_before_cut: tuple | None = None) -> None:
+    """Keep the camera's view for this frame. At a cut to another shot, `view_before_cut` holds until just before the middle
+    of the two frames, so that no picture is smeared by a camera flying from one shot to the next."""
+
+    view = read_view(camera)
+    if view_before_cut is not None:
+        _insert_view(camera=camera, view=view_before_cut, frame=frame - 0.51)
+        _insert_view(camera=camera, view=view, frame=frame - 0.5)
+    _insert_view(camera=camera, view=view, frame=frame)
