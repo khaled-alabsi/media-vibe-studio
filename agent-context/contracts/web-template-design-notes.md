@@ -765,36 +765,6 @@
 - The box's title is printed on its cover when it comes close, so tip a box at a moment the voice does not say that title.
 - Use a photo of the role as free of rights (a stage still, a press photo), never a film poster, and give each box the year of that role only when the photo shows that role.
 
-## `windows_door`
-
-- Use the events in the order the story had them: the year, the family, the leaving, the silence.
-- Leave no more than about 8 seconds between two events: the picture stands still between them.
-- Give it to a home the person left for a reason the voice says in this scene, never to an ordinary move.
-
-## `windows_farewell`
-
-- Choose a calm photo with the face in its upper half: the window's wood runs across the photo's middle, and a photo with a face there is refused.
-- Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
-- Use it once in a video, for the death of the video's own person. A window that lights up again fits somebody who goes on with what the person began.
-
-## `windows_photo`
-
-- For a person's opening, give one photo of the face or two, and put the name's `caption` on the very word that says the name.
-- A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.
-- The blind shows the photo in one warm tone: take a photo with clear light and shade, never a dark or a flat one.
-
-## `windows_quote`
-
-- Give the exact words of the source, at most about 20 words: the letters grow smaller with a longer quote, and one that does not fit is refused.
-- The photo alone carries the lead-in, which says who said the words, when and to whom. Keep it at most about 6 seconds, in the same animation as the quote, with `show` at the lead-in's last words.
-- Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail.
-
-## `windows_roles`
-
-- A window shows one thing of the role a viewer names from its outline alone: a cooking pot, a hound, a typewriter. A thing that needs its colour or its inside to be known makes a black patch.
-- Give the thing alone, with no ground and no second thing far from it: the page puts it on the window's ledge.
-- Put the best known role last: its window is the highest one, and the eye rests before it.
-
 ## `year_ruler`
 
 - One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a frame of another year.

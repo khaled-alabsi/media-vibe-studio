@@ -522,12 +522,11 @@ class RenderSettings(_Overlayable):
         "march_rise", "march_walk", "march_quote", "march_farewell",
         "highway_roles", "highway_photo", "highway_life", "highway_quote", "highway_farewell",
         "poker_roles", "poker_photo", "poker_place", "poker_bet", "poker_quote", "poker_farewell",
-        "windows_roles", "windows_photo", "windows_door", "windows_quote", "windows_farewell",
         "thread_quote", "thread_cloth", "book_quote", "book_pages", "card_quote", "card_table", "mirror_quote", "mirror_table", "gramophone_quote", "gramophone_table",
         "duel_poster", "duel_files", "duel_strip", "duel_verdict"])
     # the templates drawn for the tall frame alone: in a wide one the first two refuse a photo whose chin leaves no room under it, the
     # shelves stand as a strip in the middle third, and the wall's lower record runs under the edge (seen in the Studio, each with its own
-    # example); the comic pages, the jewel case, the pop-up book, the night train, the concert posters, the sound pictures, the sea and its sand, the highway, the poker table, the lit windows, the sewn cloth, the old book, the playing cards, the dressing room mirror and the gramophone are laid out
+    # example); the comic pages, the jewel case, the pop-up book, the night train, the concert posters, the sound pictures, the sea and its sand, the highway, the poker table, the sewn cloth, the old book, the playing cards, the dressing room mirror and the gramophone are laid out
     # for the tall frame alone. A wide run and a wide project do not offer them. A template is taken out here when it is made wide.
     tall_only_templates: list[str] = Field(default_factory=lambda: [
         "set_take", "stage_bar", "video_shelf", "film_cans", "gold_disc_wall",
@@ -541,7 +540,6 @@ class RenderSettings(_Overlayable):
         "march_rise", "march_walk", "march_quote", "march_farewell",
         "highway_roles", "highway_photo", "highway_life", "highway_quote", "highway_farewell",
         "poker_roles", "poker_photo", "poker_place", "poker_bet", "poker_quote", "poker_farewell",
-        "windows_roles", "windows_photo", "windows_door", "windows_quote", "windows_farewell",
         "thread_quote", "thread_cloth", "book_quote", "book_pages", "card_quote", "card_table", "mirror_quote", "mirror_table", "gramophone_quote", "gramophone_table",
         "duel_poster", "duel_files", "duel_strip", "duel_verdict"])
     # the templates whose picture fills the whole frame: their page is given no headline, which would lie over a face or a frame, and the
@@ -560,7 +558,6 @@ class RenderSettings(_Overlayable):
         "march_rise", "march_walk", "march_quote", "march_farewell",
         "highway_roles", "highway_photo", "highway_life", "highway_quote", "highway_farewell",
         "poker_roles", "poker_photo", "poker_place", "poker_bet", "poker_quote", "poker_farewell",
-        "windows_roles", "windows_photo", "windows_door", "windows_quote", "windows_farewell",
         "thread_quote", "thread_cloth", "book_quote", "book_pages", "card_quote", "card_table", "mirror_quote", "mirror_table", "gramophone_quote", "gramophone_table",
         "duel_poster", "duel_files", "duel_strip", "duel_verdict"])
 

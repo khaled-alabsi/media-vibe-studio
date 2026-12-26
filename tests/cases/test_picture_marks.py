@@ -160,11 +160,6 @@ MARKED_AT_THE_END = {
     "poker_bet": ["src", "rival"],
     "poker_quote": ["src", "text"],
     "poker_farewell": ["photos.0"],
-    "windows_roles": ["frames.3"],
-    "windows_photo": ["photos.1", "photos.1.caption"],
-    "windows_door": ["year"],
-    "windows_quote": ["src", "text"],
-    "windows_farewell": ["photos.0"],
 }
 
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out
