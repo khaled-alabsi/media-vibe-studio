@@ -10,10 +10,10 @@ to each scene and a `thread` to the project.
 
 | Scene | Tool | What it holds |
 |---|---|---|
-| 1 The poster | `duel_poster` | both real photos, both names, "Imagined fight", and in the words how it ends and under which rules |
-| 2 Our world | `duel_files` | a page for each fighter with photos and sourced facts, and a page for the closest real test |
-| 3 The fight | `duel_strip` | the invented fighters, one drawing for each turn, and the bar of who leads |
-| 4 The decision | `duel_verdict` | the winner, up to three reasons, then what would turn it round |
-| 5 The question | `duel_poster` | the two drawn fighters, a silent moment, one question to the viewer |
+| 1 The poster | `duel_poster` | both real photos, both names, "Imagined fight", and the rules, with no word on who wins |
+| 2 The fight, first part | `duel_fight` | a 3D clip for each blow and the bar of who leads |
+| 3 Our world | `duel_files` | a page for each fighter with photos and sourced facts, and a page for the closest real test |
+| 4 The fight to its end | `duel_fight` | the last blows, then the winner, why, and what would turn it round |
+| 5 The question | `duel_poster` | the two invented fighters, a silent moment, one question to the viewer |
 
 When the style changes, change the template in the same change.
