@@ -19,6 +19,10 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Elevator of parties](elevator-of-parties.md) | Two dancers of mirror tiles ride up a tower in which every floor is another party | Midnight Elevator |
 | [Steel falcon under the ceiling](steel-falcon-under-the-ceiling.md) | A falcon of blades flies when the song is loud and falls when it goes silent | No Gods |
 | [Two street lamps walk home](two-street-lamps-walk-home.md) | Two old street lamps miss the last tram and walk home through the city | Letzte Bahn |
+| [Skater among small planets](skater-among-small-planets.md) | A skater in a space suit rides from one small planet to the next, and paints them with her guitar | Gravity Girl |
+| [Giant spinning tops](giant-spinning-tops.md) | Seven spinning tops as large as houses turn everything they touch into spirals | Spiral Machine |
+| [Glass serpent in the marble garden](glass-serpent-in-the-marble-garden.md) | A snake of black glass whose glowing venom brings a dead garden to life | Venom |
+| [Bell that every blow makes sound](bell-that-every-blow-makes-sound.md) | Ever greater things strike a steel bell, and each blow shapes the land with its sound | Kein Herz aus Glas |
 
 ## Add a design
 
