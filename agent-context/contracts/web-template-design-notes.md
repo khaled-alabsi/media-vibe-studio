@@ -379,20 +379,6 @@
 - Every year on the screen is a year the voice says in this scene: give `born` only when the death line says the year of birth too ("He was born in nineteen forty. He died ... in twenty twenty-six.").
 - Use it once in a video, for the death of the video's own person, and never with the brush: it is the scene's only change.
 
-## `mirror_quote`
-
-- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
-- Take the photo in which the person's face is largest and looks out of the glass: they look at the viewer as into a mirror.
-- At the end of the video use the same photo and the same words with `still`.
-
-## `mirror_table`
-
-- What the mirror does says what happens: the empty glass comes only for a loss or a death, the bulbs come on only for fame and go out only for an end. Everywhere else `swing` to the next face.
-- Swing at nearly every sentence: a mirror in which nothing changes for more than about 6 seconds needs another photo, a light or a shorter sentence.
-- Take photos of one person with different faces: roles, ages, moods. A thing or a place belongs on a full screen photo between two mirror scenes.
-- Let the empty glass stand for one sentence, about that loss alone.
-- Light the bulbs once and put them out once in a video.
-
 ## `number_line`
 
 - One scene is one picture that the voice builds up: `show` first, then one event per sentence. Everything a later event draws is laid out when the scene loads, so nothing moves when it arrives.

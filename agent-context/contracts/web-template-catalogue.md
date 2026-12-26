@@ -2016,48 +2016,6 @@ Actions:
 {"template":"mind_map","header":"Mind map","web_data":{"centre":{"id":"web","label":"A web page","children":[{"id":"html","label":"HTML","children":[{"id":"tags","label":"tags"}]},{"id":"css","label":"CSS","children":[{"id":"layout","label":"layout"}]},{"id":"js","label":"JavaScript","children":[{"id":"clicks","label":"clicks"}]}]}},"animations":[{"animation":1,"events":[{"action":"show","targets":["web","html","css","js"]}]},{"animation":2,"events":[{"action":"show","targets":["tags","layout","clicks"]},{"action":"highlight","targets":["js"]}]}]}
 ```
 
-## `mirror_quote`
-
-Use for: the opening of a video that starts on a person's own words, in the dressing room mirror look: an old mirror stands on an actor's dressing table by day, the person's photo is in its glass, and under the face a stick of red greasepaint writes each word on the glass while the voice says it. No subtitles are burned over this scene, so the words stand once on the screen. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), the head large, and the words as they are spoken. In any other look use `transcript_quote`.
-
-`web_data` shape:
-
-```json
-{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a close photo of the person who said the words, with no paper rim round it; the glass shows a part a little wider than it is high, with the face whole, and it runs out into the empty glass under the chin"},"words":{"type":"string","minLength":2,"maxLength":130,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"still":{"type":"boolean","description":"true for the mirror that brings the words back at the end of the video: every word stands on the glass, nothing moves, and the narrator says nothing. Leave it out for the opening"}}}
-```
-
-Ids:
-
-Actions:
-- `write` (targets: none): a stick of red greasepaint writes the person's words on the glass one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
-
-```json
-{"template":"mirror_quote","header":"Mirror quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great."},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]}]}
-```
-
-## `mirror_table`
-
-Use for: a part of a story told over photos, in the dressing room mirror look: an old mirror swings on two posts on an actor's dressing table by day. Each swing (`swing`) brings the next photo into the glass, or the empty glass for something that is lost (`empty`); bulbs beside the mirror come on one after the other for fame (`light`) and go out one after the other for an end (`dim`). Subtitles stand under the mirror. Tall video only. One scene can hold a whole story, up to 16 photos. Needs photos as the request's pictures (`resource:<file>`). For a film clip use `footage_mix`; for photos in no mirror use `footage_mix` or `year_ruler`.
-
-`web_data` shape:
-
-```json
-{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":16,"description":"the photos in the order the voice tells them","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures; the glass shows a tall part of it, 5 wide to 7 high, with the face whole"}}}},"bulbs_lit":{"type":"boolean","description":"true: the bulbs beside the mirror burn at the scene's start, and `dim` can put them out. Left out: they are dark until `light`"}}}
-```
-
-Ids:
-- photo: photos[].id
-
-Actions:
-- `swing` (targets: one photo id): the mirror tips over on its posts in 1.2 seconds and the photo stands in the glass as its word is said. The scene's first photo is there from the start. At least 1.2 seconds after the swing before it
-- `empty` (targets: none): the mirror tips over and shows only its old silver: for something that is lost, or a death
-- `light` (targets: none): the viewer steps back until the bulbs beside the mirror are seen, and they come on one after the other within 1.3 seconds
-- `dim` (targets: none): the bulbs go out one after the other within 5.5 seconds; the daylight stays
-
-```json
-{"template":"mirror_table","header":"Mirror table","web_data":{"photos":[{"id":"young","src":"sample:example-young-tall.jpg"},{"id":"later","src":"sample:example-later-tall.jpg"}]},"animations":[{"animation":1,"events":[{"action":"swing","targets":["young"]},{"action":"empty","targets":[],"at":0.7}]},{"animation":2,"events":[{"action":"swing","targets":["later"],"at":0.3}]},{"animation":3,"events":[{"action":"light","targets":[],"at":0.3}]}]}
-```
-
 ## `motion`
 
 Use for: objects that move about the frame, on a plain background or on photos of real places: pictures, drawn SVG pieces or cut-out people standing in a place (they usually just appear there) or walking along the ground when the story has them go, things travelling from one place to another, flying along a curve, saying or thinking a short word in a bubble, growing or pulsing when they are named; a story told by things moving (a trader carries goods across a border). Choose it over a word-only scene whenever the narration names who or what goes where. A moving picture never passes over a text (another object's label, the title): bend its path around it with `via`, or the scene is refused Movement is never an animation event: hop, move, say, appear, pulse, shake and the rest are `moves` in `web_data`, and an animation's events are only `show` and `highlight`. A picture whose last move ends on a text covers that text until the scene ends: end it at another place. The scene's title stands at the top left (x 81 to about 1000, y 40 to 100): keep every picture and its name inside x 100 to 1820 and y 150 to 960..

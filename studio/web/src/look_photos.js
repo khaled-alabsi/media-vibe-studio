@@ -175,15 +175,6 @@ const CARD_RUN = {
   },
 };
 
-// The mirror shows the photos alone, one with each swing; the empty glass and the bulbs stay with the look.
-const MIRROR_RUN = {
-  read: readLife("photos"),
-  write: (entry, content) => {
-    const photos = writeItems(listLimits(entry, "photos"), content.items, (item) => ({src: item.src}), sparePicture);
-    return {data: {photos}, events: placeOneByOne(photos, content.items, (one) => [{action: "swing", targets: [one.id]}])};
-  },
-};
-
 // The gramophone shows the photos alone, each on a record's sleeve; a telegram and the record's stops stay with the look, and its label takes the
 // example's words until the person writes the record the video plays.
 const GRAMOPHONE_RUN = {
@@ -254,7 +245,6 @@ const LIFE = {
   thread_cloth: CLOTH_RUN,
   book_pages: BOOK_RUN,
   card_table: CARD_RUN,
-  mirror_table: MIRROR_RUN,
   gramophone_table: GRAMOPHONE_RUN,
   poster_fold: PHOTO_RUN,
   poster_tear: PHOTO_RUN,
@@ -408,11 +398,6 @@ const WORDS = {
     read: (data) => ({src: data.src, items: [], words: data.words}),
     write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
     settings: ["rank", "suit", "still"],
-  },
-  mirror_quote: {
-    read: (data) => ({src: data.src, items: [], words: data.words}),
-    write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
-    settings: ["still"],
   },
   gramophone_quote: {
     read: (data) => ({src: data.src, items: [], words: data.words}),

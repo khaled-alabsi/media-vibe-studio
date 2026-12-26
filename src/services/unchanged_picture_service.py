@@ -10,7 +10,7 @@ from utils import json_store_utils
 
 LONGEST_UNCHANGED_SECONDS = 7.0                              # the look at the built video refuses a picture that stays "more than about 6 seconds"
 # the tools that write or underline each word as it is spoken, and the photo whose person comes forward all the while
-ALWAYS_CHANGING_TOOLS = ("transcript_quote", "thread_quote", "book_quote", "card_quote", "mirror_quote", "gramophone_quote", "depth_photo")
+ALWAYS_CHANGING_TOOLS = ("transcript_quote", "thread_quote", "book_quote", "card_quote", "gramophone_quote", "depth_photo")
 START_ANIMATION_FIELD ="from_animation"                     # the animation at which a scene's next photo comes in
 
 
