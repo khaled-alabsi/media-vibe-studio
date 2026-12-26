@@ -1256,7 +1256,8 @@ def test_every_agenda_look_fills_a_tall_frame_with_its_own_picture_and_names_a_p
 
 
 TALL_MIN_WORD_PX = 44                                         # the smallest words a phone reads, as drawn on the screen
-EXAMPLE_LAST_EXTRA_S = 2.0                                    # a wall of records zooms out for 3.3 s after its last song, and refuses a shorter end
+EXAMPLE_SENTENCE_S = 3.0                                      # as long as a short spoken sentence: a farewell refuses its next photo before the first has gone, and a quote measured sooner is still coming in
+EXAMPLE_LAST_EXTRA_S = 2.0                                  # a wall of records zooms out for 3.3 s after its last song, and refuses a shorter end
 WORKER_DRAWN_TEMPLATES = {"motion"}                           # laid out by a worker for the frame it is told
 WIDE_ONLY_TEMPLATES = {"screen_recording", "lineup", "breakdown", "process_path", "board_path", "pc_build", "bar_panels", "hardware_stack", "score_screen", "retro_dialogue"}                  # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
 OWN_TITLE_IDS = {"chalkboard": "title", "arcade_machine": "title", "stat_blocks": "heading"}   # they write their title themselves
@@ -1275,7 +1276,7 @@ def _build_example_spec(template: str) -> tuple[dict, list[dict]]:
                       for number in animation_number_list]
     spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": example["data"],
             "animations": animation_spec_list}
-    animations = [{"index": number, "start": AGENDA_ANIMATION_S * 2 * (number - 1), "end": AGENDA_ANIMATION_S * 2 * number}
+    animations = [{"index": number, "start": EXAMPLE_SENTENCE_S * (number - 1), "end": EXAMPLE_SENTENCE_S * number}
              for number in range(1, animation_number_list[-1] + 1)]
     animations[-1]["end"] += EXAMPLE_LAST_EXTRA_S
 

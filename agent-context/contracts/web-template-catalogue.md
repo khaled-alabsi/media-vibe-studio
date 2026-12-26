@@ -973,7 +973,7 @@ Actions:
 - `text` (targets: text ids): each named words come in as a tag (a dark plate with an accent bar, the same tag the other place tools draw) at the word that names them, in the top left corner unless their `place` says otherwise, and go with the item they came in on
 
 ```json
-{"template":"footage_mix","header":"Footage mix","web_data":{"footage":[{"id":"first-clip","kind":"clip","src":"sample:footage-clip.mp4","clip_start":0},{"id":"region","kind":"photo","src":"sample:example-space-region.jpg","move":"push_in"},{"id":"second-clip","kind":"clip","src":"sample:footage-clip.mp4","clip_start":2.5}],"texts":[{"id":"where","text":"From above"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["first-clip"]}]},{"animation":2,"events":[{"action":"show","targets":["region"]},{"action":"text","targets":["where"]}]},{"animation":3,"events":[{"action":"show","targets":["second-clip"],"how":"slide"}]}]}
+{"template":"footage_mix","header":"Footage mix","web_data":{"footage":[{"id":"first-clip","kind":"clip","src":"sample:footage-clip.mp4","clip_start":0},{"id":"region","kind":"photo","src":"sample:example-space-region.jpg","move":"push_in"},{"id":"second-clip","kind":"clip","src":"sample:footage-clip.mp4","clip_start":1}],"texts":[{"id":"where","text":"From above"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["first-clip"]}]},{"animation":2,"events":[{"action":"show","targets":["region"]},{"action":"text","targets":["where"]}]},{"animation":3,"events":[{"action":"show","targets":["second-clip"],"how":"slide"}]}]}
 ```
 
 ## `function_plot`
