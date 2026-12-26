@@ -4,7 +4,8 @@ Usage, from the program folder:
   nice -n 15 .venv/bin/python scripts/song-videos/pack_moving_scenes.py <list.json> [<scene id> ...]
 Without an id it packs every scene of the list's `scenes` part whose clip is there. A scene's `keep` ([from, to] in seconds) leaves out the rest.
 A scene's `clean` ([left, top, right, bottom] in shares of the frame) names a part of the clothes on which the video model drew a mark or a label: every
-bright spot that lies whole inside it is painted out in every frame.
+bright spot that lies whole inside it is painted out in every frame. A scene's `darken` (a list of such boxes) names parts of the place that sink into
+darkness, softly at their edges: somebody the model put into an empty hall.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
   kit/<effect>-scenes.js               the number of frames, their speed and size, and how they lie in the sheets
@@ -26,6 +27,8 @@ QUALITY = 88                                                  # WebP: no blocks 
 MARK_LIGHT = 45                                               # so much brighter (of 255) than the cloth round it: a yellow mark on dark red had about 150
 MARK_WIDEST = 51                                              # pixels, an odd number: a mark takes less than half of a square this wide
 MARK_EDGE = 4                                                # pixels painted out round a mark, its soft edge
+DARK_EDGE = 0.03                                              # of the frame's width: so softly a darkened part ends, tried on the seats of an arena
+DARK_LIGHT = 0.06                                             # of its light is left in a darkened part, as in the black corners of these halls
 
 
 def _read_frames(clip_path: Path,
@@ -76,6 +79,19 @@ def _paint_out_marks(frame: np.ndarray,
     return cv2.inpaint(frame, mark, MARK_EDGE, cv2.INPAINT_TELEA)
 
 
+def _build_darkness(box_list: list[list[float]],
+                    width: int,
+                    height: int) -> np.ndarray:
+    """Give me how much light each pixel of the frame keeps, 1 for all of it, where the parts in the boxes sink into darkness."""
+
+    light = np.ones((height, width), dtype=np.float32)
+    for left, top, right, bottom in box_list:
+        light[round(top * height):round(bottom * height), round(left * width):round(right * width)] = DARK_LIGHT
+    softness = DARK_EDGE * width / 2
+
+    return cv2.GaussianBlur(src=light, ksize=(0, 0), sigmaX=softness, borderType=cv2.BORDER_REPLICATE)[..., None]
+
+
 def _write_sheets(effect: str,
                   scene: dict,
                   folder: Path) -> dict:
@@ -85,6 +101,9 @@ def _write_sheets(effect: str,
     if scene.get("clean"):
         frame_list = [_paint_out_marks(frame=frame, box=scene["clean"]) for frame in frame_list]
     height, width = frame_list[0].shape[:2]
+    if scene.get("darken"):
+        light = _build_darkness(box_list=scene["darken"], width=width, height=height)
+        frame_list = [(frame * light).astype(np.uint8) for frame in frame_list]
     columns, rows = LARGEST_SHEET // width, LARGEST_SHEET // height
     sheets = -(-len(frame_list) // (columns * rows))
     for number in range(sheets):
