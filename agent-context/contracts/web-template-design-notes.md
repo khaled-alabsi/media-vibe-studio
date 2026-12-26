@@ -131,6 +131,12 @@
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.
 - The depth shows best on a photo with a room, a crowd or a stage behind the person; on a plain black background only the person's step forward shows.
 
+## `duel_fight`
+
+- Put each `strike` on the word that names the attack, and explain the attack in the words that follow while its clip plays.
+- Move `lead` with each blow that changes who is ahead, and leave it near the middle until the last one.
+- The clips hold the camera, the slow motion and the dust: write no label and ask for no effect over them.
+
 ## `duel_files`
 
 - `tag` stands over every page: it says the fight is imagined while the real people are shown.

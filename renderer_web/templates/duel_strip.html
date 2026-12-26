@@ -15,17 +15,12 @@
   .duel-panel > img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .duel-label { position: absolute; left: 120px; width: 840px; text-align: center; }
   .duel-label span { display: inline-block; padding: 12px 34px; border-radius: 14px; color: #fffdf7; font-size: 46px; white-space: nowrap; }
-  #meter { position: absolute; left: 125px; width: 830px; top: 248px; height: 90px; }
-  .duel-end { position: absolute; top: 0; font-size: 50px; color: #fffdf7; }
-  #bar { position: absolute; left: 0; width: 830px; top: 62px; height: 18px; border-radius: 9px; background: linear-gradient(90deg, var(--duel-teal) 0 50%, var(--duel-ember) 50% 100%); }
-  #knot { position: absolute; top: -13px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--duel-gold); border: 5px solid #fffdf7; box-sizing: border-box; box-shadow: 0 0 26px var(--duel-gold); }
   #flash { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: #fffdf7; opacity: 0; }
   .duel-half { position: absolute; top: 0; width: 620px; height: 1920px; }
 </style>
 </head>
 <body>
 <div id="stage"><div id="room" class="duel-room duel-night"><canvas id="glow" width="1080" height="1920"></canvas><div id="strip"></div>
-  <div id="meter"><div class="duel-end duel-lettering" id="leftName" style="left:0"></div><div class="duel-end duel-lettering" id="rightName" style="right:0"></div><div id="bar"><div id="knot"></div></div></div>
   <div id="flash"></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
@@ -34,7 +29,7 @@
   // data: {names: [{id, text}, {id, text}] (left, right), panels: [{id, src, label, lead: -1..1}]}: `lead` is who is ahead after
   // that beat, -1 the left fighter fully, 1 the right one. events: show (a panel's id: the camera glides to it), label (a
   // panel's id), hit (a panel's id: a blow lands), name (a fighter's id: the name comes onto the bar).
-  const {clamp, mix, findShare, smoothstep, loadPicture, makeElement, fitLine, loadFonts, listEvents} = DuelKit;
+  const {clamp, mix, findShare, smoothstep, loadPicture, makeElement, fitLine, loadFonts, listEvents, buildMeter} = DuelKit;
   const PANEL_WIDTH_PX = 840;        // the frame stays inside the 120 px a phone cuts off each side
   const PANEL_HEIGHT_PX = 1080;      // the drawings' own shape, 896 x 1152 (7:9), so nothing of them is cut
   const PANEL_CENTRE_PX = 965;       // where the camera holds a panel: under the bar, above its label and the subtitles
@@ -76,15 +71,9 @@
       }
       panelList.push({id: panel.id, lead: panel.lead || 0, top, box, words});
     }
-    const nameList = ["leftName", "rightName"].map((elementId, side) => {
-      const element = document.getElementById(elementId);
-      element.textContent = data.names[side].text;
-      kit.registerText(elementId, element);
-      kit.markField(element, `names.${side}`, `names.${side}.text`);
-
-      return {id: data.names[side].id, element};
-    });
-    const knot = document.getElementById("knot");
+    const flash = document.getElementById("flash");
+    const meter = buildMeter(room, data.names, kit);
+    room.insertBefore(room.lastChild, flash);
 
     // 2. The night behind: slow streaks of light.
     const glow = document.getElementById("glow").getContext("2d");
@@ -103,7 +92,6 @@
 
       return {half, side};
     });
-    const flash = document.getElementById("flash");
 
     const showList = listEvents(timeline, kit, "show");
     const hitList = listEvents(timeline, kit, "hit");
@@ -151,10 +139,8 @@
         }
       });
       // a fighter's name on the bar waits for the word that first says it
-      nameList.forEach(({id, element}) => {
-        element.style.visibility = nameEventList.some((event) => event.target === id && time >= event.start) ? "visible" : "hidden";
-      });
-      knot.style.left =`${415 + 415 * 0.9 *mix(before.lead, current.lead, smoothstep(findShare(time, showList[number].start + 0.2, 0.9)))}px`;
+      meter.showNames(time, nameEventList);
+      meter.moveKnot(mix(before.lead, current.lead, smoothstep(findShare(time, showList[number].start + 0.2, 0.9))));
 
       glow.clearRect(0, 0, 1080, 1920);
       starList.forEach((star) => {

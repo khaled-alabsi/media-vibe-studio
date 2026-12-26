@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>duel_fight</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/duel_kit.css">
+<style>
+  /* The imagined fight played from drawn clips: the two stand ready in a loop, each blow is one clip that fills the frame from
+     the word naming it, and a bar on top shows who is ahead once a blow has landed. */
+  .duel-clip { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room" class="duel-room duel-night"></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/duel_kit.js"></script>
+<script>
+  // data: {names: [{id, text}, {id, text}] (left, right), stance: {src}, moves: [{id, src, hit_at, done_at, lead: -1..1}]}:
+  // every `src` is a video file. `hit_at` is the second of a move's clip at which its blow lands, `done_at` the second by which
+  // the one hit has taken it, `lead` who is ahead once it landed, -1 the left fighter fully, 1 the right one.
+  // events: strike (a move's id: its clip starts), name (a fighter's id: the name comes onto the bar).
+  // The stance clip loops, so its last quarter second (never played) repeats its first; a move's clip begins and ends on the
+  // stance's first picture, its last quarter second held.
+  const {mix, findShare, smoothstep, loadFonts, listEvents, buildMeter} = DuelKit;
+  const LEAD_SECONDS = 0.9;                  // the knot glides to the new lead this long, as on `duel_strip`
+  // the last picture shown is this far before a clip's end: a seek to its very last frames never ended in Chromium
+  const LAST_FRAME_MARGIN_S = 0.25;
+  const LOAD_LIMIT_MS = 20000;
+  const SEEK_LIMIT_MS = 4000;                // a clip that does not reach its second by then shows the picture it has
+  const SEEK_STALL_MS = 600;                 // a first seek Chromium never ends is asked again after this long
+
+  const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+
+  // Wait for an element's event once, or fail with `message` after `limitMs`.
+  const waitForEvent = (element, eventName, limitMs, message) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), limitMs);
+    element.addEventListener(eventName, () => { clearTimeout(timer); resolve(); }, {once: true});
+    // an iPhone keeps a muted inline recording unloaded until it plays: one play and pause brings its first frame
+    if (eventName === "loadeddata" && element.readyState < 2 && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+      element.play().then(() => element.pause()).catch(() => {});
+    }
+  });
+
+  // Move a video to its second; the answer comes once its picture of that second is there.
+  function seekVideo(video, goal) {
+    if (Math.abs(video.currentTime - goal) < 0.001) {
+      return undefined;
+    }
+    const arrived = (async () => {
+      try {
+        await waitForEvent(video, "seeked", SEEK_STALL_MS, "");
+      } catch (stalled) {
+        const again = waitForEvent(video, "seeked", SEEK_LIMIT_MS, "");
+        video.currentTime = goal;
+        await again;
+      }
+    })().catch(() => undefined);
+    video.currentTime = goal;
+    return arrived;
+  }
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadFonts();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const room = document.getElementById("room");
+
+    // 1. The clips, one video for each file, however many moves play it.
+    const videoBySource = new Map();
+    const loadClip = async (source) => {
+      if (videoBySource.has(source)) {
+        return videoBySource.get(source);
+      }
+      const video = Object.assign(document.createElement("video"), {className: "duel-clip", muted: true, preload: "auto", playsInline: true});
+      videoBySource.set(source, video);
+      video.style.visibility = "hidden";
+      room.append(video);
+      kit.registerFilm(`clip:${videoBySource.size}`, video, false, null, true);
+      const loaded = waitForEvent(video, "loadeddata", LOAD_LIMIT_MS, `duel_fight: the clip ${source} did not load`);
+      video.src = toVideoAddress(source);
+      await loaded;
+
+      return video;
+    };
+    const stanceVideo = await loadClip(data.stance.src);
+    kit.markField(stanceVideo, "stance.src", "stance.src");
+    const moveById = new Map();
+    for (const [number, move] of data.moves.entries()) {
+      const video = await loadClip(move.src);
+      kit.markField(video, `moves.${number}.src`, `moves.${number}.src`);
+      moveById.set(move.id, {...move, video, playSeconds: video.duration - LAST_FRAME_MARGIN_S});
+    }
+    const loopSeconds = stanceVideo.duration - LAST_FRAME_MARGIN_S;
+
+    // 2. The blows in the order their words come, each refused when it could not be seen to land and be taken.
+    const strikeList = listEvents(timeline, kit, "strike").map((strike) => ({start: strike.start, move: moveById.get(strike.target)}));
+    strikeList.forEach(({start, move}, number) => {
+      const takenAt = Math.max(move.hit_at, move.done_at);
+      if (takenAt > move.playSeconds) {
+        throw new Error(`duel_fight: the clip of “${move.id}” is ${Number(move.video.duration.toFixed(2))} seconds long and the blow is `
+                        + `said to be taken at second ${takenAt}: draw it longer or put a smaller number in “Second it has been taken”`);
+      }
+      const next = strikeList[number + 1];
+      const free = (next ? next.start : sceneEnd) - start;
+      if (free < takenAt) {
+        const cut = next ? `“${next.move.id}” starts` : "the scene ends";
+        throw new Error(`duel_fight: the blow “${move.id}” is taken at second ${takenAt} of its clip, and ${cut} after `
+                        + `${Number(free.toFixed(2))} seconds: put ${next ? `“${next.move.id}” on a later word` : "it on an earlier word, or add words after it"}`);
+      }
+    });
+
+    const meter = buildMeter(room, data.names, kit);
+    const nameEventList = listEvents(timeline, kit, "name");
+
+    const drawMoment = (time) => {
+      // 3. Which clip stands on the screen now, and at which of its seconds.
+      const begun = strikeList.filter((strike) => time >= strike.start);
+      const last = begun[begun.length - 1];
+      const since = last ? time - last.start : time;
+      const isStriking = Boolean(last) && since < last.move.playSeconds;
+      const video = isStriking ? last.move.video : stanceVideo;
+      const clipSecond = isStriking ? since : (last ? since - last.move.playSeconds : since) % loopSeconds;
+      videoBySource.forEach((one) => { one.style.visibility = one === video ? "visible" : "hidden"; });
+
+      // 4. The bar: who leads changes when a blow lands, never at its wind-up.
+      const lead = begun.reduce((before, strike) => mix(before, strike.move.lead ?? before,
+                                                        smoothstep(findShare(time, strike.start + strike.move.hit_at, LEAD_SECONDS))), 0);
+      meter.moveKnot(lead);
+      meter.showNames(time, nameEventList);
+      window.duelFightState = {time, moveId: isStriking ? last.move.id : null, clipSecond, lead};
+
+      return seekVideo(video, clipSecond);
+    };
+    kit.onSeek(drawMoment);
+    await drawMoment(0);
+  });
+</script>
+</body>
+</html>

@@ -657,6 +657,28 @@ Actions:
 {"template":"dialogue","header":"Dialogue","web_data":{"characters":[{"id":"mia","name":"Mia","side":"left"},{"id":"sam","name":"Sam","side":"right"}],"lines":[{"id":"q","by":"mia","text":"Why is the site slow on Mondays?"},{"id":"a","by":"sam","text":"Everyone logs in at nine."}]},"animations":[{"animation":1,"events":[{"action":"enter","targets":["mia","sam"]}]},{"animation":2,"events":[{"action":"say","targets":["q"]}]},{"animation":3,"events":[{"action":"say","targets":["a"]}]}]}
 ```
 
+## `duel_fight`
+
+Use for: the imagined what-if fight itself: two fighters drawn in 3D stand ready in a loop, at `strike` the clip of one blow fills the frame from the word that names it, with its own camera, slow motion and dust, then the two stand ready again, and a bar at the top moves towards whoever is ahead once a blow has landed. Tall video only. Needs one clip for the two standing ready and one for each blow (`resource:<file>.mp4`), 9:16, of the invented fighters alone, with no words in it.
+
+`web_data` shape:
+
+```json
+{"required":["names","stance","moves"],"properties":{"names":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","text"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","minLength":1,"maxLength":12}}}},"stance":{"required":["src"],"properties":{"src":{"type":"string","minLength":1}}},"moves":{"type":"array","minItems":1,"maxItems":30,"items":{"required":["id","src","hit_at","done_at"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","minLength":1},"hit_at":{"type":"number","minimum":0,"maximum":60},"done_at":{"type":"number","minimum":0,"maximum":60},"lead":{"type":"number","minimum":-1,"maximum":1}}}}}}
+```
+
+Ids:
+- move: moves[].id
+- fighter: names[].id
+
+Actions:
+- `name` (targets: one fighter id): the named fighter's name comes in at the end of the bar. The bar shows no name before this: put it on the word that first says the name
+- `strike` (targets: one blow id): the named blow's clip fills the frame and plays once from its start, then the two stand ready again. Put it on the word that names the attack. The words after it must last until the clip's `done_at`, or the scene is refused
+
+```json
+{"template":"duel_fight","header":"Duel fight","web_data":{"names":[{"id":"quick","text":"Sparrow"},{"id":"high","text":"Tower"}],"stance":{"src":"sample:footage-clip.mp4"},"moves":[{"id":"jab","src":"sample:screen-recording.mp4","hit_at":0.5,"done_at":1.5,"lead":0.5},{"id":"kick","src":"sample:choose-recording.mp4","hit_at":0.5,"done_at":1.5,"lead":-0.6}]},"animations":[{"animation":1,"events":[{"action":"name","targets":["quick"]}]},{"animation":2,"events":[{"action":"name","targets":["high"]},{"action":"strike","targets":["jab"]}]},{"animation":3,"events":[{"action":"strike","targets":["kick"]}]}]}
+```
+
 ## `duel_files`
 
 Use for: the real facts of each fighter before an imagined fight, in one scene: a page for each, coming in from the right one after the other, with the name in the fighter's colour, one or two real photos that keep their own shape and are never cut, and up to four fact plates (a label and a value) that slide in as they are said; a third page with the closest real test keeps the colour of neither. Tall video only. Needs free photos as the request's pictures (`resource:<file>`). For the two together use `duel_poster`.

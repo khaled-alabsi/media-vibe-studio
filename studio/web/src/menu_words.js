@@ -37,6 +37,7 @@ const TOOL_ACTION_WORDS = {
   duel_poster: {show: "Bring a fighter in", clash: "Set the two against each other", turn: "Turn the poster over",
                 name: "Bring an invented name in", rule: "Bring the rule in", win: "Make one name the winner"},
   duel_rows: {show: "Show the two sides", reveal: "Grow a row's bars"},
+  duel_fight: {name: "Bring a name in", strike: "Strike a blow"},
   duel_strip: {show: "Go to a drawing", label: "Bring the label in", hit: "Land a blow"},
   duel_verdict: {crown: "Show the winner", reason: "Show a reason", turn: "Turn the card", rule: "Show the rule there",
                  result: "Show who wins there"},
