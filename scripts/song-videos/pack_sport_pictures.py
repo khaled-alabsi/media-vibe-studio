@@ -1,0 +1,148 @@
+"""Packs the drawn pictures of a sport film for the song visualizer: the empty places as they are, the athlete cut out of every other picture.
+
+Usage, from the program folder:
+  .venv/bin/python scripts/song-videos/pack_sport_pictures.py <list.json> enlarge   # each picture four times as large, slow, beside the picture as <id>-4x.png
+  .venv/bin/python scripts/song-videos/pack_sport_pictures.py <list.json> pack
+The list is the one `mvs draw` reads. Its part `pack` says what the visualizer takes:
+  {"effect": "nightsprint", "places": ["front-place"], "athletes": ["front-stride"]}
+It writes, into ~/projects/mvs-sp/song_visualizer/:
+  assets/<effect>-<id>.webp     a place whole, an athlete cut out and cropped to the body
+  kit/<effect>-pictures.js      where each cut-out lies in its picture: left, bottom, width and height in shares of it
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import io
+import json
+from pathlib import Path
+
+import cv2
+import numpy as np
+import requests
+from PIL import Image
+
+VISUALIZER = Path.home() / "projects/mvs-sp/song_visualizer"     # where the effects live
+SERVER = "https://models.home.fromvoid.space/v1"                 # the server that cuts out and enlarges
+WIDEST = 2304                                                    # a tall video shows a picture 1920 px high, which is 3360 px wide: larger files bring little
+MARGIN = 6                                                       # free pixels round a cut-out, so its edge never touches the file's edge
+SEEN = 24                                                        # a cover under this (of 255) is dust the model left beside the body
+QUALITY = 90                                                     # WebP: no blocks seen at full size
+WAIT_S = 1800                                                    # one enlargement took over 110 s on the home server
+
+
+def _ask_server(service: str,
+                picture_path: Path) -> Image.Image:
+    """Give me the picture the server makes of this one."""
+
+    with picture_path.open("rb") as picture_file:
+        response = requests.post(url=f"{SERVER}/images/{service}", files={"image": picture_file}, timeout=WAIT_S)
+    response.raise_for_status()
+    is_picture = response.headers.get("content-type", "").startswith("image/")
+    content = response.content if is_picture else base64.b64decode(response.json()["data"][0]["b64_json"])
+
+    return Image.open(io.BytesIO(content))
+
+
+def _load_picture(folder: Path,
+                  picture_id: str) -> Image.Image:
+    """Give me the picture, the enlarged one when there is one, at most `WIDEST` wide."""
+
+    large_path = folder / f"{picture_id}-4x.png"
+    picture = Image.open(large_path if large_path.exists() else folder / f"{picture_id}.png").convert("RGB")
+    if picture.width > WIDEST:
+        picture = picture.resize(size=(WIDEST, round(picture.height * WIDEST / picture.width)), resample=Image.LANCZOS)
+
+    return picture
+
+
+def _load_cover(folder: Path,
+                picture_id: str,
+                size: tuple[int, int]) -> np.ndarray:
+    """Give me how much of each pixel is the athlete, 0 to 255; the server is asked once and its answer kept."""
+
+    cut_path = folder / f"{picture_id}-cut.png"
+    if not cut_path.exists() or cut_path.stat().st_mtime < (folder / f"{picture_id}.png").stat().st_mtime:
+        _ask_server(service="background-removal", picture_path=folder / f"{picture_id}.png").save(cut_path)
+    cover = np.array(Image.open(cut_path).convert("RGBA").getchannel("A").resize(size=size, resample=Image.BICUBIC))
+
+    # only the largest body stays: what stands apart from it is dust or a second thing
+    count, label_array, stats, _ = cv2.connectedComponentsWithStats((cover > SEEN).astype(np.uint8))
+    if count < 2:
+        raise SystemExit(f"STOPPED: nobody was found in {picture_id}")
+    largest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+
+    return np.where(label_array == largest, cover, 0).astype(np.uint8)
+
+
+def _spread_colour(colour: np.ndarray,
+                   cover: np.ndarray) -> np.ndarray:
+    """Give me the picture with the body's own colours laid out past its edge, so no old background shines through a soft edge."""
+
+    share = (cover > 235).astype(np.float32)[..., None]
+    spread = cv2.GaussianBlur(src=colour.astype(np.float32) * share, ksize=(0, 0), sigmaX=6)
+    much = cv2.GaussianBlur(src=share, ksize=(0, 0), sigmaX=6)[..., None]
+    outside = spread / np.maximum(much, 1e-4)
+
+    return np.where(share > 0, colour, np.where(much > 1e-3, outside, 0)).clip(0, 255).astype(np.uint8)
+
+
+def enlarge_pictures(folder: Path,
+                     id_list: list[str]) -> None:
+    """Make every picture four times as wide and as tall, one after the other, and leave out those that have it."""
+
+    for picture_id in id_list:
+        large_path = folder / f"{picture_id}-4x.png"
+        if large_path.exists() and large_path.stat().st_mtime > (folder / f"{picture_id}.png").stat().st_mtime:
+            continue
+        _ask_server(service="upscale", picture_path=folder / f"{picture_id}.png").convert("RGB").save(large_path)
+        print(f"enlarged {picture_id}", flush=True)
+
+
+def pack_pictures(folder: Path,
+                  pack: dict) -> None:
+    """Write the places, the cut-out athletes and the file that says where each lies."""
+
+    effect = pack["effect"]
+    box_dict = {}
+    for picture_id in pack["places"]:
+        _load_picture(folder=folder, picture_id=picture_id).save(VISUALIZER / f"assets/{effect}-{picture_id}.webp", quality=QUALITY)
+    for picture_id in pack["athletes"]:
+        picture = _load_picture(folder=folder, picture_id=picture_id)
+        width, height = picture.size
+        cover = _load_cover(folder=folder, picture_id=picture_id, size=picture.size)
+        row_list, column_list = np.where(cover.max(axis=1) > SEEN)[0], np.where(cover.max(axis=0) > SEEN)[0]
+        left, right = max(0, column_list[0] - MARGIN), min(width, column_list[-1] + 1 + MARGIN)
+        top, bottom = max(0, row_list[0] - MARGIN), min(height, row_list[-1] + 1 + MARGIN)
+        colour = _spread_colour(colour=np.array(picture), cover=cover)
+        body = np.dstack([colour, cover])[top:bottom, left:right]
+        Image.fromarray(body).save(VISUALIZER / f"assets/{effect}-{picture_id}.webp", quality=QUALITY, exact=True)
+        box_dict[picture_id] = [round(float(value), 5) for value in (left / width, 1 - bottom / height, (right - left) / width, (bottom - top) / height)]
+        print(f"packed {picture_id}: {right - left} x {bottom - top}", flush=True)
+
+    lines = ",\n".join(f'  "{picture_id}": {{box: {json.dumps(box)}}}' for picture_id, box in box_dict.items())
+    places = ", ".join(f'"{picture_id}"' for picture_id in pack["places"])
+    text = ("// Written by media-vibe-studio's scripts/song-videos/pack_sport_pictures.py: the empty places, and where each cut-out athlete lies in the picture\n"
+            "// (left, bottom, width and height, in shares of it)\n"
+            f"export const PLACE_LIST = [{places}];\nexport const ATHLETE_DICT = {{\n{lines},\n}};\n")
+    (VISUALIZER / f"kit/{effect}-pictures.js").write_text(data=text, encoding="utf-8")
+
+
+def main() -> None:
+    """Read what is asked and do it."""
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("list_path", type=Path)
+    parser.add_argument("step", choices=["enlarge", "pack"])
+    arguments = parser.parse_args()
+    picture_list = json.loads(arguments.list_path.read_text(encoding="utf-8"))
+    folder, pack = Path(picture_list["ref_dir"]), picture_list["pack"]
+    if arguments.step == "enlarge":
+        enlarge_pictures(folder=folder, id_list=pack["athletes"] + pack["places"])
+    else:
+        pack_pictures(folder=folder, pack=pack)
+
+
+if __name__ == "__main__":
+    main()

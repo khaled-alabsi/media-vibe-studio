@@ -1,5 +1,5 @@
 #!/bin/bash
-# Brings a finished effect to the PC's drawing folder (its kit files, its own pictures `assets/<effect>*`, the shared kit of folded worlds, its scene, and last the page that names it), compares each
+# Brings a finished effect to the PC's drawing folder (its kit files, its own pictures `assets/<effect>*`, the shared kits of folded worlds and of sport films, its scene, and last the page that names it), compares each
 # file on both sides, and then brings the list of videos to draw.
 # The page names every effect, and no video starts while one named scene is missing: a scene the PC lacks, of an effect still in work too, is brought with its files.
 # Usage: bash bring_effect_to_pc.sh <effect>
@@ -20,7 +20,7 @@ done < <(grep -oE 'scenes/[A-Za-z0-9_-]+\.js' visualizer_page.html | sed 's|scen
 
 # 2. Their files, and the page last: a video that starts now must find what the page names
 files=()
-while IFS= read -r file; do files+=("$file"); done < <(find kit -maxdepth 1 -type f \( -name 'foldworld-*.js' -o -name song.js -o -name stage.js \))
+while IFS= read -r file; do files+=("$file"); done < <(find kit -maxdepth 1 -type f \( -name 'foldworld-*.js' -o -name 'sportfilm-*.js' -o -name song.js -o -name stage.js \))
 for name in "${effects[@]}"; do
   while IFS= read -r file; do files+=("$file"); done < <(find kit -maxdepth 1 -type f -name "$name*.js"; find assets -maxdepth 1 -type f -name "$name*")
   files+=("scenes/$name.js")

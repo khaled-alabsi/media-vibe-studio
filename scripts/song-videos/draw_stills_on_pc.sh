@@ -14,13 +14,13 @@ pc_copy="pc:C:/Users/Khale/song-studies"
 node='C:\Users\Khale\song-visualizer\node\node.exe'
 cd "$repo" || exit 1
 
-# 1. Copy what the effect's page loads; a kit file of its own starts with the effect's name, and the kit `foldworld` serves many effects
+# 1. Copy what the effect's page loads; a kit file of its own starts with the effect's name, and the kits `foldworld` and `sportfilm` serve many effects
 ssh -n pc "if not exist $pc_dir\\temp\\$effect mkdir $pc_dir\\temp\\$effect" >/dev/null
 own_files=()
 while IFS= read -r file; do own_files+=("$file"); done < <(find "temp/$effect" -maxdepth 1 -type f \( -name '*.mjs' -o -name '*.js' -o -name '*.html' \) ! -name '*.built.html')
 scp -q "${own_files[@]}" "$pc_copy/temp/$effect/" || exit 1
 kit_files=()
-while IFS= read -r file; do kit_files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f \( -name "$effect*.js" -o -name 'foldworld-*.js' -o -name song.js -o -name stage.js \))
+while IFS= read -r file; do kit_files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f \( -name "$effect*.js" -o -name 'foldworld-*.js' -o -name 'sportfilm-*.js' -o -name song.js -o -name stage.js \))
 [ "${#kit_files[@]}" -gt 0 ] && { scp -q "${kit_files[@]}" "$pc_copy/song_visualizer/kit/" || exit 1; }
 [ -f "song_visualizer/scenes/$effect.js" ] && { scp -q "song_visualizer/scenes/$effect.js" "$pc_copy/song_visualizer/scenes/" || exit 1; }
 asset_files=()      # pictures of the effect's own, such as a cut-out figure
