@@ -3,7 +3,7 @@
 Usage, from the program folder:
   .venv/bin/python scripts/song-videos/upload_songs_to_studio.py list   [--leave-out mirror,swallow-the-sun]
       Prints what is still to come, one line per video: <song> <effect> <long or short> "<title>".
-  .venv/bin/python scripts/song-videos/upload_songs_to_studio.py upload [--leave-out ...] [--count 10]
+  .venv/bin/python scripts/song-videos/upload_songs_to_studio.py upload [--leave-out ...] [--count 10] [--shape long]
       Uploads them in the order of accepted-songs-8k.txt, a song's long video and then its Short, each on the next free song day.
       While one goes up, the PC marks the long video that comes next. A video that fails is named and left for the next run; after
       3 failures one after the other, or at YouTube's first refusal, the uploads end. Then the raw copies go to the home share
@@ -185,6 +185,7 @@ def main() -> None:
     parser.add_argument("action", choices=["list", "upload", "copies"])
     parser.add_argument("--leave-out", default="", help="songs whose finished video is being drawn again, joined by commas")
     parser.add_argument("--count", type=int, help="at most so many videos (default: all)")
+    parser.add_argument("--shape", choices=["long", "short"], help="only the long videos or only the Shorts (default: both)")
     options = parser.parse_args()
 
     if options.action == "list":
@@ -200,7 +201,8 @@ def main() -> None:
         uploaded_count = failed_count = 0
         is_refused = False
         if options.action == "upload":
-            missing_list = _read_missing_videos(left_out_list=options.leave_out.split(","))[:options.count]
+            missing_list = [video for video in _read_missing_videos(left_out_list=options.leave_out.split(","))
+                            if options.shape in (None, video["shape"])][:options.count]
             print(f"{len(missing_list)} videos to upload", flush=True)
             uploaded_count, failed_count, is_refused = upload_row(missing_list=missing_list)
             refusal_note = "YouTube refuses more today" if is_refused else "YouTube refused none"
