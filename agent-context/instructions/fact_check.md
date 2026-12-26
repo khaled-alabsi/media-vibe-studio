@@ -46,6 +46,16 @@ tickets"). A small word of the paragraphs that the animation drops ("partly", "a
   led there ("she had dinner with nine nurses"), it is the same fault. A place the sources give for something else, not
   for that event, is a `wrong_fact` and `major`. An offer answered with "said yes" or "said no" instead of "accepted"
   or "rejected" is `other` and `major`.
+- **Read each sentence with all later ones covered, before you read the script as a whole.** After each one, write what a
+  listener who knows nothing of the subject now believes happened: who, where, when, and what this sentence means in
+  other words. Use only the sentences up to here, never your own knowledge of the subject and never a later sentence. A sentence whose
+  meaning you can write only with a later one, or only as a guess, is an `unclear_step` and `major`, also when the very next sentence
+  begins to explain it, and also when it is grammatically fine. Stop above all at a line that says what a story meant before the story is told
+  ("had to learn to sleep", "found a second family", "paid for it"): ask "how so, what happened?", and refuse it when nothing
+  before it answers. The `fix` says what happened, from the sources, in place of the line.
+- **Hear the script as one person talking.** Read it aloud in one go and mark each place where a person telling this to
+  a friend would have said something in between: who this is, why he does that now, what he said yes to. Such a place is a
+  `missing_step` and `major`. So are three short sentences in a row that each only name the next thing that happened.
 - **Ask what a played recording gives the viewer.** A recording of a person's own words must say a belief, a lesson or
   a turning point the viewer can take away, and follow from what was just told. A friendly remark or an anecdote with
   no point is `other` and `major`, and the `fix` names a passage of the same recording that says something.

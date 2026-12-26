@@ -172,7 +172,11 @@ when it is relevant to your work. The constitution's opening says what this file
   from the research before the first spoken sentence, never after. It came back a seventh time inside a link marked `cause` ("The
   boy's parents went to the police. So his mother suggested America."), which the checker had passed: the step between stood in the
   research note, everybody who had read the note supplied it, and the owner heard "no relationship". A word budget takes such a
-  step out first. After each cut, read every "so" with the line before it to somebody who has not read the note.
+  step out first. After each cut, read every "so" with the line before it to somebody who has not read the note. It came back an
+  eighth time in an opening: "The actor behind him had to learn to laugh" stood there as the surprising fact, three scenes before the
+  story that explains it, and six drafts of short sentences had passed the checker with 0 broken rules. The checker had read the whole
+  script and its links first, so it knew what the line meant. Give the checker the bare spoken words first and nothing else, and
+  read an opening line as somebody who has heard only that line.
 - A bare event slips through a script that was checked sentence by sentence: "he had dinner with twelve soldiers"
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write
@@ -355,7 +359,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - A design named after one thing (a sea, a train, a storm) uses that thing for every change of photo, since each tool of the design was
   built around it: a singer Short had a wave in scene after scene, every scene passed its own check, and the owner asked what the waves
   mean and why there are so many. Before the first tool of a new design is built, count over the whole planned video how often its main
-  thing moves, and write what it means each time; after the build, look at the video once for that thing alone.
+  thing moves, and write what it means each time; after the build, look at the video once for that thing alone. It came back in a
+  night train design: a boring picture between the photos was answered with a prettier one that changed each time (the train in four
+  countries), and the owner asked again what it means. When he asks what a picture between two photos means, take the picture out,
+  never make it more varied.
 - A design grown from the picture in one song's title passes every check of its scenes and still tells of the wrong person: an activist's
   video lay on a beach because his best-known song is about a harbour. The waves were mended first, a whole build and a second
   hand-over, and only then the owner said that the design itself does not fit. When he asks what a main thing of a design means,

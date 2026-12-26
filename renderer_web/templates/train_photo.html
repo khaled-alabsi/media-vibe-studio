@@ -41,7 +41,7 @@
     const photoList = [];
     for (const photo of data.photos) {
       const station = await loadStation({kit, data, source: photo.src, toolName: "train_photo", photoName: `the photo ${photo.id}`, width: FRAME_W, height: FRAME_H});
-      photoList.push({...photo, station, start: 0, captionAt: Infinity, ride: null});
+      photoList.push({...photo, station, start: 0, captionAt: Infinity});
     }
     const photoById = new Map(photoList.map((photo) => [photo.id, photo]));
     for (const event of timeline.events) {
@@ -81,7 +81,7 @@
       if (wet > 0) {
         drawDrops(context, drops, wet, time);
       }
-      drawGlass(context, FRAME_W, FRAME_H, time, [1, 1, 1].map((lit) => lit * (state.number > 0 ? 1 : state.came)));
+      drawGlass(context, FRAME_W, FRAME_H, time, [state.lit, state.lit, state.lit]);
       for (const one of stopList.filter((other) => other.sign)) {
         placeSign(one.sign, {...one.signBox, come: findShare(time, one.captionAt, SIGN_COME_SECONDS),
                              go: one.end < sceneEnd ? findShare(time, one.end - SIGN_GO_SECONDS, SIGN_GO_SECONDS) : 0, width: FRAME_W});

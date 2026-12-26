@@ -51,6 +51,9 @@ right. He should never have to repeat himself.
      shelf) and lose nothing. Never save it by explaining more in the message to the owner or in the spoken words.
   ❌ An old house at night whose lit windows show an actress's roles as shadows, and whose one dark window stands for her mother:
   the viewer sees a house, and only the plan knows whose window it is.
+- The design's own thing alone (a train riding past, an empty road) never fills the change from one photo to the next: photo follows
+  photo directly, and the thing is seen by itself at most once in a video after the opening, where its meaning is plain (constitution
+  rule 37). Build no tool that shows it before every photo, whatever variety it has.
 - A scene that fills the whole frame with its own design prints no headline of its own and has no empty slide before its
   first picture.
 - A number says what it counts. A label never overlaps another or runs off the frame.

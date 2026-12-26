@@ -153,26 +153,22 @@
           {
             "id": "frame-2",
             "src": "resource:template-s03-journey-2.jpg",
-            "ride": "valley",
             "caption": "Place"
           },
           {
             "id": "frame-3",
             "src": "resource:template-s03-journey-3.jpg",
-            "ride": "river",
             "caption": "Place"
           },
           {
             "id": "frame-4",
             "src": "resource:template-s03-journey-4.jpg",
-            "ride": "city",
             "caption": "Place"
           },
           {
             "id": "frame-5",
             "src": "resource:template-s03-journey-5.jpg",
             "year": 1900,
-            "ride": "palms",
             "caption": "Place"
           }
         ]

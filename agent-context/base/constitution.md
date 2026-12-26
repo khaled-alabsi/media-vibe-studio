@@ -360,7 +360,11 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     scene plan, beside each effect (a wave, a storm, a flash), what it says of the story at that word, and leave it out where you can
     write nothing; it is never the way every photo changes to the next. Water, wind, fire and snow leave their trace on what they
     touch: a wave runs back and leaves dark wet sand. The owner, of a wave at every change of photo: "I don't understand the waves /
-    And why so much / Where is the sand and sand effects after a wave".
+    And why so much / Where is the sand and sand effects after a wave". A picture that shows only the design's own thing (a train
+    riding past, an empty road) stands between two photos at most once in a video, at the moment whose meaning a viewer reads off it
+    without being told, such as the death. Another look of the same thing each time (another country, another light) is the same
+    picture again. The owner, of a train between the photos: "if you show it maybe one, that would be enough", and "it's hard to know
+    why you showing that between scenes".
 
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:

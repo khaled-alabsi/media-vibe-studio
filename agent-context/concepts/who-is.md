@@ -333,7 +333,9 @@ before building the video because this mistake happen all the time ... It seems 
 before looked at single sentences. You look at the whole.
 
 **1. Read it as a viewer.** Read all the spoken words once, aloud and without stopping. Mark each place where you ask "why
-do you tell me this now?" or could stop watching.
+do you tell me this now?" or could stop watching. Then read them again one sentence at a time, the later ones covered, and write
+beside each what somebody who never heard of this person now believes happened. Where you need a later sentence or the research
+note for that, the words are missing it: say what happened first, and what it meant after.
 
 **2. Go through the checklist**, and write each answer down:
 
@@ -500,6 +502,12 @@ you found: the scene, the old words, what was wrong, the new words.
   person's name and one line of who they are, never on a question that asks who and never on a filler such as "Here
   is his story". **Why:** an opening said "before
   he played Batman's butler", part 2 said it again, and the owner: "You fucked up the introductory".
+- Tell the surprising fact of the opening as the thing that happened, never as a line that sums it up (`script.md`, "Never sum up a
+  story in a line before you have told it"): first what the person was until then, then what they did or said, and where. Two or
+  three sentences hold it. ❌ "Captain Hale never gives up. The actress behind her had to learn to shout." ✅ "Captain Hale shouts her
+  crew through every storm. But the actress who played her, Nora Lind, had only ever sung in a church choir, and on her first day
+  nobody on the set could hear her." When the fact needs more than that to be understood, it is too long for the opening: take
+  another fact, and tell this one in its own scene.
 - The first scene holds the best-known role, the surprising fact and the person's name, and nothing more: their dates and their other
   roles go to part 2. A long style says in its own file what its introduction adds to these three. The owner: "Specially the first scene, where too much talking in one scene." A reviewer
   refuses a first scene with more than that as `major`.
@@ -998,9 +1006,19 @@ you found: the scene, the old words, what was wrong, the new words.
 
 ## Words rule check
 
-- **First say where you would stop watching.** Before you open any rule file, read the spoken words once, as a viewer
-  with a thumb on the screen. Write each place where you would swipe away and why, each as one `broken` line. Then read
-  the rules.
+- **First read the spoken words one sentence at a time, with everything after it covered, and write what you understood.** Do
+  this before you open any rule file, the research note or the script file's own lines (`THREAD:`, `TURN:`, `LEFT OPEN:`, the links): the
+  one who sends you gives you the bare spoken words for it. Write one line for each sentence, in this order: what a listener
+  who never heard of this person now believes happened; what they ask at that moment; and, once you have uncovered the next
+  sentence, whether it answers that question. Write `broken` beside each sentence
+  - whose meaning you had to guess, or could write only from a later sentence, the opening's lines above all;
+  - that says what a story meant before it was told ("had to learn to laugh");
+  - after which the next sentence speaks of something else than what you were asking, so that you feel a jump;
+  - that a person telling this to a friend would have led to with a few more words.
+  Never clear such a line later because the rules, the links or the research note explain it: the listener has none of them.
+  This table opens `words-rule-check.md`, and a check without it does not count.
+- **Then say where you would stop watching.** Write each place where you would swipe away and why, each as one `broken` line. Then
+  read the rules.
 - Refuse as `major`: a `PEAK:` line that does not name the highest ranked event, or that event told as a summary; an
   outcome said before its choice; a script with no `IF:` line; a scene whose sentences could change order; a second
   praise of the person; and, in a script file that names no link kinds, three lines in a row where the same person only
@@ -1117,7 +1135,9 @@ touches, look at those scenes, and send the video.
   said"), a co-star the words do not name (a kiss in a film) at words of the subject's own marriage or children, and a caption
   over lettering in the photo.
 - Refuse as `major` a sweep, a flash or another effect the constitution allows once that is seen twice (rule 37): count it on the
-  stills of the whole video.
+  stills of the whole video. Mark every still that shows neither a photo of the story nor the thing its sentence names, only the
+  design's own thing (a train, a road, a sea), write beside it what a viewer who was told nothing takes it for at that word, and send
+  back each one with no answer, and every one after the first between two photos.
 - Refuse as `major` a video whose special design runs through all of it (constitution rule 44, step 5): write beside each scene
   "design" or "full screen", and send the scene plan back when no full screen photos stand between the opening and the quote, or
   when a later scene in the design has no moment that asks for it.

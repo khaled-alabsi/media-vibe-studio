@@ -84,7 +84,7 @@
     const main = {id: "main", field: "src", sourceField: "src", station: await loadFarewellStation(data.src, "the photo"), start: RIDE_SECONDS, ride: await loadFilm("tunnel")};
     const photoList = [];
     for (const [number, photo] of (data.photos || []).entries()) {
-      photoList.push({...photo, field: `photos.${number}`, sourceField: `photos.${number}.src`, station: await loadFarewellStation(photo.src, `the photo ${photo.id}`), start: Infinity, ride: null});
+      photoList.push({...photo, field: `photos.${number}`, sourceField: `photos.${number}.src`, station: await loadFarewellStation(photo.src, `the photo ${photo.id}`), start: Infinity});
     }
 
     // 2. The words: the name, the years, the place, each on one line between the side margins.
@@ -161,7 +161,7 @@
         context.fillStyle = dark;
         context.fillRect(0, lightHeight, FRAME_W, FRAME_H - lightHeight);
       }
-      const lampList = [0, 1, 2].map((lamp) => state.inside * (remember ? 1 - smoothstep(findShare(time, remember.start + remember.duration * LAMP_STEP_SHARE * lamp, LAMP_SECONDS)) : 1));
+      const lampList = [0, 1, 2].map((lamp) => state.lit * (remember ? 1 - smoothstep(findShare(time, remember.start + remember.duration * LAMP_STEP_SHARE * lamp, LAMP_SECONDS)) : 1));
       drawGlass(context, FRAME_W, FRAME_H, time, lampList);
       const setShown = (element, share) => {
         element.style.visibility = share > 0 ? "visible" : "hidden";

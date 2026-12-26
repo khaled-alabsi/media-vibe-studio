@@ -96,6 +96,19 @@ You have no tools. Everything you need is in the message.
   them, her father made a tent." ✅ "The family had lost its roof, so the fishermen of the harbour gave them old sails to
   cover it. From one of them, her father made a tent." The owner, of such a "somebody": "Why someone will send someone a
   box?"
+- **Never sum up a story in a line before you have told it.** A short line that says what a story meant ("had to learn
+  to laugh", "found a second family", "paid a high price") is plain to you, who know the story, and a riddle to a listener
+  who does not: they ask what happened to that person, and when. Say what happened instead: who the person was until then,
+  where they were, and what they did or said. The meaning may come after it, once the listener can check it. This holds above all for
+  the opening, where nothing has been told yet. ❌ "The pilot behind the record had to learn to sleep." ✅ "The pilot
+  behind the record flew only at night, for nine years. Back home she lay awake until morning, and a doctor had to teach
+  her how to fall asleep." The owner, of an opening line of the first kind: "I couldn't understand what you mean in that
+  ... just like throwing word without a context". *Ask* of each sentence, with everything after it covered: what happened,
+  to whom, where and when? When the answer stands only in a later sentence, or only in your sources, say it here or move
+  the sentence behind it.
+- **When the words are too many, take out an event, never the words that lead to the next one.** Sentences cut to their
+  shortest form one after the other ("She signed. She left. The others laughed.") are thrown facts again, each correct
+  and none told. Fewer events, each led to in whole sentences, always beat all of them in short ones.
 - **Tell a story the viewer wants to follow, never a list of true facts.** A video of a person, a place or a thing
   keeps the viewer by people they follow: name them, say what they want or have, and what stands in the way. Tell each
   scene as a moment with a place, a time and people in it, and end it on what is still open for them, so the next scene

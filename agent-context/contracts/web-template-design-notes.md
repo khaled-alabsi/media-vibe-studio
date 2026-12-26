@@ -737,8 +737,6 @@
 ## `train_life`
 
 - One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it.
-- The ride covers the last two seconds before each `show`. End the sentence before with a `hold` of about 1 second, so the train is seen in the pause and not over words about the photo.
-- No country comes twice in a video: when a life goes on two of these scenes, name every `ride` of the second one, and take none the first one showed.
 - Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the station a `caption` instead. A photo taken in another year than its event is not shown with that event.
 - No sign ever hangs over a face: a portrait so close that no height is free is refused, so cut such a photo wider round the person.
 - An event the voice stays on for more than about 8 seconds is told as two events with two photos.

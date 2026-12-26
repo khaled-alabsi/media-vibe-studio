@@ -8,18 +8,16 @@
 </head>
 <body>
 <!-- A life as one journey by night train: every event is a station whose photo fills the window in its lamp's light, its year on an enamel
-     sign that hangs from the platform's roof, its place on a second one under it. Between two stations the train itself is seen on its
-     way, each time through another country. -->
+     sign that hangs from the platform's roof, its place on a second one under it. The next photo comes over it in the light of the next lamp. -->
 <div id="stage"><div id="room"><canvas id="photoCanvas"></canvas></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/photo_camera_kit.js"></script>
 <script src="../kit/train_kit.js"></script>
 <script>
-  // data: {frames: [{id, src, year, caption, ride}]}, in time order.
-  // events: show (one frame: the train arrives at its station), caption (one frame: its second sign runs in).
-  const {ARRIVE_SECONDS, RIDE_SECONDS, SIGN_COME_SECONDS, SIGN_GO_SECONDS, findShare, loadStation, findFaceBoxes, makeJourney, loadRides, drawGlass, makeSign, placeSign,
-         findFreeTop, loadLetters} = TrainKit;
+  // data: {frames: [{id, src, year, caption}]}, in time order.
+  // events: show (one frame: its photo comes in the light of its lamp), caption (one frame: its second sign runs in).
+  const {ARRIVE_SECONDS, SIGN_COME_SECONDS, SIGN_GO_SECONDS, findShare, loadStation, findFaceBoxes, makeJourney, drawGlass, makeSign, placeSign, findFreeTop, loadLetters} = TrainKit;
   const YEAR_PX = 150;                     // the letters of the year's sign ...
   const CAPTION_PX = 104;                  // ... and of the place's sign under it
   const SIGN_TOP_PX = 132;                 // the upper sign hangs here, over the photo's upper edge, as a year stands on every time line
@@ -44,7 +42,7 @@
     const frameList = [];
     for (const [number, frame] of data.frames.entries()) {
       const station = await loadStation({kit, data, source: frame.src, toolName: "train_life", photoName: `the photo ${frame.id}`, width: FRAME_W, height: FRAME_H});
-      frameList.push({...frame, number, station, rideName: frame.ride || null, start: number === 0 ? 0 : Infinity, yearAt: Infinity, captionAt: Infinity});
+      frameList.push({...frame, number, station, start: number === 0 ? 0 : Infinity, yearAt: Infinity, captionAt: Infinity});
     }
     const frameById = new Map(frameList.map((frame) => [frame.id, frame]));
     for (const event of timeline.events) {
@@ -58,11 +56,7 @@
       }
     }
     const stopList = frameList.filter((frame) => frame.start < sceneEnd).sort((one, other) => one.start - other.start);
-    await loadRides(stopList, (stop, number) => number > 0);
-    if (stopList[0].ride) {
-      stopList[0].start = RIDE_SECONDS;                          // the scene opens on the train
-    }
-    for (const stop of stopList.filter((one) => one.start > 0)) {    // no sign runs in while the train still rides to its station
+    for (const stop of stopList.filter((one) => one.start > 0)) {    // no sign runs in before its photo's light
       stop.yearAt = Math.max(stop.yearAt, stop.start + YEAR_AFTER_SECONDS);
       stop.captionAt = Math.max(stop.captionAt, stop.start + YEAR_AFTER_SECONDS);
     }
@@ -71,7 +65,7 @@
     // 2. The signs of each station: under the frame's upper edge, or low in it where a face stands there.
     for (const stop of stopList) {
       const field = `frames.${stop.number}`;
-      stop.goAt = stop.leave < Infinity ? stop.leave : stop.end < sceneEnd ? stop.end - SIGN_GO_SECONDS : Infinity;
+      stop.goAt = stop.end < sceneEnd ? stop.end - SIGN_GO_SECONDS : Infinity;
       stop.signList = [["year", stop.year === undefined || stop.year === null ? "" : String(stop.year), YEAR_PX, stop.yearAt], ["caption", stop.caption || "", CAPTION_PX, stop.captionAt]]
         .filter(([, text, , at]) => text && at < stop.goAt && at < sceneEnd)
         .map(([key, text, sizePx, at]) => {
@@ -102,8 +96,7 @@
     // 3. One moment.
     const drawMoment = async (time) => {
       const state = await journey.draw(time);
-      const lampShare = state.number > 0 || stopList[0].ride ? state.inside : state.came;
-      drawGlass(context, FRAME_W, FRAME_H, time, [lampShare, lampShare, lampShare]);    // the lamps are mirrored in the window only, never in the open country
+      drawGlass(context, FRAME_W, FRAME_H, time, [state.lit, state.lit, state.lit]);
       for (const stop of stopList) {
         for (const sign of stop.signList) {
           placeSign(sign.element, {...sign.box, come: findShare(time, sign.at, SIGN_COME_SECONDS), go: findShare(time, stop.goAt, SIGN_GO_SECONDS), width: FRAME_W});
@@ -113,16 +106,16 @@
       const field = `frames.${shown.number}`;
       kit.markField(canvas, field, `${field}.src`);
       // what a test or a reviewer reads off the page
-      window.trainLifeState = {time, frameId: state.stop ? state.stop.id : null, rideName: state.rideName, came: state.came, left: state.left, clear: state.clear,
+      window.trainLifeState = {time, frameId: state.stop ? state.stop.id : null, under: state.under, came: state.came, clear: state.clear,
                                signList: shown.signList.filter((sign) => time >= sign.at + SIGN_COME_SECONDS && time < shown.goAt)
                                  .map((sign) => ({text: sign.text, left: sign.box.left, top: sign.box.top, right: sign.box.left + sign.width, bottom: sign.box.top + sign.height})),
                                faceBoxList: state.place ? findFaceBoxes(shown.station.faceList, state.place) : [],
-                               stopList: stopList.map((stop) => ({id: stop.id, start: stop.start, leave: Number.isFinite(stop.leave) ? stop.leave : null, ride: stop.ride ? stop.ride.name : null})),
+                               stopList: stopList.map((stop) => ({id: stop.id, start: stop.start})),
                                frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.onSeek(drawMoment);
     await drawMoment(0);
-    console.log(`train_life: ${stopList.map((stop) => `${stop.id} at ${stop.start.toFixed(2)} s${stop.ride ? ` (${stop.ride.name})` : ""}`).join(", ")}`);
+    console.log(`train_life: ${stopList.map((stop) => `${stop.id} at ${stop.start.toFixed(2)} s`).join(", ")}`);
 
     // 4. The layout report looks at each station once its photo is clear and its signs hang.
     for (const event of timeline.events) {

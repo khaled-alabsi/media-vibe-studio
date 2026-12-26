@@ -1,12 +1,11 @@
 // The night train, for the tools of its look (`train_roles`, `train_photo`, `train_life`, `train_quote`, `train_farewell`): the filmed
-// train between two stations, a photo as the station outside the window that a passing lamp lights, raindrops on the glass, the
+// train, a photo as the station outside the window that a passing lamp lights, raindrops on the glass, the
 // carriage's ceiling lamps mirrored in it, and the enamel signs. The films lie in assets/night-train/ and are drawn by
 // scripts/night-train/; every picture of them is a key picture, so a page can stand at any second.
 (function () {
   const FULL_TURN = Math.PI * 2;
   const FILM_FOLDER = "../../assets/night-train/";
   const FILM_RATE = 30;
-  const RIDE_LIST = ["mills", "valley", "river", "palms", "city", "desert", "snow"];   // the countries between two stations; `tunnel` stands only before a death
   const LOAD_LIMIT_MS = 20000;
   const SEEK_LIMIT_MS = 5000;
   const SIGN_FACE = "Limelight";
@@ -15,9 +14,7 @@
   const NIGHT = "#060a16";
   const COME_SECONDS = 1.1;                // the station's light crosses the window in this long ...
   const ARRIVE_SECONDS = 1.7;              // ... and the glass is clear after this
-  const LEAVE_SECONDS = 0.75;              // the light stays behind in this long when the train goes on
-  const RIDE_SECONDS = 1.9;                // from the moment the train leaves to the next station's light
-  const LEAST_STAY_SECONDS = 2.5;          // a photo stands at least this long before the train leaves it
+  const RIDE_SECONDS = 1.9;                // the train is seen this long before the first photo's light
   const SIGN_COME_SECONDS = 1.1;
   const SIGN_GO_SECONDS = 0.8;
   const LIGHT_EDGE_PX = 240;               // the soft edge of the station's light
@@ -246,28 +243,27 @@
                                                                      right: place.left + (face.x + face.w) * place.width, bottom: place.top + (face.y + face.h) * place.height}));
 
   // Draw one station over what already stands on the canvas: its light crosses the window from right to left as it comes (`came`, 0 to
-  // 1) while the glass clears (`clear`), and once more as it stays behind (`left`). `layer` is a canvas of the frame's size to work on.
-  function drawStation(context, layer, station, {place, came, clear, left}, width, height) {
+  // 1) while the glass clears (`clear`). `layer` is a canvas of the frame's size to work on.
+  function drawStation(context, layer, station, {place, came, clear}, width, height) {
     const {canvas, context: own} = layer;
     own.globalCompositeOperation = "source-over";
     own.clearRect(0, 0, width, height);
     own.filter = clear < 1 ? `blur(${(ARRIVE_BLUR_PX * (1 - clear)).toFixed(2)}px)` : "none";
     own.drawImage(station.image, place.left, place.top, place.width, place.height);
     own.filter = "none";
-    if (came < 1 || left > 0) {
-      const edge = mix(width + LIGHT_EDGE_PX, -LIGHT_EDGE_PX, left > 0 ? left : came);
+    if (came < 1) {
+      const edge = mix(width + LIGHT_EDGE_PX, -LIGHT_EDGE_PX, came);
       const mask = own.createLinearGradient(edge - LIGHT_EDGE_PX / 2, 0, edge + LIGHT_EDGE_PX / 2, 0);
-      mask.addColorStop(0, left > 0 ? "#000" : "rgba(0,0,0,0)");
-      mask.addColorStop(1, left > 0 ? "rgba(0,0,0,0)" : "#000");
+      mask.addColorStop(0, "rgba(0,0,0,0)");
+      mask.addColorStop(1, "#000");
       own.globalCompositeOperation = "destination-in";
       own.fillStyle = mask;
       own.fillRect(0, 0, width, height);
     }
     context.drawImage(canvas, 0, 0);
-    // the platform's lamp that brings the light, or takes it along
-    const passed = left > 0 ? left : came;
-    if (passed > 0 && passed < 1) {
-      const [x, y] = [mix(width + 420, -420, passed), height * 0.219];
+    // the platform's lamp that brings the light
+    if (came > 0 && came < 1) {
+      const [x, y] = [mix(width + 420, -420, came), height * 0.219];
       const lamp = context.createRadialGradient(x, y, 0, x, y, 760);
       [[0, "rgba(255,238,200,0.95)"], [0.07, "rgba(255,214,140,0.62)"], [0.35, "rgba(255,176,84,0.2)"], [1, "rgba(255,160,70,0)"]].forEach(([at, colour]) => lamp.addColorStop(at, colour));
       context.save();
@@ -278,43 +274,28 @@
     }
   }
 
-  // The journey past the stations of a scene. Each stop is {station, start} in time order, with `ride`, a film, where the train is seen on
-  // its way to it: the stop before then leaves RIDE_SECONDS earlier. A stop with no `ride` follows the one before directly, in the light
-  // of the next lamp. A first stop with a `ride` opens the scene on the train. The answer's `draw(time)` brings the films to their
-  // pictures, draws the moment, and tells which stop stands there.
+  // The journey past the stations of a scene. Each stop is {station, start} in time order and follows the one before directly, in the light
+  // of the next lamp. The first stop may have a `ride`, a film: the scene then opens on the train until that stop's start. No train is seen
+  // between two photos, since a viewer asks there what it means; only `train_farewell` gives a ride. The answer's `draw(time)` brings the
+  // film to its picture, draws the moment, and tells which stop stands there.
   function makeJourney({context, width, height, stopList, sceneEnd}) {
     const layer = makeLayer(width, height);
+    const [first] = stopList;
     stopList.forEach((stop, number) => {
-      const next = stopList[number + 1];
-      if (next?.ride && next.start - RIDE_SECONDS - stop.start < LEAST_STAY_SECONDS) {
-        next.ride = null;                  // a photo seen this shortly is not left for a ride: the next one follows it directly
-      }
-      stop.leave = next?.ride ? next.start - RIDE_SECONDS : Infinity;
-      stop.end = next ? next.start : sceneEnd;
-      stop.rideStart = stop.ride ? (number > 0 ? stopList[number - 1].leave : stop.start - RIDE_SECONDS) : null;
+      stop.end = stopList[number + 1]?.start ?? sceneEnd;
     });
     const findState = (time) => {
       const number = stopList.reduce((found, stop, index) => (stop.start <= time ? index : found), -1);
       const stop = stopList[number] || null;
-      const share = stop ? findShare(time, stop.start, Math.max(0.1, Math.min(stop.leave + LEAVE_SECONDS, stop.end + COME_SECONDS) - stop.start)) : 0;
-      const left = stop ? smoothstep(findShare(time, stop.leave, LEAVE_SECONDS)) : 0;
+      const share = stop ? findShare(time, stop.start, Math.max(0.1, stop.end + COME_SECONDS - stop.start)) : 0;
 
-      return {number, stop, next: stopList[number + 1] || null, came: stop ? smoothstep(findShare(time, stop.start, COME_SECONDS)) : 0, left,
+      return {number, stop, came: stop ? smoothstep(findShare(time, stop.start, COME_SECONDS)) : 0,
               clear: stop ? smoothstep(findShare(time, stop.start + 0.25, ARRIVE_SECONDS - 0.25)) : 0, place: stop ? stop.station.findPlace(share) : null};
     };
-    // the stop whose film is seen now: the next one's when the train has left, this one's while its light still comes in
-    const findRidden = ({stop, next, came, left}) => {
-      if (!stop || left > 0) {
-        return next?.ride ? next : null;
-      }
-
-      return came < 1 && stop.ride ? stop : null;
-    };
-    const drawUnder = (state, ridden, time) => {
-      const before = stopList[state.number - 1];
-      if (ridden) {
-        drawFilm(context, ridden.ride, width, height);
-      } else if (state.came < 1 && before && before.leave === Infinity) {
+    const drawUnder = (before, isRiding, time) => {
+      if (isRiding) {
+        drawFilm(context, first.ride, width, height);
+      } else if (before) {
         const place = before.station.findPlace(1);
         context.drawImage(before.station.image, place.left, place.top, place.width, place.height);
       } else {
@@ -326,32 +307,24 @@
       findState,
       async draw(time) {
         const state = findState(time);
-        const ridden = findRidden(state);
-        if (ridden) {
-          await seekFilm(ridden.ride, time - ridden.rideStart);
+        const isRiding = Boolean(first.ride) && state.number <= 0 && state.came < 1;
+        const before = state.came < 1 ? stopList[state.number - 1] : undefined;
+        if (isRiding) {
+          await seekFilm(first.ride, time - (first.start - RIDE_SECONDS));
         }
         context.setTransform(1, 0, 0, 1, 0, 0);
         context.globalAlpha = 1;
         context.globalCompositeOperation = "source-over";
-        if (state.came < 1 || state.left > 0) {
-          drawUnder(state, ridden, time);
+        if (state.came < 1) {
+          drawUnder(before, isRiding, time);
         }
         if (state.stop) {
           drawStation(context, layer, state.stop.station, state, width, height);
         }
 
-        return {...state, rideName: ridden ? ridden.ride.name : null, inside: state.stop ? state.came * (1 - state.left) : 0};
+        // `lit`: how far the carriage's lamps are mirrored in the window; they come with the first photo and stay
+        return {...state, under: before?.id ?? null, rideName: isRiding ? first.ride.name : null, lit: state.number > 0 ? 1 : state.came};
       }};
-  }
-
-  // Choose a film for each stop that needs one: the one it names, else the next of the list no stop of the scene uses.
-  async function loadRides(stopList, needsRide) {
-    const usedList = stopList.map((stop) => stop.rideName).filter(Boolean);
-    const freeList = RIDE_LIST.filter((name) => !usedList.includes(name));
-    for (const [number, stop] of stopList.entries()) {
-      const name = stop.rideName || (needsRide(stop, number) ? freeList.shift() : null);
-      stop.ride = name ? await loadFilm(name) : null;
-    }
   }
 
   // ---- the enamel signs
@@ -389,7 +362,7 @@
     await Promise.all([document.fonts.load(`100px "${SIGN_FACE}"`), document.fonts.load(`700 100px "${QUOTE_FACE}"`)]);
   }
 
-  window.TrainKit = {RIDE_LIST, FILM_RATE, SIGN_FACE, QUOTE_FACE, CREAM, NIGHT, COME_SECONDS, ARRIVE_SECONDS, LEAVE_SECONDS, RIDE_SECONDS, SIGN_COME_SECONDS, SIGN_GO_SECONDS, REST_MIDDLE,
+  window.TrainKit = {FILM_RATE, SIGN_FACE, QUOTE_FACE, CREAM, NIGHT, COME_SECONDS, ARRIVE_SECONDS, RIDE_SECONDS, SIGN_COME_SECONDS, SIGN_GO_SECONDS, REST_MIDDLE,
                      clamp, mix, findShare, smoothstep, settle, hasten, makeLayer, loadPicture, listFaces, loadFilm, findPicture, seekFilm, drawFilm, drawNight, makeDrops, drawDrops,
-                     drawGlass, loadStation, findFaceBoxes, drawStation, makeJourney, loadRides, makeSign, placeSign, findFreeTop, loadLetters};
+                     drawGlass, loadStation, findFaceBoxes, drawStation, makeJourney, makeSign, placeSign, findFreeTop, loadLetters};
 })();

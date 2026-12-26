@@ -1,6 +1,6 @@
 """The night train look's web templates (`train_roles`, `train_photo`, `train_life`, `train_quote`, `train_farewell`), read off the drawn
-pages: a station's signs stand inside the frame, over no face and never before their photo, no country comes twice in a scene, the words of
-a quote stand on the ticket, and the farewell's name stands in the dark. The contract cases need no page."""
+pages: a station's signs stand inside the frame, no train rides between two photos of a journey, the words of a quote stand on the ticket,
+and the farewell's name stands in the dark. The contract cases need no page."""
 
 import tempfile
 from functools import lru_cache
@@ -16,7 +16,6 @@ from models.validation_report import ValidationReport
 from services import web_template_contract_service
 
 TRAIN_TOOL_LIST = ["train_roles", "train_photo", "train_life", "train_quote", "train_farewell"]
-RIDE_LIST = ["mills", "valley", "river", "palms", "city", "desert", "snow"]
 SIDE_MARGIN = 120                                              # what a phone's player cuts off each side of a tall video (constitution rule 8)
 LOWEST_LINE = 1500                                             # and the subtitles' and buttons' room starts here
 FILM_FOLDER = config.PLAYBOOK_ROOT / "assets" / "night-train"
@@ -62,23 +61,27 @@ def test_each_train_contract_and_its_example_hold_together():
 
 
 def test_every_film_the_train_pages_open_is_in_the_program():
-    name_list = [*RIDE_LIST, "tunnel", "carriage", "front"]
+    name_list = ["tunnel", "carriage", "front"]
     missing_list = [name for name in name_list if not (FILM_FOLDER / f"{name}.mp4").is_file()]
-    harness.check("each country, the tunnel and the carriage has its film", missing_list == [], str(missing_list))
+    harness.check("the tunnel and the carriage each have their film", missing_list == [], str(missing_list))
 
 
-def test_no_sign_runs_in_before_its_photo_is_there_defect():
-    # Defect: a caption spoken while the train still rode to its station ran in over the train, before the photo was there.
-    # Fix: a station's signs wait for its light.
-    data = {"frames": [{"id": "start", "src": _write_photo(1200, 2000), "year": 1958, "caption": "Lisbon", "ride": "mills"},
-                       {"id": "later", "src": _write_photo(1200, 1900), "year": 1972, "caption": "Rome"}]}
+def test_no_train_rides_between_the_photos_of_a_journey_defect():
+    # Defect: the train was seen riding through a new country before each photo, and the viewer asked what it means there.
+    # Fix: a journey's photos follow each other directly in the light of the next lamp; the train rides once in a video, at the death.
+    frame_list = [{"id": "start", "src": _write_photo(1200, 2000), "year": 1958, "caption": "Lisbon"}, {"id": "later", "src": _write_photo(1200, 1900), "year": 1972, "caption": "Rome"}]
     event_list = [(1, _show("start")), (1, _caption("start", 0.2)), (3, _show("later", 0.5))]
-    script = ("const shown = [...document.querySelectorAll('.train-sign')].filter((one) => getComputedStyle(one).visibility === 'visible').map((one) => one.textContent);"
-              "return {state: window.trainLifeState, shown};")
-    [riding, there] = page_probe.probe([page_probe.make_case("train_life", data, event_list, script, time=time, resolution=page_probe.TALL) for time in (1.7, 5.0)])
-    harness.check("the train is seen on its way first", riding["state"]["rideName"] == "mills", str(riding["state"])[:200])
-    harness.check("no sign stands over the train", riding["shown"] == [], str(riding["shown"]))
-    harness.check("both signs stand at the station", there["shown"] == ["1958", "Lisbon"], str(there["shown"]))
+    script = "return window.trainLifeState;"
+    [found] = page_probe.probe([page_probe.make_case("train_life", {"frames": frame_list}, event_list, script, resolution=page_probe.TALL)])
+    later_start = found["stopList"][1]["start"]
+    [before, coming] = page_probe.probe([page_probe.make_case("train_life", {"frames": frame_list}, event_list, script, time=later_start + shift, resolution=page_probe.TALL)
+                                         for shift in (-1.0, 0.3)])
+    harness.check("the photo before stands there until the next one comes", before["frameId"] == "start" and before["signList"] != [], str(before)[:300])
+    harness.check("the next photo comes over it", coming["frameId"] == "later" and coming["under"] == "start", str(coming)[:300])
+    ride_data = {"frames": [frame_list[0], {**frame_list[1], "ride": "river"}]}
+    report = ValidationReport(subject="train_life")
+    web_template_contract_service.check_scene(template="train_life", scene_data=ride_data, events=[{"animation": 1, **_show("start")}, {"animation": 3, **_show("later", 0.5)}], report=report)
+    harness.check("a plan that asks for a ride between two photos is refused", not report.ok, str(report.as_dict()))
 
 
 def test_the_signs_of_a_station_stand_inside_the_frame():
@@ -89,7 +92,6 @@ def test_the_signs_of_a_station_stand_inside_the_frame():
     harness.check("the last station's year and place both stand there", [sign["text"] for sign in sign_list] == ["1951", "Stratford upon Avon"], str(sign_list))
     harness.check("they stand inside the side margins and above the subtitles",
                   all(sign["left"] >= SIDE_MARGIN - 1 and sign["right"] <= 1080 - SIDE_MARGIN + 1 and sign["bottom"] <= LOWEST_LINE + 10 for sign in sign_list), str(sign_list))
-    harness.check("the train rode there through a country", found["stopList"][1]["ride"] in RIDE_LIST, str(found["stopList"]))
 
 
 def test_the_words_of_a_quote_stand_on_the_ticket():
