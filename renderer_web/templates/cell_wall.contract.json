@@ -1,0 +1,55 @@
+{
+  "template": "cell_wall",
+  "hint": "Somebody's picture on the wall of a prison cell, then the cells beside and above it",
+  "use_for": "the opening of a video about somebody who stood by people in prison or people others forgot, in the cell wall look: the portrait is a print taped to the painted wall of a cell in morning light; the camera is close on the face first and draws back at `open`; a name and a title are scratched into the wall under it (`name`, `title`); at `leave` the camera goes out through the door, the door of bars slides shut, and the cells beside and above it are seen with the same person on their walls. It says that others hung the picture there, so never use it as the cell of the person on it. Tall video only. Needs one portrait as the request's picture (`resource:<file>`), and up to eight more for the other cells. Other looks have `march_rise`, `sheet_secret`, `poster_print`, and in the dark `stage_bar`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 20},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "The print on the wall",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a portrait at least 700 px wide; the print shows it with the face whole"
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 22, "hint": "For example Ada Example", "description": "the person's name, scratched under the print, as the voice says it; it needs its own `name` event"},
+      "title": {"title": "The title", "type": "string", "maxLength": 26, "hint": "For example Home Again", "description": "the song or the work, scratched under the name on one or two lines, as the voice says it; it needs its own `title` event"},
+      "others": {
+        "title": "The pictures in the other cells",
+        "type": "array",
+        "maxItems": 8,
+        "description": "other photos of the same person for the cells seen at `leave`, the nearest cells first; cells with no photo show counted days alone",
+        "item_name": {"word": "Picture", "boxes": ["src"]},
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["src"],
+          "properties": {"src": {"title": "The photo", "type": "string", "hint": "The same person", "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}], "description": "`resource:<file>`: another photo of the same person, at least 200 px wide"}}
+        }
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "open": {"hint": "The camera draws back and shows the wall", "targets": "none", "does": "the camera goes from the face to the wall in about two seconds. Put it early in the first sentence; left out, it draws back in time for the first words"},
+    "name": {"hint": "Scratch the name", "targets": "none", "does": "the name is scratched into the wall under the print in about a second. Put it on the word that says it"},
+    "title": {"hint": "Scratch the title", "targets": "none", "does": "the title is scratched under the name in one to two and a half seconds. Put it on the words that say it, at least 1.5 seconds after `open`"},
+    "leave": {"hint": "The camera goes out, and the door shuts", "targets": "none", "does": "the camera goes back through the open door in about three seconds, the door slides shut, and the cells round it are seen. Put it on the words that tell of the many, once every word on the wall has been read"}
+  },
+  "design_notes": [
+    "The words of the scene say that the person came to people in prison; without them a viewer may take the cell for the person's own.",
+    "Give the scene at least 2 seconds after `leave` has ended, so the other cells can be seen."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "name": "Ada Example", "title": "Home Again", "others": [{"src": "sample:example-later.jpg"}]},
+    "events": [
+      {"animation": 1, "action": "open", "targets": []},
+      {"animation": 2, "action": "name", "targets": []},
+      {"animation": 2, "action": "title", "targets": [], "at": 0.5},
+      {"animation": 3, "action": "leave", "targets": []}
+    ]
+  }
+}

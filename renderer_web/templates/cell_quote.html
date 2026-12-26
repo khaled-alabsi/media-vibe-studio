@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cell_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The page draws the letters; the words in #texts are the same ones at the same place, unseen, for the page's checks and for a click in the studio. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #cfc7b6; }
+  #picture, #texts { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // Somebody's own words scratched into the wall of a prison cell, line by line as the voice speaks them, under the picture of the one who said them.
+  // data: {src, lines: [..], who?}; events: open; write (words, who).
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {addWallTexts, ease, findScratchSeconds, fitHigh, OPEN_SECONDS, openCell, share} from "../kit/cell_kit.mjs";
+
+  const PHOTO = {y: 2.04, wide: 0.52, tall: 0.6}, LAST_LINE = 0.87, STEP = 0.148, HIGH = 0.104, WHO = {high: 0.055, above: 0.068}, SPOKEN_SHARE = 0.92;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), data = timeline.data, canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const findWrite = (target) => eventList.find(({event}) => event.action === "write" && event.targets[0] === target);
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. The lines, each scratched over the time the voice takes for it.
+    const said = findWrite("words"), saidStart = said?.start ?? Infinity, spoken = said ? timeline.animations.find((one) => one.index === said.event.animation) : null;
+    const letterCount = data.lines.join(" ").length, seconds = said ? Math.max(1.5, SPOKEN_SHARE * (spoken.end - said.start)) : 1, high = fitHigh(data.lines, HIGH);
+    let before = 0;
+    const lineList = data.lines.map((text, k) => {
+      const start = saidStart + seconds * before / letterCount;
+      before += text.length + 1;
+
+      return {id: `line-${k + 1}`, text, high, y: LAST_LINE + (data.lines.length - 1 - k) * STEP, start, end: saidStart + seconds * (before - 1) / letterCount};
+    });
+    const whoStart = findWrite("who")?.start ?? Infinity;
+    if (data.who) {
+      lineList.push({id: "who", text: data.who, high: WHO.high, y: lineList[0].y + high + WHO.above, start: whoStart, end: whoStart + findScratchSeconds(data.who)});
+    }
+    const cell = await openCell({canvas, width, height, isQuick: isQuickView(timeline), lineList, dayList: [{id: "days", count: 40, x: -0.36, y: 0.79, high: 0.07, perRow: 8}],
+                                 photo: {src: data.src, faceList: (data.photo_faces || []).find((one) => one.src === data.src)?.faces || [], ...PHOTO}});
+
+    // 2. One moment of the page.
+    const openStart = Math.min(eventList.find(({event}) => event.action === "open")?.start ?? Infinity, saidStart - OPEN_SECONDS);
+    const findState = (moment) => ({
+      near: 1 - ease(share(moment, openStart, openStart + OPEN_SECONDS)), drift: share(moment, 0, sceneEnd),
+      shown: {days: 1, ...Object.fromEntries(lineList.map(({id, start, end}) => [id, share(moment, start, Math.max(end, start + 0.4))]))},
+    });
+    const placeTexts = addWallTexts({kit, parent: document.getElementById("texts"), cell, textList: lineList.map(({id, text}, k) => ({id, text, field: id === "who" ? "who" : `lines.${k}`}))});
+    kit.markField(canvas, "src", "src");
+    kit.onSeek((time) => {
+      cell.draw(time, findState);
+      const {shown, near} = findState(time);
+      placeTexts((id) => shown[id] > 0.97 && near < 0.01);
+      window.cellState = {time, near, shown, faceBoxes: cell.listFaceBoxes(), wordTop: Math.min(...Object.values(cell.boxDict).map((box) => cell.findBox(box).top))};
+    });
+    eventList.forEach(({event, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + (event.action === "open" ? OPEN_SECONDS : event.targets[0] === "words" ? seconds : 1.5) + 0.15)));
+  });
+</script>
+</body>
+</html>

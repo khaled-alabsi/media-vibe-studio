@@ -1,0 +1,35 @@
+{
+  "template": "cell_farewell",
+  "hint": "A death in the cell wall look: the cell is empty, its door open, and the picture stays",
+  "use_for": "the moment the voice tells that the person the video is about died, in the cell wall look: the camera is close on the print on the wall; at `remember` it draws back through the open door, the cell is empty, its bunk is stripped, the sun stands in it, and the name and the years are scratched under the picture that stayed. Tall video only, once in a video. Needs one photo of the person as the request's picture (`resource:<file>`), a calm portrait. Other light looks have `sheet_farewell`, `march_farewell`, `memorial_fade`, dark ones `memorial_photo`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 16},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "name", "died"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A calm portrait",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a calm portrait at least 800 px wide; the print shows it with the face whole"
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 22, "hint": "For example Anna Berg", "description": "the person's name as the video calls them"},
+      "born": {"title": "Year of birth", "type": "integer", "minimum": 1000, "maximum": 2100, "less_than": "died", "description": "the year the person was born; give it only when the video has said it (a year on the screen is a year the voice says)"},
+      "died": {"title": "Year of death", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person died, as the video says it"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "remember": {"hint": "The camera draws back out of the empty cell, and the name and the years come", "targets": "none", "does": "the camera goes from the face back through the open door in about three seconds, then the name and the years are scratched under the picture. Put it on the words of the death"}
+  },
+  "design_notes": [
+    "Choose a calm portrait a family could put on the funeral card.",
+    "Give the scene at least 6 seconds, so the name and the years can be read."
+  ],
+  "example": {
+    "data": {"src": "sample:example-later.jpg", "name": "Ada Example", "born": 1931, "died": 2019},
+    "events": [{"animation": 1, "action": "remember", "targets": []}]
+  }
+}

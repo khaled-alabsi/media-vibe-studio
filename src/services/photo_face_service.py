@@ -31,6 +31,7 @@ FACE_READING_TOOLS = ("spotlight_photo", "film_reel", "tour_photos", "stage_bar"
                       "book_quote", "book_pages", "card_quote", "card_table", "gramophone_quote", "gramophone_table", "boardgame_quote",
                       "sea_shore", "sea_steps", "sea_dawn", "sea_prints", "sea_sand", "sea_farewell",
                       "march_rise", "march_walk", "march_quote", "march_farewell", "sheet_secret", "sheet_quote", "sheet_farewell",
+                      "cell_wall", "cell_quote", "cell_farewell",
                       "highway_photo", "highway_life", "highway_quote", "highway_farewell",
                       "poker_photo", "poker_place", "poker_bet", "poker_quote", "poker_farewell",
                       "brush_photo", "role_run", "lobby_wall", "sketch_strip", "depth_photo", "face_tour",

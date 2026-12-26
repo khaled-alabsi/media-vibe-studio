@@ -1,0 +1,9 @@
+{
+  "about": "The surfaces of the prison cell that `cell_wall`, `cell_quote`, `cell_farewell` and `cell_night` draw, tracked in git. A credit line is never drawn on screen (constitution rule 29).",
+  "pictures": [
+    {"file": "wall-colour.jpg", "what": "the plaster of the cell's back wall: its stains, painted over in cream and green by the kit", "source": "Poly Haven, Concrete Wall 006", "source_url": "https://polyhaven.com/a/concrete_wall_006", "licence": "CC0 1.0", "changed": "saved smaller"},
+    {"file": "wall-bumps.jpg", "what": "the plaster of the cell's back wall: how it stands out", "source": "Poly Haven, Concrete Wall 006", "source_url": "https://polyhaven.com/a/concrete_wall_006", "licence": "CC0 1.0", "changed": "saved smaller"},
+    {"file": "linen-colour.jpg", "what": "the sheet, the pillow and the blankets of the bunk: the weave, given its colour by the kit", "source": "Poly Haven, Rough Linen", "source_url": "https://polyhaven.com/a/rough_linen", "licence": "CC0 1.0", "changed": "saved smaller"},
+    {"file": "linen-bumps.jpg", "what": "the sheet, the pillow and the blankets of the bunk: how the threads stand", "source": "Poly Haven, Rough Linen", "source_url": "https://polyhaven.com/a/rough_linen", "licence": "CC0 1.0", "changed": "saved smaller"}
+  ]
+}

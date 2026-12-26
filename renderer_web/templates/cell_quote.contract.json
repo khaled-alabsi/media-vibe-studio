@@ -1,0 +1,51 @@
+{
+  "template": "cell_quote",
+  "hint": "Somebody's own words, scratched into the wall of a prison cell",
+  "use_for": "a person's own words in the cell wall look: the portrait is a print taped to the painted wall of a cell, the camera is close on the face while the narrator leads in to the words and draws back at `open`; at `write` the words are scratched into the wall line by line while the voice speaks them, then the name under the print. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `march_quote`, `sheet_quote`, `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 16},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "lines"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "The person who said the words",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, the person who said the words, at least 600 px wide; the print shows it with the face whole"
+      },
+      "lines": {
+        "title": "The words, one line under the other",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5,
+        "description": "the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks: two to three words to a line, at most 14 letters, so that the letters stay large",
+        "items": {"title": "The words of one line", "type": "string", "maxLength": 18}
+      },
+      "who": {"title": "Who said it", "type": "string", "maxLength": 24, "hint": "For example Anna Berg", "description": "the name of the person who said the words"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "open": {"hint": "The camera draws back and shows the wall", "targets": "none", "does": "the camera goes from the face to the wall in about two seconds. Put it on the last words before the quotation"},
+    "write": {
+      "hint": "The words are scratched, or the name is",
+      "targets": "one of the names words and who",
+      "fixed_targets": ["words", "who"],
+      "does": "`words`: the lines are scratched one after the other over the time the voice speaks them, so put it at the start of the animation that speaks them; `who`: the name is scratched under the print"
+    }
+  },
+  "design_notes": [
+    "The whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.",
+    "All lines have letters of one size, which the longest line sets: cut the words so that the lines come out alike."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "lines": ["I would do", "it all again."], "who": "Ada Example"},
+    "events": [
+      {"animation": 1, "action": "open", "targets": []},
+      {"animation": 2, "action": "write", "targets": ["words"]},
+      {"animation": 3, "action": "write", "targets": ["who"]}
+    ]
+  }
+}

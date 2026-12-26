@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cell_farewell</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The page draws the letters; the words in #texts are the same ones at the same place, unseen, for the page's checks and for a click in the studio. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #cfc7b6; }
+  #picture, #texts { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // The death of somebody whose picture hung in a cell: the camera draws back from the face through the open door, the cell is empty, its bunk stripped, the
+  // sun stands in it, and the name and the years are scratched under the picture that stayed.
+  // data: {src, name, born?, died}; events: remember.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {addWallTexts, ease, findScratchSeconds, LEAVE_SECONDS, openCell, share} from "../kit/cell_kit.mjs";
+
+  const PHOTO = {y: 1.9, wide: 0.76, tall: 0.95}, NAME = {y: 1.19, high: 0.14, room: 1.66}, YEARS = {y: 0.94, high: 0.12, room: 1.66};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), data = timeline.data, canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const rememberStart = eventList.find(({event}) => event.action === "remember")?.start ?? Infinity, nameStart = rememberStart + 0.72 * LEAVE_SECONDS;
+    const years = data.born ? `${data.born} - ${data.died}` : String(data.died), nameEnd = nameStart + findScratchSeconds(data.name);
+    const lineList = [{id: "name", text: data.name, ...NAME, start: nameStart, end: nameEnd}, {id: "years", text: years, ...YEARS, start: nameEnd, end: nameEnd + findScratchSeconds(years)}];
+    const cell = await openCell({canvas, width, height, isQuick: isQuickView(timeline), lineList, far: "door", isEmpty: true,
+                                 photo: {src: data.src, faceList: (data.photo_faces || []).find((one) => one.src === data.src)?.faces || [], ...PHOTO}});
+    const findState = (moment) => {
+      const part = ease(share(moment, rememberStart, rememberStart + LEAVE_SECONDS));
+
+      return {near: 1 - part, away: part, door: 1, drift: share(moment, 0, sceneEnd), shown: Object.fromEntries(lineList.map(({id, start, end}) => [id, share(moment, start, end)]))};
+    };
+    const placeTexts = addWallTexts({kit, parent: document.getElementById("texts"), cell, textList: lineList.map(({id, text}) => ({id, text, field: id === "name" ? "name" : "died"}))});
+    kit.markField(canvas, "src", "src");
+    kit.onSeek((time) => {
+      cell.draw(time, findState);
+      const {shown, away} = findState(time);
+      placeTexts((id) => shown[id] > 0.97 && away > 0.99);
+      window.cellState = {time, away, shown, faceBoxes: cell.listFaceBoxes(), wordTop: cell.findBox(cell.boxDict.name).top};
+    });
+    eventList.forEach(({event}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, lineList[1].end + 0.15)));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cell_wall</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The page draws the letters; the words in #texts are the same ones at the same place, unseen, for the page's checks and for a click in the studio. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #cfc7b6; }
+  #picture, #texts { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // Somebody's picture on the wall of a prison cell, with a name and a title scratched under it; then the camera goes out through the door, the door shuts,
+  // and the cells beside and above it are seen, with the same person on their walls.
+  // data: {src, name?, title?, others?: [{src}]}; events: open, name, title, leave.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {addWallTexts, ease, findScratchSeconds, fitHigh, LEAVE_SECONDS, OPEN_SECONDS, openCell, share, splitTitle} from "../kit/cell_kit.mjs";
+
+  const PHOTO = {y: 1.87, wide: 0.64, tall: 0.8}, NAME = {y: 1.2, high: 0.1}, TITLE = {y: 0.86, step: 0.145, high: 0.1}, DOOR_SECONDS = 1.1;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), data = timeline.data, canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const findStart = (action) => eventList.find(({event}) => event.action === action)?.start ?? Infinity;
+    const findFaces = (src) => (data.photo_faces || []).find((one) => one.src === src)?.faces || [];
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. The words: the name on the cream paint, the title under it.
+    const titleList = data.title ? splitTitle(data.title) : [], titleHigh = titleList.length ? fitHigh(titleList, TITLE.high) : 0;
+    const lineList = [...(data.name ? [{id: "name", text: data.name, ...NAME, start: findStart("name")}] : []),
+                      ...titleList.map((text, k) => ({id: `title-${k + 1}`, text, high: titleHigh, y: TITLE.y + (titleList.length - 1 - k) * TITLE.step,
+                                                      start: findStart("title") + titleList.slice(0, k).reduce((sum, one) => sum + findScratchSeconds(one), 0)}))];
+    const canLeave = findStart("leave") < Infinity;
+    const cell = await openCell({canvas, width, height, isQuick: isQuickView(timeline), lineList, far: canLeave ? "tiers" : null, photo: {src: data.src, faceList: findFaces(data.src), ...PHOTO},
+                                 tiers: canLeave ? (data.others || []).map(({src}) => ({src, faceList: findFaces(src)})) : null, dayList: [{id: "days", count: 23, x: -0.36, y: 0.79, high: 0.07, perRow: 8}]});
+
+    // 2. One moment of the page.
+    const openStart = Math.min(findStart("open"), ...lineList.map(({start}) => start - OPEN_SECONDS)), leaveStart = findStart("leave"), shutStart = leaveStart + 0.62 * LEAVE_SECONDS;
+    const findState = (moment) => ({
+      near: 1 - ease(share(moment, openStart, openStart + OPEN_SECONDS)), away: ease(share(moment, leaveStart, leaveStart + LEAVE_SECONDS)), drift: share(moment, 0, sceneEnd),
+      door: 1 - ease(share(moment, shutStart, shutStart + DOOR_SECONDS)),
+      shown: {days: 1, ...Object.fromEntries(lineList.map(({id, text, start}) => [id, share(moment, start, start + findScratchSeconds(text))]))},
+    });
+    const placeTexts = addWallTexts({kit, parent: document.getElementById("texts"), cell, textList: lineList.map(({id, text}) => ({id, text, field: id === "name" ? "name" : "title"}))});
+    kit.markField(canvas, "src", "src");
+    kit.onSeek((time) => {
+      cell.draw(time, findState);
+      const {shown, near, away} = findState(time);
+      placeTexts((id) => shown[id] > 0.97 && near < 0.01 && away < 0.01);
+      window.cellState = {time, near, away, shown, faceBoxes: cell.listFaceBoxes(), wordTop: Math.min(...Object.values(cell.boxDict).map((box) => cell.findBox(box).top))};
+    });
+    const doneDict = {open: OPEN_SECONDS, leave: LEAVE_SECONDS, name: 1.5, title: 3};
+    eventList.forEach(({event, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + doneDict[event.action] + 0.15)));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "template": "cell_night",
+  "hint": "A night in a cell: the light of the barred window moves over the bunk",
+  "use_for": "words that tell of somebody's time in a cell, when no photo shows it: the camera looks at an empty bunk while the light of a barred window moves over it from dawn to day; at `count` the days are scratched into the wall one after the other, and at `pills` a glass of pills comes to lie on the blanket. No person is shown. Tall video only. Needs no picture",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 16},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["days"],
+    "properties": {
+      "days": {"title": "The days", "type": "integer", "minimum": 1, "maximum": 20, "description": "how many days or nights the voice tells of, one stroke each; they need a `count` event"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "count": {"hint": "Scratch the days", "targets": "none", "does": "the strokes are scratched into the wall, one for each day, in half a second to three seconds. Put it on the words that say how long it was"},
+    "pills": {"hint": "A glass of pills comes to lie on the blanket", "targets": "none", "does": "a brown glass of pills lands on the blanket in half a second, some of them rolled out of it. Put it on the word that names them, only when the voice speaks of pills"}
+  },
+  "design_notes": [
+    "Use it only for time a source says somebody spent in a cell, and give the number of days the source gives.",
+    "The light moves for the whole scene; still give a scene over 10 seconds a second event."
+  ],
+  "example": {
+    "data": {"days": 3},
+    "events": [
+      {"animation": 1, "action": "count", "targets": []},
+      {"animation": 2, "action": "pills", "targets": []}
+    ]
+  }
+}
