@@ -108,6 +108,12 @@ song, then take or build a design in it.
 | [Night train](night-train.md) | A lit carriage carries one thing of each role, passing lamps light the departures of the life, and the train enters a tunnel at the death | Patrick Stewart |
 | [Film set in daylight](film-set-in-daylight.md) | White pages, black ink and one red: drawn roles, and the life under a ruler of years | Chuck Norris |
 
+### Singer videos
+
+| Design | What the viewer sees | First video |
+| --- | --- | --- |
+| [Picture before the chained doors](picture-before-the-chained-doors.md) | A singer's framed picture before a white marble concert hall whose doors are chained shut, then under the open sky, and at last on the stage inside | Marian Anderson |
+
 ### Quotation videos
 
 | Design | What the viewer sees | First video |
