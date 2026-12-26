@@ -1,6 +1,7 @@
 #!/bin/bash
 # Waits until the PC has drawn a song's whole video, prints its length, black parts, white parts and loudness, and fetches a
-# sheet of one picture every 3 seconds (sheet picture n, counted from 0, stands at 3n + 1.5 s) and one of 2 seconds of motion.
+# sheet of one picture every 3 seconds (sheet picture n, counted from 0, stands at 3n + 1.5 s), one of 2 seconds of motion, and a
+# large one of a picture every 8 seconds (at 8n + 4 s): small pictures hide far forms that look like sand, gravel or mud.
 # Usage: bash fetch_drawn_video_sheet.sh <queue> <video name, such as burn-the-map-burningmap-tall> [hours to wait, 12]
 set -u
 queue=$1
@@ -12,8 +13,8 @@ sheet_dir=~/projects/mvs-sp/temp/five
 
 # A tall picture is narrower, so more of them stand in one row.
 case "$video" in
-  *-tall) sheet_layout="scale=216:-1,tile=10x6"; motion_layout="scale=270:-1,tile=7x3" ;;
-  *) sheet_layout="scale=384:-1,tile=6x10"; motion_layout="scale=480:-1,tile=4x5" ;;
+  *-tall) sheet_layout="scale=216:-1,tile=10x6"; motion_layout="scale=270:-1,tile=7x3"; large_layout="scale=360:-1,tile=8x4" ;;
+  *) sheet_layout="scale=384:-1,tile=6x10"; motion_layout="scale=480:-1,tile=4x5"; large_layout="scale=640:-1,tile=4x8" ;;
 esac
 
 # 1. Wait for the video's own line in the queue's log. A queue that ended without that line never draws the video, so
@@ -32,11 +33,11 @@ case "$line" in
   *) exit 1 ;;
 esac
 
-# 2. Measure it and cut the two sheets on the PC. The sheets of an earlier drawing go first, and the length must come
+# 2. Measure it and cut the three sheets on the PC. The sheets of an earlier drawing go first, and the length must come
 # back: a connection that failed here once handed over the sheet of the video before its mend.
 measured=""
 for _ in $(seq 1 10); do
-  measured=$(ssh -n -o ConnectTimeout=30 pc "cd $pc_dir & del out\\$video-sheet.jpg out\\$video-motion.jpg 2>nul & $ffmpeg -nostdin -y -v error -i out\\$video.mp4 -vf fps=1/3,$sheet_layout -frames:v 1 -q:v 3 out\\$video-sheet.jpg & $ffmpeg -nostdin -y -v error -ss 60 -i out\\$video.mp4 -vf fps=10,$motion_layout -frames:v 1 -q:v 3 out\\$video-motion.jpg & $ffmpeg -nostdin -i out\\$video.mp4 -vf blackdetect=d=0.1:pix_th=0.1 -af volumedetect -f null - 2>&1 | findstr \"Duration black_start mean_volume max_volume\"" | tr -d '\r')
+  measured=$(ssh -n -o ConnectTimeout=30 pc "cd $pc_dir & del out\\$video-sheet.jpg out\\$video-motion.jpg out\\$video-large.jpg 2>nul & $ffmpeg -nostdin -y -v error -i out\\$video.mp4 -vf fps=1/8,$large_layout -frames:v 1 -q:v 3 out\\$video-large.jpg &$ffmpeg -nostdin -y -v error -i out\\$video.mp4 -vf fps=1/3,$sheet_layout -frames:v 1 -q:v 3 out\\$video-sheet.jpg & $ffmpeg -nostdin -y -v error -ss 60 -i out\\$video.mp4 -vf fps=10,$motion_layout -frames:v 1 -q:v 3 out\\$video-motion.jpg & $ffmpeg -nostdin -i out\\$video.mp4 -vf blackdetect=d=0.1:pix_th=0.1 -af volumedetect -f null - 2>&1 | findstr \"Duration black_start mean_volume max_volume\"" | tr -d '\r')
   case "$measured" in *Duration*mean_volume*) break ;; esac
   measured=""
   sleep 30
@@ -55,4 +56,4 @@ esac
 
 # 4. Fetch them
 mkdir -p "$sheet_dir"
-scp -q "pc:C:/Users/Khale/song-visualizer/out/$video-sheet.jpg" "pc:C:/Users/Khale/song-visualizer/out/$video-motion.jpg" "$sheet_dir/" && echo "SHEET HERE $sheet_dir/$video-sheet.jpg"
+scp -q "pc:C:/Users/Khale/song-visualizer/out/$video-sheet.jpg" "pc:C:/Users/Khale/song-visualizer/out/$video-motion.jpg" "pc:C:/Users/Khale/song-visualizer/out/$video-large.jpg" "$sheet_dir/" && echo "SHEET HERE $sheet_dir/$video-sheet.jpg, look for grain in $sheet_dir/$video-large.jpg"
