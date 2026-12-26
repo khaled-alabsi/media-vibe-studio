@@ -67,4 +67,8 @@ by themselves.
 | [Last lap on the red track](../last-lap-on-the-red-track.md) | Last Lap |
 | [Runner up the moon stairs](../runner-up-the-moon-stairs.md) | Wolf on the Stairs |
 | [Pull-ups above the waking city](../pull-ups-above-the-waking-city.md) | One More Rep |
+| [Runner in the green wave](../runner-in-the-green-wave.md) | Four A.M. Animal |
+| [Boxer between burning ropes](../boxer-between-burning-ropes.md) | Round Twelve |
+| [Rope waves in the hall of light](../rope-waves-in-the-hall-of-light.md) | Heartbeat One Eighty |
+| [Runner beside the night train](../runner-beside-the-night-train.md) | Last Train Gone |
 | [Giant athlete before fire](../giant-athlete-before-fire.md), a giant who fills the picture before an equalizer of flames | Ghost in the Gym |

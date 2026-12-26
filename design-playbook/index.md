@@ -21,6 +21,10 @@ song, then take or build a design in it.
 | [Last lap on the red track](last-lap-on-the-red-track.md) | A sprinter runs the last lap at dusk: her steps land on the beat, and the lines of the lanes light up as far as the sound reaches | Last Lap |
 | [Runner up the moon stairs](runner-up-the-moon-stairs.md) | A hooded woman runs up an endless stairway to the moon: every step is a sound, and its line of light is as long as the sound is loud | Wolf on the Stairs |
 | [Pull-ups above the waking city](pull-ups-above-the-waking-city.md) | A woman does pull-ups on a roof at dawn, and the windows of the city behind her light up as high as each sound reaches | One More Rep |
+| [Runner in the green wave](runner-in-the-green-wave.md) | A man runs down a wet avenue at four in the morning, and rows of traffic lights turn green while their sound is loud | Four A.M. Animal |
+| [Boxer between burning ropes](boxer-between-burning-ropes.md) | A boxer of forty-five in the twelfth round, between ropes that glow red as far as each sound is loud | Round Twelve |
+| [Rope waves in the hall of light](rope-waves-in-the-hall-of-light.md) | A woman beats heavy ropes into waves, and frames of light turn red like a beating heart | Heartbeat One Eighty |
+| [Runner beside the night train](runner-beside-the-night-train.md) | A man in a wool coat runs home beside the tracks, whose lamps and train windows play the song | Last Train Gone |
 | [Giant athlete before fire](giant-athlete-before-fire.md) | A giant hooded athlete who breathes before a wall of fire whose flames play the song, and whose eyes turn red on the drop | Ghost in the Gym |
 
 #### Fractal dive
