@@ -1,0 +1,38 @@
+#!/bin/bash
+# Draws pictures of a sport film's list on the PC with another picture model, to lay them beside those of the model in use.
+# Usage: bash try_picture_models.sh <list.json> <zimage|qwen|h3-image> <0 = RTX 5060 Ti, 1 = RTX 3060> <WIDTHxHEIGHT> <folder for the pictures> <picture id> ...
+# Words, seed and reference picture are the list's own, as `mvs draw` sends them. It writes <id>-<model>.png and ends with PICTURES DRAWN or STOPPED.
+set -u
+list=${1:?the list of the film}
+model=${2:?the picture model}
+card=${3:?the number of the card}
+size=${4:?the size, such as 1344x768}
+out=${5:?the folder for the pictures}
+shift 5
+[ "$#" -gt 0 ] || { echo "STOPPED: name at least one picture"; exit 1; }
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../.." && pwd)
+work=$(mktemp -d)
+build='import json, sys
+sys.path.insert(0, sys.argv[1] + "/src")
+from pathlib import Path
+from services import drawing_list_service
+job_list = drawing_list_service.load_drawing_jobs(list_path=Path(sys.argv[2]), asked_id_list=sys.argv[4:])
+print(json.dumps([{"id": job.job_id, "prompt": job.build_full_prompt(), "seed": job.seed, "size": sys.argv[3],
+                   "reference": job.reference_path.name if job.reference_path else ""} for job in job_list]))'
+"$root/.venv/bin/python" -c "$build" "$root" "$list" "$size" "$@" > "$work/pictures.json" || { echo "STOPPED: the list was not read"; exit 1; }
+references=$(/usr/bin/python3 -c 'import json,sys; print(" ".join(sorted({p["reference"] for p in json.load(open(sys.argv[1])) if p["reference"]})))' "$work/pictures.json")
+folder=$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["ref_dir"])' "$list") || exit 1
+
+there="D:/mvs-picture-models/$(basename "$list" .json)-$model"
+ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist ${there//\//\\} mkdir ${there//\//\\}" || { echo "STOPPED: the PC does not answer"; exit 1; }
+scp -q "$here/make_moving_scenes_pc.py" "$here/try_picture_models_pc.py" "$work/pictures.json" "pc:$there/" || { echo "STOPPED: the PC took no file"; exit 1; }
+for name in $references; do
+  scp -q "$folder/$name" "pc:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }
+done
+ssh -n -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes pc "cd /d ${there//\//\\} & C:\\Users\\Khale\\mvs-server\\.venv\\Scripts\\python try_picture_models_pc.py . $model $card 2>&1" | tr -d '\r' | grep -v "SDNQ:"
+mkdir -p "$out"
+for name in "$@"; do
+  scp -q "pc:$there/$name-$model.png" "$out/" || { echo "STOPPED: $name did not come back"; exit 1; }
+done
+echo "PICTURES DRAWN: $* with $model"

@@ -22,11 +22,13 @@ def _load_upload_script():
 
 
 def _write_film_folder() -> Path:
-    """Give me a folder with the picture lists of two sport films."""
+    """Give me a folder with the picture lists of two sport films and a giant, and one list of pictures no film takes whole."""
 
     folder = Path(tempfile.mkdtemp())
-    for effect in ("nightsprint", "redtrack"):
-        (folder / f"{effect}-song.json").write_text(json.dumps({"pack": {"effect": effect}, "jobs": []}), encoding="utf-8")
+    for folder_name, effect in (("sport-style", "nightsprint"), ("sport-style", "redtrack"), ("sport-giant", "sportgiant")):
+        (folder / folder_name).mkdir(exist_ok=True)
+        (folder / folder_name / f"{effect}-song.json").write_text(json.dumps({"pack": {"effect": effect}, "jobs": []}), encoding="utf-8")
+    (folder / "sport-giant" / "candidates.json").write_text(json.dumps({"jobs": []}), encoding="utf-8")
 
     return folder
 
@@ -36,7 +38,8 @@ def test_every_file_of_a_sport_film_gets_the_label_and_no_other_song_does():
     folder = _write_film_folder()
 
     for video_name in ("dead-straight-road-nightsprint.mp4", "dead-straight-road-nightsprint-mvs.mp4",
-                       "dead-straight-road-nightsprint-tall-mvs.mp4", "last-lap-short-intro-redtrack-tall-tiktok.mp4"):
+                       "dead-straight-road-nightsprint-tall-mvs.mp4", "last-lap-short-intro-redtrack-tall-tiktok.mp4",
+                       "ghost-in-the-gym-sportgiant-tall-mvs.mp4"):
         harness.check(f"{video_name} gets the label", upload.is_sport_film(video_name=video_name, film_folder=folder), video_name)
     for video_name in ("endless-door-fractal.mp4", "nightsprint-song-marblerun.mp4", "song-nightsprinter.mp4"):
         harness.check(f"{video_name} gets no label", not upload.is_sport_film(video_name=video_name, film_folder=folder), video_name)

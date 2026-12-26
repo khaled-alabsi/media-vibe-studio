@@ -13,7 +13,7 @@ folder=$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1])
 pick='import json,sys; print(json.dumps([s for s in json.load(open(sys.argv[1]))["scenes"] if len(sys.argv) < 3 or s["id"] in sys.argv[2:]]))'
 scenes=$(/usr/bin/python3 -c "$pick" "$list" "$@") || exit 1
 names=$(printf '%s' "$scenes" | /usr/bin/python3 -c 'import json,sys; print(" ".join(s["id"] for s in json.load(sys.stdin)))')
-pictures=$(printf '%s' "$scenes" | /usr/bin/python3 -c 'import json,sys; print(" ".join(sorted({s["picture"] for s in json.load(sys.stdin)})))')
+pictures=$(printf '%s' "$scenes" | /usr/bin/python3 -c 'import json,sys; print(" ".join(sorted({s[k] for s in json.load(sys.stdin) for k in ("picture", "picture_end") if k in s})))')
 [ -n "$names" ] || { echo "STOPPED: the list holds no such scene"; exit 1; }
 
 there="D:/mvs-moving-scenes/$effect"

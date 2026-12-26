@@ -89,7 +89,7 @@ VIDEO_LANGUAGE = os.environ.get("YT_LANGUAGE", "")                  # the langua
 VIDEO_STYLE = os.environ.get("YT_STYLE", "")                        # the video's style, as its project names it in videoStyle
 VIDEO_LOCATION = os.environ.get("YT_LOCATION", "")                  # the place the video is tagged with; empty means one of the channel's `video_locations`, picked at random
 VIDEO_END_LOGO = os.environ.get("YT_END_LOGO", "")                 # "yes" once the channel's end logo was added to the video
-SPORT_FILM_FOLDER = Path(__file__).resolve().parent.parent / "internal/works/song-visualizer/sport-style"  # one picture list for each sport film
+SPORT_FILM_FOLDER = Path(__file__).resolve().parent.parent / "internal/works/song-visualizer"  # its folders sport-style and sport-giant hold the picture lists of the sport films
 
 
 def login() -> None:
@@ -584,9 +584,11 @@ def build_upload_body(title: str,
 
 def is_sport_film(video_name: str,
                   film_folder: Path = SPORT_FILM_FOLDER) -> bool:
-    """Tell me whether this file is a sport film: its name holds the picture's name of one of the lists in `film_folder`."""
+    """Tell me whether this file is a sport film: its name holds the `pack` effect of one of the picture lists in the
+    `sport-` folders of `film_folder`."""
 
-    effect_list = [json.loads(list_path.read_text(encoding="utf-8"))["pack"]["effect"] for list_path in film_folder.glob("*.json")]
+    list_text_list = [list_path.read_text(encoding="utf-8") for list_path in film_folder.glob("sport-*/*.json")]
+    effect_list = [picture_list["pack"]["effect"] for picture_list in map(json.loads, list_text_list) if "pack" in picture_list]
 
     return any(re.search(rf"-{re.escape(effect)}[-.]", video_name) for effect in effect_list)
 

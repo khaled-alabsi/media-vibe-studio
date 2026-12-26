@@ -8,6 +8,11 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 
 ### Music videos
 
+Every song's video belongs to one of three styles: read [Music video styles](music-video-styles/index.md) to choose the one that fits the
+song, then take or build a design in it.
+
+#### Sport film
+
 | Design | What the viewer sees | First video |
 | --- | --- | --- |
 | [Sport film of photos](sport-film-of-photos.md) | One athlete in pictures that look like photos, cut on the beat: his steps fall on the kick, and the light behind him plays the song | Dead Straight Road |
@@ -17,7 +22,17 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 | [Runner up the moon stairs](runner-up-the-moon-stairs.md) | A hooded woman runs up an endless stairway to the moon: every step is a sound, and its line of light is as long as the sound is loud | Wolf on the Stairs |
 | [Pull-ups above the waking city](pull-ups-above-the-waking-city.md) | A woman does pull-ups on a roof at dawn, and the windows of the city behind her light up as high as each sound reaches | One More Rep |
 | [Giant athlete before fire](giant-athlete-before-fire.md) | A giant hooded athlete who breathes before a wall of fire whose flames play the song, and whose eyes turn red on the drop | Ghost in the Gym |
+
+#### Fractal dive
+
+| Design | What the viewer sees | First video |
+| --- | --- | --- |
 | [Endless fractal dive](endless-fractal-dive.md) | One uncut flight into a world of folded forms in which the same world opens again and again | Endless Door |
+
+#### 3D world
+
+| Design | What the viewer sees | First video |
+| --- | --- | --- |
 | [Living sketchbook](living-sketchbook.md) | A sketchbook on a desk whose drawings dance, draw themselves and stand up from the page | Two Left Feet |
 | [Burning motorcycle race](burning-motorcycle-race.md) | Three motorcycles with wheels of fire race through a night city that lights up on the beat | Street Fire |
 | [Lighthouse against the black sea](lighthouse-against-the-black-sea.md) | A lighthouse fights a sea of black liquid that rises in needles on the bass | Black Water |
@@ -68,5 +83,5 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 
 1. Copy [template.md](template.md) to `<name-of-the-design>.md` in the turn you start the design, and name it after what the viewer sees.
 2. Fill in each step when it is done, with the values that worked and the ones that failed.
-3. Add its row to the table of its kind of video above. A new kind gets a table of its own.
+3. Add its row to the table of its kind of video above, a music video's to the table of its style. A new kind gets a table of its own.
 4. When a later video uses the design, add that video to the file's list and change the steps it did better.
