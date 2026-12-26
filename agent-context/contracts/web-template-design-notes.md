@@ -148,6 +148,7 @@
 
 - Put each `strike` on the word that names the attack, and explain the attack in the words that follow while its clip plays.
 - Move `lead` with each blow that changes who is ahead, and leave it near the middle until the last one.
+- Give each blow that lands its `sounds`, at the second of its clip where the eye sees it; a blow that misses has none.
 - When a blow leaves a mark, such as a hurt leg, give it the `stance` clip in which the two stand that way: it plays after this and every later blow.
 - The clips hold the camera, the slow motion and the dust: write no label and ask for no effect over them.
 

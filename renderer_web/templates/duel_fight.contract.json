@@ -56,6 +56,21 @@
             "done_at": {"title": "Second it has been taken", "type": "number", "minimum": 0, "maximum": 60,
                         "hint": "From here the next blow may start"},
             "lead": {"title": "Who is ahead after it", "type": "number", "minimum": -1, "maximum": 1, "hint": "-1 the left fighter, 1 the right one"},
+            "sounds": {
+              "title": "What is heard of the blow",
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["sound", "at"],
+                "properties": {
+                  "sound": {"title": "The sound", "type": "string", "enum": ["head", "body", "leg", "block", "fall"],
+                            "hint": "Where the blow lands, a blow stopped by the arms, or a fighter going down"},
+                  "at": {"title": "Second of the clip", "type": "number", "minimum": 0, "maximum": 60}
+                }
+              }
+            },
             "stance": {
               "title": "How the two stand from this blow on",
               "type": "object",
@@ -91,6 +106,7 @@
   "design_notes": [
     "Put each `strike` on the word that names the attack, and explain the attack in the words that follow while its clip plays.",
     "Move `lead` with each blow that changes who is ahead, and leave it near the middle until the last one.",
+    "Give each blow that lands its `sounds`, at the second of its clip where the eye sees it; a blow that misses has none.",
     "When a blow leaves a mark, such as a hurt leg, give it the `stance` clip in which the two stand that way: it plays after this and every later blow.",
     "The clips hold the camera, the slow motion and the dust: write no label and ask for no effect over them."
   ],
