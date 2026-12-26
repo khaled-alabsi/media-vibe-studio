@@ -75,7 +75,7 @@ def _read_missing_videos(left_out_list: list[str]) -> list[dict]:
     elsewhere_set = {(re.sub(r"-tall$", "", upload["video"]), upload["shape"]) for upload in upload_list if upload.get("elsewhere")}
 
     return list_missing_videos(accepted_text=count_waiting_videos.ACCEPTED_SONGS_PATH.read_text(encoding="utf-8"),
-                               studio_song_set=count_waiting_videos.read_studio_songs(),
+                               studio_song_set=count_waiting_videos.read_channel_songs(),
                                title_dict=read_title_dict(),
                                elsewhere_set=elsewhere_set,
                                left_out_list=left_out_list)

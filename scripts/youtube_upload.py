@@ -28,6 +28,7 @@ An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or ol
 scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
 A song on another channel than the music channel gets that channel's `advertising_line` (channels.json) as its text's first line.
+A song (YT_STYLE=song) is refused when the channel already has it in the same shape, public or planned.
 An 8K video is refused when its title or its tags do not say 8K ("Endless Door - PJ ABSI (8K)").
 A list of chapters is refused when YouTube would not show it: not from 0:00 on, a chapter under 10 seconds, fewer than three.
 An upload or an update is refused when its title or description holds "#Shorts" or its tags hold "Shorts". The owner:
@@ -457,6 +458,58 @@ def require_video_free_for_channel(channel: str,
                 raise SystemExit(f"refused: {row['song']!r} belongs to the channel {other_channel!r} and goes to no other YouTube channel")
 
 
+UPLOAD_PAGE_SIZE_LIST = [50, 47, 43, 41, 37, 31, 29, 23, 20]  # YouTube leaves some videos out of a list read with one page size, so it is read with others until all are there
+
+
+def _list_uploads(youtube: Resource) -> list[dict]:
+    """Every video of the channel, planned and private ones included, each once."""
+
+    channel = youtube.channels().list(part="contentDetails", mine=True).execute()["items"][0]
+    uploads_id = channel["contentDetails"]["relatedPlaylists"]["uploads"]
+    upload_dict = {}
+    for page_size in UPLOAD_PAGE_SIZE_LIST:
+        page_token = None
+        while True:
+            answer = youtube.playlistItems().list(part="snippet",
+                                                  playlistId=uploads_id,
+                                                  maxResults=page_size,
+                                                  pageToken=page_token).execute()
+            upload_dict.update({item["snippet"]["resourceId"]["videoId"]: item for item in answer["items"]})
+            page_token = answer.get("nextPageToken")
+            if not page_token:
+                break
+        if len(upload_dict) >= answer["pageInfo"]["totalResults"]:
+            return list(upload_dict.values())
+
+    raise SystemExit(f"refused: YouTube says the channel has {answer['pageInfo']['totalResults']} videos and lists only "
+                     f"{len(upload_dict)}, so the song may be there already; run it again later")
+
+
+def require_song_new_on_channel(youtube: Resource,
+                                title: str,
+                                width: int,
+                                height: int) -> None:
+    """Refuse a song's video when the channel already has that song in the same shape, public or planned. The owner: "as i
+    asked for 8k videos, i never asked for remake". To replace a video he wants made again, set the first one private."""
+
+    # 1. "Dead or Free - PJ ABSI (8K)" is the same song as "Dead or Free - PJ ABSI" and "Dead or Free by PJ ABSI: marbles race"
+    song_name, _, artist_name = title.lower().removesuffix(" (8k)").rpartition(" - ")
+    same_title_tuple = (f"{song_name} - {artist_name}", f"{song_name} by {artist_name}")
+    same_id_list = [item["snippet"]["resourceId"]["videoId"]
+                    for item in _list_uploads(youtube=youtube)
+                    if item["snippet"]["title"].lower().startswith(same_title_tuple)]
+    if not same_id_list:
+        return
+
+    # 2. The Short of a long video is another video, and one that was taken back leaves its place free
+    answer = youtube.videos().list(part="status,fileDetails", id=",".join(same_id_list[:50])).execute()
+    for video in answer["items"]:
+        is_shown = video["status"]["privacyStatus"] != "private" or "publishAt" in video["status"]
+        stream_list = video.get("fileDetails", {}).get("videoStreams", [])
+        if is_shown and stream_list and (int(stream_list[0]["heightPixels"]) > int(stream_list[0]["widthPixels"])) == (height > width):
+            raise SystemExit(f"refused: the channel already has this song: https://www.youtube.com/watch?v={video['id']}")
+
+
 def choose_video_location(channel: str,
                           requested: str = "",
                           channel_file: Path = CHANNEL_LIST_FILE) -> str:
@@ -540,6 +593,11 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
     _require_checked_description(title=title,
                                  description=description)
     youtube = build("youtube", "v3", credentials=read_credentials())
+    if VIDEO_STYLE == "song":
+        require_song_new_on_channel(youtube=youtube,
+                                    title=title,
+                                    width=width,
+                                    height=height)
     status = {"privacyStatus": "private", "publishAt": publish_at} if publish_at else {"privacyStatus": privacy}
     location = choose_video_location(channel=CHANNEL or FIRST_CHANNEL_NAME, requested=VIDEO_LOCATION)
     parts, body = build_upload_body(title=title, description=description, tag_list=TAGS, status=status, location=location)
