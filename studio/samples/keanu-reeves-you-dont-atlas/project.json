@@ -1,0 +1,1090 @@
+{
+ "name": "Keanu Reeves: You don't (quotation, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "keanu-reeves-own-way-piano",
+ "thread": "He wanted to be an actor as himself, one after the other told him what he had to do for it, he refused and paid for it, and his mother had told him the opposite before any of them.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from what others say you must do, to not doing it",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2013-festival-036-arms-folded-tall.jpg",
+    "face": {
+     "x": 0.3472,
+     "y": 0.153,
+     "w": 0.3106,
+     "h": 0.2314
+    },
+    "words": "Other people say, 'If you want to do what you want to do, you have to do this.' And the lesson being, You know what? You don't."
+   },
+   "animations": [
+    {
+     "words": "\"Other people say, 'If you want to do what you want to do, you have to do this.' And the lesson being, You know what? You don't.\"",
+     "subtitle": "„Andere sagen: ‚Wenn du tun willst, was du tun willst, musst du das hier tun.‘ Und die Lehre daraus: Weißt du was? Musst du nicht.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and when",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and when, who the other people are, and where it began.",
+   "turn": "from a film star, to a newcomer whose name is wrong",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "walks",
+      "kind": "photo",
+      "src": "resource:2019-sao-paulo-walks-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "palms",
+      "kind": "photo",
+      "src": "resource:2011-windsor-palms-hollywood-sign-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "city",
+      "kind": "photo",
+      "src": "resource:1985-los-angeles-venice-beach-shops-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Keanu Reeves",
+      "place": "bottom"
+     },
+     {
+      "id": "place",
+      "text": "Los Angeles",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The magazine Rolling Stone heard these words from Keanu Reeves in two thousand.",
+     "subtitle": "Diese Worte sagte Keanu Reeves im Jahr 2000 der Zeitschrift Rolling Stone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "And the lesson being"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "walks"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "By other people he meant the agents and studios of Hollywood.",
+     "subtitle": "Mit den anderen meinte er die Agenten und Studios von Hollywood.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "palms"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "It started with his name, the day he reached Los Angeles in the mid-eighties.",
+     "subtitle": "Es begann mit seinem Namen, an dem Tag, als er Mitte der Achtziger nach Los Angeles kam.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "agents and studios of Hollywood"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "city"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "place"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-name",
+   "title": "The name",
+   "titleIsDefault": true,
+   "context": "They began with his name; now what was wrong with it, and what he did.",
+   "turn": "from a name he gives up, to a name he takes back",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2014-john-wick-fantastic-fest-9-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:rotary-telephone-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2003-fox-theater-visalia-marquee-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2019-sao-paulo-flag-107-tall.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:2013-festival-026-laughs-tall.jpg",
+      "from_animation": 6
+     },
+     {
+      "src": "resource:2019-sao-paulo-table-hands-close-tall.jpg",
+      "from_animation": 8
+     }
+    ],
+    "spots": [
+     {
+      "id": "keanu",
+      "x": 0.1,
+      "y": 0.08,
+      "w": 0.7,
+      "h": 0.42,
+      "person": true,
+      "note": "Keanu"
+     },
+     {
+      "id": "sign",
+      "x": 0.13,
+      "y": 0.62,
+      "w": 0.76,
+      "h": 0.14
+     },
+     {
+      "id": "casey",
+      "x": 0.35,
+      "y": 0.14,
+      "w": 0.55,
+      "h": 0.36,
+      "person": true,
+      "note": "Casey Reeves"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The name Keanu was too ethnic, his agents said.",
+     "subtitle": "Der Name Keanu klinge zu fremd, sagten seine Agenten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "with his name"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "keanu"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "Then a studio executive rang his agent to warn him.",
+     "subtitle": "Dann rief ein Studiomanager seinen Agenten an, um ihn zu warnen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his agents"
+     },
+     "events": []
+    },
+    {
+     "words": "\"That's a name that will never appear on a marquee.\"",
+     "subtitle": "„Dieser Name wird nie auf einer Kinotafel stehen.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "to warn him"
+     },
+     "events": []
+    },
+    {
+     "words": "The marquee is the lit sign above the doors of a cinema.",
+     "subtitle": "Gemeint ist die Leuchttafel über dem Eingang eines Kinos.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "on a marquee"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.2,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "He wanted to act, so he auditioned under the name Casey Reeves.",
+     "subtitle": "Er wollte spielen, also sprach er unter dem Namen Casey Reeves vor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the doors of a cinema"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "casey"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "It lasted a couple of months, then he was Keanu again.",
+     "subtitle": "Das hielt ein paar Monate, dann war er wieder Keanu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the name Casey Reeves"
+     },
+     "events": []
+    },
+    {
+     "words": "To Rolling Stone he explained why.",
+     "subtitle": "Rolling Stone erklärte er, warum.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he was Keanu again"
+     },
+     "events": []
+    },
+    {
+     "words": "\"It's so not who I am.\"",
+     "subtitle": "„Das bin ich so gar nicht.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he explained why"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-ship",
+   "title": "The ship",
+   "titleIsDefault": true,
+   "context": "He took his name back; now, as Keanu, he has a hit, and they tell him again what he has to do.",
+   "turn": "from the star of a hit, to a man with a closed door",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "bus",
+      "src": "resource:los-angeles-city-bus-tall.jpg",
+      "year": 1994
+     },
+     {
+      "id": "hit",
+      "src": "resource:2013-festival-024-smiles-tall.jpg",
+      "year": 1994
+     },
+     {
+      "id": "sandra",
+      "src": "resource:2009-sandra-bullock-tall.jpg",
+      "year": 1996,
+      "caption": "Sandra Bullock"
+     },
+     {
+      "id": "repeats",
+      "src": "resource:2013-festival-076-speaks-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "reads",
+      "src": "resource:2013-festival-038-bw-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "ship",
+      "src": "resource:2013-seabourn-legend-bow-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "offered",
+      "src": "resource:2013-festival-125-arm-out-bw-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "refuses",
+      "src": "resource:2019-sao-paulo-raises-hand-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "answers",
+      "src": "resource:2014-seabourn-legend-lifeboats-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "closed",
+      "src": "resource:2019-sao-paulo-table-side-tall.jpg",
+      "year": 1996
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen ninety-four, under his own name, he saved a bus in the film Speed.",
+     "subtitle": "1994 rettete er unter seinem eigenen Namen einen Bus im Film Speed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "who I am"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bus"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "The film was a hit, and the studio wanted a second one.",
+     "subtitle": "Der Film war ein Hit, und das Studio wollte einen zweiten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the film Speed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hit"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So the director came to see him with Sandra Bullock, his partner on the bus.",
+     "subtitle": "Also kam der Regisseur zu ihm, mit Sandra Bullock, seiner Partnerin im Bus.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "wanted a second one"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sandra"
+       ],
+       "at": 0.45
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "sandra"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Keanu later told what they had said to him.",
+     "subtitle": "Keanu erzählte später, was sie zu ihm gesagt hatten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "came to see him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "repeats"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"You've got to do this.\"",
+     "subtitle": "„Du musst das machen.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "what they had said"
+     },
+     "events": []
+    },
+    {
+     "words": "But he had read the script, and he said he could not.",
+     "subtitle": "Aber er hatte das Drehbuch gelesen und sagte, er könne nicht.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "You've got to do this"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reads"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"It's called Speed, and it's on a cruise ship.\"",
+     "subtitle": "„Er heißt Speed, und er spielt auf einem Kreuzfahrtschiff.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he could not"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "The studio's boss tried it with twelve million dollars, in nineteen ninety-six.",
+     "subtitle": "1996 versuchte es der Chef des Studios mit zwölf Millionen Dollar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "it's on a cruise ship"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "offered"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Keanu said no, and gave his reason.",
+     "subtitle": "Keanu sagte Nein und nannte seinen Grund.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "twelve million dollars"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "refuses"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"If I do this film, I will not come back up.\"",
+     "subtitle": "„Wenn ich diesen Film mache, komme ich nicht wieder hoch.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "gave his reason"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "answers"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "For about ten years the studio gave him no more work.",
+     "subtitle": "Etwa zehn Jahre lang gab ihm das Studio keine Arbeit mehr.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "I will not come back up"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "closed"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-own-way",
+   "title": "His own way",
+   "titleIsDefault": true,
+   "context": "One studio closed its door; now what he did instead.",
+   "turn": "from a closed door, to the film the world knows him by",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "band",
+      "kind": "clip",
+      "src": "resource:2026-11-dogstar-mexico-city-bass.mp4",
+      "clip_start": 0.0,
+      "clip_end": 5.0,
+      "speed": 0.8
+     },
+     {
+      "id": "computer",
+      "kind": "photo",
+      "src": "resource:old-computer-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "turns",
+      "kind": "photo",
+      "src": "resource:2013-festival-042-turns-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "dogstar",
+      "text": "Dogstar",
+      "place": "bottom"
+     },
+     {
+      "id": "matrix",
+      "text": "The Matrix, 1999",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Instead of the ship, he went on tour with Dogstar, his band.",
+     "subtitle": "Statt aufs Schiff ging er mit Dogstar, seiner Band, auf Tournee.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "gave him no more work"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "band"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "dogstar"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "Then came a script he loved, and he played a hacker in a fake world.",
+     "subtitle": "Dann kam ein Drehbuch, das er liebte, und er spielte einen Hacker in einer Scheinwelt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he went on tour"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "computer"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-nine that film, The Matrix, was number one in America.",
+     "subtitle": "1999 war dieser Film, Matrix, die Nummer eins in Amerika.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a hacker in a fake world"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "turns"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "matrix"
+       ],
+       "at": 0.42
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-star",
+   "title": "The star",
+   "titleIsDefault": true,
+   "context": "The Matrix was number one; now what became of the name they did not want, and whom he thanked for it.",
+   "turn": "from a name nobody wanted, to the one person who had left the choice to him",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2008-walk-of-fame-stars-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2024-sdcc-12-microphone-close-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:toronto-streetcar-street-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2014-festival-wall-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "The name Keanu got its star on Hollywood's Walk of Fame in two thousand five.",
+     "subtitle": "Der Name Keanu bekam 2005 seinen Stern auf Hollywoods Walk of Fame.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "number one in America"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That day he thanked his mother, and he told a memory.",
+     "subtitle": "An diesem Tag dankte er seiner Mutter und erzählte eine Erinnerung.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Hollywood's Walk of Fame"
+     },
+     "events": []
+    },
+    {
+     "words": "When he was fifteen, he had asked her whether he could be an actor.",
+     "subtitle": "Mit fünfzehn hatte er sie gefragt, ob er Schauspieler werden könne.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he told a memory"
+     },
+     "events": []
+    },
+    {
+     "words": "She did not tell him what he had to do. She said, \"Whatever you want.\"",
+     "subtitle": "Sie sagte ihm nicht, was er tun musste. Sie sagte: „Was immer du willst.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he had asked her"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-why",
+   "title": "Why he said the words",
+   "titleIsDefault": true,
+   "context": "His mother had left the choice to him; now back to the year of the words, and why he said them.",
+   "turn": "from her answer, back to his own words",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "turns-away",
+      "src": "resource:2013-festival-017-turns-away-tall.jpg",
+      "year": 2000
+     },
+     {
+      "id": "speaks",
+      "src": "resource:2013-festival-028-speaks-bw-tall.jpg",
+      "year": 2000
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Hollywood told him the opposite, and by two thousand he knew how to say no.",
+     "subtitle": "Hollywood sagte ihm das Gegenteil, und im Jahr 2000 wusste er, wie man Nein sagt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Whatever you want"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "turns-away"
+       ],
+       "at": 0.48
+      }
+     ]
+    },
+    {
+     "words": "That is the lesson in the words you heard first.",
+     "subtitle": "Das ist die Lehre in den Worten vom Anfang.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he knew how to say no"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he said the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2013-festival-036-arms-folded-tall.jpg",
+    "face": {
+     "x": 0.3472,
+     "y": 0.153,
+     "w": 0.3106,
+     "h": 0.2314
+    },
+    "words": "Other people say, 'If you want to do what you want to do, you have to do this.' And the lesson being, You know what? You don't.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "He refused what they said he had to do; a last new photo of him, a pause, then one question about the viewer's own life.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2014-john-wick-benavides-smile-tall.jpg",
+    "cutout": {
+     "src": "resource:2014-john-wick-benavides-smile-tall-cutout.png"
+    },
+    "face": {
+     "x": 0.4677,
+     "y": 0.1585,
+     "w": 0.4826,
+     "h": 0.3741
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What were you told you had to do, and never did?",
+     "subtitle": "Was solltest du unbedingt tun und hast es nie getan?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "2013-festival-036-arms-folded-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615228206).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-walks-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806575974).jpg"
+  },
+  {
+   "file": "2011-windsor-palms-hollywood-sign-tall.jpg",
+   "credit": "Palms and the Hollywood sign, Los Angeles (cut), Downtowngal, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:6th_and_Windsor_view_of_Hollywood_sign.jpg"
+  },
+  {
+   "file": "1985-los-angeles-venice-beach-shops-tall.jpg",
+   "credit": "Shops, Venice, Los Angeles, 1985 (cut), John Margolies, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Shops,_Venice,_California_LCCN2017712587.tif"
+  },
+  {
+   "file": "2014-john-wick-fantastic-fest-9-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/21113470432/"
+  },
+  {
+   "file": "rotary-telephone-tall.jpg",
+   "credit": "A telephone with a dial (cut), Maksym Kozlenko, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2018-09-22_Yellow_rotary_dial_telephone.jpg"
+  },
+  {
+   "file": "2003-fox-theater-visalia-marquee-tall.jpg",
+   "credit": "Fox Theater, Visalia, California, 2003 (cut), John Margolies, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Fox_Theater,_Visalia,_California_LCCN2017707838.tif"
+  },
+  {
+   "file": "2019-sao-paulo-flag-107-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806574894).jpg"
+  },
+  {
+   "file": "2013-festival-026-laughs-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%26_Tim_League_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615141104).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-table-hands-close-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(47530289901).jpg"
+  },
+  {
+   "file": "los-angeles-city-bus-tall.jpg",
+   "credit": "A city bus of Los Angeles (cut), Pi.1415926535, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:SCRTD_7103_at_the_Pacific_Bus_Museum,_April_2018.JPG"
+  },
+  {
+   "file": "2013-festival-024-smiles-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%26_Tim_League_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615113585).jpg"
+  },
+  {
+   "file": "2009-sandra-bullock-tall.jpg",
+   "credit": "Sandra Bullock, May 2009 (cut), Angela George, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:SandraBullockMay09.jpg"
+  },
+  {
+   "file": "2013-festival-076-speaks-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615799633).jpg"
+  },
+  {
+   "file": "2013-festival-038-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615228905).jpg"
+  },
+  {
+   "file": "2013-seabourn-legend-bow-tall.jpg",
+   "credit": "The cruise ship Seabourn Legend, 2013 (cut), Piergiuliano Chesi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Seabourn_Legend_03.JPG"
+  },
+  {
+   "file": "2013-festival-125-arm-out-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615426904).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-raises-hand-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(40564283773).jpg"
+  },
+  {
+   "file": "2014-seabourn-legend-lifeboats-tall.jpg",
+   "credit": "Lifeboats of the Seabourn Legend, 2014 (cut), Piergiuliano Chesi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Seabourn_Legend_10_IMO_9008598_@chesi.JPG"
+  },
+  {
+   "file": "2019-sao-paulo-table-side-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(47530289671).jpg"
+  },
+  {
+   "file": "2026-11-dogstar-mexico-city-bass.mp4",
+   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+  },
+  {
+   "file": "old-computer-tall.jpg",
+   "credit": "An old computer (cut), Karsten Reichert, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:CM1910.jpg"
+  },
+  {
+   "file": "2013-festival-042-turns-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615271466).jpg"
+  },
+  {
+   "file": "2008-walk-of-fame-stars-tall.jpg",
+   "credit": "Stars on the Hollywood Walk of Fame, 2008 (cut), BenSherman, public domain, https://commons.wikimedia.org/wiki/File:Stan_Freberg_Walk_of_fame.jpg"
+  },
+  {
+   "file": "2024-sdcc-12-microphone-close-tall.jpg",
+   "credit": "Keanu Reeves at San Diego Comic-Con 2024 (cut), Chris Roth, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_SDCC_2024_12.jpg"
+  },
+  {
+   "file": "toronto-streetcar-street-tall.jpg",
+   "credit": "A street in Toronto, 1968 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), David Wilson, CC BY 2.0, https://commons.wikimedia.org/wiki/File:19680707_30_TTC_9142_4442_Oakwood_%26_St._Clair.jpg"
+  },
+  {
+   "file": "2014-festival-wall-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/20501080184/"
+  },
+  {
+   "file": "2013-festival-017-turns-away-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_and_Tiger_Chen,_red_carpet_for_Man_of_Tai_Chi_(10614905013).jpg"
+  },
+  {
+   "file": "2013-festival-028-speaks-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615125895).jpg"
+  },
+  {
+   "file": "2014-john-wick-benavides-smile-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), Daniel Benavides, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(15107060898).jpg"
+  },
+  {
+   "file": "2014-john-wick-benavides-smile-tall-cutout.png",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut out), Daniel Benavides, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(15107060898).jpg"
+  }
+ ]
+}
