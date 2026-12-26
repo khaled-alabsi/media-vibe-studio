@@ -71,6 +71,9 @@ song, then take or build a design in it.
 | [Lipstick that paints a pastel house](lipstick-that-paints-a-pastel-house.md) | A black lipstick as large as a rocket paints over a sweet pastel house, room by room, and at last a whole town | Black Lipstick |
 | [Night served as dinner](night-served-as-dinner.md) | A city lies on an endless table as a slice of cake, and somebody nobody sees bites into it on the beat | Eat the Night |
 | [Crocodile of broken windows](crocodile-of-broken-windows.md) | Broken windows fly together into a crocodile of coloured glass that bites back on the beat | Glass Teeth |
+| [Neon panther in the dead signs](neon-panther-in-the-dead-signs.md) | A panther of neon tubes hunts a spark through a valley of dead signs, which burn again where the two pass | Bite the Wire |
+| [Glass fish that wake a city](glass-fish-that-wake-a-city.md) | Two shoals of glass fish, one red and one blue, race through the canals of a sleeping city and leave it lit | Sirens in My Blood |
+| [Jewel beetle in the money machine](jewel-beetle-in-the-money-machine.md) | A jewel beetle runs wild inside a golden machine that hangs a price on everything, and breaks it blow by blow | Not for Sale |
 
 ### Actor videos
 
