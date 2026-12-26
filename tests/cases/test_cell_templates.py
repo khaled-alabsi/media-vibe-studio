@@ -20,6 +20,7 @@ from services import web_template_contract_service
 CELL_TOOL_LIST = ["cell_wall", "cell_quote", "cell_farewell", "cell_night"]
 WORD_TOOL_LIST = ["cell_wall", "cell_quote", "cell_farewell"]
 LOW_FACE = {"x": 0.3, "y": 0.45, "w": 0.35, "h": 0.4}
+HIGH_FACE = {"x": 0.4, "y": 0.12, "w": 0.2, "h": 0.2}
 READ_WORDS = "return {state: window.cellState ?? null, shown: D2V.listShownTexts().map((one) => one.id)};"
 # where the shown words stand, from side to side
 READ_SIDES = (
@@ -58,8 +59,12 @@ def _event(action: str, *target_list: str, at: float = 0.0) -> dict:
     return {"action": action, "targets": list(target_list), "at": at}
 
 
-def _make_case(tool: str, script: str, time: float, change: dict | None = None) -> dict:
-    """Give me a probe case of the tall frame for one tool, its photo with a face that stands low. The wall's camera leaves at the last animation."""
+def _make_case(tool: str,
+               script: str,
+               time: float,
+               change: dict | None = None,
+               face: dict = LOW_FACE) -> dict:
+    """Give me a probe case of the tall frame for one tool, its photo with `face` found on it. The wall's camera leaves at the last animation."""
 
     photo = _write_photo(1200, 1500)
     data, event_list = {
@@ -72,7 +77,7 @@ def _make_case(tool: str, script: str, time: float, change: dict | None = None) 
     }[tool]
     case = page_probe.make_case(tool, {**data, **(change or {})}, event_list, script, time=time, resolution=page_probe.TALL)
     if "src" in data:
-        case["timeline"]["data"]["photo_faces"] = [{"src": photo, "faces": [LOW_FACE]}]
+        case["timeline"]["data"]["photo_faces"] = [{"src": photo, "faces": [face]}]
 
     return case
 
@@ -118,6 +123,20 @@ def test_the_camera_starts_on_the_face_and_leaves_the_cell_only_at_its_event():
     harness.check("the camera is still in the cell before `leave`", before["state"]["away"] == 0, str(before["state"]))
     harness.check("the camera is on its way out after it", after["state"]["away"] > 0.5, str(after["state"]))
     harness.check("no word is left to be read from outside", after["shown"] == [], str(after["shown"]))
+
+
+def test_the_head_stays_in_the_frame_while_the_camera_goes_back_defect():
+    # Defect: on the way from the face to the wall the camera went down faster than the picture grew small, so the frame cut the top of the head for a second.
+    # Fix: the face goes in a straight line from its first place in the frame to its last one.
+    time_list = [round(0.2 * step, 1) for step in range(16)]
+    found_list = page_probe.probe([_make_case(tool, READ_WORDS, time, face=HIGH_FACE) for tool in WORD_TOOL_LIST for time in time_list])
+    for number, tool in enumerate(WORD_TOOL_LIST):
+        state_list = [found["state"] for found in found_list[number * len(time_list):(number + 1) * len(time_list)]]
+        moving_list = [state for state in state_list if 0 < state["near"] < 1]
+        # hair stands above the found face by about a quarter of its height
+        top_list = [round(state["faceBoxes"][0]["top"] - 0.25 * (state["faceBoxes"][0]["bottom"] - state["faceBoxes"][0]["top"])) for state in state_list]
+        harness.check(f"{tool}: the camera is seen on its way", len(moving_list) >= 3, str([state["near"] for state in state_list]))
+        harness.check(f"{tool}: the whole head stays in the frame", min(top_list) >= 0, str(top_list))
 
 
 def test_the_sun_comes_into_the_cell_at_the_morning_event():

@@ -48,7 +48,7 @@
       cell.draw(time, findState);
       const {shown, away} = findState(time);
       placeTexts((id) => shown[id] > 0.97 && away > 0.99);
-      window.cellState = {time, away, shown, faceBoxes: cell.listFaceBoxes(), wordTop: cell.findBox(cell.boxDict.name).top};
+      window.cellState = {time, near: 1 - away, away, shown, faceBoxes: cell.listFaceBoxes(), wordTop: cell.findBox(cell.boxDict.name).top};
     });
     eventList.forEach(({event}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, lineList[1].end + 0.15)));
   });

@@ -373,9 +373,11 @@ export async function openCell({canvas, width, height, isQuick, photo = null, li
     const back = new THREE.Vector3(...view.from).sub(new THREE.Vector3(...view.to)).normalize();
     aim.set(...view.to);
     let distance = viewAway * (1 - 0.03 * drift);
-    if (near && close > 0) {
-      aim.lerp(new THREE.Vector3(near.x, near.y, 0), close);
-      distance *= (near.away / viewAway) ** close;
+    if (near && close > 0) {                                                                        // the face goes in a straight line through the frame, so the way never cuts it off
+      const shrink = (near.away / viewAway) ** close, middle = new THREE.Vector3(face ? (face.left + face.right) / 2 : 0, face ? (face.top + face.bottom) / 2 : photo.y, 0);
+      const nearAim = new THREE.Vector3(near.x, near.y, 0).sub(middle).multiplyScalar(viewAway / near.away);
+      aim.sub(middle).lerp(nearAim, close).multiplyScalar(shrink).add(middle);
+      distance *= shrink;
     }
     if (away > 0) {                                                                                    // straight back through the middle of the open door
       const farFrom = new THREE.Vector3(...farView.from), farTo = new THREE.Vector3(...farView.to), farAway = farFrom.distanceTo(farTo);
