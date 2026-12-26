@@ -166,6 +166,7 @@ MARKED_AT_THE_END = {
     "cell_wall": ["src"],                                                     # its words are left behind once the camera is outside; test_cell_templates reads them
     "cell_quote": ["src", "lines.0", "lines.1", "who"],
     "cell_farewell": ["src", "name", "died"],
+    "cell_night": ["days"],
     "highway_roles": ["frames.3", "frames.3.thing"],
     "highway_photo": ["photos.1", "photos.1.caption"],
     "highway_life": ["frames.2", "frames.2.year", "frames.2.caption"],

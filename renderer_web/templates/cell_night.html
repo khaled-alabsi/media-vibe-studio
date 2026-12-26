@@ -30,6 +30,7 @@
   D2V.defineTemplate(async ({timeline, kit}) => {
     kit.keepWholeFrame();
     const {width, height} = kit.frame(), data = timeline.data, canvas = Object.assign(document.getElementById("picture"), {width, height});
+    kit.markField(canvas, "days", "days");
     const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
     const findStart = (action) => eventList.find(({event}) => event.action === action)?.start ?? Infinity;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end)), countStart = findStart("count"), pillStart = findStart("pills"), morningStart = findStart("morning");
