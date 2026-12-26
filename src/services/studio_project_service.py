@@ -65,7 +65,8 @@ from utils import mood_tag_utils
 KINDS_TO_FORMAT = {"short": video_format.SHORTS, "long": video_format.LANDSCAPE}   # the studio's two kinds
 TALL_FRAME = (1080, 1920)                                     # a Short's frame, the size its scenes are drawn at
 SLUG_WORDS_CHARS = 36                                         # a scene's id keeps this many characters of its title
-WORDS_PER_SECOND = 3.1                                        # the pace the studio's animation timing uses before a voice exists
+SLOWER_VOICE_SECONDS = 6.0                                    # the most a finished Short's voice took over its planned length (172.5 s planned, 178.4 s spoken)
+WORDS_PER_SECOND = 3.1                                      # the pace the studio's animation timing uses before a voice exists
 MIN_SILENT_SECONDS = 0.5                                      # the shortest own length of an animation with no words (copy: studio/server/animation_timing_service.py)
 MAX_SILENT_SECONDS = 15.0                                     # the longest
 MAX_HOLD_SECONDS = 3.0                                        # the longest quiet after an animation's words (copy: studio/server/preview_video_service.py)
@@ -1827,6 +1828,36 @@ def _find_dive_step_refusal(max_enlarge: float,
     return (f"the picture {picture['id']} ({picture_width} px for {picture['width_km']} km) would be enlarged {enlargement:.1f} times "
             f"before the next one covers the frame, at most {max_enlarge:g}: the next picture, {next_picture['id']}, must show at least "
             f"{needed_km} km across (it shows {next_picture['width_km']} km), or give a picture between the two")
+
+
+def _estimate_narration_seconds(project: dict) -> float:
+    """Give me how long the project's whole narration lasts before a voice exists: its characters at the voice's pace and speed, plus
+    the pauses, the holds and the seconds with no words."""
+
+    pace = narration_service.build_pace(str(project.get("language") or "en"))
+    animation_list = [animation for scene in project["scenes"] for animation in scene["animations"]]
+    char_count = sum(len(str(animation.get("words") or "")) for animation in animation_list)
+    speech_s = char_count / (pace.chars_per_second * float(project.get("voiceSpeed") or 1.0))
+    gap_s = (len(animation_list) - len(project["scenes"])) * pace.animation_gap_s      # one pause between two animations of a scene
+    tail_s = len(project["scenes"]) * pace.tail_s                                      # the quiet that closes each scene
+    hold_s = sum(float(animation.get("hold") or 0.0) for animation in animation_list)
+    silent_s = sum(find_silent_seconds(animation=animation) or 0.0 for animation in animation_list if not animation.get("words"))
+
+    return speech_s + gap_s + tail_s + hold_s + silent_s
+
+
+def list_planned_length_notes(project: dict) -> list[str]:
+    """Give me one console line when a Short's narration is planned so close to the Shorts limit that the voice may pass it, since the
+    build can refuse the length only after every line is spoken. The voice is still made."""
+
+    limit_s = config.settings.video.shorts_max_seconds
+    width, height = project["resolution"]
+    planned_s = _estimate_narration_seconds(project)
+    if width >= height or planned_s + SLOWER_VOICE_SECONDS < limit_s:
+        return []
+
+    return [f"  this Short's narration is planned at about {planned_s:.0f} s, and a voice has taken up to {SLOWER_VOICE_SECONDS:.0f} s more "
+            f"than planned: at {limit_s:.0f} s the build stops after every line is spoken, so cut words, lines or holds first"]
 
 
 def list_side_face_notes(project: dict,
