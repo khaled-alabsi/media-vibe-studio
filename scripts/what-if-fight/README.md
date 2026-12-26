@@ -32,6 +32,11 @@ A blow of the list with `"hurts": true` leaves the one it hits with a hurt front
 that way of standing, and `stance_hurt.mp4` is drawn beside `stance.mp4`: give it to that blow in the `duel_fight` data
 (`moves[].stance`).
 
+A blow with `"replay": true` is drawn with a long slow motion, for the sentence that says why it works: give it another
+camera than the blow itself. The attack and answer `bow` draw the two bowing after the end. `clips.json` also holds each
+clip's `sounds`, which go into the move's `sounds` of the `duel_fight` data. `--stills portrait_sparrow@0,portrait_tower@0,faceoff@0`
+draws the still pictures of the poster.
+
 The fight list, the attacks, the answers and the cameras are described at the top of `draw_fight.py` and in `moves.py`.
 
 ## Where the parts come from

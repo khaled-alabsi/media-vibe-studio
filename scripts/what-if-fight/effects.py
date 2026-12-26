@@ -9,11 +9,13 @@ import bmesh
 import bpy
 from mathutils import Vector
 
+import moves
 from shapes import copy_shape, make_ball, make_light, make_material, make_mesh_object, ramp
 
 LENS_MM = 46
 JOLT_S = 0.09                              # the camera shakes this long after a blow lands
-STANCE_PERIOD_S = 4.0                      # the ready stance's camera swings once in this long, as the stance loops
+STANCE_PERIOD_S = moves.STANCE_PERIOD_S    # the ready stance's camera swings once in this long, as the stance loops
+PORTRAIT_DEGREES = 40                      # a portrait is taken this far round from the side, towards the fighter's front
 
 
 class Effects:
@@ -91,9 +93,14 @@ def _find_view(shot: str,
     """Give me (where the camera stands, what it looks at) for one shot, `share` of the way through it."""
 
     middle = Vector((0.0, 0.0, 1.02))
+    if shot == "portrait":                                 # one fighter's head and shoulders, `point` his head
+        target = point + Vector((0.0, 0.0, -0.14))
+        return _circle(target, PORTRAIT_DEGREES * forward, 1.7, target.z + 0.02), target
+    if shot == "faceoff":                                  # the two eye to eye, both whole
+        return _circle(middle, 0.0, 3.8, 1.0), middle
     if shot == "stance":
         swing = math.sin(t * 2 * math.pi / STANCE_PERIOD_S)
-        return _circle(middle, -30 + 9 * swing, 3.25, 0.74), middle
+        return _circle(middle, -30 + 9 * swing, 3.65, 0.74), middle
     if shot == "side":                                     # a punch from the side, both heads in the frame
         target = Vector((0.0, -0.05, 1.22 - 0.04 * share))
         return _circle(target, (-10 + 6 * share) * forward, 3.55 - 0.45 * share, 1.14), target

@@ -5,7 +5,7 @@ blow of a fight list, so that one changed blow is drawn again alone.
         <fight.json> <out folder> [--percent 100] [--only stance,<id>,...] [--stills <id>@hit,<id>@1.2,stance@0]
 
 Run `fetch_assets.py` once before. A fight list is `{"blows": [{"id", "by": "sparrow"|"tower", "attack", "answer",
-"camera", "impact_camera", "after_camera", "slow": true|false, "hurts": true|false}]}`; the attacks and answers are those of
+"camera", "impact_camera", "after_camera", "slow": true|false, "hurts": true|false, "replay": true|false}]}`; the attacks and answers are those of
 `moves.py`, the cameras `side`, `low`, `leg`, `face` and `orbit`. A blow with `"hurts": true` leaves the one it hits with a
 hurt front leg: every clip from then on stands him that way, and the clip `stance_hurt` is the two standing ready after it. Written beside the clips: `clips.json`, each clip's `hit_at`, `done_at`
 and length, which the project's `duel_fight` data takes.
@@ -38,7 +38,11 @@ import yard  # noqa: E402
 CACHE = HERE.parents[1] / ".cache" / "what-if-fight"
 FPS = 24
 TAIL_S = 0.25                  # the tool never shows a clip's last quarter second: a seek there can hang a browser
-SLOW_BEFORE_S, SLOW_AFTER_S, SLOW_RATE = 0.1, 0.12, 0.2   # slow motion: this much of the action round the blow, this much slower
+# slow motion as (seconds of the action before the blow, after it, the pace): short at the blow itself, long in a replay
+SLOW_MOMENT, SLOW_REPLAY = (0.1, 0.12, 0.2), (0.3, 0.4, 0.3)
+HIT_SOUNDS = {"head": "head", "chin": "head", "belly": "body", "shin": "leg", "thigh": "leg"}   # by the part a blow meets
+FALL_AFTER_S = 0.65            # a knee is on the ground this long after the blow that puts the other down
+PORTRAITS = {"portrait_sparrow": "sparrow", "portrait_tower": "tower"}     # stills of one fighter's head and shoulders
 TAKEN_AFTER_S = 0.55           # the one hit has visibly taken a blow this long after it arrived
 RANDOM_SEED = 11
 SAMPLES = 24
@@ -77,32 +81,43 @@ def find_hurt_names(blow_list: list) -> dict:
     return hurt_dict
 
 
+def find_slow_window(blow: dict) -> tuple | None:
+    """Give me the slow motion of a blow's clip: a replay's long one, a `slow` blow's short one, or none."""
+
+    if blow.get("replay"):
+        return SLOW_REPLAY
+
+    return SLOW_MOMENT if blow.get("slow") else None
+
+
 def find_film_second(action_second: float,
                      contact: float,
-                     is_slow: bool) -> float:
+                     window: tuple | None) -> float:
     """Give me the second of the clip at which the action reaches `action_second`."""
 
-    if not is_slow:
+    if window is None:
         return action_second
-    start, end = contact - SLOW_BEFORE_S, contact + SLOW_AFTER_S
+    before, after, rate = window
+    start, end = contact - before, contact + after
     slowed = max(0.0, min(action_second, end) - start)
 
-    return action_second + slowed * (1 / SLOW_RATE - 1)
+    return action_second + slowed * (1 / rate - 1)
 
 
 def find_action_second(film_second: float,
                        contact: float,
-                       is_slow: bool) -> float:
-    if not is_slow:
+                       window: tuple | None) -> float:
+    if window is None:
         return film_second
-    start = contact - SLOW_BEFORE_S
-    slow_film_s = (SLOW_BEFORE_S + SLOW_AFTER_S) / SLOW_RATE
+    before, after, rate = window
+    start = contact - before
+    slow_film_s = (before + after) / rate
     if film_second <= start:
         return film_second
     if film_second <= start + slow_film_s:
-        return start + (film_second - start) * SLOW_RATE
+        return start + (film_second - start) * rate
 
-    return contact + SLOW_AFTER_S + (film_second - start - slow_film_s)
+    return contact + after + (film_second - start - slow_film_s)
 
 
 class Fight:
@@ -223,6 +238,8 @@ class Fight:
         attacker = self.fighter_dict[blow["by"]]
         other = next(name for name in self.fighter_dict if name != blow["by"])
         forward = attacker["forward"]
+        if attack["limb"] is None:                       # no blow: nothing to aim at or to step towards
+            return {"point": Vector((0.0, 0.0, 0.0)), "aim": {}, "step": Vector((0.0, 0.0, 0.0)), "other": other}
         kind, side = attack["limb"]
         # 1. where the other stands as the blow arrives: before any dodge, so a blow that misses goes where he was
         answer = moves.ANSWERS[blow["answer"]]
@@ -292,7 +309,9 @@ class Fight:
             return
         attack, answer = moves.ATTACKS[blow["attack"]], moves.ANSWERS[blow["answer"]]
         contact, length = attack["contact"], attack["length"]
-        at = min(length, find_action_second(film_second=film_second, contact=contact, is_slow=blow.get("slow", False)))
+        window = find_slow_window(blow)
+        slow_before, slow_after = window[:2] if window else SLOW_MOMENT[:2]
+        at = min(length, find_action_second(film_second=film_second, contact=contact, window=window))
         since = at - contact
         attacker_pose = moves.blend_keys(attack["keys"], at)
         other_pose = moves.blend_keys(answer["keys"], since)
@@ -316,13 +335,26 @@ class Fight:
         self._light_faces()
         forward = self.fighter_dict[blow["by"]]["forward"]
         shot, share = blow["camera"], at / length
-        if since >= -SLOW_BEFORE_S and blow.get("impact_camera"):
-            shot, share = blow["impact_camera"], (since + SLOW_BEFORE_S) / 0.6
-        if since >= SLOW_AFTER_S and blow.get("after_camera"):
-            shot, share = blow["after_camera"], (since - SLOW_AFTER_S) / max(0.1, length - contact - SLOW_AFTER_S)
+        if since >= -slow_before and blow.get("impact_camera"):
+            shot, share = blow["impact_camera"], (since + slow_before) / 0.6
+        if since >= slow_after and blow.get("after_camera"):
+            shot, share = blow["after_camera"], (since - slow_after) / max(0.1, length - contact - slow_after)
         self.effects.draw(since=since if answer["lands"] else -1.0, point=solved["point"], forward=forward)
         effects.place_camera(camera=self.camera, shot=shot, share=share, point=solved["point"], forward=forward,
                              since=since if answer["lands"] else -1.0, t=film_second)
+
+    def pose_picture(self,
+                     name: str) -> None:
+        """Stand the two for a still of the poster: one fighter's portrait, or the two face to face."""
+
+        yard.move_rain(sheet_list=self.rain, t=0.0)
+        self.pose_both(pose_dict={one: {} for one in self.fighter_dict}, aim_dict={}, since=-1.0)
+        self._light_faces()
+        self.effects.draw(since=-1.0, point=Vector((0, 0, 0)), forward=1)
+        fighter = self.fighter_dict.get(PORTRAITS.get(name))
+        point = fighters.find_joint(fighter, "head") if fighter else Vector((0, 0, 0))
+        effects.place_camera(camera=self.camera, shot="portrait" if fighter else "faceoff", share=0.0, point=point,
+                             forward=fighter["forward"] if fighter else 1, since=-1.0, t=0.0)
 
     def _light_faces(self) -> None:
         for light, fighter in zip(self.face_light_list, self.fighter_dict.values()):
@@ -381,13 +413,22 @@ def find_timing(blow: dict | None) -> dict:
 
     if blow is None:
         return {"seconds": moves.STANCE_PERIOD_S + TAIL_S}
-    attack = moves.ATTACKS[blow["attack"]]
-    contact, is_slow = attack["contact"], blow.get("slow", False)
-    hit_at = find_film_second(action_second=contact, contact=contact, is_slow=is_slow)
-    done_at = find_film_second(action_second=contact + TAKEN_AFTER_S, contact=contact, is_slow=is_slow)
-    seconds = find_film_second(action_second=attack["length"], contact=contact, is_slow=is_slow) + TAIL_S
+    attack, answer = moves.ATTACKS[blow["attack"]], moves.ANSWERS[blow["answer"]]
+    contact, window = attack["contact"], find_slow_window(blow)
+    hit_at = find_film_second(action_second=contact, contact=contact, window=window)
+    done_at = find_film_second(action_second=contact + TAKEN_AFTER_S, contact=contact, window=window)
+    seconds = find_film_second(action_second=attack["length"], contact=contact, window=window) + TAIL_S
+    # what is heard of the clip: the blow where it lands or is stopped, and a knee reaching the ground
+    sound_list = []
+    if answer["lands"]:
+        sound_list.append({"sound": HIT_SOUNDS[attack["target"]], "at": round(hit_at, 2)})
+    if blow["answer"] == "block":
+        sound_list.append({"sound": "block", "at": round(hit_at, 2)})
+    if blow["answer"] in ("down", "knee"):
+        fall_at = find_film_second(action_second=contact + FALL_AFTER_S, contact=contact, window=window)
+        sound_list.append({"sound": "fall", "at": round(fall_at, 2)})
 
-    return {"seconds": round(seconds, 2), "hit_at": round(hit_at, 2), "done_at": round(done_at, 2)}
+    return {"seconds": round(seconds, 2), "hit_at": round(hit_at, 2), "done_at": round(done_at, 2), "sounds": sound_list}
 
 
 def draw_clip(fight: Fight,
@@ -426,6 +467,15 @@ def draw_still(fight: Fight,
 
     started = time.time()
     name, _, when = wanted.partition("@")
+    if name in PORTRAITS or name == "faceoff":
+        fight.clear_keys()
+        fight.pose_picture(name=name)
+        bpy.context.scene.render.filepath = str(out_dir / f"{name}.png")
+        bpy.context.scene.render.image_settings.file_format = "PNG"
+        bpy.ops.render.render(write_still=True)
+        bpy.context.scene.render.image_settings.file_format = "JPEG"
+        print("STILL", wanted, "seconds", round(time.time() - started, 1))
+        return
     blow = blow_dict.get(name)
     fight.clear_keys()
     solved = fight.solve_blow(blow) if blow else None
