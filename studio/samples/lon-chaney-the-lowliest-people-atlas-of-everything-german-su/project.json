@@ -1,0 +1,948 @@
+{
+ "name": "Lon Chaney: the lowliest people (Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "lon-chaney-dressing-room-clarinet",
+ "thread": "His mother lost the hands she spoke with, and he learned to read what is in a person without a word; as an actor he then showed what is in the people whom others look down on.",
+ "pictures": [
+  {
+   "file": "c05-album.jpg",
+   "credit": "Lon Chaney, 1930 or earlier (cut), album \"Screen Secrets\", unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Lon_Chaney_Screen-secrets-album_0036.jpg"
+  },
+  {
+   "file": "c02-chair.jpg",
+   "credit": "Lon Chaney, 1926 (cut), Jack Freulich, public domain, https://commons.wikimedia.org/wiki/File:Silent_film_actor_Lon_Chaney_(SAYRE_21243).jpg"
+  },
+  {
+   "file": "c06-hat.jpg",
+   "credit": "Lon Chaney in a role, 1922 (cut), unnamed studio photographer, public domain, https://commons.wikimedia.org/wiki/File:Silent_film_actor_Lon_Chaney_(SAYRE_20914).jpg"
+  },
+  {
+   "file": "c03-phantom.jpg",
+   "credit": "Lon Chaney as the Phantom, 1925 (cut), unnamed studio photographer, public domain, https://commons.wikimedia.org/wiki/File:Lon_Chaney_as_The_Phantom.jpg"
+  },
+  {
+   "file": "c07-young.jpg",
+   "credit": "Lon Chaney as he came to Universal, about 1913 (cut), Photoplay, January 1928, unnamed photographer, public domain, https://archive.org/details/sim_photoplay_1928-01_33_2/page/n33"
+  },
+  {
+   "file": "f06-school.jpg",
+   "credit": "The Lincoln School in Colorado Springs, 1890s (cut), Photoplay, December 1927, unnamed photographer, public domain, https://archive.org/details/sim_photoplay_1927-12_33_1/page/n111"
+  },
+  {
+   "file": "f07-clown.jpg",
+   "credit": "Lon Chaney in \"Laugh, Clown, Laugh\", 1928 (cut), unnamed studio photographer, public domain, https://commons.wikimedia.org/wiki/File:Lon_Chaney_in_Laugh,_Clown,_Laugh.jpg"
+  },
+  {
+   "file": "chaney-fisherman-1915.mp4",
+   "credit": "Film \"Alas and Alack\", 1915, directed by Joe De Grasse (cut), public domain, https://commons.wikimedia.org/wiki/File:Alas_and_Alack_(1915).webm"
+  },
+  {
+   "file": "f09-thinking.jpg",
+   "credit": "Lon Chaney, 1920s (cut), Jack Freulich, public domain, https://commons.wikimedia.org/wiki/File:Lon_Chaney_by_Jack_Freulich_1920s.jpg"
+  },
+  {
+   "file": "f10-chair.jpg",
+   "credit": "Lon Chaney, 1926 (cut), Jack Freulich, public domain, https://commons.wikimedia.org/wiki/File:Silent_film_actor_Lon_Chaney_(SAYRE_21243).jpg"
+  },
+  {
+   "file": "f11-tucker.jpg",
+   "credit": "George Loane Tucker, 1920 (cut), Albert Witzel, public domain, https://commons.wikimedia.org/wiki/File:George_Loane_Tucker_1920.jpg"
+  },
+  {
+   "file": "f12-healing.jpg",
+   "credit": "Lon Chaney in \"The Miracle Man\", 1919 (cut), Photoplay, February 1928, unnamed studio photographer, public domain, https://archive.org/details/PhotoplayFebruary1928/page/n55"
+  },
+  {
+   "file": "chaney-healed-1919.mp4",
+   "credit": "Film \"The Miracle Man\", 1919, directed by George Loane Tucker, surviving footage (cut), public domain, https://archive.org/details/youtube-Z_Mk4pjydBk"
+  },
+  {
+   "file": "f15-poster.jpg",
+   "credit": "French poster of Lon Chaney, about 1928 (cut), unnamed painter, public domain, https://commons.wikimedia.org/wiki/File:Portrait_de_Lon_Chaney_affiche,_non_identifi%C3%A9.jpg"
+  },
+  {
+   "file": "f16-crutches.jpg",
+   "credit": "Lon Chaney prepares for \"The Penalty\", 1920 (cut), unnamed studio photographer, public domain, https://commons.wikimedia.org/wiki/File:The_Penalty,_1920_silent_film_Lon_Chaney.jpg"
+  },
+  {
+   "file": "f17-hunchback.jpg",
+   "credit": "Lon Chaney and Patsy Ruth Miller in \"The Hunchback of Notre Dame\", 1923 (cut), unnamed studio photographer, public domain, https://commons.wikimedia.org/wiki/File:Hunchback_of_Notre_Dame.jpg"
+  },
+  {
+   "file": "f18-case.jpg",
+   "credit": "Lon Chaney with his make-up case, 1925 (cut), unnamed studio photographer, public domain, https://commons.wikimedia.org/wiki/File:Lon_Chaney_With_Makeup_Kit.jpg"
+  },
+  {
+   "file": "f19-prop-boys.jpg",
+   "credit": "Lon Chaney with actors and prop boys, 1930 (cut), Photoplay, November 1930, unnamed photographer, public domain, https://archive.org/details/sim_photoplay_1930-11_38_6/page/n58"
+  },
+  {
+   "file": "f20-laughs.jpg",
+   "credit": "Lon Chaney, 1927 (cut), Photoplay, January 1928, unnamed photographer, public domain, https://archive.org/details/sim_photoplay_1928-01_33_2/page/n33"
+  },
+  {
+   "file": "c04-star.jpg",
+   "credit": "Lon Chaney, 1920s, Jack Freulich, public domain, https://commons.wikimedia.org/wiki/File:Lon_Chaney_by_Jack_Freulich_1920s.jpg"
+  },
+  {
+   "file": "c12-desk.jpg",
+   "credit": "Lon Chaney, 1920 (cut), unnamed studio photographer, public domain, https://commons.wikimedia.org/wiki/File:Actor_Lon_Chaney_(SAYRE_21194).jpg"
+  },
+  {
+   "file": "c10-screenland.jpg",
+   "credit": "Lon Chaney, Screenland, January 1923 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Lon_Chaney_portrait_Screenland_1923-01.jpg"
+  },
+  {
+   "file": "c09-cap.jpg",
+   "credit": "Lon Chaney in a cap, Photoplay, December 1927 (cut), unnamed photographer, public domain, https://archive.org/details/sim_photoplay_1927-12_33_1/page/n31"
+  },
+  {
+   "file": "c11-page-lines.jpg",
+   "credit": "Page 113 of Photoplay, February 1928 (cut), public domain, https://archive.org/details/PhotoplayFebruary1928/page/n112"
+  },
+  {
+   "file": "f26-question.jpg",
+   "credit": "Lon Chaney during \"The Miracle Man\", 1919 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Lon_Chaney,_Sr._The_Miracle_Man.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Lon Chaney's portrait hangs in a frame on the wall of a home, and his words come up under it, before anything is said about them.",
+   "turn": "from an unknown face, to somebody who stands up for the lowly",
+   "template": "hands_quote",
+   "data": {
+    "src": "resource:c05-album.jpg",
+    "words": "I've tried to show that the lowliest people frequently have the highest ideals."
+   },
+   "animations": [
+    {
+     "words": "\"I've tried to show that the lowliest people frequently have the highest ideals.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Ich habe zu zeigen versucht, dass die niedrigsten Menschen oft die höchsten Ideale haben.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-mother",
+   "title": "His mother's hands",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, whom he played, and the childhood in which he learned to act without words: his mother's hands speak, an illness locks them, and the child helps her and acts for her.",
+   "turn": "from words with no owner, to a son who needs no words",
+   "template": "hands_wall",
+   "data": {
+    "spell": "LON",
+    "photos": [
+     {
+      "id": "actor",
+      "src": "resource:c02-chair.jpg"
+     },
+     {
+      "id": "beggar",
+      "src": "resource:c06-hat.jpg"
+     },
+     {
+      "id": "phantom",
+      "src": "resource:c03-phantom.jpg"
+     },
+     {
+      "id": "young",
+      "src": "resource:c07-young.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen twenty-eight, the actor Lon Chaney said these words to a magazine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I've tried to show"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "actor"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "1928 sagte der Schauspieler Lon Chaney diese Worte einer Zeitschrift."
+    },
+    {
+     "words": "He meant his own roles: beggars, criminals and the disfigured, all in silent films.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "beggar"
+       ],
+       "at": 0.38
+      },
+      {
+       "action": "show",
+       "targets": [
+        "phantom"
+       ],
+       "at": 0.68
+      }
+     ],
+     "subtitle": "Er meinte seine eigenen Rollen: Bettler, Verbrecher und Entstellte, alle in Stummfilmen."
+    },
+    {
+     "words": "As a child, he had already learned to act without words. His parents were deaf.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "silent films"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "raise_hands",
+       "targets": [],
+       "at": 0.7
+      }
+     ],
+     "subtitle": "Schon als Kind hatte er gelernt, ohne Worte zu spielen. Seine Eltern waren gehörlos."
+    },
+    {
+     "words": "His mother used her hands to speak. But when he was about nine, an illness locked her hands for years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "were deaf"
+     },
+     "events": [
+      {
+       "action": "talk",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "stiffen",
+       "targets": [],
+       "at": 0.63
+      }
+     ],
+     "subtitle": "Seine Mutter sprach mit den Händen. Doch als er etwa neun war, lähmte eine Krankheit ihre Hände für Jahre."
+    },
+    {
+     "words": "That is why he left school and nursed her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "an illness locked her hands",
+      "because": "her hands were locked, so he \"nursed her\""
+     },
+     "events": [
+      {
+       "action": "help",
+       "targets": [],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Darum verließ er die Schule und pflegte seine Mutter."
+    },
+    {
+     "words": "He played out stories at her bed, and learned to read her face.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "nursed her"
+     },
+     "events": [
+      {
+       "action": "bird",
+       "targets": [],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Er spielte ihr am Bett Geschichten vor und lernte, in ihrem Gesicht zu lesen."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-washout",
+   "title": "The washout",
+   "titleIsDefault": true,
+   "context": "The child just acted out stories for his mother; now the wall is left for full screen photos and a film: how he became an actor, his small parts, and the studio boss who saw nothing in him.",
+   "turn": "from a son who needs no words, to an actor nobody wants",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "clown",
+      "kind": "photo",
+      "src": "resource:f07-clown.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "fisherman",
+      "kind": "clip",
+      "src": "resource:chaney-fisherman-1915.mp4",
+      "clip_start": 2.0,
+      "clip_end": 7.15,
+      "speed": 0.72
+     },
+     {
+      "id": "thinking",
+      "kind": "photo",
+      "src": "resource:f09-thinking.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "waiting",
+      "kind": "photo",
+      "src": "resource:f10-chair.jpg",
+      "move": "pull_out",
+      "y": 0.3
+     },
+     {
+      "id": "tucker",
+      "kind": "photo",
+      "src": "resource:f11-tucker.jpg",
+      "move": "push_in",
+      "y": 0.35
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "This is how he became an actor. But after years in film, his parts were still small.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "played out stories",
+      "because": "he \"played out stories at her bed\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "clown"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "fisherman"
+       ],
+       "at": 0.4,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "So wurde er Schauspieler. Doch auch nach Jahren beim Film waren seine Rollen noch klein."
+    },
+    {
+     "words": "When he asked for more money, his studio's boss, he said, saw only a failure.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "still small"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "thinking"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Als er um mehr Geld bat, sah der Studiochef, wie Chaney erzählte, in ihm nur einen Versager."
+    },
+    {
+     "words": "So Chaney left, and no studio hired him for months.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "saw only a failure",
+      "because": "the boss \"saw only a failure\" in him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "waiting"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Also ging Chaney, und monatelang stellte ihn kein Studio ein."
+    },
+    {
+     "words": "But then George Loane Tucker, a director, wanted a man with a twisted body.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "no studio hired him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tucker"
+       ],
+       "at": 0.05,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Doch dann suchte ein Regisseur, George Loane Tucker, einen Mann mit verdrehtem Körper."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-tryout",
+   "title": "The twisted body",
+   "titleIsDefault": true,
+   "context": "The director who needs a man with a twisted body was just shown; now one photo of the part Chaney got: the light falls on his bent body while he tells how he did it.",
+   "turn": "from a man no studio wants, to one who takes a director's breath away",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:f12-healing.jpg",
+    "spots": [
+     {
+      "id": "body",
+      "x": 0.05,
+      "y": 0.18,
+      "w": 0.6,
+      "h": 0.42,
+      "named_by": "he twisted his legs together"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Chaney told later how he tried out. He twisted his legs together and dragged himself along.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a twisted body"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "body"
+       ],
+       "at": 0.38
+      }
+     ],
+     "subtitle": "Chaney erzählte später von seinem Vorspielen. Er verdrehte die Beine ineinander und schleppte sich vorwärts."
+    },
+    {
+     "words": "Tucker had only one word, and he whispered it. \"God.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "dragged himself along"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Tucker hatte nur ein Wort, und er flüsterte es: „Gott.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-outcasts",
+   "title": "The outcasts",
+   "titleIsDefault": true,
+   "context": "Tucker's one word was just heard; now the film itself, the fame it brought, the outcasts he played as a star, and the people of the studio he stood up for.",
+   "turn": "from an unknown actor, to a star who stands beside the lowly in his films and outside them",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "healed",
+      "kind": "clip",
+      "src": "resource:chaney-healed-1919.mp4",
+      "clip_start": 0,
+      "clip_end": 7.5,
+      "speed": 0.95,
+      "crop": {
+       "x": 0.13,
+       "y": 0,
+       "width": 0.87,
+       "height": 1
+      }
+     },
+     {
+      "id": "poster",
+      "kind": "photo",
+      "src": "resource:f15-poster.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "crutches",
+      "kind": "photo",
+      "src": "resource:f16-crutches.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "hunchback",
+      "kind": "photo",
+      "src": "resource:f17-hunchback.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "case",
+      "kind": "photo",
+      "src": "resource:f18-case.jpg",
+      "move": "pull_out",
+      "y": 0.35
+     },
+     {
+      "id": "prop-boys",
+      "kind": "photo",
+      "src": "resource:f19-prop-boys.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "laughs",
+      "kind": "photo",
+      "src": "resource:f20-laughs.jpg",
+      "move": "push_in",
+      "y": 0.3
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "The part was his. He plays a swindler in The Miracle Man, who fakes a miracle cure.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Tucker"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "healed"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Er bekam die Rolle. In „The Miracle Man“ spielt er einen Schwindler, der eine Wunderheilung vortäuscht."
+    },
+    {
+     "words": "That film made him a star.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The Miracle Man"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "poster"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Dieser Film machte ihn zum Star."
+    },
+    {
+     "words": "But the star went on playing outcasts. For a man without legs, he walked on his knees.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a star"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crutches"
+       ],
+       "at": 0.43,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Doch der Star spielte weiter Ausgestoßene. Für einen Mann ohne Beine ging er auf den Knien."
+    },
+    {
+     "words": "He is also the hunchback of Notre Dame, whipped before a crowd. Later, he saves a woman's life.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "playing outcasts"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hunchback"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Er ist auch der Glöckner von Notre-Dame. Er wird vor einer Menge ausgepeitscht. Später rettet er einer Frau das Leben."
+    },
+    {
+     "words": "Outside his films, too, he stood up for people. One night, the extras of his film had no way home.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "saves a woman's life"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "case"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Auch außerhalb der Filme setzte er sich für andere ein. Eines Nachts kamen die Statisten seines Films nicht nach Hause."
+    },
+    {
+     "words": "He would not film until they had a ride, by one account.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "had no way home",
+      "because": "the extras \"had no way home\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "prop-boys"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Einem Bericht zufolge drehte er nicht weiter, bis sie eine Fahrt hatten."
+    },
+    {
+     "words": "And he paid for the operations of sick workers, a friend wrote.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "had a ride"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "laughs"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Und er bezahlte kranken Arbeitern die Operationen, schrieb ein Freund."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-fingers",
+   "title": "The two fingers",
+   "titleIsDefault": true,
+   "context": "The friend just told how he helped the sick; now he is sick himself, and the wall comes back, because this time his own hand has to speak: his sign for the nurse, the last night, his death, his mother's sign, and the page with his words.",
+   "turn": "from a star who helps the sick, to a man who has no voice himself",
+   "template": "hands_wall",
+   "data": {
+    "photos": [
+     {
+      "id": "star",
+      "src": "resource:c04-star.jpg"
+     },
+     {
+      "id": "smile",
+      "src": "resource:c09-cap.jpg"
+     },
+     {
+      "id": "calm",
+      "src": "resource:c10-screenland.jpg"
+     },
+     {
+      "id": "page",
+      "src": "resource:c11-page-lines.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But in nineteen thirty, he was sick himself, in hospital with a bad throat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "sick workers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch 1930 war er selbst krank und lag mit einem kranken Hals im Krankenhaus."
+    },
+    {
+     "words": "The friend wrote that he and his nurse agreed on a sign. One finger meant that he could not speak. Two meant danger.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a bad throat"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "smile"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "one_finger",
+       "targets": [],
+       "at": 0.5
+      },
+      {
+       "action": "two_fingers",
+       "targets": [],
+       "at": 0.86
+      }
+     ],
+     "subtitle": "Der Freund schrieb, Chaney habe mit seiner Krankenschwester ein Zeichen vereinbart. Ein Finger hieß: Ich kann nicht sprechen. Zwei hießen: Gefahr."
+    },
+    {
+     "words": "One night, one finger went up. The nurse asked him to speak. He smiled, and raised two.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "One finger meant"
+     },
+     "events": [
+      {
+       "action": "lower",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "one_finger",
+       "targets": [],
+       "at": 0.17
+      },
+      {
+       "action": "two_fingers",
+       "targets": [],
+       "at": 0.83
+      }
+     ],
+     "subtitle": "Eines Nachts ging ein Finger hoch. Die Schwester bat ihn zu sprechen. Er lächelte und hob zwei."
+    },
+    {
+     "words": "He was forty-seven when he died that August. His friend guessed that the sign came from Chaney's mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "raised two"
+     },
+     "events": [
+      {
+       "action": "sink",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "calm"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "both_one",
+       "targets": [],
+       "at": 0.62
+      }
+     ],
+     "subtitle": "Er war 47, als er in jenem August starb. Sein Freund vermutete, dass das Zeichen von Chaneys Mutter kam."
+    },
+    {
+     "words": "She and his hard years had taught him how the lowly feel. This is why he said those words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Chaney's mother"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "page"
+       ],
+       "at": 0.62
+      }
+     ],
+     "subtitle": "Seine Mutter und seine harten Jahre hatten ihn gelehrt, wie sich die Geringen fühlen. Darum sagte er diese Worte."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he spoke the words; they stand under his portrait on the wall once more, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "hands_quote",
+   "data": {
+    "src": "resource:c05-album.jpg",
+    "words": "I've tried to show that the lowliest people frequently have the highest ideals.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7,
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood under his portrait once more; now one question to the viewer about the same thing.",
+   "turn": "from the people he stood up for, to somebody the viewer knows",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:f26-question.jpg",
+    "face": {
+     "x": 0.38,
+     "y": 0.08,
+     "w": 0.36,
+     "h": 0.27
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Who do you know with a good heart, whom others look down on?",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Wen kennen Sie mit einem guten Herzen, auf den andere herabsehen?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "taste": "speaking-hands",
+ "tasteReason": "His parents were deaf and his mother spoke with her hands until an illness locked them; he learned to act without words from her, and when he lost his own voice, his fingers spoke.",
+ "burnSubtitles": true
+}
