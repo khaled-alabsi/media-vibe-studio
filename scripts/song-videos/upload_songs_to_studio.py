@@ -36,7 +36,7 @@ REFUSAL_PATTERN = re.compile(r"quotaExceeded|uploadLimitExceeded|rateLimitExceed
 MAX_FAILURES_IN_A_ROW = 3                                                       # more than that is no single video's fault
 
 
-def _read_title_dict() -> dict[str, str]:
+def read_title_dict() -> dict[str, str]:
     """Give me every song's title by the name its file has: "ueber-den-zaun" gives "Über den Zaun"."""
 
     title_list = list(json.loads(SONG_TYPES_PATH.read_text(encoding="utf-8")))
@@ -76,7 +76,7 @@ def _read_missing_videos(left_out_list: list[str]) -> list[dict]:
 
     return list_missing_videos(accepted_text=count_waiting_videos.ACCEPTED_SONGS_PATH.read_text(encoding="utf-8"),
                                studio_song_set=count_waiting_videos.read_studio_songs(),
-                               title_dict=_read_title_dict(),
+                               title_dict=read_title_dict(),
                                elsewhere_set=elsewhere_set,
                                left_out_list=left_out_list)
 
@@ -93,6 +93,15 @@ def _build_command(video: dict,
     return ["bash", str(SCRIPT_FOLDER / "upload_loved_song.sh"), video["song"], video["effect"], video["title"], "short", tags]
 
 
+def add_raw_copies(path_list: list[str]) -> None:
+    """Put videos on the list of raw copies still to store, each once."""
+
+    copy_list = json.loads(RAW_COPIES_PATH.read_text(encoding="utf-8")) if RAW_COPIES_PATH.is_file() else []
+    new_list = [raw_path for raw_path in path_list if raw_path not in copy_list]
+    if new_list:
+        RAW_COPIES_PATH.write_text(json.dumps([*copy_list, *new_list], indent=1) + "\n", encoding="utf-8")
+
+
 def _remember_upload(video: dict,
                      output: str) -> None:
     """Write down that the video is up and that its raw copy is still to store, the moment its link is there."""
@@ -103,9 +112,7 @@ def _remember_upload(video: dict,
 
     found = re.search(r"^FILE (\S+)", output, flags=re.MULTILINE)
     raw_path = found.group(1) if found else f"D:/song-visualizer-out/{video['song']}-{video['effect']}-tall.mp4"
-    copy_list = json.loads(RAW_COPIES_PATH.read_text(encoding="utf-8")) if RAW_COPIES_PATH.is_file() else []
-    if raw_path not in copy_list:
-        RAW_COPIES_PATH.write_text(json.dumps([*copy_list, raw_path], indent=1) + "\n", encoding="utf-8")
+    add_raw_copies(path_list=[raw_path])
 
 
 def upload_row(missing_list: list[dict]) -> tuple[int, int, bool]:
