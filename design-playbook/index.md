@@ -88,6 +88,11 @@ song, then take or build a design in it.
 | [Two silks that talk](two-silks-that-talk.md) | Two long silks, one rose and one blue, dance through slow places, and the one who sings moves and glows | Say It Slowly |
 | [Army of iron drummers](army-of-iron-drummers.md) | Iron drummers wake up in a fortress, one, ten, ten thousand, and their steps burst the walls | Blood Riot |
 | [Porcelain bull that turns to gold](porcelain-bull-that-turns-to-gold.md) | Blow after blow falls on a giant bull of black porcelain, and gold fills every crack until he is gold | Never Kneel |
+| [Diver and his next breath](diver-and-his-next-breath.md) | A diver in an old brass suit sinks into the deep sea, and a volcano throws him back up to breathe | Last Breath |
+| [Marble run above the clouds](marble-run-above-the-clouds.md) | Glass marbles land on a drum with every kick, and a giant marble chases them | Dead or Free |
+| [Two giants in a torn world](two-giants-in-a-torn-world.md) | A giant of ice and a giant of lava fight across a torn world, and their blows land on the beat | War Inside |
+| [Black sun over a black sea](black-sun-over-a-black-sea.md) | A black sun rises from a black sea, and each of its rays is a sound | Black Sun |
+| [Graveyard that plays the song](graveyard-that-plays-the-song.md) | Tombstones rise and sink with the music while skeletons climb out and jump to the beat | Rise of the Dead |
 
 ### Actor videos
 
