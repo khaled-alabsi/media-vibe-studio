@@ -26,6 +26,16 @@ READ_SIDES = (
     "const boxList = [...document.querySelectorAll('.wall-words')].filter((one) => one.style.visibility === 'visible').map((one) => one.getBoundingClientRect());"
     "return {count: boxList.length, left: Math.min(...boxList.map((box) => box.left)), right: Math.max(...boxList.map((box) => box.right)), bottom: Math.max(...boxList.map((box) => box.bottom))};"
 )
+# how light the whole picture is, from 0 to 255
+READ_LIGHT = (
+    "const sheet = Object.assign(document.createElement('canvas'), {width: 1080, height: 1920});"
+    "const pen = sheet.getContext('2d');"
+    "pen.drawImage(document.getElementById('picture'), 0, 0);"
+    "const {data} = pen.getImageData(0, 0, 1080, 1920);"
+    "let sum = 0;"
+    "for (let place = 0; place < data.length; place += 4) { sum += data[place] + data[place + 1] + data[place + 2]; }"
+    "return sum / (data.length / 4) / 3;"
+)
 # how close the two nearest pills lie, in metres; a capsule is 0.05 long
 MEASURE_PILLS = (
     "import {layPills} from './renderer_web/kit/cell_kit.mjs';"
@@ -108,6 +118,15 @@ def test_the_camera_starts_on_the_face_and_leaves_the_cell_only_at_its_event():
     harness.check("the camera is still in the cell before `leave`", before["state"]["away"] == 0, str(before["state"]))
     harness.check("the camera is on its way out after it", after["state"]["away"] > 0.5, str(after["state"]))
     harness.check("no word is left to be read from outside", after["shown"] == [], str(after["shown"]))
+
+
+def test_the_sun_comes_into_the_cell_at_the_morning_event():
+    night_case_list = [page_probe.make_case("cell_night", {"days": 3}, [(1, _event("count", at=0.3)), (3, _event("morning"))], script, time=time, resolution=page_probe.TALL)
+                       for script, time in ((READ_WORDS, 5.9), (READ_LIGHT, 5.9), (READ_WORDS, page_probe.LATE), (READ_LIGHT, page_probe.LATE))]
+    [before, dim, after, bright] = page_probe.probe(night_case_list)
+    harness.check("no sun is in the cell before the morning", before["state"]["light"] == 0, str(before["state"]))
+    harness.check("the full sun is in the cell after it", after["state"]["light"] == 1 and after["state"]["sky"] == 1, str(after["state"]))
+    harness.check("the drawn picture is plainly lighter then", bright > dim + 25, f"{dim} {bright}")
 
 
 def test_the_pills_come_at_their_event_and_lie_apart_defect():

@@ -10,7 +10,7 @@ import {clamp, ease, lightRoom, loadImage, makeCanvas, makeGatherer, mix, noise,
 export {clamp, ease, mix, share};
 const CELL = {wide: 2.3, high: 2.75, deep: 2.6, wall: 0.24}, GREEN = 1.12, DOOR = {wide: 1.02, gap: 0.128}, BUNK = {y: 0.46, wide: 1.95, deep: 0.76};
 const DETAIL = {main: 1000, far: 330};                                        // pixels of a wall's picture for one metre
-const ANGLE = 34, SHUTTER_SECONDS = 1 / 50;
+const ANGLE = 34, SHUTTER_SECONDS = 1 / 50, SKY_POWER = 1.12;
 // where the camera stands and looks: at the wall, outside in front of the tiers, back in the open door, at the bunk, and at what lies on its blanket
 const VIEW_DICT = {
   wall: {from: [0.1, 1.5, 3.45], to: [0, 1.4, 0]},
@@ -248,8 +248,8 @@ function addPills(cell) {
 //   photo {src, faceList, y, wide, tall} or null; lineList [{id, text, y, high}] with `y` the foot of the letters; dayList [{id, count, x, y, high, perRow}];
 //   tiers: null, or the photos [{src, faceList}] of the other cells; far: the view the camera goes to ("tiers", "door", "blanket" or null); `home` its middle view;
 //   isEmpty: the bunk is stripped; hasPills.
-// `findState(moment)` gives {near, away, door, drift, shown: {id: 0..1}, pills, light, sunMove}: near 1 is close on the face, away 1 is the far view, door 1 is
-// open, light 1 is the full sun, and sunMove is how far its patch has moved.
+// `findState(moment)` gives {near, away, door, drift, shown: {id: 0..1}, pills, light, sky, sunMove}: near 1 is close on the face, away 1 is the far view, door 1
+// is open, light 1 is the full sun, sky 1 is the light of the day with no sun in it, and sunMove is how far the sun's patch has moved.
 export async function openCell({canvas, width, height, isQuick, photo = null, lineList = [], dayList = [], tiers = null, far = null, home = "wall", isEmpty = false, hasPills = false}) {
   const renderer = openRenderer(canvas, width, height), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(ANGLE, width / height, 0.05, 70);
   const {sun, moveSun} = await lightRoom(scene, renderer, SUN_DICT[far === "door" ? "door" : home]);
@@ -257,7 +257,6 @@ export async function openCell({canvas, width, height, isQuick, photo = null, li
     sun.map = paintBarredLight();
   }
   scene.environmentRotation.set(0, 0, 0);
-  scene.environmentIntensity = 1.12;
   Object.assign(sun.shadow.camera, {near: 0.5, far: 40});
   const wideSun = new THREE.SpotLight("#fff3e2", 0, 0, TIER_SUN.angle, 0.5, 2);
   wideSun.position.set(...TIER_SUN.place);
@@ -409,6 +408,7 @@ export async function openCell({canvas, width, height, isQuick, photo = null, li
     }
     const outside = far === "tiers" ? ease(share(now.away ?? 0, 0.25, 0.85)) : 0;
     sun.intensity = sunPower * (1 - outside) * (now.light ?? 1);
+    scene.environmentIntensity = SKY_POWER * (now.sky ?? 1);
     sun.target.position.x = sunAt + (now.sunMove ?? 0);
     sun.castShadow = sun.intensity > 0.01;
     wideSun.intensity = TIER_SUN.power * outside;

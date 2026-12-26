@@ -411,9 +411,10 @@ Ids:
 Actions:
 - `count` (targets: none): the strokes are scratched into the wall, one for each day, in half a second to three seconds. Put it on the words that say how long it was
 - `pills` (targets: none): a brown glass of pills lands on the blanket in half a second, some of them rolled out of it. Put it on the word that names them, only when the voice speaks of pills
+- `morning` (targets: none): until this event the cell lies in the pale light before sunrise; then the sun comes through the barred window onto the wall and the bunk in about two and a half seconds. Put it on the words that say the night is over, or that tell of help
 
 ```json
-{"template":"cell_night","header":"Cell night","web_data":{"days":3},"animations":[{"animation":1,"events":[{"action":"count","targets":[]}]},{"animation":2,"events":[{"action":"pills","targets":[]}]}]}
+{"template":"cell_night","header":"Cell night","web_data":{"days":3},"animations":[{"animation":1,"events":[{"action":"count","targets":[]}]},{"animation":2,"events":[{"action":"pills","targets":[]}]},{"animation":3,"events":[{"action":"morning","targets":[]}]}]}
 ```
 
 ## `cell_quote`

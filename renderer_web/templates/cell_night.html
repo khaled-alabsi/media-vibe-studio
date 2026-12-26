@@ -19,32 +19,33 @@
 <script src="../kit/page_kit.js"></script>
 <script type="module">
   // Somebody's own time in a cell: the camera looks at the bunk while the light of the barred window moves over it from dawn to day; days are scratched into
-  // the wall, and a glass of pills can come to lie on the blanket, where the camera goes to it.
-  // data: {days, pills?}; events: count (the days are scratched), pills.
+  // the wall, and a glass of pills can come to lie on the blanket, where the camera goes to it. With a `morning` event the cell lies in the pale light before
+  // sunrise until then, and the sun comes in at its word.
+  // data: {days}; events: count (the days are scratched), pills, morning.
   import {isQuickView} from "../kit/book_page_texts.mjs";
   import {ease, mix, openCell, share} from "../kit/cell_kit.mjs";
 
-  const DAY_SECONDS = 0.32, PILL_SECONDS = 0.5, NEAR_SECONDS = 1.6, LIGHT_LEAST = 0.45, SUN_WAY = 0.62;
+  const DAY_SECONDS = 0.32, PILL_SECONDS = 0.5, NEAR_SECONDS = 1.6, LIGHT_LEAST = 0.45, SUN_WAY = 0.62, MORNING = {seconds: 2.4, sky: 0.62};
 
   D2V.defineTemplate(async ({timeline, kit}) => {
     kit.keepWholeFrame();
     const {width, height} = kit.frame(), data = timeline.data, canvas = Object.assign(document.getElementById("picture"), {width, height});
     const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
     const findStart = (action) => eventList.find(({event}) => event.action === action)?.start ?? Infinity;
-    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end)), countStart = findStart("count"), pillStart = findStart("pills");
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end)), countStart = findStart("count"), pillStart = findStart("pills"), morningStart = findStart("morning");
     const daySeconds = Math.min(3, Math.max(0.5, DAY_SECONDS * data.days));
     const cell = await openCell({canvas, width, height, isQuick: isQuickView(timeline), home: "bunk", far: pillStart < Infinity ? "blanket" : null, hasPills: pillStart < Infinity,
                                  dayList: [{id: "days", count: data.days, x: data.days < 5 ? -0.02 : -0.3, y: 1.42, high: data.days < 5 ? 0.2 : 0.13, perRow: 4}]});
     const findState = (moment) => {
-      const part = share(moment, 0, sceneEnd);
+      const part = share(moment, 0, sceneEnd), day = morningStart < Infinity ? ease(share(moment, morningStart, morningStart + MORNING.seconds)) : null;
 
-      return {near: 0, away: ease(share(moment, pillStart, pillStart + NEAR_SECONDS)), drift: 3.2 * part, light: mix(LIGHT_LEAST, 1, ease(share(part, 0, 0.6))), sunMove: SUN_WAY * (part - 0.5), pills: ease(share(moment, pillStart, pillStart + PILL_SECONDS)), shown: {days: share(moment, countStart, countStart + daySeconds)}};
+      return {near: 0, away: ease(share(moment, pillStart, pillStart + NEAR_SECONDS)), drift: 3.2 * part, light: day ?? mix(LIGHT_LEAST, 1, ease(share(part, 0, 0.6))), sky: mix(MORNING.sky, 1, day ?? 1), sunMove: SUN_WAY * (part - 0.5), pills: ease(share(moment, pillStart, pillStart + PILL_SECONDS)), shown: {days: share(moment, countStart, countStart + daySeconds)}};
     };
     kit.onSeek((time) => {
       cell.draw(time, findState);
       window.cellState = {time, ...findState(time)};
     });
-    eventList.forEach(({event, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + (event.action === "count" ? daySeconds : NEAR_SECONDS) + 0.15)));
+    eventList.forEach(({event, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + {count: daySeconds, pills: NEAR_SECONDS, morning: MORNING.seconds}[event.action] + 0.15)));
   });
 </script>
 </body>

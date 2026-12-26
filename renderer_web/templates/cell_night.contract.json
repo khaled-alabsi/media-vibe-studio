@@ -14,7 +14,8 @@
   "ids": {},
   "actions": {
     "count": {"hint": "Scratch the days", "targets": "none", "does": "the strokes are scratched into the wall, one for each day, in half a second to three seconds. Put it on the words that say how long it was"},
-    "pills": {"hint": "A glass of pills comes to lie on the blanket", "targets": "none", "does": "a brown glass of pills lands on the blanket in half a second, some of them rolled out of it. Put it on the word that names them, only when the voice speaks of pills"}
+    "pills": {"hint": "A glass of pills comes to lie on the blanket", "targets": "none", "does": "a brown glass of pills lands on the blanket in half a second, some of them rolled out of it. Put it on the word that names them, only when the voice speaks of pills"},
+    "morning": {"hint": "The sun comes in", "targets": "none", "does": "until this event the cell lies in the pale light before sunrise; then the sun comes through the barred window onto the wall and the bunk in about two and a half seconds. Put it on the words that say the night is over, or that tell of help"}
   },
   "design_notes": [
     "Use it only for time a source says somebody spent in a cell, and give the number of days the source gives.",
@@ -24,7 +25,8 @@
     "data": {"days": 3},
     "events": [
       {"animation": 1, "action": "count", "targets": []},
-      {"animation": 2, "action": "pills", "targets": []}
+      {"animation": 2, "action": "pills", "targets": []},
+      {"animation": 3, "action": "morning", "targets": []}
     ]
   }
 }

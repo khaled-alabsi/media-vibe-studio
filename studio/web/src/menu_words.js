@@ -119,7 +119,7 @@ const TOOL_ACTION_WORDS = {
   sheet_quote: {open: "Draw back to the whole sheet", write: "Write the words or print the name"},
   sheet_secret: {open: "Draw back to the whole sheet", title: "Print the title", name: "Print the name", reveal: "Bring up a hidden line"},
   cell_farewell: {remember: "Leave the cell and write the years"},
-  cell_night: {count: "Scratch the days", pills: "Lay the pills on the blanket"},
+  cell_night: {count: "Scratch the days", pills: "Lay the pills on the blanket", morning: "Let the sun in"},
   cell_quote: {open: "Draw back to the wall", write: "Scratch the words or the name"},
   cell_wall: {open: "Draw back to the wall", name: "Scratch the name", title: "Scratch the title", leave: "Go out to the other cells"},
   sketch_strip: {run: "Stop the strip here"},
