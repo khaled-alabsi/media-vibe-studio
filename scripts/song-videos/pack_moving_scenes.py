@@ -3,6 +3,8 @@
 Usage, from the program folder:
   nice -n 15 .venv/bin/python scripts/song-videos/pack_moving_scenes.py <list.json> [<scene id> ...]
 Without an id it packs every scene of the list's `scenes` part whose clip is there. A scene's `keep` ([from, to] in seconds) leaves out the rest.
+A scene's `clean` ([left, top, right, bottom] in shares of the frame) names a part of the clothes on which the video model drew a mark or a label: every
+bright spot that lies whole inside it is painted out in every frame.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
   kit/<effect>-scenes.js               the number of frames, their speed and size, and how they lie in the sheets
@@ -21,6 +23,9 @@ from PIL import Image
 VISUALIZER = Path.home() / "projects/mvs-sp/song_visualizer"  # where the effects live
 LARGEST_SHEET = 4096                                          # the side every graphics card takes
 QUALITY = 88                                                  # WebP: no blocks seen at full size
+MARK_LIGHT = 45                                               # so much brighter (of 255) than the cloth round it: a yellow mark on dark red had about 150
+MARK_WIDEST = 51                                              # pixels, an odd number: a mark takes less than half of a square this wide
+MARK_EDGE = 4                                                # pixels painted out round a mark, its soft edge
 
 
 def _read_frames(clip_path: Path,
@@ -45,12 +50,40 @@ def _read_frames(clip_path: Path,
     return frame_list, fps
 
 
+def _paint_out_marks(frame: np.ndarray,
+                     box: list[float]) -> np.ndarray:
+    """Give me the frame without the bright spots that lie whole inside the box; what crosses the box's edge, such as an arm, stays."""
+
+    height, width = frame.shape[:2]
+    left, right = round(box[0] * width), round(box[2] * width)
+    top, bottom = round(box[1] * height), round(box[3] * height)
+    brightness = frame[top:bottom, left:right].max(axis=2)
+    cloth = cv2.medianBlur(src=brightness, ksize=MARK_WIDEST)
+    is_bright = (brightness.astype(np.int16) - cloth > MARK_LIGHT).astype(np.uint8)
+
+    count, label_array, stats, _ = cv2.connectedComponentsWithStats(is_bright)
+    mark = np.zeros((height, width), dtype=np.uint8)
+    for number in range(1, count):
+        x, y, wide, high = stats[number, :4]
+        is_over_bottom = y + high == bottom - top and bottom < height       # at the frame's own edge a mark is only leaving the picture
+        is_inside = x > 0 and y > 0 and x + wide < right - left and not is_over_bottom
+        if is_inside:
+            mark[top:bottom, left:right][label_array == number] = 255
+    if not mark.any():
+        return frame
+    mark = cv2.dilate(src=mark, kernel=np.ones((2 * MARK_EDGE + 1, 2 * MARK_EDGE + 1), dtype=np.uint8))
+
+    return cv2.inpaint(frame, mark, MARK_EDGE, cv2.INPAINT_TELEA)
+
+
 def _write_sheets(effect: str,
                   scene: dict,
                   folder: Path) -> dict:
     """Write one scene's sheets and give me what the visualizer needs to find a frame in them."""
 
     frame_list, fps = _read_frames(clip_path=folder / f"{scene['id']}.mp4", keep=scene.get("keep"))
+    if scene.get("clean"):
+        frame_list = [_paint_out_marks(frame=frame, box=scene["clean"]) for frame in frame_list]
     height, width = frame_list[0].shape[:2]
     columns, rows = LARGEST_SHEET // width, LARGEST_SHEET // height
     sheets = -(-len(frame_list) // (columns * rows))
