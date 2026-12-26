@@ -4,7 +4,8 @@ Usage, from the program folder:
   nice -n 15 .venv/bin/python scripts/song-videos/pack_moving_scenes.py <list.json> [<scene id> ...]
 Without an id it packs every scene of the list's `scenes` part whose clip is there. A scene's `keep` ([from, to] in seconds) leaves out the rest.
 A scene's `clean` (a list of boxes, each [left, top, right, bottom] in shares of the frame) names the parts of the clothes on which the video model drew a
-mark or a label: every bright spot that lies whole inside a box is painted out in every frame. A scene's `darken` (a list of such boxes) names parts of the
+mark or a label: every bright spot that lies whole inside a box is painted out in every frame. `clean_dark` does the same for a dark or coloured mark on
+light cloth. A scene's `darken` (a list of such boxes) names parts of the
 place that sink into darkness, softly at their edges: somebody the model put into an empty hall.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
@@ -54,17 +55,20 @@ def _read_frames(clip_path: Path,
 
 
 def _paint_out_marks(frame: np.ndarray,
-                     box: list[float]) -> np.ndarray:
-    """Give me the frame without the bright spots that lie whole inside the box; what crosses the box's edge, such as an arm, stays."""
+                     box: list[float],
+                     is_mark_dark: bool) -> np.ndarray:
+    """Give me the frame without the bright spots, or the dark ones, that lie whole inside the box; what crosses the box's edge, such as an arm, stays."""
 
     height, width = frame.shape[:2]
     left, right = round(box[0] * width), round(box[2] * width)
     top, bottom = round(box[1] * height), round(box[3] * height)
-    brightness = frame[top:bottom, left:right].max(axis=2)
+    part = frame[top:bottom, left:right]
+    # a red mark on white cloth is as bright as the cloth in its red, and dark in its green and blue
+    brightness = 255 - part.min(axis=2) if is_mark_dark else part.max(axis=2)
     cloth = cv2.medianBlur(src=brightness, ksize=MARK_WIDEST)
-    is_bright = (brightness.astype(np.int16) - cloth > MARK_LIGHT).astype(np.uint8)
+    is_mark = (brightness.astype(np.int16) - cloth > MARK_LIGHT).astype(np.uint8)
 
-    count, label_array, stats, _ = cv2.connectedComponentsWithStats(is_bright)
+    count, label_array, stats, _ = cv2.connectedComponentsWithStats(is_mark)
     mark = np.zeros((height, width), dtype=np.uint8)
     for number in range(1, count):
         x, y, wide, high = stats[number, :4]
@@ -98,8 +102,9 @@ def _write_sheets(effect: str,
     """Write one scene's sheets and give me what the visualizer needs to find a frame in them."""
 
     frame_list, fps = _read_frames(clip_path=folder / f"{scene['id']}.mp4", keep=scene.get("keep"))
-    for box in scene.get("clean", []):
-        frame_list = [_paint_out_marks(frame=frame, box=box) for frame in frame_list]
+    for field, is_mark_dark in (("clean", False), ("clean_dark", True)):
+        for box in scene.get(field, []):
+            frame_list = [_paint_out_marks(frame=frame, box=box, is_mark_dark=is_mark_dark) for frame in frame_list]
     height, width = frame_list[0].shape[:2]
     if scene.get("darken"):
         light = _build_darkness(box_list=scene["darken"], width=width, height=height)
