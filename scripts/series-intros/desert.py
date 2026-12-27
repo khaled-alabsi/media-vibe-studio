@@ -38,6 +38,7 @@ DRIFT_HIGH, DRIFT_WIDE = 0.75, 1.1                          # metres: the sand b
 BEAM_WATTS = 5200                                           # the mist's light onto the sand
 FAR_WATTS = 1800                                            # a soft fill on the ground behind the ring, set by looking
 STONE_LIGHT_WATTS, RIM_LIGHT_WATTS = 2400, 4200             # moonlight on the ring alone
+FRONT_SAND_WATTS = 260                                      # moonlight on the near sand alone
 RING_OUT, RING_IN, RING_MIDDLE_HIGH = 4.0, 2.95, 4.2        # metres: taller than three people, resting in its base
 RING_BLOCKS = 12
 BASE_HALF = 2.6                                             # metres from the middle to each end of the low base
@@ -48,8 +49,8 @@ NEAR_STEP = 0.018                                           # metres between the
 TURN_LIST = [(0.10, 0.60), (0.80, 1.30), (1.50, 2.00)]      # seconds from and to of each turn; a stop follows each
 TURN_LEAST_DEGREES = 40                                     # no turn is shorter than this
 FILL_FROM_SECONDS, FILL_SECONDS = 2.05, 0.6                 # the mist brightens after the third stop
-MARK_HALF = 0.34                                            # metres: half a mark's height and width
-MARK_WIDE, MARK_DEEP = 0.085, 0.13                          # metres: how wide and how deep one chisel cut is
+MARK_HALF = 0.4                                             # metres: half a mark's height and width, about half a block
+MARK_WIDE, MARK_DEEP = 0.11, 0.18                           # metres: how wide and how deep one chisel cut is
 MARK_COLOUR, MARK_GLOW, MARK_LIGHT_WATTS, BASE_LIGHT_WATTS = (1.0, 0.74, 0.45), 7.0, 35, 160      # warm white
 MARK_WALL_SHARE = 0.12                                      # how much of the glow the walls of a cut give
 MARK_POOL_WATTS = 140                                       # the light a lit mark throws down onto the sand
@@ -65,15 +66,16 @@ def draw_arc(middle_x, middle_y, radius, from_degrees, to_degrees):
     return [(middle_x + radius * math.cos(angle), middle_y + radius * math.sin(angle)) for angle in angle_list]
 
 
-# mason's marks of our own, curves with a few straight nicks, so that none reads as a letter or a figure; no wedge, no dot
+# mason's marks of our own, each of three or more parts, so that none reads as a letter or a figure however the ring has
+# turned it; no wedge, no dot
 MARK_SHAPE_LIST = [
-    [draw_arc(0.0, -0.35, 0.85, 30, 150), draw_arc(0.0, -0.35, 0.45, 30, 150), [(-0.7, -0.55), (0.7, -0.55)]],
-    [draw_arc(0.15, 0.0, 0.7, 100, 260), [(0.15, 0.45), (0.7, 0.45)], [(0.15, 0.0), (0.55, 0.0)], [(0.15, -0.45), (0.7, -0.45)]],
-    [draw_arc(-0.35, 0.3, 0.4, 0, 180), draw_arc(0.35, -0.3, 0.4, 180, 360), [(0.05, 0.3), (-0.05, -0.3)]],
-    [draw_arc(0.0, 0.9, 1.15, 235, 305), draw_arc(0.0, -0.9, 1.15, 55, 125), [(-0.3, 0.55), (-0.3, -0.55)], [(0.3, 0.55), (0.3, -0.55)]],
-    [draw_arc(0.0, 0.0, 0.75, 200, 340), draw_arc(0.0, 0.0, 0.35, 20, 160), [(-0.75, 0.55), (-0.4, 0.2)]],
-    [draw_arc(-0.75, 0.0, 0.6, -55, 55), draw_arc(-0.15, 0.0, 0.6, -55, 55), draw_arc(0.45, 0.0, 0.6, -55, 55)],
-    [draw_arc(0.0, 0.25, 0.45, 200, 340), draw_arc(0.0, -0.25, 0.45, 20, 160), [(-0.75, 0.0), (-0.45, 0.0)], [(0.45, 0.0), (0.75, 0.0)]],
+    [draw_arc(0.0, 0.55, 0.8, 205, 335), [(-0.25, 0.3), (-0.25, -0.75)], [(0.25, 0.3), (0.25, -0.75)]],
+    [draw_arc(-0.85, 0.0, 0.6, -55, 55), draw_arc(0.85, 0.0, 0.6, 125, 235), [(-0.8, 0.0), (0.8, 0.0)]],
+    [draw_arc(0.0, -0.25, 0.3, 0, 360), draw_arc(0.0, -0.25, 0.75, 35, 145), [(0.3, -0.25), (0.8, -0.25)]],
+    [draw_arc(0.0, -0.1, 0.75, 25, 155), draw_arc(0.0, 0.1, 0.75, 205, 335), [(-0.4, -0.4), (0.4, 0.4)]],
+    [draw_arc(0.0, 0.0, 0.75, 0, 180), draw_arc(0.0, -0.3, 0.22, 0, 360), [(-0.75, 0.0), (-0.75, -0.65)], [(0.75, 0.0), (0.75, -0.65)]],
+    [draw_arc(-0.3, 0.3, 0.38, 0, 360), [(0.0, 0.05), (0.7, -0.6)], [(0.2, 0.5), (0.75, 0.0)], [(-0.55, -0.15), (0.0, -0.75)]],
+    [draw_arc(0.0, 0.0, 0.3, 0, 360), [(-0.75, 0.75), (-0.3, 0.3)], [(0.75, 0.75), (0.3, 0.3)], [(0.0, -0.4), (0.0, -0.85)]],
 ]
 MARK_BLOCK_LIST = [0, 2, 3, 5, 7, 8, 10]                    # which blocks carry a mark, at uneven gaps
 
@@ -85,11 +87,11 @@ def drifted_sand_height(x, y):
     height = noise(x, y, 2.6, 1) * 0.05 + noise(x, y, 0.8, 2) * 0.018
     height += far * (noise(x, y * 1.6, 26, 3) * 3.4 + noise(x, y, 9, 4) * 0.9 + far * 0.6)
     # low dunes with soft crests between the eye and the far ones, none under the eye or under the ring
-    open_ground = np.clip((y - 9) / 6, 0, 1) * np.clip((np.hypot(x, y - parts.DOOR_AWAY) - 4.5) / 4, 0, 1)
+    open_ground = np.clip((y - 9) / 6, 0, 1) * np.clip((np.hypot(x, y - parts.DOOR_AWAY) - 8) / 5, 0, 1)
     swell = 0.5 + 0.5 * np.sin((y * 0.8 - x * 0.6) / 7.5 * 2 * math.pi + noise(x, y, 6, 8) * 5)
-    height += open_ground * (swell ** 2.2) * 0.75
-    bend = noise(x, y, 1.7, 5) * 2.6 + noise(x, y, 0.45, 6) * 0.7
-    wave = (y * 0.94 + x * 0.34) / 0.27 * 2 * math.pi + bend * 1.7
+    height += open_ground * (swell ** 2.2) * 0.28                          # never high enough to hide the ring's foot
+    bend = noise(x, y, 1.7, 5) * 3.4 + noise(x, y, 0.45, 6) * 0.9
+    wave = (y * 0.6 + x * 0.8) / 0.27 * 2 * math.pi + bend * 1.7           # across the eye's way, never level stripes
     crest = (0.5 + 0.5 * np.sin(wave + 0.55 * np.sin(wave))) ** 1.5         # a long back and a short steep front
     height += crest * np.clip(0.75 + noise(x, y, 2.1, 7), 0.3, 1) * np.clip(1 - (y - 24) / 22, 0, 1) * 0.045
     foot_away = parts.DOOR_AWAY - 1.0
@@ -181,11 +183,10 @@ def add_mark(shape, angle, face_away, block, wall_material, floor_material):
             corner_list = [first - longer - aside, first - longer + aside, last + longer + aside, last + longer - aside]
             point_list = [tuple(corner + Vector((0.0, -0.4, 0.0))) for corner in corner_list]
             point_list += [tuple(corner + Vector((0.0, MARK_DEEP, 0.0))) for corner in corner_list]
-            face_list = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
+            face_list = [(3, 2, 1, 0), (4, 5, 6, 7), (1, 5, 4, 0), (2, 6, 5, 1), (3, 7, 6, 2), (0, 4, 7, 3)]    # faces outwards
             cut = parts.add_solid("cutter", point_list, face_list, wall_material)
             cut.data.materials.append(floor_material)
             cut.data.polygons[1].material_index = 1                         # the floor of the cut holds the light
-            cut.hide_render = True
             cutters.objects.link(cut)
             cut_list.append(cut)
     carve = block.modifiers.new("carved", "BOOLEAN")
@@ -227,6 +228,8 @@ def add_ring(textures):
     turning_list = []
     mark_angle_list = []
     glow_list = []
+    cut_list = []
+    carved_list = []
     for number, width in enumerate(width_list):
         end = start + 2 * math.pi * width / sum(width_list)
         outer = RING_OUT - chance.uniform(0.0, 0.14)                       # no two blocks were hewn alike
@@ -245,7 +248,8 @@ def add_ring(textures):
                 shader = next(node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
                 shader.inputs["Emission Color"].default_value = (*MARK_COLOUR, 1)
                 strength_list.append(shader.inputs["Emission Strength"])
-            turning_list += add_mark(MARK_SHAPE_LIST[place], angle, face_away, block, *material_list)
+            cut_list += add_mark(MARK_SHAPE_LIST[place], angle, face_away, block, *material_list)
+            carved_list.append(block)
             radius = (RING_IN + RING_OUT) / 2
             lamp = add_lamp("POINT", Vector((radius * math.cos(angle), face_away - 0.3, RING_MIDDLE_HIGH + radius * math.sin(angle))),
                             0.0, MARK_COLOUR)
@@ -254,6 +258,15 @@ def add_ring(textures):
             pool.data.size = 0.5
             glow_list.append((*strength_list, lamp.data, pool, angle))
         start = end
+    # cut the marks once and keep the carved stone: a cut made anew for each picture takes minutes, and a render leaves
+    # hidden cutting pieces out
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    for block in carved_list:
+        mesh = bpy.data.meshes.new_from_object(block.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)
+        block.modifiers.clear()
+        block.data = mesh
+    for cut in cut_list:
+        bpy.data.objects.remove(cut)
     for thing in turning_list:
         thing.parent = wheel
         thing.matrix_parent_inverse = Matrix.Translation(-centre)
@@ -348,7 +361,7 @@ def build_desert(textures):
     # the sand flies past the camera from behind its place of rest too
     render_door.add_grid("behind", np.arange(-16.0, 7.02, 0.03), np.arange(-6.0, 2.01, 0.03), sand, drifted_sand_height)
     add_milky_way(textures, 0.42)
-    parts.add_sun((0.95, 0.1, 0.13), 1.6, (0.50, 0.64, 1.0), 0.02)           # a low moon from the right draws the ripples
+    parts.add_sun((0.95, 0.1, 0.16), 3.2, (0.55, 0.70, 1.0), 0.02)           # a low moon from the right draws the ripples
     parts.add_sun((0.9, -0.35, 0.45), 1.3, (0.62, 0.74, 1.0), 0.02)          # more moon on the stones' faces
     parts.add_sun((-0.55, -0.75, 0.5), 0.5, (0.55, 0.68, 1.0), 0.05)         # a little on the side the camera sees
 
@@ -445,6 +458,19 @@ def add_stone_light(scene):
         lamp.light_linking.receiver_collection = stone_only
 
 
+def add_front_sand_light(scene):
+    """A low moonlight on the near sand alone, raking from the right, so a phone shows its ripples."""
+    near_only = bpy.data.collections.new("near sand only")
+    scene.collection.children.link(near_only)
+    for ground in ("behind", "near"):
+        near_only.objects.link(bpy.data.objects[ground])
+    before = set(scene.collection.objects)
+    parts.add_area((5.0, 10.0, 2.2), (-6.0, 10.0, 0.0), FRONT_SAND_WATTS, (0.66, 0.76, 1.0), 3.0, 1.5)
+    lamp = next(iter(set(scene.collection.objects) - before))
+    lamp.visible_camera = False
+    lamp.light_linking.receiver_collection = near_only
+
+
 def add_fill_lamps(scene):
     """The lamps that carry the mist's light onto the sand, each with its full strength."""
     before = set(scene.collection.objects)
@@ -500,6 +526,7 @@ def main():
     fill, drift, sheet = add_mist()
     fill_lamp_list = add_fill_lamps(scene)
     add_stone_light(scene)
+    add_front_sand_light(scene)
     base_light = add_lamp("AREA", (0.0, parts.DOOR_AWAY - 0.85, 0.42), 0.0, MARK_COLOUR)
     base_light.rotation_euler = (math.radians(155), 0.0, 0.0)                # up at the ring's foot and a little back
     base_light.data.size = 1.2
