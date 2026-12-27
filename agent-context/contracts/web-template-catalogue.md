@@ -4027,6 +4027,69 @@ Actions:
 {"template":"venn","header":"Venn","web_data":{"sets":[{"id":"cats","name":"Cats"},{"id":"dogs","name":"Dogs"}],"items":[{"id":"purr","text":"Purr","in":["cats"]},{"id":"bark","text":"Bark","in":["dogs"]},{"id":"pets","text":"Kept as pets","in":["cats","dogs"]}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"place"}]},{"animation":3,"events":[{"action":"highlight","targets":["cats","dogs"]}]}]}
 ```
 
+## `verse_book`
+
+Use for: a moment about words somebody learns or knows by heart, in the words in the air look: an open book lies on an old school desk at a window; at `rise` its lines leave the page one word after the other, turn red and hang before the window, at `close` the book shuts and the words stay, and at `dark` the daylight goes and the words shine on alone. For poems, songs, prayers or parts learned by heart, for memory, for somebody who loses their sight. Tall video only. Needs no picture.
+
+`web_data` shape:
+
+```json
+{"required":["lines"],"properties":{"lines":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"string","minLength":1,"maxLength":20},"description":"one to four short lines of a real poem or text that is free to use, word for word"},"rest":{"type":"array","maxItems":9,"items":{"type":"string","maxLength":44},"description":"the next lines of the same text; they stay in the book"}}}
+```
+
+Ids:
+
+Actions:
+- `rise` (targets: none): the words leave the page one after the other, turn red, grow and stay in the air, and the camera looks up after them. Without it they hang there from the scene's start over the closed book. Put it at the word that says somebody learns them
+- `close` (targets: none): the book shuts and the words stay in the air. Only after `rise`, once the words have left the page
+- `dark` (targets: none): in about 3 seconds the room goes dark and the words shine on alone: somebody cannot see any more and still has them
+
+```json
+{"template":"verse_book","header":"Verse book","web_data":{"lines":["By the shores","of Gitche Gumee,"],"rest":["By the shining Big-Sea-Water,","Stood the wigwam of Nokomis,"]},"animations":[{"animation":1,"events":[{"action":"rise","targets":[],"at":0.1}]},{"animation":3,"events":[{"action":"close","targets":[]}]}]}
+```
+
+## `verse_desk`
+
+Use for: a moment when somebody only writes, or says aloud what they wrote, in the words in the air look: an old school desk in the morning sun with a sheet of lined paper and a pencil, alone at a window or before the empty chairs of a class. At `write` a pencil hand writes the lines, which stay silent on the paper; at `say` the words leave it one after the other, turn red, grow and hang over the chairs. For a first speech, a poem read aloud, an answer nobody spoke. Nobody is drawn. Tall video only. Needs no picture.
+
+`web_data` shape:
+
+```json
+{"required":["place","lines"],"properties":{"place":{"type":"string","enum":["window","class"],"description":"`window`: the desk alone at a tall window, for words that stay on the paper or are said to nobody. `class`: the desk before the empty chairs of a class, for words said before others"},"title":{"type":"array","minItems":1,"maxItems":2,"items":{"type":"string","minLength":1,"maxLength":14},"description":"the poem's title or the writer's name, one or two short lines written large at the top"},"lines":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"string","minLength":1,"maxLength":20},"description":"the lines on the paper as a source holds them, word for word; `...` marks what is left out. Never lines you made up for a real poem or letter"},"grapefruit":{"type":"boolean","description":"true lays a whole and a cut grapefruit beside the paper, for a story in which one plays a part"}}}
+```
+
+Ids:
+
+Actions:
+- `write` (targets: none): the words come up on the paper one after the other in grey pencil, about two a second. Without it they stand there from the start
+- `look` (targets: none): the camera goes down until the paper fills the picture. Put it at the word that names what is written
+- `back` (targets: none): the camera goes back to the whole desk
+- `face` (targets: none): the camera looks up over the desk: to the empty chairs of the class, or to the window. Put it at the word that says somebody stands before others
+- `say` (targets: none): the words leave the paper one after the other, turn red, grow and stay in the air. Put it at the word that says somebody began to speak, at least 3 seconds before the scene's end
+
+```json
+{"template":"verse_desk","header":"Verse desk","web_data":{"place":"class","title":["To a River"],"lines":["You never ask","where I come from."]},"animations":[{"animation":1,"events":[{"action":"look","targets":[],"at":0.2}]},{"animation":2,"events":[{"action":"say","targets":[]}]}]}
+```
+
+## `verse_quote`
+
+Use for: the opening of a video that starts on a person's own words, in the words in the air look: the person's photo stands as a print on an old school desk in the morning sun, and on the lined paper before it each word comes up in pencil and turns red the moment the voice says it. For a person who had to find their voice, or whose spoken words changed something. No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For a person whose story has nothing to do with speaking use `transcript_quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words; the print shows a part of it a little higher than wide, with the face whole. A printed name on the photo is seen too: cut it off when the voice has not said the name yet"},"words":{"type":"string","minLength":2,"maxLength":130,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"still":{"type":"boolean","description":"true for the sheet that brings the words back at the end of the video: every word stands on it in red, nothing moves, and the narrator says nothing. Leave it out for the opening"}}}
+```
+
+Ids:
+
+Actions:
+- `write` (targets: none): each of the person's words comes up in pencil just before it is spoken and turns red as it is said, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
+
+```json
+{"template":"verse_quote","header":"Verse quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great."},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]}]}
+```
+
 ## `versus`
 
 Use for: two contenders set against each other: two models, two products, two teams, two ways of doing a thing; each side is a card with its name and a line, or a screen recording that plays; a VS stands between them and the stake (the task both were given) under them; a side can be lit (the winner, the other one dims) and each side gets its result badge, a tick or a cross with a few words.

@@ -859,6 +859,21 @@
 - Space (`dimension` 3d): a 3 x 3 matrix, a `cube` and a `sphere`, a camera that turns slowly by itself and glides with `camera`; the cube's volume after the matrix is the determinant. Plane actions that need an axis take x, y or z. Eigenvectors are not drawn in space: the eigen actions are refused there by name. The floor is a small patch of grid, the three edges behind the cube are faint.
 - The picture is one square plane in units, so the unit square stays square and a shear or a stretch reads true; the picture clips the infinite grid. In the tall frame the plane stands on top and the matrix panel below it. Names, numbers and the panel text are placed by the page and keep their place while the grid moves: write only the words, never a position.
 
+## `verse_book`
+
+- Take lines that a source connects with the person, and name their writer in the video's description.
+- A scene that comes back to the same words later leaves `rise` out: they still hang there.
+
+## `verse_desk`
+
+- Only words that are said in the story rise: a scene of silence ends with its words on the paper.
+- Show the lines close with `look` before they rise, so the viewer has read them once.
+
+## `verse_quote`
+
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- At the end of the video use the same photo and the same words with `still`.
+
 ## `video_shelf`
 
 - A scene that asks the viewer to choose a role ("which of these would you watch first") tips each box once, left to right, about one box every 3 to 4 seconds; the camera follows by itself.

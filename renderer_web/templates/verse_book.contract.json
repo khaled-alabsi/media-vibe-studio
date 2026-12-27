@@ -1,0 +1,45 @@
+{
+  "template": "verse_book",
+  "hint": "Printed lines rise from a book and stay in the air: somebody knows them by heart",
+  "use_for": "a moment about words somebody learns or knows by heart, in the words in the air look: an open book lies on an old school desk at a window; at `rise` its lines leave the page one word after the other, turn red and hang before the window, at `close` the book shuts and the words stay, and at `dark` the daylight goes and the words shine on alone. For poems, songs, prayers or parts learned by heart, for memory, for somebody who loses their sight. Tall video only. Needs no picture",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 40},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["lines"],
+    "properties": {
+      "lines": {
+        "title": "The lines that rise",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "items": {"type": "string", "minLength": 1, "maxLength": 20},
+        "description": "one to four short lines of a real poem or text that is free to use, word for word"
+      },
+      "rest": {
+        "title": "The lines on the other page",
+        "type": "array",
+        "maxItems": 9,
+        "items": {"type": "string", "maxLength": 44},
+        "description": "the next lines of the same text; they stay in the book"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "rise": {"hint": "The lines rise from the page", "targets": "none", "plays_once": true, "does": "the words leave the page one after the other, turn red, grow and stay in the air, and the camera looks up after them. Without it they hang there from the scene's start over the closed book. Put it at the word that says somebody learns them"},
+    "close": {"hint": "The book shuts", "targets": "none", "plays_once": true, "does": "the book shuts and the words stay in the air. Only after `rise`, once the words have left the page"},
+    "dark": {"hint": "The daylight goes, the words shine", "targets": "none", "plays_once": true, "does": "in about 3 seconds the room goes dark and the words shine on alone: somebody cannot see any more and still has them"}
+  },
+  "design_notes": [
+    "Take lines that a source connects with the person, and name their writer in the video's description.",
+    "A scene that comes back to the same words later leaves `rise` out: they still hang there."
+  ],
+  "example": {
+    "data": {"lines": ["By the shores", "of Gitche Gumee,"], "rest": ["By the shining Big-Sea-Water,", "Stood the wigwam of Nokomis,"]},
+    "events": [
+      {"animation": 1, "action": "rise", "targets": [], "at": 0.1},
+      {"animation": 3, "action": "close", "targets": []}
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>verse_book</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A book of poems on a school desk by a window: the lines somebody learns by heart rise from its page and stay in the air. Everything is drawn in the canvas. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #dfe3ea; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {lines, rest?}; events: rise, close, dark (none). When each happens is worked out in `verse_plan.mjs`.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {openVerseRoom} from "../kit/verse_kit.mjs";
+  import {loadHands, measureIn, PRINT} from "../kit/verse_pieces.mjs";
+  import {CLOSE, DARK, hangLines, layOnPage, planBook} from "../kit/verse_plan.mjs";
+
+  const ACTIONS = ["rise", "close", "dark"], PLACE = "window", BOOK_AT = [0, 0.02];
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const {lines, rest = []} = timeline.data, sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+
+    // What happens when, from the events in the order of the words.
+    const eventList = timeline.events.filter((event) => ACTIONS.includes(event.action))
+      .map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    await loadHands();
+    const lineList = layOnPage(lines, measureIn(PRINT)), wordCount = lines.reduce((sum, text) => sum + text.split(" ").length, 0), plan = planBook({eventList, wordCount, sceneEnd});
+    const room = await openVerseRoom({canvas, width, height, isQuick: isQuickView(timeline), place: PLACE, book: {at: BOOK_AT, lineList, restList: rest}, ...hangLines(lineList, measureIn(PRINT), PLACE)});
+    kit.markField(canvas, "lines", "lines");
+
+    kit.onSeek((time) => {
+      room.draw(time, plan.find);
+      const {lift, closed, night} = plan.find(time);
+      window.verseState = {liftList: Array.from({length: wordCount}, (_, k) => lift(k)), closed, night, rowList: room.listRows()};
+    });
+    room.draw(0, plan.find);
+
+    // The layout report looks at the desk once each thing has happened.
+    for (const {event, action, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, action === "rise" ? plan.saidBy : start + (action === "close" ? CLOSE : DARK).seconds));
+    }
+  });
+</script>
+</body>
+</html>

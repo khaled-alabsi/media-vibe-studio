@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>verse_desk</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A school desk with a sheet of paper: the words on it are only written, until somebody says them and they rise into the room. Everything is drawn in the canvas. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #dfe3ea; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {place, title?, lines, grapefruit?}; events: write, look, back, face, say (none). When each happens is worked out in `verse_plan.mjs`.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {openVerseRoom} from "../kit/verse_kit.mjs";
+  import {HAND, loadHands, measureIn} from "../kit/verse_pieces.mjs";
+  import {hangLines, layOnSheet, planDesk} from "../kit/verse_plan.mjs";
+
+  const ACTIONS = ["write", "look", "back", "face", "say"], SEEN_AFTER = 1.9, SHEET = {at: [0, 0], turn: 0.045}, GRAPEFRUIT = [0.33, 0.12];
+  const PENCIL_DICT = {window: [0.21, -0.02, -0.5], class: [-0.24, 0, 0.4]};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const {place, title, lines, grapefruit} = timeline.data, sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+
+    // What happens when, from the events in the order of the words.
+    const eventList = timeline.events.filter((event) => ACTIONS.includes(event.action))
+      .map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    await loadHands();
+    const {lineList, ruleList} = layOnSheet({title, lines, isLeft: place === "window"}), wordCount = lineList.reduce((sum, {text}) => sum + text.split(" ").length, 0);
+    const plan = planDesk({eventList, wordCount, place, sceneEnd});
+    const room = await openVerseRoom({canvas, width, height, isQuick: isQuickView(timeline), place, sheet: {...SHEET, lineList, ruleList}, ...(plan.saidBy === null ? {} : hangLines(lineList, measureIn(HAND), place)),
+                                      props: {pencil: PENCIL_DICT[place], ...(grapefruit === true && {grapefruit: GRAPEFRUIT})}});
+    kit.markField(canvas, "lines", "lines");
+
+    kit.onSeek((time) => {
+      room.draw(time, plan.find);
+      const {way: [first, second, part], written, lift} = plan.find(time);
+      window.verseState = {view: part < 0.5 ? first : second, written, liftList: Array.from({length: wordCount}, (_, k) => lift(k)), rowList: room.listRows()};
+    });
+    room.draw(0, plan.find);
+
+    // The layout report looks at the desk once each thing has happened.
+    for (const {event, action, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, action === "say" ? plan.saidBy : action === "write" ? plan.writtenBy : start + SEEN_AFTER));
+    }
+  });
+</script>
+</body>
+</html>
