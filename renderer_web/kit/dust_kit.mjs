@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import {HDRLoader} from "three/addons/loaders/HDRLoader.js";
 import {clamp, loadImage, makeCanvas, makeGatherer, mix, noise, openRenderer, placePhoto, toTexture} from "./daylight_room.mjs";
+import {weave} from "./wardrobe_pieces.mjs";
 
 const FULL_SAMPLES = 16, QUICK_SAMPLES = 6, DETAIL = 420;
 export const FLOOR = {left: -2.5, right: 2.5, back: -2.3, front: 4.7}, CLOTH = {wide: 4.9, tall: 4.6};
@@ -22,7 +23,10 @@ async function paintBoards() {
   for (let x = 0; x < TALL; x += tile) { for (let y = -WIDE; y < WIDE; y += tile) { pen.drawImage(image, x, y, tile + 1, tile + 1); } }
   pen.setTransform(1, 0, 0, 1, 0, 0);
   pen.globalCompositeOperation = "multiply";
-  pen.fillStyle = "#b09468";
+  pen.fillStyle = "#8f8672";                                                                        // old boards of a stage: brown, not red
+  pen.fillRect(0, 0, WIDE, TALL);
+  pen.globalCompositeOperation = "saturation";
+  pen.fillStyle = "rgba(120,108,92,0.55)";
   pen.fillRect(0, 0, WIDE, TALL);
 
   return canvas;
@@ -31,7 +35,7 @@ async function paintBoards() {
 // The dust as it lies before anybody steps on it: thick, with soft drifts, thinner along the gaps of the boards.
 function paintDust() {
   const canvas = makeCanvas(WIDE, TALL), pen = canvas.getContext("2d"), small = makeCanvas(12, 22), dots = small.getContext("2d"), board = 0.19 * DETAIL;
-  pen.fillStyle = "rgba(240,236,228,0.9)";
+  pen.fillStyle = "rgba(236,231,221,0.78)";
   pen.fillRect(0, 0, WIDE, TALL);
   for (let k = 0; k < 12 * 22; k += 1) { dots.fillStyle = `rgba(0,0,0,${0.3 * noise(k + 0.4)})`; dots.fillRect(k % 12, Math.floor(k / 12), 1, 1); }
   pen.imageSmoothingQuality = "high";
@@ -66,15 +70,16 @@ function pressStep(pen, {x, z, angle = 0, side = 1, size = 1, kind = "flat", see
   pen.beginPath();
   if (kind === "toe") {
     pen.ellipse(0, 0, 0.03, 0.036, 0, 0, Math.PI * 2);
-  } else {                                                                                          // the ball of the foot with its toes, and the heel apart from it
-    pen.moveTo(-0.012, -0.15);
-    pen.bezierCurveTo(0.03, -0.155, 0.062, -0.105, 0.056, -0.055);
-    pen.bezierCurveTo(0.05, -0.015, 0.034, 0.012, 0.016, 0.026);
-    pen.bezierCurveTo(-0.004, 0.034, -0.022, 0.02, -0.034, -0.012);
-    pen.bezierCurveTo(-0.052, -0.06, -0.05, -0.145, -0.012, -0.15);
+  } else {                                                                                          // the sole of a slim shoe
+    pen.moveTo(-0.006, -0.17);
+    pen.bezierCurveTo(0.03, -0.168, 0.052, -0.12, 0.048, -0.065);
+    pen.bezierCurveTo(0.045, -0.02, 0.03, 0.01, 0.027, 0.045);                                        // a narrow bridge joins the ball of the foot to its heel
+    pen.bezierCurveTo(0.026, 0.07, 0.036, 0.09, 0.034, 0.115);
+    pen.bezierCurveTo(0.032, 0.155, -0.022, 0.158, -0.026, 0.115);
+    pen.bezierCurveTo(-0.027, 0.08, -0.008, 0.06, -0.008, 0.035);
+    pen.bezierCurveTo(-0.008, 0.0, -0.036, -0.03, -0.042, -0.075);
+    pen.bezierCurveTo(-0.048, -0.13, -0.036, -0.17, -0.006, -0.17);
     pen.closePath();
-    pen.moveTo(0.034, 0.108);
-    pen.ellipse(0.004, 0.108, 0.03, 0.04, 0, 0, Math.PI * 2);
   }
   pen.fill();
   pen.restore();
@@ -121,17 +126,23 @@ function pressWord(pen, {text, x, z, size, long = 2.2, font, seen = 1}) {
 
 // ---------- the stage ----------
 // A curtain in heavy folds down to the boards: at the back of the stage, or before it, where it can rise. Returns its cloth.
-function hangCurtain(scene, {z = FLOOR.back + 0.32, colour = "#b8402f"} = {}) {
-  const shape = new THREE.PlaneGeometry(9, 6, 900, 24), place = shape.getAttribute("position"), shadeList = [];
-  for (let k = 0; k < place.count; k += 1) {
-    const x = place.getX(k), low = 0.5 - place.getY(k) / 6, fold = Math.sin(x * 15 + 1.1 * Math.sin(x * 2.3) + 0.25 * Math.sin(low * 5 + x)), crease = 0.3 * Math.sin(x * 38 + 2 * Math.sin(x * 3.1));
-    place.setZ(k, mix(0.07, 0.13, low) * (fold + 0.35 * crease) + 0.05 * Math.sin(x * 4.1));
-    const depth = clamp((fold + 0.35 * crease + 1.1) / 2.2), light = 0.16 + 0.84 * depth ** 1.4;                                                // little light reaches the bottom of a fold
-    shadeList.push(light, light * (0.82 + 0.18 * depth), light * (0.82 + 0.18 * depth));
+async function hangCurtain(scene, {z = FLOOR.back + 0.32, colour = "#c43a26"} = {}) {
+  const shape = new THREE.PlaneGeometry(9, 6, 1400, 40), place = shape.getAttribute("position"), thread = shape.getAttribute("uv"), shadeList = [];
+  for (let k = 0; k < place.count; k += 1) {                                                        // folds of many widths, which drift and open a little on their way down
+    const x = place.getX(k), low = 0.5 - place.getY(k) / 6, sway = 0.5 * Math.sin(low * 2.6 + x * 1.7) + 0.22 * Math.sin(low * 7 + x * 4);
+    const fold = Math.sin(x * 12.5 + 1.9 * Math.sin(x * 1.9 + 0.6) + sway), crease = Math.sin(x * 29 + 2.4 * Math.sin(x * 2.7) + 1.6 * sway) * (0.4 + 0.6 * noise(Math.floor(x * 2) + 7));
+    const wave = fold + 0.3 * crease;
+    place.setZ(k, mix(0.08, 0.15, low) * wave + 0.05 * Math.sin(x * 3.3 + low));
+    thread.setXY(k, x * 1.7, low * 6);                                                              // its weave in metres
+    const depth = clamp((wave + 1.15) / 2.3), light = (0.1 + 0.9 * depth ** 1.5) * mix(0.42, 1, low ** 0.8);                                       // little light reaches the bottom of a fold, and the top hangs in the dark
+    shadeList.push(light, light * (0.72 + 0.28 * depth), light * (0.6 + 0.4 * depth));
   }
   shape.setAttribute("color", new THREE.Float32BufferAttribute(shadeList, 3));
   shape.computeVertexNormals();
-  const cloth = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({color: colour, vertexColors: true, roughness: 0.95, envMapIntensity: 0.3, side: THREE.DoubleSide}));
+  const cloth = new THREE.Mesh(shape, Object.assign(await weave("velvet", colour), {vertexColors: true, envMapIntensity: 0, sheen: 0.35, sheenColor: new THREE.Color(colour), roughness: 0.85}));
+  cloth.material.emissive = new THREE.Color(colour);                                                // the light that comes back from the cloth itself: warm, never the blue of a window
+  cloth.material.emissiveIntensity = 0.07;
+  cloth.material.emissiveMap = cloth.material.map;
   cloth.position.set(0, 3.02, z);
   Object.assign(cloth, {castShadow: true, receiveShadow: true});
   scene.add(cloth);
@@ -160,7 +171,64 @@ async function standFigure(scene, {src, tall = 1.75, foot = {x: 0.5, y: 0.985}})
   };
 }
 
-export async function openStage({canvas, width, height, isQuick = false, cloth = null, dancer = null, hasFrontCurtain = false, font = "serif"}) {
+// The dancer on film: a clip of her alone before plain black. The black turns see-through, so she dances on the boards herself. `tall` is how tall the clip's whole
+// picture is on the stage. `track` says where her standing foot is in the picture (shares of it) at each second of the clip: the stage keeps that foot on the boards.
+const FILM_WIDE = 1080, FILM_MIDDLE = 0.55;
+export function findFoot(track, second) {
+  const next = track.findIndex((one) => one.second >= second);
+  if (next <= 0) { return track[next === 0 ? 0 : track.length - 1]; }
+  const a = track[next - 1], b = track[next], part = (second - a.second) / (b.second - a.second);
+
+  return {second, x: mix(a.x, b.x, part), y: mix(a.y, b.y, part)};
+}
+export const placeFoot = (foot, {wide}) => ({x: (foot.x - FILM_MIDDLE) * wide, z: 0.3 + 3.5 * (foot.y - 0.82)});
+function standFilm(scene, {video, tall = 2.75, track}) {
+  const share = video.videoHeight / video.videoWidth, wide = tall / share, high = Math.round(FILM_WIDE * share), print = makeCanvas(FILM_WIDE, high), soft = makeCanvas(FILM_WIDE, high);
+  const pen = print.getContext("2d", {willReadFrequently: true}), softPen = soft.getContext("2d", {willReadFrequently: true});
+  const map = toTexture(print, true), figure = new THREE.Mesh(new THREE.PlaneGeometry(wide, tall), new THREE.MeshStandardMaterial({
+    map, emissiveMap: map, color: "#6a665e", emissive: "#fff6e6", emissiveIntensity: 0.72, transparent: true, alphaTest: 0.02, roughness: 1, envMapIntensity: 0.3, side: THREE.DoubleSide}));
+  figure.customDepthMaterial = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5});
+  const stand = new THREE.Group();                                                                  // turns at the foot, so she leans to the viewer above and keeps her length
+  stand.add(figure);
+  scene.add(stand);
+
+  function cutOut(footAt) {
+    pen.globalCompositeOperation = "copy";
+    pen.drawImage(video, 0, 0, FILM_WIDE, high);
+    softPen.filter = "blur(7px)";
+    softPen.drawImage(print, 0, 0);
+    const picture = pen.getImageData(0, 0, FILM_WIDE, high), dots = picture.data, wideDots = softPen.getImageData(0, 0, FILM_WIDE, high).data, countList = new Uint32Array(256);
+    let all = 0;
+    for (let k = 1; k < dots.length; k += 36) { if (dots[k] > 40) { countList[dots[k]] += 1; all += 1; } }
+    let bright = 255;                                                                               // an old film flickers: each picture is brought to the same light
+    for (let left = all * 0.1; bright > 60 && left > 0; bright -= 1) { left -= countList[bright]; }
+    const gain = 214 / bright;
+    for (let k = 0; k < dots.length; k += 4) {
+      const lifted = dots[k + 1] * gain, round = wideDots[k + 1] * gain, light = 224 * (lifted / 214) ** 2;   // the clip comes with its dark parts lifted: here they go back
+      const isNear = Math.abs((k / 4 % FILM_WIDE) / FILM_WIDE - footAt) < 0.28;                        // the film's own haze farther off is not her
+      dots[k + 3] = isNear ? 255 * Math.max(clamp((lifted - 86) / 38), clamp((round - 104) / 34)) : 0;   // her dark hair and eyes stay, where light parts of her lie round them
+      dots[k] = Math.min(255, light * 1.02);
+      dots[k + 1] = Math.min(255, light * 0.97);
+      dots[k + 2] = Math.min(255, light * 0.89);
+    }
+    pen.putImageData(picture, 0, 0);
+    map.needsUpdate = true;
+  }
+
+  return ({seen = 0, second = 0}) => {
+    stand.visible = seen > 0.01;
+    if (!stand.visible) { return; }
+    const foot = findFoot(track, second), place = placeFoot(foot, {wide});
+    cutOut(foot.x);
+    figure.castShadow = seen > 0.6;
+    figure.material.opacity = seen;
+    figure.position.set(-place.x, (foot.y - 0.5) * tall, 0);
+    stand.position.set(place.x, 0, place.z);
+    stand.rotation.x = -0.22;
+  };
+}
+
+export async function openStage({canvas, width, height, isQuick = false, cloth = null, dancer = null, film = null, hasFrontCurtain = false, font = "serif"}) {
   const renderer = openRenderer(canvas, width, height), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(44, width / height, 0.3, 60);
   const sky = await new HDRLoader().setDataType(THREE.FloatType).loadAsync("../../assets/book/reading-room.hdr");
   sky.mapping = THREE.EquirectangularReflectionMapping;
@@ -191,9 +259,9 @@ export async function openStage({canvas, width, height, isQuick = false, cloth =
       new THREE.Vector3(-CLOTH.wide / 2 + (u * image.naturalWidth - left) / cutWide * CLOTH.wide, CLOTH.tall + 0.03 - (v * image.naturalHeight - top) / cutHigh * CLOTH.tall, FLOOR.back + 0.12)));
   }
 
-  if (!cloth) { hangCurtain(scene, hasFrontCurtain ? {colour: "#8d8172"} : {}); }                  // behind a curtain that rises hangs a plain grey cloth
-  const front = hasFrontCurtain ? hangCurtain(scene, {z: 2.7}) : null, frontAt = front?.position.y;
-  const placeDancer = dancer ? await standFigure(scene, dancer) : () => {};
+  if (!cloth) { await hangCurtain(scene, hasFrontCurtain ? {colour: "#a8865e"} : {}); }            // behind a curtain that rises hangs a plain grey cloth
+  const front = hasFrontCurtain ? await hangCurtain(scene, {z: 2.7}) : null, frontAt = front?.position.y;
+  const placeDancer = film ? standFilm(scene, film) : dancer ? await standFigure(scene, dancer) : () => {};
 
   const sun = new THREE.DirectionalLight("#fff0d8", 2.6), aim = new THREE.Vector3(0, 0, 0.8);        // a low light from the side, so each edge in the dust has its shade
   sun.castShadow = true;
@@ -280,11 +348,11 @@ export async function openStage({canvas, width, height, isQuick = false, cloth =
 
 // ---------- a dance across the stage ----------
 // The steps of one dance, in the order they are made: [{x, z, angle, side, kind}], and its turns: [{x, z, after}] (`after`: how many steps come before).
-export function planDance() {
-  const stepList = [], ringList = [], trail = (part) => ({x: mix(1.05, 0.6, part) * Math.sin(part * 6.4 + 0.5), z: mix(-1.5, 3, part)}), count = 24;
+export function planDance(end = {x: 0.6, z: 0.3}) {
+  const stepList = [], ringList = [], trail = (part) => ({x: end.x * part - 0.95 * Math.sin(part * 6.6) * (1 - 0.35 * part), z: mix(3.3, end.z, part)}), count = 24;
   for (let k = 0; k < count; k += 1) {
     const part = k / (count - 1), here = trail(part), next = trail(part + 0.01), angle = Math.atan2(next.x - here.x, -(next.z - here.z)), side = k % 2 ? 1 : -1;
-    stepList.push({x: here.x + 0.09 * side * Math.cos(angle), z: here.z + 0.09 * side * Math.sin(angle), angle, side, kind: k % 6 === 4 || k % 6 === 5 ? "toe" : "flat"});
+    stepList.push({x: here.x + 0.09 * side * Math.cos(angle), z: here.z + 0.09 * side * Math.sin(angle), angle, side, kind: "flat", size: 0.82});
   }
   [7, 16].forEach((after) => ringList.push({x: stepList[after].x, z: stepList[after].z, after, from: after}));
 
