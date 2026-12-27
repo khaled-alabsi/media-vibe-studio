@@ -1,0 +1,997 @@
+{
+ "name": "Anna Pavlova: the empty light",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "openingMeaning": "The opening has no design: her portrait fills the screen, and her words stand on the card under her chin. The design comes at the words on teaching somebody else (scene 4), where the filmed dancer leaves her steps on the stage.",
+ "language": "en",
+ "style": "whiteboard",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "anna-pavlova-empty-stage",
+ "thread": "A dancer whose dance no film could keep tried to hand it on to a pupil, before it died with her.",
+ "pictures": [
+  {
+   "file": "her-1915-portrait.jpg",
+   "credit": "Anna Pavlova, 1915 (cut), Arnold Genthe, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova_LCCN2016646259.jpg"
+  },
+  {
+   "file": "her-1926-station.jpg",
+   "credit": "Anna Pavlova arrives at Central Station, Sydney, April 1926 (cut, enlarged), Sam Hood, State Library of New South Wales, no known copyright restrictions, https://www.flickr.com/photos/statelibraryofnsw/3272897559/"
+  },
+  {
+   "file": "her-1928-swan.jpg",
+   "credit": "Anna Pavlova in the costume of the Swan, Buenos Aires, about 1928 (cut, enlarged), Frans van Riel, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova_in_costume_for_the_Dying_Swan,_Buenos_Aires,_ca_1928,_by_Frans_van_Riel.jpg"
+  },
+  {
+   "file": "swan-etching-1912.jpg",
+   "credit": "Anna Pavlova as the Swan, etching, 1912 (cut), Ernst Oppler, public domain, https://commons.wikimedia.org/wiki/File:Pawlowa,_Schwan_(2),_Oppler.JPG"
+  },
+  {
+   "file": "her-1908-swan.jpg",
+   "credit": "Anna Pavlova as the Swan (cut), photographer not named, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova_as_the_Dying_SwanFXD.jpg"
+  },
+  {
+   "file": "swan-painting-1912.jpg",
+   "credit": "Anna Pavlova as the Swan, painting, 1912 (cut), John Lavery, public domain, https://commons.wikimedia.org/wiki/File:John_Lavery_-_Anna_Pavlova_als_sterbender_Schwan,_1912.jpg"
+  },
+  {
+   "file": "film-1916-a.mp4",
+   "credit": "Anna Pavlova in the film \"The Dumb Girl of Portici\", 1916 (cut, brightened), Lois Weber and Phillips Smalley, public domain, https://archive.org/details/the-dumb-girl-of-portici-1916-by-phillips-smalley-and-lois-weber"
+  },
+  {
+   "file": "film-1916-b.mp4",
+   "credit": "Anna Pavlova in the film \"The Dumb Girl of Portici\", 1916 (cut, brightened), Lois Weber and Phillips Smalley, public domain, https://archive.org/details/the-dumb-girl-of-portici-1916-by-phillips-smalley-and-lois-weber"
+  },
+  {
+   "file": "dance.mp4",
+   "credit": "Anna Pavlova dancing in the film \"The Dumb Girl of Portici\", 1916 (cut, brightened, set on a drawn stage), Lois Weber and Phillips Smalley, public domain, https://archive.org/details/the-dumb-girl-of-portici-1916-by-phillips-smalley-and-lois-weber"
+  },
+  {
+   "file": "her-1920-garden.jpg",
+   "credit": "Anna Pavlova with a swan in her garden in London, about 1920 (cut), Lafayette, public domain, https://commons.wikimedia.org/wiki/File:Balletdanseres_Anna_Pavlova_met_een_zwaan_op_haar_schoot_zittend_op_het_gazon_in_haar_eigen_tuin,_SFA003003116.jpg"
+  },
+  {
+   "file": "her-ship-deck.jpg",
+   "credit": "Anna Pavlova on the deck of a ship (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Pavlowa_LCCN2014714377.jpg"
+  },
+  {
+   "file": "her-butterfly.jpg",
+   "credit": "Anna Pavlova as the butterfly (cut), photographer not named, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova-Butterfly.jpg"
+  },
+  {
+   "file": "her-1905-portrait.jpg",
+   "credit": "Anna Pavlova, about 1905 (cut), Richard studio, St. Petersburg, public domain, https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B0%D0%B2%D0%BB%D0%BE%D0%B2%D0%B0_II_%D0%90%D0%BD%D0%BD%D0%B0_%D0%9F%D0%B0%D0%B2%D0%BB%D0%BE%D0%B2%D0%BD%D0%B0,%D1%80%D1%83%D1%81%D1%81.%D0%B0%D0%BA%D1%82%D1%80%D0%B8%D1%81%D0%B0_%D0%B1%D0%B0%D0%BB%D0%B5%D1%82%D0%B0(%D0%BE%D1%82%D0%BA.258).~1905%D0%B3_%D0%A0%D0%B8%D1%88%D0%B0%D1%80_e03ed3d596.jpg"
+  },
+  {
+   "file": "her-dressing-room.jpg",
+   "credit": "Anna Pavlova in her dressing room (cut), photographer not named, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova_dressing_room.jpg"
+  },
+  {
+   "file": "her-japan-family.jpg",
+   "credit": "Anna Pavlova with Viscount Mishima and his family (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova_and_Viscount_Mishima_%26_family_LCCN2014715379.jpg"
+  },
+  {
+   "file": "her-1930-train-wide.jpg",
+   "credit": "Anna Pavlova at the Gare du Nord, Paris, 1930 (cut), Agence Meurisse, public domain, https://commons.wikimedia.org/wiki/File:Gare_du_Nord_-_retour_de_Mme_Anna_Pavlova_-_btv1b9047491s.jpg"
+  },
+  {
+   "file": "her-fur-collar.jpg",
+   "credit": "Anna Pavlova in a cloak with a fur collar (cut), photographer not named, Bibliothèque nationale de France, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova_-_biographie_-_documents_iconographiques_-_btv1b10881600z_(31_of_45).jpg"
+  },
+  {
+   "file": "her-white-tutu.jpg",
+   "credit": "Anna Pavlova on the stage (cut), photographer not named, Bibliothèque nationale de France, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova_-_biographie_-_documents_iconographiques_-_btv1b10881600z_(43_of_45).jpg"
+  },
+  {
+   "file": "her-bert.jpg",
+   "credit": "Anna Pavlova (cut), Bert, Bibliothèque nationale de France, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova_-_Photo(graphie_de)_Bert_-_btv1b7002302c.jpg"
+  },
+  {
+   "file": "her-mirror.jpg",
+   "credit": "Anna Pavlova at her dressing table (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlowa_LCCN2014698579.jpg"
+  },
+  {
+   "file": "her-profile.jpg",
+   "credit": "Anna Pavlova in profile (cut), photographer not named, Bibliothèque nationale de France, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova_-_biographie_-_documents_iconographiques_-_btv1b10881600z_(30_of_45).jpg"
+  },
+  {
+   "file": "her-terrace.jpg",
+   "credit": "Anna Pavlova on a terrace (cut, smoothed), photographer not named, Bibliothèque nationale de France, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova_-_biographie_-_documents_iconographiques_-_btv1b10881600z_(10_of_45).jpg"
+  },
+  {
+   "file": "her-white-hat.jpg",
+   "credit": "Anna Pavlova in a white hat (cut), photographer not named, Bibliothèque nationale de France, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova_-_biographie_-_documents_iconographiques_-_btv1b10881600z_(14_of_45).jpg"
+  },
+  {
+   "file": "her-studio.jpg",
+   "credit": "Anna Pavlova, portrait (cut), scan by Dmitry Makeev, public domain, https://commons.wikimedia.org/wiki/File:Anna_Pavlova,_portrait.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: her words come in on the card under her face, before anything is said about them.",
+   "turn": "from a dance, to the end of it",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:her-1915-portrait.jpg",
+    "face": {
+     "x": 0.3408,
+     "y": 0.1118,
+     "w": 0.3503,
+     "h": 0.3557
+    },
+    "words": "The dance cannot be preserved for the future. ... When I die, my art dies."
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "\"The dance cannot be preserved for the future. ... When I die, my art dies.\"",
+     "mood": "neutral",
+     "hold": 0.6,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-sydney",
+   "title": "Who said it, and her question",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, where and when, and what she asked the same people.",
+   "turn": "from words with no owner, to a dancer who asks how her art can live",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:her-1926-station.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:her-1928-swan.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:swan-etching-1912.jpg",
+      "from_animation": 3
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "name",
+      "x": 0.12,
+      "y": 0.74,
+      "w": 0.3,
+      "h": 0.08,
+      "note": "Anna Pavlova"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "The Russian ballerina Anna Pavlova said these words to reporters in Sydney, in nineteen twenty-six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "When I die, my art dies"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "name"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "She also asked them a question. \"How will this art of mine be kept alive?\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "said these words to reporters"
+     },
+     "events": []
+    },
+    {
+     "words": "Her Swan dance, she said, could not be kept in a bottle for fifty years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "this art of mine"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s03-film",
+   "title": "The Swan and the film",
+   "titleIsDefault": true,
+   "context": "She spoke of her Swan dance; the viewer asks what it is, and why no film could keep it.",
+   "turn": "from a camera that could keep her dance, to one that loses it",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "swan",
+      "kind": "photo",
+      "src": "resource:her-1908-swan.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "painting",
+      "kind": "photo",
+      "src": "resource:swan-painting-1912.jpg",
+      "move": "push_in",
+      "y": 0.6
+     },
+     {
+      "id": "film-a",
+      "kind": "clip",
+      "src": "resource:film-1916-a.mp4",
+      "clip_start": 0.4,
+      "speed": 1
+     },
+     {
+      "id": "film-b",
+      "kind": "clip",
+      "src": "resource:film-1916-b.mp4",
+      "clip_start": 0.0,
+      "speed": 0.86
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "The Swan shows a bird that is dying.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Her Swan dance"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "swan"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She danced it about four thousand times. But could a film not keep it?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The Swan shows a bird that is dying"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "painting"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She had seen herself on film, and it did not please her. Weeks before Sydney, she wrote about her first films. \"All the art is gone, and only the motion remains.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "could a film not keep it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film-a"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "film-b"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-steps",
+   "title": "Somebody else",
+   "titleIsDefault": true,
+   "context": "A film loses her art; the viewer asks what could keep it, and her wish for a pupil answers.",
+   "turn": "from steps that end with her, to steps another dancer could take",
+   "template": "dust_steps",
+   "data": {
+    "clip": {
+     "src": "resource:dance.mp4",
+     "start": 1.3,
+     "track": [
+      {
+       "second": 0,
+       "x": 0.722,
+       "y": 0.824
+      },
+      {
+       "second": 4.9,
+       "x": 0.722,
+       "y": 0.824
+      },
+      {
+       "second": 5.1,
+       "x": 0.733,
+       "y": 0.837
+      },
+      {
+       "second": 5.6,
+       "x": 0.714,
+       "y": 0.838
+      },
+      {
+       "second": 6.1,
+       "x": 0.68,
+       "y": 0.839
+      },
+      {
+       "second": 6.4,
+       "x": 0.674,
+       "y": 0.835
+      },
+      {
+       "second": 6.9,
+       "x": 0.72,
+       "y": 0.822
+      },
+      {
+       "second": 7.2,
+       "x": 0.785,
+       "y": 0.824
+      },
+      {
+       "second": 7.5,
+       "x": 0.83,
+       "y": 0.855
+      },
+      {
+       "second": 7.9,
+       "x": 0.815,
+       "y": 0.893
+      },
+      {
+       "second": 8.3,
+       "x": 0.755,
+       "y": 0.943
+      },
+      {
+       "second": 8.7,
+       "x": 0.66,
+       "y": 0.962
+      },
+      {
+       "second": 9.1,
+       "x": 0.53,
+       "y": 0.95
+      },
+      {
+       "second": 9.5,
+       "x": 0.4,
+       "y": 0.93
+      },
+      {
+       "second": 9.9,
+       "x": 0.335,
+       "y": 0.898
+      },
+      {
+       "second": 10.3,
+       "x": 0.29,
+       "y": 0.86
+      },
+      {
+       "second": 10.6,
+       "x": 0.3,
+       "y": 0.822
+      }
+     ]
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "So what could keep her dance alive? Real success, she wrote, would be to teach somebody else.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "All the art is gone",
+      "because": "she needed something better than a film, since there \"All the art is gone\""
+     },
+     "events": [
+      {
+       "action": "dance",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "vanish",
+       "targets": [],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "In nineteen thirteen, one of her pupils in London was Phyllis Bedells.",
+     "mood": "neutral",
+     "hold": 0.8,
+     "link": {
+      "kind": "question",
+      "picksUp": "teach somebody else"
+     },
+     "events": [
+      {
+       "action": "follow",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-phyllis",
+   "title": "Phyllis",
+   "titleIsDefault": true,
+   "context": "She had a pupil named Phyllis; the viewer asks whether Phyllis is the one who can carry her dance on.",
+   "turn": "from the hope of a pupil who dances for her, to one who may not come",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "house",
+      "src": "resource:her-1920-garden.jpg",
+      "year": 1913,
+      "caption": "Ivy House"
+     },
+     {
+      "id": "tour",
+      "src": "resource:her-ship-deck.jpg",
+      "year": 1913
+     },
+     {
+      "id": "dances",
+      "src": "resource:her-butterfly.jpg",
+      "year": 1913
+     },
+     {
+      "id": "contract",
+      "src": "resource:her-1905-portrait.jpg",
+      "year": 1913
+     },
+     {
+      "id": "refused",
+      "src": "resource:her-dressing-room.jpg",
+      "year": 1913
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Years later, Phyllis wrote that Pavlova made you feel loved more than all the others.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "one of her pupils in London was Phyllis Bedells"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "house"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "house"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "And it was Phyllis she asked to come with her round the world. Phyllis was to dance leading parts, and some of Pavlova's own dances.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "loved more than all the others"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tour"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "dances"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "But a London theatre held Phyllis to her contract. So Phyllis had to refuse, and they both cried.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Phyllis was to dance leading parts"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "contract"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "refused"
+       ],
+       "at": 0.52
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-the-hague",
+   "title": "The Hague",
+   "titleIsDefault": true,
+   "context": "Phyllis had to stay in London; the viewer asks who dances now, and Pavlova travels on without her.",
+   "turn": "from a dancer on her way to the stage, to a costume nobody puts on",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "family",
+      "kind": "photo",
+      "src": "resource:her-japan-family.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "train",
+      "kind": "photo",
+      "src": "resource:her-1930-train-wide.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "chill",
+      "kind": "photo",
+      "src": "resource:her-fur-collar.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "season",
+      "kind": "photo",
+      "src": "resource:her-white-tutu.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "rest",
+      "kind": "photo",
+      "src": "resource:her-bert.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "mirror",
+      "kind": "photo",
+      "src": "resource:her-mirror.jpg",
+      "move": "push_in",
+      "y": 0.45
+     },
+     {
+      "id": "quiet",
+      "kind": "photo",
+      "src": "resource:her-profile.jpg",
+      "move": "push_in",
+      "y": 0.4
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "So Pavlova toured on without her, for years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Phyllis had to refuse",
+      "because": "the pupil who should come with her could not, since \"Phyllis had to refuse\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "family"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In January nineteen thirty-one, she was to dance in The Hague, in the Netherlands. Before she arrived, she caught a chill that reached her lungs.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "toured on without her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "train"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "chill"
+       ],
+       "at": 0.6,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "She was told to take care. How could she take care, she asked, when her season began the next day?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a chill that reached her lungs"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "season"
+       ],
+       "at": 0.3,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "But she had to stay in bed. On her last night, she spoke to her maid. \"Get my Swan costume ready.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "her season began the next day"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rest"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "mirror"
+       ],
+       "at": 0.34,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "She died soon after.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "On her last night"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "quiet"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07-empty-light",
+   "title": "The empty light",
+   "titleIsDefault": true,
+   "context": "She has died, and her Swan costume stays unworn; the viewer asks who dances the Swan now, and a London stage answers.",
+   "turn": "from the music of her dance, to a stage without her",
+   "template": "dust_steps",
+   "data": {
+    "curtain": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Two nights later, a ballet evening in London was interrupted to honour her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "She died soon after",
+      "because": "people wanted to honour the dancer who had died, and \"She died soon after\""
+     },
+     "events": [
+      {
+       "action": "light",
+       "targets": [],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "The orchestra played the music of the Swan.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "interrupted to honour her"
+     },
+     "events": []
+    },
+    {
+     "words": "The curtain rose slowly. The stage was empty, except for a pool of light.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "played the music of the Swan"
+     },
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "The whole audience stood up, and Phyllis stood with them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The stage was empty"
+     },
+     "events": [
+      {
+       "action": "near",
+       "targets": [],
+       "at": 0.9
+      }
+     ]
+    },
+    {
+     "words": "In their imagination, she wrote later, they all saw Pavlova dance.",
+     "mood": "neutral",
+     "hold": 0.4,
+     "link": {
+      "kind": "question",
+      "picksUp": "The whole audience stood up"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s08-why",
+   "title": "Why she said it",
+   "titleIsDefault": true,
+   "context": "The audience saw her dance in their minds alone; now the narrator goes back to what she had said in Sydney.",
+   "turn": "from the empty stage, back to the words",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "gone",
+      "src": "resource:her-terrace.jpg",
+      "year": 1926
+     },
+     {
+      "id": "told",
+      "src": "resource:her-white-hat.jpg",
+      "year": 1926
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But her dance itself was gone. Pavlova had felt that film did not keep her art.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "they all saw Pavlova dance"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gone"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That is why she had told reporters in Sydney that it would die with her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "film did not keep her art",
+      "because": "nothing was left to keep it after her, since \"film did not keep her art\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "told"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator has just said why she said them; the words stand once more on the opening's photo, with no voice.",
+   "turn": "from a stranger's words, to words the viewer now understands",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:her-1915-portrait.jpg",
+    "face": {
+     "x": 0.3408,
+     "y": 0.1118,
+     "w": 0.3503,
+     "h": 0.3557
+    },
+    "words": "The dance cannot be preserved for the future. ... When I die, my art dies.",
+    "still": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5.8,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The story is told; the question asks the viewer for something of their own that no film could show.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:her-studio.jpg",
+    "face": {
+     "x": 0.3881,
+     "y": 0.1802,
+     "w": 0.1962,
+     "h": 0.1321
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What have you seen that no film could ever show?",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  }
+ ],
+ "taste": "empty-light",
+ "tasteReason": "Her art lived only while she danced it, and she knew it. Two nights after her death, a theatre in London lit an empty stage for her while her music played: a dancer who is gone, her steps in the dust and a light with nobody in it are what her words say."
+}
