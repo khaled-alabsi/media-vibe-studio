@@ -22,10 +22,43 @@ list with the actor and enemy and everything."
   is told.
 - The video is tall (1080 x 1920) and about 150 to 170 seconds long, under 180.
 - The world of the franchise is a door to other planets: a way from a place on Earth to a place far away. Show it with
-  real pictures of planets, deserts and the night sky, the pyramids of Giza and your own drawings. Your drawings and design
-  never copy the gate ring with its symbols, its blue pool, the armour, the staff weapons, the ships, the uniform
-  patches, the fonts or the logo.
+  the gate, with real pictures of planets, deserts and the night sky, the pyramids of Giza and your own drawings. Your
+  drawings and design never copy the series' gate symbols, its blue pool, the armour, the staff weapons, the ships, the
+  uniform patches, the fonts or the logo.
+- The gate is a big round ring standing upright, with light inside that looks like water, in every video, design and
+  drawing; never a rectangle or a doorway. The owner, of a rectangular stone door: "The gate is different". Build it
+  as "The gate" says.
 - The look is `black` on every scene.
+
+## The gate
+
+Make the gate our own build of the ring, within these lists of the copyright review.
+
+Must have:
+
+- One thick, upright, fixed ring of rough weathered stone, built of 10 to 14 blocks of uneven width with joints like
+  masonry, with a few dull dark metal bands.
+- Marks of wear only: tool cuts, pits, cracks, chipped edges, moss.
+- A low, plain, irregular stone base standing in our desert under a real night sky.
+- Inside the ring a soft, calm light that drifts slowly like lit mist, mostly white, pale blue only near the stone.
+- Where the video's intro writes the name, `STARGATE` in our own plain capital letters in the sand, clearly apart from
+  the ring.
+- Our own sound, made new.
+
+Must not have:
+
+- No symbols, letters, constellations, dots and lines or any other signs on the ring.
+- No chevrons, clamps, V or wedge shapes, and no lights spaced around the rim.
+- No second ring, no track of small framed cells, nothing that turns, locks or lights up one by one.
+- No water surface, ripples, spreading rings, swirl or deep blue pool.
+- No outward splash, burst, funnel or tunnel flight.
+- No orange or red glowing parts, and no gunmetal grey all over.
+- No ramp or stairs, and nobody touching, stepping into or half through the light.
+- No franchise lettering or logo, no pyramid-shaped A, no poster layout.
+- No sound that imitates the series' gate, and none of its music.
+
+A person may stand before the ring as a small dark shape at a distance, with no uniform or weapon. A render of the gate
+goes back to the copyright review.
 
 ## Story
 
@@ -44,13 +77,14 @@ list with the actor and enemy and everything."
 
 ## Draw sketches
 
-- Signs of your own for this world: a doorway of light in a desert, two moons over dunes, a pyramid under an unknown
-  sky, a man seen from behind before a stone arch, an old ship's window full of stars. Never the gate's ring with
-  chevrons or symbols, a snake helmet, a forehead mark, a staff weapon or a ship of the series.
+- Signs of your own for this world: the gate ("The gate") in a desert, two moons over dunes, a pyramid under an unknown
+  sky, a man seen from behind at a distance before the gate, an old ship's window full of stars. Wherever a drawing
+  holds a door to another planet, draw the gate as a ring. Never its symbols or chevrons, a snake helmet, a forehead
+  mark, a staff weapon or a ship of the series.
 
 ## Scene review
 
-- Refuse as `major` a drawing that copies the gate ring, a ship, an armour, a patch or the logo of the franchise, a
-  character of several versions whose second actor is never named over all parts of the character, and a part one whose
-  description does not name both actors. A legal photo the concept allows may show the ring, a ship, an armour, a patch
-  or the logo.
+- Refuse as `major` a gate that is no round upright ring, a gate that breaks a line of "The gate", a drawing that copies
+  the gate symbols, a ship, an armour, a patch or the logo of the franchise, a character of several versions whose second
+  actor is never named over all parts of the character, and a part one whose description does not name both actors. A
+  legal photo the concept allows may show the series' own gate, a ship, an armour, a patch or the logo.

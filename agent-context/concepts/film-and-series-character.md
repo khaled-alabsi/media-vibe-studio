@@ -48,9 +48,9 @@ industry ... their own ... intro like Marvel or another one for us but very quic
 Every video opens on it, before the opening, in every part of a character too: a flight through the stars to a picture
 of the series' own story, the name last and held still, 3 seconds with its own sound. The owner, of a flight whose stars
 became the name alone: "Yes, this design looks nice, it's smart, but it needs some more than text." The picture is our
-own design (a ringed planet and our own ship; a door of light into a desert at night), never a ship, a ring or a symbol
-of the series. The light in the door stands steady and smooth, with no swirl and no ripple, which would make it the
-series' own gate. A new series gets its own picture in `scripts/series-intros/intros.html`.
+own build (a ringed planet and our own ship; a ring of stone over a desert at night), never a copy of the series' ship,
+symbols or lettering, and a thing the series is known by is recognised in it at a glance ("Design"). A new series gets
+its own picture in `scripts/series-intros/intros.html`.
 
 The bar for every series' intro is what the owner accepted for Star Trek: a flight or a journey; one detailed thing of
 that world with real surfaces, large in the frame; a real photo or a 3D model behind it; the name in solid metal; 3
@@ -132,6 +132,11 @@ Each style brings a design of its own, taken from the story of its work: what th
 how things move (constitution rule 44; `agent-context/design-brief.md`, "What a good design shows"). Test it on plain
 stills before you build a tool or a video for it, the opening on its finished picture with a reader who knows nothing
 of the plan.
+
+Show a thing the series is known by so that a viewer who knows the series recognises it at a glance: keep its outline and
+what it does, built as our own, and leave its signs, lettering and surface detail out. The owner, of a stone door shown
+for a series' round gate: "The gate is different". Show the still alone to a reader, and make it again when they cannot
+name the thing.
 
 A planet, a ship, a door or a desert is shown by real photos or a detailed 3D model with real light, never by flat
 drawn shapes: a planet has a dark night side and its shadows, a ship has panels, windows, seams and wear, stars differ
@@ -286,6 +291,7 @@ Follow "Scene designer" of the who-is concept.
 ## Scene review
 
 Follow "Scene review" of the who-is concept, without its checks on a death, a year line and `film_reel`. Refuse as
-`major` also: a character who is in no picture, a work's own design on a drawing, a drawing in another look than
+`major` also: a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
+"Design" says, is none), a thing the series is known by that a viewer does not recognise, a drawing in another look than
 charcoal, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
 on screen.
