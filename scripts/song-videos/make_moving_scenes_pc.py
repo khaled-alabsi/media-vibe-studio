@@ -1,13 +1,12 @@
-"""Makes short moving scenes from pictures with a video model, for the sport films: each one starts exactly on its picture.
+"""Makes short moving scenes from pictures with MiniMax H3, for the song videos: each one starts exactly on its picture.
 
-It runs on the PC, started by make_moving_scenes.sh, through WanGP, which has a Python environment of its own, with one of two models:
-"wan" is Wan 2.2 TI2V 5B (Alibaba, Apache 2.0) in its fast form of three steps, "h3" is MiniMax H3 in its smaller 20B build with
-the eight steps of LightX2V.
+It runs on the PC, started by make_moving_scenes.sh, through the program WanGP, which has a Python environment of its own. MiniMax H3, in its
+smaller 20B build with the eight steps of LightX2V, films every scene; there is no other video model here.
 
 Usage: python make_moving_scenes_pc.py <folder with scenes.json and the pictures> <number of the card as PyTorch counts>
-scenes.json is a list of {"id", "picture", "prompt", "seconds", "seed"}, "model": "h3" for a scene MiniMax H3 films (else "wan"),
-"picture_end" for a scene of H3 that ends exactly on a second picture, and "size": "704x1280" for a scene of a tall picture. It writes <id>.mp4 beside each picture and leaves out a scene that has one
-newer than its picture and its words.
+scenes.json is a list of {"id", "picture", "prompt", "seconds", "seed"}, "picture_end" for a scene that ends exactly on a second picture, and
+"size": "704x1280" for a scene of a tall picture. It writes <id>.mp4 beside each picture and leaves out a scene that has one newer than its
+picture and its words.
 """
 
 from __future__ import annotations
@@ -21,37 +20,21 @@ import time
 from pathlib import Path
 
 WANGP_DIR = Path(r"C:\Users\Khale\Wan2GP")                       # the program that runs the model
-WEIGHT_DIR_LIST = [r"C:\models\video\wan2gp\ckpts",              # Wan's text reader and picture decoder
-                   r"D:\models\video\wan22-5b",                  # Wan's video model, its 8-bit file of 5.2 GB
-                   r"D:\models\video\minimax-h3",                # MiniMax H3 with its text reader and decoders, 39 GB
+WEIGHT_DIR_LIST = [r"C:\models\video\wan2gp\ckpts",              # WanGP's own folder for the parts its models share
+                   r"D:\models\video\minimax-h3",               # MiniMax H3 with its text reader and decoders, 39 GB
                    r"D:\models\image\wan2gp"]                    # the picture models try_picture_models_pc.py draws with
 H3_LORA = ("https://huggingface.co/DeepBeepMeep/MiniMax-H3/resolve/main/loras/"
            "minimax_h3_lightx2v_fl2v_turbo_8step_alpha8_v1.1_768p_bf16.safetensors")  # WanGP's profile "Lightx2v FL2V 8 Steps v1.1 768p"
-FRAMES_PER_SECOND = 24                                           # the rate both models make their films at
-FRAME_STEP = 4                                                   # Wan's frame count is a multiple of 4 plus 1
-MAX_FRAMES = 121                                                 # what Wan was trained on: 5 seconds
+FRAMES_PER_SECOND = 24                                           # the rate H3 makes its films at
 H3_FRAME_STEP = 17                                               # H3's frame count is a multiple of 17 plus 5 (WanGP's handler)
 H3_MIN_FRAMES = 107                                              # the shortest film H3 makes (WanGP's handler)
 H3_MAX_FRAMES = 362                                              # what H3 was trained on: 15 seconds (WanGP's handler)
-DEFAULT_SIZE = "1280x704"                                        # the size Wan was trained on; it was trained on 704x1280 too
-NEGATIVE_PROMPT = ("text, letters, logo, watermark, blurry, deformed hands, extra limbs, extra fingers, distorted face, "
-                   "second person, cut to another scene")
+DEFAULT_SIZE = "1280x704"                                        # the size asked of H3, which returns 1248x704 (measured on its first clips)
 OUTPUT_TAIL_CHARACTERS = 1500                                    # how much of the program's last words a failure shows
 
 
-def _build_wan_settings(scene: dict,
-                        folder: Path) -> dict:
-    """Give me WanGP's settings for one scene filmed by Wan 2.2."""
-
-    steps = round(scene["seconds"] * FRAMES_PER_SECOND / FRAME_STEP)
-
-    return {"model_type": "ti2v_2_2_fastwan", "prompt": scene["prompt"], "negative_prompt": NEGATIVE_PROMPT, "resolution": scene.get("size", DEFAULT_SIZE),
-            "video_length": min(MAX_FRAMES, steps * FRAME_STEP + 1), "num_inference_steps": 3, "guidance_scale": 1, "flow_shift": 3,
-            "seed": scene["seed"], "image_prompt_type": "S", "image_start": str(folder / f"{scene['picture']}.png")}
-
-
-def _build_h3_settings(scene: dict,
-                       folder: Path) -> dict:
+def _build_settings(scene: dict,
+                    folder: Path) -> dict:
     """Give me WanGP's settings for one scene filmed by MiniMax H3, its words laid out the way its maker describes a shot."""
 
     frames = round((scene["seconds"] * FRAMES_PER_SECOND - 5) / H3_FRAME_STEP) * H3_FRAME_STEP + 5
@@ -65,16 +48,6 @@ def _build_h3_settings(scene: dict,
         settings.update({"image_prompt_type": "SE", "image_end": str(folder / f"{scene['picture_end']}.png")})
 
     return settings
-
-
-SETTINGS_BUILDER_DICT = {"wan": _build_wan_settings, "h3": _build_h3_settings}  # the function that builds the settings, for each model
-
-
-def _build_settings(scene: dict,
-                    folder: Path) -> dict:
-    """Give me WanGP's settings for one scene, for the model the scene names."""
-
-    return SETTINGS_BUILDER_DICT[scene.get("model", "wan")](scene=scene, folder=folder)
 
 
 def write_program_config(config_dir: Path) -> None:

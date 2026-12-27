@@ -48,7 +48,7 @@ scenes" in [Player in the empty arena](../player-in-the-empty-arena.md) for the 
 | Drawing the athlete and the places | `mvs draw` with the song's list of pictures |
 | Trying another picture model on the same pictures | `scripts/song-videos/try_picture_models.sh` |
 | Cutting out, enlarging, packing | `pack_sport_pictures.py` and `enlarge_sport_pictures.sh` in `scripts/song-videos/` |
-| Filming the short scenes | `make_moving_scenes.sh` with `"model": "h3"` (MiniMax H3), then `pack_moving_scenes.py` |
+| Filming the short scenes | `make_moving_scenes.sh` (MiniMax H3), then `pack_moving_scenes.py` |
 | Drawing the video | the song visualizer of `mvs-sp`, kit `song_visualizer/kit/sportfilm-*.js` |
 
 Before the video goes out, lay 10 frames a second of every run, lift and pull side by side, and look at the highest and the lowest
