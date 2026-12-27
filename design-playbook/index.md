@@ -3,6 +3,7 @@
 This playbook shows how each video design was made, so that you can make a video in the same design or build a new one from it.
 
 Every design has a file of its own with its inspiration, its steps, its tools and the faults it had.
+How a single effect is made, such as flying embers or lights that play the song, stands with its code in [effects](effects/index.md).
 
 ## The designs
 
@@ -137,3 +138,4 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 2. Fill in each step when it is done, with the values that worked and the ones that failed.
 3. Add its row to the table of its kind of video above, a music video's to the table of its style. A new kind gets a table of its own.
 4. When a later video uses the design, add that video to the file's list and change the steps it did better.
+5. Describe each new effect of the design in [effects](effects/index.md), and link that page from the design's file.

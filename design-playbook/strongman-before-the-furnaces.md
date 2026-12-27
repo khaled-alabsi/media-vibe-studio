@@ -8,6 +8,11 @@ It is built as the [sport film of photos](sport-film-of-photos.md), with filmed 
 a wall of fire as the equalizer, a lift and a hammer blow on the beat, and exercises that get faster
 where the song does.
 
+Its effects have pages of their own, with their code: [embers and mist](effects/embers-dust-mist-and-wind.md),
+[the furnaces that play the song](effects/lights-that-play-the-song.md),
+[the lift and the hammer on the beat](effects/filmed-scenes-on-the-beat.md) and
+[the name on the floor](effects/name-painted-on-the-ground.md).
+
 ## Videos in this design
 
 | Video | Length and size | Link |

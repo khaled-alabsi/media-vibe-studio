@@ -1,0 +1,56 @@
+# Effects
+
+These pages show how each effect in the music videos is made, with its code, so that you can use it again or build
+a new one from it.
+
+A [design](../index.md) is the whole picture of a video, and an effect is one thing that moves or shines in it.
+The same effect can stand in many designs.
+
+## Which program makes what
+
+Every effect is made by one of three programs, and each page names its own.
+
+- **Shader:** a small program that runs on the graphics card and works out the colour of every point of the picture.
+  Ours are written in GLSL, are run by three.js, and stand in `song_visualizer/kit/` of the repository `mvs-sp`.
+- **Picture model:** MiniMax H3-Image draws the still photos.
+- **Video model:** MiniMax H3 makes a clip of about five seconds from one of these photos.
+
+The song visualizer of `mvs-sp` reads the song first. It gives each effect the loudness, the drums, the beats and
+64 bands from the deepest to the highest sound, for every frame of the video.
+
+## The effects
+
+### In the sport films
+
+| Effect | What the viewer sees | Program |
+| --- | --- | --- |
+| [Embers, dust, mist and wind](embers-dust-mist-and-wind.md) | Glowing grains, fog and torn streaks of sand fly before the picture and light up on the beat | Shader |
+| [Lights that play the song](lights-that-play-the-song.md) | The furnaces, windows or lamps of a photo burn as far as each sound is loud | Picture model and shader |
+| [Rushing ground and camera punch](rushing-ground-and-camera-punch.md) | A still photo opens like a room, its ground rushes past, and every kick throws the camera | Shader |
+| [Filmed scenes on the beat](filmed-scenes-on-the-beat.md) | A step, a lift or a hammer blow lands on the beat, and gets faster with the song | Video model and shader |
+| [Cut-out athlete with burning edges](cut-out-athlete-with-burning-edges.md) | A person cut out of a photo changes the pose on the beat, with light on the edges of the body | Picture model and shader |
+| [Name painted on the ground](name-painted-on-the-ground.md) | The artist's name lies on the road or the floor like worn paint | Shader |
+
+### In the fractal dives
+
+| Effect | What the viewer sees | Program |
+| --- | --- | --- |
+| [Endless dive into a folded world](endless-dive-into-a-folded-world.md) | One flight that goes deeper and deeper, and the same world opens again and again | Shader |
+
+### In the 3D worlds, and in every other style
+
+| Effect | What the viewer sees | Program |
+| --- | --- | --- |
+| [Glow, split colours and grain](glow-split-colours-and-grain.md) | Bright things shine into their surroundings, and hard hits pull the colours apart | Shader |
+| [Bars, sparks, stars and beams](bars-sparks-stars-and-beams.md) | Towers of light rise with the sound, sparks fly from each hit, stars pass by | three.js and shaders |
+
+A 3D world also has things of its own, such as a sea or a fire that stands in one design only.
+The page of that design describes them.
+
+## Add an effect
+
+1. Look through the pages above for one that is made in a similar way. When there is one, add the new effect to it as
+   a section of its own.
+2. When there is none, copy [template.md](template.md) to `<name-of-the-effect>.md`, and name it after what the viewer sees.
+3. Copy the code out of the kit file as it is when the effect works, and name the file it comes from.
+4. Add its row to the table above, and link the page from the design that uses it.

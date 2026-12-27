@@ -47,6 +47,8 @@ one holds.
   side: each needs about 25 GB of the PC's main memory.
 - **How a frame is made:** a page in a browser without a window draws one second of the song after the other, 30 frames for each second, and
   ffmpeg joins them with the sound. Nothing is recorded from a screen, so no frame is lost and each one lies on the beat.
+- **Effects:** before you build one, look in `design-playbook/effects/index.md` whether it exists, with its code. When the draft is right,
+  write the design's page and the page of each new effect, as `agent-context/design-brief.md`, "How the work goes", steps 5 and 6, say.
 
 ## In the styles with a singer on the screen
 

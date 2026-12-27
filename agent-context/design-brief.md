@@ -100,3 +100,7 @@ right. He should never have to repeat himself.
    the tools, and every other detail another worker needs to make it again. Add the design with a short description to
    `design-playbook/index.md` in the same turn. A design whose file is missing or has an empty part is not done. When a later
    video uses the design, add that video and what it did better.
+6. Give every new effect of the design (what moves or shines in it, such as embers or lights that play the song) its place in
+   `design-playbook/effects/`: which program makes it, how it is made in detail, its code, and how it works. First read that
+   folder's `index.md`: when an effect made in a similar way has a page, add yours to that page as a section; otherwise copy the
+   folder's `template.md`. Link the page from the design's file. A design with a new effect that stands in no page is not done.
