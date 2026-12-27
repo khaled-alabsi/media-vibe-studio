@@ -18,6 +18,9 @@ unless the request names a character.
   viewer hears what the series is about, that Patrick Stewart plays Picard, that he commands the starship Enterprise, and what kind of man
   he is: led by duty, fond of Shakespeare and archaeology, uneasy with children. The hearing then takes a few lines, as proof that he
   stands up for others.
+- The video argues about its character, as the concept's "The video discusses the character" says. ❌ "Picard keeps his distance. That is
+  why his crew respects him." ✅ Is his distance a strength or a weakness? The video says what it gives him (he decides calmly), what it costs
+  him (he is alone, and stiff with children), what viewers hold against it, and what it thinks.
 - The world of the series is space: a ship among the stars, one bridge, one captain's chair. Show it with real pictures
   of space from space agencies and your own drawings. In your drawings and your design, never copy the series' ship,
   uniform, badge, fonts or the colours of its logo. The series' own adverts, posters and DVD covers may be shown, as the

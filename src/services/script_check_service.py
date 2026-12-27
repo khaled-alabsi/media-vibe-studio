@@ -15,9 +15,11 @@ TURN_LINE = re.compile(r"^TURN:\s*(\S.*)$")
 OPEN_LINE = re.compile(r"^LEFT OPEN:\s*\S")
 PEAK_LINE = re.compile(r"^PEAK:\s*(\S+)")
 NEXT_PART_LINE = re.compile(r"^NEXT PART:\s*(\d+)")           # the story goes on: the last scene's last line says so, after its question
-# a character's script: `INTRODUCTION: work: "..." · actor: "..." · who: "..." · kind: "..."`, each part as spoken, and `STORY LINES: 9, 14-18`
+# a character's script: `INTRODUCTION: work: "..." · actor: "..." · who: "..." · kind: "..."`, each part as spoken, and the numbers of its lines
+# by what they do: `STORY LINES: 9, 14-18`, `DISCUSSION LINES: 7, 10-12`, `CRITICISM LINES: 21-25`
 INTRODUCTION_LINE = re.compile(r"^INTRODUCTION:\s*(?P<parts>\S.*)$")
-STORY_LINES_LINE = re.compile(r"^STORY LINES:\s*(?P<numbers>\d+(?:\s*-\s*\d+)?(?:\s*,\s*\d+(?:\s*-\s*\d+)?)*|none)\s*$")
+LINE_NUMBERS_LINE = re.compile(r"^(?P<job>STORY|DISCUSSION|CRITICISM) LINES:\s*"
+                               r"(?P<numbers>\d+(?:\s*-\s*\d+)?(?:\s*,\s*\d+(?:\s*-\s*\d+)?)*|none)\s*$")
 INTRODUCTION_PART = re.compile(r'(?P<part>\w+):\s*"(?P<words>[^"]+)"')
 CHOICE_LINE = re.compile(r'^CHOICE:\s*(?:["“](?P<words>.+)["”]|(?P<none>none in the note))\s*$')
 # `7. She trained at night. (E4, BBC) · cause: "only men flew there" · because: she lost her chance, since "only men flew there"`, with a note such as
@@ -52,6 +54,8 @@ MIN_PEAK_LINES = 4                                           # the concept's "St
 MAX_GOES_ON_IN_A_ROW = 2                                     # the concept's "Script validation": `goes_on` is the weakest link
 MAX_SHORT_EVENTS = 12                                        # two lines an event in a Short of 25 lines; the finished ones told up to 19
 MAX_STORY_SHARE = 1 / 3                                       # the character's concept, "The character carries the video"
+MIN_DISCUSSION_SHARE = 1 / 3                                  # the character's concept, "The video discusses the character"
+MIN_CRITICISM_LINES = 4                                       # the same part: what they say, which moment made them, what is right, our answer
 INTRODUCTION_PARTS = {                                       # what a proper introduction of a character says, by the name of its part
     "work": "which film or series it is",
     "actor": "who plays the character",
@@ -78,9 +82,9 @@ def _read_line_numbers(numbers_text: str) -> set[int]:
 def _read_script(script_text: str) -> dict:
     """Give me the script as a project holds it (`thread`, the next part's number, and `scenes` with their `turn` and spoken
     `animations`), each scene with `is_left_open`, each animation with the `source` its line names, and what a script about a
-    character says of itself (`introduction` and `story_numbers`, None when the line is missing)."""
+    character says of itself (`introduction`, None when its line is missing, and `job_numbers`, the line numbers by their job)."""
 
-    script = {"person": "", "thread": "", "peak": "", "choice": None, "introduction": None, "story_numbers": None,
+    script = {"person": "", "thread": "", "peak": "", "choice": None, "introduction": None, "job_numbers": {},
               script_validation_service.NEXT_PART_KEY: 0, "scenes": []}
     for line in script_text.splitlines():
         if title := TITLE_LINE.match(line):
@@ -95,8 +99,8 @@ def _read_script(script_text: str) -> dict:
             script[script_validation_service.NEXT_PART_KEY] = int(next_part.group(1))
         elif introduction := INTRODUCTION_LINE.match(line):
             script["introduction"] = dict(INTRODUCTION_PART.findall(introduction.group("parts")))
-        elif story_lines := STORY_LINES_LINE.match(line):
-            script["story_numbers"] = _read_line_numbers(story_lines.group("numbers"))
+        elif job_lines := LINE_NUMBERS_LINE.match(line):
+            script["job_numbers"][job_lines.group("job")] = _read_line_numbers(job_lines.group("numbers"))
         elif choice := CHOICE_LINE.match(line):
             script["choice"] = choice.group("words") or ""                              # empty: the note holds no choice
         elif not script["scenes"]:
@@ -230,26 +234,58 @@ def _find_introduction_faults(introduction: dict[str, str] | None,
     return fault_list
 
 
-def _find_character_faults(introduction: dict[str, str] | None,
-                           story_number_set: set[int] | None,
-                           animation_list: list[dict]) -> list[str]:
-    """Give me why a script about a character of a film or a series tells the story instead: no whole introduction, or too many lines
-    of what happens."""
+def _find_discussion_faults(job_number_dict: dict[str, set[int]],
+                            line_count: int) -> list[str]:
+    """Give me what a script about a character leaves undiscussed: too few lines that ask why and weigh, or a criticism said in passing."""
 
+    fault_list = []
+    discussion_number_set = job_number_dict.get("DISCUSSION")
+    criticism_number_set = job_number_dict.get("CRITICISM")
+    if criticism_number_set is None:
+        fault_list.append("there is no `CRITICISM LINES:` line under `THREAD:`: list the lines that give what people hold against the character "
+                          "and what we answer (`CRITICISM LINES: 21-25`), or `none` when the research note holds no criticism")
+    elif 0 < len(criticism_number_set) < MIN_CRITICISM_LINES:
+        fault_list.append(f"the criticism has {len(criticism_number_set)} line{'s' if len(criticism_number_set) > 1 else ''}, fewer than "
+                          f"{MIN_CRITICISM_LINES}: say what they hold against the character, which moment made them say it, what is right about "
+                          "it, and what we answer")
+    if discussion_number_set is None:
+        return [*fault_list, "there is no `DISCUSSION LINES:` line under `THREAD:`: list the number of every line that says why the character "
+                             "does something, what it shows, or what is strong or weak in it (`DISCUSSION LINES: 7, 10-12`)"]
+    all_number_set = discussion_number_set | (criticism_number_set or set())
+    if both_number_set := all_number_set & job_number_dict.get("STORY", set()):
+        both_text = ", ".join(str(number) for number in sorted(both_number_set))
+        fault_list.append(f"the script lists a line both as story and as discussion: {both_text}")
+    elif len(all_number_set) < line_count * MIN_DISCUSSION_SHARE:
+        fault_list.append(f"the script discusses the character in {len(all_number_set)} of its {line_count} lines, fewer than a third: say why "
+                          "they act so, what a moment shows about them, and weigh what is strong and what is weak in them")
+
+    return fault_list
+
+
+def _find_character_faults(introduction: dict[str, str] | None,
+                           job_number_dict: dict[str, set[int]],
+                           animation_list: list[dict]) -> list[str]:
+    """Give me why a script about a character of a film or a series tells the story instead: no whole introduction, too many lines of
+    what happens, or too few that discuss the character. `job_number_dict` holds the line numbers by their job."""
+
+    story_number_set = job_number_dict.get("STORY")
     fault_list = _find_introduction_faults(introduction=introduction,
                                            story_number_set=story_number_set or set(),
                                            animation_list=animation_list)
-    if story_number_set is None:
-        return [*fault_list, "there is no `STORY LINES:` line under `THREAD:`: list the number of every line that tells what happens in the "
-                             "film or the series (`STORY LINES: 9, 14-18`)"]
     known_number_set = {animation["number"] for animation in animation_list}
-    fault_list += [f"`STORY LINES:` names line {number}, which the script does not have" for number in sorted(story_number_set - known_number_set)]
-    story_line_count = len(story_number_set & known_number_set)
-    if story_line_count > len(animation_list) * MAX_STORY_SHARE:
-        fault_list.append(f"the script tells what happens in the story in {story_line_count} of its {len(animation_list)} lines, more than a "
-                          "third: say who the character is instead, how they act, what they want and how they stand to the others")
+    for job, number_set in job_number_dict.items():
+        fault_list += [f"`{job} LINES:` names line {number}, which the script does not have" for number in sorted(number_set - known_number_set)]
+    if story_number_set is None:
+        fault_list.append("there is no `STORY LINES:` line under `THREAD:`: list the number of every line that tells what happens in the "
+                          "film or the series (`STORY LINES: 9, 14-18`)")
+    else:
+        story_line_count = len(story_number_set & known_number_set)
+        if story_line_count > len(animation_list) * MAX_STORY_SHARE:
+            fault_list.append(f"the script tells what happens in the story in {story_line_count} of its {len(animation_list)} lines, more than a "
+                              "third: say who the character is instead, how they act, what they want and how they stand to the others")
+    known_job_dict = {job: number_set & known_number_set for job, number_set in job_number_dict.items()}
 
-    return fault_list
+    return fault_list + _find_discussion_faults(job_number_dict=known_job_dict, line_count=len(animation_list))
 
 
 def _find_scene_faults(scene_list: list[dict],
@@ -323,7 +359,7 @@ def find_script_faults(script_text: str,
                           f"{shortest_seconds:.0f} s its style asks for: tell more from the research note, never the same thing in more words")
     if is_character_told:
         fault_list += _find_character_faults(introduction=script["introduction"],
-                                             story_number_set=script["story_numbers"],
+                                             job_number_dict=script["job_numbers"],
                                              animation_list=[animation for scene in scene_list for animation in scene["animations"]])
     event_id_set = {event_id for scene in scene_list for animation in scene["animations"] for event_id in EVENT_ID.findall(animation["source"])}
     if narration_seconds == SHORT_NARRATION_S and len(event_id_set) > MAX_SHORT_EVENTS:

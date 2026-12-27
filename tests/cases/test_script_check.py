@@ -225,7 +225,7 @@ def test_a_part_whose_story_goes_on_ends_on_its_question_and_that_line_defect():
 
 
 CHARACTER_HEAD = ('INTRODUCTION: work: "a series about a flying circus" · actor: "Ann Example plays her" · who: "the only woman on the ropes" · '
-                  'kind: "She never says that she is afraid"\nSTORY LINES: 5\n')
+                  'kind: "She never says that she is afraid"\nSTORY LINES: 5\nDISCUSSION LINES: 1, 6\nCRITICISM LINES: none\n')
 CHARACTER_SCRIPT = SCRIPT.replace("PEAK: E2\n", f"PEAK: E2\n{CHARACTER_HEAD}").replace(
     "1. She joined a circus to fly. (E1, E2)\n2. But",
     "1. Mara flies in a series about a flying circus. Ann Example plays her. (E1, E2)\n"
@@ -265,6 +265,21 @@ def test_a_character_s_video_that_retells_the_story_is_named_defect():
     harness.check("a third of the lines passes", two_list == [], str(two_list))
     _check_one_fault("more than a third is named", _find_character_faults("STORY LINES: 5", "STORY LINES: 3, 4-5"), "3 of its 6 lines")
     _check_one_fault("a line the script does not have", _find_character_faults("STORY LINES: 5", "STORY LINES: 5, 60"), "line 60")
+
+
+def test_a_character_s_video_with_little_discussion_is_named_defect():
+    # Defect: two videos described a character and told the story: "there are not much of criticism and discussion and analyses".
+    # Fix: the script lists the lines that discuss the character and those that give the criticism; fewer than a third of all lines, or a
+    # criticism of under four lines, is refused, and a note with no criticism says `none`.
+    _check_one_fault("no list of the lines that discuss", _find_character_faults("DISCUSSION LINES: 1, 6\n", ""), "`DISCUSSION LINES:")
+    _check_one_fault("fewer than a third", _find_character_faults("DISCUSSION LINES: 1, 6", "DISCUSSION LINES: 6"), "1 of its 6 lines")
+    _check_one_fault("a line of the story discusses nothing", _find_character_faults("DISCUSSION LINES: 1, 6", "DISCUSSION LINES: 1, 5-6"),
+                     "both as story and as discussion: 5")
+    _check_one_fault("a line the script does not have", _find_character_faults("DISCUSSION LINES: 1, 6", "DISCUSSION LINES: 1, 6, 60"), "line 60")
+    _check_one_fault("no list of the criticism", _find_character_faults("CRITICISM LINES: none\n", ""), "`CRITICISM LINES:")
+    _check_one_fault("a criticism in one line", _find_character_faults("CRITICISM LINES: none", "CRITICISM LINES: 6"), "1 line")
+    fault_list = _find_character_faults("DISCUSSION LINES: 1, 6\nCRITICISM LINES: none", "DISCUSSION LINES: 6\nCRITICISM LINES: 1-4")
+    harness.check("the criticism counts as discussion", fault_list == [], str(fault_list))
 
 
 def test_a_short_that_leaves_its_time_unused_is_named_defect():

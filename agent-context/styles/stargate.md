@@ -24,6 +24,10 @@ list with the actor and enemy and everything."
   ❌ Part one of Jack O'Neil lasted under 2 minutes, named the actor in one line and then retold the film. ✅ Before the mission, a viewer
   hears what the film is about, that Kurt Russell plays O'Neil, that he is an Air Force colonel of special operations, and what kind of
   man he is: no-nonsense, few words, broken by the death of his son.
+- The video argues about its character, as the concept's "The video discusses the character" says. ❌ "Some critics found O'Neil dull. But we
+  don't." ✅ Is he empty, or is he a man who has shut himself off? One critic wrote that he has no personality, so nobody can care about him.
+  The video says where that is true (he explains himself to nobody), which moment speaks against it (his shout when a boy reaches
+  for a gun), and what it thinks.
 - The world of the franchise is a door to other planets: a way from a place on Earth to a place far away. Show it with
   the gate, with real pictures of planets, deserts and the night sky, the pyramids of Giza and your own drawings. Your
   drawings and design never copy the series' gate symbols, its blue pool, the armour, the staff weapons, the ships, the

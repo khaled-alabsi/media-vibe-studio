@@ -59,6 +59,30 @@ focuses more on the story then the characters / There are no propor introduction
 - **Leave out nothing a viewer must know to understand the character.** What does not fit goes into the next part ("A character in several
   parts"), and stands in its plan.
 
+## The video discusses the character
+
+The owner, of the same two videos: "Also there are not much of criticism and discussion and analyses".
+
+At least a third of all spoken lines discuss: they say why, weigh and judge, where the other lines say what the character is like or what
+happens. A line discusses when it does one of these:
+
+- **Analysis**: it says why the character acts so, what a moment shows about them, what drives them against what they say, how two sides of
+  them fight each other, or how the writing makes us feel it. ❌ "Mara never sleeps in her cabin." ✅ "Mara never sleeps in her cabin. We
+  think she is afraid to be the one who did not hear the alarm, because once she did not."
+- **Criticism**: it says what people hold against the character or the writing, and why.
+- **Weighing**: it says what is right about the criticism, what speaks against it, and where we stand.
+
+How to discuss well:
+
+- Rest every reading on a moment the viewer has heard, and say it as a reading ("we think", "many viewers read her as"). A reading may join two
+  facts of the note; the facts themselves are the note's.
+- Discuss inside every part, right after the moment, never only in a block at the end.
+- Take one or two points of criticism and give each its room: what they say, which moment made them say it, what is right about it, and what we
+  answer. Together at least four lines. ❌ "Some critics found her cold. But we like her." ✅ "Many viewers call Mara cold. They have a point:
+  she lets a friend leave without a word. The series never tells us what that cost her. But we see her lay two plates that night, and that
+  is why we believe she cares."
+- Never let the praise win without a reason, and leave a weak spot standing where the criticism is right.
+
 ## The start intro
 
 The owner: "I want a start intro like two or three second max that presents the topic ... animated like ... big film
@@ -113,10 +137,10 @@ A style keeps these parts, in this order, and gives each its length.
    command, loyalty, a debt. Show both sides of each bond.
 5. **The moment that shows who they are**: one turn of the story, told in the narrator's words, after the spoiler
    screen, in four to six lines: what they had to choose, what they did, and what that says about them.
-6. **What people hold against them**: the criticism of the character or the writing, summed up in one or two points,
-   more only when the length holds them. Say whose criticism it is in general words the sources carry ("many viewers",
-   or the critic's name), and state it fairly and in full before you answer it.
-7. **Where we stand**: one or two sentences that agree with the praise and say why it outweighs the criticism.
+6. **What people hold against them**: the criticism of the character or the writing, summed up in one or two points, each
+   discussed in at least three lines ("The video discusses the character"). Say whose criticism it is in general words the sources carry
+   ("many viewers", or the critic's name), and state it fairly and in full, with the moment that caused it, before you answer it.
+7. **Where we stand**: two or three sentences that say what is right about the criticism, and why the praise outweighs it.
 8. **The question**: alone in the last scene, after a pause over a new picture, one choice or view the viewer can answer
    in a comment.
 
@@ -189,7 +213,9 @@ picture out.
 - The research note is about one character. Sort it under these headings, each line with the full address of its page:
   `## Who the character is`, `## Events` (one section per event of the character's story, `## E1: season 1, <episode>:
   <what happens>`, in the order the work tells them), `## Other characters` (each bond, with the episodes that show it),
-  `## Making of the part` (casting and writing, from the makers' and actors' own words), `## Praise` and `## Criticism`.
+  `## Making of the part` (casting and writing, from the makers' and actors' own words), `## Readings`, `## Praise` and `## Criticism`.
+- **`## Readings` holds at least four**: what critics, essays, the writers or the actor say about why the character is so, what a moment means,
+  or which two sides of them fight, each with who says it, the moment it rests on and its source.
 - **`## Who the character is` is the heart of the note**, longer than any event. Give it a line with a source and the moment that shows it
   for each of these, two or more where the sources hold them: their job and rank; where they come from; their family; how they act under
   pressure; how they speak and joke; what they want; what they believe; what they fear or regret; habits, tastes and things they carry;
@@ -197,7 +223,8 @@ picture out.
   character studies, interviews with the actor and the writers, and fan encyclopedias that name the episode. Write `none found, searched
   <where>` for one the sources do not hold. A note with fewer than twelve such lines is not finished: the script turns into a retelling.
 - **`## Other characters` holds at least three bonds**, each with what each side feels, how it shows and how it changes.
-- **Praise and criticism are real ones**: each with who said it, their words, where and when, and its source. Look for
+- **Praise and criticism are real ones**: each with who said it, their words, the reason they give, the moment it is about, where and
+  when, and its source. A verdict with no reason ("dull") cannot be discussed: read the whole review for the reason. Look for
   criticism as hard as for praise: critics' episode reviews, interviews with writers and actors, long reader
   discussions. When the sources hold no criticism of this character, say so in the note; the video then leaves part 6
   out.
@@ -226,6 +253,9 @@ a model of a ship in a museum, a fan in costume) with `work's design`, so the co
 - Before the outline, write the portrait: six to ten sentences on who the character is, as you would describe a friend to somebody who
   never met them, from `## Who the character is` alone, with no event in it. The outline is built from its sentences. Beside each stands
   the one short moment that shows it best.
+- Under the portrait, write the discussion: three or four questions about the character that two people could argue over ("is he brave, or does
+  he not care if he dies?"), and for each what speaks for one side, what for the other, from the note, and what we think. The outline gives
+  each a place, beside the moment it is about.
 - Write the outline by the parts above, with the seconds of each part, until they add up to 160 to 172. Every sentence of the portrait
   stands in this video or in the plan of the next part.
 - Follow "Story events and images" and "Story technique" of the who-is concept inside each part. The parts stand in
@@ -239,14 +269,17 @@ Follow "Scriptwriter" and "Script technique" of the who-is concept for the ear, 
 take the place of its rules on the person's life and works:
 
 - The first words name the character and what they are known for. The rest of "The introduction" follows before any event.
-- Write two lines under `THREAD:`, and name the style in the script's title (``# Script: <character>, part 1 of 2 (style `<style>`), draft
+- Write four lines under `THREAD:`, and name the style in the script's title (``# Script: <character>, part 1 of 2 (style `<style>`), draft
   1``), so `mvs check-script` reads them:
   - `INTRODUCTION: work: "<words>" · actor: "<words>" · who: "<words>" · kind: "<words>"`, each part copied word for word from the script;
   - `STORY LINES: 11, 16-20`, the number of every line that tells what happens in the work. A line that says what the character is like,
-    wants or means to somebody is none, also when it names an event in passing.
+    wants or means to somebody is none, also when it names an event in passing;
+  - `DISCUSSION LINES: 7, 10-12`, the number of every line that analyses or weighs ("The video discusses the character"), at least a third of
+    all lines together with the next ones, and none of them a story line;
+  - `CRITICISM LINES: 21-25`, the lines that give the criticism and our answer to it, or `none` when the note holds no criticism.
 - Before each story line, say or make clear which side of the character it shows. After it, say what it tells us about them.
 - Say each name of the work in full the first time, with a word on who or what it is: a viewer may never have seen it.
-- Say the praise as your own view and the criticism as other people's.
+- Say the praise and the readings as your own view, and the criticism as other people's.
 
 ## Fact critic
 
@@ -288,7 +321,7 @@ A word, a picture, a film or a sound added or changed after `Passed` comes back 
 Follow "Script quality gate" of the who-is concept. The listener has never seen the work: every name, place and thing of it is
 explained at its first word, and a line that only a fan understands is `hidden context`.
 
-After part 2 of that step, and before you open the research note, do these three from the spoken words alone, and write each into the file.
+After part 2 of that step, and before you open the research note, do these four from the spoken words alone, and write each into the file.
 Each failure is one fault, counted with the others:
 
 - **Say what the introduction told you**, before the first line of the story: which work it is and what it is about, who plays the
@@ -300,6 +333,12 @@ Each failure is one fault, counted with the others:
   them; `S` when it tells what happens next in the work; `W` when it tells of the work, the actor or the making. A line that names an event only to say
   what the character is like is `C`. Write the row of letters and count them. More `S` than a third of all lines, or more than six `S`
   in a row, is a fault of the kind `retelling`: name the lines that go, and the side of the character that takes their place.
+- **Say what the video thinks.** Write down each question about the character the words argue over, with the lines for one side, the lines for
+  the other and where the video stands. Then give every line that says why, weighs or judges a second letter `D`, and count them. "We
+  love him for that" with no reason is no `D`. These are faults of the kind `no discussion`: fewer `D` than a third of all lines; fewer than two
+  questions argued over; a criticism told in under four lines with its answer, or without the moment that caused it, or answered with a
+  liking and no reason; a moment of the story after which nobody says what it shows. The mend names the reading or the criticism of the note
+  that goes in, and the line that goes out for it.
 
 ## Script entertainment
 
@@ -309,8 +348,9 @@ as far as the copyright review allows: give it the words you changed about the w
 ## Words rule check
 
 Follow "Words rule check" of the who-is concept, without its parts on marriages, deaths and `WORK:` lines. Refuse also
-what "Fact critic" above refuses. Test the script's `INTRODUCTION:` and `STORY LINES:` lines against the words, never trust them: list the story lines
-yourself, and refuse as `major` a script that tells the story in more than a third of its lines, an introduction that leaves out the work, the actor,
+what "Fact critic" above refuses. Test the script's `INTRODUCTION:`, `STORY LINES:`, `DISCUSSION LINES:` and `CRITICISM LINES:` lines against the
+words, never trust them: list each kind yourself, and refuse as `major` a script that tells the story in more than a third of its lines, one that
+discusses the character in fewer than a third ("The video discusses the character"), a criticism that is only named, an introduction that leaves out the work, the actor,
 who the character is or what kind of person, a side of the character the note calls their main one that no part tells, and a script that
 `mvs check-script` calls too short. A fix never makes the video shorter than 160 seconds: what goes out makes room for something else about the
 character.
