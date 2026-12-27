@@ -84,9 +84,14 @@ anybody can make them again. Copy the list of a finished film and change it.
    .venv/bin/mvs draw <list> --only <picture ids> --size 1344x768
    ```
 
-4. Look at every picture at full size: the same person, two arms, two legs, five fingers on each hand, nothing that passes through the body,
-   no letters, no stranger in the background. Compare each exercise with how a coach shows it, at its lowest and its highest point.
-5. Send the portrait and the key pictures to the user, and wait for the answer. A picture is drawn again in about a minute, and a filmed
+4. Give everybody who runs, rides or rows a way that goes on: the lanes, the road or the rails run the way they move, before and behind them
+   to the far end of the picture. No edge, grass, wall or line lies across that way. Write it into the words of the picture and of its
+   scene. When the model still draws a way that ends, cut the person out, lay them over the empty place with its straight lanes, one person
+   in the middle of each lane, and give that picture as `ref`.
+5. Look at every picture at full size: the same person, two arms, two legs, five fingers on each hand, nothing that passes through the body,
+   no letters, no stranger in the background. Follow the way of each runner with the eye: where would the next twenty steps lead? Compare
+   each exercise with how a coach shows it, at its lowest and its highest point.
+6. Send the portrait and the key pictures to the user, and wait for the answer. A picture is drawn again in about a minute, and a filmed
    scene costs about seven.
 
 **Go on when** the user accepts the pictures.
@@ -152,6 +157,8 @@ seconds steady.
 - Lay 10 frames a second of every run, blow and lift side by side. Left and right step in turn, no frame jumps back, and nothing passes
   through the body.
 - Look at the highest and the lowest point of each exercise at full size.
+- Look at one full-size frame of every shot with a runner. Send the draft back when the way they run ends in grass, at a wall or at a line
+  across it, or when they run across the lanes.
 
 ## Song video
 
