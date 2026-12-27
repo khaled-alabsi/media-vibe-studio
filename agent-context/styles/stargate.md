@@ -25,7 +25,7 @@ list with the actor and enemy and everything."
   the gate, with real pictures of planets, deserts and the night sky, the pyramids of Giza and your own drawings. Your
   drawings and design never copy the series' gate symbols, its blue pool, the armour, the staff weapons, the ships, the
   uniform patches, the fonts or the logo.
-- The gate is a big round ring standing upright, with light inside that looks like water, in every video, design and
+- The gate is a big round ring standing upright, with soft light drifting slowly inside it, in every video, design and
   drawing; never a rectangle or a doorway. The owner, of a rectangular stone door: "The gate is different". Build it
   as "The gate" says.
 - The look is `black` on every scene.
