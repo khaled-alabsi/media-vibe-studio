@@ -1048,6 +1048,11 @@ never correct a row from a later sentence.
   title, a fact you happen to know, or a guess at what "it", "this" or "they" means, and when it says what a story meant before
   that story was told ("had to learn to laugh").
 
+A thing you would only like to know more about is no fault. Leave the detail out and read on: when the next lines still make sense and
+you believe the right thing, the story may leave it open. ❌ "He caught a cold on the ship" · fault: how did he catch it? ✅ "The judge
+sided with the owner" · fault: nobody said that the quarrel went to a court. A question that the very next line answers is none either:
+it is what pulls the listener on.
+
 Never clear a fault because it is small, because the length leaves no room, or because the maker must have had a reason: the
 listener has none of these.
 
