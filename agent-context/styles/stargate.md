@@ -63,7 +63,11 @@ goes back to the copyright review.
 
 ## The start intro
 
-The intro of this series shows the gate being dialled: the ring turns, stops, and marks of our own light on its stones
+Every video of this style, and every part of a character, opens on one fixed clip, which the owner accepted:
+`agent-context/styles/examples/stargate/template/media/series-intro.mp4`. Copy it into the video's media unchanged,
+never render another, and take its credits from `agent-context/styles/examples/stargate/README.md`.
+
+The clip shows the gate being dialled: the ring turns, stops, and marks of our own light on its stones
 before the light fills it (`scripts/series-intros/desert.py`). This is the owner's decision, knowing the risk: the
 copyright review rates the dialling `MODERATE`, above what passes, and it is used on his word. Never write that the
 review passed it.
