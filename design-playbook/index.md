@@ -127,6 +127,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Motorcycle in pieces](motorcycle-in-pieces.md) | A motorcycle falls into its parts in a workshop and is built anew round its engine | Keanu Reeves |
 | [Words in the air](words-in-the-air.md) | Words in grey pencil on a school desk turn red once somebody says them, and hang in the morning light | James Earl Jones |
 | [Clothes rail](clothes-rail.md) | Garments come onto a rail in a sunlit room, turn to the viewer, and slide away when somebody gives them up | Anna May Wong |
+| [Music box](music-box.md) | A walnut music box opens, its brass wheels lift out and go back, and two punched paper rolls run in step | Hedy Lamarr |
 
 ## Add a design
 

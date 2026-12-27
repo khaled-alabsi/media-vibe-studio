@@ -7,7 +7,7 @@ words are ones the person really said and quotation sites do not list. Not for a
 stuff that never shown as quotation. That is our goal. And then we try to find the story behind it and then go deeper
 in the character."
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: eleven designs of the whole video
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: twelve designs of the whole video
 (`agent-context/tastes/quotation/`), `cinema`, the look this file describes, with photos that fill the screen, a film reel and
 real film; `red-thread`, photos printed on linen and sewn together, on which one red thread shows what each sentence tells;
 `book`, the story read in a real old book on a table, whose pages turn and tear; `playing-cards`, for a playful character, whose
@@ -18,7 +18,8 @@ use, only for a singer or musician whose own record is free to use: it plays on 
 `speaking-hands`, for somebody who said much without words: framed photos on a sunlit wall, on which the shadows of hands speak;
 `motorcycle-in-pieces`, for a rider who crashed and began anew: a motorcycle in a workshop falls into its parts and is built again;
 `words-in-the-air`, for somebody who had to find their voice: words lie in grey pencil on a school desk and rise red once they are said;
-and `clothes-rail`, for somebody whom others dressed as they saw them: garments come and go on a rail in a sunlit room.
+`clothes-rail`, for somebody whom others dressed as they saw them: garments come and go on a rail in a sunlit room;
+and `music-box`, for somebody admired for their looks whose clever mind nobody asked about: an old music box is opened, and its wheels lift out.
 The scene plan chooses one of them by the person and the story.
 
 A project of this style names it (`"videoStyle": "quotation"`). Follow the concept's rules for every worker first;
