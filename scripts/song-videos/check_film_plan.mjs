@@ -1,7 +1,7 @@
 // Tests the plan of a sport film before any picture of it exists: which shot stands from when to when, and what would look wrong.
 // node scripts/song-videos/check_film_plan.mjs <mvs-sp folder> <effect> [<effect> ...] [--shots]
 // The song is taken as even beats at the pace the film's own text names ("It has 145 beats a minute"). It names a shot that comes twice in a row, a photo or a
-// clip that stands too long, a portrait that stands still for more than 2 seconds, a clip that ends before its shot, and a place that no shot shows. Once the film's pictures are packed, it names each picture or
+// clip that stands too long, a portrait that stands still for more than 2 seconds, a clip that ends before its shot, a run or an exercise that keeps one speed in the song's quiet and fast parts, and a place that no shot shows. Once the film's pictures are packed, it names each picture or
 // clip a shot asks for that is not among them. `--shots` prints every shot.
 import {existsSync, readFileSync} from "node:fs";
 import path from "node:path";
@@ -9,7 +9,8 @@ import {pathToFileURL} from "node:url";
 
 const LONGEST_SHOT = 10;       // seconds; the constitution, rule 18: "One picture held unchanged for more than about 10 seconds"
 const LONGEST_STILL_FACE = 2;  // seconds; the style sport-film.md: "A portrait that stands still for longer than 2 seconds" shows a filmed face instead
-const CLIP_SECONDS = 4.83;    // what is left of a five second clip once `keep` took its first four frames away
+const SAME_SPEED = "keeps one speed while the music gets faster: give its play a path and paces: [quiet, loud], the second one higher";
+const CLIP_SECONDS = 4.83;   // what is left of a five second clip once `keep` took its first four frames away
 
 const [folder, ...wordList] = process.argv.slice(2);
 const effectList = wordList.filter((word) => !word.startsWith("--")), areShotsShown = wordList.includes("--shots");
@@ -58,6 +59,12 @@ for (const effect of effectList) {
     if (shot.play?.speed &&(shot.play.from ?? 0) + long * shot.play.speed > CLIP_SECONDS) faultList.push(`${at}: the clip ends ${((shot.play.from ?? 0) + long * shot.play.speed - CLIP_SECONDS).toFixed(1)} s too early`);
   });
   for (const name of Object.keys(shotDict)) if (!cutList.some((cut) => cut.name === name)) faultList.push(`${name}: no moment of the song shows it`);
+  // a clip that repeats is a run or an exercise: it gets faster where the song does. A bounced ball and a clip pressed into its shot follow the beats by themselves
+  for (const [name, {scene, play = {}, tallPlay}] of Object.entries(shotDict)) {
+    for (const one of [play, tallPlay ?? play]) {
+      if (scene && !one.isWhole && !one.bounce && !(one.path && one.paces?.[0] < one.paces?.[1]) && !faultList.includes(`${name}: ${SAME_SPEED}`)) faultList.push(`${name}: ${SAME_SPEED}`);
+    }
+  }
   const unpackedList = await findUnpacked(effect, shotDict);
   faultList.push(...(unpackedList ?? []));
   if (areShotsShown) console.log(cutList.map((cut) => `${cut.from} ${cut.name}`).join(", "));

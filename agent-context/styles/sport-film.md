@@ -39,6 +39,8 @@ This style has no template, since each song gets an athlete and a place of its o
 | An exercise no coach would show | a pull-up has the bar before the face and the chin over it, a lift passes before the throat and ends over the head |
 | Steps that repeat one leg, jump back or swap sides | left and right come in turn, a step lasts 0.25 to 0.8 seconds |
 | A portrait that stands still for longer than 2 seconds | film the face: it breathes and stares |
+| A run or an exercise that keeps one speed while the music gets faster | the body then ignores the song |
+| A coat, a suit, street clothes or a thick knitted sweater on the athlete | the film is about sport, so the clothes are too |
 | A shout as a scene of its own in every film | it repeats from film to film and stands apart from the training |
 | Letters, brand marks or numbers on clothes | the picture models like to add them |
 
@@ -51,13 +53,15 @@ anybody can make them again. Copy the list of a finished film and change it.
 
 1. Take the place, the hour and the story from the words of the song. Four turns are enough: alone at the start, the pain, the moment where
    it nearly ends, the win.
-2. Choose an athlete no other film has: another age, face, hair, build and clothes. Clothes are plain old cotton with nothing printed on
-   them.
+2. Choose an athlete no other film has: another age, face, hair, build and clothes. Dress the athlete in what one trains in for this sport and
+   this weather: a running top with shorts or tights and running shoes, a light running jacket in the cold, a boxer's shorts. This holds also
+   when the words of the song tell of a job, a journey or a night out. The clothes are plain, with nothing printed on them.
 3. Choose the thing of the place that plays the song: lamps, windows, lines on the ground.
 4. Write the film's list: the portraits, the key pictures and the scenes to film.
 5. Compare it with the designs in `design-playbook/index.md`, "Sport film". Change what a viewer has seen in another one.
 
-**Go on when** every picture and scene in the list can be traced to a line or a part of the song, and no framing comes twice in a row.
+**Go on when** every picture and scene in the list can be traced to a line or a part of the song, no framing comes twice in a row, and
+somebody who reads only the words about the clothes can name the sport.
 
 ## Athlete
 
@@ -71,7 +75,7 @@ anybody can make them again. Copy the list of a finished film and change it.
 3. Save it as `hero.png` in the list's `ref_dir`. Every other picture of the athlete gets it as `ref`, and its words begin with
    "The woman in <Picture 1> is <Subject 1>".
 
-**Go on when** the portrait resembles no known person and shows no letters, no brand mark and no jewellery.
+**Go on when** the portrait resembles no known person, shows sport clothes, and shows no letters, no brand mark and no jewellery.
 
 ## Key pictures
 
@@ -130,10 +134,13 @@ seconds steady.
 2. Copy `scenes/heartropes.js` of the song visualizer to `scenes/<effect>.js`. Its first part names every shot, its second part lays the
    shots on the song.
 3. Lay every hit on a beat with `play`: a path of pairs of a beat and a second of the clip. A foot, a fist or a bar lands on the kick.
-4. Change the shot every 4 beats in loud parts and every 8 in quiet ones. Every drop starts a new shot, and the strongest one comes first.
-5. Give each shot a view for the wide video and one for the tall video. Set `isTopHeld: true` where a head or a fist nearly touches the
+4. Let the athlete get faster when the music does, and slower when it calms down, also in the middle of a shot. Change only how fast the
+   scene is played, never the song. Give every run and exercise that repeats `paces: [quiet, loud]` in its `play`, such as `[0.5, 1]`: how many
+   beats of the path go by on one beat of the song. Take numbers with which a step lasts 0.25 to 0.8 seconds in both.
+5. Change the shot every 4 beats in loud parts and every 8 in quiet ones. Every drop starts a new shot, and the strongest one comes first.
+6. Give each shot a view for the wide video and one for the tall video. Set `isTopHeld: true` where a head or a fist nearly touches the
    upper edge.
-6. Test the plan: `node scripts/song-videos/check_film_plan.mjs ~/projects/mvs-sp <effect>`.
+7. Test the plan: `node scripts/song-videos/check_film_plan.mjs ~/projects/mvs-sp <effect>`.
 
 **Go on when** the test prints `RIGHT`.
 
@@ -155,6 +162,9 @@ seconds steady.
 
 - Lay 10 frames a second of every run, blow and lift side by side. Left and right step in turn, no frame jumps back, and nothing passes
   through the body.
+- Go to each moment where the music turns from slow to fast, and count the steps or lifts in the 4 seconds before and after it. Send the
+  draft back when the athlete does not get faster there.
+- Look at the clothes in every shot. Send the draft back when they are not what one trains in.
 - Look at the highest and the lowest point of each exercise at full size.
 - Look at one full-size frame of every shot with a runner. Send the draft back when the way they run ends in grass, at a wall or at a line
   across it, or when they run across the lanes.
