@@ -21,20 +21,23 @@ for every frame of the video which moment of the clip is shown. The song itself 
 
 A path can also run backwards. A weight that sinks under control looks like a clean lift that way.
 
-### Time stops, and the camera flies round the runner
+### The run gets slow, and the camera flies round the runner
 
-The runner freezes in the middle of a step, the rain hangs in the air, and the camera flies once all the way round.
-The video model makes this whole move, since a photo has no back side that a program could show.
+The runner runs on in slow motion while the camera flies once all the way round. The runner never stands still: a frozen
+step looks as if the video had stopped. The video model makes this whole move, since a photo has no back side that a
+program could show.
 
-1. Start from the photo that shows the athlete from the front, in the middle of a step.
-2. Tell the model that time has stopped and that only the camera moves: "it flies fast and smoothly in one full circle
-   of 360 degrees round her, always at the same distance and at the height of her chest".
-3. Say what stands behind the athlete at each quarter of the turn, and that the camera ends where it began.
-4. Show the athlete running in the shot before. Then the stop reads as a stop in time, never as a video that hangs.
-5. Spread the clip over about four seconds with `isWhole` and `isSoft`: the turn starts and ends gently.
+1. Start from the photo that shows the athlete from behind. The camera then meets the face in the middle of the turn and
+   ends at the back, where it began.
+2. Tell the model that the athlete "never stops running, but everything is very slow", and that the camera "flies fast and
+   smoothly in one full circle of 360 degrees round her".
+3. Say what stands behind the athlete at each quarter of the turn.
+4. Look at every frame of the last quarter. One clip that started from the front broke there: the back turned into the
+   front within one frame. Use such a clip only up to that point.
+5. Spread the good seconds over about four seconds with `isWhole`.
 
 ```js
-circle: {scene: "h3-circle", play: {path: [[0, 0.25], [1, 4.7]], isWhole: true, isSoft: true}, isTopHeld: true}
+swing: {scene: "h3-circle-far", play: {path: [[0, 0.1], [1, 3.7]], isWhole: true}, isTopHeld: true}
 ```
 
 ## The code

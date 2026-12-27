@@ -43,8 +43,8 @@ Its effects have pages of their own, with their code: [rain dust and mist](effec
 3. **Draw the coast road** with the mouth of the tunnel glowing at its end.
 4. **Draw her moments** from one portrait: running toward us, running away, in the rain, bent over her knees,
    and with both arms up.
-5. **Film her scenes from these pictures,** the shout as a second take of the run in the rain, and a moment in which
-   time stops and the camera flies all the way round her.
+5. **Film her scenes from these pictures,** the shout as a second take of the run in the rain, and two moments in
+   which her run gets slow and the camera flies round her.
 6. **Measure the steps of each run** and lay one step on each beat, two where the song is fast.
 
 ## How it follows the sound
@@ -62,13 +62,15 @@ Its effects have pages of their own, with their code: [rain dust and mist](effec
 
 - **The run toward us:** eight steps from second 0.333 to 3.146 of the clip.
 - **The run into the tunnel:** ten steps from second 0.662 to 4.12.
-- **The camera's circle round her frozen step:** second 0.25 to 4.7 of the clip in twelve beats, 3.7 seconds.
+- **The camera's circle round her slow run:** second 0.1 to 3.7 of the clip in twelve beats, 3.7 seconds. It goes from her
+  back to her face and round to her back.
+- **The second slow run, from her face to her back:** second 0.05 to 3.3 of its clip, twelve beats too.
 - **Two speeds:** `paces: [1, 2]`. The song has 194 beats a minute, and the film counts every second one.
 
 ## What to look out for
 
-- **A photo of her that stands still looks as if the video had stopped.** Film her in it, or let the camera
-  [fly all the way round her](effects/filmed-scenes-on-the-beat.md).
+- **A photo of her that stands still looks as if the video had stopped.** Let her run on, or slow her run while the camera
+  [flies all the way round her](effects/filmed-scenes-on-the-beat.md).
 - **A run from behind comes out in slow motion.** Ask for live television pictures in real time and for
   fifteen short quick steps in five seconds.
 - **Arms that come down through a bright sky turn dark blue and double.** Let them stay up.
