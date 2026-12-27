@@ -26,6 +26,8 @@ folder=$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1])
 
 there="D:/mvs-picture-models/$(basename "$list" .json)-$model"
 ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist ${there//\//\\} mkdir ${there//\//\\}" || { echo "STOPPED: the PC does not answer"; exit 1; }
+# Without it the PC falls asleep in the middle of a picture, a day after somebody last touched its mouse
+bash "$here/hold_pc_awake.sh" < /dev/null || echo "WARNING: the PC may fall asleep while it draws"
 scp -q "$here/make_moving_scenes_pc.py" "$here/try_picture_models_pc.py" "$work/pictures.json" "pc:$there/" || { echo "STOPPED: the PC took no file"; exit 1; }
 for name in $references; do
   scp -q "$folder/$name" "pc:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }

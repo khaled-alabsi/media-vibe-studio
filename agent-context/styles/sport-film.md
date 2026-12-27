@@ -38,7 +38,7 @@ This style has no template, since each song gets an athlete and a place of its o
 | A bar, a ball or a rope that goes through the body | one single frame of it breaks the film |
 | An exercise no coach would show | a pull-up has the bar before the face and the chin over it, a lift passes before the throat and ends over the head |
 | Steps that repeat one leg, jump back or swap sides | left and right come in turn, a step lasts 0.25 to 0.8 seconds |
-| A portrait that stands still for longer than 2 seconds | film the face: it breathes and stares |
+| A photo of the athlete, near or far, that stands for longer than a second | it looks as if the video had stopped while the music goes on: film the athlete, or let the camera circle them |
 | A run or an exercise that keeps one speed while the music gets faster | the body then ignores the song |
 | A coat, a suit, street clothes or a thick knitted sweater on the athlete | the film is about sport, so the clothes are too |
 | A shout as a scene of its own in every film | it repeats from film to film and stands apart from the training |
@@ -107,6 +107,9 @@ somebody who reads only the words about the clothes can name the sport.
 2. Give every film a run or an exercise from the front, one from behind or from the side, a face that breathes and stares, and the shout as
    a second take of a training scene.
 3. Film a lift, a jump or a stand up from its highest point downwards. The film plays it backwards later.
+   When the athlete shall freeze in the middle of a movement, film the freeze: time stands still, drops and dust hang in the air, and the
+   camera flies all the way round the athlete, at least 360 degrees. Never hold a photo or one frame of a clip instead. This holds for a small
+   athlete far off in a wide place too: film them moving, or circle them.
 4. Write one line for each scene into `internal/works/song-visualizer/scenes-to-film.txt` (`<song> <scene id>`), and start the filming in
    the background, never two at once:
 
@@ -160,6 +163,8 @@ seconds steady.
 
 ## Song draft
 
+- Look at every shot with the athlete in it, the small and far ones too, at 8 frames a second. Send the draft back when the athlete stands in
+  one pose for longer than a second while the camera does not travel round them.
 - Lay 10 frames a second of every run, blow and lift side by side. Left and right step in turn, no frame jumps back, and nothing passes
   through the body.
 - Go to each moment where the music turns from slow to fast, and count the steps or lifts in the 4 seconds before and after it. Send the

@@ -5,7 +5,9 @@ import io
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
+from unittest import mock
 
 from support import harness
 
@@ -30,30 +32,53 @@ def test_the_add_ons_of_a_scene_stand_behind_the_fast_one_with_their_strengths()
     harness.check("one strength for each", settings["loras_multipliers"] == "1.0 1.0 0.4")
 
 
-def _run_a_program_that_stands_still(command, stdout=None, timeout=None, **_settings):
-    if timeout is None:
-        raise AssertionError("the program was started with no time limit")
-    stdout.write("Loading the add-on\n")
-    stdout.flush()
-    raise subprocess.TimeoutExpired(cmd=command, timeout=timeout)
+def _run_with_a_program(words: str,
+                        makes_clip: bool = False,
+                        **changed_settings) -> tuple[bool, str, str]:
+    """Let run_wangp start a program that says the words and then never ends by itself, unless it makes its clip.
+    Give me whether the film is there, what was printed, and the program's log."""
+
+    program = (f"import pathlib, sys, time\nprint({words!r}, flush=True)\n"
+               f"if {makes_clip}:\n    folder = pathlib.Path(sys.argv[-1]); folder.mkdir(); (folder / 'clip.mp4').write_bytes(b'film')\n"
+               "else:\n    time.sleep(60)\n")
+    real_popen, spoken_words = subprocess.Popen, io.StringIO()
+
+    def start_program(command, cwd=None, **settings):
+        return real_popen([sys.executable, "-c", program, *command[1:]], **settings)
+
+    with tempfile.TemporaryDirectory() as folder_name, contextlib.redirect_stdout(spoken_words), \
+            mock.patch.object(make_moving_scenes_pc.subprocess, "Popen", start_program), \
+            mock.patch.multiple(make_moving_scenes_pc, LOOK_SECONDS=0.05, **changed_settings):
+        is_made = make_moving_scenes_pc.run_wangp(file_id="h3-run",
+                                                  settings={},
+                                                  folder=Path(folder_name),
+                                                  card_number="0",
+                                                  ending=".mp4")
+        log_text = (Path(folder_name) / "h3-run-log.txt").read_text(encoding="utf-8")
+
+    return is_made, spoken_words.getvalue(), log_text
 
 
 def test_a_film_program_that_stands_still_is_stopped_and_shows_its_last_words_defect():
     # Defect: with one add-on the program stood still, the card idle, for as long as nobody looked, and its words were lost.
     # Fix: a film gets a time limit, and the program's words stand in <id>-log.txt while it runs.
-    real_run, spoken_words = make_moving_scenes_pc.subprocess.run, io.StringIO()
-    make_moving_scenes_pc.subprocess.run = _run_a_program_that_stands_still
-    try:
-        with tempfile.TemporaryDirectory() as folder_name, contextlib.redirect_stdout(spoken_words):
-            is_made = make_moving_scenes_pc.run_wangp(file_id="h3-run",
-                                                      settings={},
-                                                      folder=Path(folder_name),
-                                                      card_number="0",
-                                                      ending=".mp4")
-            log_text = (Path(folder_name) / "h3-run-log.txt").read_text(encoding="utf-8")
-    finally:
-        make_moving_scenes_pc.subprocess.run = real_run
+    is_made, spoken_words, log_text = _run_with_a_program(words="Loading the add-on", FILM_TIME_LIMIT=1)
     harness.check("the film is not there", is_made is False)
     harness.check("the log holds its words", log_text == "Loading the add-on\n")
-    harness.check("its last words are shown", "Loading the add-on" in spoken_words.getvalue())
-    harness.check("the reason is shown", "STOOD STILL" in spoken_words.getvalue())
+    harness.check("its last words are shown", "Loading the add-on" in spoken_words)
+    harness.check("the reason is shown", "STOOD STILL" in spoken_words)
+
+
+def test_a_film_program_that_says_it_failed_and_never_ends_is_stopped_at_once_defect():
+    # Defect: the card's memory ran short, the program wrote "Queue completed: 0/1 tasks" after 26 s and then stood there for its 30 minutes.
+    # Fix: that line ends the program, and the scene counts as failed.
+    started = time.time()
+    is_made, spoken_words, _ = _run_with_a_program(words="CUDA error: out of memory\nQueue completed: 0/1 tasks in 26.2s", FILM_TIME_LIMIT=50)
+    harness.check("the film is not there", is_made is False)
+    harness.check("it did not wait for the time limit", time.time() - started < 20)
+    harness.check("the cause is shown", "out of memory" in spoken_words and "STOOD STILL" not in spoken_words, spoken_words)
+
+
+def test_a_film_program_that_ends_well_gives_its_film():
+    is_made, spoken_words, _ = _run_with_a_program(words="Queue completed: 1/1 tasks in 420.0s", makes_clip=True, FILM_TIME_LIMIT=50)
+    harness.check("the film is there", is_made is True, spoken_words)

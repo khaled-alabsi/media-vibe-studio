@@ -1,14 +1,15 @@
 // Tests the plan of a sport film before any picture of it exists: which shot stands from when to when, and what would look wrong.
 // node scripts/song-videos/check_film_plan.mjs <mvs-sp folder> <effect> [<effect> ...] [--shots]
 // The song is taken as even beats at the pace the film's own text names ("It has 145 beats a minute"). It names a shot that comes twice in a row, a photo or a
-// clip that stands too long, a portrait that stands still for more than 2 seconds, a clip that ends before its shot, a run or an exercise that keeps one speed in the song's quiet and fast parts, and a place that no shot shows. Once the film's pictures are packed, it names each picture or
+// clip that stands too long, a photo of the athlete that stands for more than a second, a clip that ends before its shot, a run or an exercise that keeps one speed in the song's quiet and fast parts, and a place that no shot shows. Once the film's pictures are packed, it names each picture or
 // clip a shot asks for that is not among them. `--shots` prints every shot.
-import {existsSync, readFileSync} from "node:fs";
+import {existsSync, readdirSync, readFileSync} from "node:fs";
 import path from "node:path";
-import {pathToFileURL} from "node:url";
+import {fileURLToPath, pathToFileURL} from "node:url";
 
 const LONGEST_SHOT = 10;       // seconds; the constitution, rule 18: "One picture held unchanged for more than about 10 seconds"
-const LONGEST_STILL_FACE = 2;  // seconds; the style sport-film.md: "A portrait that stands still for longer than 2 seconds" shows a filmed face instead
+const LONGEST_STILL_ATHLETE = 1;  // second; the style sport-film.md: "A photo of the athlete, near or far, that stands for longer than a second"
+const LIST_FOLDER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../internal/works/song-visualizer/sport-style");  // each film's pictures and scenes
 const SAME_SPEED = "keeps one speed while the music gets faster: give its play a path and paces: [quiet, loud], the second one higher";
 const CLIP_SECONDS = 4.83;   // what is left of a five second clip once `keep` took its first four frames away
 
@@ -43,9 +44,17 @@ async function findUnpacked(effect, shotDict) {
   return findMissingPictures(shotDict, {placeDict: Object.fromEntries(PLACE_LIST.map((name) => [name, true])), bodyDict: ATHLETE_DICT, movingDict: SCENE_DICT});
 }
 
+// The photos of a film that show its athlete: its list draws them after the portrait, "hero.png"
+function findAthletePhotos(effect) {
+  if (!existsSync(LIST_FOLDER)) return [];
+  const filmList = readdirSync(LIST_FOLDER).filter((name) => name.endsWith(".json")).map((name) => JSON.parse(readFileSync(path.join(LIST_FOLDER, name), "utf8")));
+
+  return (filmList.find((film) => film.pack?.effect === effect)?.jobs ?? []).filter((job) => /hero/.test(job.ref ?? "")).map((job) => job.id);
+}
+
 let faults = 0;
 for (const effect of effectList) {
-  const {shotDict, seconds, cutList} = await layOut(effect), faultList = [];
+  const {shotDict, seconds, cutList} = await layOut(effect), faultList = [], athletePhotoList = findAthletePhotos(effect);
   cutList.forEach(({from, name}, number) => {
     const long = (cutList[number + 1]?.from ?? seconds) - from, shot = shotDict[name], at = `${from.toFixed(1)} s, ${name}`;
     if (!shot) return faultList.push(`${at}: no such shot`);
@@ -54,8 +63,8 @@ for (const effect of effectList) {
     const next = shotDict[cutList[number + 1]?.name], goesOn = shot.play?.path && shot.play.path.at(-1)[1] === next?.play?.path?.[0][1];
     if (shot.scene && shot.scene === next?.scene && !goesOn && cutList[number + 1].name !== name) faultList.push(`${at}: the next shot is the same clip`);
     if (long > LONGEST_SHOT) faultList.push(`${at}: stands for ${long.toFixed(1)} s`);
-    // every film names its portrait "hero"; as a photo it may only flash by
-    if (/hero$/.test(shot.place ?? "") && long > LONGEST_STILL_FACE) faultList.push(`${at}: the portrait stands still for ${long.toFixed(1)} s, show the filmed face`);
+    // a photo of the athlete may only flash by, near or far
+    if ((/hero$/.test(shot.place ?? "") || athletePhotoList.includes(shot.place)) && long > LONGEST_STILL_ATHLETE) faultList.push(`${at}: a photo of the athlete stands still for ${long.toFixed(1)} s, film them moving or let the camera circle them`);
     if (shot.play?.speed &&(shot.play.from ?? 0) + long * shot.play.speed > CLIP_SECONDS) faultList.push(`${at}: the clip ends ${((shot.play.from ?? 0) + long * shot.play.speed - CLIP_SECONDS).toFixed(1)} s too early`);
   });
   for (const name of Object.keys(shotDict)) if (!cutList.some((cut) => cut.name === name)) faultList.push(`${name}: no moment of the song shows it`);

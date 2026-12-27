@@ -36,6 +36,8 @@ STEADY_LIGHT = ("The light stays steady: its colour and its strength never chang
                 "the last picture.")                             # without it H3 let a boxer flash blue, green and white (seen on its clips)
 OUTPUT_TAIL_CHARACTERS = 1500                                    # how much of the program's last words a failure shows
 FILM_TIME_LIMIT = 1800                                           # seconds; a film took 427 s on the RTX 5060 Ti, 791 s on the RTX 3060
+FAILED_WORDS = "Queue completed: 0/"                             # what WanGP writes when it made nothing; it then stands there and never ends
+LOOK_SECONDS = 3                                                 # how often its words are read while it works
 
 
 def _build_settings(scene: dict,
@@ -68,13 +70,23 @@ def write_program_config(config_dir: Path) -> None:
     (config_dir / "wgp_config.json").write_text(json.dumps(program_config), encoding="utf-8")
 
 
+def _stop_program(process: subprocess.Popen) -> None:
+    """End a program and wait until it is gone; on Windows with the programs it started, which hold the card otherwise."""
+
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, check=False)
+    else:
+        process.kill()
+    process.wait()
+
+
 def run_wangp(file_id: str,
               settings: dict,
               folder: Path,
               card_number: str,
               ending: str) -> bool:
     """Let WanGP make one file and put it into the folder as <file_id><ending>; say whether it is there afterwards.
-    What WanGP says stands in <file_id>-log.txt while it works; it is stopped after FILM_TIME_LIMIT seconds."""
+    What WanGP says stands in <file_id>-log.txt while it works; it is stopped once it says that it failed, or after FILM_TIME_LIMIT seconds."""
 
     settings_path, clip_dir = folder / f"{file_id}-settings.json", folder / f"{file_id}-clips"
     log_path = folder / f"{file_id}-log.txt"
@@ -83,14 +95,18 @@ def run_wangp(file_id: str,
     environment = {**os.environ, "HF_HUB_OFFLINE": "1", "PYTHONUNBUFFERED": "1", "CUDA_VISIBLE_DEVICES": card_number}
     command = [str(WANGP_DIR / ".venv" / "Scripts" / "python.exe"), "wgp.py", "--offline", "--process", str(settings_path),
                "--config", str(folder / "config"), "--output-dir", str(clip_dir)]
-    is_ended_well = False
     with log_path.open("w", encoding="utf-8") as log_file:
-        try:
-            finished = subprocess.run(command, cwd=WANGP_DIR, env=environment, stdout=log_file, stderr=subprocess.STDOUT,
-                                      timeout=FILM_TIME_LIMIT, check=False)
-            is_ended_well = finished.returncode == 0
-        except subprocess.TimeoutExpired:  # the program was stopped, so the next file can be made
-            print(f"STOOD STILL: {file_id} was stopped after {FILM_TIME_LIMIT} s", flush=True)
+        process = subprocess.Popen(command, cwd=WANGP_DIR, env=environment, stdout=log_file, stderr=subprocess.STDOUT)
+        deadline = time.time() + FILM_TIME_LIMIT
+        while process.poll() is None:
+            if FAILED_WORDS in log_path.read_text(encoding="utf-8", errors="replace"):
+                _stop_program(process)     # it would stand there until its time limit
+            elif time.time() > deadline:
+                _stop_program(process)
+                print(f"STOOD STILL: {file_id} was stopped after {FILM_TIME_LIMIT} s", flush=True)
+            else:
+                time.sleep(LOOK_SECONDS)
+    is_ended_well = process.returncode == 0
     clip_list = sorted(clip_dir.glob(f"*{ending}")) if clip_dir.is_dir() else []
     if not is_ended_well or not clip_list:
         last_words = log_path.read_text(encoding="utf-8", errors="replace").strip()[-OUTPUT_TAIL_CHARACTERS:]

@@ -44,7 +44,7 @@ one holds.
   other video may have it, and it stays the same in every file.
 - **The PC:** a second computer with two NVIDIA cards, reached as `ssh pc`. The RTX 5060 Ti (card 0) makes pictures and films scenes, the
   RTX 3060 (card 1) draws the videos. Read who uses it before each job. Run one model at a time on each card, and never two filmings side by
-  side: each needs about 25 GB of the PC's main memory.
+  side, nor a filming beside pictures drawn with MiniMax H3-Image: each needs about 25 GB of the PC's main memory.
 - **How a frame is made:** a page in a browser without a window draws one second of the song after the other, 30 frames for each second, and
   ffmpeg joins them with the sound. Nothing is recorded from a screen, so no frame is lost and each one lies on the beat.
 - **Effects:** before you build one, look in `design-playbook/effects/index.md` whether it exists, with its code. When the draft is right,

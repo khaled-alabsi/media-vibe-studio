@@ -18,13 +18,15 @@ pictures=$(printf '%s' "$scenes" | /usr/bin/python3 -c 'import json,sys; print("
 
 there="D:/mvs-moving-scenes/$effect"
 ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist ${there//\//\\} mkdir ${there//\//\\}" || { echo "STOPPED: the PC does not answer"; exit 1; }
+# Without it the PC falls asleep in the middle of a clip, a day after somebody last touched its mouse
+bash "$here/hold_pc_awake.sh" < /dev/null || echo "WARNING: the PC may fall asleep while it films"
 work=$(mktemp -d)
 printf '%s' "$scenes" > "$work/scenes.json"
 scp -q "$here/make_moving_scenes_pc.py" "$work/scenes.json" "pc:$there/" || { echo "STOPPED: the PC took no file"; exit 1; }
 for name in $pictures; do
   scp -q "$folder/$name.png" "pc:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }
 done
-ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d ${there//\//\\} & C:\\Users\\Khale\\mvs-server\\.venv\\Scripts\\python make_moving_scenes_pc.py . $card 2>&1" | tr -d '\r'
+ssh -n -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes pc "cd /d ${there//\//\\} & C:\\Users\\Khale\\mvs-server\\.venv\\Scripts\\python make_moving_scenes_pc.py . $card 2>&1" | tr -d '\r'
 for name in $names; do
   scp -q "pc:$there/$name.mp4" "$folder/$name.mp4" || { echo "STOPPED: $name did not come back"; exit 1; }
 done
