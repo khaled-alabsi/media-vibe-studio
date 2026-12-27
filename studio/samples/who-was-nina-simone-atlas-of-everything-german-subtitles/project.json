@@ -1,0 +1,1005 @@
+{
+ "name": "Who was Nina Simone: Atlas of Everything, German subtitles",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "taste": "front-row",
+ "tasteReason": "She was a child pianist who stopped her first recital until her parents had their front seats back, so two seats of a small recital room are taken away and given back, and the closing question asks who gets the front row.",
+ "language": "en",
+ "style": "black",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "nina-simone-resolve-piano",
+ "thread": "Eunice Waymon wanted to be a concert pianist and made a room give her parents back their front seats; a school's no made her a singer, and she never got over it, though that school honoured her two days before she died.",
+ "pictures": [
+  {
+   "file": "1965-anefo-kroon-restored-close.jpg",
+   "prompt": "Nina Simone in Amsterdam, December 1965",
+   "credit": "Ron Kroon, Anefo, Dutch National Archives, restored by Bammesk | CC0 | https://commons.wikimedia.org/wiki/File:Nina_Simone_1965_-_restoration1.jpg"
+  },
+  {
+   "file": "1941-church-tall.jpg",
+   "prompt": "A choir at a church service in Greene County, Georgia, 1941",
+   "credit": "Jack Delano, Farm Security Administration | Public domain | https://commons.wikimedia.org/wiki/File:Church_service_in_the_Negro_church,_Woodville,_Greene_County..._(3109751589).jpg"
+  },
+  {
+   "file": "1911-tryon-tall.jpg",
+   "prompt": "The hills at Tryon, North Carolina, 1911",
+   "credit": "Author not named, Library of Congress | Public domain | https://commons.wikimedia.org/wiki/File:Tryon,_N.C_LCCN2007662494.tif"
+  },
+  {
+   "file": "1939-servants-tall.jpg",
+   "prompt": "Women on their way to work in other people's houses, Atlanta, 1939",
+   "credit": "Marion Post Wolcott, Farm Security Administration | Public domain | https://commons.wikimedia.org/wiki/File:Domestic_servants_waiting_for_street_car_on_way_early_in_the..._(3110572466).jpg"
+  },
+  {
+   "file": "1748-bach-tall.jpg",
+   "prompt": "The composer Johann Sebastian Bach, painted in 1748",
+   "credit": "Elias Gottlob Haussmann | Public domain | https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.jpg"
+  },
+  {
+   "file": "1969-de-bruin-portrait.jpg",
+   "prompt": "Nina Simone, portrait, 1969",
+   "credit": "Gerrit de Bruin | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Nina_Simone_-1969.jpg"
+  },
+  {
+   "file": "2018-tryon-statue-tall.jpg",
+   "prompt": "The statue of Nina Simone in Tryon, her home town",
+   "credit": "Seth Taylor, statue by Zenos Frudakis | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Nina_Simone_Statue_Tryon,_North_Carolina.jpg"
+  },
+  {
+   "file": "1940-curtis-students-tall.jpg",
+   "prompt": "Students of the Curtis Institute of Music, about 1940",
+   "credit": "Author not named | Public domain | https://commons.wikimedia.org/wiki/File:Curtis_Institute_1939-41_with_Veda,_front_row,_far_left.jpg"
+  },
+  {
+   "file": "2010-curtis-tall.jpg",
+   "prompt": "The Curtis Institute of Music in Philadelphia, 2010",
+   "credit": "Daderot | Public domain | https://commons.wikimedia.org/wiki/File:Curtis_Institute_of_Music_-_IMG_6559.JPG"
+  },
+  {
+   "file": "2010-curtis-hall-tall.jpg",
+   "prompt": "The concert hall of the Curtis Institute of Music, 2010",
+   "credit": "Daderot | CC0 | https://commons.wikimedia.org/wiki/File:Curtis_Institute_of_Music_-_IMG_7522.JPG"
+  },
+  {
+   "file": "clicquot-club-tall-2.jpg",
+   "prompt": "A night club in Atlantic City, before 1952",
+   "credit": "Tichenor | Public domain | https://commons.wikimedia.org/wiki/File:Clicquot_Club_Atlantic_City.jpg"
+  },
+  {
+   "file": "1961-nigeria-tall.jpg",
+   "prompt": "Nina Simone in Nigeria, 1961",
+   "credit": "American Society of African Culture | Public domain | https://commons.wikimedia.org/wiki/File:Nina_Simone_shake_hands_with_Nnamdi_Azikiwe,_governor-general_of_Nigeria.png"
+  },
+  {
+   "file": "1982-morlaix-tall.jpg",
+   "prompt": "Nina Simone at the piano in Morlaix, 1982",
+   "credit": "Roland Godefroy | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Nina_Simone14.JPG"
+  },
+  {
+   "file": "1955-porgy-tall.jpg",
+   "prompt": "The opera Porgy and Bess in Milan, 1955",
+   "credit": "Author not named, Touring Club Italiano, picture 04 1961 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/Category:Porgy_and_Bess"
+  },
+  {
+   "file": "1965-smile-tall.jpg",
+   "prompt": "Nina Simone in Amsterdam, December 1965",
+   "credit": "Ron Kroon, Anefo, Dutch National Archives, picture 918-5602 | CC0 | https://commons.wikimedia.org/wiki/Category:Nina_Simone"
+  },
+  {
+   "file": "1965-selma-tall.jpg",
+   "prompt": "A marcher of the civil rights march from Selma to Montgomery, 1965",
+   "credit": "Peter Pettus, Library of Congress | Public domain | https://commons.wikimedia.org/wiki/File:Selma_to_Montgomery_Marches_protesters.jpg"
+  },
+  {
+   "file": "1963-church-wall-tall.jpg",
+   "prompt": "The bombed 16th Street Baptist Church in Birmingham, Alabama, 1963",
+   "credit": "Tom Self, Birmingham News | Public domain | https://commons.wikimedia.org/wiki/File:Hole_in_wall_of_church_-_16th_Street_Baptist_Church_bombing.jpg"
+  },
+  {
+   "file": "1970-fillmore-tall.jpg",
+   "prompt": "Nina Simone at the Fillmore East, May 1970",
+   "credit": "Amazing Nina Documentary Film, LLC | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_Amazing_Nina_Simone_-_Feature_Film_Poster_02.jpg"
+  },
+  {
+   "file": "1963-core-march-tall.jpg",
+   "prompt": "A march in Washington for the victims of the Birmingham bombing, 1963",
+   "credit": "Thomas J. O'Halloran, Library of Congress | Public domain | https://www.loc.gov/pictures/collection/usn/"
+  },
+  {
+   "file": "1977-israel-a-tall.jpg",
+   "prompt": "Nina Simone resting in Israel, December 1977",
+   "credit": "Danny Gotfried, Dan Hadani collection, National Library of Israel | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Singer_Nina_Simone_arrived_in_Israel_(FL45819063).jpg"
+  },
+  {
+   "file": "1977-israel-b-tall.jpg",
+   "prompt": "Nina Simone in Israel, December 1977",
+   "credit": "Danny Gotfried, Dan Hadani collection, National Library of Israel | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Singer_Nina_Simone_arrived_in_Israel_(FL45819099).jpg"
+  },
+  {
+   "file": "1969-makeba-tall-2.jpg",
+   "prompt": "The singer Miriam Makeba, March 1969",
+   "credit": "Rob Mieremet, Anefo, Dutch National Archives | CC0 | https://commons.wikimedia.org/wiki/File:Miriam_Makeba,_Bestanddeelnr_922-1835.jpg"
+  },
+  {
+   "file": "1970-chanel-tall.jpg",
+   "prompt": "A bottle of Chanel No. 5, model of 1970",
+   "credit": "Jonn Leffmann | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:CHANEL_N%C2%B05.jpg"
+  },
+  {
+   "file": "1986-bowl-tall.jpg",
+   "prompt": "Nina Simone at the piano in the Hollywood Bowl, 1986",
+   "credit": "Jose Galvez, Los Angeles Times, UCLA Library | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:NinaSimone_PlayboyJazzFestival1986.jpg"
+  },
+  {
+   "file": "1985-home-a-tall.jpg",
+   "prompt": "Nina Simone at home, 1985",
+   "credit": "David Becker, Los Angeles Times, UCLA Library | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Nina_Simone_in_her_home,_1985.jpg"
+  },
+  {
+   "file": "1985-home-b.jpg",
+   "prompt": "Nina Simone, portrait, 1985",
+   "credit": "David Becker, Los Angeles Times, UCLA Library | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Nina_Simone,_1985.jpg"
+  },
+  {
+   "file": "1969-schiphol.jpg",
+   "prompt": "Nina Simone at Schiphol airport, 1969",
+   "credit": "Jack de Nijs, Anefo, Dutch National Archives | CC0 | https://commons.wikimedia.org/wiki/File:Nina_Simone_op_Schiphol,_Bestanddeelnr_922-2009.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: the picture on the piano",
+   "titleIsDefault": true,
+   "context": "The first seconds: her face, her name and her best-known song, then the piano she really wanted.",
+   "turn": "from a famous singer, to a woman who wanted to be a pianist",
+   "template": "recital_opening",
+   "data": {
+    "src": "resource:1965-anefo-kroon-restored-close.jpg",
+    "name": "Nina Simone"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Nina Simone sang the song My Baby Just Cares for Me.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.02
+      }
+     ],
+     "subtitle": "Nina Simone sang My Baby Just Cares for Me."
+    },
+    {
+     "words": "But she never meant to be a singer. She wanted to be a concert pianist.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "sang"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.25
+      }
+     ],
+     "hold": 0.5,
+     "subtitle": "Doch Sängerin wollte sie nie werden. Sie wollte Konzertpianistin sein."
+    }
+   ]
+  },
+  {
+   "id": "s02-the-lessons",
+   "title": "Church, and lessons",
+   "titleIsDefault": true,
+   "context": "The viewer knows she wanted to be a pianist; this scene says where the piano came from.",
+   "turn": "from a church pianist, to a pupil who plays Bach",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "church",
+      "kind": "photo",
+      "src": "resource:1941-church-tall.jpg"
+     },
+     {
+      "id": "hills",
+      "kind": "photo",
+      "src": "resource:1911-tryon-tall.jpg"
+     },
+     {
+      "id": "work",
+      "kind": "photo",
+      "src": "resource:1939-servants-tall.jpg"
+     },
+     {
+      "id": "bach",
+      "kind": "photo",
+      "src": "resource:1748-bach-tall.jpg"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "At six, she was the pianist in church. She was Eunice Waymon, born in North Carolina in nineteen thirty-three.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "wanted to be a concert pianist"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "church"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.36
+      }
+     ],
+     "subtitle": "Mit sechs spielte sie in der Kirche Klavier. Sie hieß Eunice Waymon und kam 1933 in North Carolina zur Welt."
+    },
+    {
+     "words": "Kate, her mother, cleaned house for a white woman. This woman offered to pay for lessons.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the pianist in church"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "work"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Ihre Mutter Kate putzte bei einer weißen Frau. Diese Frau bot an, den Unterricht zu bezahlen."
+    },
+    {
+     "words": "Muriel Mazzanovich, her teacher, taught her Bach.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "lessons"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "bach"
+       ],
+       "at": 0.55
+      }
+     ],
+     "subtitle": "Ihre Lehrerin Muriel Mazzanovich brachte ihr Bach bei."
+    }
+   ]
+  },
+  {
+   "id": "s03-the-front-row",
+   "title": "The first recital",
+   "titleIsDefault": true,
+   "context": "She has a teacher and plays Bach; now the town hears her for the first time.",
+   "turn": "from a well-behaved girl, to one who stops her own recital",
+   "template": "recital_seats",
+   "data": {},
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "At about eleven, Eunice gave her first recital. In the front row sat her parents.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "her teacher"
+     },
+     "events": [
+      {
+       "action": "seats",
+       "targets": [],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Mit etwa elf gab Eunice ihr erstes Konzert. In der ersten Reihe saßen ihre Eltern."
+    },
+    {
+     "words": "But they had to move for a white couple.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "In the front row sat her parents"
+     },
+     "events": [
+      {
+       "action": "away",
+       "targets": [],
+       "at": 0.25
+      }
+     ],
+     "subtitle": "Doch die Eltern mussten für ein weißes Paar weichen."
+    },
+    {
+     "words": "Eunice stood up. She refused to play until her parents sat in front.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "had to move"
+     },
+     "events": [
+      {
+       "action": "stand",
+       "targets": [],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Eunice stand auf. Sie spiele erst, sagte sie, wenn ihre Eltern vorne sitzen."
+    },
+    {
+     "words": "So her parents got their seats back.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "She refused to play",
+      "because": "without her there was no recital, \"She refused to play\""
+     },
+     "events": [
+      {
+       "action": "back",
+       "targets": [],
+       "at": 0.2
+      }
+     ],
+     "hold": 0.5,
+     "subtitle": "Da bekamen ihre Eltern ihre Plätze zurück."
+    }
+   ]
+  },
+  {
+   "id": "s04-her-words",
+   "title": "Her own words",
+   "titleIsDefault": true,
+   "context": "Her parents have their seats back; the viewer wonders what that day did to her.",
+   "turn": "from a girl who had not known prejudice, to one who sees it",
+   "template": "recital_quote",
+   "data": {
+    "src": "resource:1969-de-bruin-portrait.jpg",
+    "lines": [
+     "Prejudice had",
+     "been made real",
+     "for me."
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "About that day, she wrote these words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "got their seats back"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Über diesen Tag schrieb sie diese Worte."
+    },
+    {
+     "words": "\"Prejudice had been made real for me.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 2.2,
+     "subtitle": "„Vorurteile waren für mich Wirklichkeit geworden.“"
+    }
+   ]
+  },
+  {
+   "id": "s05-the-school",
+   "title": "The school's no",
+   "titleIsDefault": true,
+   "context": "Prejudice has become real for her; the town that moved her parents also pays for her school.",
+   "turn": "from a girl a whole town pays for, to one a school turns down",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2018-tryon-statue-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1940-curtis-students-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2010-curtis-tall.jpg",
+      "from_animation": 3
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Still, her town paid for her school. Her goal was the Curtis music school.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Prejudice had been made real for me"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Trotzdem bezahlte ihre Stadt ihr die Schule. Ihr Ziel war die Musikschule Curtis."
+    },
+    {
+     "words": "But it turned her down in nineteen fifty-one. She believed it was for being black.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Her goal was the Curtis music school"
+     },
+     "events": [],
+     "subtitle": "Doch 1951 lehnte Curtis sie ab. Wegen ihrer Hautfarbe, glaubte sie."
+    },
+    {
+     "words": "The school denies that.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "for being black"
+     },
+     "events": [],
+     "subtitle": "Die Schule bestreitet das."
+    }
+   ]
+  },
+  {
+   "id": "s06-the-bar",
+   "title": "The bar in Atlantic City",
+   "titleIsDefault": true,
+   "context": "The school has turned her down; now the viewer hears what she did next.",
+   "turn": "from a pianist, to a singer with a hit",
+   "template": "tour_photos",
+   "data": {
+    "genre": "soul",
+    "stops": [
+     {
+      "id": "hall",
+      "src": "resource:2010-curtis-hall-tall.jpg",
+      "from": {
+       "x": 0.45,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "bar",
+      "src": "resource:clicquot-club-tall-2.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "eunice",
+      "src": "resource:1961-nigeria-tall.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.52,
+       "y": 0.45
+      }
+     },
+     {
+      "id": "sings",
+      "src": "resource:1970-fillmore-tall.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.55
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.48
+      }
+     },
+     {
+      "id": "opera",
+      "src": "resource:1955-porgy-tall.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.45
+      }
+     },
+     {
+      "id": "hit",
+      "src": "resource:1965-smile-tall.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.42
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "So she took lessons for a second try. She paid by playing in an Atlantic City bar, in nineteen fifty-four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "The school",
+      "because": "she wanted to get in after all, \"for a second try\""
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "hall"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "bar"
+       ],
+       "at": 0.37
+      }
+     ],
+     "subtitle": "Also nahm sie Unterricht für einen zweiten Versuch. Dafür spielte sie 1954 Klavier in einer Bar in Atlantic City."
+    },
+    {
+     "words": "Her mother, a preacher, must not know. So Eunice took the name Nina Simone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "playing in an Atlantic City bar",
+      "because": "a preacher would have been against a bar, \"Her mother, a preacher, must not know\""
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "eunice"
+       ],
+       "at": 0.53
+      }
+     ],
+     "subtitle": "Ihre Mutter, eine Predigerin, durfte es nicht wissen. Also nannte Eunice sich Nina Simone."
+    },
+    {
+     "words": "Sing or leave, the owner told her. So she sang.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "took the name Nina Simone"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "sings"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "„Sing oder geh“, sagte der Besitzer. Also sang sie."
+    },
+    {
+     "words": "Ted Axelrod, a waiter, brought her an opera song, I Loves You, Porgy. In it, a woman pleads. Nina's record became a hit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "So she sang"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "opera"
+       ],
+       "at": 0.28
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "hit"
+       ],
+       "at": 0.77
+      }
+     ],
+     "subtitle": "Der Kellner Ted Axelrod brachte ihr ein Lied aus einer Oper: I Loves You, Porgy. Darin fleht eine Frau. Ninas Platte wurde ein Hit."
+    }
+   ]
+  },
+  {
+   "id": "s07-the-song",
+   "title": "Mississippi Goddam",
+   "titleIsDefault": true,
+   "context": "Her record is a hit; the viewer wonders what she does with her fame.",
+   "turn": "from a singer of other people's songs, to one who writes her own against murder",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1965-selma-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1963-church-wall-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1982-morlaix-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1963-core-march-tall.jpg",
+      "from_animation": 4
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "She had no civil rights song yet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "became a hit"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Ein Lied für die Bürgerrechte hatte sie noch nicht."
+    },
+    {
+     "words": "Then, in nineteen sixty-three, a bomb hit a church in Alabama. Four black girls were killed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "no civil rights song yet"
+     },
+     "events": [],
+     "subtitle": "Dann traf 1963 eine Bombe eine Kirche in Alabama. Vier schwarze Mädchen starben."
+    },
+    {
+     "words": "Nina later wrote this made her want to kill. But Andrew Stroud, her husband, told her to write music.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Four black girls were killed",
+      "because": "the murder made her angry, \"this made her want to kill\""
+     },
+     "events": [],
+     "subtitle": "Da wollte Nina töten, schrieb sie später. Doch ihr Mann Andrew Stroud sagte, sie solle Musik schreiben."
+    },
+    {
+     "words": "She wrote Mississippi Goddam in an hour, against racist killings. She said stations broke her new record.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "told her to write music"
+     },
+     "events": [],
+     "subtitle": "In einer Stunde schrieb sie Mississippi Goddam, gegen rassistische Morde. Radiosender zerbrachen ihre neue Platte, sagte sie."
+    }
+   ]
+  },
+  {
+   "id": "s08-the-old-record",
+   "title": "The old record",
+   "titleIsDefault": true,
+   "context": "Stations have broken her record; the viewer wonders whether she stays in that country.",
+   "turn": "from a singer whose record is broken, to one whose old record everybody buys",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "worried",
+      "kind": "photo",
+      "src": "resource:1977-israel-b-tall.jpg"
+     },
+     {
+      "id": "friend",
+      "kind": "photo",
+      "src": "resource:1969-makeba-tall-2.jpg"
+     },
+     {
+      "id": "quiet",
+      "kind": "photo",
+      "src": "resource:1977-israel-a-tall.jpg"
+     },
+     {
+      "id": "perfume",
+      "kind": "photo",
+      "src": "resource:1970-chanel-tall.jpg"
+     },
+     {
+      "id": "plays",
+      "kind": "photo",
+      "src": "resource:1986-bowl-tall.jpg"
+     },
+     {
+      "id": "home",
+      "kind": "photo",
+      "src": "resource:1985-home-a-tall.jpg"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "She lost hope for justice in America. The singer Miriam Makeba invited her and her daughter, Lisa, to Africa in nineteen seventy-four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "stations broke her new record"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "worried"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "friend"
+       ],
+       "at": 0.28
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "quiet"
+       ],
+       "at": 0.56
+      }
+     ],
+     "subtitle": "Sie verlor die Hoffnung auf Gerechtigkeit in Amerika. 1974 lud die Sängerin Miriam Makeba sie und ihre Tochter Lisa nach Afrika ein."
+    },
+    {
+     "words": "Yet a perfume advertisement made My Baby Just Cares for Me a hit in nineteen eighty-seven. The song is about a faithful lover.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "lost hope"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "perfume"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "plays"
+       ],
+       "at": 0.45
+      }
+     ],
+     "subtitle": "Doch 1987 machte eine Parfümwerbung My Baby Just Cares for Me zum Hit. Das Lied handelt von einem treuen Geliebten."
+    },
+    {
+     "words": "But Curtis's rejection, she said, never left her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a hit"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "home"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Aber die Ablehnung durch Curtis, sagte sie, ließ sie nie los."
+    }
+   ]
+  },
+  {
+   "id": "s09-farewell",
+   "title": "The degree and the death",
+   "titleIsDefault": true,
+   "context": "The school's no has never left her; now the school speaks again.",
+   "turn": "from a no, to an honour that comes at the very end",
+   "template": "recital_farewell",
+   "data": {
+    "src": "resource:1985-home-b.jpg",
+    "name": "Nina Simone",
+    "born": 1933,
+    "died": 2003
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "The school gave her an honorary degree in two thousand and three. She died in France two days later, after a long illness.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Curtis's rejection"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.57
+      }
+     ],
+     "subtitle": "2003 gab die Schule ihr einen Ehrenabschluss. Zwei Tage später starb sie in Frankreich nach langer Krankheit."
+    },
+    {
+     "words": "But her Mississippi Goddam is preserved in America.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "She died in France"
+     },
+     "events": [
+      {
+       "action": "leave",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 0.6,
+     "subtitle": "Doch ihr Mississippi Goddam wird in Amerika bewahrt."
+    }
+   ]
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The story is told; the question hands the front row to the viewer.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1969-schiphol.jpg",
+    "face": {
+     "x": 0.25,
+     "y": 0.33,
+     "w": 0.21,
+     "h": 0.17
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Who gets the front row at your concert?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.2,
+     "subtitle": "Wer bekommt bei deinem Konzert die erste Reihe?"
+    }
+   ]
+  }
+ ],
+ "burnSubtitles": true
+}
