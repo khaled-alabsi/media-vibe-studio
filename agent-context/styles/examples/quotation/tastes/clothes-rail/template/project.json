@@ -186,7 +186,7 @@
             "y": 0.05,
             "w": 0.3,
             "h": 0.1,
-            "note": "Anna May Wong"
+            "note": "The Person"
           },
           {
             "id": "spot-2",
@@ -194,7 +194,7 @@
             "y": 0.72,
             "w": 0.3,
             "h": 0.1,
-            "note": "Los Angeles, 1905"
+            "note": "A place, 1900"
           }
         ]
       },
@@ -531,7 +531,7 @@
             "y": 0.7,
             "w": 0.3,
             "h": 0.1,
-            "note": "Hollywood, 1935"
+            "note": "A place, 1900"
           },
           {
             "id": "spot-2",
@@ -539,7 +539,7 @@
             "y": 0.7,
             "w": 0.3,
             "h": 0.1,
-            "note": "January, 1936"
+            "note": "A month, 1900"
           }
         ]
       },

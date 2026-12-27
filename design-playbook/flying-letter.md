@@ -58,6 +58,7 @@ fall and catch each come at the word that names them.
 ## Where its files are
 
 - **The design's rules:** [flying-letter.md](../agent-context/tastes/quotation/flying-letter.md)
+- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/tastes/flying-letter/README.md)
 
 ## Ideas for the next video in it
 
