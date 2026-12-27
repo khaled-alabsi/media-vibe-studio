@@ -21,6 +21,22 @@ for every frame of the video which moment of the clip is shown. The song itself 
 
 A path can also run backwards. A weight that sinks under control looks like a clean lift that way.
 
+### Time stops, and the camera flies round the runner
+
+The runner freezes in the middle of a step, the rain hangs in the air, and the camera flies once all the way round.
+The video model makes this whole move, since a photo has no back side that a program could show.
+
+1. Start from the photo that shows the athlete from the front, in the middle of a step.
+2. Tell the model that time has stopped and that only the camera moves: "it flies fast and smoothly in one full circle
+   of 360 degrees round her, always at the same distance and at the height of her chest".
+3. Say what stands behind the athlete at each quarter of the turn, and that the camera ends where it began.
+4. Show the athlete running in the shot before. Then the stop reads as a stop in time, never as a video that hangs.
+5. Spread the clip over about four seconds with `isWhole` and `isSoft`: the turn starts and ends gently.
+
+```js
+circle: {scene: "h3-circle", play: {path: [[0, 0.25], [1, 4.7]], isWhole: true, isSoft: true}, isTopHeld: true}
+```
+
 ## The code
 
 The second of the clip that is seen a number of beats after the cut, from `sportfilm-scene.js`:
