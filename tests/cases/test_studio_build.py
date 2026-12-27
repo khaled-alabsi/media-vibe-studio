@@ -596,43 +596,61 @@ def test_a_drawing_its_maker_did_not_check_or_no_critic_held_against_its_prompt_
                   any("'prompt'" in line for line in refusal_list if "'no-prompt-check.png'" in line), str(refusal_list))
 
 
+def _list_best_of_tries_refusals(failed_check: str = "", failed_question: str = "", **review_change) -> list[str]:
+    """Give me the build's refusals of one drawing kept as the best of six tries, with every try's score and the line
+    naming who chose it; `failed_check` and `failed_question` fail one of its checks, `review_change` replaces or, with
+    None, leaves out a field of its review."""
+    review = {"critic_saw": "a man on a porch", "accepted": True, "best_of_tries": 6, "prompt_passes": ["a", "b", "c"],
+              "self_check": [{"question": name, "answer": "seen", "passed": name != failed_question}
+                             for name in studio_project_service.DRAWING_SELF_CHECK_QUESTIONS],
+              "checks": [{"pass": name, "critic_saw": "seen", "passed": name != failed_check, "score": 4}
+                         for name in studio_project_service.DRAWING_CHECK_PASSES],
+              "try_scores": [{"file": "try1.png", "refused_by_maker": "two lids"}]
+                            + [{"file": f"try{number}.png", "score": number} for number in range(2, 7)],
+              "rule_42": "Put in by rule 42 on the choice of the video's maker: the closest to the sentence."}
+    review.update(review_change)
+    picture = {"file": "kept.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,
+               "review": {name: value for name, value in review.items() if value is not None}}
+    return studio_project_service.list_drawn_picture_refusals({"pictures": [picture]})
+
+
 def test_the_best_of_six_failed_tries_goes_in():
     # The owner: "Make it six try and if six try failed you ask the critical or you pick the one with the least critic,
-    # the best image." A drawing kept as the best of its six tries passes with failed checks; one of fewer tries does not.
-    def make_review(tries: int) -> dict:
-        return {"critic_saw": "a captain on a bridge", "accepted": True, "best_of_tries": tries,
-                "prompt_passes": ["a", "b", "c"],
-                "self_check": [{"question": name, "answer": "seen", "passed": name != "look"}
-                               for name in studio_project_service.DRAWING_SELF_CHECK_QUESTIONS],
-                "checks": [{"pass": name, "critic_saw": "seen", "passed": name != "prompt", "score": 6}
-                           for name in studio_project_service.DRAWING_CHECK_PASSES]}
-    picture_list = [{"file": "best.png", "credit": "Picture made by FLUX.2 klein", "drawn": True, "review": make_review(6)},
-                    {"file": "early.png", "credit": "Picture made by FLUX.2 klein", "drawn": True, "review": make_review(3)}]
-    refusal_list = studio_project_service.list_drawn_picture_refusals({"pictures": picture_list})
-    harness.check("the best of six passes and the best of three is refused",
-                  not any("best.png" in line for line in refusal_list) and any("early.png" in line for line in refusal_list),
+    # the best image." With every try's score and who chose it, a failed story or prompt check goes in.
+    for failed_check in ("story", "prompt", "real"):
+        refusal_list = _list_best_of_tries_refusals(failed_check=failed_check)
+        harness.check(f"the best of six whose {failed_check} check failed goes in", refusal_list == [], str(refusal_list))
+    refusal_list = _list_best_of_tries_refusals(failed_question="look", law_level="LOW TO MODERATE", best_of_tries=8,
+                                                try_scores=[{"score": 4}] * 8)
+    harness.check("the best of eight with a failed look and a low law level goes in", refusal_list == [], str(refusal_list))
+
+
+def test_the_best_of_six_needs_its_tries_scores_and_who_chose_it_defect():
+    # Defect: a drawing of a boy making his sick mother laugh went in as "the best of six", with no record of the tries,
+    # and the mother read as crying. A failed check goes in only with six tries, each try's score and who chose it.
+    case_dict = {"five tries": {"best_of_tries": 5},
+                 "no try scores": {"try_scores": None},
+                 "five try scores": {"try_scores": [{"score": 4}] * 5},
+                 "a try with neither score nor reason": {"try_scores": [{"score": 4}] * 5 + [{"file": "try6.png"}]},
+                 "nobody named": {"rule_42": None}}
+    for case_name, review_change in case_dict.items():
+        for failed_check in ("story", "prompt"):
+            refusal_list = _list_best_of_tries_refusals(failed_check=failed_check, **review_change)
+            harness.check(f"the best of six with {case_name} and a failed {failed_check} check is refused",
+                          any(f"'{failed_check}'" in line for line in refusal_list), str(refusal_list))
+
+
+def test_the_best_of_six_never_keeps_wrong_people_a_face_letters_or_a_law_risk():
+    refusal_list = _list_best_of_tries_refusals(failed_check="people")
+    harness.check("a failed people check is never kept", any("'people'" in line for line in refusal_list),
                   str(refusal_list))
-
-
-def test_the_best_of_six_goes_in_only_when_its_story_check_passed_defect():
-    # Defect: a drawing of a boy making his sick mother laugh went in as the best of six tries, and the mother read as
-    # crying, the opposite of the sentence; its story check had failed. Fix: a best-of-six drawing still needs its story
-    # check passed; its other failed checks are kept.
-    def make_review(failed_check: str) -> dict:
-        return {"critic_saw": "a boy beside a bed", "accepted": True, "best_of_tries": 6, "prompt_passes": ["a", "b", "c"],
-                "self_check": [{"question": name, "answer": "seen", "passed": True}
-                               for name in studio_project_service.DRAWING_SELF_CHECK_QUESTIONS],
-                "checks": [{"pass": name, "critic_saw": "seen", "passed": name != failed_check, "score": 5}
-                           for name in studio_project_service.DRAWING_CHECK_PASSES]}
-    picture_list = [{"file": "story-failed.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,
-                     "review": make_review("story")},
-                    {"file": "prompt-failed.png", "credit": "Picture made by FLUX.2 klein", "drawn": True,
-                     "review": make_review("prompt")}]
-    refusal_list = studio_project_service.list_drawn_picture_refusals({"pictures": picture_list})
-    harness.check("the best of six whose story failed is refused, naming the story check",
-                  any("story-failed.png" in line and "'story'" in line for line in refusal_list), str(refusal_list))
-    harness.check("the best of six whose prompt check failed still goes in",
-                  not any("prompt-failed.png" in line for line in refusal_list), str(refusal_list))
+    refusal_list = _list_best_of_tries_refusals(failed_question="body")
+    harness.check("a face, letters or a wrong body part are never kept", any("'body'" in line for line in refusal_list),
+                  str(refusal_list))
+    for law_level in ("MODERATE", "HIGH"):
+        refusal_list = _list_best_of_tries_refusals(law_level=law_level)
+        harness.check(f"a picture the law review rates {law_level} is refused",
+                      any(law_level in line for line in refusal_list), str(refusal_list))
 
 
 def test_a_drawing_shown_only_in_a_negative_sketch_strip_needs_no_critic():

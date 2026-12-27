@@ -100,8 +100,10 @@ DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a cre
 CODE_DRAWN_CREDIT = "Illustration made by code"  # how a credit starts for a picture an agent drew by code (picture-protocol.md part 4), which never shows a real person
 DRAWING_PROMPT_PASSES = 3                                      # a drawing's prompt is written, then improved twice, before it is drawn
 DRAWING_MAX_TRIES = 6                                          # picture-protocol.md part 7: after 6 failed tries the best-scored one goes in
+BEST_OF_TRIES_NEVER_KEPT_CHECKS = ("people",)                  # picture-protocol.md part 7: a failed check no best of six may keep
+BEST_OF_TRIES_NEVER_KEPT_QUESTIONS = ("body",)                 # picture-protocol.md part 7: a face, letters or a wrong body part is never kept
+REFUSED_LAW_LEVELS = ("MODERATE", "HIGH")                      # picture-protocol.md part 7: a picture the copyright review rates so never goes in
 DRAWING_CHECK_PASSES = ("prompt", "real", "story", "people")   # picture-protocol.md part 7: a critic's checks of the drawn picture: against its prompt, it looks real enough, it fits the story, its people are right
-STORY_CHECK_PASS = "story"                                     # picture-protocol.md part 7: the one check a best of six must still pass
 DRAWING_SELF_CHECK_QUESTIONS = ("shows", "scene", "person", "look", "body")  # picture-protocol.md part 6: the questions the drawing's maker answers about its own picture before a critic sees it
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
 PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a concept's design setting: every line is spoken in the narrator's own plain reading
@@ -720,6 +722,21 @@ def _is_drawn(picture: dict) -> bool:
     return bool(picture.get("drawn")) or str(picture.get("credit") or "").startswith(DRAWN_PICTURE_CREDITS)
 
 
+def _is_kept_as_best_of_tries(review: dict) -> bool:
+    """Tell me whether `review` records a picture kept as the best of its tries: six tries or more, each with its score
+    or the maker's reason to refuse it, and the line naming who chose this one and why."""
+
+    tries = review.get("best_of_tries")
+    if not isinstance(tries, int) or tries < DRAWING_MAX_TRIES:
+        return False
+    try_list = review.get("try_scores") or []
+    are_all_recorded = len(try_list) >= tries and all(
+        isinstance(line.get("score"), (int, float)) or str(line.get("refused_by_maker") or "").strip()
+        for line in try_list)
+
+    return are_all_recorded and bool(str(review.get("rule_42") or "").strip())
+
+
 def _find_drawing_pass_fault(picture: dict,
                              picture_dict: dict[str, dict]) -> str:
     """Give me what is missing from the prompt passes, the maker's own check, the critics' checks and the reference photo
@@ -731,18 +748,16 @@ def _find_drawing_pass_fault(picture: dict,
     answer_dict = {line.get("question"): line for line in review.get("self_check") or []}
     missing_question_list = [name for name in DRAWING_SELF_CHECK_QUESTIONS
                              if name not in answer_dict or not str(answer_dict[name].get("answer") or "").strip()]
-    is_best_of_all_tries = review.get("best_of_tries") == DRAWING_MAX_TRIES   # its failed checks are known and kept
+    is_best_of_all_tries = _is_kept_as_best_of_tries(review)   # its failed checks are known and kept
     failed_question_list = [name for name in DRAWING_SELF_CHECK_QUESTIONS
                             if name in answer_dict and answer_dict[name].get("passed") is not True
-                            and not is_best_of_all_tries]
+                            and (not is_best_of_all_tries or name in BEST_OF_TRIES_NEVER_KEPT_QUESTIONS)]
     check_dict = {check.get("pass"): check for check in review.get("checks") or []}
     missing_check_list = [name for name in DRAWING_CHECK_PASSES
                           if name not in check_dict or not str(check_dict[name].get("critic_saw") or "").strip()]
-    # a best of six keeps its failed checks, except the story check: a drawing that reads as another moment shows its
-    # sentence wrong (a mother laughing that read as crying went in as the best of six)
     failed_check_list = [name for name in DRAWING_CHECK_PASSES
                          if name in check_dict and check_dict[name].get("passed") is not True
-                         and (not is_best_of_all_tries or name == STORY_CHECK_PASS)]
+                         and (not is_best_of_all_tries or name in BEST_OF_TRIES_NEVER_KEPT_CHECKS)]
     reference = picture_dict.get(str(picture.get("reference") or "")) or {}
 
     # 1. the prompt is written and improved twice before the picture is drawn
@@ -761,7 +776,10 @@ def _find_drawing_pass_fault(picture: dict,
         return (f"has no check {missing_check_list[0]!r} with what its critic saw in its review's `checks`, and every "
                 f"drawing is checked {len(DRAWING_CHECK_PASSES)} times: {', '.join(DRAWING_CHECK_PASSES)}")
     if failed_check_list:
-        return f"failed its check {failed_check_list[0]!r}: draw it again from a new prompt"
+        return (f"failed its check {failed_check_list[0]!r}: draw it again from a new prompt, or after "
+                f"{DRAWING_MAX_TRIES} tries write `best_of_tries`, `try_scores` and `rule_42` (picture-protocol.md part 7)")
+    if review.get("law_level") in REFUSED_LAW_LEVELS:
+        return f"is rated {review['law_level']} by the copyright review, above what passes: change or leave out the picture"
     # 4. code copies nobody's hair, head or build from a photo, so a drawing made by code shows no real person
     if picture.get("person") and str(picture.get("credit") or "").startswith(CODE_DRAWN_CREDIT):
         return ("shows the video's person and was drawn by code, which copies nobody's hair, head or build from a photo: "

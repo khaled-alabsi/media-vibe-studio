@@ -209,13 +209,18 @@ sixth try."
    back, make the moment simpler (fewer things, fewer people, no surface that could carry print) or the look rougher
    (a charcoal sketch): a small picture model fails the same crowded moment again and again.
 3. **When all 6 fail, the try with the best score goes in.** Add its scores (the lowest check counts first, then the
-   sum), pick the best yourself, or ask one fresh critic to pick the best of the six and say why. Write in its review
-   `"accepted": true` and `"best_of_tries": 6`, with every try's scores beside it. Only a try whose `story` check
-   passed, and in which no two people are grown together, can go in: a picture that reads as another moment shows the sentence wrong whatever its other scores (a
-   mother laughing drawn so she reads as crying). When no try passed `story`, the sentence gets a real photo, a picture
-   the scene already shows, or leaves the video. Constitution rule 42 stands above this: whoever runs the video may
-   still put in the best of six tries that all failed `story`, and then writes the critic's words and scores as they are
-   and, beside them, that rule 42 put the picture in and by whose choice.
+   sum), pick the best yourself, or ask one fresh critic to pick the best of the six and say why. Take a try whose
+   `story` check passed when there is one: a picture that reads as another moment shows the sentence wrong whatever its
+   other scores (a mother laughing drawn so she reads as crying). Write in its review, with the critics' words and
+   scores as they are:
+   - `"accepted": true` and `"best_of_tries"`, 6 or more;
+   - `"try_scores"`, one line for each try: `{"file": ..., "score": ...}`, or `{"file": ..., "refused_by_maker": <why>}`
+     for a try your own check refused before any critic saw it;
+   - `"rule_42"`, one line naming who chose this picture and why.
+4. **No best of six keeps these.** A try that failed `people`, one with a face, letters, a wrong body part or two people
+   grown together, and one the copyright review rates `MODERATE` or `HIGH` (write that level as `"law_level"`) never
+   goes in. When every try has such a fault, the sentence gets a real photo, a picture the scene already shows, or
+   leaves the video.
 
 Write each try in the picture's record as it is drawn (its file, its look, the check that failed it and its scores), so
 the count is read, never remembered. **Why:** a drawing of the actor's daughter pulling him onto a boat was drawn 6 times in the
@@ -240,7 +245,7 @@ that drew it), `person` and `reference` when it shows a real person, and its `re
             {"pass": "people", "critic_saw": "<its words>", "passed": true, "score": 7}]}
 ```
 
-A picture kept as the best of six failed tries carries `"best_of_tries": 6` and its own checks with `"passed": false`
+A picture kept as the best of six failed tries carries the fields of part 7 and its own checks with `"passed": false`
 where they failed; the build takes it as accepted.
 
 The build refuses a drawn picture with no accepted review, fewer than three prompt passes, a self-check question
