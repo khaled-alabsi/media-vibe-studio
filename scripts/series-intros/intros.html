@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>series intros</title>
+<style>
+  @font-face { font-family: "Inter"; font-weight: 700; src: url("../../assets/downloaded/fonts/Inter-Bold.ttf"); }
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1080" height="1920"></canvas>
+<script>
+  // Four start intros of a series, each a picture of one moment: window.drawIntro(kind, seconds, name, number).
+  // Every mark is drawn here, in our own design: no artwork of the series.
+  const W = 1080, H = 1920;
+  const NAME_WIDTH_PX = 840;                 // the name stays inside the tall frame's safe sides (constitution rule 8)
+  const context = document.getElementById("stage").getContext("2d");
+
+  const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+  const ease = (value) => { const share = clamp(value); return share * share * (3 - 2 * share); };
+  const makeRandom = (seed) => () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let mixed = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+  const makeCanvas = (width, height) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    return {canvas, context: canvas.getContext("2d")};
+  };
+
+  // the name's lines (a name of two words stands on two) and the size at which the widest fills NAME_WIDTH_PX
+  const layoutName = (target, name) => {
+    const lineList = name.split(" ");
+    target.font = "700 100px Inter";
+    const widest = Math.max(...lineList.map((line) => target.measureText(line).width));
+    const size = Math.min(250, Math.floor(100 * NAME_WIDTH_PX / widest));
+    return {lineList, size, step: size * 1.08};
+  };
+  const writeName = (target, name, middleY) => {
+    const {lineList, size, step} = layoutName(target, name);
+    target.font = `700 ${size}px Inter`;
+    target.textAlign = "center";
+    target.textBaseline = "middle";
+    lineList.forEach((line, index) => target.fillText(line, W / 2, middleY + (index - (lineList.length - 1) / 2) * step));
+  };
+
+  // ---------- paper and pencil ----------
+  const makePaper = (seed, tone) => {
+    const paper = makeCanvas(W, H);
+    const random = makeRandom(seed);
+    paper.context.fillStyle = tone;
+    paper.context.fillRect(0, 0, W, H);
+    for (let dot = 0; dot < 90000; dot += 1) {
+      paper.context.fillStyle = random() < 0.5 ? "rgba(90,70,40,0.07)" : "rgba(255,255,255,0.20)";
+      paper.context.fillRect(random() * W, random() * H, 1 + random() * 3, 1 + random() * 2);
+    }
+    const shade = paper.context.createRadialGradient(W * 0.4, H * 0.35, 200, W / 2, H / 2, 1300);
+    shade.addColorStop(0, "rgba(255,255,255,0.10)");
+    shade.addColorStop(1, "rgba(60,40,20,0.35)");
+    paper.context.fillStyle = shade;
+    paper.context.fillRect(0, 0, W, H);
+    return paper;
+  };
+
+  // a pencil line: three thin, shaky passes along the same points
+  const pencil = (target, random, pointList, width = 3) => {
+    for (let pass = 0; pass < 3; pass += 1) {
+      target.strokeStyle = `rgba(35,32,30,${0.28 + 0.2 * random()})`;
+      target.lineWidth = width * (0.6 + 0.6 * random());
+      target.lineCap = "round";
+      target.beginPath();
+      pointList.forEach(([x, y], index) => {
+        const [px, py] = [x + (random() - 0.5) * 6, y + (random() - 0.5) * 6];
+        if (index === 0) target.moveTo(px, py); else target.lineTo(px, py);
+      });
+      target.stroke();
+    }
+  };
+  const ellipsePoints = (x, y, radiusX, radiusY, tilt = 0, from = 0, to = Math.PI * 2, count = 60) =>
+    Array.from({length: count + 1}, (_, index) => {
+      const angle = from + (to - from) * index / count;
+      const [ux, uy] = [radiusX * Math.cos(angle), radiusY * Math.sin(angle)];
+      return [x + ux * Math.cos(tilt) - uy * Math.sin(tilt), y + ux * Math.sin(tilt) + uy * Math.cos(tilt)];
+    });
+  // slanted shading lines inside a path
+  const hatch = (target, random, buildPath, box, spacing, strength) => {
+    target.save();
+    target.beginPath();
+    buildPath();
+    target.clip();
+    const [left, top, width, height] = box;
+    for (let offset = -height; offset < width; offset += spacing) {
+      pencil(target, random, [[left + offset, top + height], [left + offset + height * 0.6, top + height * 0.4], [left + offset + height, top]], strength);
+    }
+    target.restore();
+  };
+  const sketchStar = (target, random, x, y, size) => {
+    pencil(target, random, [[x - size, y], [x + size, y]], 2);
+    pencil(target, random, [[x, y - size], [x, y + size]], 2);
+  };
+
+  const SKETCH_DICT = {
+    planet(target, random) {
+      pencil(target, random, ellipsePoints(540, 660, 260, 260), 5);
+      hatch(target, random, () => target.arc(540, 660, 256, 0, Math.PI * 2), [280, 400, 520, 520], 26, 3);
+      target.save();                                  // the darker side stays inside the planet
+      target.beginPath();
+      target.arc(540, 660, 256, 0, Math.PI * 2);
+      target.clip();
+      hatch(target, random, () => target.ellipse(660, 750, 220, 250, 0, 0, Math.PI * 2), [430, 500, 460, 520], 12, 3);
+      target.restore();
+      pencil(target, random, ellipsePoints(540, 680, 440, 108, -0.28, -0.35, Math.PI + 0.35), 5);
+      pencil(target, random, ellipsePoints(540, 680, 372, 80, -0.28, -0.2, Math.PI + 0.2), 3);
+      for (let star = 0; star < 26; star += 1) sketchStar(target, random, 90 + random() * 900, 140 + random() * 240, 5 + random() * 12);
+    },
+    window(target, random) {
+      const frame = [[240, 1220], [240, 460], [330, 330], [750, 330], [840, 460], [840, 1220], [240, 1220]];
+      pencil(target, random, frame, 7);
+      pencil(target, random, [[540, 330], [540, 1220]], 4);
+      pencil(target, random, [[240, 760], [840, 760]], 4);
+      for (let star = 0; star < 70; star += 1) sketchStar(target, random, 270 + random() * 540, 380 + random() * 800, 3 + random() * 11);
+      pencil(target, random, ellipsePoints(690, 560, 70, 70), 4);
+      hatch(target, random, () => target.arc(690, 560, 68, 0, Math.PI * 2), [620, 490, 140, 140], 12, 2);
+    },
+    chair(target, random) {
+      const back = [[370, 1010], [350, 560], [430, 440], [650, 440], [730, 560], [710, 1010]];
+      pencil(target, random, [...back, back[0]], 7);
+      hatch(target, random, () => back.forEach(([x, y]) => target.lineTo(x, y)), [350, 440, 380, 570], 17, 3);
+      pencil(target, random, [[350, 760], [240, 790], [240, 900], [370, 930]], 6);
+      pencil(target, random, [[730, 760], [840, 790], [840, 900], [710, 930]], 6);
+      pencil(target, random, [[500, 1010], [490, 1200], [590, 1200], [580, 1010]], 6);
+      pencil(target, random, ellipsePoints(540, 1220, 230, 50), 5);
+    },
+    cup(target, random) {
+      pencil(target, random, ellipsePoints(500, 760, 210, 52), 6);
+      pencil(target, random, [[290, 760], [320, 980], [390, 1060], [610, 1060], [680, 980], [710, 760]], 7);
+      pencil(target, random, ellipsePoints(715, 860, 95, 90, 0, -1.5, 1.5), 7);
+      pencil(target, random, ellipsePoints(500, 1080, 330, 80), 5);
+      hatch(target, random, () => [[290, 760], [320, 980], [390, 1060], [610, 1060], [680, 980], [710, 760]].forEach(([x, y]) => target.lineTo(x, y)),
+            [480, 760, 260, 310], 15, 3);
+      [430, 520, 600].forEach((x) => pencil(target, random, Array.from({length: 20}, (_, i) => [x + Math.sin(i / 3 + x) * 30, 690 - i * 17]), 3));
+    },
+    moons(target, random) {
+      pencil(target, random, ellipsePoints(390, 560, 130, 130), 5);
+      hatch(target, random, () => target.arc(390, 560, 128, 0, Math.PI * 2), [260, 430, 260, 260], 20, 2);
+      pencil(target, random, ellipsePoints(720, 420, 62, 62), 4);
+      [[1010, 210], [1090, 320], [1200, 150]].forEach(([y, height], dune) => {
+        const points = Array.from({length: 40}, (_, i) => [i * 28, y - Math.sin(i / 39 * Math.PI * (1.2 + dune * 0.4) + dune) * height * 0.6]);
+        pencil(target, random, points, 6);
+        hatch(target, random, () => { points.forEach(([x, py]) => target.lineTo(x, py)); target.lineTo(1080, 1350); target.lineTo(0, 1350); },
+              [0, y - 200, 1080, 1350 - y + 200], 44 - dune * 12, 2);
+      });
+    },
+  };
+  const PAGE_ORDER = ["window", "cup", "moons", "chair", "window", "planet"];
+  const pageCache = new Map();
+  const makePage = (index, name) => {
+    const key = `${index} ${name}`;
+    if (!pageCache.has(key)) {
+      const page = makePaper(11 + index, "#e9e0cd");
+      const random = makeRandom(101 + index);
+      const isLast = index === PAGE_ORDER.length - 1;
+      SKETCH_DICT[PAGE_ORDER[index]](page.context, random);
+      pageCache.set(key, {page, isLast});
+    }
+    return pageCache.get(key);
+  };
+
+  // the name shaded with slanted pencil strokes inside its outline
+  let pencilName = null;
+  const makePencilName = (name) => {
+    if (!pencilName) {
+      pencilName = makeCanvas(W, H);
+      const target = pencilName.context;
+      const random = makeRandom(57);
+      target.fillStyle = "#000";
+      writeName(target, name, 1270);
+      target.globalCompositeOperation = "source-in";
+      const shading = makeCanvas(W, H);
+      for (let offset = -700; offset < W; offset += 7) pencil(shading.context, random, [[offset, 1600], [offset + 640, 960]], 5);
+      target.drawImage(shading.canvas, 0, 0);
+      target.globalCompositeOperation = "source-over";
+      const {lineList, size, step} = layoutName(target, name);
+      target.font = `700 ${size}px Inter`;
+      target.textAlign = "center";
+      target.textBaseline = "middle";
+      for (let pass = 0; pass < 3; pass += 1) {
+        target.strokeStyle = "rgba(30,27,25,0.55)";
+        target.lineWidth = 3;
+        lineList.forEach((line, index) => target.strokeText(line, W / 2 + (random() - 0.5) * 7,
+                                                            1270 + (index - (lineList.length - 1) / 2) * step + (random() - 0.5) * 7));
+      }
+    }
+    return pencilName;
+  };
+
+  // ---------- 1: sketch pages flip over the top of a pad ----------
+  const PAGE_SECONDS = 0.24;
+  const drawPages = (seconds, name) => {
+    const last = PAGE_ORDER.length - 1;
+    const index = Math.min(last, Math.floor(seconds / PAGE_SECONDS));
+    const share = index < last ? clamp((seconds - index * PAGE_SECONDS) / PAGE_SECONDS) : 0;
+    context.drawImage(makePage(Math.min(last, index + 1), name).page.canvas, 0, 0);
+    if (index < last) {
+      const lift = ease((share - 0.2) / 0.8);
+      context.save();
+      context.shadowColor = "rgba(0,0,0,0.5)";
+      context.shadowBlur = 60 * lift;
+      context.shadowOffsetY = 40 * lift;
+      context.drawImage(makePage(index, name).page.canvas, -W * 0.04 * lift, 0, W * (1 + 0.08 * lift), H * (1 - lift));
+      context.restore();
+      context.fillStyle = `rgba(40,25,10,${0.35 * lift})`;
+      context.fillRect(-W * 0.04 * lift, 0, W * (1 + 0.08 * lift), H * (1 - lift));
+    } else {
+      const written = clamp((seconds - last * PAGE_SECONDS - 0.15) / 0.55);
+      context.save();
+      context.beginPath();
+      context.rect(0, 960, 120 + written * NAME_WIDTH_PX + 60, 640);
+      context.clip();
+      context.drawImage(makePencilName(name).canvas, 0, 0);
+      context.restore();
+    }
+    // the pad's binding
+    context.fillStyle = "#2b2420";
+    context.fillRect(0, 0, W, 92);
+    for (let ring = 0; ring < 14; ring += 1) {
+      const x = 56 + ring * 74;
+      const metal = context.createLinearGradient(x - 12, 0, x + 12, 0);
+      metal.addColorStop(0, "#555");
+      metal.addColorStop(0.45, "#eee");
+      metal.addColorStop(1, "#444");
+      context.strokeStyle = metal;
+      context.lineWidth = 12;
+      context.beginPath();
+      context.ellipse(x, 92, 13, 46, 0, 0, Math.PI * 2);
+      context.stroke();
+    }
+  };
+
+  // ---------- 2: a stick of charcoal draws a planet and the name ----------
+  let charcoalPaper = null;
+  const ringPoint = (share) => {
+    const angle = Math.PI * (-0.12 + 1.24 * share);
+    const [ux, uy] = [480 * Math.cos(angle), 130 * Math.sin(angle)];
+    return [540 + ux * Math.cos(-0.3) - uy * Math.sin(-0.3), 690 + ux * Math.sin(-0.3) + uy * Math.cos(-0.3)];
+  };
+  const planetPoint = (share) => {
+    const angle = -2.3 + Math.PI * 2.08 * share;
+    return [540 + 280 * Math.cos(angle), 660 + 280 * Math.sin(angle)];
+  };
+  const smear = (target, random, pointAt, upTo, width) => {
+    const steps = Math.floor(520 * upTo);
+    for (let step = 0; step < steps; step += 1) {
+      const [x, y] = pointAt(step / 520);
+      const press = 0.55 + 0.45 * Math.sin(step / 520 * Math.PI);
+      for (let grain = 0; grain < 34; grain += 1) {
+        const angle = random() * Math.PI * 2;
+        const reach = random() * width * press * 0.5;
+        target.fillStyle = `rgba(22,20,19,${0.10 + random() * 0.35})`;
+        target.fillRect(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach, 2 + random() * 5, 2 + random() * 4);
+      }
+    }
+  };
+  const drawStick = (x, y) => {
+    context.save();
+    context.translate(x, y);
+    context.rotate(-0.72);
+    context.shadowColor = "rgba(0,0,0,0.45)";
+    context.shadowBlur = 36;
+    context.shadowOffsetY = 46;
+    const body = context.createLinearGradient(0, -34, 0, 34);
+    body.addColorStop(0, "#5a5450");
+    body.addColorStop(0.35, "#2a2725");
+    body.addColorStop(1, "#0d0c0b");
+    context.fillStyle = body;
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.lineTo(46, -34);
+    context.lineTo(400, -34);
+    context.arc(400, 0, 34, -Math.PI / 2, Math.PI / 2);
+    context.lineTo(26, 34);
+    context.closePath();
+    context.fill();
+    context.restore();
+  };
+  const drawCharcoal = (seconds, name) => {
+    charcoalPaper = charcoalPaper || makePaper(5, "#efeae0");
+    context.drawImage(charcoalPaper.canvas, 0, 0);
+    const circle = ease(seconds / 0.8);
+    const ring = ease((seconds - 0.75) / 0.45);
+    const written = ease((seconds - 1.2) / 0.8);
+    const layer = makeCanvas(W, H);
+    const random = makeRandom(7);
+    smear(layer.context, random, planetPoint, circle, 70);
+    const shadow = makeRandom(9);
+    for (let dot = 0; dot < 16000 * clamp((seconds - 0.45) / 0.7); dot += 1) {
+      const angle = shadow() * Math.PI * 2;
+      const reach = Math.sqrt(shadow()) * 270;
+      const [x, y] = [540 + Math.cos(angle) * reach, 660 + Math.sin(angle) * reach];
+      if ((x - 440) ** 2 + (y - 560) ** 2 > 230 ** 2) {
+        layer.context.fillStyle = `rgba(28,26,24,${0.12 + shadow() * 0.3})`;
+        layer.context.fillRect(x, y, 3 + shadow() * 8, 2 + shadow() * 3);
+      }
+    }
+    smear(layer.context, makeRandom(8), ringPoint, ring, 46);
+    if (written > 0) {
+      const words = makeCanvas(W, H);
+      words.context.fillStyle = "#1a1817";
+      writeName(words.context, name, 1310);
+      // the grain of the paper shows through the charcoal
+      const grain = makeRandom(13);
+      words.context.globalCompositeOperation = "destination-out";
+      for (let dot = 0; dot < 42000; dot += 1) words.context.fillRect(grain() * W, 1000 + grain() * 620, 2 + grain() * 4, 2);
+      words.context.globalCompositeOperation = "destination-in";
+      words.context.fillRect(0, 0, 120 + written * (NAME_WIDTH_PX + 40), H);
+      layer.context.drawImage(words.canvas, 0, 0);
+    }
+    context.drawImage(layer.canvas, 0, 0);
+    if (seconds < 0.8) drawStick(...planetPoint(circle));
+    else if (seconds < 1.2) drawStick(...ringPoint(ring));
+    else if (written < 1) drawStick(120 + written * (NAME_WIDTH_PX + 40), 1310 + Math.sin(written * 40) * 110);
+  };
+
+  // ---------- 3: stars rush at the viewer, stop and join into the name ----------
+  let starList = null;
+  const makeStars = (name) => {
+    const words = makeCanvas(W, H);
+    words.context.fillStyle = "#fff";
+    writeName(words.context, name, 900);
+    const pixels = words.context.getImageData(0, 0, W, H).data;
+    const targetList = [];
+    for (let y = 0; y < H; y += 9) {
+      for (let x = 0; x < W; x += 9) {
+        if (pixels[(y * W + x) * 4 + 3] > 120) targetList.push([x, y]);
+      }
+    }
+    const random = makeRandom(21);
+    return Array.from({length: Math.max(1600, targetList.length)}, (_, index) => ({
+      x: (random() - 0.5) * 2600, y: (random() - 0.5) * 4200, z: 0.15 + random() * 1.6, size: 0.8 + random() * 2.2,
+      tint: random() < 0.2 ? "255,214,170" : random() < 0.4 ? "170,200,255" : "255,255,255",
+      target: index < targetList.length ? targetList[index] : null}));
+  };
+  const projectStar = (star, travel) => {
+    const depth = ((star.z - travel) % 1.6 + 1.6) % 1.6 + 0.12;
+    return [W / 2 + star.x * 0.35 / depth, 900 + star.y * 0.35 / depth, clamp(1.4 - depth * 0.7)];
+  };
+  const drawStars = (seconds, name) => {
+    starList = starList || makeStars(name);
+    const sky = context.createRadialGradient(W / 2, 900, 40, W / 2, 900, 1200);
+    sky.addColorStop(0, "#0b1430");
+    sky.addColorStop(1, "#010205");
+    context.fillStyle = sky;
+    context.fillRect(0, 0, W, H);
+    const travelAt = (time) => 1.5 * (1 - (1 - clamp(time / 1.0)) ** 3);        // fast, then stopping
+    const join = ease((seconds - 0.65) / 0.75);
+    context.lineCap = "round";
+    for (const star of starList) {
+      const [x, y, light] = projectStar(star, travelAt(seconds));
+      const [tailX, tailY] = projectStar(star, travelAt(Math.max(0, seconds - 0.07)));
+      const [toX, toY] = star.target || [x, y];
+      const [hereX, hereY] = [x + (toX - x) * join, y + (toY - y) * join];
+      const alpha = star.target ? Math.max(light, join) : light * (1 - 0.6 * join);
+      const isStreak = join === 0 && Math.hypot(x - tailX, y - tailY) < 500;
+      context.strokeStyle = `rgba(${star.tint},${alpha})`;
+      context.lineWidth = star.size * (star.target ? 1.5 + join * 2 : 1) * (0.7 + light);
+      context.beginPath();
+      context.moveTo(isStreak ? tailX : hereX, isStreak ? tailY : hereY);
+      context.lineTo(hereX, hereY + 0.1);
+      context.stroke();
+    }
+    const solid = ease((seconds - 1.4) / 0.4);
+    if (solid > 0) {
+      context.save();
+      context.shadowColor = "rgba(130,180,255,0.95)";
+      context.shadowBlur = 55;
+      context.fillStyle = `rgba(245,248,255,${solid})`;
+      writeName(context, name, 900);
+      context.restore();
+    }
+  };
+
+  // ---------- 4: an old projector turns on in a dark room ----------
+  const drawReel = (x, y, radius, turn) => {
+    const metal = context.createRadialGradient(x - radius * 0.3, y - radius * 0.3, 8, x, y, radius);
+    metal.addColorStop(0, "#8d877c");
+    metal.addColorStop(1, "#24221f");
+    context.fillStyle = metal;
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#14100c";                       // the film wound on the reel
+    context.beginPath();
+    context.arc(x, y, radius * 0.86, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "rgba(150,110,70,0.25)";
+    context.lineWidth = 1.5;
+    for (let winding = radius * 0.4; winding < radius * 0.85; winding += 7) {
+      context.beginPath();
+      context.arc(x, y, winding, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.strokeStyle = metal;                         // the reel's three spokes, rim and hub
+    context.lineWidth = radius * 0.17;
+    context.lineCap = "round";
+    for (let spoke = 0; spoke < 3; spoke += 1) {
+      const angle = turn + spoke * Math.PI * 2 / 3;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x + Math.cos(angle) * radius * 0.92, y + Math.sin(angle) * radius * 0.92);
+      context.stroke();
+    }
+    context.strokeStyle = "rgba(255,230,190,0.55)";
+    context.lineWidth = 4;
+    context.beginPath();
+    context.arc(x, y, radius - 3, Math.PI * 1.05, Math.PI * 1.75);
+    context.stroke();
+    context.fillStyle = metal;
+    context.beginPath();
+    context.arc(x, y, radius * 0.24, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#0a0806";
+    context.beginPath();
+    context.arc(x, y, radius * 0.08, 0, Math.PI * 2);
+    context.fill();
+  };
+  const drawProjector = (seconds, name) => {
+    context.fillStyle = "#040302";
+    context.fillRect(0, 0, W, H);
+    const flicker = 0.9 + 0.1 * Math.sin(seconds * 97) * Math.sin(seconds * 41);
+    const beamOn = seconds < 0.45 ? 0 : seconds < 0.52 ? 0.8 : seconds < 0.6 ? 0.15 : ease((seconds - 0.6) / 0.35);
+    const light = beamOn * flicker;
+    const lens = [540, 1400];
+    if (light > 0) {
+      const wall = context.createRadialGradient(W / 2, 640, 60, W / 2, 640, 640);
+      wall.addColorStop(0, `rgba(255,232,190,${0.55 * light})`);
+      wall.addColorStop(0.7, `rgba(190,150,100,${0.20 * light})`);
+      wall.addColorStop(1, "rgba(0,0,0,0)");
+      context.fillStyle = wall;
+      context.fillRect(0, 0, W, H);
+      const beam = context.createLinearGradient(0, lens[1], 0, 640);
+      beam.addColorStop(0, `rgba(255,236,200,${0.55 * light})`);
+      beam.addColorStop(1, `rgba(255,236,200,${0.07 * light})`);
+      context.fillStyle = beam;
+      context.filter = "blur(18px)";
+      context.beginPath();
+      context.moveTo(lens[0] - 40, lens[1]);
+      context.lineTo(40, 620);
+      context.lineTo(1040, 620);
+      context.lineTo(lens[0] + 40, lens[1]);
+      context.fill();
+      context.filter = "none";
+      context.save();
+      context.shadowColor = `rgba(255,225,170,${light})`;
+      context.shadowBlur = 50;
+      context.fillStyle = `rgba(255,247,230,${clamp(light * ease((seconds - 0.75) / 0.6) * 1.15)})`;
+      writeName(context, name, 640);
+      context.restore();
+      const random = makeRandom(31);
+      for (let mote = 0; mote < 260; mote += 1) {
+        const up = (random() + seconds * (0.02 + random() * 0.04)) % 1;
+        const across = random() * 2 - 1;
+        const x = lens[0] + across * (40 + up * 460) + Math.sin(seconds * 3 + mote) * 9;
+        const y = lens[1] - up * 780;
+        context.fillStyle = `rgba(255,240,210,${light * (0.15 + random() * 0.6)})`;
+        context.beginPath();
+        context.arc(x, y, 1 + random() * 3, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+    // the projector in front of its beam: two reels, the body and the lens
+    const turn = seconds * seconds * 5;
+    const body = context.createLinearGradient(0, 1520, 0, 1800);
+    body.addColorStop(0, "#6b6356");
+    body.addColorStop(0.08, "#38332c");
+    body.addColorStop(1, "#110f0d");
+    context.fillStyle = body;
+    context.beginPath();
+    context.roundRect(250, 1520, 580, 280, 34);
+    context.fill();
+    context.strokeStyle = "rgba(255,225,180,0.22)";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.roundRect(276, 1546, 528, 228, 22);
+    context.stroke();
+    for (let slot = 0; slot < 9; slot += 1) {              // cooling slots and screws
+      context.fillStyle = "#070605";
+      context.beginPath();
+      context.roundRect(590 + slot * 21, 1700, 9, 56, 4);
+      context.fill();
+    }
+    for (const [x, y] of [[296, 1566], [784, 1566], [296, 1754], [540, 1754]]) {
+      context.fillStyle = "#8c8272";
+      context.beginPath();
+      context.arc(x, y, 7, 0, Math.PI * 2);
+      context.fill();
+    }
+    drawReel(286, 1545, 168, turn);
+    drawReel(794, 1545, 168, turn);
+    const barrel = context.createLinearGradient(450, 0, 630, 0);
+    barrel.addColorStop(0, "#0d0b09");
+    barrel.addColorStop(0.32, "#a99d89");
+    barrel.addColorStop(0.55, "#3a342c");
+    barrel.addColorStop(1, "#0a0907");
+    context.fillStyle = barrel;
+    context.fillRect(462, 1406, 156, 130);
+    context.fillRect(448, 1400, 184, 30);
+    context.fillRect(448, 1482, 184, 18);
+    context.fillStyle = body;
+    context.fillRect(340, 1800, 46, 70);
+    context.fillRect(694, 1800, 46, 70);
+    const glass = context.createRadialGradient(540, 1404, 4, 540, 1404, 74);
+    glass.addColorStop(0, `rgba(255,252,240,${0.2 + 0.8 * light})`);
+    glass.addColorStop(1, `rgba(120,95,60,${0.3 + 0.3 * light})`);
+    context.fillStyle = glass;
+    context.beginPath();
+    context.ellipse(540, 1404, 74, 26, 0, 0, Math.PI * 2);
+    context.fill();
+  };
+
+  const INTRO_LIST = [drawPages, drawCharcoal, drawStars, drawProjector];
+  const INTRO_SECONDS = 2.8;
+  window.drawIntro = (number, seconds, name, hasNumber) => {
+    context.save();
+    INTRO_LIST[number - 1](seconds, name);
+    context.restore();
+    if (hasNumber) {
+      context.fillStyle = "rgba(0,0,0,0.75)";
+      context.beginPath();
+      context.roundRect(130, 130, 120, 130, 24);
+      context.fill();
+      context.fillStyle = "#fff";
+      context.font = "700 92px Inter";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(String(number), 190, 198);
+    }
+    const dark = 1 - Math.min(clamp(seconds / 0.12), clamp((INTRO_SECONDS - seconds) / 0.3));   // no hard start or end (rule 36)
+    context.fillStyle = `rgba(0,0,0,${dark})`;
+    context.fillRect(0, 0, W, H);
+    return document.getElementById("stage").toDataURL("image/jpeg", 0.93);
+  };
+</script>
+</body>
+</html>
