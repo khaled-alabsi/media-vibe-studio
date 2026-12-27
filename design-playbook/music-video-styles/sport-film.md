@@ -23,6 +23,7 @@ feeling an athlete does not carry.
 - Hard warm light from behind that draws the edge of the body.
 - The eyes and the face close, then the whole body in full movement, then the athlete small in a wide place.
 - Four to eight filmed scenes of 2 to 4 seconds: a deed with a start and an end, laid on the beat.
+- The shout inside a training scene: a second take of the boxing, the run or the lift, in which the athlete shouts while going on.
 - A story in few turns: the start alone, the pain, the moment where it nearly ends, the win.
 
 ## What to avoid
@@ -36,6 +37,7 @@ feeling an athlete does not carry.
 | An exercise no coach would show | a pull-up has the bar before the face and the chin over it, a lift passes before the throat and ends over the head |
 | Steps that repeat one leg, jump back or swap sides | left and right come in turn, a step lasts 0.25 to 0.8 seconds |
 | A portrait that stands still for longer than 2 seconds | film the face: it breathes and stares |
+| A shout as a scene of its own in every film | it repeats from film to film and stands apart from the training |
 | Letters, brand marks or numbers on clothes | the picture models like to add them |
 
 ## How it is made
