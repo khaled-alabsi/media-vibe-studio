@@ -2877,6 +2877,88 @@ Actions:
 {"template":"racing_bars","header":"Racing bars","web_data":{"items":[{"id":"a","name":"Apples"},{"id":"b","name":"Bananas"}],"periods":[{"label":2000,"values":{"a":5,"b":3}},{"label":2020,"values":{"a":4,"b":9}}],"unit":" t"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"play"}]},{"animation":3,"events":[{"action":"highlight","targets":["b"]}]}]}
 ```
 
+## `recital_farewell`
+
+Use for: the moment the voice tells that the musician the video is about died, in the front row look: the camera is close on the photo on a recital's programme; at `remember` it draws back to the whole sheet, and the name and the years are printed under the photo; at `leave` it goes on back over the room, where the hat and the red handbag of the couple lie on the front row. Tall video only, once in a video. Needs one photo of the person as the request's picture (`resource:<file>`), a calm portrait. Other light looks have `hall_farewell`, `cell_farewell`, `sheet_farewell`, `march_farewell`, `memorial_fade`, dark ones `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a calm portrait at least 700 px wide; the programme shows it in black and white with the face whole"},"name":{"type":"string","maxLength":22,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the video says it"}}}
+```
+
+Ids:
+
+Actions:
+- `remember` (targets: none): the camera goes from the face back to the whole sheet in about two seconds, then the name and the years are printed. Put it on the words of the death
+- `leave` (targets: none): the camera goes back over the room to the piano and the couple's two front seats in about three and a half seconds. Put it on the words that say what the person left behind
+
+```json
+{"template":"recital_farewell","header":"Recital farewell","web_data":{"src":"sample:example-later.jpg","name":"Ada Example","born":1931,"died":2019},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":3,"events":[{"action":"leave","targets":[],"at":0.2}]}]}
+```
+
+## `recital_opening`
+
+Use for: the opening of a video about a musician who stood up for their own people in front of a full room, in the front row look: the portrait is printed on a recital's programme; the camera is close on the face, at `name` it draws back to the whole sheet and the name is printed under the photo, and at `open` it goes on back to the upright piano the programme stands on and over the front row, where a man's hat and a woman's red handbag lie on two chairs. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `hall_doors`, `cell_wall`, `march_rise`, `sheet_secret`, `poster_print`, and in the dark `stage_bar`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a portrait with a clear look, at least 700 px wide; the programme shows it in black and white with the face whole"},"name":{"type":"string","maxLength":22,"description":"the person's name, printed under the portrait on the programme"}}}
+```
+
+Ids:
+
+Actions:
+- `name` (targets: none): the camera draws back from the face to the whole sheet in about a second and a half, and the name is printed under the photo. Put it at the word that says the name
+- `open` (targets: none): the camera goes from the programme back over the front row in about three seconds. Put it on the words that say what the person wanted to be
+
+```json
+{"template":"recital_opening","header":"Recital opening","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"name","targets":[]}]},{"animation":2,"events":[{"action":"open","targets":[],"at":0.2}]}]}
+```
+
+## `recital_quote`
+
+Use for: a person's own words in the front row look: the portrait is printed on a recital's programme on an upright piano, the camera is close on the face while the narrator leads in to the words and draws back to the whole sheet at `open`; at `write` the words are printed under the photo line by line while the voice speaks them. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `hall_quote`, `cell_quote`, `march_quote`, `sheet_quote`, `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote.
+
+`web_data` shape:
+
+```json
+{"required":["src","lines"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words, at least 700 px wide; the programme shows it in black and white with the face whole"},"lines":{"type":"array","minItems":1,"maxItems":4,"description":"the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks: two to four words to a line, so that the letters stay large","items":{"type":"string","maxLength":20}}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the camera goes from the face back to the whole sheet in about two seconds. Put it on the last words before the quotation
+- `write` (targets: none): the lines are printed one after the other over the time the voice speaks them, so put it at the start of the animation that speaks them
+
+```json
+{"template":"recital_quote","header":"Recital quote","web_data":{"src":"sample:example-photo.jpg","lines":["I would do","it all again."]},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"write","targets":[]}]}]}
+```
+
+## `recital_seats`
+
+Use for: a moment when somebody's own people are sent to the back of a room and get their seats back, in the front row look: the room is seen from the piano, a couple's brown hat and red handbag lie on two chairs of the front row; at `away` other guests' coats lie there and the couple's things lie on two chairs alone at the back wall, at `stand` the pianist's stool is pushed back, and at `back` the hat and the bag are in front again. Nobody is drawn. For a story with no photo of the moment. Tall video only, once in a video.
+
+`web_data` shape:
+
+```json
+{"properties":{}}
+```
+
+Ids:
+
+Actions:
+- `seats` (targets: none): the camera goes to the hat and the red bag on the front row. Put it at the word that names the people who sit there
+- `away` (targets: none): other guests' coats lie on the two front seats, and the camera goes down the room to the couple's hat and bag at the back wall. Put it at the word that says they had to move
+- `stand` (targets: none): the camera comes back to the piano, and the stool is pushed back. Put it at the word that says somebody stood up
+- `back` (targets: none): the hat and the bag lie on the front row again, and the camera goes to them. Put it at the word that says they got their seats back
+
+```json
+{"template":"recital_seats","header":"Recital seats","web_data":{},"animations":[{"animation":1,"events":[{"action":"seats","targets":[],"at":0.1}]},{"animation":2,"events":[{"action":"away","targets":[]}]},{"animation":3,"events":[{"action":"back","targets":[]}]}]}
+```
+
 ## `record_crate`
 
 Use for: a singer's best known songs or albums, one after the other: the sleeves stand in a wooden crate with only their top edges showing; at each `pull` the named sleeve is pulled up out of the crate with the work's name and year printed on it, the photo of a real record slides a little out of it, and the sleeve pulled before sinks back. Every sleeve is plain, in one colour: no real cover is shown, and nothing turns or plays, as the singer's own recordings are never played. The sleeves' words take the font of the singer's kind of music (`genre`). Needs no picture: two to six works with their years.

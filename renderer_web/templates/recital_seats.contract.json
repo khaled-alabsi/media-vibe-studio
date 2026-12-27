@@ -1,0 +1,30 @@
+{
+  "template": "recital_seats",
+  "hint": "Two people are sent from the front row to the back, and get their seats back",
+  "use_for": "a moment when somebody's own people are sent to the back of a room and get their seats back, in the front row look: the room is seen from the piano, a couple's brown hat and red handbag lie on two chairs of the front row; at `away` other guests' coats lie there and the couple's things lie on two chairs alone at the back wall, at `stand` the pianist's stool is pushed back, and at `back` the hat and the bag are in front again. Nobody is drawn. For a story with no photo of the moment. Tall video only, once in a video",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 16},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "ids": {},
+  "actions": {
+    "seats": {"hint": "The camera goes to the couple's two front seats", "targets": "none", "does": "the camera goes to the hat and the red bag on the front row. Put it at the word that names the people who sit there"},
+    "away": {"hint": "Their things lie on two chairs alone at the back", "targets": "none", "does": "other guests' coats lie on the two front seats, and the camera goes down the room to the couple's hat and bag at the back wall. Put it at the word that says they had to move"},
+    "stand": {"hint": "The pianist stands up: the stool is pushed back", "targets": "none", "does": "the camera comes back to the piano, and the stool is pushed back. Put it at the word that says somebody stood up"},
+    "back": {"hint": "The couple's things are in front again", "targets": "none", "does": "the hat and the bag lie on the front row again, and the camera goes to them. Put it at the word that says they got their seats back"}
+  },
+  "design_notes": [
+    "Tell the four steps in at least 12 seconds, one sentence to a step: each camera move takes two to three seconds.",
+    "Never say what somebody was called or how they looked over this scene when no source holds it: the picture shows seats, no people."
+  ],
+  "example": {
+    "data": {},
+    "events": [
+      {"animation": 1, "action": "seats", "targets": [], "at": 0.1},
+      {"animation": 2, "action": "away", "targets": []},
+      {"animation": 3, "action": "back", "targets": []}
+    ]
+  }
+}

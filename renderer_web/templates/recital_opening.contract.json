@@ -1,0 +1,37 @@
+{
+  "template": "recital_opening",
+  "hint": "A face on the programme of a small recital, on the piano before the front row",
+  "use_for": "the opening of a video about a musician who stood up for their own people in front of a full room, in the front row look: the portrait is printed on a recital's programme; the camera is close on the face, at `name` it draws back to the whole sheet and the name is printed under the photo, and at `open` it goes on back to the upright piano the programme stands on and over the front row, where a man's hat and a woman's red handbag lie on two chairs. Tall video only. Needs one portrait as the request's picture (`resource:<file>`). Other looks have `hall_doors`, `cell_wall`, `march_rise`, `sheet_secret`, `poster_print`, and in the dark `stage_bar`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 16},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "name"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A portrait of the person",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a portrait with a clear look, at least 700 px wide; the programme shows it in black and white with the face whole"
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 22, "hint": "For example Anna Berg", "description": "the person's name, printed under the portrait on the programme"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "name": {"hint": "The whole programme is seen, and the name is printed", "targets": "none", "does": "the camera draws back from the face to the whole sheet in about a second and a half, and the name is printed under the photo. Put it at the word that says the name"},
+    "open": {"hint": "The camera draws back to the piano and the front row", "targets": "none", "does": "the camera goes from the programme back over the front row in about three seconds. Put it on the words that say what the person wanted to be"}
+  },
+  "design_notes": [
+    "Put `open` at least 2.5 seconds after `name`, or the name is gone before a viewer has read it.",
+    "The room is no real one: never name a real library or school over it."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "name": "Ada Example"},
+    "events": [
+      {"animation": 1, "action": "name", "targets": []},
+      {"animation": 2, "action": "open", "targets": [], "at": 0.2}
+    ]
+  }
+}

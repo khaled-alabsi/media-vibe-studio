@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>recital_farewell</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The page draws the letters; the words in #texts are the same ones at the same place, unseen, for the page's checks and for a click in the studio. */
+  #recital { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #ece4d3; }
+  #picture, #texts { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="recital"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // The death of a pianist or a singer: their photo on the programme, the name and the years printed under it, then the camera draws back over the full
+  // room, where the couple's hat and red handbag lie on the front row.
+  // data: {src, name, born?, died}; events: remember, leave.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {addHallTexts} from "../kit/hall_kit.mjs";
+  import {findWay, openRecital, share} from "../kit/recital_kit.mjs";
+
+  const SHEET_SECONDS = 2.0, LEAVE_SECONDS = 3.6, NAME_SECONDS = 0.8, YEARS_SECONDS = 0.7, READ_SECONDS = 1.6;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), data = timeline.data, canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const findStart = (action) => eventList.find(({event}) => event.action === action)?.start ?? Infinity;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const rememberStart = findStart("remember"), nameStart = rememberStart + 0.8 * SHEET_SECONDS, yearsStart = nameStart + NAME_SECONDS, yearsEnd = yearsStart + YEARS_SECONDS;
+    const leaveStart = Math.max(findStart("leave"), yearsEnd + READ_SECONDS);                       // never before the years have been read
+    const lineList = [{id: "name", text: data.name, high: 0.034, field: "name"}, {id: "years", text: data.born ? `${data.born} – ${data.died}` : String(data.died), high: 0.026, field: "died"}];
+    const stepList = [{view: "sheet", start: rememberStart, seconds: SHEET_SECONDS}, {view: "room", start: leaveStart, seconds: LEAVE_SECONDS}].filter(({start}) => start < Infinity);
+    const recital = await openRecital({canvas, width, height, isQuick: isQuickView(timeline), lineList,
+                                       photo: {src: data.src, faceList: (data.photo_faces || []).find((one) => one.src === data.src)?.faces || [], photoTall: 0.45}});
+    const findState = (moment) => ({way: findWay("face", stepList, moment), drift: share(moment, 0, sceneEnd),
+                                    shown: {name: share(moment, nameStart, yearsStart), years: share(moment, yearsStart, yearsEnd)}});
+    const placeTexts = addHallTexts({kit, parent: document.getElementById("texts"), hall: recital, textList: lineList});
+    kit.markField(canvas, "src", "src");
+    kit.onSeek((time) => {
+      recital.draw(time, findState);
+      const {shown, way} = findState(time), isAtSheet = way[1] === "sheet" && way[2] > 0.99;
+      placeTexts((id) => shown[id] > 0.97 && isAtSheet);
+      window.recitalState = {time, way, shown, faceBoxes: recital.listFaceBoxes(), couple: recital.findCouple()};
+    });
+    eventList.forEach(({event, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, event.action === "remember" ? yearsEnd + 0.15 : start + LEAVE_SECONDS + 0.15)));
+  });
+</script>
+</body>
+</html>

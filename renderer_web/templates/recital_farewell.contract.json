@@ -1,0 +1,39 @@
+{
+  "template": "recital_farewell",
+  "hint": "A death in the front row look: the name and the years on the programme, and the front seats kept",
+  "use_for": "the moment the voice tells that the musician the video is about died, in the front row look: the camera is close on the photo on a recital's programme; at `remember` it draws back to the whole sheet, and the name and the years are printed under the photo; at `leave` it goes on back over the room, where the hat and the red handbag of the couple lie on the front row. Tall video only, once in a video. Needs one photo of the person as the request's picture (`resource:<file>`), a calm portrait. Other light looks have `hall_farewell`, `cell_farewell`, `sheet_farewell`, `march_farewell`, `memorial_fade`, dark ones `memorial_photo`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 16},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "name", "died"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A calm portrait",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a calm portrait at least 700 px wide; the programme shows it in black and white with the face whole"
+      },
+      "name": {"title": "The name", "type": "string", "maxLength": 22, "hint": "For example Anna Berg", "description": "the person's name as the video calls them"},
+      "born": {"title": "Year of birth", "type": "integer", "minimum": 1000, "maximum": 2100, "less_than": "died", "description": "the year the person was born; give it only when the video has said it (a year on the screen is a year the voice says)"},
+      "died": {"title": "Year of death", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person died, as the video says it"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "remember": {"hint": "The name and the years are printed under the photo", "targets": "none", "does": "the camera goes from the face back to the whole sheet in about two seconds, then the name and the years are printed. Put it on the words of the death"},
+    "leave": {"hint": "The camera draws back over the front row", "targets": "none", "does": "the camera goes back over the room to the piano and the couple's two front seats in about three and a half seconds. Put it on the words that say what the person left behind"}
+  },
+  "design_notes": [
+    "Choose a calm portrait a family could put on the funeral card.",
+    "Give the scene at least 8 seconds, and put `leave` at least 5 seconds after `remember`, so the name and the years can be read."
+  ],
+  "example": {
+    "data": {"src": "sample:example-later.jpg", "name": "Ada Example", "born": 1931, "died": 2019},
+    "events": [
+      {"animation": 1, "action": "remember", "targets": []},
+      {"animation": 3, "action": "leave", "targets": [], "at": 0.2}
+    ]
+  }
+}

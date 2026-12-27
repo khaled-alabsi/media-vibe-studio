@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
-import {box} from "./hall_pieces.mjs";
+import {box, loadSurface} from "./hall_pieces.mjs";
 import {loadImage, makeCanvas, noise, toTexture} from "./daylight_room.mjs";
 
 const CHAIR_FILE = "../../assets/recital/painted_wooden_chair_02_1k.gltf", CHAIR_HIGH = 0.88;
@@ -188,14 +188,24 @@ export async function buildRoom(scene) {
   addBooks(scene, bookList);
 }
 
+const WALNUT = "saturate(1.25) hue-rotate(-14deg) brightness(0.42) contrast(1.35)";
+
 // An upright piano of dark polished wood, its lid open: {deskAt} is where a programme stands, `lean` how far it leans back.
-export function buildPiano(scene) {
-  const piano = new THREE.Group(), dark = new THREE.MeshPhysicalMaterial({color: "#3a1d12", roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.18});
+export async function buildPiano(scene) {
+  const piano = new THREE.Group(), dark = await loadSurface("oak", 1.1, {filter: WALNUT, isWood: true, roughness: 0.55, envMapIntensity: 0.8});
   const ivory = paint("#f4eedd", 0.35), ebony = paint("#121110", 0.35), brass = paint("#c59a4d", 0.3, {metalness: 0.9}), felt = paint("#7a2323", 0.95), wide = 1.5;
   scene.add(piano);
   box(piano, dark, [wide, 1.2, 0.34], [0, 0.6, -0.48]);
   box(piano, dark, [wide + 0.06, 0.035, 0.36], [0, 1.22, -0.485]);
-  [-0.5, 0, 0.5].forEach((x) => { box(piano, dark, [0.42, 0.34, 0.012], [x, 0.36, -0.305]); });
+  box(piano, dark, [wide + 0.04, 0.09, 0.4], [0, 0.045, -0.46]);
+  [-0.49, 0, 0.49].forEach((x) => {                                                               // each lower panel stands in a raised frame
+    [[0, 0.2], [0, -0.2]].forEach(([dx, dy]) => box(piano, dark, [0.46, 0.03, 0.025], [x + dx, 0.36 + dy, -0.3]));
+    [-0.215, 0.215].forEach((dx) => box(piano, dark, [0.03, 0.4, 0.025], [x + dx, 0.36, -0.3]));
+  });
+  [-1, 1].forEach((side) => {
+    box(piano, dark, [0.3, 0.02, 0.018], [side * 0.58, 1.17, -0.302]);
+    box(piano, dark, [0.3, 0.02, 0.018], [side * 0.58, 0.99, -0.302]);
+  });
   box(piano, dark, [wide, 0.05, 0.4], [0, 0.655, -0.12]);
   [-1, 1].forEach((side) => {
     box(piano, dark, [0.1, 0.17, 0.4], [side * (wide / 2 - 0.05), 0.745, -0.12]);
@@ -223,26 +233,40 @@ export function buildPiano(scene) {
   // 2. The open lid, the desk for the music, the pedals.
   box(piano, dark, [wide - 0.02, 0.2, 0.02], [0, 0.86, -0.29]).rotation.x = -0.12;
   box(piano, dark, [0.9, 0.025, 0.12], [0, 0.955, -0.24]);
-  [-0.1, 0.1].forEach((x) => { box(piano, brass, [0.05, 0.02, 0.16], [x, 0.07, -0.22]); });
+  [-0.09, 0.09].forEach((x) => {
+    const pedal = new THREE.Mesh(new RoundedBoxGeometry(0.045, 0.014, 0.13, 5, 0.007), brass);
+    pedal.position.set(x, 0.07, -0.21);
+    pedal.rotation.x = 0.12;
+    Object.assign(pedal, {castShadow: true, receiveShadow: true});
+    piano.add(pedal);
+  });
 
   return {deskAt: [0, 0.968, -0.225], lean: -0.14};
 }
 
 export function buildStool(scene, [x, z]) {
-  const dark = new THREE.MeshPhysicalMaterial({color: "#40220f", roughness: 0.4, clearcoat: 0.5}), stool = new THREE.Group();
-  const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.165, 0.045, 48), dark), stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.34, 24), dark);
-  seat.position.y = 0.5;
-  stem.position.y = 0.32;
-  stool.add(seat, stem);
-  for (let k = 0; k < 4; k += 1) {
-    const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.24, 6, 12), dark), turn = k * Math.PI / 2 + 0.5;
-    foot.position.set(0.1 * Math.cos(turn), 0.12, 0.1 * Math.sin(turn));
-    foot.rotation.set(0.62 * Math.sin(turn), 0, -0.62 * Math.cos(turn) * -1);
-    stool.add(foot);
-  }
+  const dark = new THREE.MeshPhysicalMaterial({color: "#4a2814", roughness: 0.42, clearcoat: 0.4}), stool = new THREE.Group(), up = new THREE.Vector3(0, 1, 0);
+  const outline = [[0, 0], [0.155, 0], [0.172, 0.012], [0.176, 0.026], [0.168, 0.04], [0.15, 0.046], [0, 0.04]].map(([r, y]) => new THREE.Vector2(r, y));
+  const seat = new THREE.Mesh(new THREE.LatheGeometry(outline, 64), dark);
+  seat.position.y = 0.48;
+  stool.add(seat);
+  const joinPoints = (from, to, thick, thin) => {                                                 // a round bar from one point to another
+    const [start, end] = [new THREE.Vector3(...from), new THREE.Vector3(...to)], bar = new THREE.Mesh(new THREE.CylinderGeometry(thin, thick, start.distanceTo(end), 20), dark);
+    bar.position.copy(start).lerp(end, 0.5);
+    bar.quaternion.setFromUnitVectors(up, end.sub(start).normalize());
+    stool.add(bar);
+  };
+  const cornerList = [0, 1, 2, 3].map((k) => [Math.cos(k * Math.PI / 2 + 0.6), Math.sin(k * Math.PI / 2 + 0.6)]);
+  cornerList.forEach(([across, along], k) => {
+    const [nextAcross, nextAlong] = cornerList[(k + 1) % 4], high = k % 2 ? 0.2 : 0.16;
+    joinPoints([0.19 * across, 0, 0.19 * along], [0.115 * across, 0.485, 0.115 * along], 0.014, 0.019);
+    joinPoints([0.164 * across, high, 0.164 * along], [0.164 * nextAcross, high, 0.164 * nextAlong], 0.009, 0.009);
+  });
   stool.traverse((part) => { part.castShadow = part.receiveShadow = true; });
   stool.position.set(x, 0, z);
   scene.add(stool);
+
+  return stool;
 }
 
 // The chairs: `placeList` holds {x, z, turn}. Each looks to the piano, as people who sit on it do.
@@ -281,7 +305,7 @@ export function buildHat(colour = "#4a4038", bandColour = "#1f1a18") {
   const crown = new THREE.LatheGeometry(outline.map(([r, y]) => new THREE.Vector2(r, y)), 72), place = crown.attributes.position;
   for (let k = 0; k < place.count; k += 1) {
     const x = place.getX(k), y = place.getY(k), z = place.getZ(k), far = Math.hypot(x, z);
-    const dent = far < 0.09 && y > 0.05 ? 0.035 * Math.exp(-((x / 0.022) ** 2)) * (0.5 + z / 0.18) : 0, brim = far > 0.105 ? 0.9 * (far - 0.105) * ((x / far) ** 2 - 0.35 * (z > 0 ? (z / far) ** 2 : 0)) : 0;
+    const dent = far < 0.09 && y > 0.05 ? 0.035 * Math.exp(-((x / 0.022) ** 2)) * (0.5 + z / 0.18) : 0, brim = far > 0.105 ? 0.22 * (far - 0.105) * ((x / far) ** 2 - 1.3 * (z > 0 ? (z / far) ** 2 : 0)) : 0;
     place.setXYZ(k, x * 0.93, y - dent + brim, z * 1.1);
   }
   crown.computeVertexNormals();

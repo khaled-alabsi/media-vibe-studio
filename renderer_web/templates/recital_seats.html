@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>recital_seats</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #recital { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #ece4d3; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="recital"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // Two seats taken away and given back, seen from the piano: a couple's hat and red handbag lie on the front row, then on two chairs alone at the back
+  // wall while other guests' coats lie on their seats; the pianist's stool is pushed back; then their things are in front again.
+  // data: {}; events: seats, away, stand, back.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {ease, findWay, openRecital, share} from "../kit/recital_kit.mjs";
+
+  const VIEW_DICT = {seats: "front", away: "back", stand: "seen", back: "front"}, SECONDS_DICT = {seats: 2.4, away: 3.0, stand: 1.8, back: 2.4}, SWAP_SECONDS = 0.9, PUSH_SECONDS = 0.55;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const eventList = timeline.events.map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event)})).sort((a, b) => a.start - b.start);
+    const findStart = (action) => eventList.find((one) => one.action === action)?.start ?? Infinity;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const stepList = eventList.map(({action, start}) => ({view: VIEW_DICT[action], start, seconds: SECONDS_DICT[action]}));
+    const recital = await openRecital({canvas, width, height, isQuick: isQuickView(timeline)});
+    const passed = (moment, start, seconds) => (start === Infinity ? 0 : ease(share(moment, start, start + seconds)));
+    const findState = (moment) => ({
+      way: findWay("seen", stepList, moment), drift: share(moment, 0, sceneEnd), stood: passed(moment, findStart("stand") + 0.5, PUSH_SECONDS),
+      away: passed(moment, findStart("away"), SWAP_SECONDS) - passed(moment, findStart("back"), SWAP_SECONDS),
+    });
+    kit.onSeek((time) => {
+      recital.draw(time, findState);
+      window.recitalState = {time, ...findState(time), couple: recital.findCouple()};
+    });
+    eventList.forEach(({event, action, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SECONDS_DICT[action] + 0.1)));
+  });
+</script>
+</body>
+</html>

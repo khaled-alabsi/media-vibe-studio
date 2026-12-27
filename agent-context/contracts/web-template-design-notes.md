@@ -596,6 +596,26 @@
 - The wall shows no award: a sentence that says a prize goes to a scene that shows it. A `foot` says in words what the voice says.
 - Keep the time between `paste` and `title` under about 2 seconds, or the poster stands there without its song.
 
+## `recital_farewell`
+
+- Choose a calm portrait a family could put on the funeral card.
+- Give the scene at least 8 seconds, and put `leave` at least 5 seconds after `remember`, so the name and the years can be read.
+
+## `recital_opening`
+
+- Put `open` at least 2.5 seconds after `name`, or the name is gone before a viewer has read it.
+- The room is no real one: never name a real library or school over it.
+
+## `recital_quote`
+
+- The whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.
+- Up to about 14 words fit: a longer quotation needs another tool.
+
+## `recital_seats`
+
+- Tell the four steps in at least 12 seconds, one sentence to a step: each camera move takes two to three seconds.
+- Never say what somebody was called or how they looked over this scene when no source holds it: the picture shows seats, no people.
+
 ## `record_crate`
 
 - Give every work its own `pull`, on the word of the voice that names it, and only works the voice names.

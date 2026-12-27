@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>recital_opening</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The page draws the letters; the words in #texts are the same ones at the same place, unseen, for the page's checks and for a click in the studio. */
+  #recital { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #ece4d3; }
+  #picture, #texts { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="recital"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // Somebody's face on the printed programme of a recital: the camera draws back to the whole sheet, where the name is printed, then on to the piano it
+  // stands on and over the front row, where a man's hat and a woman's red handbag lie on two chairs.
+  // data: {src, name}; events: name, open.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {addHallTexts} from "../kit/hall_kit.mjs";
+  import {ease, findWay, openRecital, share} from "../kit/recital_kit.mjs";
+
+  const SHEET_SECONDS = 1.6, OPEN_SECONDS = 3.2, NAME_SECONDS = 0.6;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), data = timeline.data, canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const findStart = (action) => eventList.find(({event}) => event.action === action)?.start ?? Infinity;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const nameStart = findStart("name"), openStart = Math.max(findStart("open"), nameStart === Infinity ? 0 : nameStart + SHEET_SECONDS);
+    const stepList = [{view: "sheet", start: nameStart, seconds: SHEET_SECONDS}, {view: "piano", start: openStart, seconds: OPEN_SECONDS}].filter(({start}) => start < Infinity);
+    const recital = await openRecital({canvas, width, height, isQuick: isQuickView(timeline), lineList: [{id: "name", text: data.name, high: 0.034}],
+                                       photo: {src: data.src, faceList: (data.photo_faces || []).find((one) => one.src === data.src)?.faces || [], photoTall: 0.46}});
+    const findState = (moment) => ({way: findWay("face", stepList, moment), drift: share(moment, 0, sceneEnd), shown: {name: share(moment, nameStart + 0.5, nameStart + 0.5 + NAME_SECONDS)}});
+    const placeTexts = addHallTexts({kit, parent: document.getElementById("texts"), hall: recital, textList: [{id: "name", text: data.name, field: "name"}]});
+    kit.markField(canvas, "src", "src");
+    kit.onSeek((time) => {
+      recital.draw(time, findState);
+      const {way, shown} = findState(time), isAtSheet = way[1] === "sheet" && way[2] > 0.99;
+      placeTexts(() => shown.name > 0.97 && isAtSheet);
+      window.recitalState = {time, way, shown, faceBoxes: recital.listFaceBoxes(), couple: recital.findCouple()};
+    });
+    const doneDict = {name: SHEET_SECONDS, open: OPEN_SECONDS};
+    eventList.forEach(({event, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + doneDict[event.action] + 0.05)));
+  });
+</script>
+</body>
+</html>
