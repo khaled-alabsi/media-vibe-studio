@@ -1,11 +1,10 @@
-"""The 3D parts of a series' start intro, rendered with Cycles on a clear ground, in the frame of the video (1080 x 1920).
+"""The 3D parts of the series' start intros, rendered with Cycles in the frame of the video (1080 x 1920).
 
     Blender -b -P parts.py -- name <"STAR TREK"> <name.png>
     Blender -b -P parts.py -- ship <folder> <frame,frame,...>     ship-<frame>.png and ship-<frame>.json (where its engines glow)
-    Blender -b -P parts.py -- door <door.png>                     the stone door with its light
-    Blender -b -P parts.py -- spill <spill.png>                   what the door's light lays on flat sand, to lay over the dunes
 
-The ship and the door are our own design: no shape, emblem or mark of any series.
+It also holds the stone door and its light, which `desert.py` and `../stargate-doorway/render_door.py` build into their
+scenes. The ship and the door are our own design: no shape, emblem or mark of any series.
 """
 
 import json
@@ -24,7 +23,7 @@ LENS_MM, SENSOR_MM = 45.0, 36.0
 FOCAL_PX = LENS_MM / SENSOR_MM * FRAME_HIGH
 FONT = Path(__file__).resolve().parents[2] / "assets/downloaded/fonts/Inter-Bold.ttf"
 NAME_WIDE_PX = 840                                     # 120 px in from each side (constitution rule 8)
-NAME_MIDDLE_Y = {"STAR TREK": 520, "STARGATE": 1385}   # above the planet; over the sand
+NAME_MIDDLE_Y = {"STAR TREK": 520}                     # above the planet
 
 
 def clear_scene():
@@ -493,56 +492,12 @@ def make_portal():
     return material
 
 
-def set_door_light():
-    add_area((0, DOOR_AWAY - 0.2, DOOR_HIGH * 0.47), (0, 0, DOOR_HIGH * 0.2), 2600, (0.70, 0.84, 1.0), DOOR_HALF * 1.9, DOOR_HIGH * 0.95)
-
-
-def render_door(path):
-    scene = clear_scene()
-    add_camera(EYE_HIGH, HORIZON_Y)
-    scene.render.resolution_percentage = 200                              # the camera comes close to it
-    scene.cycles.samples = 64
-    build_door()
-    wide, deep = DOOR_HALF + 0.3, DOOR_AWAY + PORTAL_DEPTH             # set back, so the stones' inner sides show its depth
-    add_solid("light", [(-wide, deep, -0.1), (wide, deep, -0.1), (wide, deep, DOOR_HIGH + 0.3), (-wide, deep, DOOR_HIGH + 0.3)],
-              [(0, 1, 2, 3)], make_portal())
-    set_world((0.015, 0.025, 0.06), 1.0)
-    add_sun((0.9, -0.35, 0.45), 4.0, (0.62, 0.74, 1.0), 0.02)             # the moon from the right
-    add_sun((-0.8, -0.5, 0.15), 0.5, (1.0, 0.75, 0.55), 0.3)              # a last warm edge of the day on the left
-    set_door_light()
-    scene.render.filepath = str(path)
-    bpy.ops.render.render(write_still=True)
-
-
-def render_spill(path):
-    scene = clear_scene()
-    add_camera(EYE_HIGH, HORIZON_Y)
-    scene.cycles.samples = 64
-    scene.render.film_transparent = False
-    scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "None"
-    sand = make_surface("sand", (0.8, 0.8, 0.8), 0.0, 1.0)
-    add_solid("ground", [(-60, 4, 0), (60, 4, 0), (60, 80, 0), (-60, 80, 0)], [(0, 1, 2, 3)], sand)
-    build_door()
-    for thing in bpy.context.scene.objects:
-        if thing.type == "MESH" and thing.name != "ground":
-            thing.visible_camera = False                                   # only their shadows are wanted
-    set_world((0, 0, 0), 0.0)
-    set_door_light()
-    scene.render.filepath = str(path)
-    bpy.ops.render.render(write_still=True)
-
-
 def main():
     what, *rest = sys.argv[sys.argv.index("--") + 1:]
     if what == "name":
         render_name(rest[0], Path(rest[1]).resolve())
     elif what == "ship":
         render_ship(Path(rest[0]).resolve(), [int(frame) for frame in rest[1].split(",")])
-    elif what == "door":
-        render_door(Path(rest[0]).resolve())
-    elif what == "spill":
-        render_spill(Path(rest[0]).resolve())
     else:
         raise SystemExit(f"unknown part {what}")
 

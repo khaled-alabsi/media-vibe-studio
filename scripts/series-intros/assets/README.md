@@ -7,6 +7,13 @@ credits.
 | --- | --- | --- | --- | --- | --- |
 | `saturn.jpg` | Star Trek | Saturn and its rings, the Cassini mosaic PIA06193 | https://science.nasa.gov/photojournal/the-greatest-saturn-portrait-yet | NASA/JPL/Space Science Institute | Public domain |
 | `sky.jpg` | both | A view of the Deep Star Maps 2020 (8k), projected as a camera sees it | https://svs.gsfc.nasa.gov/4851 | NASA/Goddard Space Flight Center Scientific Visualization Studio; Gaia DR2: ESA/Gaia/DPAC | NASA media, credit asked |
-| `dunes.jpg` | Stargate | The Milky Way over the dunes of Great Sand Dunes National Park | https://commons.wikimedia.org/wiki/File:Milky_Way_over_dunes_in_Great_Sand_Dunes_National_Park,_Colorado,_United_States.jpg | NPS/Patrick Myers | Public domain |
+
+Stargate's three textures are downloaded by `../render_intros.mjs` and not kept here:
+
+| File | What it is | Source | Credit | Licence |
+| --- | --- | --- | --- | --- |
+| `coast_sand_01_diff_2k.jpg` | the sand | https://polyhaven.com/a/coast_sand_01 | Rob Tuytel | CC0 |
+| `rock_face_03_diff_2k.jpg` | the door's stone | https://polyhaven.com/a/rock_face_03 | Dario Barresi, Rico Cilliers | CC0 |
+| `eso-milky-way.jpg` | the sky that lights the stones | https://www.eso.org/public/images/eso0932a/ | ESO/S. Brunier | CC BY 4.0 |
 
 The ship, the door and the letters are our own 3D models (`../parts.py`), with no shape or mark of any series.

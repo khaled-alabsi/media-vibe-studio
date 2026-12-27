@@ -188,101 +188,14 @@
     drawName(seconds, 1.15, 520);
   };
 
-  // ---------- Stargate: a stone door stands on real dunes at night, and the camera goes through its light ----------
-  const DOOR_MIDDLE = [W / 2, 800];
-  const drawSand = (target, scale) => drawGrown(target, images.dunes, scale, DOOR_MIDDLE);
-  // the foot of the door stands in the sand: the lit sand, as it was before the door, drifted up against it
-  const drawDrift = (target, lit) => {
-    const random = makeRandom(83);
-    const shape = makeCanvas();
-    shape.context.filter = "blur(5px)";
-    shape.context.beginPath();
-    shape.context.moveTo(150, 1300);
-    for (let x = 150; x <= 930; x += 26) {
-      const pier = Math.min(Math.abs(x - 375), Math.abs(x - 705));
-      const side = Math.min(1, Math.min(x - 150, 930 - x) / 90);
-      shape.context.lineTo(x, 1262 - side * (60 + 16 * Math.exp(-((pier / 70) ** 2)) - random() * 8));
-    }
-    shape.context.lineTo(930, 1300);
-    shape.context.fill();
-    shape.context.filter = "none";
-    shape.context.globalCompositeOperation = "source-in";
-    shape.context.drawImage(lit, 0, 0);
-    target.drawImage(shape.canvas, 0, 0);
-  };
-  const drawDesert = (seconds, through) => {
-    const lit = ease((seconds - 0.7) / 0.5) * (0.96 + 0.04 * Math.sin(seconds * 23));
-    const push = 1 + 0.05 * ease((seconds - 0.5) / 2.0);
-    const sandScale = push * (1 + 0.55 * through);
-    const doorScale = push * (1 + 5.5 * through ** 2);          // the door comes faster than the far dunes
-    drawSand(context, sandScale);
-    // the door's light on the ridges: the photo's own shape, brightened where the light falls
-    const spill = makeCanvas();
-    drawSand(spill.context, sandScale);
-    spill.context.globalCompositeOperation = "multiply";
-    drawGrown(spill.context, images.spill, doorScale, DOOR_MIDDLE);
-    context.save();
-    context.globalCompositeOperation = "lighter";
-    context.globalAlpha = lit;
-    context.filter = "brightness(1.35)";
-    context.drawImage(spill.canvas, 0, 0);
-    context.filter = "none";
-    context.globalCompositeOperation = "screen";
-    context.globalAlpha = 0.16 * lit;
-    drawGrown(context, images.spill, doorScale, DOOR_MIDDLE);
-    context.restore();
-    const ground = makeCanvas();
-    ground.context.drawImage(context.canvas, 0, 0);
-    context.save();
-    drawGrown(context, images.door, doorScale, DOOR_MIDDLE);
-    context.globalCompositeOperation = "lighter";               // the air around the door glows with its light
-    context.globalAlpha = 0.18 * lit;
-    context.filter = "blur(30px)";
-    drawGrown(context, images.door, doorScale, DOOR_MIDDLE);
-    context.restore();
-    if (through < 0.5) drawDrift(context, ground.canvas);
-    context.save();
-    context.globalCompositeOperation = "lighter";
-    glow(context, W / 2, DOOR_MIDDLE[1] + 60, 620, "120,170,255", 0.16 * lit);
-    const random = makeRandom(91);                              // dust in the light
-    for (let mote = 0; mote < 420; mote += 1) {
-      const x = W / 2 + (random() - 0.5) * 900 + Math.sin(seconds * 1.3 + mote) * 8;
-      const y = 560 + random() * 820 - ((seconds * (6 + random() * 22)) % 60);
-      const close = Math.max(0, 1 - Math.hypot((x - W / 2) / 440, (y - 1000) / 520));
-      context.fillStyle = `rgba(210,230,255,${close * close * (0.2 + random() * 0.7) * lit})`;
-      context.beginPath();
-      context.arc(x, y, 0.6 + random() ** 4 * 3, 0, Math.PI * 2);
-      context.fill();
-    }
-    context.restore();
-  };
+  // ---------- Stargate: a low flight over the sand to a door of light, and the name rises out of that light ----------
+  // desert.py renders the flight, the door, the light and the name as one 3D scene with a clear sky
   const drawStargate = (seconds) => {
-    const arrived = ease((seconds - 0.45) / 0.45);
-    const through = clamp((seconds - 2.5) / 0.45) ** 1.6;
-    if (arrived < 1) {
-      drawSky(seconds, ease(seconds / 0.4));
-      drawFlight(seconds, 1);
-    }
-    if (arrived > 0) {
-      context.save();
-      context.globalAlpha = arrived;
-      const desert = makeCanvas();
-      const stage = context.canvas;
-      context.restore();
-      context.save();
-      desert.context.drawImage(stage, 0, 0);                     // keep the space picture while the desert is drawn over it
-      drawDesert(seconds, through);
-      if (arrived < 1) {
-        context.globalAlpha = 1 - arrived;
-        context.drawImage(desert.canvas, 0, 0);
-      }
-      context.restore();
-    }
-    drawName(seconds, 1.15, 1385, 1 - ease((seconds - 2.55) / 0.25));
-    if (through > 0.6) {                                          // inside the light
-      context.fillStyle = `rgba(228,240,255,${ease((through - 0.6) / 0.4)})`;
-      context.fillRect(0, 0, W, H);
-    }
+    context.save();                                              // the night sky, a little brighter than in space
+    context.filter = "brightness(1.45)";
+    drawGrown(context, images.sky, 1.02 + 0.06 * ease(seconds / INTRO_SECONDS), [W / 2, 900]);
+    context.restore();
+    context.drawImage(images[`desert${Math.floor(seconds * FPS + 0.001)}`], 0, 0, W, H);
   };
 
   const INTRO_DICT = {"STAR TREK": drawTrek, "STARGATE": drawStargate};

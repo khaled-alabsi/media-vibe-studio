@@ -3,7 +3,8 @@
 // node scripts/series-intros/render_intros.mjs --name "STAR TREK" --out <folder> [--stills]
 //   without --stills: <folder>/series-intro.mp4, the clip a video opens on.
 //   --stills: only three full size pictures of it, still-a.png, still-b.png and still-c.png, to look at before the clip.
-// The 3D parts (parts.py, Blender with Cycles) are rendered into <folder>/parts once, and again after parts.py changed.
+// The 3D parts (parts.py for Star Trek, desert.py for Stargate, both Blender with Cycles) are rendered into <folder>/parts
+// once, and again after their script changed. Stargate's three textures are downloaded there the first time.
 
 import {execFileSync, spawn} from "node:child_process";
 import {existsSync, statSync} from "node:fs";
@@ -16,6 +17,13 @@ import {parseArgs} from "node:util";
 const FOLDER = path.dirname(fileURLToPath(import.meta.url));
 const {chromium} = createRequire(path.join(FOLDER, "../../package.json"))("playwright");
 const PARTS_SCRIPT = path.join(FOLDER, "parts.py");
+const DESERT_SCRIPT = path.join(FOLDER, "desert.py");
+// the sand and the rock are CC0 (Poly Haven), the sky that lights the stones CC BY 4.0 (ESO/S. Brunier)
+const TEXTURE_DICT = {
+  "coast_sand_01_diff_2k.jpg": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_01/coast_sand_01_diff_2k.jpg",
+  "rock_face_03_diff_2k.jpg": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_diff_2k.jpg",
+  "eso-milky-way.jpg": "https://cdn.eso.org/images/publicationjpg/eso0932a.jpg",
+};
 const FPS = 30;
 const SECONDS = 3.0;                     // the owner: "two or three second max" (INTRO_SECONDS in intros.html)
 const SAMPLE_RATE = 48000;
@@ -67,36 +75,47 @@ function makeWave(name) {
 }
 
 // ---------- the 3D parts ----------
-const isFresh = (file) => existsSync(file) && statSync(file).mtimeMs > statSync(PARTS_SCRIPT).mtimeMs;
+const isFresh = (file, script) => existsSync(file) && statSync(file).mtimeMs > statSync(script).mtimeMs;
+const numbered = (stem, frame) => `${stem}-${String(frame).padStart(3, "0")}`;
 
-function renderPart(...argumentList) {
-  execFileSync("blender", ["-b", "--python-exit-code", "1", "-P", PARTS_SCRIPT, "--", ...argumentList],
+function renderPart(script, ...argumentList) {
+  execFileSync("blender", ["-b", "--python-exit-code", "1", "-P", script, "--", ...argumentList],
                {stdio: ["ignore", "ignore", "inherit"]});
+}
+
+async function fetchTextures(folder) {
+  await mkdir(folder, {recursive: true});
+  for (const [file, address] of Object.entries(TEXTURE_DICT)) {
+    if (existsSync(path.join(folder, file))) continue;
+    const response = await fetch(address, {headers: {"User-Agent": "media-research/1.0 (personal video project)"}});
+    if (!response.ok) throw new Error(`${address} answered ${response.status}`);
+    await writeFile(path.join(folder, file), Buffer.from(await response.arrayBuffer()));
+  }
 }
 
 // makes the parts that are missing and answers what the page loads
 async function makeParts(name, folder, frameList) {
   const asset = (file) => pathToFileURL(path.join(FOLDER, "assets", file)).href;
   const part = (file) => pathToFileURL(path.join(folder, file)).href;
-  const imageDict = {sky: asset("sky.jpg"), name: part("name.png")};
+  const imageDict = {sky: asset("sky.jpg")};
   const glows = {};
-  if (!isFresh(path.join(folder, "name.png"))) renderPart("name", name, path.join(folder, "name.png"));
   if (name === "STAR TREK") {
+    if (!isFresh(path.join(folder, "name.png"), PARTS_SCRIPT)) renderPart(PARTS_SCRIPT, "name", name, path.join(folder, "name.png"));
+    imageDict.name = part("name.png");
     const shipList = frameList.filter((frame) => frame >= SHIP_FROM_FRAME);
-    const missing = shipList.filter((frame) => !isFresh(path.join(folder, `ship-${String(frame).padStart(3, "0")}.png`)));
-    if (missing.length) renderPart("ship", folder, missing.join(","));
+    const missing = shipList.filter((frame) => !isFresh(path.join(folder, `${numbered("ship", frame)}.png`), PARTS_SCRIPT));
+    if (missing.length) renderPart(PARTS_SCRIPT, "ship", folder, missing.join(","));
     for (const frame of shipList) {
-      const number = String(frame).padStart(3, "0");
-      imageDict[`ship${frame}`] = part(`ship-${number}.png`);
-      glows[frame] = JSON.parse(await readFile(path.join(folder, `ship-${number}.json`), "utf-8"));
+      imageDict[`ship${frame}`] = part(`${numbered("ship", frame)}.png`);
+      glows[frame] = JSON.parse(await readFile(path.join(folder, `${numbered("ship", frame)}.json`), "utf-8"));
     }
     imageDict.saturn = asset("saturn.jpg");
   } else {
-    for (const what of ["door", "spill"]) {
-      if (!isFresh(path.join(folder, `${what}.png`))) renderPart(what, path.join(folder, `${what}.png`));
-      imageDict[what] = part(`${what}.png`);
-    }
-    imageDict.dunes = asset("dunes.jpg");
+    const textures = path.join(folder, "textures");
+    await fetchTextures(textures);
+    const missing = frameList.filter((frame) => !isFresh(path.join(folder, `${numbered("desert", frame)}.png`), DESERT_SCRIPT));
+    if (missing.length) renderPart(DESERT_SCRIPT, textures, folder, missing.join(","));
+    for (const frame of frameList) imageDict[`desert${frame}`] = part(`${numbered("desert", frame)}.png`);
   }
 
   return {imageDict, glows};
