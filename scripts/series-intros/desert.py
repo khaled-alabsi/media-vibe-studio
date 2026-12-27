@@ -50,9 +50,10 @@ TURN_LIST = [(0.10, 0.60), (0.80, 1.30), (1.50, 2.00)]      # seconds from and t
 TURN_LEAST_DEGREES = 40                                     # no turn is shorter than this
 FILL_FROM_SECONDS, FILL_SECONDS = 2.05, 0.6                 # the mist brightens after the third stop
 MARK_HALF = 0.4                                             # metres: half a mark's height and width, about half a block
-MARK_WIDE, MARK_DEEP = 0.085, 0.18                          # metres: how wide and how deep one chisel cut is
-MARK_COLOUR, MARK_GLOW, MARK_LIGHT_WATTS, BASE_LIGHT_WATTS = (1.0, 0.74, 0.45), 3.5, 12, 160      # warm white
-MARK_WALL_SHARE = 0.04                                      # how much of the glow the walls of a cut give
+MARK_WIDE, MARK_DEEP = 0.11, 0.13                           # metres: how wide a chisel cut is at the face, and how deep
+MARK_BOTTOM_WIDE, MARK_PROUD = 0.035, 0.2                   # metres: its width at the bottom, and how far the cutter
+MARK_COLOUR, MARK_GLOW, MARK_LIGHT_WATTS, BASE_LIGHT_WATTS = (1.0, 0.52, 0.18), 2.2, 3, 160       # starts before the face
+MARK_WALL_SHARE = 0.08                                      # how much of the glow the slopes of a cut give
 MARK_POOL_WATTS = 140                                       # the light a lit mark throws down onto the sand
 MIST_COLOUR_LIST = [(0.45, (0.96, 0.98, 1.0, 1)), (0.82, (0.70, 0.80, 0.97, 1)), (1.05, (0.36, 0.50, 0.76, 1))]
 MIST_STRENGTH = (1.1, 1.8)                                  # of its thinner and its thicker patches
@@ -179,11 +180,16 @@ def add_mark(shape, angle, face_away, block, wall_material, floor_material):
             first = middle - along_way * (start[0] * MARK_HALF) - out_way * (start[1] * MARK_HALF)
             last = middle - along_way * (end[0] * MARK_HALF) - out_way * (end[1] * MARK_HALF)
             way = (last - first).normalized()
-            aside = way.cross(Vector((0.0, 1.0, 0.0))) * (MARK_WIDE / 2)
-            longer = way * (MARK_WIDE * 0.35)                               # the pieces of one curve run into each other
-            corner_list = [first - longer - aside, first - longer + aside, last + longer + aside, last + longer - aside]
-            point_list = [tuple(corner + Vector((0.0, -0.4, 0.0))) for corner in corner_list]
-            point_list += [tuple(corner + Vector((0.0, MARK_DEEP, 0.0))) for corner in corner_list]
+            aside = way.cross(Vector((0.0, 1.0, 0.0)))
+            longer = way * (MARK_WIDE * 0.2)                                # the pieces of one curve run into each other
+            # a V cut: the sides slope from wider than the mark, before the face, to a narrow bottom
+            half_bottom = MARK_BOTTOM_WIDE / 2
+            half_front = MARK_WIDE / 2 + (MARK_WIDE / 2 - half_bottom) * MARK_PROUD / MARK_DEEP
+            point_list = []
+            for half, away in ((half_front, -MARK_PROUD), (half_bottom, MARK_DEEP)):
+                side = aside * half
+                corner_list = [first - longer - side, first - longer + side, last + longer + side, last + longer - side]
+                point_list += [tuple(corner + Vector((0.0, away, 0.0))) for corner in corner_list]
             face_list = [(3, 2, 1, 0), (4, 5, 6, 7), (1, 5, 4, 0), (2, 6, 5, 1), (3, 7, 6, 2), (0, 4, 7, 3)]    # faces outwards
             cut = parts.add_solid("cutter", point_list, face_list, wall_material)
             cut.data.materials.append(floor_material)
@@ -219,6 +225,7 @@ def add_ring(textures):
     mark's glow and lamp."""
     ring_stone = render_door.make_textured("ring rock", textures, "rock_face_03", STONE_TILE, (0.46, 0.41, 0.35), 0.9, True, True)
     base_stone = render_door.make_textured("base rock", textures, "rock_face_03", STONE_TILE, (0.42, 0.38, 0.33), 0.9, True)
+    mark_stone = render_door.make_textured("mark rock", textures, "rock_face_03", STONE_TILE, (0.40, 0.35, 0.29), 0.95, True, True)
     chance = random.Random(23)
     centre = Vector((0.0, parts.DOOR_AWAY, RING_MIDDLE_HIGH))
     wheel = bpy.data.objects.new("wheel", None)
@@ -242,8 +249,7 @@ def add_ring(textures):
             angle = (start + end) / 2
             mark_angle_list.append(angle)
             face_away = parts.DOOR_AWAY - deep / 2
-            material_list = [parts.make_surface(f"mark {place} {part}", (0.045, 0.035, 0.026), 0.0, 0.95, bump=0.8, grain=30)
-                             for part in ("wall", "floor")]
+            material_list = [mark_stone.copy() for _part in ("wall", "floor")]     # the same rock, darker, as a fresh cut
             strength_list = []
             for material in material_list:
                 shader = next(node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
