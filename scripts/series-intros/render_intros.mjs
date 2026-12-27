@@ -37,20 +37,39 @@ const makeNoise = (seed) => () => {
 };
 const fadeAt = (time, from, attack, decay) => (time < from ? 0 : Math.min(1, (time - from) / attack) * Math.exp(-(time - from) / decay));
 const swell = (time, middle, half) => Math.max(0, 1 - Math.abs(time - middle) / half);
-// a rising rush, the ship or the door passing, a chime as the name stands, and for the door the rush of going through
-const soundAt = (name, time, noise, state) => {
+// Star Trek: a rising rush, the ship passing and a chime as the name stands
+const soundAt = (time, noise, state) => {
   state.low += (0.02 + 0.3 * Math.min(1, time / 1.0) ** 2) * (noise() - state.low);
   const rush = Math.min(1, time / 0.9) * (time < 1.0 ? 1 : Math.exp(-(time - 1.0) / 0.25));
   const chime = [523, 784, 1047].reduce((sum, pitch) => sum + Math.sin(2 * Math.PI * pitch * time), 0) * fadeAt(time, 1.65, 0.02, 0.9);
   const passing = Math.sin(2 * Math.PI * (90 + 70 * time) * time) * swell(time, 1.15, 0.45);
-  const through = name === "STARGATE" ? state.low * swell(time, 2.85, 0.4) * 1.4 : 0;
-  return state.low * rush * 0.9 + chime * 0.09 + passing * 0.22 + through;
+  return state.low * rush * 0.9 + chime * 0.09 + passing * 0.22;
+};
+
+// Stargate's ring: stone grinds while it turns, knocks on stone at each of the three stops with one deep tone, then the
+// light swells and a soft chord stands with the name. The turns are those of TURN_LIST in desert.py.
+const TURN_LIST = [[0.10, 0.60], [0.80, 1.30], [1.50, 2.00]];
+const dialSoundAt = (time, noise, state) => {
+  const white = noise();
+  state.low += 0.06 * (white - state.low);                                  // the body of the grinding
+  state.mid += 0.30 * (white - state.mid);                                  // the grit and the knock's face
+  state.grain += 0.004 * (noise() - state.grain);                           // slow catches of stone on stone
+  const turning = TURN_LIST.reduce((most, [from, to]) => Math.max(most, Math.max(0, Math.min(1, (time - from) / 0.08, (to - time) / 0.06))), 0);
+  const catches = 0.65 + Math.min(1, Math.abs(state.grain) * 14);
+  const grinding = turning * catches * (state.low * 1.5 + (state.mid - state.low) * 0.35 + Math.sin(2 * Math.PI * 47 * time) * 0.14);
+  const knock = TURN_LIST.reduce((sum, [, stop]) => sum
+    + (state.mid * 1.6 + Math.sin(2 * Math.PI * 138 * (time - stop)) * 0.4) * fadeAt(time, stop, 0.003, 0.05)
+    + Math.sin(2 * Math.PI * 62 * (time - stop)) * 0.75 * fadeAt(time, stop, 0.01, 0.28), 0);
+  const light = (state.low * 0.8 + Math.sin(2 * Math.PI * 98 * time) * 0.2 + Math.sin(2 * Math.PI * 147 * time) * 0.12) * swell(time, 2.55, 0.55);
+  const chord = [196, 294, 392].reduce((sum, pitch) => sum + Math.sin(2 * Math.PI * pitch * time), 0) * fadeAt(time, 2.3, 0.15, 0.9);
+
+  return grinding * 0.8 + knock * 0.62 + light * 0.75 + chord * 0.07;
 };
 
 function makeWave(name) {
   const count = Math.round(SECONDS * SAMPLE_RATE);
   const noise = makeNoise(1237);
-  const state = {low: 0};
+  const state = {low: 0, mid: 0, grain: 0};
   const header = Buffer.alloc(44);
   header.write("RIFF", 0);
   header.writeUInt32LE(36 + count * 2, 4);
@@ -67,7 +86,8 @@ function makeWave(name) {
   const samples = Buffer.alloc(count * 2);
   for (let index = 0; index < count; index += 1) {
     const time = index / SAMPLE_RATE;
-    const value = soundAt(name, time, noise, state) * Math.min(1, (SECONDS - time) / 0.3);
+    const heard = name === "STARGATE" ? dialSoundAt(time, noise, state) : soundAt(time, noise, state);
+    const value = heard * Math.min(1, (SECONDS - time) / 0.3);
     samples.writeInt16LE(Math.round(Math.max(-1, Math.min(1, value)) * 32000), index * 2);
   }
 

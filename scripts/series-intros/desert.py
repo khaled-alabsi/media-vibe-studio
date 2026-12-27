@@ -29,7 +29,8 @@ import render_door  # noqa: E402
 import ring_signs  # noqa: E402
 
 NAME, FPS, SAMPLES = "STARGATE", 30, 48
-NAME_WIDE_PX, NAME_FOOT_Y, NAME_TALLER = 840, 1710, 1.5
+NAME_WIDE_PX, NAME_FOOT_Y, NAME_TALLER = 830, 1710, 1.5
+NAME_CLEAR = 0.075                                          # metres the letters' feet stand above the ripples' crests
 NAME_FROM_SECONDS, NAME_UP_SECONDS = 2.25, 0.45             # it stands from about 2.7 s and is held to the end
 FLIGHT_SECONDS = 2.3                                        # then the camera rests
 FLIGHT_BACK, FLIGHT_LOW = 6.0, 0.25                         # metres: where the flight starts behind and below the rest
@@ -59,9 +60,9 @@ MARK_POOL_WATTS = 140                                       # the light a lit ma
 MIST_COLOUR_LIST = [(0.2, (1.0, 0.90, 0.74, 1)), (0.62, (1.0, 0.74, 0.46, 1)), (0.98, (0.95, 0.44, 0.12, 1))]
 # from far back to the front: how far behind the ring's middle a veil stands (metres), the share it hides at its thinnest
 # and thickest patch, the strength of its light there, and the size of its patches (waves a metre)
-VEIL_LIST = [(0.34, (0.80, 0.97), (0.45, 1.05), 0.55), (0.14, (0.0, 0.50), (0.55, 1.1), 0.95),
-             (-0.08, (0.0, 0.32), (0.45, 0.9), 1.6)]
-MIST_CORE = 1.3                                             # how much brighter the far veil is in its middle
+VEIL_LIST = [(0.34, (0.82, 0.98), (0.95, 1.7), 0.55), (0.14, (0.0, 0.50), (1.1, 2.0), 0.95),
+             (-0.08, (0.0, 0.32), (1.0, 1.8), 1.6)]
+MIST_CORE = 3.0                                             # how much brighter each veil is in its middle, which shines
 INNER_LAMPS, INNER_LAMP_WATTS = 16, 16                      # the light on the stones' inner faces
 WARM_WHITE = (1.0, 0.80, 0.56)
 
@@ -384,8 +385,8 @@ def add_mist():
     """The light in the still ring, as veils of lit mist one behind the other. Gives back each veil's brightening value,
     drifting value and sheet."""
 
-    return [add_veil(behind, cover_range, strength_range, waves, MIST_CORE if place == 0 else 0.0)
-            for place, (behind, cover_range, strength_range, waves) in enumerate(VEIL_LIST)]
+    return [add_veil(behind, cover_range, strength_range, waves, MIST_CORE)
+            for behind, cover_range, strength_range, waves in VEIL_LIST]
 
 
 def build_desert(textures):
@@ -396,12 +397,12 @@ def build_desert(textures):
     camera.location = (CAMERA_ASIDE, CAMERA_AHEAD, CAMERA_HIGH)
     camera.rotation_euler = (math.pi / 2, 0.0, math.atan2(CAMERA_ASIDE, parts.DOOR_AWAY - CAMERA_AHEAD))
     sand = render_door.make_textured("sand", textures, "coast_sand_01", SAND_TILE, (0.62, 0.60, 0.62), 0.55, False)
-    near_across = np.arange(-12.0, 7.0 + NEAR_STEP, NEAR_STEP)
-    render_door.add_grid("near", near_across, np.arange(2.0, 16.0 + NEAR_STEP, NEAR_STEP), sand, drifted_sand_height)
+    # one mesh from behind the camera, where the sand flies past from, to the middle ground: two that meet show a crack
+    near_across = np.arange(-16.0, 7.0 + NEAR_STEP, NEAR_STEP)
+    near_away = np.concatenate((np.arange(-6.0, 2.0, 0.03), np.arange(2.0, 16.0 + NEAR_STEP, NEAR_STEP)))
+    render_door.add_grid("near", near_across, near_away, sand, drifted_sand_height)
     render_door.add_grid("middle", np.arange(-22, 20.05, 0.05), np.arange(16.0, 34.05, 0.05), sand, drifted_sand_height)
     render_door.add_grid("far", np.arange(-160, 160.5, 0.5), np.arange(34.0, 230.5, 0.5), sand, drifted_sand_height)
-    # the sand flies past the camera from behind its place of rest too
-    render_door.add_grid("behind", np.arange(-16.0, 7.02, 0.03), np.arange(-6.0, 2.01, 0.03), sand, drifted_sand_height)
     add_milky_way(textures, 0.42)
     parts.add_sun((0.95, 0.1, 0.16), 3.2, (0.55, 0.70, 1.0), 0.02)           # a low moon from the right draws the ripples
     parts.add_sun((0.9, -0.35, 0.45), 1.3, (0.62, 0.74, 1.0), 0.02)          # more moon on the stones' faces
@@ -467,7 +468,7 @@ def add_name(camera):
     text.materials.append(parts.make_surface("letter", (0.80, 0.82, 0.86), 0.45, 0.30, grime=0.25, bump=0.2, grain=18))
     thing.scale = (1, NAME_TALLER, 1)
     thing.rotation_euler = (np.pi / 2, 0, camera.rotation_euler.z)
-    thing.location = rest + yaw @ Vector((0.0, away, -0.02))
+    thing.location = rest + yaw @ Vector((0.0, away, NAME_CLEAR))
     letters = bpy.data.collections.new("letters")
     bpy.context.scene.collection.children.link(letters)
     letters.objects.link(thing)
@@ -504,8 +505,7 @@ def add_front_sand_light(scene):
     """A low moonlight on the near sand alone, raking from the right, so a phone shows its ripples."""
     near_only = bpy.data.collections.new("near sand only")
     scene.collection.children.link(near_only)
-    for ground in ("behind", "near"):
-        near_only.objects.link(bpy.data.objects[ground])
+    near_only.objects.link(bpy.data.objects["near"])
     before = set(scene.collection.objects)
     parts.add_area((5.0, 10.0, 2.2), (-6.0, 10.0, 0.0), FRONT_SAND_WATTS, (0.66, 0.76, 1.0), 3.0, 1.5)
     lamp = next(iter(set(scene.collection.objects) - before))
@@ -541,7 +541,7 @@ def add_fill_lamps(scene):
         lamp_list.append(path)
     far_only = bpy.data.collections.new("sand fill")                        # behind the ring no light falls, which would
     scene.collection.children.link(far_only)                                # draw a dark straight band under the far dunes;
-    for ground in ("behind", "near", "middle", "far"):                      # every ground gets it, so no edge shows
+    for ground in ("near", "middle", "far"):                                # every ground gets it, so no edge shows
         far_only.objects.link(bpy.data.objects[ground])
     before_far = set(scene.collection.objects)
     parts.add_area((0, parts.DOOR_AWAY + 1.0, 10.0), (0, parts.DOOR_AWAY + 3.0, 0.0), FAR_WATTS, (0.62, 0.74, 1.0), 40.0, 8.0)
