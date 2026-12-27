@@ -187,6 +187,12 @@
 - Each beat follows from the one before and turns something: say in its label what it turns, and move `lead` with it.
 - No gore, nothing that hurts badly: a fighter drops to a knee at most.
 
+## `dust_steps`
+
+- The scene's first animation needs an event: `dance` at the word that speaks of her dancing, or `light` or `rise` for the empty stage.
+- Say in the description that the stage is drawn and the dancer is the person's own film.
+- One dance and one curtain in a video at most: full screen photos stand between them.
+
 ## `face_tour`
 
 - Open the photo's file and look at it before you write a box: every face box is read off the picture, never guessed. `x` and `y` are the top left corner of the head, `w` and `h` its width and height, all as shares of the whole photo (0.5 is half way). A head is the hair, the face and the chin, and a face box that holds a neighbour's shoulder or a wall makes the camera zoom on the wrong thing and the card stand beside it.

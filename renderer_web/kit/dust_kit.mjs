@@ -11,7 +11,7 @@ const WIDE = (FLOOR.right - FLOOR.left) * DETAIL, TALL = (FLOOR.front - FLOOR.ba
 export const VIEW_DICT = {
   quote: {angle: 44, from: [0, 2.6, 6.4], to: [0, 0.76, 0]},
   floor: {angle: 40, from: [0, 4.3, 7.2], to: [0, 0.35, 0.5]},
-  close: {angle: 34, from: [0.4, 3.2, 4.4], to: [0.1, 0, 1.2]},
+  light: {angle: 34, from: [0, 3.5, 6.1], to: [0, 0.45, 0.6]},
 };
 const spotOf = (x, z) => [(x - FLOOR.left) * DETAIL, (z - FLOOR.back) * DETAIL];
 
@@ -58,18 +58,29 @@ function paintDust() {
   return canvas;
 }
 
-// One dancer's step: the slim sole of a soft shoe ("flat"), or the small round mark of a foot on its toes with the short drag that leaves it ("toe").
-function pressStep(pen, {x, z, angle = 0, side = 1, size = 1, kind = "flat", seen = 1, soft = 1.6}) {
-  if (seen <= 0) { return; }
-  pen.save();
-  pen.translate(...spotOf(x, z));
-  pen.rotate(angle);
-  pen.scale(size * DETAIL * side, size * DETAIL);
-  pen.globalAlpha = seen;
-  pen.filter = `blur(${soft}px)`;
+// What a dancer's shoe wipes out of the dust, drawn once for each of a few steps, since no two are alike: the slim sole ("flat"), or the tip of a shoe that
+// stands on its toes and slides off ("toe"). The foot presses harder at its ball than at its arch, grains stay under it, and it drags a little dust along.
+const PRINT_SIZE = 0.46, PRINT_DETAIL = 2 * DETAIL, PRINT_KINDS = 7;
+function drawPrint(kind, seed) {
+  const size = Math.round(PRINT_SIZE * PRINT_DETAIL), canvas = makeCanvas(size, size), pen = canvas.getContext("2d"), any = (k) => noise(seed * 37.7 + k), half = PRINT_SIZE / 2;
+  pen.translate(size / 2, size / 2);
+  pen.scale(PRINT_DETAIL, PRINT_DETAIL);
+  pen.filter = "blur(1.6px)";
+  const drag = pen.createLinearGradient(0, 0, 0, half);
+  drag.addColorStop(0, "rgba(0,0,0,0.5)");
+  drag.addColorStop(1, "rgba(0,0,0,0)");
+  for (let k = 0; k < 9; k += 1) {                                                                  // thin wiped lines behind the foot
+    const at = (any(k) - 0.5) * (kind === "toe" ? 0.045 : 0.07), from = kind === "toe" ? 0 : 0.1;
+    pen.fillStyle = drag;
+    pen.fillRect(at, from, 0.002 + 0.005 * any(k + 20), (kind === "toe" ? 0.17 : 0.11) * (0.4 + 0.6 * any(k + 40)));
+  }
   pen.beginPath();
   if (kind === "toe") {
-    pen.ellipse(0, 0, 0.03, 0.036, 0, 0, Math.PI * 2);
+    const wide = 0.024 + 0.008 * any(1);
+    pen.moveTo(-wide, 0);
+    pen.bezierCurveTo(-wide, -0.05, wide * 0.8, -0.052, wide, -0.006);
+    pen.bezierCurveTo(wide * 1.1, 0.03, wide * 0.2, 0.05 + 0.02 * any(2), -wide * 0.4, 0.034);
+    pen.closePath();
   } else {                                                                                          // the sole of a slim shoe
     pen.moveTo(-0.006, -0.17);
     pen.bezierCurveTo(0.03, -0.168, 0.052, -0.12, 0.048, -0.065);
@@ -81,7 +92,33 @@ function pressStep(pen, {x, z, angle = 0, side = 1, size = 1, kind = "flat", see
     pen.bezierCurveTo(-0.048, -0.13, -0.036, -0.17, -0.006, -0.17);
     pen.closePath();
   }
+  const weight = pen.createLinearGradient(0, -0.17, 0, 0.15), arch = 0.35 + 0.3 * any(3);
+  [[0, 0.7], [0.18, 1], [0.42, 0.95], [0.6, arch], [0.72, arch], [0.86, 0.9], [1, 0.75]].forEach(([at, share]) => weight.addColorStop(at, `rgba(0,0,0,${kind === "toe" ? 0.95 : share})`));
+  pen.fillStyle = weight;
   pen.fill();
+  pen.globalCompositeOperation = "destination-out";                                                 // grains and small flakes of dust that stayed
+  for (let k = 0; k < 420; k += 1) {
+    const big = any(k + 900) > 0.93;
+    pen.fillStyle = `rgba(0,0,0,${0.25 + 0.65 * any(k + 300)})`;
+    pen.beginPath();
+    pen.ellipse((any(k + 100) - 0.5) * 0.13, (any(k + 500) - 0.5) * 0.36, (big ? 0.007 : 0.0024) * (0.5 + any(k + 700)), (big ? 0.012 : 0.003) * (0.5 + any(k + 800)), any(k + 60) * 3, 0, Math.PI * 2);
+    pen.fill();
+  }
+
+  return canvas;
+}
+const printDict = {};
+const findPrint = (kind, number) => printDict[`${kind}${number}`] ??= drawPrint(kind, number + (kind === "toe" ? 50 : 1));
+
+function pressStep(pen, {x, z, angle = 0, side = 1, size = 1, kind = "flat", seen = 1}) {
+  if (seen <= 0) { return; }
+  const wide = PRINT_SIZE * size * DETAIL, number = Math.floor(noise(x * 13.1 + z * 7.7) * PRINT_KINDS);
+  pen.save();
+  pen.translate(...spotOf(x, z));
+  pen.rotate(angle + 0.24 * (noise(x * 5.3 + z * 3.1) - 0.5));
+  pen.scale(side, 1);
+  pen.globalAlpha = seen;
+  pen.drawImage(findPrint(kind, number), -wide / 2, -wide / 2, wide, wide);
   pen.restore();
 }
 
@@ -143,7 +180,7 @@ async function hangCurtain(scene, {z = FLOOR.back + 0.32, colour = "#c43a26"} = 
   cloth.material.emissive = new THREE.Color(colour);                                                // the light that comes back from the cloth itself: warm, never the blue of a window
   cloth.material.emissiveIntensity = 0.07;
   cloth.material.emissiveMap = cloth.material.map;
-  cloth.position.set(0, 3.02, z);
+  cloth.position.set(0, 2.94, z);                                                                   // its hem rests on the boards
   Object.assign(cloth, {castShadow: true, receiveShadow: true});
   scene.add(cloth);
 
@@ -185,8 +222,8 @@ export const placeFoot = (foot, {wide}) => ({x: (foot.x - FILM_MIDDLE) * wide, z
 function standFilm(scene, {video, tall = 2.75, track}) {
   const share = video.videoHeight / video.videoWidth, wide = tall / share, high = Math.round(FILM_WIDE * share), print = makeCanvas(FILM_WIDE, high), soft = makeCanvas(FILM_WIDE, high);
   const pen = print.getContext("2d", {willReadFrequently: true}), softPen = soft.getContext("2d", {willReadFrequently: true});
-  const map = toTexture(print, true), figure = new THREE.Mesh(new THREE.PlaneGeometry(wide, tall), new THREE.MeshStandardMaterial({
-    map, emissiveMap: map, color: "#6a665e", emissive: "#fff6e6", emissiveIntensity: 0.72, transparent: true, alphaTest: 0.02, roughness: 1, envMapIntensity: 0.3, side: THREE.DoubleSide}));
+  const edged = makeCanvas(FILM_WIDE, high), edgedPen = edged.getContext("2d"), map = toTexture(edged, true), figure = new THREE.Mesh(new THREE.PlaneGeometry(wide, tall), new THREE.MeshStandardMaterial({
+    map, emissiveMap: map, color: "#6e6a64", emissive: "#fff4e4", emissiveIntensity: 1.05, transparent: true, alphaTest: 0.02, roughness: 1, envMapIntensity: 0.3, side: THREE.DoubleSide}));
   figure.customDepthMaterial = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5});
   const stand = new THREE.Group();                                                                  // turns at the foot, so she leans to the viewer above and keeps her length
   stand.add(figure);
@@ -207,11 +244,15 @@ function standFilm(scene, {video, tall = 2.75, track}) {
       const lifted = dots[k + 1] * gain, round = wideDots[k + 1] * gain, light = 224 * (lifted / 214) ** 2;   // the clip comes with its dark parts lifted: here they go back
       const isNear = Math.abs((k / 4 % FILM_WIDE) / FILM_WIDE - footAt) < 0.28;                        // the film's own haze farther off is not her
       dots[k + 3] = isNear ? 255 * Math.max(clamp((lifted - 86) / 38), clamp((round - 104) / 34)) : 0;   // her dark hair and eyes stay, where light parts of her lie round them
-      dots[k] = Math.min(255, light * 1.02);
-      dots[k + 1] = Math.min(255, light * 0.97);
-      dots[k + 2] = Math.min(255, light * 0.89);
+      const shade = Math.max(light, 150 * (round / 214) ** 2);                                       // no dark line round her where the film fades into its black
+      dots[k] = Math.min(255, shade * 1.02);
+      dots[k + 1] = Math.min(255, shade * 0.96);
+      dots[k + 2] = Math.min(255, shade * 0.87);
     }
     pen.putImageData(picture, 0, 0);
+    edgedPen.globalCompositeOperation = "copy";                                                     // soft edges, as light has them
+    edgedPen.filter = "blur(1.5px)";
+    edgedPen.drawImage(print, 0, 0);
     map.needsUpdate = true;
   }
 
@@ -261,6 +302,7 @@ export async function openStage({canvas, width, height, isQuick = false, cloth =
 
   if (!cloth) { await hangCurtain(scene, hasFrontCurtain ? {colour: "#a8865e"} : {}); }            // behind a curtain that rises hangs a plain grey cloth
   const front = hasFrontCurtain ? await hangCurtain(scene, {z: 2.7}) : null, frontAt = front?.position.y;
+  if (front) { front.castShadow = false; }                                                         // the lamp hangs behind it
   const placeDancer = film ? standFilm(scene, film) : dancer ? await standFigure(scene, dancer) : () => {};
 
   const sun = new THREE.DirectionalLight("#fff0d8", 2.6), aim = new THREE.Vector3(0, 0, 0.8);        // a low light from the side, so each edge in the dust has its shade
@@ -270,17 +312,24 @@ export async function openStage({canvas, width, height, isQuick = false, cloth =
   Object.assign(sun.shadow, {bias: -0.0004, normalBias: 0.02, radius: 3});
   sun.target.position.copy(aim);
   scene.add(sun, sun.target);
-  const lamp = new THREE.SpotLight("#fff6e4", 0, 0, 0.115, 0.22, 0);                                // the follow spot: it goes with the steps, and nobody stands in it
-  scene.add(lamp, lamp.target);
-  function lightPool(pool) {
+  const lamp = new THREE.SpotLight("#fff0d4", 0, 0, 0.15, 0.75, 0), glow = new THREE.PointLight("#ffdcae", 0, 7, 1.6);   // the light on the dancer, and what the lit boards throw back at the curtain
+  lamp.castShadow = true;
+  lamp.shadow.mapSize.set(1024, 1024);
+  Object.assign(lamp.shadow, {bias: -0.0004, normalBias: 0.02, radius: 5});
+  scene.add(lamp, lamp.target, glow);
+  function lightPool(pool) {                                                                        // with the lamp on, the stage round it is as dim as in a theatre
     const {x = 0, z = 0, seen = 0} = pool ?? {};
-    lamp.intensity = 4.6 * seen;
-    lamp.position.set(x - 0.6, 7.5, z + 3.2);
+    lamp.intensity = 6 * seen;
+    lamp.position.set(x - 1.5, 7.5, z + 3.6);
     lamp.target.position.set(x, 0, z);
-    sun.intensity = mix(2.6, 1.05, seen);
-    scene.environmentIntensity = mix(0.6, 0.34, seen);
+    glow.intensity = 1.5 * seen;
+    glow.position.set(x, 0.7, z - 0.4);
+    sun.intensity = mix(2.6, 0.5, seen);
+    scene.environmentIntensity = mix(0.6, 0.2, seen);
   }
 
+  const corner = colourPen.createLinearGradient(0, 0, 0, 1.5 * DETAIL);
+  [[0, "#1c1814"], [0.3, "#3a332b"], [0.5, "#a79f94"], [1, "#ffffff"]].forEach(([at, shade]) => corner.addColorStop(at, shade));
   let shown = "";
   function press({stepList = [], ringList = [], wordList = []}) {
     const key = JSON.stringify([stepList, ringList, wordList]);
@@ -291,17 +340,15 @@ export async function openStage({canvas, width, height, isQuick = false, cloth =
     layerPen.globalCompositeOperation = "destination-out";
     layerPen.fillStyle = "#000";
     layerPen.strokeStyle = "#000";
-    layerPen.globalCompositeOperation = "source-over";                                             // the dust a foot pushes aside lies as a pale rim round its step
-    layerPen.fillStyle = "#fffdf6";
-    stepList.forEach((one) => pressStep(layerPen, {...one, size: (one.size ?? 1) * 1.22, soft: 7, seen: 0.8 * one.seen}));
-    layerPen.globalCompositeOperation = "destination-out";
-    layerPen.fillStyle = "#000";
     ringList.forEach((one) => pressRing(layerPen, one));
     stepList.forEach((one) => pressStep(layerPen, one));
     wordList.forEach((one) => pressWord(layerPen, {font, ...one}));
     colourPen.globalCompositeOperation = "source-over";
     colourPen.drawImage(boards, 0, 0);
     colourPen.drawImage(layer, 0, 0);
+    colourPen.globalCompositeOperation = "multiply";                                               // it is dark where the curtain meets the boards
+    colourPen.fillStyle = corner;
+    colourPen.fillRect(0, 0, WIDE, TALL);
     heightPen.globalCompositeOperation = "source-over";
     heightPen.fillStyle = "#000";
     heightPen.fillRect(0, 0, height2.width, height2.height);

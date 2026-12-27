@@ -934,6 +934,31 @@ Actions:
 {"template":"duel_verdict","header":"Duel verdict","web_data":{"title":"Fast wins","winner":{"src":"sample:example-young-tall.jpg"},"reasons":[{"id":"legs","text":"Kicks reach further"}],"other_title":"In a ring","other":{"src":"sample:example-later-tall.jpg"},"other_text":"Tall wins"},"animations":[{"animation":1,"events":[{"action":"crown","targets":[]},{"action":"reason","targets":["legs"]}]},{"animation":2,"events":[{"action":"turn","targets":[]},{"action":"result","targets":[]}]}]}
 ```
 
+## `dust_steps`
+
+Use for: a moment that tells what stays of somebody whose art lives only while it is done, in the empty light look: on the old boards of a stage a filmed dancer dances in the lamp's light and leaves steps in the dust; she vanishes, the light and the steps stay, and smaller steps of a pupil follow them. Or, with `curtain`, the red curtain rises on the empty stage with its pool of light, for a farewell or a stage without the one it waits for. For a dancer, an actor of the stage, a mime or an acrobat. Tall video only. The dance needs a free film of that very person alone before plain black. The stage is drawn: never say that it is a real one.
+
+`web_data` shape:
+
+```json
+{"properties":{"clip":{"required":["src","track"],"description":"a clip of the person dancing alone and whole before plain black, its dark parts lifted (`ffmpeg -vf \"format=gray,eq=gamma=2.6,hqdn3d=3:2:4:3\"`); the black turns see-through","properties":{"src":{"type":"string","minLength":1,"description":"`resource:<file>`, the clip"},"start":{"type":"number","minimum":0,"description":"the second of the clip at which she begins; 0 without it"},"track":{"type":"array","minItems":1,"maxItems":40,"description":"where the tip of her standing foot is in the clip's picture, in time order, one entry wherever its way bends: the stage keeps that foot on the boards","items":{"required":["second","x","y"],"properties":{"second":{"type":"number","minimum":0},"x":{"type":"number","minimum":0,"maximum":1,"description":"0 is the picture's left edge, 1 its right edge"},"y":{"type":"number","minimum":0,"maximum":1,"description":"0 is the picture's top, 1 its bottom"}}}}}},"curtain":{"type":"boolean","description":"true when the red curtain is shut as the scene begins; a `rise` event lifts it"}}}
+```
+
+Ids:
+
+Actions:
+- `dance` (targets: none): the lamp finds her at the end of her steps and she dances as in the clip, a step in the dust wherever she goes. Put it on the first word that speaks of her dancing
+- `vanish` (targets: none): she fades in about a second and a half; the light and her steps stay. Put it on the word that says she is gone, before her clip ends
+- `settle` (targets: none): the dust settles over her steps, which stay as faint marks. Leave it out when `follow` comes: her steps fade with it
+- `follow` (targets: none): smaller steps come along her way, one after the other, four a second. Put it on the word that names the pupil, after `vanish`
+- `light` (targets: none): a pool of light comes on the empty boards in about a second. Put it on the word that names the light
+- `rise` (targets: none): the red curtain goes up slowly, in about five seconds. Put it on the word that lifts it; it needs `curtain`
+- `near` (targets: none): the camera goes slowly towards the light on the boards, in about six seconds. For the last words of the scene
+
+```json
+{"template":"dust_steps","header":"Dust steps","web_data":{"curtain":true},"animations":[{"animation":1,"events":[{"action":"light","targets":[]},{"action":"rise","targets":[],"at":0.3}]},{"animation":2,"events":[{"action":"near","targets":[]}]}]}
+```
+
 ## `face_off`
 
 Use for: two contenders set against each other on one split screen, each half in its own colour with a huge name, a big score that counts up and a bar of segments (one for every thing tried, filled for every one that worked): two models, two products, two teams; a round banner and a VS badge stand in the middle.

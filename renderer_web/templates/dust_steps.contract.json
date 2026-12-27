@@ -1,0 +1,97 @@
+{
+  "template": "dust_steps",
+  "hint": "A theatre stage under dust: a dancer from an old film dances in the light, goes, and her steps stay; or the curtain rises on an empty light",
+  "use_for": "a moment that tells what stays of somebody whose art lives only while it is done, in the empty light look: on the old boards of a stage a filmed dancer dances in the lamp's light and leaves steps in the dust; she vanishes, the light and the steps stay, and smaller steps of a pupil follow them. Or, with `curtain`, the red curtain rises on the empty stage with its pool of light, for a farewell or a stage without the one it waits for. For a dancer, an actor of the stage, a mime or an acrobat. Tall video only. The dance needs a free film of that very person alone before plain black. The stage is drawn: never say that it is a real one",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 40},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "clip": {
+        "title": "The film of the dancer",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["src", "track"],
+        "description": "a clip of the person dancing alone and whole before plain black, its dark parts lifted (`ffmpeg -vf \"format=gray,eq=gamma=2.6,hqdn3d=3:2:4:3\"`); the black turns see-through",
+        "properties": {
+          "src": {"title": "The clip", "type": "string", "minLength": 1, "media": "recording", "hint": "An .mp4 of the dancer alone before plain black", "prefix_choices": [{"value": "resource:", "title": "A clip you added"}], "description": "`resource:<file>`, the clip"},
+          "start": {"title": "Start second in the clip", "type": "number", "minimum": 0, "description": "the second of the clip at which she begins; 0 without it"},
+          "track": {
+            "title": "Where her standing foot is",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "description": "where the tip of her standing foot is in the clip's picture, in time order, one entry wherever its way bends: the stage keeps that foot on the boards",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["second", "x", "y"],
+              "properties": {
+                "second": {"title": "Second of the clip", "type": "number", "minimum": 0},
+                "x": {"title": "Place across", "type": "number", "minimum": 0, "maximum": 1, "description": "0 is the picture's left edge, 1 its right edge"},
+                "y": {"title": "Place down", "type": "number", "minimum": 0, "maximum": 1, "description": "0 is the picture's top, 1 its bottom"}
+              }
+            }
+          }
+        }
+      },
+      "curtain": {
+        "title": "The stage begins behind its shut curtain",
+        "type": "boolean",
+        "hint": "Leave it out for the dance",
+        "description": "true when the red curtain is shut as the scene begins; a `rise` event lifts it"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "dance": {
+      "hint": "The dancer appears and dances",
+      "targets": "none",
+      "does": "the lamp finds her at the end of her steps and she dances as in the clip, a step in the dust wherever she goes. Put it on the first word that speaks of her dancing"
+    },
+    "vanish": {
+      "hint": "The dancer vanishes",
+      "targets": "none",
+      "does": "she fades in about a second and a half; the light and her steps stay. Put it on the word that says she is gone, before her clip ends"
+    },
+    "settle": {
+      "hint": "Her steps fade",
+      "targets": "none",
+      "does": "the dust settles over her steps, which stay as faint marks. Leave it out when `follow` comes: her steps fade with it"
+    },
+    "follow": {
+      "hint": "Somebody follows her steps",
+      "targets": "none",
+      "does": "smaller steps come along her way, one after the other, four a second. Put it on the word that names the pupil, after `vanish`"
+    },
+    "light": {
+      "hint": "The lamp goes on",
+      "targets": "none",
+      "does": "a pool of light comes on the empty boards in about a second. Put it on the word that names the light"
+    },
+    "rise": {
+      "hint": "The curtain rises",
+      "targets": "none",
+      "does": "the red curtain goes up slowly, in about five seconds. Put it on the word that lifts it; it needs `curtain`"
+    },
+    "near": {
+      "hint": "The camera goes to the light",
+      "targets": "none",
+      "does": "the camera goes slowly towards the light on the boards, in about six seconds. For the last words of the scene"
+    }
+  },
+  "design_notes": [
+    "The scene's first animation needs an event: `dance` at the word that speaks of her dancing, or `light` or `rise` for the empty stage.",
+    "Say in the description that the stage is drawn and the dancer is the person's own film.",
+    "One dance and one curtain in a video at most: full screen photos stand between them."
+  ],
+  "example": {
+    "data": {"curtain": true},
+    "events": [
+      {"animation": 1, "action": "light", "targets": []},
+      {"animation": 1, "action": "rise", "targets": [], "at": 0.3},
+      {"animation": 2, "action": "near", "targets": []}
+    ]
+  }
+}
