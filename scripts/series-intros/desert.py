@@ -203,7 +203,7 @@ def make_sign_material(place, angle, face_away, stone):
     near = work("MULTIPLY", channel.outputs["Green"], front)
     inside = work("MINIMUM", work("MULTIPLY", cut, 2.5), 1.0)
     # 2. the cut: the stone's own colour, darker, and its slopes drawn by the light
-    dark = mix((0.0, 0.0, 0.0, 1), stone_colour, work("SUBTRACT", 1.0, work("MULTIPLY", inside, 0.45)))
+    dark = mix((0.0, 0.0, 0.0, 1), stone_colour, work("SUBTRACT", 1.0, work("MULTIPLY", inside, 0.62)))
     links.new(dark, shader.inputs["Base Color"])
     relief = nodes.new("ShaderNodeBump")
     relief.inputs["Strength"].default_value = 1.0
