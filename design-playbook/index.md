@@ -114,6 +114,7 @@ song, then take or build a design in it.
 | Design | What the viewer sees | First video |
 | --- | --- | --- |
 | [Picture before the chained doors](picture-before-the-chained-doors.md) | A singer's framed picture before a white marble concert hall whose doors are chained shut, then under the open sky, and at last on the stage inside | Marian Anderson |
+| [Two seats of the front row](two-seats-of-the-front-row.md) | A small-town recital room with a piano, where a man's hat and a woman's red bag are taken from the front row to the back and come to the front again | Nina Simone |
 
 ### Quotation videos
 

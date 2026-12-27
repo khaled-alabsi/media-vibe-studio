@@ -3,14 +3,15 @@
 Fits: a short biography of one singer or band, told by a narrator over photos, as a tall YouTube Short of up to three
 minutes. An actor has `who-is-actor`, a place `who-is-place`.
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: eight, each a design of its own
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: nine, each a design of its own
 (`agent-context/tastes/who-is-singer/`), `stage-and-records`, the look this file describes; `concert-poster`, printed
 concert posters in daylight colours; `sound-picture`, photos in the shapes of sound (columns, rings, a plucked string,
 a wave); `street-march`, photos and words on signs carried past a brick wall in a peaceful march, for an activist;
 `sheet-music`, a sheet of music on which hidden handwriting comes up, for a singer with a secret; `cell-wall`, the
-singer's picture taped to the wall of a prison cell and words scratched under it, for one who stood by the forgotten; and `open-hall`,
-the singer's picture before the chained doors of a marble concert hall that stand open at the end, for one who was shut out.
-The eighth, `sea-and-daylight`, photos on a beach with footprints and words pressed into sand, is not offered by `mvs pick-design`: no
+singer's picture taped to the wall of a prison cell and words scratched under it, for one who stood by the forgotten; `open-hall`,
+the singer's picture before the chained doors of a marble concert hall that stand open at the end, for one who was shut out; and `front-row`,
+two seats of a small recital room that are taken away and given back, for one who stood up for their family.
+The ninth, `sea-and-daylight`, photos on a beach with footprints and words pressed into sand, is not offered by `mvs pick-design`: no
 video in it was accepted yet.
 All but `stage-and-records` have their own tools for the opening, the quote and the death, and some for the life and the songs.
 A project with no taste is made as this file says.
