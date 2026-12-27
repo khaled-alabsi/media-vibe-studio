@@ -9,12 +9,13 @@ holds what is new in it: light that beats like a heart, for a song that is nearl
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Heartbeat One Eighty | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Heartbeat One Eighty, long video | 3:01, 1920 x 1080 | https://www.youtube.com/watch?v=Mfvyt11bEtU |
+| Heartbeat One Eighty, Short | 3:00, 1080 x 1920 | https://www.youtube.com/watch?v=O-VIMv1N9i0 |
 
 ## Inspiration
 
 - **The title of the song:** a heart that beats 180 times a minute. The lights turn from white to red with each beat, as a heart fills. No heart is shown.
-- **Few words:** "Let it go" and "Alive, alive". So one exercise carries the film, and she lies down once and gets up again.
+- **Few words:** "Let it go" and "Alive, alive". So one exercise carries the film, and she sits down by the wall once and goes on.
 - **Heavy ropes:** an exercise whose movement is a wave, as a sound is.
 
 ## What it needs
@@ -33,9 +34,9 @@ holds what is new in it: light that beats like a heart, for a song that is nearl
 1. **Draw the tunnel of light frames from its middle,** so that they get smaller towards one point. Draw it once white and once red.
 2. **Tell the kit where the frames begin and end and how fast they get smaller** (`depth`), so that each frame gets a sound of its own.
 3. **Draw the hall with tubes on its walls** the same way. There the red climbs up the tubes.
-4. **Draw the athlete and her moments:** portrait, the ropes from the front, the ropes from the side, a sprint, flat on the floor, a shout.
+4. **Draw the athlete and her moments:** portrait, the ropes from the front, the ropes from the side, a sprint, sitting by the wall, a shout.
 5. **Film the ropes with both of her hands on them the whole time,** and look at every fourth frame: a rope must run from her hand to the floor in each of them.
-6. **Lay the quiet part out as one breath:** she lies on the floor, her chest rises, her eyes open, and she runs.
+6. **Lay the quiet part out as one breath:** she sits by the wall with closed eyes, opens them, closes both fists, and runs.
 
 ## How it follows the sound
 
@@ -44,7 +45,18 @@ holds what is new in it: light that beats like a heart, for a song that is nearl
 | Beat | the ropes hit the floor |
 | Low to high sounds | the frames of light, from the near ones to the far ones, and the tubes on the walls |
 | Drop | the light blows out the picture, and all lamps burn red for a second |
-| "Alive, alive" | she lies on the floor and breathes, then her eyes open |
+| "Alive, alive" | she sits by the wall and breathes, then her eyes open |
+
+## Values that worked
+
+- **The ropes from the front:** the whole swing of both arms lasts 2.08 seconds of the clip and fills four beats, `[[0, 0.87], [4, 2.95]]`.
+- **The ropes from the side:** her far arm pulls every 0.42 seconds of the clip, once on each beat, `[[0, 1.7], [6, 4.2]]`.
+- **Shots:** every four beats in the loud parts, every eight in the low ones, and every two at the very end.
+- **Red light:** all lamps burn red for about a second after the first beat of each great moment, then go back to white.
+
+## What to do differently next time
+
+- Show the shout inside a training scene. Here it is a scene of its own.
 
 ## Where its files are
 
