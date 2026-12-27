@@ -120,8 +120,8 @@ function pressWord(pen, {text, x, z, size, long = 2.2, font, seen = 1}) {
 }
 
 // ---------- the stage ----------
-// The closed curtain at the back of the stage, in heavy folds down to the boards.
-function hangCurtain(scene) {
+// A curtain in heavy folds down to the boards: at the back of the stage, or before it, where it can rise. Returns its cloth.
+function hangCurtain(scene, {z = FLOOR.back + 0.32, colour = "#b8402f"} = {}) {
   const shape = new THREE.PlaneGeometry(9, 6, 900, 24), place = shape.getAttribute("position"), shadeList = [];
   for (let k = 0; k < place.count; k += 1) {
     const x = place.getX(k), low = 0.5 - place.getY(k) / 6, fold = Math.sin(x * 15 + 1.1 * Math.sin(x * 2.3) + 0.25 * Math.sin(low * 5 + x)), crease = 0.3 * Math.sin(x * 38 + 2 * Math.sin(x * 3.1));
@@ -131,10 +131,12 @@ function hangCurtain(scene) {
   }
   shape.setAttribute("color", new THREE.Float32BufferAttribute(shadeList, 3));
   shape.computeVertexNormals();
-  const cloth = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({color: "#b8402f", vertexColors: true, roughness: 0.95, envMapIntensity: 0.3, side: THREE.DoubleSide}));
-  cloth.position.set(0, 3.02, FLOOR.back + 0.32);
+  const cloth = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({color: colour, vertexColors: true, roughness: 0.95, envMapIntensity: 0.3, side: THREE.DoubleSide}));
+  cloth.position.set(0, 3.02, z);
   Object.assign(cloth, {castShadow: true, receiveShadow: true});
   scene.add(cloth);
+
+  return cloth;
 }
 
 // The dancer: her photo, cut out, standing on the boards as tall as in life. `foot` says where in the cut-out her standing foot is (shares of the picture).
@@ -158,7 +160,7 @@ async function standFigure(scene, {src, tall = 1.75, foot = {x: 0.5, y: 0.985}})
   };
 }
 
-export async function openStage({canvas, width, height, isQuick = false, cloth = null, dancer = null, font = "serif"}) {
+export async function openStage({canvas, width, height, isQuick = false, cloth = null, dancer = null, hasFrontCurtain = false, font = "serif"}) {
   const renderer = openRenderer(canvas, width, height), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(44, width / height, 0.3, 60);
   const sky = await new HDRLoader().setDataType(THREE.FloatType).loadAsync("../../assets/book/reading-room.hdr");
   sky.mapping = THREE.EquirectangularReflectionMapping;
@@ -189,7 +191,8 @@ export async function openStage({canvas, width, height, isQuick = false, cloth =
       new THREE.Vector3(-CLOTH.wide / 2 + (u * image.naturalWidth - left) / cutWide * CLOTH.wide, CLOTH.tall + 0.03 - (v * image.naturalHeight - top) / cutHigh * CLOTH.tall, FLOOR.back + 0.12)));
   }
 
-  if (!cloth) { hangCurtain(scene); }
+  if (!cloth) { hangCurtain(scene, hasFrontCurtain ? {colour: "#8d8172"} : {}); }                  // behind a curtain that rises hangs a plain grey cloth
+  const front = hasFrontCurtain ? hangCurtain(scene, {z: 2.7}) : null, frontAt = front?.position.y;
   const placeDancer = dancer ? await standFigure(scene, dancer) : () => {};
 
   const sun = new THREE.DirectionalLight("#fff0d8", 2.6), aim = new THREE.Vector3(0, 0, 0.8);        // a low light from the side, so each edge in the dust has its shade
@@ -255,6 +258,7 @@ export async function openStage({canvas, width, height, isQuick = false, cloth =
       lightPool(state.pool);
       placeCamera(state);
       placeDancer(state.dancer ?? {}, camera);
+      if (front) { front.position.y = frontAt + 5 * (state.lifted ?? 0); }
       gatherer.start();
       for (let k = 0; k < count; k += 1) {
         const turn = k * 2.39996, ring = 0.6 * Math.sqrt((k + 0.5) / count);
