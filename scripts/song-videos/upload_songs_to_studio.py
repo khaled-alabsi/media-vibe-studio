@@ -8,6 +8,7 @@ Usage, from the program folder:
       While one goes up, the PC marks the long video that comes next. A video that fails is named and left for the next run; after
       3 failures one after the other, or at YouTube's first refusal, the uploads end. Then the raw copies go to the home share
       server, which takes longer than the uploads. The last line is ROW ENDED with the counts.
+      With --songs one-more-rep,nobody-claps only these songs go up, in this order; with --public too, each is public at once.
   .venv/bin/python scripts/song-videos/upload_songs_to_studio.py copies
       Stores only the raw copies that an earlier run left.
 Only one row runs at a time. The two shell scripts beside this file do each upload; run this again on the next day to go on.
@@ -68,6 +69,17 @@ def list_missing_videos(accepted_text: str,
     return missing_list
 
 
+def pick_songs(missing_list: list[dict],
+               song_name_list: list[str]) -> list[dict]:
+    """Give me only the videos of these songs, in the order the songs are named here."""
+
+    finished_list = [name for name in song_name_list if name not in {video["song"] for video in missing_list}]
+    if finished_list:                                   # up already in an earlier try of the same row, or misspelled
+        print(f"NOTHING LEFT of {', '.join(finished_list)}", flush=True)
+
+    return [video for name in song_name_list for video in missing_list if video["song"] == name]
+
+
 def _read_missing_videos(left_out_list: list[str]) -> list[dict]:
     """Give me the videos still to come, read from the lists as they are now."""
 
@@ -115,10 +127,11 @@ def _remember_upload(video: dict,
     add_raw_copies(path_list=[raw_path])
 
 
-def upload_row(missing_list: list[dict]) -> tuple[int, int, bool]:
+def upload_row(missing_list: list[dict],
+               is_public_now: bool = False) -> tuple[int, int, bool]:
     """Upload the videos one after the other, and give me how many went up, how many failed, and whether YouTube refused."""
 
-    environment = {**os.environ, "RAW_COPY": "later"}
+    environment = {**os.environ, "RAW_COPY": "later", "PUBLIC_NOW": "yes" if is_public_now else "no"}
     marker = None
     uploaded_count = failed_count = failures_in_a_row = 0
     for place, video in enumerate(missing_list):
@@ -186,7 +199,11 @@ def main() -> None:
     parser.add_argument("--leave-out", default="", help="songs whose finished video is being drawn again, joined by commas")
     parser.add_argument("--count", type=int, help="at most so many videos (default: all)")
     parser.add_argument("--shape", choices=["long", "short"], help="only the long videos or only the Shorts (default: both)")
+    parser.add_argument("--songs", default="", help="only these songs, joined by commas, in this order (default: all)")
+    parser.add_argument("--public", action="store_true", help="public at once instead of on the next free song day; it needs --songs")
     options = parser.parse_args()
+    if options.public and not options.songs:
+        parser.error("--public needs --songs: only the videos the owner asked for go public at once")
 
     if options.action == "list":
         for video in _read_missing_videos(left_out_list=options.leave_out.split(",")):
@@ -202,9 +219,12 @@ def main() -> None:
         is_refused = False
         if options.action == "upload":
             missing_list = [video for video in _read_missing_videos(left_out_list=options.leave_out.split(","))
-                            if options.shape in (None, video["shape"])][:options.count]
+                            if options.shape in (None, video["shape"])]
+            if options.songs:
+                missing_list = pick_songs(missing_list=missing_list, song_name_list=options.songs.split(","))
+            missing_list = missing_list[:options.count]
             print(f"{len(missing_list)} videos to upload", flush=True)
-            uploaded_count, failed_count, is_refused = upload_row(missing_list=missing_list)
+            uploaded_count, failed_count, is_refused = upload_row(missing_list=missing_list, is_public_now=options.public)
             refusal_note = "YouTube refuses more today" if is_refused else "YouTube refused none"
             print(f"UPLOADS ENDED: {uploaded_count} up, {failed_count} failed, {refusal_note}", flush=True)
         left_count = store_raw_copies()
