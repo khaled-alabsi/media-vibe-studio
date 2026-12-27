@@ -90,6 +90,19 @@ def test_a_line_that_nothing_leads_to_stops_the_voice_defect():
     harness.check("the last hearing is the one that holds", list_for(heard_text) == [], str(list_for(heard_text)))
 
 
+def test_a_hearing_that_writes_the_lines_out_is_read_defect():
+    # Defect: a checker wrote each row as the concept asks, with the whole line in its first column, and the build said that no line was heard.
+    # Fix: a row opens with the line's number, alone or before the line itself.
+    script = "## Scene 1: the farm\n\n1. A saw cut Jack. (E2)\n2. In 1950 he left. (E3) · goes_on: \"Jack\"\n"
+    row_text = "## Last hearing\n\n| Line | What leads here | Follows |\n|---|---|---|\n| 1. A saw cut Jack. | the opening | yes |\n"
+    heard_list = _list_refusals(_write_step_files(STEPS_BEFORE_THE_VOICE, f"Rules broken: 0\n\n{row_text}| 2. In 1950 he left. | why | yes |\n", script),
+                                is_voice_only=True)
+    harness.check("both lines are heard", heard_list == [], str(heard_list))
+    jump_list = _list_refusals(_write_step_files(STEPS_BEFORE_THE_VOICE, f"Rules broken: 0\n\n{row_text}| 2. In 1950 he left. | nothing | no |\n", script),
+                               is_voice_only=True)
+    harness.check("a jump is still named", len(jump_list) == 1 and "leads to line(s) 2" in jump_list[0], str(jump_list))
+
+
 def test_an_empty_file_is_a_skipped_step():
     project_dir = _write_step_files(STEPS_BEFORE_THE_VOICE)
     (project_dir / "flow" / "rank-events.md").write_text(" \n", encoding="utf-8")
