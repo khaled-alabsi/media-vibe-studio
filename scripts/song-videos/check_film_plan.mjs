@@ -1,14 +1,15 @@
 // Tests the plan of a sport film before any picture of it exists: which shot stands from when to when, and what would look wrong.
 // node scripts/song-videos/check_film_plan.mjs <mvs-sp folder> <effect> [<effect> ...] [--shots]
 // The song is taken as even beats at the pace the film's own text names ("It has 145 beats a minute"). It names a shot that comes twice in a row, a photo or a
-// clip that stands too long, a clip that ends before its shot, and a place that no shot shows. Once the film's pictures are packed, it names each picture or
+// clip that stands too long, a portrait that stands still for more than 2 seconds, a clip that ends before its shot, and a place that no shot shows. Once the film's pictures are packed, it names each picture or
 // clip a shot asks for that is not among them. `--shots` prints every shot.
 import {existsSync, readFileSync} from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
 
 const LONGEST_SHOT = 10;       // seconds; the constitution, rule 18: "One picture held unchanged for more than about 10 seconds"
-const CLIP_SECONDS = 4.83;     // what is left of a five second clip once `keep` took its first four frames away
+const LONGEST_STILL_FACE = 2;  // seconds; the style sport-film.md: "A portrait that stands still for longer than 2 seconds" shows a filmed face instead
+const CLIP_SECONDS = 4.83;    // what is left of a five second clip once `keep` took its first four frames away
 
 const [folder, ...wordList] = process.argv.slice(2);
 const effectList = wordList.filter((word) => !word.startsWith("--")), areShotsShown = wordList.includes("--shots");
@@ -52,7 +53,9 @@ for (const effect of effectList) {
     const next = shotDict[cutList[number + 1]?.name], goesOn = shot.play?.path && shot.play.path.at(-1)[1] === next?.play?.path?.[0][1];
     if (shot.scene && shot.scene === next?.scene && !goesOn && cutList[number + 1].name !== name) faultList.push(`${at}: the next shot is the same clip`);
     if (long > LONGEST_SHOT) faultList.push(`${at}: stands for ${long.toFixed(1)} s`);
-    if (shot.play?.speed && (shot.play.from ?? 0) + long * shot.play.speed > CLIP_SECONDS) faultList.push(`${at}: the clip ends ${((shot.play.from ?? 0) + long * shot.play.speed - CLIP_SECONDS).toFixed(1)} s too early`);
+    // every film names its portrait "hero"; as a photo it may only flash by
+    if (/hero$/.test(shot.place ?? "") && long > LONGEST_STILL_FACE) faultList.push(`${at}: the portrait stands still for ${long.toFixed(1)} s, show the filmed face`);
+    if (shot.play?.speed &&(shot.play.from ?? 0) + long * shot.play.speed > CLIP_SECONDS) faultList.push(`${at}: the clip ends ${((shot.play.from ?? 0) + long * shot.play.speed - CLIP_SECONDS).toFixed(1)} s too early`);
   });
   for (const name of Object.keys(shotDict)) if (!cutList.some((cut) => cut.name === name)) faultList.push(`${name}: no moment of the song shows it`);
   const unpackedList = await findUnpacked(effect, shotDict);
