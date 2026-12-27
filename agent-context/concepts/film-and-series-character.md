@@ -40,6 +40,25 @@ character has a story, and the actor's life is told in no more than one or two s
 - The music is our own, made new for each video, and never the work's. A clip of the work plays without its sound.
 - One narrator, in English. No character gets a voice, and no actor's voice is imitated.
 
+## The character carries the video
+
+The owner, of two videos of under 2:30 that each retold one episode or film: "Why too much is cut out / The video is only 2 min / It
+focuses more on the story then the characters / There are no propor introduction".
+
+- **Tell who the character is.** At the end a viewer who never saw the work describes the character as somebody they know: what they are
+  like, how they act and speak, what they want, what they are afraid of, whom they love and whom they fight.
+- **The story serves the character.** Start from a side of the character ("he protects people nobody else would"), then tell the moment
+  that shows it, in one to three lines, and go back to the character. Never tell an episode or a film from its beginning to its end.
+  The lines that tell what happens in the work are at most a third of all spoken lines. The defining moment alone may take four to six.
+  ❌ "Mara finds a stowaway. The captain wants to put him off the ship. She asks for a vote. The crew votes for the boy." ✅ "Mara cannot
+  leave anybody behind. When a stowaway is found, she gives him her own bunk. That is what we love about her: she never asks first what it
+  will cost her."
+- **Use the whole Short.** The narration lasts 160 to 172 seconds, about 345 to 370 words in 26 to 30 lines. Fill it with more of the
+  character: another side, another bond, a second moment, a habit, what the actor said about the part. Never fill it with more of the
+  plot, and never say one thing in more words. When the note holds too little of the character for that, search on.
+- **Leave out nothing a viewer must know to understand the character.** What does not fit goes into the next part ("A character in several
+  parts"), and stands in its plan.
+
 ## The start intro
 
 The owner: "I want a start intro like two or three second max that presents the topic ... animated like ... big film
@@ -71,20 +90,29 @@ The intro counts in the video's length. "The first picture" and "the first words
 
 A style keeps these parts, in this order, and gives each its length.
 
-1. **Opening**: what this character is known for, and in one sentence what makes them great, over their picture. Never
-   a question that asks who. The first picture is a real free photo (constitution rule 27), which for a character is a
-   photo of the actor in their own clothes; the narrator names the actor and the part as it shows.
-2. **The character**: who they are in the work: their place, their job, where they come from, what they want. Where
-   the versions of a work differ about them, tell the difference from the sources, never from a guess. When several
+1. **The introduction** (about 35 seconds, 5 to 8 lines), so that somebody who never heard of the work meets the character properly. It
+   says, in this order, each in words of its own:
+   - the character's name and what they are known for, in the first words. Never a question that asks who;
+   - the work: whether it is a film or a series, from when, and in one sentence what it is about;
+   - the actor who plays the character;
+   - who the character is in it: their job, their place among the people there, where they come from;
+   - what kind of person they are: two or three traits a friend would name ("calm, strict, and shy with children").
+
+   No event of the story stands before all of this is said. A second or later part says it again, shorter and in new words. The first
+   picture is a real free photo (constitution rule 27), which for a character is a photo of the actor in their own clothes; the narrator
+   names the actor and the part as it shows.
+2. **How they are**: how they act and speak, what they want, what they believe, what they fear or carry with them, and a habit or a small
+   thing a viewer remembers them by. Give each a line of its own with what shows it. Where the versions of a work differ about them, tell
+   the difference from the sources, never from a guess. When several
    actors played them, say in one sentence that the part passed on, in the order of the versions, and show each actor's
    free photo at the word that names them; the opening shows the actor who played the part longest.
-3. **What is great about them**: two or three strong points, each with the moment of the story that shows it. Say them
+3. **What is great about them**: two or three strong points, each with the short moment that shows it. Say them
    as our own view, in our own words ("what makes him great is ..."): the research holds who else says so, and the video
    names nobody. Each point rests on a view the research found.
-4. **Their place among the others**: at least one other character, and what stands between the two: love, hate,
-   command, loyalty, a debt. Show both.
+4. **Their place among the others**: two other characters or more when the note holds them, and what stands between them: love, hate,
+   command, loyalty, a debt. Show both sides of each bond.
 5. **The moment that shows who they are**: one turn of the story, told in the narrator's words, after the spoiler
-   screen.
+   screen, in four to six lines: what they had to choose, what they did, and what that says about them.
 6. **What people hold against them**: the criticism of the character or the writing, summed up in one or two points,
    more only when the length holds them. Say whose criticism it is in general words the sources carry ("many viewers",
    or the critic's name), and state it fairly and in full before you answer it.
@@ -106,8 +134,10 @@ two".
 - A character with much to discuss gets two or more videos, each within the style's length. The story step decides how
   many and, before the first script, which events and which points stand in which part. Write the number as `parts`
   into the character's entry of the style's list.
-- Each part makes sense to somebody who sees only that one: it opens on the character and who they are in one sentence,
-  in new words, and has its own spoiler screen. It says no fact another part says (constitution rule 35) and uses
+- Divide a character by sides of their nature or by times of their life, never by episodes: each part says a whole thing about who they
+  are ("the man who guards others", "the man alone").
+- Each part makes sense to somebody who sees only that one: it introduces the character ("The introduction") in new words, and has its own
+  spoiler screen. Beyond that introduction it says no fact another part says (constitution rule 35) and uses
   pictures of its own (rule 28).
 - Every part has its own closing question in its last scene. In each part but the last, the very last words after that
   question say that the story goes on in part two (or three), and "To be continued in part 2" stands on the picture
@@ -160,6 +190,13 @@ picture out.
   `## Who the character is`, `## Events` (one section per event of the character's story, `## E1: season 1, <episode>:
   <what happens>`, in the order the work tells them), `## Other characters` (each bond, with the episodes that show it),
   `## Making of the part` (casting and writing, from the makers' and actors' own words), `## Praise` and `## Criticism`.
+- **`## Who the character is` is the heart of the note**, longer than any event. Give it a line with a source and the moment that shows it
+  for each of these, two or more where the sources hold them: their job and rank; where they come from; their family; how they act under
+  pressure; how they speak and joke; what they want; what they believe; what they fear or regret; habits, tastes and things they carry;
+  weaknesses; how they change from the first moment to the last; what the actor and the makers say the character is like. Look for them in
+  character studies, interviews with the actor and the writers, and fan encyclopedias that name the episode. Write `none found, searched
+  <where>` for one the sources do not hold. A note with fewer than twelve such lines is not finished: the script turns into a retelling.
+- **`## Other characters` holds at least three bonds**, each with what each side feels, how it shows and how it changes.
 - **Praise and criticism are real ones**: each with who said it, their words, where and when, and its source. Look for
   criticism as hard as for praise: critics' episode reviews, interviews with writers and actors, long reader
   discussions. When the sources hold no criticism of this character, say so in the note; the video then leaves part 6
@@ -186,8 +223,11 @@ a model of a ship in a museum, a fan in costume) with `work's design`, so the co
 
 ## Story
 
-- Write the outline by the parts above. Choose the two or three strong points, the one bond and the one defining moment
-  from the ranked events; leave the rest out.
+- Before the outline, write the portrait: six to ten sentences on who the character is, as you would describe a friend to somebody who
+  never met them, from `## Who the character is` alone, with no event in it. The outline is built from its sentences. Beside each stands
+  the one short moment that shows it best.
+- Write the outline by the parts above, with the seconds of each part, until they add up to 160 to 172. Every sentence of the portrait
+  stands in this video or in the plan of the next part.
 - Follow "Story events and images" and "Story technique" of the who-is concept inside each part. The parts stand in
   their own order, so the video is not one time line: give each part its link to the one before ("And yet ...").
 - Give the outline no `agenda` of years.
@@ -198,7 +238,13 @@ a model of a ship in a museum, a fan in costume) with `work's design`, so the co
 Follow "Scriptwriter" and "Script technique" of the who-is concept for the ear, the links and no thrown facts. These
 take the place of its rules on the person's life and works:
 
-- The first words name the character and what they are known for.
+- The first words name the character and what they are known for. The rest of "The introduction" follows before any event.
+- Write two lines under `THREAD:`, and name the style in the script's title (``# Script: <character>, part 1 of 2 (style `<style>`), draft
+  1``), so `mvs check-script` reads them:
+  - `INTRODUCTION: work: "<words>" · actor: "<words>" · who: "<words>" · kind: "<words>"`, each part copied word for word from the script;
+  - `STORY LINES: 11, 16-20`, the number of every line that tells what happens in the work. A line that says what the character is like,
+    wants or means to somebody is none, also when it names an event in passing.
+- Before each story line, say or make clear which side of the character it shows. After it, say what it tells us about them.
 - Say each name of the work in full the first time, with a word on who or what it is: a viewer may never have seen it.
 - Say the praise as your own view and the criticism as other people's.
 
@@ -207,7 +253,7 @@ take the place of its rules on the person's life and works:
 - Refuse as `major` an event, a bond or a quote the research note does not hold; praise or criticism with no line of the
   note behind it; criticism of the actor as a person; a video with praise alone while the note holds criticism; a line
   of the work's dialogue; and a sentence that gives away a turn before the spoiler screen. Judge praise and criticism
-  over all planned parts of a character together, and refuse as `major` a fact two parts say.
+  over all planned parts of a character together, and refuse as `major` a fact two parts say, their introductions left out.
 
 ## Script validation
 
@@ -242,6 +288,19 @@ A word, a picture, a film or a sound added or changed after `Passed` comes back 
 Follow "Script quality gate" of the who-is concept. The listener has never seen the work: every name, place and thing of it is
 explained at its first word, and a line that only a fan understands is `hidden context`.
 
+After part 2 of that step, and before you open the research note, do these three from the spoken words alone, and write each into the file.
+Each failure is one fault, counted with the others:
+
+- **Say what the introduction told you**, before the first line of the story: which work it is and what it is about, who plays the
+  character, who the character is in it, and what kind of person. Quote the words for each. One you cannot quote is a fault of the kind
+  `no introduction`. A name with a job ("plays Colonel Hale") says nothing of what kind of person that is.
+- **Describe the character** to a friend in six sentences, with no event in them, and write beside each the line it comes from. When you
+  cannot fill six, or your sentences only say what happened, the fault is `no character`: name what you still want to know about them.
+- **Mark every line**: `C` when it says who the character is, how they act, what they want, how they stand to somebody or what we think of
+  them; `S` when it tells what happens next in the work; `W` when it tells of the work, the actor or the making. A line that names an event only to say
+  what the character is like is `C`. Write the row of letters and count them. More `S` than a third of all lines, or more than six `S`
+  in a row, is a fault of the kind `retelling`: name the lines that go, and the side of the character that takes their place.
+
 ## Script entertainment
 
 Follow "Script entertainment" of the who-is concept. What can be lost is the character's, in the story. A moment is told slower only
@@ -250,7 +309,11 @@ as far as the copyright review allows: give it the words you changed about the w
 ## Words rule check
 
 Follow "Words rule check" of the who-is concept, without its parts on marriages, deaths and `WORK:` lines. Refuse also
-what "Fact critic" above refuses.
+what "Fact critic" above refuses. Test the script's `INTRODUCTION:` and `STORY LINES:` lines against the words, never trust them: list the story lines
+yourself, and refuse as `major` a script that tells the story in more than a third of its lines, an introduction that leaves out the work, the actor,
+who the character is or what kind of person, a side of the character the note calls their main one that no part tells, and a script that
+`mvs check-script` calls too short. A fix never makes the video shorter than 160 seconds: what goes out makes room for something else about the
+character.
 
 ## Voice
 
@@ -296,7 +359,7 @@ Follow "Scene designer" of the who-is concept.
 ## Scene review
 
 Follow "Scene review" of the who-is concept, without its checks on a death, a year line and `film_reel`. Refuse as
-`major` also: a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
+`major` also: a video that ends before 2:40, a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
 "Design" says, is none), a thing the series is known by that a viewer does not recognise, a drawing in another look than
 charcoal, one thing (a bomb, a weapon, a ship) drawn in two looks, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
 on screen.

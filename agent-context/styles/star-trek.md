@@ -13,7 +13,11 @@ unless the request names a character.
 
 - The series ran from 1987 to 1994. Call it "Star Trek: The Next Generation" the first time, since other Star Trek
   series share its name.
-- The video is tall (1080 x 1920) and about 150 to 170 seconds long, under 180.
+- The video is tall (1080 x 1920) and uses the whole Short, as the concept's "The character carries the video" says.
+  ❌ Part one of Jean-Luc Picard told one court hearing from beginning to end. The owner: "Mostly Same issues". ✅ Before any episode, a
+  viewer hears what the series is about, that Patrick Stewart plays Picard, that he commands the starship Enterprise, and what kind of man
+  he is: led by duty, fond of Shakespeare and archaeology, uneasy with children. The hearing then takes a few lines, as proof that he
+  stands up for others.
 - The world of the series is space: a ship among the stars, one bridge, one captain's chair. Show it with real pictures
   of space from space agencies and your own drawings. In your drawings and your design, never copy the series' ship,
   uniform, badge, fonts or the colours of its logo. The series' own adverts, posters and DVD covers may be shown, as the

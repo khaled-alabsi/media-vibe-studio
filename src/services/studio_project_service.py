@@ -144,7 +144,8 @@ NAMED_PEOPLE_SETTING = "named_people_shown"                   # a style's design
 WON_AWARDS_SETTING = "won_awards_shown"                       # a concept's design setting: an award the words say somebody won is shown in that scene
 LONGEST_VIDEO_SETTING = "longest_video_seconds"             # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
-LEAD_IN_SETTING = "lead_in_seconds"                           # a style's design setting: the silence before its video's first word, instead of `narration.lead_in_s`
+CHARACTER_TOLD_SETTING = "character_told"                     # a concept's design setting: the script introduces a character and is about them, not the story
+LEAD_IN_SETTING = "lead_in_seconds"                          # a style's design setting: the silence before its video's first word, instead of `narration.lead_in_s`
 NO_TITLES_SETTING = "no_scene_titles"                        # a concept's design setting: no scene of it prints its title
 VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
 FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design setting: every video of it opens on a film strip of the person's roles
@@ -1585,6 +1586,17 @@ def find_shortest_seconds(project: dict) -> float:
     """Give me the least the project's video must last; 0 for no least."""
 
     return _read_length_setting(project=project, setting=SHORTEST_VIDEO_SETTING)
+
+
+def is_character_told(project: dict) -> bool:
+    """Say whether the project's concept, style or taste asks for a video about a character of a film or a series, whose script
+    introduces the character and tells no more than a part of the story."""
+
+    if not project.get("concept"):
+        return False
+    workflow, _, _ = _compile_project_workflow(project)
+
+    return workflow is not None and bool(workflow.design.get(CHARACTER_TOLD_SETTING))
 
 
 def find_lead_in_seconds(project: dict) -> float:

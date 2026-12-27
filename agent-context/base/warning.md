@@ -15,6 +15,11 @@ when it is relevant to your work. The constitution's opening says what this file
   entertainment". He had called a cheap drawing out before ("The train is very cheap"), and said of this one's pictures
   "the generated images look ugly". Before the plan, say what the viewer watches happen, and show him a few seconds of
   it moving before the video is built on it.
+- A video about a character turns into a retelling of one episode, and into a short one. The research collects events with sources, since these
+  are easy to find, and two lines on what the character is like; the story step then has only events to choose from, each check passes
+  every line by itself, and the copyright review and the listener both ask for fewer words. Two videos of two series went to the owner so on
+  one day, 1:56 and 2:20 long. Read the research note before the story: when its part on who the character is, is shorter than one of its
+  events, research the character first. When a check takes words out, put something else about the character in their place.
 - A drawing for a mood or a season (a Christmas window for a death at Christmas) passes the picture critics and is still the
   filler below. The owner: "remove this generated Christmas image". Show a real photo.
 - A film of the person is found in the research and then lost: six of nine videos of one actor showed photos alone, since the

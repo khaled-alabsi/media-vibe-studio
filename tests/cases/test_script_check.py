@@ -224,6 +224,67 @@ def test_a_part_whose_story_goes_on_ends_on_its_question_and_that_line_defect():
     harness.check("a script that names no next part is refused", any("`turn`" in fault for fault in unnamed_list), str(unnamed_list))
 
 
+CHARACTER_HEAD = ('INTRODUCTION: work: "a series about a flying circus" · actor: "Ann Example plays her" · who: "the only woman on the ropes" · '
+                  'kind: "She never says that she is afraid"\nSTORY LINES: 5\n')
+CHARACTER_SCRIPT = SCRIPT.replace("PEAK: E2\n", f"PEAK: E2\n{CHARACTER_HEAD}").replace(
+    "1. She joined a circus to fly. (E1, E2)\n2. But",
+    "1. Mara flies in a series about a flying circus. Ann Example plays her. (E1, E2)\n"
+    '2. She is the only woman on the ropes. She never says that she is afraid. (E1) · goes_on: "Mara flies"\n3. But').replace(
+    'contrast: "to fly"', 'contrast: "She is the only woman"').replace("\n4. \"He", "\n5. \"He").replace("\n3. So", "\n4. So").replace(
+    "\n5. (after", "\n6. (after")
+
+
+def _find_character_faults(old: str = "",
+                           new: str = "") -> list[str]:
+    """Give me the faults of a script about a character of a series, with one part of it changed."""
+
+    script_text = CHARACTER_SCRIPT.replace(old, new) if old else CHARACTER_SCRIPT
+
+    return script_check_service.find_script_faults(script_text=script_text, is_character_told=True)
+
+
+def test_a_character_with_no_proper_introduction_is_named_defect():
+    # Defect: two videos went to the owner whose words named the actor in one line and then told an episode: "There are no proper introduction".
+    # Fix: a script about a character quotes, on an `INTRODUCTION:` line, the spoken words that say the work, the actor, who the character is
+    # and what kind of person, all said before the first line of the story.
+    harness.check("a whole introduction passes", _find_character_faults() == [], str(_find_character_faults()))
+    _check_one_fault("no introduction line", _find_character_faults(CHARACTER_HEAD.splitlines()[0] + "\n", ""), "`INTRODUCTION:")
+    _check_one_fault("a part left out", _find_character_faults(' · kind: "She never says that she is afraid"', ""), "`kind`")
+    _check_one_fault("words nobody says", _find_character_faults('actor: "Ann Example plays her"', 'actor: "played by Ann"'), "played by Ann")
+    _check_one_fault("a part said after the story began", _find_character_faults("STORY LINES: 5", "STORY LINES: 2"), "after the story has begun")
+    other_list = script_check_service.find_script_faults(script_text=SCRIPT)
+    harness.check("a script about a real person needs none", other_list == [], str(other_list))
+
+
+def test_a_character_s_video_that_retells_the_story_is_named_defect():
+    # Defect: two videos about a character told an episode and a film from beginning to end: "It focuses more on the story then the
+    # characters".
+    # Fix: the script lists the lines that tell what happens in the work, and more than a third of all lines is refused.
+    _check_one_fault("no list of the story's lines", _find_character_faults("STORY LINES: 5\n", ""), "`STORY LINES:")
+    two_list = _find_character_faults("STORY LINES: 5", "STORY LINES: 4-5")
+    harness.check("a third of the lines passes", two_list == [], str(two_list))
+    _check_one_fault("more than a third is named", _find_character_faults("STORY LINES: 5", "STORY LINES: 3, 4-5"), "3 of its 6 lines")
+    _check_one_fault("a line the script does not have", _find_character_faults("STORY LINES: 5", "STORY LINES: 5, 60"), "line 60")
+
+
+def test_a_short_that_leaves_its_time_unused_is_named_defect():
+    # Defect: a script of 226 words, 113 seconds, passed every check, and the owner: "Why too much is cut out / The video is only 2 min".
+    # Fix: the check names a script shorter than its style's `shortest_video_seconds`, before the voice is made.
+    fault_list = script_check_service.find_script_faults(script_text=SCRIPT, shortest_seconds=160)
+    _check_one_fault("a script of half a minute", fault_list, "less than the 160 s")
+    harness.check("a style with no least length passes", script_check_service.find_script_faults(script_text=SCRIPT) == [])
+    long_list = script_check_service.find_script_faults(script_text=SCRIPT, narration_seconds=900, shortest_seconds=780)
+    harness.check("a long video is measured once it is spoken", long_list == [], str(long_list))
+
+
+def test_the_command_reads_a_script_s_demands_from_the_style_its_title_names():
+    character_demands = script_check_command.find_script_demands("# Script: Mara, part 1 of 2 (style `star-trek`), draft 1\n")
+    harness.check("a character's style asks for its introduction and a full Short", character_demands == (160.0, True), str(character_demands))
+    for title in ("# Script: Ann Example (style `who-is-actor`), draft 6\n", "# Script draft 1\n", "# Script: Ann (style `no-such-style`)\n"):
+        demands = script_check_command.find_script_demands(title)
+        harness.check(f"{title.strip()!r} asks for neither", demands == (0.0, False), str(demands))
+
+
 def test_the_command_says_so_in_its_exit_code():
     with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as printed:
         script_file = Path(folder) / "script.md"
