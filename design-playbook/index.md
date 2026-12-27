@@ -100,6 +100,7 @@ song, then take or build a design in it.
 | [Castle that the tide takes](castle-that-the-tide-takes.md) | A castle of sand grows tower by tower, and the sea takes it and gives it back | The Tide Knows |
 | [Footprints on the moon](footprints-on-the-moon.md) | Bare footprints dance over the moon by themselves, and something wakes in each one | Barefoot on the Moon |
 | [River in the grain of a table](river-in-the-grain-of-a-table.md) | The grain of an old table becomes a river that carries small things with a light in each | River in My Wrist |
+| [Street of cake and sugar](street-of-cake-and-sugar.md) | The eye flies through a town of cake whose houses bounce like jelly on the beat, under lightning of sugar | Sugar Lightning |
 
 ### Actor videos
 

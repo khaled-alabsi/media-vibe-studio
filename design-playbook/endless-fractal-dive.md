@@ -25,6 +25,7 @@ them has. The last column names the scene in `mvs-sp`, `song_visualizer/scenes/<
 | Night Queen | bodies grown over with black feathers, each feather with an eye | `nightplumes` |
 | Hunt the Light | spotted, furry bodies of no known creature, shown only by one light that flies ahead | `lanternhunt` |
 | Poison Angel | wings of wet glass with the pattern of a poison frog | `venomglass` |
+| Two Faces | a skin of diamonds that turn over one by one, enamel between gold wires on one side and glowing thorns on the other | `turncoat` |
 | Every Shell a Sea | a shell that winds inwards, its wall grown over with shells | `shellsea` |
 
 ### Stone, bone and ice
@@ -84,6 +85,7 @@ them has. The last column names the scene in `mvs-sp`, `song_visualizer/scenes/<
 | Video | What one falls through | Scene |
 | --- | --- | --- |
 | The Dream Wakes | folds of living silk that open and close like lids | `dreamlids` |
+| Burn Inside | bodies sewn from patches of dark cloth, with a storm of fire behind the seams | `fireseams` |
 | Velvet Voltage | dark velvet that folds itself over and over, with sparks on it | `voltvelvet` |
 | Velvet Avalanche | rings of velvet powder in layers that slide down each other | `fuzzdunes` |
 | Warm Tide | rings of knitted wool with warm light between the stitches | `knitrings` |
