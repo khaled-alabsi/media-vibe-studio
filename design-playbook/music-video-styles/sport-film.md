@@ -42,8 +42,8 @@ feeling an athlete does not carry.
 
 ## How it is made
 
-Follow the steps in [Sport film of photos](../sport-film-of-photos.md) for the pictures and their layers, and "Making the moving
-scenes" in [Player in the empty arena](../player-in-the-empty-arena.md) for the filmed scenes.
+Follow the [workflow of the sport film](sport-film-workflow.md) from the song to the upload: nine steps, each with its commands and with
+what must be right before the next one starts.
 
 | Work | Tool |
 | --- | --- |

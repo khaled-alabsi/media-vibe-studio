@@ -43,13 +43,8 @@ sketchbook that wakes up. Take the sport film for workout music, and the fractal
 Each world is a scene of its own in the song visualizer of `mvs-sp`: `song_visualizer/scenes/<name>.js` with its parts in
 `song_visualizer/kit/`. It reads the song's beat, loudness and drops, and draws the video frame by frame.
 
-1. Write the idea in one sentence out of the words of the song.
-2. Build the main figure alone and go on once a stranger can name it at the size of a thumbnail.
-3. Build the place, then the light of each part of the song, then the great moments.
-4. Look at stills at full size, wide and tall, and at strips of 10 frames a second of everything that walks, flies or strikes.
-5. Draw a draft and watch it whole.
-
-[Burning motorcycle race](../burning-motorcycle-race.md) shows these steps for one song from the first machine to the finished video.
+Follow the [workflow of the 3D world](3d-world-workflow.md) from the song to the upload.
+[Burning motorcycle race](../burning-motorcycle-race.md) shows what was built for one song, from the first machine to the finished video.
 
 ## Its designs
 

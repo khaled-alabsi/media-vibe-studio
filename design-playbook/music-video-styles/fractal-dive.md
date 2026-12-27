@@ -38,8 +38,8 @@ words tell a story, since a fractal shows no people and no events of a life.
 
 ## How it is made
 
-Follow the steps in [Endless fractal dive](../endless-fractal-dive.md). It is drawn by one shader of our own in the song visualizer
-of `mvs-sp`; no picture model and no video model takes part, so the video needs no label for AI-generated pictures.
+Follow the [workflow of the fractal dive](fractal-dive-workflow.md) from the song to the upload. It is drawn by one shader of our own in the
+song visualizer of `mvs-sp`; no picture model and no video model takes part, so the video needs no label for AI-generated pictures.
 
 | Work | Tool |
 | --- | --- |
