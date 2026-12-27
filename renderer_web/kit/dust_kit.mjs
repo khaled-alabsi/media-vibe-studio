@@ -269,6 +269,19 @@ function standFilm(scene, {video, tall = 2.75, track}) {
   };
 }
 
+// The lamp's beam, which the dust in the air shows: a cone from the lamp to its pool, faint, softest at its sides and gone before it meets the boards.
+const LAMP = {aside: 0.9, high: 7.5, before: 1.3, angle: 0.15};
+function makeBeam() {
+  const long = Math.hypot(LAMP.aside, LAMP.high, LAMP.before), shape = new THREE.CylinderGeometry(0.12, Math.tan(LAMP.angle) * long * 0.92, long, 96, 1, true);
+  shape.translate(0, long / 2, 0);
+
+  return new THREE.Mesh(shape, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide, uniforms: {seen: {value: 0}},
+    vertexShader: "varying vec3 facing; varying vec3 away; varying float up; void main() { vec4 at = modelViewMatrix * vec4(position, 1.0); facing = normalize(normalMatrix * normal); away = normalize(-at.xyz); up = uv.y; gl_Position = projectionMatrix * at; }",
+    fragmentShader: "uniform float seen; varying vec3 facing; varying vec3 away; varying float up; void main() { float middle = pow(clamp(dot(normalize(facing), normalize(away)), 0.0, 1.0), 2.4); gl_FragColor = vec4(vec3(1.0, 0.86, 0.64) * middle * seen * 0.075 * smoothstep(0.0, 0.45, up) * mix(0.35, 1.0, up), 1.0); }",
+  }));
+}
+
 export async function openStage({canvas, width, height, isQuick = false, cloth = null, dancer = null, film = null, hasFrontCurtain = false, font = "serif"}) {
   const renderer = openRenderer(canvas, width, height), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(44, width / height, 0.3, 60);
   const sky = await new HDRLoader().setDataType(THREE.FloatType).loadAsync("../../assets/book/reading-room.hdr");
@@ -300,7 +313,8 @@ export async function openStage({canvas, width, height, isQuick = false, cloth =
       new THREE.Vector3(-CLOTH.wide / 2 + (u * image.naturalWidth - left) / cutWide * CLOTH.wide, CLOTH.tall + 0.03 - (v * image.naturalHeight - top) / cutHigh * CLOTH.tall, FLOOR.back + 0.12)));
   }
 
-  if (!cloth) { await hangCurtain(scene, hasFrontCurtain ? {colour: "#a8865e"} : {}); }            // behind a curtain that rises hangs a plain grey cloth
+  if (hasFrontCurtain) { scene.background = new THREE.Color("#0b0908"); }                          // behind a curtain that rises the stage goes back into the dark
+  else if (!cloth) { await hangCurtain(scene); }
   const front = hasFrontCurtain ? await hangCurtain(scene, {z: 2.7}) : null, frontAt = front?.position.y;
   if (front) { front.castShadow = false; }                                                         // the lamp hangs behind it
   const placeDancer = film ? standFilm(scene, film) : dancer ? await standFigure(scene, dancer) : () => {};
@@ -316,12 +330,18 @@ export async function openStage({canvas, width, height, isQuick = false, cloth =
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(1024, 1024);
   Object.assign(lamp.shadow, {bias: -0.0004, normalBias: 0.02, radius: 5});
-  scene.add(lamp, lamp.target, glow);
+  const beam = makeBeam();
+  scene.add(lamp, lamp.target, glow, beam);
+  const lampAt = new THREE.Vector3();
   function lightPool(pool) {                                                                        // with the lamp on, the stage round it is as dim as in a theatre
     const {x = 0, z = 0, seen = 0} = pool ?? {};
     lamp.intensity = 6 * seen;
-    lamp.position.set(x - 1.5, 7.5, z + 3.6);
+    lampAt.set(x - LAMP.aside, LAMP.high, z + LAMP.before);                                         // nearly over her, so her shadow stays small and at her feet
     lamp.target.position.set(x, 0, z);
+    beam.visible = seen > 0.01;
+    beam.material.uniforms.seen.value = seen * (hasFrontCurtain ? 1 : 0.3);                             // before the red curtain it shows less than before the dark
+    beam.position.set(x, 0, z);
+    beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-LAMP.aside, LAMP.high, LAMP.before).normalize());
     glow.intensity = 1.5 * seen;
     glow.position.set(x, 0.7, z - 0.4);
     sun.intensity = mix(2.6, 0.5, seen);
@@ -378,6 +398,7 @@ export async function openStage({canvas, width, height, isQuick = false, cloth =
       for (let k = 0; k < count; k += 1) {
         const turn = k * 2.39996, ring = 0.6 * Math.sqrt((k + 0.5) / count);
         sun.position.set(-5.5 + ring * Math.cos(turn), 4.4 + ring * Math.sin(turn), 5.2 + ring * Math.sin(turn * 1.7));
+        lamp.position.set(lampAt.x + 0.7 * ring * Math.cos(turn), lampAt.y, lampAt.z + 0.7 * ring * Math.sin(turn));   // a lamp is as wide as a plate: soft shadows
         camera.setViewOffset(width, height, noise(k) - 0.5, noise(k + 0.5) - 0.5, width, height);
         gatherer.add(scene, camera, 1 / count);
       }

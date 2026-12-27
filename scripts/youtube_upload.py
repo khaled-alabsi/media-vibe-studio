@@ -24,6 +24,9 @@ An upload goes only to a channel in agent-context/youtube/channels.json and is r
   (YT_END_LOGO="yes" says it was added).
 A Short goes into the playlist its channel keeps for its style (`shorts_playlists` in the same file: "Actor shorts" for
   who-is-actor) right after the upload, and is refused when YT_STYLE is missing. A style with no playlist goes into none.
+A video about a film or a series (a style of the concept film-and-series-character) goes into that series' own playlist
+  (`series_playlists`), its description links every earlier video of the series on that channel, and its own link is saved
+  for the next one (scripts/series_links.py).
 An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or old for the lists in
 scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
@@ -65,6 +68,7 @@ import os  # noqa: E402
 
 import home_share_upload  # noqa: E402
 import remote_file  # noqa: E402
+import series_links  # noqa: E402
 from youtube_description import SPEED_TAGS, TAGS as OLD_TAGS, TWO_TAGS  # noqa: E402
 from utils import ffmpeg_path_utils  # noqa: E402
 
@@ -268,6 +272,22 @@ def add_advertising_line(channel: str,
     return description
 
 
+def add_series_links(channel: str,
+                     style: str,
+                     description: str,
+                     video_id: str = "") -> str:
+    """Give me the description with the links of the earlier videos of its film or series on this channel; any other video's stays as it is."""
+
+    playlist_name = series_links.find_series_playlist(channel=channel, style=style, channel_file=CHANNEL_LIST_FILE)
+    if not playlist_name:
+        return description
+
+    return series_links.add_earlier_links(description=description,
+                                          link_list=series_links.load_links(channel=channel, style=style),
+                                          playlist_name=playlist_name,
+                                          video_id=video_id)
+
+
 def update(video_id: str, title: str, description: str) -> None:
     youtube = build("youtube", "v3", credentials=read_credentials())
     current = youtube.videos().list(part="snippet", id=video_id).execute()["items"][0]["snippet"]
@@ -277,6 +297,10 @@ def update(video_id: str, title: str, description: str) -> None:
                                             style=VIDEO_STYLE,
                                             description=read_description(description),
                                             description_before=current["description"])
+    full_description = add_series_links(channel=CHANNEL or FIRST_CHANNEL_NAME,
+                                        style=VIDEO_STYLE or series_links.find_style_of_video(video_id=video_id),
+                                        description=full_description,
+                                        video_id=video_id)
     require_no_shorts_label(title=title,
                             description=full_description,
                             tag_list=tags)
@@ -638,6 +662,9 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
     description = add_advertising_line(channel=CHANNEL or FIRST_CHANNEL_NAME,
                                        style=VIDEO_STYLE,
                                        description=read_description(description))
+    description = add_series_links(channel=CHANNEL or FIRST_CHANNEL_NAME,
+                                   style=VIDEO_STYLE,
+                                   description=description)
     # The owner: "Have you added a credit for the voice engine? If not, that is very bad. You need also to make it
     # to make a rule for that, to make a check." A video with no narrator writes "Narrator voice: none".
     if "Narrator voice:" not in description:
@@ -652,10 +679,13 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
                      height=height,
                      title=title,
                      tag_list=TAGS)
-    playlist_name = find_shorts_playlist(channel=CHANNEL or FIRST_CHANNEL_NAME,
-                                         style=VIDEO_STYLE,
-                                         width=width,
-                                         height=height)
+    series_playlist_name = series_links.find_series_playlist(channel=CHANNEL or FIRST_CHANNEL_NAME,
+                                                             style=VIDEO_STYLE,
+                                                             channel_file=CHANNEL_LIST_FILE)
+    playlist_name = series_playlist_name or find_shorts_playlist(channel=CHANNEL or FIRST_CHANNEL_NAME,
+                                                                 style=VIDEO_STYLE,
+                                                                 width=width,
+                                                                 height=height)
     _require_checked_description(title=title,
                                  description=description)
     youtube = build("youtube", "v3", credentials=read_credentials())
@@ -686,6 +716,12 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
         if status:
             print(f"uploaded {int(status.progress() * 100)} %")
     print(f"https://www.youtube.com/watch?v={response['id']}")
+    if series_playlist_name:
+        link_file = series_links.save_link(channel=CHANNEL or FIRST_CHANNEL_NAME,
+                                           style=VIDEO_STYLE,
+                                           video_id=response["id"],
+                                           title=title)
+        print(f"its link is saved for the next video of the series: commit and push {link_file}")
     # The upload is done here: a playlist that fails must not fail this command, or a caller uploads the video twice
     if playlist_name:
         try:

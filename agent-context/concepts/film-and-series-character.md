@@ -119,6 +119,13 @@ two".
   that shows the label, and the title ends with "(part 1 of 2)".
 - Make part two only after the owner's feedback on part one.
 
+## The videos of one series belong together
+
+Each film or series has a playlist of its own on YouTube, and each video's description links every earlier video of the series, the
+first one first, so a viewer who starts at the tenth can catch up. `scripts/youtube_upload.py` does both for the project's style: name
+the playlist of a new style under `series_playlists` in `agent-context/youtube/channels.json` when you create the style, and write no
+such links into a description by hand.
+
 ## Design
 
 Each style brings a design of its own, taken from the story of its work: what the viewer looks at, the atmosphere and
