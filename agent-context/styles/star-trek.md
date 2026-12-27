@@ -20,6 +20,11 @@ unless the request names a character.
   concept says.
 - The look is `black`, the colour of the night sky, on every scene.
 
+## Example and template
+
+Start a video from `agent-context/styles/examples/star-trek/template/project.json` and look at the example it names in
+`agent-context/styles/examples/star-trek/README.md`.
+
 ## The start intro
 
 Every video of this style, and every part of a character, opens on one fixed clip, which the owner accepted:

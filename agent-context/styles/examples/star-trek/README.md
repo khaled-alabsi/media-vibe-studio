@@ -1,8 +1,17 @@
-# Star Trek style: template
+# Example and template of the Star Trek style
+
+**The example** is the Studio sample "Star Trek: Jean-Luc Picard (part 1 of 2)"
+(`studio/samples/star-trek-jean-luc-picard-part-1/`). Open its `project.json` before you plan a video of this style.
 
 | What | Where |
 | --- | --- |
+| The template: 8 scenes with their tools and events, every picture a grey card that names what goes there, every spoken line a sentence that says what it tells | `template/project.json` |
 | The fixed start intro, 3 seconds with its own sound, accepted by the owner | `template/media/series-intro.mp4` |
+
+A new video starts as a copy of `template/` in `output/<name>/`: put the pictures into `media/`, name each with its
+credit in `pictures`, and write the words. The intro, the spoiler screen and the closing question stay; every other
+scene is guidance and can be redesigned to the character's story. A scene never cuts through a word of a backdrop
+(constitution rule 12).
 
 Copy `template/media/series-intro.mp4` into a new video's media as `series-intro.mp4`. Do not render it again: every
 video of the style opens on this very clip.

@@ -1,0 +1,1082 @@
+{
+ "name": "Star Trek: Jean-Luc Picard (part 1 of 2)",
+ "kind": "short",
+ "concept": "film-and-series-character",
+ "videoStyle": "star-trek",
+ "language": "en",
+ "style": "black",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "nextPart": 2,
+ "music": "star-trek-picard-wonder",
+ "thread": "A captain stands up for an officer another man calls property, and wins him the right to choose.",
+ "pictures": [
+  {
+   "file": "series-intro.mp4",
+   "credit": "Start intro, own animation; sky: NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2: ESA/Gaia/DPAC"
+  },
+  {
+   "file": "2019-stewart-b-tall.jpg",
+   "credit": "Patrick Stewart, 2019, Gage Skidmore, CC BY-SA 2.0, cut, https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(48445083306).jpg"
+  },
+  {
+   "file": "2019-stewart-a-tall.jpg",
+   "credit": "Patrick Stewart, 2019, Gage Skidmore, CC BY-SA 2.0, cut, https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(48445279067).jpg"
+  },
+  {
+   "file": "2010-stewart-tall.jpg",
+   "credit": "Patrick Stewart, 2010: photo by Beth Madison, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:Brent_Spiner_and_Patrick_Stewart.jpg. Cut and enlarged."
+  },
+  {
+   "file": "2013-stewart-talk-tall.jpg",
+   "credit": "Patrick Stewart, 2013: photo by Ian Brown (igb), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://www.flickr.com/photos/20721230@N00/9563390779. Cut and enlarged. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "2012-stewart-tall.jpg",
+   "credit": "Patrick Stewart, 2012, Peabody Awards, CC BY 2.0, cut to Stewart alone, https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(7268731692).jpg"
+  },
+  {
+   "file": "2011-stewart-tall.jpg",
+   "credit": "Patrick Stewart, 2011, Peabody Awards, CC BY 2.0, cut to Stewart alone, https://commons.wikimedia.org/wiki/File:Patrick_Stewart,_David_Horn,_and_John_Wyver,_May_2011_(9).jpg"
+  },
+  {
+   "file": "2024-nasa-robonaut2-tall.jpg",
+   "credit": "Robonaut 2, NASA/Keegan Barber, public domain, cut, background added above, https://images.nasa.gov/details/NHQ202410240004"
+  },
+  {
+   "file": "sky.jpg",
+   "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio; Gaia DR2: ESA/Gaia/DPAC, https://svs.gsfc.nasa.gov/4851"
+  },
+  {
+   "file": "ship-a.png",
+   "credit": "Own 3D model of a starship before Saturn, NASA/JPL/Space Science Institute (PIA06193), public domain"
+  },
+  {
+   "file": "ship-b.png",
+   "credit": "Own 3D model of a starship before NASA's sky"
+  },
+  {
+   "file": "ship-b-cutout.png",
+   "credit": "Own 3D model of a starship"
+  },
+  {
+   "file": "ship-c.png",
+   "credit": "Own 3D model of a starship before Saturn, NASA/JPL/Space Science Institute (PIA06193), public domain"
+  },
+  {
+   "file": "2026-goldberg-tall.jpg",
+   "credit": "Whoopi Goldberg, Philip Romano, CC BY-SA 4.0, cut, https://commons.wikimedia.org/wiki/File:WhoopiGoldberg-byPhilipRomano5.jpg"
+  },
+  {
+   "file": "2019-frakes-tall.jpg",
+   "credit": "Jonathan Frakes, Ra Boe / Wikipedia, CC BY-SA 3.0 de, cut, https://commons.wikimedia.org/wiki/File:Stuttgart_-Comic_Con_Germany_2019-_7d_by-RaBoe_046.jpg"
+  },
+  {
+   "file": "charcoal-d1.png",
+   "credit": "Own charcoal drawing",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Close view from straight behind of a man's head and shoulders filling the picture. A small square panel in the back of his head stands open on a hinge, plain metal and thin wires inside. A hand reaching in from the right holds a thin screwdriver to it. Short smooth dark hair, plain dark tunic, neck shaded dark grey. A plain dark background.",
+   "review": {
+    "accepted": true,
+    "critic_saw": "A man seen from behind has a square metal frame with wires set into the back of his head, and a hand works in it with a thin tool. \"Someone rewiring a man's brain\", or a repair on an android.",
+    "prompt_passes": [
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. One man sits alone on a plain wooden chair in a bare hall, seen from behind, facing a high judge's bench. He has short smooth dark hair and a plain dark tunic with a smooth round neck, the same dark tone from shoulder to shoulder. He sits very upright, his hands in his lap in front of him, his head facing straight ahead, away from us. He and the whole chair down to its feet fill the lower half of the tall picture. Far behind, on a high plain wooden bench, sits one judge, a solid black shape lost in deep shadow. One shaft of light falls on the man and his chair. The floor and walls are empty.",
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Close view from straight behind of a man's head and shoulders: a small square panel in the back of his skull stands open on a tiny hinge like a little door, and thin curled wires hang inside the opening in his head. Short smooth dark hair around the opening, neck shaded dark grey, plain dark tunic, his head facing straight ahead away from us. Below the shoulders he sits very upright on a plain stool, whole to the stool's feet. Beside him a small table holds a screwdriver and pliers. Dark empty workshop wall, one shaft of light on the open head.",
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Close view from straight behind of a man's head and shoulders filling the picture. A small square panel in the back of his head stands open on a hinge, plain metal and thin wires inside. A hand reaching in from the right holds a thin screwdriver to it. Short smooth dark hair, plain dark tunic, neck shaded dark grey. A plain dark background."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the back of a man's head with an open square panel and wires, a gloved hand with a thin tool",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the panel is a flat frame with no open lid, the tool is a thin probe",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person: a character of the story, no real person drawn",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "black and grey drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one head, two ears, one hand, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "passed": true,
+      "score": 7,
+      "critic_saw": "The head and shoulders from behind, the square panel, the wires, the hand from the right, the short smooth dark hair, the dark tunic, the dark grey neck and the plain background are there. The panel is a flat frame with no open lid, and the tool is a thin probe with a wire tip, not a clear screwdriver."
+     },
+     {
+      "pass": "real",
+      "passed": true,
+      "score": 7,
+      "critic_saw": "One head, two ears, one hand, with no part too many. No face, letter or sign. The wires are straight lines like stretched string."
+     },
+     {
+      "pass": "story",
+      "passed": true,
+      "score": 8,
+      "critic_saw": "A man who is a machine, being opened and worked on. It fits \"a machine shaped like a man\" and \"wants to take Data apart\". \"One of Picard's officers\" is not shown."
+     },
+     {
+      "pass": "people",
+      "passed": true,
+      "score": 9,
+      "critic_saw": "Seen from behind, no face. The neck and ears are now dark grey, so no pale skin reads."
+     }
+    ]
+   }
+  },
+  {
+   "file": "charcoal-d2.png",
+   "credit": "Own charcoal drawing",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Very close view: a man's two open hands held out side by side, palms up, pleading, over the top edge of a tall dark wooden judge's bench. His plain dark sleeves come in from the two bottom corners. Behind the bench a blazing white window.",
+   "review": {
+    "accepted": true,
+    "critic_saw": "Two open hands reach out over a wooden pulpit or desk below a tall, blank white window. \"A speaker or preacher appealing to listeners\", seen through his own eyes.",
+    "prompt_passes": [
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. A man rises from a plain table to speak, a black silhouette seen from behind against a tall bright window. He wears a plain smooth long coat in one dark tone, one hand slightly raised out to the side, the other hand resting on the table. His head faces straight ahead, away from us. He is whole from head to feet. The hall is bare and empty around him, the light from the window throws his long shadow across the floor.",
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Seen from straight behind, a man in a smooth plain long coat leans towards a high judge's bench with both arms held out to the sides, palms up, pleading. Behind the bench a woman judge stands against a blazing white window as one flat black silhouette.",
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Very close view: a man's two open hands held out side by side, palms up, pleading, over the top edge of a tall dark wooden judge's bench. His plain dark sleeves come in from the two bottom corners. Behind the bench a blazing white window."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "two open hands held out over a wooden bench below a bright window",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the sleeves come in from the sides",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person: a character of the story, no real person drawn",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "black and grey charcoal",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two hands, a thumb and four fingers each, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "passed": true,
+      "score": 8,
+      "critic_saw": "The two open hands, the dark sleeves, the wooden bench and the blazing window are there. The sleeves come in from the sides, not the two bottom corners."
+     },
+     {
+      "pass": "real",
+      "passed": true,
+      "score": 7,
+      "critic_saw": "Two arms, each hand with a thumb and four fingers. No face, letter or sign. The window is now one flat white block, smoother than the rest of the drawing, so a viewer may read a blank screen or a pasted patch."
+     },
+     {
+      "pass": "story",
+      "passed": true,
+      "score": 7,
+      "critic_saw": "A man pleading or asking at a court bench or lectern. It fits \"asks her for a hearing\" and \"asks if anybody there can measure\". No judge is there, and a viewer notices the empty place behind the bench."
+     },
+     {
+      "pass": "people",
+      "passed": true,
+      "score": 8,
+      "critic_saw": "Only the man's arms and hands, seen from his own side. No face."
+     }
+    ]
+   }
+  },
+  {
+   "file": "charcoal-d3.png",
+   "credit": "Own charcoal drawing",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Very close view: one man's large open hand stands upright in the middle, palm towards us, fingers together, in a firm gesture that says stop. Its plain dark sleeve comes up from the bottom edge. Small at the far left edge a second hand holds a thin screwdriver that points straight up. A wide empty gap of plain dark background lies between the two hands.",
+   "review": {
+    "accepted": true,
+    "critic_saw": "A large open hand is raised, palm to the viewer, and a second hand beside it holds a small screwdriver upright, on a plain dark ground. \"Someone about to repair an artificial hand\", or to test whether it is a machine.",
+    "prompt_passes": [
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Seen from high above and behind: two men on a bright wooden floor in a pool of light, deep darkness all round. One sits very upright on a plain wooden chair, one stands a few steps behind him in a plain long coat. Both look away from us. Long shadows. Nobody else.",
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Very close view: one man's hand, palm flat, firmly pushes away another hand that holds out a thin screwdriver. Two plain dark sleeves, one from each side. Plain dark background.",
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Very close view: one man's large open hand stands upright in the middle, palm towards us, fingers together, in a firm gesture that says stop. Its plain dark sleeve comes up from the bottom edge. Small at the far left edge a second hand holds a thin screwdriver that points straight up. A wide empty gap of plain dark background lies between the two hands."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a raised open hand saying stop beside a hand with a screwdriver",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the second hand is larger than asked",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person: a character of the story, no real person drawn",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "black and grey, a finer line than the other drawings",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two hands with all fingers, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "passed": true,
+      "score": 8,
+      "critic_saw": "The large upright hand with the palm towards us and the fingers together, the dark sleeve from the bottom, the second hand with the screwdriver pointing up and the plain dark background are there. The second hand is not small, and the gap between the hands is narrower than \"wide\"."
+     },
+     {
+      "pass": "real",
+      "passed": true,
+      "score": 9,
+      "critic_saw": "The large hand has a thumb and four fingers, and so does the hand on the screwdriver. No bent or joined fingers, no face, letter or sign. It is more of a fine pen sketch than rough charcoal, which a viewer may notice beside the other three."
+     },
+     {
+      "pass": "story",
+      "passed": true,
+      "score": 9,
+      "critic_saw": "Stop, against the tool. A viewer reads the refusal at once, for \"Data refuses\" and for \"refuses to be taken apart\". The Starfleet property part of line 7 is not shown."
+     },
+     {
+      "pass": "people",
+      "passed": true,
+      "score": 8,
+      "critic_saw": "Hands only. Both hands are lit alike, so neither reads as an android's pale skin. The palm is much lighter than D1's neck."
+     }
+    ]
+   }
+  },
+  {
+   "file": "charcoal-d4.png",
+   "credit": "Own charcoal drawing",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Very close side view of a woman's right hand gripping the handle of a wooden judge's mallet, whose barrel-shaped head strikes a round wooden block on a dark polished desk. The hand comes out of a plain smooth black sleeve at the right edge. Plain dark background.",
+   "review": {
+    "accepted": true,
+    "critic_saw": "A hand brings a judge's gavel down on its wooden block. \"A judge gives the verdict.\"",
+    "prompt_passes": [
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. A woman judge at a high bench strikes the bench with a wooden gavel. She is a solid black shape with tied-back hair. Below, seen from behind, a man sits on a plain chair with sagging shoulders, short smooth dark hair, plain dark tunic, neck shaded dark grey, head facing straight ahead away from us, whole from head to the chair's feet. Dark bare hall, one shaft of light on him.",
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Close view of a judge's bench: a woman's hand brings a wooden gavel down onto it, her robe cut off at the shoulders by the top of the picture. In front, seen from behind, the head and sagging shoulders of a seated man, short smooth dark hair, plain dark tunic.",
+     "A dramatic charcoal drawing on rough paper, black and grey only, strong light and deep shadow. Very close side view of a woman's right hand gripping the handle of a wooden judge's mallet, whose barrel-shaped head strikes a round wooden block on a dark polished desk. The hand comes out of a plain smooth black sleeve at the right edge. Plain dark background."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a hand bringing down a judge's gavel",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the hand reads as a man's",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person: a character of the story, no real person drawn",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "black and grey, smoother than charcoal",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one right hand, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "passed": true,
+      "score": 7,
+      "critic_saw": "The hand, the mallet, the round block, the dark desk, the black sleeve and the plain background are there. The hand looks like an older man's, not a woman's."
+     },
+     {
+      "pass": "real",
+      "passed": true,
+      "score": 9,
+      "critic_saw": "One right hand with a thumb and four fingers, the last ones curled behind the handle. The handle joins the head. No face, letter or sign."
+     },
+     {
+      "pass": "story",
+      "passed": true,
+      "score": 8,
+      "critic_saw": "A judge's ruling, clear at once. It fits \"she rules for Maddox\" and also \"So she lets Data choose\". \"Nobody can\" is not shown."
+     },
+     {
+      "pass": "people",
+      "passed": true,
+      "score": 6,
+      "critic_saw": "No face. Some viewers will notice a man's hand under \"she\". It also looks closer to a black and white photo than the other drawings."
+     }
+    ]
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-intro",
+   "title": "Intro",
+   "titleIsDefault": true,
+   "context": "The video starts",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:series-intro.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "film_sound": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 3,
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s01-captain",
+   "title": "The captain",
+   "titleIsDefault": true,
+   "context": "The viewer may know no Star Trek at all: who the captain is, who plays him and who Data is.",
+   "turn": "from a famous captain to the officer he stands up for",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stewart-b",
+      "kind": "photo",
+      "src": "resource:2019-stewart-b-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "ship",
+      "kind": "photo",
+      "src": "resource:ship-a.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "stewart-a",
+      "kind": "photo",
+      "src": "resource:2019-stewart-a-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "stewart-2010",
+      "kind": "photo",
+      "src": "resource:2010-stewart-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "android",
+      "kind": "photo",
+      "src": "resource:charcoal-d1.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "stewart-2012",
+      "kind": "photo",
+      "src": "resource:2012-stewart-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "part",
+      "text": "Part 1",
+      "place": "bottom"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "This is part one on Captain Jean-Luc Picard of Star Trek: The Next Generation.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stewart-b"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "part"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "His starship in this television series is the Enterprise. Patrick Stewart plays him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Captain Jean-Luc Picard"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "stewart-a"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "But Stewart was first considered for another part, Data.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Patrick Stewart plays him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stewart-2010"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Data is one of Picard's officers, an android, a machine shaped like a man.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "another part, Data"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "android"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "And we like Picard best when he stands up for Data.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Picard's officers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stewart-2012"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-danger",
+   "title": "The danger",
+   "titleIsDefault": true,
+   "context": "Picard stands up for Data; when Data needs him.",
+   "turn": "from an officer to a thing that is owned",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:charcoal-d1.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:charcoal-d3.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2011-stewart-tall.jpg",
+      "from_animation": 3
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Commander Maddox wants to take Data apart, to learn how to build more androids.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "stands up for Data"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Data refuses. But Maddox says Data is the property of Starfleet, the fleet Picard serves in.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "build more androids"
+     },
+     "events": []
+    },
+    {
+     "words": "Now Picard has to keep Data from being taken apart.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "property of Starfleet",
+      "because": "Picard must act, since Maddox says \"Data is the property of Starfleet\""
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s03-spoiler",
+   "title": "Spoiler alert",
+   "titleIsDefault": true,
+   "context": "The next words tell how the hearing turns out.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "stars",
+      "src": "resource:sky.jpg"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 2.8,
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stars"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "stars"
+       ],
+       "text": "SPOILER ALERT",
+       "at": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-ruling",
+   "title": "The ruling",
+   "titleIsDefault": true,
+   "context": "Data must not be taken apart; who decides and who speaks.",
+   "turn": "from a lost case to a fight in a hearing",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:charcoal-d4.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:charcoal-d2.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2019-frakes-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2024-nasa-robonaut2-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "frakes",
+      "x": 0.2,
+      "y": 0.29,
+      "w": 0.6,
+      "h": 0.45,
+      "person": true,
+      "note": "Jonathan Frakes plays Riker"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "A judge has to settle it, and she rules for Maddox.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "keep Data from being taken apart"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So Picard asks her for a hearing, to speak for Data.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "rules for Maddox",
+      "because": "Picard will not accept that she \"rules for Maddox\""
+     },
+     "events": []
+    },
+    {
+     "words": "But she makes Riker, Picard's own second in command, argue against Data.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "speak for Data"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "frakes"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Riker says Data is nothing but a machine, built by man.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "argue against Data"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s05-choice",
+   "title": "The choice",
+   "titleIsDefault": true,
+   "context": "Riker has called Data a machine; what turns the hearing.",
+   "turn": "from a machine to someone who may choose",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stewart-2012",
+      "kind": "photo",
+      "src": "resource:2012-stewart-tall.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "guinan",
+      "kind": "photo",
+      "src": "resource:2026-goldberg-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "plea",
+      "kind": "photo",
+      "src": "resource:charcoal-d2.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "judge",
+      "kind": "photo",
+      "src": "resource:charcoal-d4.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "choice",
+      "kind": "photo",
+      "src": "resource:charcoal-d3.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "guinan-name",
+      "text": "Whoopi Goldberg plays Guinan",
+      "place": "bottom"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In a break, Guinan, a woman in the ship's bar, gives Picard an idea.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "nothing but a machine",
+      "because": "Picard needs help, since Riker says Data is \"nothing but a machine\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stewart-2012"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She says that building more like Data would come close to slavery.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "gives Picard an idea"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "guinan"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "guinan-name"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Picard takes that idea into the hearing. We love that he listens to her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "close to slavery",
+      "because": "her idea is that more like Data \"would come close to slavery\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "plea"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "Then he asks if anybody there can measure whether Data is conscious.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "into the hearing"
+     },
+     "events": []
+    },
+    {
+     "words": "Nobody can, not even the judge. So she lets Data choose.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "whether Data is conscious"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "judge"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "And Data refuses to be taken apart.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "lets Data choose"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "choice"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-seasons",
+   "title": "The early seasons",
+   "titleIsDefault": true,
+   "context": "Data has won his choice; whether the captain was always this good.",
+   "turn": "from the actor's doubt to our love for the captain",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "stewart-2013",
+      "src": "resource:2013-stewart-talk-tall.jpg"
+     },
+     {
+      "id": "stewart-2011",
+      "src": "resource:2011-stewart-tall.jpg"
+     },
+     {
+      "id": "hearing",
+      "src": "resource:ship-c.png"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Yet Stewart himself was not happy with the show's early seasons. He said so in twenty twenty-three.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "taken apart"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stewart-2013"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He had watched them and seen a captain who was the boss, and little else.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "early seasons"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stewart-2011"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But this hearing comes from those same early seasons.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "little else"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hearing"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "There we see far more than a boss, and we love him for it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "those same early seasons"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s07-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "We love how he stood up for Data; the viewer is asked to judge.",
+   "turn": "from our view to the viewer's",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:ship-b.png",
+    "cutout": {
+     "src": "resource:ship-b-cutout.png"
+    },
+    "face": {
+     "x": 0.25,
+     "y": 0.3,
+     "w": 0.5,
+     "h": 0.3
+    },
+    "continued": "To be continued in part 2"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "As the judge, would you have let Data choose?",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "The story goes on in part two.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "continued",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 2.2
+    }
+   ]
+  }
+ ]
+}
