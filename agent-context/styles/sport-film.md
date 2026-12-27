@@ -39,6 +39,7 @@ This style has no template, since each song gets an athlete and a place of its o
 | An exercise no coach would show | a pull-up has the bar before the face and the chin over it, a lift passes before the throat and ends over the head |
 | Steps that repeat one leg, jump back or swap sides | left and right come in turn, a step lasts 0.25 to 0.8 seconds |
 | An athlete who stops in the middle of a run, or a photo of one that stands for longer than a second | it looks as if the video had stopped while the music goes on: let them run on, or slow the run and let the camera circle them |
+| A filmed scene that starts again inside its shot | the viewer sees at once that the same few seconds repeat |
 | A run or an exercise that keeps one speed while the music gets faster | the body then ignores the song |
 | A coat, a suit, street clothes or a thick knitted sweater on the athlete | the film is about sport, so the clothes are too |
 | A shout as a scene of its own in every film | it repeats from film to film and stands apart from the training |
@@ -142,6 +143,9 @@ seconds steady.
    scene is played, never the song. Give every run and exercise that repeats `paces: [quiet, loud]` in its `play`, such as `[0.5, 1]`: how many
    beats of the path go by on one beat of the song. Take numbers with which a step lasts 0.25 to 0.8 seconds in both.
 5. Change the shot every 4 beats in loud parts and every 8 in quiet ones. Every drop starts a new shot, and the strongest one comes first.
+   Always change to another scene before a filmed scene starts again from its beginning. In the fast part a clip is over sooner: with a path
+   of 6 beats and `paces: [1, 2]` its shot lasts 3 beats at most. Give such a shot its own length, `"rain/3"`, and fill the time with the
+   place and with other scenes, never with the same clip twice in a row.
 6. Give each shot a view for the wide video and one for the tall video. Set `isTopHeld: true` where a head or a fist nearly touches the
    upper edge.
 7. Test the plan: `node scripts/song-videos/check_film_plan.mjs ~/projects/mvs-sp <effect>`.
@@ -167,7 +171,7 @@ seconds steady.
 - Look at every shot with the athlete in it, the small and far ones too, at 8 frames a second. Send the draft back when a
   runner stands in one pose for longer than a second, or when a run gets slow while the camera does not travel round the runner.
 - Lay 10 frames a second of every run, blow and lift side by side. Left and right step in turn, no frame jumps back, and nothing passes
-  through the body.
+  through the body. Watch each of these shots to its end: send the draft back when the clip starts again before the picture changes.
 - Go to each moment where the music turns from slow to fast, and count the steps or lifts in the 4 seconds before and after it. Send the
   draft back when the athlete does not get faster there.
 - Look at the clothes in every shot. Send the draft back when they are not what one trains in.
