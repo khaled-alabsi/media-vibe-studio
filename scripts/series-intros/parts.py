@@ -547,4 +547,5 @@ def main():
         raise SystemExit(f"unknown part {what}")
 
 
-main()
+if __name__ == "__main__":                              # another scene script imports the door and its light
+    main()
