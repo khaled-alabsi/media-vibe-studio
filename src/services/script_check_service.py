@@ -14,6 +14,7 @@ THREAD_LINE = re.compile(r"^THREAD:\s*(\S.*)$")
 TURN_LINE = re.compile(r"^TURN:\s*(\S.*)$")
 OPEN_LINE = re.compile(r"^LEFT OPEN:\s*\S")
 PEAK_LINE = re.compile(r"^PEAK:\s*(\S+)")
+NEXT_PART_LINE = re.compile(r"^NEXT PART:\s*(\d+)")           # the story goes on: the last scene's last line says so, after its question
 CHOICE_LINE = re.compile(r'^CHOICE:\s*(?:["“](?P<words>.+)["”]|(?P<none>none in the note))\s*$')
 # `7. She trained at night. (E4, BBC) · cause: "only men flew there" · because: she lost her chance, since "only men flew there"`, with a note such as
 # `(after a pause)` allowed before the words
@@ -52,10 +53,10 @@ CONTRAST_WORD = re.compile(r"\b(?:but|still|yet|though|although|however|instead|
 
 
 def _read_script(script_text: str) -> dict:
-    """Give me the script as a project holds it (`thread`, and `scenes` with their `turn` and spoken `animations`), each scene with
-    `is_left_open`, each animation with the `source` its line names."""
+    """Give me the script as a project holds it (`thread`, the next part's number, and `scenes` with their `turn` and spoken
+    `animations`), each scene with `is_left_open`, each animation with the `source` its line names."""
 
-    script = {"person": "", "thread": "", "peak": "", "choice": None, "scenes": []}
+    script = {"person": "", "thread": "", "peak": "", "choice": None, script_validation_service.NEXT_PART_KEY: 0, "scenes": []}
     for line in script_text.splitlines():
         if title := TITLE_LINE.match(line):
             script["person"] = title.group("person").strip()
@@ -65,6 +66,8 @@ def _read_script(script_text: str) -> dict:
             script["thread"] = thread.group(1)
         elif peak := PEAK_LINE.match(line):
             script["peak"] = peak.group(1)
+        elif next_part := NEXT_PART_LINE.match(line):
+            script[script_validation_service.NEXT_PART_KEY] = int(next_part.group(1))
         elif choice := CHOICE_LINE.match(line):
             script["choice"] = choice.group("words") or ""                              # empty: the note holds no choice
         elif not script["scenes"]:
@@ -239,7 +242,9 @@ def find_script_faults(script_text: str,
         fault_list.append(f"the script tells {len(event_id_set)} events in {line_count} lines, more than the {MAX_SHORT_EVENTS} a Short has "
                           "room for: take out those with the lowest score, and give their words to the sentences that lead from one "
                           "event to the next")
-    fault_list += script_validation_service.list_refusals({"thread": script["thread"], "scenes": scene_list})
+    next_part = script[script_validation_service.NEXT_PART_KEY]
+    fault_list += script_validation_service.list_refusals({"thread": script["thread"], "scenes": scene_list,
+                                                           script_validation_service.NEXT_PART_KEY: next_part})
     fault_list += _find_story_faults(peak_event=script["peak"], choice_words=script["choice"], scene_list=scene_list)
 
     return fault_list + _find_scene_faults(scene_list=scene_list, person=script["person"])

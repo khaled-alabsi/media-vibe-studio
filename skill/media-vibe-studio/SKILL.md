@@ -149,7 +149,8 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
      or open line, each line with no source, a link that is not in the line before, a `cause` link with no spoken reason
      after `because:`, a sentence over 15 words, two lines in a row that open on a time, three `goes_on` links in a row, a scene
      that opens with a `goes_on` link, a contrast no word says, more than 12 events in a Short, a script too long, and a sentence another finished video of
-     the same person already says.
+     the same person already says. A script whose story goes on in another part says `NEXT PART: <number>` under
+     its `THREAD:`.
    - **A `program` step** is the program's tool, called by you: the voice and the scenes are made and the video joined
      by the build below.
 6. **Read the words as a viewer first.** Before every build, run `mvs check-story

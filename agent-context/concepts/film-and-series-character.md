@@ -113,6 +113,8 @@ two".
   question say that the story goes on in part two (or three), and "To be continued in part 2" stands on the picture
   until the fade: write `nextPart` (that part's number) into the project, those words into the closing scene's data
   `continued`, and the action `continued` on the last line. The last part ends on its question alone.
+- The script file of each part but the last says `NEXT PART: <that part's number>` on a line under `THREAD:`, so
+  `mvs check-script` reads its last scene as the closing one.
 - The first words say which part it is, and the label "Part 1" comes on screen at those words. The thumbnail is a frame
   that shows the label, and the title ends with "(part 1 of 2)".
 - Make part two only after the owner's feedback on part one.

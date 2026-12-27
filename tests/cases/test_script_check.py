@@ -212,6 +212,18 @@ def test_a_short_cut_into_many_lines_is_too_long_defect():
     harness.check("360 words in 20 lines fit", few_list == [], str(few_list))
 
 
+def test_a_part_whose_story_goes_on_ends_on_its_question_and_that_line_defect():
+    # Defect: part one of a character, which ends on its question and then "The story goes on in part two.", was refused for a
+    # closing scene with no `turn` and no `link`, since the script had no way to say that another part follows.
+    # Fix: a script says `NEXT PART: <number>` under its `THREAD:`, and the check reads its last scene as the closing one.
+    part = SCRIPT.replace("(concept's ending)", "(concept's ending)\n39. The story goes on in part two. (E2)")
+    named = part.replace("PEAK: E2", "PEAK: E2\nNEXT PART: 2")
+    named_list = script_check_service.find_script_faults(script_text=named)
+    harness.check("a part that names the next one passes", named_list == [], str(named_list))
+    unnamed_list = script_check_service.find_script_faults(script_text=part)
+    harness.check("a script that names no next part is refused", any("`turn`" in fault for fault in unnamed_list), str(unnamed_list))
+
+
 def test_the_command_says_so_in_its_exit_code():
     with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as printed:
         script_file = Path(folder) / "script.md"
