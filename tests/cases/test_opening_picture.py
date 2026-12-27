@@ -399,8 +399,11 @@ def test_a_tall_run_offers_only_the_templates_that_draw_whole_in_the_tall_frame(
     # planner and director choose only among the templates that fit it.
     wide = video_format_service.find_allowed_templates({"videoFormat": "landscape"})
     tall = video_format_service.find_allowed_templates({"videoFormat": "shorts"})
-    # five are drawn for the tall frame alone: a strip in the middle of a wide one, or a refusal of the photo
-    tall_only = {"set_take", "stage_bar", "video_shelf", "film_cans", "gold_disc_wall"}
+    # some are drawn for the tall frame alone (a strip in the middle of a wide one, a design of a Short): the program names them in one list,
+    # which each new design joins, so this test reads that list and never keeps a copy of it
+    tall_only = set(config.settings.render.tall_only_templates)
+    harness.check("the list of templates for the tall frame alone holds the first five", {"set_take", "stage_bar", "video_shelf", "film_cans",
+                                                                                          "gold_disc_wall"} <= tall_only, str(tall_only))
     harness.check("a wide run offers the templates drawn for both frames, and none drawn for the tall frame alone",
                   "hash_table" in wide and "picture" in wide and "motion" in wide and not tall_only & set(wide), str(wide))
     # every template now draws for the tall frame: picture, hosts and custom were the last three
