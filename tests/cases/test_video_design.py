@@ -39,7 +39,7 @@ def _run_pick_design(project_file: Path | None = None,
 def test_every_design_of_the_singer_style_says_its_atmosphere_and_its_themes():
     name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style=STYLE)
     harness.check("the accepted designs are there to choose from",
-                  set(name_list) == {"stage-and-records", "concert-poster", "sound-picture", "street-march", "sheet-music", "cell-wall"}, str(name_list))
+                  set(name_list) == {"stage-and-records", "concert-poster", "sound-picture", "street-march", "sheet-music", "cell-wall", "open-hall", "front-row"}, str(name_list))
     theme_list = [video_design_service.load_design_themes(context_dir=config.AGENT_CONTEXT_DIR, style=STYLE, design_name=name)
                   for name in name_list]
     thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]
@@ -61,7 +61,7 @@ def test_a_quotation_video_has_its_designs_with_their_atmosphere_and_the_build_r
     name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style="quotation")
     harness.check("the accepted designs are there to choose from",
                   set(name_list) == {"cinema", "red-thread", "book", "playing-cards", "gramophone", "board-game", "medals", "speaking-hands",
-                                     "motorcycle-in-pieces"}, str(name_list))
+                                     "motorcycle-in-pieces", "words-in-the-air"}, str(name_list))
     theme_list = [video_design_service.load_design_themes(context_dir=config.AGENT_CONTEXT_DIR, style="quotation", design_name=name)
                   for name in name_list]
     thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]
