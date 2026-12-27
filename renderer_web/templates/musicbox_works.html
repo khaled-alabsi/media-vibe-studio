@@ -30,6 +30,7 @@
     kit.keepWholeFrame();
     const {width, height} = kit.frame(), sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    kit.markField(canvas, "open", "open");
     const eventList = timeline.events.filter((event) => ACTIONS.includes(event.action))
       .map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
     const plan = planWorks({events: eventList, isOpen: timeline.data.open === true});

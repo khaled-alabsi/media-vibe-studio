@@ -37,6 +37,7 @@
     kit.keepWholeFrame();
     const {width, height} = kit.frame(), {data} = timeline, sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    kit.markField(canvas, "clip", "clip");
     const eventList = timeline.events.filter((event) => ACTIONS.includes(event.action))
       .map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
 

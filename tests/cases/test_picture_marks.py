@@ -315,10 +315,14 @@ def test_no_tool_leaves_its_picture_without_marks_defect():
     # Fix: a tool's page marks what it draws, on its elements or through the layer over a canvas; the chalkboard has pieces of its own.
     unmarked_list = []
     for contract_path in sorted(TEMPLATES.glob("*.contract.json")):
+        # a tool that takes no data has nothing a click could open in the form
+        if not json.loads(contract_path.read_text(encoding="utf-8"))["data_schema"].get("properties"):
+            continue
         page = (TEMPLATES / contract_path.name.replace(".contract.json", ".html")).read_text(encoding="utf-8")
-        # `definePhotoRun`, `defineBeachRun`, `openHighway`, `openPokerScene` and `openWindowsScene` are the whole page of some tools and mark what they draw; the march's signs mark themselves
+        # `definePhotoRun`, `defineBeachRun`, `openHighway`, `openPokerScene` and `openWindowsScene` are the whole page of some tools and mark what they draw; the march's signs mark
+        # themselves, and `addPageTexts` marks each text it lays over a canvas
         if not any(call in page for call in ("kit.markField(", "kit.makeMarkLayer(", "data-piece", "PosterKit.definePhotoRun(", "SeaKit.defineBeachRun(",
-                                             "makePhotoSign(", "openHighway(", "openPokerScene(", "openWindowsScene(")):
+                                             "makePhotoSign(", "openHighway(", "openPokerScene(", "openWindowsScene(", "addPageTexts(")):
             unmarked_list.append(contract_path.name.split(".")[0])
     harness.check("every tool marks the things on its picture", not unmarked_list, f"these mark nothing: {unmarked_list}")
 
