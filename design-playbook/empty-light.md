@@ -54,6 +54,8 @@ curtain rises with the words that say so, and the camera goes to the light at th
 | Her head vanished when she turned her back | Her dark hair goes with the black: take seconds in which she faces the viewer |
 | Grey blocks swam round her | The darkest levels of the film are cut off before it is used |
 | Paper-like shoe prints | Steps press into the dust and show the dark wood, with a pale rim |
+| A second, brown curtain hung behind the red one | The stage behind the red curtain is plain dark, so only one curtain is seen |
+| Her shadow on the boards looked like a wing | The lamp hangs nearly over her, so her shadow stays small at her feet |
 
 ## Where its files are
 
