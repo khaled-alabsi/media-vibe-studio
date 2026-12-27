@@ -199,14 +199,23 @@
   };
 
   const INTRO_DICT = {"STAR TREK": drawTrek, "STARGATE": drawStargate};
+  // Stargate opens while its ring already turns: the first 12 frames of the drawing are left out and its last one is held
+  // 12 frames, so the name stands longer (SKIPPED_SECONDS in render_intros.mjs moves the sound by the same)
+  const SKIPPED_SECONDS = 0.4;
+  // how much of the picture shows at a time: no hard start or end (rule 36)
+  const SHOWN_DICT = {
+    "STAR TREK": (seconds) => Math.min(clamp(seconds / 0.12), clamp((INTRO_SECONDS - seconds) / 0.2)),
+    "STARGATE": (seconds) => Math.min(clamp((seconds * FPS + 1) / 2), clamp((INTRO_SECONDS - seconds) * FPS / 4)),
+  };
   window.drawIntro = (seconds, name) => {
     if (!INTRO_DICT[name]) throw new Error(`no intro for ${name}: add the series' own to INTRO_DICT`);
+    const drawnSeconds = name === "STARGATE" ? Math.min(seconds + SKIPPED_SECONDS, INTRO_SECONDS - 1 / FPS) : seconds;
     context.save();
     context.fillStyle = "#000";
     context.fillRect(0, 0, W, H);
-    INTRO_DICT[name](seconds);
+    INTRO_DICT[name](drawnSeconds);
     context.restore();
-    const dark = 1 - Math.min(clamp(seconds / 0.12), clamp((INTRO_SECONDS - seconds) / 0.2));   // no hard start or end (rule 36)
+    const dark = 1 - SHOWN_DICT[name](seconds);
     context.fillStyle = `rgba(0,0,0,${dark})`;
     context.fillRect(0, 0, W, H);
     return document.getElementById("stage").toDataURL("image/jpeg", 0.95);

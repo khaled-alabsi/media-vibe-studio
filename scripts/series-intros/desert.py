@@ -54,17 +54,19 @@ TURN_LEAST_DEGREES = 40                                     # no turn is shorter
 FILL_FROM_SECONDS, FILL_SECONDS = 2.05, 0.6                 # the mist brightens after the third stop
 MARK_HALF = 0.46                                            # metres one unit of a sign covers, two thirds of a block
 MARK_DEEP = 0.035                                           # metres a cut looks deep
-MARK_COLOUR, MARK_GLOW, MARK_HALO, BASE_LIGHT_WATTS = (1.0, 0.40, 0.07), 1.5, 3.2, 160     # warm amber
+WARM_WHITE = (1.0, 0.80, 0.56)
+# every light of the ring is warm white, never orange or red: orange lights coming on round a turning ring are a film
+# series' own look, and the law review refuses them
+MARK_COLOUR, MARK_GLOW, MARK_HALO, BASE_LIGHT_WATTS = WARM_WHITE, 1.5, 3.2, 160
 MARK_POOL_WATTS = 140                                       # the light a lit mark throws down onto the sand
-# the light in the still ring: warm white deep in its middle, amber like the lit signs near the stone, no blue
-MIST_COLOUR_LIST = [(0.2, (1.0, 0.90, 0.74, 1)), (0.62, (1.0, 0.74, 0.46, 1)), (0.98, (0.95, 0.44, 0.12, 1))]
+# the light in the still ring: warm white, a little paler deep in its middle, no blue
+MIST_COLOUR_LIST = [(0.2, (1.0, 0.90, 0.74, 1)), (0.62, (1.0, 0.86, 0.66, 1)), (0.98, (*WARM_WHITE, 1))]
 # from far back to the front: how far behind the ring's middle a veil stands (metres), the share it hides at its thinnest
 # and thickest patch, the strength of its light there, and the size of its patches (waves a metre)
 VEIL_LIST = [(0.34, (0.82, 0.98), (0.95, 1.7), 0.55), (0.14, (0.0, 0.50), (1.1, 2.0), 0.95),
              (-0.08, (0.0, 0.32), (1.0, 1.8), 1.6)]
 MIST_CORE = 3.0                                             # how much brighter each veil is in its middle, which shines
 INNER_LAMPS, INNER_LAMP_WATTS = 16, 16                      # the light on the stones' inner faces
-WARM_WHITE = (1.0, 0.80, 0.56)
 
 
 MARK_BLOCK_LIST = [0, 2, 3, 5, 8, 10]                       # which blocks carry a sign of `ring_signs`, at uneven gaps
@@ -223,13 +225,13 @@ def make_sign_material(place, angle, face_away, stone):
     # 3. the light: the whole floor glows, brightest in its middle, and a soft glow lies on the stone round the cut
     lit = nodes.new("ShaderNodeValue")
     lit.outputs[0].default_value = 0.0
-    amber = (*MARK_COLOUR, 1)
+    mark_colour = (*MARK_COLOUR, 1)
     stone_glow = nodes.new("ShaderNodeMix")
     stone_glow.data_type, stone_glow.blend_type = "RGBA", "MULTIPLY"
     stone_glow.inputs["Factor"].default_value = 1.0
-    stone_glow.inputs["B"].default_value = amber
+    stone_glow.inputs["B"].default_value = mark_colour
     links.new(stone_colour, stone_glow.inputs["A"])
-    links.new(mix(stone_glow.outputs["Result"], amber, inside), shader.inputs["Emission Color"])
+    links.new(mix(stone_glow.outputs["Result"], mark_colour, inside), shader.inputs["Emission Color"])
     floor = work("MULTIPLY", work("POWER", cut, 0.8), MARK_GLOW)
     halo = work("MULTIPLY", work("MULTIPLY", near, work("SUBTRACT", 1.0, inside)), MARK_HALO)
     links.new(work("MULTIPLY", work("ADD", floor, halo), lit.outputs[0]), shader.inputs["Emission Strength"])

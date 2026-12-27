@@ -5,6 +5,9 @@
 //   --stills: only three full size pictures of it, still-a.png, still-b.png and still-c.png, to look at before the clip.
 // The 3D parts (parts.py for Star Trek, desert.py for Stargate, both Blender with Cycles) are rendered into <folder>/parts
 // once, and again after their script changed. Stargate's three textures are downloaded there the first time.
+//
+// The rule of every intro: the series' name stands whole and bright for at least 0.6 s, after it has arrived and before
+// the fade out begins. Count the frames on the finished clip.
 
 import {execFileSync, spawn} from "node:child_process";
 import {existsSync, statSync} from "node:fs";
@@ -63,8 +66,10 @@ const dialSoundAt = (time, noise, state) => {
   const light = (state.low * 0.8 + Math.sin(2 * Math.PI * 98 * time) * 0.2 + Math.sin(2 * Math.PI * 147 * time) * 0.12) * swell(time, 2.55, 0.55);
   const chord = [196, 294, 392].reduce((sum, pitch) => sum + Math.sin(2 * Math.PI * pitch * time), 0) * fadeAt(time, 2.3, 0.15, 0.9);
 
-  return grinding * 0.8 + knock * 0.62 + light * 0.75 + chord * 0.07;
+  return grinding * 0.55 + knock * 0.62 + light * 0.52 + chord * 0.05;
 };
+const SKIPPED_SECONDS = 0.4;             // the picture leaves out this much of the drawing's start (intros.html)
+const STARGATE_PEAK = 10 ** (-1.5 / 20); // the loudest sample, -1.5 dB, so it sits beside a narrator of about -20 LUFS
 
 function makeWave(name) {
   const count = Math.round(SECONDS * SAMPLE_RATE);
@@ -84,12 +89,16 @@ function makeWave(name) {
   header.write("data", 36);
   header.writeUInt32LE(count * 2, 40);
   const samples = Buffer.alloc(count * 2);
-  for (let index = 0; index < count; index += 1) {
+  const isStargate = name === "STARGATE";
+  const valueList = Array.from({length: count}, (_, index) => {
     const time = index / SAMPLE_RATE;
-    const heard = name === "STARGATE" ? dialSoundAt(time, noise, state) : soundAt(time, noise, state);
-    const value = heard * Math.min(1, (SECONDS - time) / 0.3);
-    samples.writeInt16LE(Math.round(Math.max(-1, Math.min(1, value)) * 32000), index * 2);
-  }
+    const heard = isStargate ? dialSoundAt(time + SKIPPED_SECONDS, noise, state) * Math.min(1, time / 0.03)
+      : soundAt(time, noise, state);
+    return heard * Math.min(1, (SECONDS - time) / 0.3);
+  });
+  const loudest = valueList.reduce((most, value) => Math.max(most, Math.abs(value)), 0);
+  const gain = isStargate ? STARGATE_PEAK * 32767 / 32000 / loudest : 1;
+  valueList.forEach((value, index) => samples.writeInt16LE(Math.round(Math.max(-1, Math.min(1, value * gain)) * 32000), index * 2));
 
   return Buffer.concat([header, samples]);
 }
