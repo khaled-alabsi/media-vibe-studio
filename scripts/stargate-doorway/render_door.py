@@ -128,8 +128,9 @@ def load_picture(path, is_colour=True):
     return picture
 
 
-def make_textured(name, assets, stem, tile, tint, bump_strength, is_boxed):
-    """A surface with a photographed colour and relief, laid by the place in the world; `is_boxed` wraps it round a block."""
+def make_textured(name, assets, stem, tile, tint, bump_strength, is_boxed, is_on_the_thing=False):
+    """A surface with a photographed colour and relief, laid by the place in the world; `is_boxed` wraps it round a block,
+    and `is_on_the_thing` lays it by the thing's own places, so it turns with a thing that turns."""
 
     material = bpy.data.materials.new(name)
     material.use_nodes = True
@@ -137,11 +138,11 @@ def make_textured(name, assets, stem, tile, tint, bump_strength, is_boxed):
     shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
     shader.inputs["Roughness"].default_value = 0.92
     shader.inputs["Specular IOR Level"].default_value = 0.2
-    where = nodes.new("ShaderNodeNewGeometry")
+    where = nodes.new("ShaderNodeTexCoord" if is_on_the_thing else "ShaderNodeNewGeometry")
     scale = nodes.new("ShaderNodeVectorMath")
     scale.operation = "SCALE"
     scale.inputs["Scale"].default_value = 1 / tile
-    links.new(where.outputs["Position"], scale.inputs[0])
+    links.new(where.outputs["Object" if is_on_the_thing else "Position"], scale.inputs[0])
 
     def read(file_name, is_colour):
         node = nodes.new("ShaderNodeTexImage")
