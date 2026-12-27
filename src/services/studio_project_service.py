@@ -135,6 +135,8 @@ LINE_PAUSE_SECONDS = 0.9                                       # the pause after
 MISSING_SPACE_PATTERN = re.compile(pattern=r"[A-Za-zÀ-ɏ]{3,}(?:[.!?][„“\"‚‘]?[A-ZÀ-ÖØ-Þ]|[,;:][„“\"‚‘]?[A-Za-zÀ-ɏ])[A-Za-zÀ-ɏ]*")
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 CLOSING_TOOL_SETTING = "closing_question_tool"                # a concept's design setting: the tool that shows the photo of the closing question's scene
+START_INTRO_SETTING = "start_intro"                           # a concept's design setting: every video opens on a short animated intro
+START_INTRO_SOURCE = "resource:series-intro"                  # the intro's film among the project's files (scripts/series-intros)
 SCRIPT_VALIDATED_SETTING = "script_validated"                # a concept's design setting: the script says its thread, each scene's turn and each line's link
 NAMED_PEOPLE_SETTING = "named_people_shown"                   # a style's design setting: each person the words name is on screen while they are named
 WON_AWARDS_SETTING = "won_awards_shown"                       # a concept's design setting: an award the words say somebody won is shown in that scene
@@ -538,7 +540,7 @@ def check_project(project: dict) -> None:
         + list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
         + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
         + list_camera_move_refusals(project) + list_camera_swing_refusals(project) \
-        + list_drawn_opening_refusals(project) + list_drawing_look_refusals(project) \
+        + list_start_intro_refusals(project) + list_drawn_opening_refusals(project) + list_drawing_look_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
         + list_missing_credit_refusals(project) + list_music_refusals(project) \
         + recording_music_service.list_refusals(project) + record_player_sound_service.list_refusals(project) + list_scene_data_refusals(project) \
@@ -1232,12 +1234,47 @@ def list_drawing_look_refusals(project: dict) -> list[str]:
     return drawing_look_service.list_refusals(project=project, name_list=look_name_list)
 
 
-def list_drawn_opening_refusals(project: dict) -> list[str]:
-    """Give me why the video's first picture is a drawing (constitution rule 27), in one sentence; empty when it is not.
-    The silent run of a person's drawn roles, which their style asks every video to open on, is passed over."""
+def _asks_start_intro(project: dict) -> bool:
+    """Say whether the project's concept, style or taste asks every video to open on a start intro."""
+
+    if not project.get("concept"):
+        return False
+    workflow, _, _ = _compile_project_workflow(project)
+
+    return workflow is not None and bool(workflow.design.get(START_INTRO_SETTING))
+
+
+def _is_start_intro(scene: dict) -> bool:
+    """Say whether `scene` plays the start intro's film, with its own sound and no words."""
+
+    data = scene.get("data") or {}
+    is_silent = not any(str(animation.get("words") or "").strip() for animation in scene.get("animations") or [])
+
+    return (scene.get("template") == FILM_TOOL and str(data.get("src") or "").startswith(START_INTRO_SOURCE)
+            and data.get("film_sound") is True and is_silent)
+
+
+def list_start_intro_refusals(project: dict) -> list[str]:
+    """Give me why the video does not open on its start intro, when its concept, style or taste asks for one (`start_intro`
+    in its workflow's design settings), in one sentence."""
 
     scene_list = project.get("scenes") or []
-    if _opens_on_drawn_roles(project):
+    if not _asks_start_intro(project) or (scene_list and _is_start_intro(scene_list[0])):
+        return []
+
+    return [f"the video does not open on its start intro: its first scene is a `{FILM_TOOL}` with no words that plays "
+            f"`{START_INTRO_SOURCE}.mp4` with its own sound (`film_sound`)"]
+
+
+def list_drawn_opening_refusals(project: dict) -> list[str]:
+    """Give me why the video's first picture is a drawing (constitution rule 27), in one sentence; empty when it is not.
+    The start intro and the silent run of a person's drawn roles, which their style asks every video to open on, are
+    passed over."""
+
+    scene_list = project.get("scenes") or []
+    if _asks_start_intro(project) and scene_list and _is_start_intro(scene_list[0]):
+        scene_list = scene_list[1:]
+    elif _opens_on_drawn_roles(project):
         scene_list = scene_list[1:]
     first_file = _find_first_picture(scene_list[0]) if scene_list else ""
     picture = next((picture for picture in project.get("pictures") or [] if picture.get("file") == first_file), None)

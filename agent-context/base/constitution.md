@@ -314,6 +314,9 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     opening, filling the frame; a video about a place or a thing shows it. The viewer sees who or what it is before the
     words explain it. **Why:** a video about an actor opened on a title card with no photo of him for 20 seconds, and
     the owner: "We are speaking about someone that we didn't show his face in the introduction. That is very bad."
+    A concept may ask for a start intro of 2 to 3 seconds before the opening (an animated drawing with the name of the
+    series, never a plain title card): the owner, "I want a start intro like two or three second max that presents the
+    topic". The first picture, and the first seconds of this rule and of rule 8, are then those after the intro.
     The first picture is a real photo or clip of it, never a drawing: the owner, of a place video whose first picture
     was a drawn night scene, "Never start with drawing". A drawing comes later, where no photo holds its moment, and
     the build refuses a video whose first picture is drawn.

@@ -39,6 +39,25 @@ character has a story, and the actor's life is told in no more than one or two s
   frees the photographer's part only: the copyright review judges what else the photo shows.
 - One narrator, in English. No character gets a voice, and no actor's voice is imitated.
 
+## The start intro
+
+The owner: "I want a start intro like two or three second max that presents the topic ... animated like ... big film
+industry ... their own ... intro like Marvel or another one for us but very quick."
+
+Every video opens on it, before the opening, in every part of a character too: a flight through the stars to a picture
+of the series' own story, the name last and held still, 3 seconds with its own sound. The owner, of a flight whose stars
+became the name alone: "Yes, this design looks nice, it's smart, but it needs some more than text." The picture is our
+own design (a ringed planet and our own ship; a door of light into a desert at night), never a ship, a ring or a symbol
+of the series. A new series gets its own picture in `scripts/series-intros/intros.html`.
+
+1. Make it: `node scripts/series-intros/render_intros.mjs --name "<SERIES>" --only 3 --out <the project's media>`, and
+   name the file `series-intro.mp4`.
+2. The first scene is a `screen_recording` with `src` `resource:series-intro.mp4`, `layout` `full`,
+   `film_under_captions` and `film_sound` true, one animation with `words` "", `seconds` 3 and a `play`, and the
+   `context` "The video starts". The build refuses a video without it.
+
+The intro counts in the video's length. "The first picture" and "the first words" below mean those after it.
+
 ## The parts of the video
 
 A style keeps these parts, in this order, and gives each its length.

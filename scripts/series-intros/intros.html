@@ -288,26 +288,75 @@
     context.fill();
     context.restore();
   };
+  // a path through corner points, walked by the share of its length
+  const linePoint = (cornerList) => (share) => {
+    const lengthList = cornerList.slice(1).map(([x, y], index) => Math.hypot(x - cornerList[index][0], y - cornerList[index][1]));
+    let left = share * lengthList.reduce((sum, length) => sum + length, 0);
+    for (let index = 0; index < lengthList.length; index += 1) {
+      if (left <= lengthList[index] || index === lengthList.length - 1) {
+        const part = lengthList[index] ? left / lengthList[index] : 0;
+        return [cornerList[index][0] + (cornerList[index + 1][0] - cornerList[index][0]) * part,
+                cornerList[index][1] + (cornerList[index + 1][1] - cornerList[index][1]) * part];
+      }
+      left -= lengthList[index];
+    }
+    return cornerList[0];
+  };
+  const shadeDots = (target, random, count, place) => {
+    for (let dot = 0; dot < count; dot += 1) {
+      const [x, y] = place(random);
+      target.fillStyle = `rgba(28,26,24,${0.12 + random() * 0.3})`;
+      target.fillRect(x, y, 3 + random() * 8, 2 + random() * 3);
+    }
+  };
+  // each series' own picture: two strokes of the stick, and the shading that comes with them
+  const CHARCOAL_DICT = {
+    "STAR TREK": {                                             // a ringed planet
+      first: planetPoint,
+      second: ringPoint,
+      shade(target, share) {
+        const random = makeRandom(9);
+        for (let dot = 0; dot < 16000 * share; dot += 1) {
+          const angle = random() * Math.PI * 2;
+          const reach = Math.sqrt(random()) * 270;
+          const [x, y] = [540 + Math.cos(angle) * reach, 660 + Math.sin(angle) * reach];
+          if ((x - 440) ** 2 + (y - 560) ** 2 > 230 ** 2) shadeDots(target, random, 1, () => [x, y]);
+        }
+      },
+    },
+    "STARGATE": {                                              // a pyramid over dunes under two moons
+      first: linePoint([[210, 900], [520, 440], [850, 900]]),
+      second: linePoint([[60, 935], [280, 885], [520, 940], [790, 880], [1020, 930]]),
+      shade(target, share) {
+        shadeDots(target, makeRandom(9), 9000 * share, (random) => {             // the pyramid's dark side
+          const [across, down] = [random(), Math.sqrt(random())];
+          return [520 + across * 320 * down, 450 + 440 * down];
+        });
+        for (const [x, y, radius] of [[800, 390, 78], [930, 540, 40]]) {
+          shadeDots(target, makeRandom(radius), radius * radius * 0.55 * share, (random) => {
+            let px, py;
+            do {                                                        // the whole disc, its upper left lit
+              const [angle, reach] = [random() * Math.PI * 2, radius * Math.sqrt(random())];
+              [px, py] = [x + Math.cos(angle) * reach, y + Math.sin(angle) * reach];
+            } while (Math.hypot(px - x + radius * 0.5, py - y + radius * 0.5) < radius * 0.6 && random() < 0.92);
+            return [px, py];
+          });
+        }
+      },
+    },
+  };
   const drawCharcoal = (seconds, name) => {
+    const picture = CHARCOAL_DICT[name];
+    if (!picture) throw new Error(`no charcoal drawing for ${name}: add the series' own to CHARCOAL_DICT`);
     charcoalPaper = charcoalPaper || makePaper(5, "#efeae0");
     context.drawImage(charcoalPaper.canvas, 0, 0);
     const circle = ease(seconds / 0.8);
     const ring = ease((seconds - 0.75) / 0.45);
     const written = ease((seconds - 1.2) / 0.8);
     const layer = makeCanvas(W, H);
-    const random = makeRandom(7);
-    smear(layer.context, random, planetPoint, circle, 70);
-    const shadow = makeRandom(9);
-    for (let dot = 0; dot < 16000 * clamp((seconds - 0.45) / 0.7); dot += 1) {
-      const angle = shadow() * Math.PI * 2;
-      const reach = Math.sqrt(shadow()) * 270;
-      const [x, y] = [540 + Math.cos(angle) * reach, 660 + Math.sin(angle) * reach];
-      if ((x - 440) ** 2 + (y - 560) ** 2 > 230 ** 2) {
-        layer.context.fillStyle = `rgba(28,26,24,${0.12 + shadow() * 0.3})`;
-        layer.context.fillRect(x, y, 3 + shadow() * 8, 2 + shadow() * 3);
-      }
-    }
-    smear(layer.context, makeRandom(8), ringPoint, ring, 46);
+    smear(layer.context, makeRandom(7), picture.first, circle, 70);
+    picture.shade(layer.context, clamp((seconds - 0.45) / 0.7));
+    smear(layer.context, makeRandom(8), picture.second, ring, 46);
     if (written > 0) {
       const words = makeCanvas(W, H);
       words.context.fillStyle = "#1a1817";
@@ -321,17 +370,20 @@
       layer.context.drawImage(words.canvas, 0, 0);
     }
     context.drawImage(layer.canvas, 0, 0);
-    if (seconds < 0.8) drawStick(...planetPoint(circle));
-    else if (seconds < 1.2) drawStick(...ringPoint(ring));
+    if (seconds < 0.8) drawStick(...picture.first(circle));
+    else if (seconds < 1.2) drawStick(...picture.second(ring));
     else if (written < 1) drawStick(120 + written * (NAME_WIDTH_PX + 40), 1310 + Math.sin(written * 40) * 110);
   };
 
-  // ---------- 3: stars rush at the viewer, stop and join into the name ----------
+  // ---------- 3: a flight through the stars to each series' own picture, the name last ----------
+  const NAME_MIDDLE_Y = {"STAR TREK": 520, "STARGATE": 1290};   // above the planet; over the sand
+  const NAME_SOLID_SECONDS = 1.65;                              // then the whole name stands, held to the end's dark
+  const travelAt = (time) => 1.5 * (1 - (1 - clamp(time / 1.0)) ** 3);        // fast, then slowing
   let starList = null;
   const makeStars = (name) => {
     const words = makeCanvas(W, H);
     words.context.fillStyle = "#fff";
-    writeName(words.context, name, 900);
+    writeName(words.context, name, NAME_MIDDLE_Y[name]);
     const pixels = words.context.getImageData(0, 0, W, H).data;
     const targetList = [];
     for (let y = 0; y < H; y += 9) {
@@ -340,48 +392,255 @@
       }
     }
     const random = makeRandom(21);
-    return Array.from({length: Math.max(1600, targetList.length)}, (_, index) => ({
-      x: (random() - 0.5) * 2600, y: (random() - 0.5) * 4200, z: 0.15 + random() * 1.6, size: 0.8 + random() * 2.2,
-      tint: random() < 0.2 ? "255,214,170" : random() < 0.4 ? "170,200,255" : "255,255,255",
-      target: index < targetList.length ? targetList[index] : null}));
+    const make = (target) => ({x: (random() - 0.5) * 2600, y: (random() - 0.5) * 4200, z: 0.15 + random() * 1.6, size: 0.8 + random() * 2.2,
+                               tint: random() < 0.2 ? "255,214,170" : random() < 0.4 ? "170,200,255" : "255,255,255",
+                               spread: random() - 0.5, target});
+    return {sky: Array.from({length: 1400}, () => make(null)), name: targetList.map(make)};
   };
-  const projectStar = (star, travel) => {
+  const projectStar = (star, travel, pull) => {
     const depth = ((star.z - travel) % 1.6 + 1.6) % 1.6 + 0.12;
-    return [W / 2 + star.x * 0.35 / depth, 900 + star.y * 0.35 / depth, clamp(1.4 - depth * 0.7)];
+    return [W / 2 + star.x * 0.35 / depth * pull, 900 + star.y * 0.35 / depth * pull, clamp(1.4 - depth * 0.7)];
   };
+  const strokeStar = (from, to, width, colour) => {
+    context.strokeStyle = colour;
+    context.lineWidth = width;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(from[0], from[1]);
+    context.lineTo(to[0], to[1] + 0.1);
+    context.stroke();
+  };
+  // the stars of the flight; `pull` draws them together toward the middle
+  const drawFlight = (seconds, pull, strength) => {
+    for (const star of starList.sky) {
+      const [x, y, light] = projectStar(star, travelAt(seconds), pull);
+      const [tailX, tailY] = projectStar(star, travelAt(Math.max(0, seconds - 0.07)), pull);
+      const isStreak = Math.hypot(x - tailX, y - tailY) < 500;
+      strokeStar(isStreak ? [tailX, tailY] : [x, y], [x, y], star.size * (0.7 + light), `rgba(${star.tint},${light * strength})`);
+    }
+  };
+  const drawSolidName = (seconds, name, glow) => {
+    const solid = ease((seconds - NAME_SOLID_SECONDS) / 0.25);
+    if (solid > 0) {
+      context.save();
+      context.shadowColor = glow;
+      context.shadowBlur = 55;
+      context.fillStyle = `rgba(248,250,255,${solid})`;
+      writeName(context, name, NAME_MIDDLE_Y[name]);
+      context.restore();
+    }
+  };
+
+  // Star Trek: a ringed planet lit from one side, and a ship of our own design whose trail leaves the name behind it
+  const drawRing = (x, y, isFront) => {
+    context.save();
+    context.translate(x, y);
+    context.rotate(-0.24);
+    for (let band = 0; band < 14; band += 1) {
+      const radius = 420 + band * 11;
+      const alpha = band === 7 ? 0.12 : 0.28 + 0.4 * Math.abs(Math.sin(band * 2.3));
+      context.strokeStyle = `rgba(${200 + band * 3},${178 + band * 3},${146 + band * 4},${alpha})`;
+      context.lineWidth = 10;
+      context.beginPath();
+      context.ellipse(0, 0, radius, radius * 0.24, 0, isFront ? 0 : Math.PI, isFront ? Math.PI : Math.PI * 2);
+      context.stroke();
+    }
+    context.restore();
+  };
+  const drawPlanet = (x, y, radius) => {
+    drawRing(x, y, false);
+    context.save();
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.clip();
+    context.fillStyle = "#a9713f";
+    context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    const random = makeRandom(41);
+    context.save();
+    context.translate(x, y);
+    context.rotate(-0.24);
+    context.filter = "blur(5px)";
+    for (let band = -radius; band < radius; band += 14 + random() * 34) {
+      context.fillStyle = `rgba(${random() < 0.5 ? "244,213,165" : "103,57,39"},${0.2 + random() * 0.5})`;
+      context.beginPath();
+      context.ellipse(0, band, radius * 1.2, 7 + random() * 22, 0, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.restore();
+    const light = context.createRadialGradient(x - radius * 0.55, y - radius * 0.5, radius * 0.1, x - radius * 0.2, y - radius * 0.15, radius * 1.55);
+    light.addColorStop(0, "rgba(255,240,215,0.45)");
+    light.addColorStop(0.35, "rgba(0,0,0,0)");
+    light.addColorStop(0.75, "rgba(3,6,20,0.82)");
+    light.addColorStop(1, "rgba(2,3,10,0.97)");
+    context.fillStyle = light;
+    context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    context.restore();
+    context.save();
+    context.shadowColor = "rgba(255,190,130,0.7)";
+    context.shadowBlur = 40;
+    context.strokeStyle = "rgba(255,215,170,0.5)";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.arc(x, y, radius, Math.PI * 0.75, Math.PI * 1.7);
+    context.stroke();
+    context.restore();
+    drawRing(x, y, true);
+  };
+  const SHIP_FROM_X = -260, SHIP_TO_X = 1380, SHIP_FROM_SECONDS = 0.75, SHIP_SECONDS = 0.85;
+  const shipX = (time) => SHIP_FROM_X + (time - SHIP_FROM_SECONDS) / SHIP_SECONDS * (SHIP_TO_X - SHIP_FROM_X);
+  const shipY = (x) => 860 - (x - 540) * 0.08;
+  // a long pointed hull with one tall fin above and a short one below and a single engine: no disc, no engines on arms
+  const drawShip = (x, y) => {
+    context.save();
+    context.translate(x, y);
+    context.rotate(-0.08);
+    const metal = context.createLinearGradient(0, -110, 0, 60);
+    metal.addColorStop(0, "#f0f3f8");
+    metal.addColorStop(0.45, "#8f9bab");
+    metal.addColorStop(1, "#252d3a");
+    context.fillStyle = metal;
+    for (const fin of [[[-30, -20], [-190, -128], [-132, -18]], [[-60, 18], [-176, 74], [-138, 18]]]) {
+      context.beginPath();
+      fin.forEach(([px, py], index) => (index ? context.lineTo(px, py) : context.moveTo(px, py)));
+      context.fill();
+    }
+    context.beginPath();
+    context.moveTo(215, 0);
+    context.bezierCurveTo(90, -34, -60, -46, -185, -20);
+    context.lineTo(-185, 22);
+    context.bezierCurveTo(-60, 40, 90, 26, 215, 0);
+    context.fill();
+    context.fillStyle = "#ffe9b0";
+    for (let window = 0; window < 8; window += 1) context.fillRect(-70 + window * 24, -9, 8, 5);
+    context.shadowColor = "#7fc8ff";
+    context.shadowBlur = 50;
+    context.fillStyle = "#dff2ff";
+    context.beginPath();
+    context.ellipse(-190, 1, 14, 22, 0, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  };
+  const drawTrek = (seconds, name) => {
+    drawFlight(seconds, 1, 1 - 0.45 * ease((seconds - 0.8) / 0.6));
+    const near = ease((seconds - 0.35) / 1.0);
+    if (near > 0) {
+      context.save();
+      context.globalAlpha = clamp(near * 2);
+      context.translate(540, 1270);
+      context.scale(0.35 + 0.65 * near, 0.35 + 0.65 * near);
+      drawPlanet(0, 0, 320);
+      context.restore();
+    }
+    const at = shipX(seconds);
+    if (seconds > SHIP_FROM_SECONDS) {
+      const from = Math.max(SHIP_FROM_X, at - 700);
+      const trail = context.createLinearGradient(from, 0, at, 0);
+      trail.addColorStop(0, "rgba(110,180,255,0)");
+      trail.addColorStop(1, `rgba(180,225,255,${1 - ease((seconds - 1.45) / 0.4)})`);
+      context.save();
+      context.shadowColor = "#6fb6ff";
+      context.shadowBlur = 36;
+      strokeStar([from, shipY(from)], [at - 190, shipY(at - 190)], 16, trail);
+      context.restore();
+    }
+    for (const star of starList.name) {
+      const [toX, toY] = star.target;
+      const born = SHIP_FROM_SECONDS + (toX - SHIP_FROM_X) / (SHIP_TO_X - SHIP_FROM_X) * SHIP_SECONDS;
+      const share = ease((seconds - born) / 0.32);
+      if (seconds < born) continue;
+      const fromX = toX + star.spread * 160;
+      strokeStar([fromX + (toX - fromX) * share, shipY(fromX) + (toY - shipY(fromX)) * share],
+                 [fromX + (toX - fromX) * share, shipY(fromX) + (toY - shipY(fromX)) * share], 4 + star.size, `rgba(${star.tint},0.95)`);
+    }
+    drawSolidName(seconds, name, "rgba(130,180,255,0.95)");
+    if (seconds > SHIP_FROM_SECONDS) drawShip(at, shipY(at));
+  };
+
+  // Stargate: the streaks run together into a door of light, which opens on a desert at night
+  const drawDesert = () => {
+    const sky = context.createLinearGradient(0, 0, 0, 1100);
+    sky.addColorStop(0, "#03071a");
+    sky.addColorStop(0.7, "#1b2350");
+    sky.addColorStop(1, "#7a4f63");
+    context.fillStyle = sky;
+    context.fillRect(0, 0, W, H);
+    const random = makeRandom(61);
+    for (let star = 0; star < 520; star += 1) {
+      context.fillStyle = `rgba(255,255,255,${0.2 + random() * 0.75})`;
+      context.beginPath();
+      context.arc(random() * W, random() ** 1.4 * 1000, 0.6 + random() * 2.2, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.save();
+    context.shadowColor = "rgba(230,225,255,0.8)";
+    context.shadowBlur = 50;
+    const moon = context.createRadialGradient(755, 425, 8, 790, 460, 96);
+    moon.addColorStop(0, "#fdf6e6");
+    moon.addColorStop(1, "#8d86a0");
+    context.fillStyle = moon;
+    context.beginPath();
+    context.arc(790, 460, 92, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+    [[1040, 70, "#8a5d4a", "#3c2730", 0.4], [1150, 110, "#a2693f", "#2e1c18", 2.3], [1400, 150, "#5c3a26", "#0c0705", 4.1]]
+      .forEach(([level, height, lit, dark, turn]) => {
+        const sand = context.createLinearGradient(0, level - height, 0, level + 330);
+        sand.addColorStop(0, lit);
+        sand.addColorStop(1, dark);
+        context.fillStyle = sand;
+        context.beginPath();
+        context.moveTo(0, H);
+        for (let x = 0; x <= W; x += 20) context.lineTo(x, level - height * Math.sin(x / 330 + turn) * Math.cos(x / 910 + turn));
+        context.lineTo(W, H);
+        context.fill();
+      });
+  };
+  const drawStargate = (seconds, name) => {
+    const open = ease((seconds - 0.95) / 0.4);          // the door's two sides move apart
+    const through = ease((seconds - 1.35) / 0.35);      // and the viewer passes through it
+    const tall = ease((seconds - 0.55) / 0.4);
+    drawFlight(seconds, 1 - 0.8 * ease((seconds - 0.4) / 0.6), 1 - ease((seconds - 0.95) / 0.3));
+    if (tall > 0) {
+      const width = 16 + open * 600 + through * 700;
+      const height = tall * 1100 + through * 1000;
+      const [left, top] = [540 - width / 2, 900 - height / 2];
+      context.save();
+      context.beginPath();
+      context.rect(left, top, width, height);
+      context.clip();
+      drawDesert();
+      context.fillStyle = `rgba(235,245,255,${1 - open})`;
+      context.fillRect(left, top, width, height);
+      context.restore();
+      context.save();
+      context.shadowColor = "rgba(160,205,255,1)";
+      context.shadowBlur = 70;
+      context.strokeStyle = `rgba(225,240,255,${1 - through})`;
+      context.lineWidth = 18;
+      context.strokeRect(left, top, width, height);
+      context.restore();
+    }
+    for (const star of starList.name) {
+      const share = ease((seconds - 1.2 - Math.abs(star.spread) * 0.3) / 0.35);
+      if (share <= 0) continue;
+      const [toX, toY] = star.target;
+      const [fromX, fromY] = [540 + star.x * 0.4, 500 + star.y * 0.12];
+      const here = [fromX + (toX - fromX) * share, fromY + (toY - fromY) * share];
+      strokeStar(here, here, 4 + star.size, `rgba(${star.tint},${share})`);
+    }
+    drawSolidName(seconds, name, "rgba(255,200,140,0.95)");
+  };
+
+  const FLIGHT_DICT = {"STAR TREK": drawTrek, "STARGATE": drawStargate};
   const drawStars = (seconds, name) => {
+    if (!FLIGHT_DICT[name]) throw new Error(`no flight for ${name}: add the series' own to FLIGHT_DICT`);
     starList = starList || makeStars(name);
     const sky = context.createRadialGradient(W / 2, 900, 40, W / 2, 900, 1200);
     sky.addColorStop(0, "#0b1430");
     sky.addColorStop(1, "#010205");
     context.fillStyle = sky;
     context.fillRect(0, 0, W, H);
-    const travelAt = (time) => 1.5 * (1 - (1 - clamp(time / 1.0)) ** 3);        // fast, then stopping
-    const join = ease((seconds - 0.65) / 0.75);
-    context.lineCap = "round";
-    for (const star of starList) {
-      const [x, y, light] = projectStar(star, travelAt(seconds));
-      const [tailX, tailY] = projectStar(star, travelAt(Math.max(0, seconds - 0.07)));
-      const [toX, toY] = star.target || [x, y];
-      const [hereX, hereY] = [x + (toX - x) * join, y + (toY - y) * join];
-      const alpha = star.target ? Math.max(light, join) : light * (1 - 0.6 * join);
-      const isStreak = join === 0 && Math.hypot(x - tailX, y - tailY) < 500;
-      context.strokeStyle = `rgba(${star.tint},${alpha})`;
-      context.lineWidth = star.size * (star.target ? 1.5 + join * 2 : 1) * (0.7 + light);
-      context.beginPath();
-      context.moveTo(isStreak ? tailX : hereX, isStreak ? tailY : hereY);
-      context.lineTo(hereX, hereY + 0.1);
-      context.stroke();
-    }
-    const solid = ease((seconds - 1.4) / 0.4);
-    if (solid > 0) {
-      context.save();
-      context.shadowColor = "rgba(130,180,255,0.95)";
-      context.shadowBlur = 55;
-      context.fillStyle = `rgba(245,248,255,${solid})`;
-      writeName(context, name, 900);
-      context.restore();
-    }
+    FLIGHT_DICT[name](seconds, name);
   };
 
   // ---------- 4: an old projector turns on in a dark room ----------
@@ -523,7 +782,7 @@
   };
 
   const INTRO_LIST = [drawPages, drawCharcoal, drawStars, drawProjector];
-  const INTRO_SECONDS = 2.8;
+  const INTRO_SECONDS = 3.0;
   window.drawIntro = (number, seconds, name, hasNumber) => {
     context.save();
     INTRO_LIST[number - 1](seconds, name);

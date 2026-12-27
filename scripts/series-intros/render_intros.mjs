@@ -3,6 +3,7 @@
 // node scripts/series-intros/render_intros.mjs --name "STAR TREK" --out <folder> [--stills]
 //   --stills writes only three pictures of each intro (start, middle, end) as intro-<n>-a.png, -b, -c, with no number on them;
 //   without it: intro-<n>.mp4 for each, and all-intros.mp4, the four one after the other with their numbers.
+//   --only <n> writes that one intro's clip with no number on it, the one a video opens on.
 
 import {execFileSync, spawn} from "node:child_process";
 import {mkdir, writeFile} from "node:fs/promises";
@@ -14,7 +15,7 @@ import {parseArgs} from "node:util";
 const FOLDER = path.dirname(fileURLToPath(import.meta.url));
 const {chromium} = createRequire(path.join(FOLDER, "../../package.json"))("playwright");
 const FPS = 30;
-const SECONDS = 2.8;                     // the owner: "two or three second max" (INTRO_SECONDS in intros.html)
+const SECONDS = 3.0;                     // the owner: "two or three second max" (INTRO_SECONDS in intros.html)
 const SAMPLE_RATE = 48000;
 const STILL_SECONDS = {a: 0.3, b: 1.1, c: 2.35};
 
@@ -42,8 +43,9 @@ const SOUND_LIST = [
   (time, noise, state) => {
     state.low += (0.02 + 0.3 * Math.min(1, time / 1.0) ** 2) * (noise() - state.low);
     const rush = Math.min(1, time / 0.9) * (time < 1.0 ? 1 : Math.exp(-(time - 1.0) / 0.25));
-    const chime = [523, 784, 1047].reduce((sum, pitch) => sum + Math.sin(2 * Math.PI * pitch * time), 0) * fadeAt(time, 1.65, 0.02, 0.7);
-    return state.low * rush * 0.9 + chime * 0.09;
+    const chime = [523, 784, 1047].reduce((sum, pitch) => sum + Math.sin(2 * Math.PI * pitch * time), 0) * fadeAt(time, 1.75, 0.02, 0.9);
+    const passing = Math.sin(2 * Math.PI * (90 + 70 * time) * time) * Math.max(0, 1 - Math.abs(time - 1.15) / 0.45);   // the ship, or the door
+    return state.low * rush * 0.9 + chime * 0.09 + passing * 0.22;
   },
   // projector: the switch, the gate's clicking and the motor's hum
   (time, noise) => {
@@ -81,7 +83,7 @@ function makeWave(number) {
   return Buffer.concat([header, samples]);
 }
 
-async function renderClip(page, number, name, folder) {
+async function renderClip(page, number, name, folder, hasNumber) {
   const wave = path.join(folder, `intro-${number}.wav`);
   await writeFile(wave, makeWave(number));
   const video = path.join(folder, `intro-${number}.mp4`);
@@ -90,7 +92,8 @@ async function renderClip(page, number, name, folder) {
                                    "-c:a", "aac", "-ar", String(SAMPLE_RATE), "-shortest", video], {stdio: ["pipe", "inherit", "inherit"]});
   const finished = new Promise((resolve, reject) => encoder.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg exited with ${code}`)))));
   for (let frame = 0; frame < Math.round(SECONDS * FPS); frame += 1) {
-    const url = await page.evaluate(([kind, seconds, words]) => window.drawIntro(kind, seconds, words, true), [number, frame / FPS, name]);
+    const url = await page.evaluate(([kind, seconds, words, isNumbered]) => window.drawIntro(kind, seconds, words, isNumbered),
+                                    [number, frame / FPS, name, hasNumber]);
     if (!encoder.stdin.write(Buffer.from(url.split(",")[1], "base64"))) await new Promise((resolve) => encoder.stdin.once("drain", resolve));
   }
   encoder.stdin.end();
@@ -99,7 +102,8 @@ async function renderClip(page, number, name, folder) {
   return video;
 }
 
-const {values: options} = parseArgs({options: {name: {type: "string"}, out: {type: "string"}, stills: {type: "boolean", default: false}}});
+const {values: options} = parseArgs({options: {name: {type: "string"}, out: {type: "string"}, stills: {type: "boolean", default: false},
+                                               only: {type: "string"}}});
 if (!options.name || !options.out) throw new Error("--name and --out are required");
 const folder = path.resolve(options.out);
 await mkdir(folder, {recursive: true});
@@ -109,7 +113,8 @@ page.on("pageerror", (error) => console.error(`page: ${error.message}`));
 await page.goto(pathToFileURL(path.join(FOLDER, "intros.html")).href);
 await page.evaluate(() => document.fonts.load("700 100px Inter"));
 const videoList = [];
-for (const number of [1, 2, 3, 4]) {
+const numberList = options.only ? [Number(options.only)] : [1, 2, 3, 4];
+for (const number of numberList) {
   if (options.stills) {
     for (const [letter, seconds] of Object.entries(STILL_SECONDS)) {
       const url = await page.evaluate(([kind, time, words]) => window.drawIntro(kind, time, words, false), [number, seconds, options.name]);
@@ -117,13 +122,13 @@ for (const number of [1, 2, 3, 4]) {
                    {input: Buffer.from(url.split(",")[1], "base64")});
     }
   } else {
-    videoList.push(await renderClip(page, number, options.name, folder));
+    videoList.push(await renderClip(page, number, options.name, folder, !options.only));     // the clip a video opens on has no number
     await page.reload();
     await page.evaluate(() => document.fonts.load("700 100px Inter"));
   }
 }
 await browser.close();
-if (!options.stills) {
+if (!options.stills && !options.only) {
   const inputs = videoList.flatMap((video) => ["-i", video]);
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", "[0:v][0:a][1:v][1:a][2:v][2:a][3:v][3:a]concat=n=4:v=1:a=1[v][a]",
                           "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", path.join(folder, "all-intros.mp4")]);

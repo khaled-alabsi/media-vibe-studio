@@ -1190,6 +1190,32 @@ def test_a_part_that_goes_on_ends_on_the_words_that_say_so_defect():
                   not any(repr(part_scene["id"]) in refusal for refusal in link_refusal_list), str(link_refusal_list))
 
 
+def test_a_series_video_opens_on_its_start_intro_and_a_photo_follows_it_defect():
+    # Defect: a video about a film character had no start intro, and a check that looks at the first picture would have taken
+    # an intro's drawing for it. The owner: "I want a start intro like two or three second max". Fix: the concept asks for the
+    # intro as the first scene, and the first picture that must be a real one is the one after it.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    intro_scene = {"id": "intro", "template": "screen_recording", "context": "The video starts.",
+                   "data": {"src": "resource:series-intro.mp4", "layout": "full", "film_under_captions": True, "film_sound": True},
+                   "animations": [{"words": "", "seconds": 2.8, "events": [{"action": "play", "targets": []}]}]}
+    photo_scene = {"id": "opening", "template": "depth_photo", "data": {"src": "resource:drawn.png"}, "animations": []}
+    series_project = {**project, "concept": "film-and-series-character", "videoStyle": "star-trek",
+                      "scenes": [intro_scene, photo_scene]}
+    refusal_list = studio_project_service.list_start_intro_refusals(series_project)
+    harness.check("a video that opens on its intro passes", refusal_list == [], str(refusal_list))
+
+    bare_project = {**series_project, "scenes": [photo_scene]}
+    bare_refusal_list = studio_project_service.list_start_intro_refusals(bare_project)
+    harness.check("a video with no intro is refused", len(bare_refusal_list) == 1 and "series-intro" in bare_refusal_list[0],
+                  str(bare_refusal_list))
+
+    drawn_project = {**series_project, "pictures": [{"file": "drawn.png", "drawn": True}]}
+    drawn_refusal_list = studio_project_service.list_drawn_opening_refusals(drawn_project)
+    harness.check("a drawing right after the intro is still refused as the first picture",
+                  len(drawn_refusal_list) == 1 and "drawn.png" in drawn_refusal_list[0], str(drawn_refusal_list))
+
+
 def test_a_closing_question_over_a_flat_photo_is_refused_defect():
     # Defect: an actor's video asked its closing question over a plain photo, though the owner had asked for the last photo's person to
     # come forward out of a blurred background, always; only the quotation style's text said so.
