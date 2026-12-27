@@ -20,7 +20,8 @@ import { chromium } from "playwright";
 
 const TIKTOK_FOLDER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "temp", "tiktok"); // git ignores temp/
 const LOGIN_FILE = path.join(TIKTOK_FOLDER, "browser-login.json"); // the saved login
-const LOGIN_ADDRESS = "https://www.tiktok.com/login";              // where the owner signs in
+const NEVER_CREDITED_FILE = path.join(TIKTOK_FOLDER, "..", "..", "agent-context", "youtube", "never-credited.json"); // the names no credits hold; youtube_upload.py reads it too
+const LOGIN_ADDRESS ="https://www.tiktok.com/login";              // where the owner signs in
 const UPLOAD_ADDRESS = "https://www.tiktok.com/tiktokstudio/upload?from=webapp"; // TikTok Studio's upload page
 const LOGIN_WAIT_MS = 10 * 60 * 1000;                              // our choice: ten minutes to sign in
 const UPLOAD_WAIT_MS = 20 * 60 * 1000;                             // our choice: a large film on a slow line
@@ -314,8 +315,10 @@ async function login() {
 
 /** Fill in the page, and post the video unless this is only a try. */
 async function post({ video, captionFile, cover, hasAiLabel, isTry, publishTime }) {
-  if (!existsSync(LOGIN_FILE)) throw new TikTokPostError("there is no saved login: run `login` first");
   const caption = readFileSync(captionFile, "utf8").replace(/^﻿/, "").trim();
+  const unwanted = JSON.parse(readFileSync(NEVER_CREDITED_FILE, "utf8")).names.filter((name) => caption.toLowerCase().includes(name.toLowerCase()));
+  if (unwanted.length > 0) throw new TikTokPostError(`refused: the caption names ${unwanted.join(", ")}, which stands in no credits (never-credited.json); take it out`);
+  if (!existsSync(LOGIN_FILE)) throw new TikTokPostError("there is no saved login: run `login` first");
   // named after the caption, since two sessions can post at the same time
   const pictureName = `last-page-${path.basename(captionFile, path.extname(captionFile))}.png`;
   const context = await openBrowser();

@@ -36,6 +36,7 @@ An 8K video is refused when its title or its tags do not say 8K ("Endless Door -
 A sport film, a song's video of generated pictures that look like photos, goes up with YouTube's label for AI-generated content on
   every channel: it is known by the picture's name in its file name ("<song>-nightsprint-tall-mvs.mp4").
   `youtube_upload.py is-sport-film <file name>` says yes or no, for the script that posts on TikTok.
+An upload or an update is refused when its credits hold a name of agent-context/youtube/never-credited.json.
 A list of chapters is refused when YouTube would not show it: not from 0:00 on, a chapter under 10 seconds, fewer than three.
 An upload or an update is refused when its title or description holds "#Shorts" or its tags hold "Shorts". The owner:
 "when we want to publish a video we add tags. But one of the tags is short, which I find is stupid. Because if we're
@@ -135,8 +136,24 @@ def read_description(text: str) -> str:
     return text
 
 
+NEVER_CREDITED_FILE = Path(__file__).resolve().parent.parent / "agent-context" / "youtube" / "never-credited.json"  # the names no credits hold; tiktok_post.mjs reads it too
+CREDITS_HEADING_PATTERN = re.compile(r"^credits\b", re.IGNORECASE | re.MULTILINE)                                     # the line the credits begin at
+
+
+def require_no_unwanted_credit(text: str) -> None:
+    """Refuse a text whose credits hold a name of `never-credited.json`; one with no CREDITS heading is read whole."""
+
+    heading = CREDITS_HEADING_PATTERN.search(text)
+    credit_text = text[heading.start():] if heading else text
+    name_list = json.loads(NEVER_CREDITED_FILE.read_text(encoding="utf-8"))["names"]
+    found_list = [name for name in name_list if name.lower() in credit_text.lower()]
+    if found_list:
+        raise SystemExit(f"refused: the credits name {', '.join(found_list)}, which stands in no credits ({NEVER_CREDITED_FILE.name}). "
+                         'Write "an AI picture model" or "an AI video model" instead, with no maker, licence or "Powered by" line.')
+
+
 CHECK_LIST = """Before it goes out, read the title and the whole description above and check:
-1. CREDITS names every voice, music, font, picture and film the video uses, each with its licence.
+1. CREDITS names every voice, music, font, picture and film the video uses, each with its licence, and no name of never-credited.json.
 2. The disclaimer is written for this kind of video (a test, a game, an animation), not for another one.
 3. Nothing legal is missing: a licence that asks for credit, a name or a brand that needs its owner named.
 Then run the same command again with YT_CHECKED=yes in front of it."""
@@ -249,6 +266,7 @@ def _require_checked_description(title: str,
         raise SystemExit(f"refused: the description, disclaimer included, is {len(description)} characters; YouTube "
                          f"takes at most {DESCRIPTION_MAX_CHARS}. Shorten it (credits by file name, not by full link).")
     require_chapters_youtube_shows(description=description)
+    require_no_unwanted_credit(text=description)
     if os.environ.get("YT_CHECKED") != "yes":
         raise SystemExit(f"TITLE\n{title}\n\nDESCRIPTION\n{description}\n\n{CHECK_LIST}")
 

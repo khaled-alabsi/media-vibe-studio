@@ -179,7 +179,9 @@ seconds steady.
   ```
 
 - **Texts:** write the film's own words into `internal/works/song-visualizer/sport-film-texts.json`, and
-  `.venv/bin/python scripts/song-videos/write_sport_film_texts.py <song>` makes the three upload texts from them.
+  `.venv/bin/python scripts/song-videos/write_sport_film_texts.py <song>` makes the three upload texts from them. Name MiniMax in no credits
+  and in no caption: write "an AI picture model" and "an AI video model". Both upload scripts refuse a text whose credits hold a name of
+  `agent-context/youtube/never-credited.json`.
 - **Label:** the video goes up with the label for AI-generated content on every channel, since its people look real. The upload scripts
   switch it on: read "the label for AI-generated content: on" in the output.
 

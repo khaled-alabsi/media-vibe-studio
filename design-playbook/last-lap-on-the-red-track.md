@@ -24,9 +24,9 @@ holds what is new in it: a race with a beginning and an end, running steps that 
 | Tool or model | What it does here | Licence |
 | --- | --- | --- |
 | Z-Image Turbo | draws the sprinter and her rivals, with pores and sweat on their skin | Apache 2.0 |
-| MiniMax H3-Image | draws the runners again on straight lanes, from a picture we laid together | MiniMax licence, credit "Powered by MiniMax-H3-Image" |
+| MiniMax H3-Image | draws the runners again on straight lanes, from a picture we laid together | MiniMax H3-Image Community License |
 | FLUX.2 klein 4B | draws the bell and the empty stadium | Apache 2.0 |
-| MiniMax H3 with the 8-step add-on by LightX2V | makes the moving scenes from these pictures | MiniMax H3 Community License, credit "Powered by MiniMax H3" |
+| MiniMax H3 with the 8-step add-on by LightX2V | makes the moving scenes from these pictures | MiniMax H3 Community License |
 | BEN3, on the model server | cuts the runners out, to lay them on the lanes | see the model server's record |
 | 4xNomos8kDAT | enlarges the pictures for full HD | CC BY 4.0, credit "Photos enlarged with 4xNomos8kDAT by Philip Hofmann" |
 | three.js and shaders of our own | moves pictures, light, dust and lanes | MIT |

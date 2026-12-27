@@ -24,7 +24,7 @@ holds what is new in it: light that beats like a heart, for a song that is nearl
 | --- | --- | --- |
 | Z-Image Turbo | draws the athlete, with pores and sweat on her skin | Apache 2.0 |
 | FLUX.2 klein 4B | draws the hall and the tunnel of light, once white and once red | Apache 2.0 |
-| MiniMax H3 with the 8-step add-on by LightX2V | makes the moving scenes from these pictures | MiniMax H3 Community License, credit "Powered by MiniMax H3" |
+| MiniMax H3 with the 8-step add-on by LightX2V | makes the moving scenes from these pictures | MiniMax H3 Community License |
 | 4xNomos8kDAT | enlarges the pictures for full HD | CC BY 4.0, credit "Photos enlarged with 4xNomos8kDAT by Philip Hofmann" |
 | three.js and shaders of our own | moves pictures and light | MIT |
 | the song visualizer of `mvs-sp` | reads the song and draws the video frame by frame | in its repository |

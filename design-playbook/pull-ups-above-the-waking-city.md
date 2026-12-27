@@ -25,7 +25,7 @@ holds what is new in it: a lift that lies on the beat, and a skyline that plays 
 | --- | --- | --- |
 | Z-Image Turbo | draws the woman, with pores and sweat on her skin | Apache 2.0 |
 | FLUX.2 klein 4B | draws the empty roof and the city | Apache 2.0 |
-| MiniMax H3 with the 8-step add-on by LightX2V | makes the moving scenes from these pictures | MiniMax H3 Community License, credit "Powered by MiniMax H3" |
+| MiniMax H3 with the 8-step add-on by LightX2V | makes the moving scenes from these pictures | MiniMax H3 Community License |
 | 4xNomos8kDAT | enlarges the pictures for full HD | CC BY 4.0, credit "Photos enlarged with 4xNomos8kDAT by Philip Hofmann" |
 | three.js and shaders of our own | moves pictures, light, dust and windows | MIT |
 | the song visualizer of `mvs-sp` | reads the song and draws the video frame by frame | in its repository |

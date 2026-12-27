@@ -7,7 +7,8 @@ internal/works/song-visualizer/sport-film-texts.json says what belongs to each f
    "short": "what one sees, in one line without a capital and without a full stop", "person": "runner", "lights": "the lanterns", "quote": ["line", "line"],
    "tag": "#phonk", "chapters": [["", "The first one, at 0:00"], ["drop1", "one that begins at the plan's turn drop1"]]}}
 Its part "pictures" names who drew them: "h3-image" (also without this part) is MiniMax H3-Image, "zimage" Z-Image Turbo with FLUX.2 klein for the places,
-"zimage, h3-image" the same with some pictures drawn again by MiniMax H3-Image.
+"zimage, h3-image" the same with some pictures drawn again by MiniMax H3-Image. The credits never name MiniMax: they say "an AI picture model" and
+"an AI video model" (agent-context/youtube/never-credited.json, which both upload scripts check).
 Its part "list" names its picture list when that is not called like the song.
 A chapter takes its time from the film's plan in ~/projects/mvs-sp, so change the plan and write the texts again.
 It writes into internal/works/song-visualizer/youtube/: <song>-<effect>.txt, -short.txt and -tiktok.txt
@@ -28,7 +29,7 @@ LEAST_CHAPTERS = 3                                                            # 
 CREDITS = """CREDITS
 Song, music and singing voices: made with ACE Music V1 Flash, ACE Music (https://acemusic.ai). Lyrics written for this song.
 {pictures}
-Short moving scenes: made from these pictures with MiniMax H3, MiniMax (MiniMax H3 Community License Agreement), sped up with the 8-step add-on by LightX2V. Powered by MiniMax H3.
+Short moving scenes: made from these pictures with an AI video model.
 Photos enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Camera, light, dust and {lights}: animated with three.js (MIT), every move worked out from the song itself.
 Narrator voice: none.
@@ -37,16 +38,15 @@ Fonts: Inter (SIL Open Font License 1.1), in the watermark.
 DISCLAIMER
 The song was made with an AI music model, the pictures and the moving scenes with AI picture and video models. The {person} is invented and shows no real person, and the picture shows no real brand, place or event. The song, the lyrics and the pictures were made for this channel."""
 PICTURE_CREDIT_DICT = {                                                       # who drew the film's pictures: the credit line and the names TikTok's caption gives
-    "h3-image": ("The {person} and the empty places: drawn with MiniMax H3-Image, MiniMax (MiniMax-H3-Image Community License Agreement). Powered by MiniMax-H3-Image.",
-                 "MiniMax H3-Image"),
+    "h3-image": ("The {person} and the empty places: drawn with an AI picture model.",
+                 ""),
     "zimage": ("The {person}: drawn with Z-Image Turbo, Tongyi-MAI (Apache License 2.0). The empty places: drawn with FLUX.2 klein 4B, Black Forest Labs (Apache License 2.0).",
-               "Z-Image Turbo, FLUX.2 klein"),
-    "zimage, h3-image": ("The {person}: drawn with Z-Image Turbo, Tongyi-MAI (Apache License 2.0), and in some pictures drawn again with MiniMax H3-Image, MiniMax "
-                         "(MiniMax-H3-Image Community License Agreement). Powered by MiniMax-H3-Image. "
+               " (Z-Image Turbo, FLUX.2 klein and others)"),
+    "zimage, h3-image": ("The {person}: drawn with Z-Image Turbo, Tongyi-MAI (Apache License 2.0), and in some pictures drawn again with another AI picture model. "
                          "The empty places: drawn with FLUX.2 klein 4B, Black Forest Labs (Apache License 2.0).",
-                         "Z-Image Turbo, MiniMax H3-Image, FLUX.2 klein"),
+                         " (Z-Image Turbo, FLUX.2 klein and others)"),
 }
-TIKTOK_CREDITS = ("The song was made with an AI music model (ACE Music), the pictures and moving scenes with AI models ({models}, MiniMax H3). "
+TIKTOK_CREDITS = ("The song was made with an AI music model (ACE Music), the pictures and moving scenes with AI models{models}. "
                   "All music, picture and font credits are in the description of this video on our YouTube channel.")
 
 
