@@ -1,8 +1,10 @@
 // Tests the plan of a sport film before any picture of it exists: which shot stands from when to when, and what would look wrong.
 // node scripts/song-videos/check_film_plan.mjs <mvs-sp folder> <effect> [<effect> ...] [--shots]
-// The song is taken as even beats at the pace the film's own text names ("It has 145 beats a minute"). It names a shot that comes twice in a row, a photo or a
-// clip that stands too long, a photo of the athlete that stands for more than a second, a clip that ends before its shot, a run or an exercise that keeps one speed in the song's quiet and fast parts, and a place that no shot shows. Once the film's pictures are packed, it names each picture or
-// clip a shot asks for that is not among them. `--shots` prints every shot.
+// The song is taken as even beats at the pace the film's own text names ("It has 145 beats a minute"). A song of more than 180 is heard at half its pace, and its
+// film counts every second beat, so its text says that too ("It has 194 beats a minute, and the film counts 97"); bring_song_to_pc.sh prints the counted beats.
+// The check names a shot that comes twice in a row, a photo or a clip that stands too long, a photo of the athlete that stands for more than a second, a clip that
+// ends before its shot, a camera's flight round somebody ("circle" in the clip's name) pressed into too short a shot, a run or an exercise that keeps one speed in the song's quiet and fast parts, and a place that no
+// shot shows. Once the film's pictures are packed, it names each picture or clip a shot asks for that is not among them. `--shots` prints every shot.
 import {existsSync, readdirSync, readFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
@@ -11,6 +13,8 @@ const LONGEST_SHOT = 10;       // seconds; the constitution, rule 18: "One pictu
 const LONGEST_STILL_ATHLETE = 1;  // second; the style sport-film.md: "A photo of the athlete, near or far, that stands for longer than a second"
 const LIST_FOLDER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../internal/works/song-visualizer/sport-style");  // each film's pictures and scenes
 const SAME_SPEED = "keeps one speed while the music gets faster: give its play a path and paces: [quiet, loud], the second one higher";
+const FASTEST_COUNTED = 180;  // beats a minute; of 22 songs measured on 2026-12-27, those of 188 and more were heard at half their pace, those up to 176 at their own
+const FASTEST_FLIGHT = 1.5;   // times; a camera's flight of 3.6 s round a runner, played in one second, was a blur (Too Late to Quit, draft of 2026-12-27)
 const CLIP_SECONDS = 4.83;   // what is left of a five second clip once `keep` took its first four frames away
 
 const [folder, ...wordList] = process.argv.slice(2);
@@ -22,8 +26,9 @@ const {buildCutter, findMissingPictures} = await load("sportfilm-film.js"), shot
 // The film's own text, run with a film that draws nothing: its cutter tells which shot comes when
 async function layOut(effect) {
   const text = readFileSync(path.join(root, "scenes", `${effect}.js`), "utf8");
-  const pace = Number(text.match(/has ([\d.]+) beats a minute/)?.[1]), secondList = [...text.matchAll(/[a-z]\w*: (\d+\.\d+)[,}\n]/g)].map((match) => Number(match[1]));
-  if (!pace) throw new Error(`${effect}: its text does not say "has <number> beats a minute"`);
+  const songPace = Number(text.match(/has ([\d.]+) beats a minute/)?.[1]), countedPace = Number(text.match(/the film counts (\d+(?:\.\d+)?)/)?.[1]);
+  const pace = countedPace || songPace, secondList = [...text.matchAll(/[a-z]\w*: (\d+\.\d+)[,}\n]/g)].map((match) => Number(match[1]));
+  if (!songPace) throw new Error(`${effect}: its text does not say "has <number> beats a minute"`);
   const seconds = Math.max(...secondList) + 5, beatList = Array.from({length: Math.ceil((seconds * pace) / 60) + 1}, (_, number) => (number * 60) / pace);
 
   const body = text.replace(/^import .*$/gm, "").replace(/export async function \w+/, "return async function build");
@@ -32,7 +37,7 @@ async function layOut(effect) {
   kit.buildFilm = (asked) => { ({shotDict} = asked); return {beatList, show() {}}; };
   const show = await new Function(...Object.keys(kit), body)(...Object.values(kit))({renderer: null, song: {seconds}});
   show.draw(seconds / 2, seconds / 2);
-  return {shotDict, seconds, cutList: show.facts().cuts.split(", ").map((cut) => ({from: Number(cut.split(" ")[0]), name: cut.split(" ")[1].replace(/\d+$/, "")}))};
+  return {shotDict, seconds, isPaceOpen: songPace > FASTEST_COUNTED && !countedPace, cutList: show.facts().cuts.split(", ").map((cut) => ({from: Number(cut.split(" ")[0]), name: cut.split(" ")[1].replace(/\d+$/, "")}))};
 }
 
 // What the film's shots ask for and its packed pictures lack; null while nothing of it is packed
@@ -54,7 +59,8 @@ function findAthletePhotos(effect) {
 
 let faults = 0;
 for (const effect of effectList) {
-  const {shotDict, seconds, cutList} = await layOut(effect), faultList = [], athletePhotoList = findAthletePhotos(effect);
+  const {shotDict, seconds, isPaceOpen, cutList} = await layOut(effect), faultList = [], athletePhotoList = findAthletePhotos(effect);
+  if (isPaceOpen) faultList.push(`its text does not say how many beats the film counts: a song this fast is heard at half its pace, write "and the film counts <number>"`);
   cutList.forEach(({from, name}, number) => {
     const long = (cutList[number + 1]?.from ?? seconds) - from, shot = shotDict[name], at = `${from.toFixed(1)} s, ${name}`;
     if (!shot) return faultList.push(`${at}: no such shot`);
@@ -63,6 +69,9 @@ for (const effect of effectList) {
     const next = shotDict[cutList[number + 1]?.name], goesOn = shot.play?.path && shot.play.path.at(-1)[1] === next?.play?.path?.[0][1];
     if (shot.scene && shot.scene === next?.scene && !goesOn && cutList[number + 1].name !== name) faultList.push(`${at}: the next shot is the same clip`);
     if (long > LONGEST_SHOT) faultList.push(`${at}: stands for ${long.toFixed(1)} s`);
+    // a lift or a shout may be pressed into a short shot, the camera's flight round somebody may not
+    const played = /circle/.test(shot.scene ?? "") && shot.play?.path ?shot.play.path.slice(1).reduce((sum, [, second], place) => sum + Math.abs(second - shot.play.path[place][1]), 0) : 0;
+    if (played > long * FASTEST_FLIGHT) faultList.push(`${at}: ${played.toFixed(1)} s of its clip in ${long.toFixed(1)} s, give the shot more beats`);
     // a photo of the athlete may only flash by, near or far
     if ((/hero$/.test(shot.place ?? "") || athletePhotoList.includes(shot.place)) && long > LONGEST_STILL_ATHLETE) faultList.push(`${at}: a photo of the athlete stands still for ${long.toFixed(1)} s, film them moving or let the camera circle them`);
     if (shot.play?.speed &&(shot.play.from ?? 0) + long * shot.play.speed > CLIP_SECONDS) faultList.push(`${at}: the clip ends ${((shot.play.from ?? 0) + long * shot.play.speed - CLIP_SECONDS).toFixed(1)} s too early`);
