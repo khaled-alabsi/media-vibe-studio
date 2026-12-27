@@ -1,4 +1,4 @@
-"""Writes the three upload texts of a sport film (YouTube long, YouTube Short, TikTok) whose people MiniMax H3-Image drew.
+"""Writes the three upload texts of a sport film (YouTube long, YouTube Short, TikTok).
 
 Usage, from the program folder:
   .venv/bin/python scripts/song-videos/write_sport_film_texts.py <song> [<song> ...]
@@ -6,6 +6,8 @@ internal/works/song-visualizer/sport-film-texts.json says what belongs to each f
   {"phone-died": {"title": "Phone Died", "kind": "phonk for running without a map", "beat": "what one hears", "story": "what one sees, in full sentences",
    "short": "what one sees, in one line without a capital and without a full stop", "person": "runner", "lights": "the lanterns", "quote": ["line", "line"],
    "tag": "#phonk", "chapters": [["", "The first one, at 0:00"], ["drop1", "one that begins at the plan's turn drop1"]]}}
+Its part "pictures" names who drew them: "h3-image" (also without this part) is MiniMax H3-Image, "zimage" Z-Image Turbo with FLUX.2 klein for the places.
+Its part "list" names its picture list when that is not called like the song.
 A chapter takes its time from the film's plan in ~/projects/mvs-sp, so change the plan and write the texts again.
 It writes into internal/works/song-visualizer/youtube/: <song>-<effect>.txt, -short.txt and -tiktok.txt
 """
@@ -24,7 +26,7 @@ SHORTEST_CHAPTER_S = 10                                                       # 
 LEAST_CHAPTERS = 3                                                            # nor when there are fewer than three
 CREDITS = """CREDITS
 Song, music and singing voices: made with ACE Music V1 Flash, ACE Music (https://acemusic.ai). Lyrics written for this song.
-The {person} and the empty places: drawn with MiniMax H3-Image, MiniMax (MiniMax-H3-Image Community License Agreement). Powered by MiniMax-H3-Image.
+{pictures}
 Short moving scenes: made from these pictures with MiniMax H3, MiniMax (MiniMax H3 Community License Agreement), sped up with the 8-step add-on by LightX2V. Powered by MiniMax H3.
 Photos enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Camera, light, dust and {lights}: animated with three.js (MIT), every move worked out from the song itself.
@@ -33,7 +35,13 @@ Fonts: Inter (SIL Open Font License 1.1), in the watermark.
 
 DISCLAIMER
 The song was made with an AI music model, the pictures and the moving scenes with AI picture and video models. The {person} is invented and shows no real person, and the picture shows no real brand, place or event. The song, the lyrics and the pictures were made for this channel."""
-TIKTOK_CREDITS = ("The song was made with an AI music model (ACE Music), the pictures and moving scenes with AI models (MiniMax H3-Image, MiniMax H3). "
+PICTURE_CREDIT_DICT = {                                                       # who drew the film's pictures: the credit line and the names TikTok's caption gives
+    "h3-image": ("The {person} and the empty places: drawn with MiniMax H3-Image, MiniMax (MiniMax-H3-Image Community License Agreement). Powered by MiniMax-H3-Image.",
+                 "MiniMax H3-Image"),
+    "zimage": ("The {person}: drawn with Z-Image Turbo, Tongyi-MAI (Apache License 2.0). The empty places: drawn with FLUX.2 klein 4B, Black Forest Labs (Apache License 2.0).",
+               "Z-Image Turbo, FLUX.2 klein"),
+}
+TIKTOK_CREDITS = ("The song was made with an AI music model (ACE Music), the pictures and moving scenes with AI models ({models}, MiniMax H3). "
                   "All music, picture and font credits are in the description of this video on our YouTube channel.")
 
 
@@ -63,19 +71,22 @@ def write_texts(song: str,
                 text_dict: dict) -> None:
     """Write the three upload texts of this song's film."""
 
-    effect = json.loads((LIST_FOLDER / "sport-style" / f"{song}.json").read_text(encoding="utf-8"))["pack"]["effect"]
+    list_name = text_dict.get("list", song)
+    effect = json.loads((LIST_FOLDER / "sport-style" / f"{list_name}.json").read_text(encoding="utf-8"))["pack"]["effect"]
     title, kind, short = text_dict["title"], text_dict["kind"], text_dict["short"]
     quote = '"' + "\n".join(text_dict["quote"]) + '"'
     tags = f"{text_dict['tag']} #workoutmusic #musicvisualizer"
     opening = f"{title} is {kind} by PJ ABSI: {text_dict['beat']}."
-    ending = f"{tags}\n\n{CREDITS.format(person=text_dict['person'], lights=text_dict['lights'])}\n"
+    picture_credit, picture_models = PICTURE_CREDIT_DICT[text_dict.get("pictures", "h3-image")]
+    picture_credit = picture_credit.format(person=text_dict["person"])
+    ending = f"{tags}\n\n{CREDITS.format(pictures=picture_credit, person=text_dict['person'], lights=text_dict['lights'])}\n"
     chapters = _build_chapters(chapter_list=text_dict["chapters"], turn_dict=_load_turns(effect), effect=effect)
 
     name = f"{song}-{effect}"
     content_dict = {
         f"{name}.txt": f"{opening} {text_dict['story']}\n\n{quote}\n\n{chapters}\n\n{ending}",
         f"{name}-short.txt": f"{opening} {short[0].upper()}{short[1:]}.\n\n{quote}\n\n{ending}",
-        f"{name}-tiktok.txt": f"{title} by PJ ABSI: {short}. {kind[0].upper()}{kind[1:]}. {TIKTOK_CREDITS} {tags}\n",
+        f"{name}-tiktok.txt": f"{title} by PJ ABSI: {short}. {kind[0].upper()}{kind[1:]}. {TIKTOK_CREDITS.format(models=picture_models)} {tags}\n",
     }
     for file_name, content in content_dict.items():
         (TEXT_FOLDER / file_name).write_text(content, encoding="utf-8")
