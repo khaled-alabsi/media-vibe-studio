@@ -27,6 +27,12 @@ Every video of this style, and every part of a character, opens on one fixed cli
 never render another, and take its credits from `agent-context/styles/examples/star-trek/README.md`. It shows the flight
 through the stars, then Saturn rising huge from below with our own ship in front of it, and the name in solid metal.
 
+## Music
+
+The feeling of this style's music is **wonder**: wide, quiet and slowly rising, as on a first look out of a ship's window,
+low enough under the narrator and never a march or a fanfare. It is our own music, made new for each video, and never
+sounds like the series' themes.
+
 ## Scriptwriter
 
 - A viewer may know only the films, or no Star Trek at all: say what a Klingon, the Borg, an android or the holodeck is
