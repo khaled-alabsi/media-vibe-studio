@@ -20,7 +20,8 @@ list with the actor and enemy and everything."
   disc in 2008), the cartoon "Stargate Infinity" (2002), "Stargate Atlantis" (2004 to 2009), "Stargate Universe" (2009 to
   2011) and the web series "Stargate Origins" (2018, a story set in 1938). Name the version the first time a moment of it
   is told.
-- The video is tall (1080 x 1920) and about 150 to 170 seconds long, under 180.
+- The video is tall (1080 x 1920) and 110 to 170 seconds long, under 180. Never add words to a script to make it
+  longer.
 - The world of the franchise is a door to other planets: a way from a place on Earth to a place far away. Show it with
   the gate, with real pictures of planets, deserts and the night sky, the pyramids of Giza and your own drawings. Your
   drawings and design never copy the series' gate symbols, its blue pool, the armour, the staff weapons, the ships, the
