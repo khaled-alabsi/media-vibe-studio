@@ -1,0 +1,1035 @@
+{
+ "name": "Who was Marian Anderson, Atlas of Everything, German subtitles",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "taste": "open-hall",
+ "tasteReason": "She was a singer whom a music school and Washington's Constitution Hall refused because she was black. She sang outdoors instead, and at last the hall that had refused her invited her, so her picture stands before shut doors that stand open at the end.",
+ "language": "en",
+ "style": "black",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "",
+ "musicRecordings": [
+  "resource:1924-go-down-moses.mp3",
+  "resource:1923-my-ways-cloudy.mp3"
+ ],
+ "thread": "Marian Anderson wanted to be judged by her singing; people shut her out because she was black, others made room for her, and at last the hall that had turned her away invited her.",
+ "pictures": [
+  {
+   "file": "1933-stockholm-door.jpg",
+   "prompt": "Marian Anderson in a studio in Stockholm, 1933",
+   "credit": "Benkow studio, scan Hans Kylberg | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Marian_Anderson_1933_(121327138).jpg"
+  },
+  {
+   "file": "1897-market-street-tall.jpg",
+   "prompt": "Market Street in Philadelphia, 1897",
+   "credit": "Author not named | Public domain | https://commons.wikimedia.org/wiki/File:PH(1897)_p27_MARKET_STREET,_WEST_FROM_ELEVENTH_STREET.jpg"
+  },
+  {
+   "file": "1897-broad-street-tall.jpg",
+   "prompt": "Broad Street in Philadelphia, 1897",
+   "credit": "Author not named | Public domain | https://commons.wikimedia.org/wiki/File:PH(1897)_p18_BROAD_STREET,_NORTH_FROM_WALNUT.jpg"
+  },
+  {
+   "file": "1897-chestnut-tall.jpg",
+   "prompt": "Chestnut Street in Philadelphia, 1897",
+   "credit": "Author not named | Public domain | https://commons.wikimedia.org/wiki/File:PH(1897)_p13_CHESTNUT_STREET,_WEST_FROM_NINTH.jpg"
+  },
+  {
+   "file": "1929-fur-tall.jpg",
+   "prompt": "Marian Anderson, studio portrait, about 1929",
+   "credit": "Kimey (uncertain), J. Willis Sayre collection | Public domain | https://commons.wikimedia.org/wiki/File:Marian_Anderson,_singer_(SAYRE_1188).jpg"
+  },
+  {
+   "file": "1897-reading-terminal-tall.jpg",
+   "prompt": "The Reading Terminal in Philadelphia, where her father worked, 1897",
+   "credit": "Author not named | Public domain | https://commons.wikimedia.org/wiki/File:PH(1897)_p17_PHILADELPHIA_AND_READING_RAILROAD_STATION.jpg"
+  },
+  {
+   "file": "1929-bushnell-face-tall.jpg",
+   "prompt": "Marian Anderson, studio portrait, about 1929",
+   "credit": "Frederick Bushnell, J. Willis Sayre collection | Public domain | https://commons.wikimedia.org/wiki/File:Marian_Anderson,_singer_(SAYRE_1463).jpg"
+  },
+  {
+   "file": "1930s-paris-a-tall.jpg",
+   "prompt": "Marian Anderson singing at a piano, nineteen thirties",
+   "credit": "Author not named, Bibliothèque nationale de France | Public domain | https://gallica.bnf.fr/ark:/12148/btv1b10219471g"
+  },
+  {
+   "file": "1925-tall.jpg",
+   "prompt": "Marian Anderson in the New York Times, 1925",
+   "credit": "The New York Times | Public domain | https://commons.wikimedia.org/wiki/File:Marian_Anderson,_1925_NYT_photo.jpg"
+  },
+  {
+   "file": "1927-quay-tall.jpg",
+   "prompt": "The liner Ile de France in Le Havre, 1927",
+   "credit": "Agence Rol, Bibliothèque nationale de France | Public domain | https://commons.wikimedia.org/wiki/File:L'Ile_de_France_(paquebot_à_quai)_-_btv1b53182742v.jpg"
+  },
+  {
+   "file": "1933-stockholm-tall.jpg",
+   "prompt": "Marian Anderson in a studio in Stockholm, 1933",
+   "credit": "Benkow studio, scan Hans Kylberg | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Marian_Anderson_1933_(121327138).jpg"
+  },
+  {
+   "file": "1931-ship-wide.jpg",
+   "prompt": "The liner Ile de France at sea, 1931",
+   "credit": "Agence Rol, Bibliothèque nationale de France | Public domain | https://commons.wikimedia.org/wiki/File:2-11-31,_L'Ile_de_France_(paquebot_français)_-_btv1b532497211.jpg"
+  },
+  {
+   "file": "1943-broadcast-tall.png",
+   "prompt": "Marian Anderson at the microphones in Washington, January 1943",
+   "credit": "Gordon Parks, Office of War Information | Public domain | https://commons.wikimedia.org/wiki/File:Marian_Anderson_broadcasting_a_Negro_spiritual_8d11634v.jpg"
+  },
+  {
+   "file": "1910s-howard-tall.jpg",
+   "prompt": "Students of Howard University, nineteen tens",
+   "credit": "National Photo Company, Library of Congress | Public domain | https://commons.wikimedia.org/wiki/File:Howard_University,_(Washington,_D.C.)_LCCN2016824279.jpg"
+  },
+  {
+   "file": "1938-hall-tall.jpg",
+   "prompt": "Constitution Hall in Washington, April 1938",
+   "credit": "Harris & Ewing, Library of Congress | Public domain | https://www.loc.gov/item/2016873416/"
+  },
+  {
+   "file": "1938-hall-tall-2.jpg",
+   "prompt": "Constitution Hall in Washington, April 1938",
+   "credit": "Harris & Ewing, Library of Congress | Public domain | https://www.loc.gov/item/2016873416/"
+  },
+  {
+   "file": "1939-eleanor-tall.jpg",
+   "prompt": "Eleanor Roosevelt, 1939",
+   "credit": "Author not named, US National Archives | Public domain | https://commons.wikimedia.org/wiki/File:Eleanor_Roosevelt_-_NARA_-_196187.jpg"
+  },
+  {
+   "file": "1939-statue-tall.jpg",
+   "prompt": "Marian Anderson before the statue of Abraham Lincoln, 9 April 1939",
+   "credit": "Harris & Ewing, Library of Congress | Public domain | https://www.loc.gov/item/2016875405/"
+  },
+  {
+   "file": "1936-book-portrait-cut.jpg",
+   "prompt": "Marian Anderson, portrait in a book of 1936",
+   "credit": "Author not named, Maud Cuney Hare, Negro Musicians and Their Music | Public domain | https://commons.wikimedia.org/wiki/File:Maud_Cuney_Hare-Marian_Anderson_357.jpg"
+  },
+  {
+   "file": "1939-singing-tall.png",
+   "prompt": "Marian Anderson singing at the Lincoln Memorial, 9 April 1939",
+   "credit": "US Information Agency | Public domain | https://commons.wikimedia.org/wiki/File:MarianAndersonLincolnMemorial.png"
+  },
+  {
+   "file": "1939-newsreel-large.webm",
+   "prompt": "Newsreel of Marian Anderson's concert at the Lincoln Memorial, 1939",
+   "credit": "Hearst Metrotone News, UCLA Film and Television Archive | Public domain | https://commons.wikimedia.org/wiki/File:Marian_Anderson_at_Lincoln_Memorial.webm"
+  },
+  {
+   "file": "1943-her-tall.jpg",
+   "prompt": "Marian Anderson in Washington, January 1943",
+   "credit": "Roger Smith, Office of War Information | Public domain | https://commons.wikimedia.org/wiki/File:Marian_Anderson_mural_dedicated_8b07840v.jpg"
+  },
+  {
+   "file": "1937-met-tall.jpg",
+   "prompt": "A full house in the Metropolitan Opera in New York, November 1937",
+   "credit": "US Information Agency | Public domain | https://commons.wikimedia.org/wiki/File:Metropolitan_opera_1937.jpg"
+  },
+  {
+   "file": "1951-hurok-tall.png",
+   "prompt": "Marian Anderson, publicity portrait, 1951",
+   "credit": "S. Hurok office | Public domain | https://commons.wikimedia.org/wiki/File:Marian_Anderson_1951.JPG"
+  },
+  {
+   "file": "1860-masked-ball-tall.jpg",
+   "prompt": "The opera A Masked Ball, title picture of the printed music, 1860",
+   "credit": "Ricordi, restored by Adam Cuerden | Public domain | https://commons.wikimedia.org/wiki/File:Giuseppe_Verdi,_Un_Ballo_in_maschera,_Vocal_score_frontispiece_-_restoration.jpg"
+  },
+  {
+   "file": "1950s-price-tall.jpg",
+   "prompt": "Leontyne Price, nineteen fifties",
+   "credit": "Author not named, collection of Tino Barindelli | Public domain | https://commons.wikimedia.org/wiki/File:Leontyne_Price_-_collezione_Tino_Barindelli.tif"
+  },
+  {
+   "file": "1930s-paris-b-tall.jpg",
+   "prompt": "Marian Anderson at a piano, nineteen thirties",
+   "credit": "Author not named, Bibliothèque nationale de France | Public domain | https://gallica.bnf.fr/ark:/12148/btv1b10219472x"
+  },
+  {
+   "file": "1953-her-side-tall.jpg",
+   "prompt": "Marian Anderson in Japan, 1953",
+   "credit": "Author not named, US National Archives | Public domain | https://catalog.archives.gov/id/195989"
+  },
+  {
+   "file": "1924-go-down-moses.mp3",
+   "prompt": "Go Down, Moses, sung by Marian Anderson, 1924",
+   "credit": "Marian Anderson, arranged by Harry T. Burleigh, Victor 19370 | Public domain | https://commons.wikimedia.org/wiki/File:Go_down_Moses-Victor_19370-Marian_Anderson.mp3"
+  },
+  {
+   "file": "1923-my-ways-cloudy.mp3",
+   "prompt": "My Way's Cloudy, sung by Marian Anderson, 1923",
+   "credit": "Marian Anderson, arranged by Harry T. Burleigh, conductor Rosario Bourdon, Victor 19227-B | Public domain | https://commons.wikimedia.org/wiki/Category:Marian_Anderson"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: the shut doors",
+   "titleIsDefault": true,
+   "context": "The first seconds: her face, her name and the concert she is best known for, then the doors that had stayed shut for her.",
+   "turn": "from a singer with a huge crowd, to a singer a hall turned away",
+   "template": "hall_doors",
+   "data": {
+    "src": "resource:1933-stockholm-door.jpg",
+    "name": "Marian Anderson"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Seventy-five thousand people heard Marian Anderson sing in the open air.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.35
+      },
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.7
+      }
+     ],
+     "subtitle": "75.000 Menschen hörten Marian Anderson unter freiem Himmel singen."
+    },
+    {
+     "words": "She was black, and Washington's Constitution Hall had turned her away.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "in the open air"
+     },
+     "events": [
+      {
+       "action": "doors",
+       "targets": [],
+       "at": 0.3
+      }
+     ],
+     "hold": 0.2,
+     "subtitle": "Sie war schwarz, und die Constitution Hall in Washington hatte sie abgewiesen."
+    }
+   ]
+  },
+  {
+   "id": "s02-the-girl",
+   "title": "The girl who wanted to study music",
+   "titleIsDefault": true,
+   "context": "A hall had refused her, and the viewer wonders who she was; now the city, the choir, the death of her father, the school that sends her away and the teacher who makes room for her.",
+   "turn": "from a girl a school sends away, to a girl with a teacher",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:1897-market-street-tall.jpg"
+     },
+     {
+      "id": "broad",
+      "kind": "photo",
+      "src": "resource:1897-broad-street-tall.jpg"
+     },
+     {
+      "id": "young",
+      "kind": "photo",
+      "src": "resource:1929-fur-tall.jpg"
+     },
+     {
+      "id": "terminal",
+      "kind": "photo",
+      "src": "resource:1897-reading-terminal-tall.jpg"
+     },
+     {
+      "id": "tram",
+      "kind": "photo",
+      "src": "resource:1897-chestnut-tall.jpg"
+     },
+     {
+      "id": "portrait",
+      "kind": "photo",
+      "src": "resource:1925-tall.jpg"
+     },
+     {
+      "id": "sings",
+      "kind": "photo",
+      "src": "resource:1943-broadcast-tall.png"
+     },
+     {
+      "id": "pupil",
+      "kind": "photo",
+      "src": "resource:1929-bushnell-face-tall.jpg"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Her story began in Philadelphia in eighteen ninety-seven. At six, she sang in her church choir.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "turned her away"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "broad"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Marians Geschichte begann 1897 in Philadelphia. Mit sechs sang sie im Chor ihrer Kirche."
+    },
+    {
+     "words": "She wished to study music, but had little money. Her father had died after a blow to the head at work.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "church choir"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "young"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "terminal"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Sie wollte Musik studieren, doch das Geld war knapp. Ihr Vater war nach einem Schlag auf den Kopf bei der Arbeit gestorben."
+    },
+    {
+     "words": "Even so, she went to a music school. But it took no black students.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "had little money"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "tram"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "portrait"
+       ],
+       "at": 0.54
+      }
+     ],
+     "subtitle": "Trotzdem ging sie zu einer Musikschule. Doch die nahm keine schwarzen Schüler."
+    },
+    {
+     "words": "So she tried a private teacher, who said he had no time.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "it took no black students",
+      "because": "the school would not teach her, \"it took no black students\""
+     },
+     "events": [],
+     "subtitle": "Also fragte sie einen Privatlehrer, der sagte, er habe keine Zeit."
+    },
+    {
+     "words": "But then she sang Deep River, about longing to cross over. At once, he made room for her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "had no time"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "sings"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Doch dann sang sie Deep River, ein Lied über die Sehnsucht hinüberzukommen. Sofort nahm er sie an."
+    },
+    {
+     "words": "Her church and neighbours gave a concert to pay for lessons.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "made room for her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "pupil"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Ihre Kirche und ihre Nachbarn gaben ein Konzert, um den Unterricht zu bezahlen."
+    }
+   ]
+  },
+  {
+   "id": "s04-the-gown",
+   "title": "Europe and the gown",
+   "titleIsDefault": true,
+   "context": "The lessons are paid for, and the viewer wonders how far they take her; now Europe, the broken ankle and the gown that hides the cast.",
+   "turn": "from a singer short of work, to a praised singer who asks for no pity",
+   "template": "tour_photos",
+   "data": {
+    "genre": "soul",
+    "stops": [
+     {
+      "id": "ship",
+      "src": "resource:1927-quay-tall.jpg",
+      "from": {
+       "x": 0.4,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.45
+      }
+     },
+     {
+      "id": "praise",
+      "src": "resource:1933-stockholm-tall.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.48
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "home",
+      "src": "resource:1931-ship-wide.jpg",
+      "from": {
+       "x": 0.35,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "gown",
+      "src": "resource:1930s-paris-b-tall.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Still, she found little work, so in nineteen thirty she went to Europe.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "gave a concert"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Trotzdem fand Marian wenig Arbeit, also ging sie 1930 nach Europa."
+    },
+    {
+     "words": "She was praised there. But sailing home, she broke her ankle. In New York, she sang in a gown that hid the cast.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "went to Europe"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "praise"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "home"
+       ],
+       "at": 0.22
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "gown"
+       ],
+       "at": 0.53
+      }
+     ],
+     "subtitle": "Dort wurde sie gelobt. Doch auf der Heimfahrt brach sie sich den Knöchel. In New York sang sie in einem Kleid, das den Gips verbarg."
+    },
+    {
+     "words": "She wanted people to judge only her singing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a gown that hid the cast"
+     },
+     "events": [],
+     "subtitle": "Sie wollte, dass man nur ihren Gesang beurteilt."
+    }
+   ]
+  },
+  {
+   "id": "s05-the-hall",
+   "title": "Constitution Hall",
+   "titleIsDefault": true,
+   "context": "She wanted to be judged by her singing alone, and the viewer wonders whether everybody will; now the hall that refuses her, and those who take her side.",
+   "turn": "from a praised singer, to a singer shut out for her skin",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1910s-howard-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1938-hall-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1939-eleanor-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1939-statue-tall.jpg",
+      "from_animation": 4
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But in nineteen thirty-nine, Howard University wanted Constitution Hall for her on Easter Sunday.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "judge only her singing"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch 1939 wollte die Howard-Universität die Constitution Hall am Ostersonntag für Marian."
+    },
+    {
+     "words": "That day was taken, and the hall barred black artists.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "wanted Constitution Hall"
+     },
+     "events": [],
+     "subtitle": "Der Tag war schon vergeben, und schwarze Künstler waren in der Halle nicht zugelassen."
+    },
+    {
+     "words": "The president's wife, Eleanor Roosevelt, protested and left the society that owned it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "barred black artists"
+     },
+     "events": [],
+     "subtitle": "Eleanor Roosevelt, die Frau des Präsidenten, protestierte und verließ den Verein, dem die Halle gehörte."
+    },
+    {
+     "words": "Then the government invited Marian to sing outside, at the Lincoln Memorial.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "left the society"
+     },
+     "events": [],
+     "subtitle": "Dann lud die Regierung Marian ein, im Freien zu singen, am Lincoln Memorial."
+    }
+   ]
+  },
+  {
+   "id": "s06-her-words",
+   "title": "Her own words",
+   "titleIsDefault": true,
+   "context": "The government had asked her to sing at the Lincoln Memorial, and the viewer wonders whether she will; now her doubt and the words she wrote about it.",
+   "turn": "from a singer who hesitates, to one who accepts",
+   "template": "hall_quote",
+   "data": {
+    "src": "resource:1936-book-portrait-cut.jpg",
+    "lines": [
+     "If I had",
+     "anything to",
+     "offer, I would",
+     "have to do so",
+     "now."
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "She hesitated. Later, she wrote these words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "invited Marian to sing outside"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "Marian zögerte. Später schrieb sie diese Worte."
+    },
+    {
+     "words": "\"If I had anything to offer, I would have to do so now.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Wenn ich etwas zu geben hatte, dann musste ich es jetzt geben.“"
+    },
+    {
+     "words": "So she accepted. She had become a symbol of black Americans.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "I would have to do so now",
+      "because": "she felt she had to offer it, \"I would have to do so now\""
+     },
+     "events": [],
+     "subtitle": "Also sagte sie zu. Sie war zu einem Symbol der schwarzen Amerikaner geworden."
+    }
+   ]
+  },
+  {
+   "id": "s07-easter-sunday",
+   "title": "Easter Sunday",
+   "titleIsDefault": true,
+   "context": "She had accepted, and the viewer wonders how it goes; now the day has come, and she stands before the crowd.",
+   "turn": "from a singer who accepted, to a singer who fears her voice will fail",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "src": "resource:1939-singing-tall.png"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "That Easter Sunday, she feared she could not sing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she accepted"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "An jenem Ostersonntag hatte sie Angst, dass sie nicht singen könnte."
+    }
+   ]
+  },
+  {
+   "id": "s08-america",
+   "title": "America",
+   "titleIsDefault": true,
+   "context": "She stood before the crowd and feared she could not sing; now the film of that day, in which she sings.",
+   "turn": "from a frightened singer, to a voice for everybody",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1939-newsreel-large.webm",
+    "recording_width": 1440,
+    "recording_height": 1080,
+    "layout": "tv",
+    "clip_start": 43.1,
+    "speed": 1,
+    "film_sound": false
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Listen to her begin America, a patriotic song.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "feared she could not sing"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Hören Sie, wie Marian das patriotische Lied America beginnt."
+    },
+    {
+     "words": "\"My country, 'tis of thee, sweet land of liberty.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "America, a patriotic song"
+     },
+     "recording": "resource:1939-newsreel-large.webm@43.1-52.9",
+     "events": [
+      {
+       "action": "clear",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Mein Land, du süßes Land der Freiheit.“"
+    },
+    {
+     "words": "A line later, she changed the word I to we.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "My country"
+     },
+     "events": [],
+     "subtitle": "Eine Zeile später machte Marian aus dem Wort „ich“ ein „wir“."
+    }
+   ]
+  },
+  {
+   "id": "s09-the-doors-open",
+   "title": "The doors open",
+   "titleIsDefault": true,
+   "context": "She had sung for everybody outdoors, and the viewer wonders what came of it; now the hall that invites her, the opera stage and the singer who came after her.",
+   "turn": "from a singer outside, to a singer in the places that had none like her",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "hall",
+      "kind": "photo",
+      "src": "resource:1938-hall-tall-2.jpg"
+     },
+     {
+      "id": "happy",
+      "kind": "photo",
+      "src": "resource:1943-her-tall.jpg"
+     },
+     {
+      "id": "met",
+      "kind": "photo",
+      "src": "resource:1937-met-tall.jpg"
+     },
+     {
+      "id": "first",
+      "kind": "photo",
+      "src": "resource:1951-hurok-tall.png"
+     },
+     {
+      "id": "ball",
+      "kind": "photo",
+      "src": "resource:1860-masked-ball-tall.jpg"
+     },
+     {
+      "id": "price",
+      "kind": "photo",
+      "src": "resource:1950s-price-tall.jpg"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Later, the very hall that had turned her away invited her. In nineteen forty-three, she sang there gladly, but felt no triumph.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the word I to we"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hall"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "happy"
+       ],
+       "at": 0.48
+      }
+     ],
+     "subtitle": "Später lud genau die Halle Marian ein, die ihr abgesagt hatte. 1943 sang sie gern dort, doch sie empfand keinen Triumph."
+    },
+    {
+     "words": "But no black singer had yet sung at New York's Metropolitan Opera. In nineteen fifty-five, she was the first.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "invited her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "met"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "first"
+       ],
+       "at": 0.62
+      }
+     ],
+     "subtitle": "Doch an der Metropolitan Opera in New York war noch nie ein schwarzer Sänger aufgetreten. 1955 war Marian die Erste."
+    },
+    {
+     "words": "She played a sorceress who foretells a murder, in the opera A Masked Ball.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she was the first"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "ball"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "In der Oper „Ein Maskenball“ spielte sie eine Wahrsagerin, die einen Mord vorhersagt."
+    },
+    {
+     "words": "As the first, she made it easier for younger singers, like Leontyne Price.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "She played"
+     },
+     "events": [
+      {
+       "action": "show",
+       "how": "slide",
+       "targets": [
+        "price"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Weil Marian die Erste war, hatten es jüngere Sänger leichter, etwa Leontyne Price."
+    }
+   ]
+  },
+  {
+   "id": "s10-farewell",
+   "title": "Her death and what she left",
+   "titleIsDefault": true,
+   "context": "She had helped younger singers like Leontyne Price, and the viewer wonders what Price would say of her; now her death, and Price's memory of her.",
+   "turn": "from her own life, to the singers after her",
+   "template": "hall_farewell",
+   "data": {
+    "src": "resource:1930s-paris-a-tall.jpg",
+    "name": "Marian Anderson",
+    "born": 1897,
+    "died": 1993
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Marian died of heart failure in nineteen ninety-three, and Price spoke of her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Leontyne Price"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Marian starb 1993 an Herzversagen, und Price sprach über sie."
+    },
+    {
+     "words": "Price said Marian inspired her to reach goals she had never dreamed of.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Price spoke of her"
+     },
+     "events": [],
+     "hold": 0.2,
+     "subtitle": "Price sagte, Marian habe sie zu Zielen inspiriert, von denen sie nie geträumt hätte."
+    }
+   ]
+  },
+  {
+   "id": "s11-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "She had inspired others to reach their goals; after a pause over a new photo of her, the video asks the viewer who did that for them.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1953-her-side-tall.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.11,
+     "w": 0.6,
+     "h": 0.33
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Who made room for you, when others shut you out?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.2,
+     "subtitle": "Wer hat für Sie Platz gemacht, als andere Sie ausgeschlossen haben?"
+    }
+   ]
+  }
+ ],
+ "burnSubtitles": true
+}
