@@ -6,7 +6,7 @@
 #   Start several at once if you like: each waits until the one before it has ended.
 # The copy with the text MVS is made on the PC right before the upload when it is not there yet, and deleted there once the video is up.
 # RAW_COPY=later leaves the raw copy out: upload_songs_to_studio.py stores those after its uploads.
-# PUBLIC_NOW=yes makes the video public at once and takes no free day: only when the owner asked for that very video now.
+# PUBLIC_AT=now makes the video public at once, PUBLIC_AT=2026-12-28T15:00:00Z at that time; without it the video takes the next free day.
 # It needs in youtube/ the texts <song>-<effect>.txt and -short.txt, read by you
 # before, with <song>-<effect>-thumbnail.jpg and -tall-cover.png. The PC keeps every video.
 # It ends with UPLOADS ENDED, or with STOPPED and the reason. TikTok is posted apart, since it plans at most 30 days ahead.
@@ -62,18 +62,17 @@ if ! is_on_pc "$videos/$name-tall-mvs.mp4"; then
   printf '%s\n' "$marking" | grep -qxF "MARKED $tall_video" || { printf '%s\n' "$marking" | tail -5; stop "the PC did not mark $name-tall"; }
 fi
 
-# 2. The short video, public at once when that was asked for, else on the next free song day
-if [ "${PUBLIC_NOW:-no}" = yes ]; then
-  when=(public)
-else
+# 2. The short video, at the time it was given, else on the next free song day
+public_at="${PUBLIC_AT:-}"
+if [ -z "$public_at" ]; then
   days="$(.venv/bin/python "$schedule" free-day --kind short --song --plan media-vibe-studios:0)"
   printf '%s\n' "$days"
   public_at="$(printf '%s\n' "$days" | grep '^media-vibe-studios' | grep -oE '20[0-9-]+T[0-9:]+Z')"
   [ -n "$public_at" ] || stop "no free day for the short video"
-  when=(private "$public_at")
 fi
+if [ "$public_at" = now ]; then when=(public); else when=(private "$public_at"); fi
 upload "pc:$videos/$name-tall-mvs.mp4" "$title" "$texts/$name-short.txt" "${when[@]}"
-echo "SHORT https://www.youtube.com/watch?v=$video_id ${public_at:+at }${public_at:-public now} $title"
+echo "SHORT https://www.youtube.com/watch?v=$video_id at $public_at $title"
 ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $tall_video-mvs.mp4 & if exist $tall_video-mvs.txt del $tall_video-mvs.txt" || echo "WARNING: $name-tall-mvs.mp4 is still on the PC"
 .venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$texts/$name-tall-cover.png"
 .venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" short

@@ -8,7 +8,8 @@ Usage, from the program folder:
       While one goes up, the PC marks the long video that comes next. A video that fails is named and left for the next run; after
       3 failures one after the other, or at YouTube's first refusal, the uploads end. Then the raw copies go to the home share
       server, which takes longer than the uploads. The last line is ROW ENDED with the counts.
-      With --songs one-more-rep,nobody-claps only these songs go up, in this order; with --public too, each is public at once.
+      With --songs one-more-rep,nobody-claps only these songs go up, in this order. A song can carry its public time, "now" or a
+      time in UTC, and then takes no free day: --shape long --songs one-more-rep@now,nobody-claps@2026-12-28T15:00:00Z.
   .venv/bin/python scripts/song-videos/upload_songs_to_studio.py copies
       Stores only the raw copies that an earlier run left.
 Only one row runs at a time. The two shell scripts beside this file do each upload; run this again on the next day to go on.
@@ -34,7 +35,8 @@ SONG_TYPES_PATH = WORKS_FOLDER / "song-library" / "song-types.json"             
 RAW_COPIES_PATH = WORKS_FOLDER / "song-visualizer" / "raw-copies-to-store.json"  # uploaded videos whose raw copy is not stored yet
 LOCK_PATH = PROGRAM_FOLDER / "temp" / "upload-songs-to-studio.lock"
 REFUSAL_PATTERN = re.compile(r"quotaExceeded|uploadLimitExceeded|rateLimitExceeded")  # YouTube's own words for "no more today"
-MAX_FAILURES_IN_A_ROW = 3                                                       # more than that is no single video's fault
+PUBLIC_TIME_PATTERN = re.compile(r"now|20\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ")          # the forms the upload scripts take as PUBLIC_AT
+MAX_FAILURES_IN_A_ROW = 3                                                      # more than that is no single video's fault
 
 
 def read_title_dict() -> dict[str, str]:
@@ -70,14 +72,21 @@ def list_missing_videos(accepted_text: str,
 
 
 def pick_songs(missing_list: list[dict],
-               song_name_list: list[str]) -> list[dict]:
-    """Give me only the videos of these songs, in the order the songs are named here."""
+               songs_text: str) -> list[dict]:
+    """Give me only the videos of these songs, in the order the songs are named here, each with its public time when it has one."""
 
+    song_name_list, public_at_dict = [], {}
+    for part in songs_text.split(","):
+        song_name, _, public_at = part.partition("@")
+        if public_at and not PUBLIC_TIME_PATTERN.fullmatch(public_at):
+            raise SystemExit(f"STOPPED: {public_at!r} is neither now nor a time such as 2026-12-28T15:00:00Z")
+        song_name_list.append(song_name)
+        public_at_dict[song_name] = public_at
     finished_list = [name for name in song_name_list if name not in {video["song"] for video in missing_list}]
     if finished_list:                                   # up already in an earlier try of the same row, or misspelled
         print(f"NOTHING LEFT of {', '.join(finished_list)}", flush=True)
 
-    return [video for name in song_name_list for video in missing_list if video["song"] == name]
+    return [{**video, "public_at": public_at_dict[name]} for name in song_name_list for video in missing_list if video["song"] == name]
 
 
 def _read_missing_videos(left_out_list: list[str]) -> list[dict]:
@@ -127,11 +136,9 @@ def _remember_upload(video: dict,
     add_raw_copies(path_list=[raw_path])
 
 
-def upload_row(missing_list: list[dict],
-               is_public_now: bool = False) -> tuple[int, int, bool]:
+def upload_row(missing_list: list[dict]) -> tuple[int, int, bool]:
     """Upload the videos one after the other, and give me how many went up, how many failed, and whether YouTube refused."""
 
-    environment = {**os.environ, "RAW_COPY": "later", "PUBLIC_NOW": "yes" if is_public_now else "no"}
     marker = None
     uploaded_count = failed_count = failures_in_a_row = 0
     for place, video in enumerate(missing_list):
@@ -149,7 +156,7 @@ def upload_row(missing_list: list[dict],
 
         # 3. The upload
         run = subprocess.run(args=_build_command(video=video, action="upload"),
-                             env=environment,
+                             env={**os.environ, "RAW_COPY": "later", "PUBLIC_AT": video.get("public_at", "")},
                              stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT,
@@ -199,11 +206,8 @@ def main() -> None:
     parser.add_argument("--leave-out", default="", help="songs whose finished video is being drawn again, joined by commas")
     parser.add_argument("--count", type=int, help="at most so many videos (default: all)")
     parser.add_argument("--shape", choices=["long", "short"], help="only the long videos or only the Shorts (default: both)")
-    parser.add_argument("--songs", default="", help="only these songs, joined by commas, in this order (default: all)")
-    parser.add_argument("--public", action="store_true", help="public at once instead of on the next free song day; it needs --songs")
+    parser.add_argument("--songs", default="", help="only these songs, joined by commas, in this order, each with @<public time> if it has one")
     options = parser.parse_args()
-    if options.public and not options.songs:
-        parser.error("--public needs --songs: only the videos the owner asked for go public at once")
 
     if options.action == "list":
         for video in _read_missing_videos(left_out_list=options.leave_out.split(",")):
@@ -221,10 +225,10 @@ def main() -> None:
             missing_list = [video for video in _read_missing_videos(left_out_list=options.leave_out.split(","))
                             if options.shape in (None, video["shape"])]
             if options.songs:
-                missing_list = pick_songs(missing_list=missing_list, song_name_list=options.songs.split(","))
+                missing_list = pick_songs(missing_list=missing_list, songs_text=options.songs)
             missing_list = missing_list[:options.count]
             print(f"{len(missing_list)} videos to upload", flush=True)
-            uploaded_count, failed_count, is_refused = upload_row(missing_list=missing_list, is_public_now=options.public)
+            uploaded_count, failed_count, is_refused = upload_row(missing_list=missing_list)
             refusal_note = "YouTube refuses more today" if is_refused else "YouTube refused none"
             print(f"UPLOADS ENDED: {uploaded_count} up, {failed_count} failed, {refusal_note}", flush=True)
         left_count = store_raw_copies()

@@ -11,7 +11,7 @@
 # The copy with the text MVS is made on the PC right before the upload and deleted there once the video is up (8K: about 3 GB, 5 to 10 minutes).
 #   `mark` in place of `upload` only makes that copy, so that the next video of a row is ready when its turn comes; it ends with MARKED.
 # RAW_COPY=later leaves the raw copy out, which takes longer than the upload: upload_songs_to_studio.py stores those after its uploads.
-# PUBLIC_NOW=yes makes the video public at once and takes no free day: only when the owner asked for that very video now.
+# PUBLIC_AT=now makes the video public at once, PUBLIC_AT=2026-12-28T15:00:00Z at that time; without it the video takes the next free day.
 # It ends with UPLOAD ENDED, or STOPPED and the reason.
 set -u
 export PATH="/opt/homebrew/bin:$PATH"
@@ -55,20 +55,19 @@ printf '%s\n' "$marking" | grep -qxF "MARKED $video" || { printf '%s\n' "$markin
 is_on_pc "$marked_video" || stop "$marked_video is not on the PC"
 [ "$1" = mark ] && { echo "MARKED $name"; exit 0; }
 
-# 2. The video, public at once when that was asked for, else on the next free day for a long song video
-if [ "${PUBLIC_NOW:-no}" = yes ]; then
-  when=(public)
-else
+# 2. The video, at the time it was given, else on the next free day for a long song video
+public_at="${PUBLIC_AT:-}"
+if [ -z "$public_at" ]; then
   days="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind long --song --plan media-vibe-studios:0)"
   printf '%s\n' "$days"
   public_at="$(printf '%s\n' "$days" | grep '^media-vibe-studios' | grep -oE '20[0-9-]+T[0-9:]+Z')"
   [ -n "$public_at" ] || stop "no free day for the long video"
-  when=(private "$public_at")
 fi
+if [ "$public_at" = now ]; then when=(public); else when=(private "$public_at"); fi
 answer="$(.venv/bin/python scripts/youtube_upload.py upload "pc:$marked_video" "$title" "$texts/$name.txt" "${when[@]}" 2>&1)"
 video_id="$(printf '%s\n' "$answer" | grep -oE '(watch\?v=|youtu\.be/|shorts/)[A-Za-z0-9_-]{11}' | tail -1 | tail -c 12)"
 [ -n "$video_id" ] || { printf '%s\n' "$answer" | tail -15; stop "no video id for $name"; }
-echo "LONG https://www.youtube.com/watch?v=$video_id ${public_at:+at }${public_at:-public now} $title"
+echo "LONG https://www.youtube.com/watch?v=$video_id at $public_at $title"
 ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $video-mvs.mp4 $video-mvs.txt" || echo "WARNING: $marked_video is still on the PC"
 .venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$texts/$name-thumbnail.jpg"
 .venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" long
