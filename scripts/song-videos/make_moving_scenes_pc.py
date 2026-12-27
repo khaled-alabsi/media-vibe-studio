@@ -5,7 +5,8 @@ smaller 20B build with the eight steps of LightX2V, films every scene; there is 
 
 Usage: python make_moving_scenes_pc.py <folder with scenes.json and the pictures> <number of the card as PyTorch counts>
 scenes.json is a list of {"id", "picture", "prompt", "seconds", "seed"}, "picture_end" for a scene that ends exactly on a second picture, and
-"size": "704x1280" for a scene of a tall picture. It writes <id>.mp4 beside each picture and leaves out a scene that has one newer than its
+"size": "704x1280" for a scene of a tall picture. Every scene is told to keep its light steady, unless its words name a steady light
+themselves or it holds "light_changes": true (lightning, a lamp that goes on). It writes <id>.mp4 beside each picture and leaves out a scene that has one newer than its
 picture and its words.
 """
 
@@ -30,7 +31,9 @@ H3_FRAME_STEP = 17                                               # H3's frame co
 H3_MIN_FRAMES = 107                                              # the shortest film H3 makes (WanGP's handler)
 H3_MAX_FRAMES = 362                                              # what H3 was trained on: 15 seconds (WanGP's handler)
 DEFAULT_SIZE = "1280x704"                                        # the size asked of H3, which returns 1248x704 (measured on its first clips)
-OUTPUT_TAIL_CHARACTERS = 1500                                    # how much of the program's last words a failure shows
+STEADY_LIGHT = ("The light stays steady: its colour and its strength never change, and the skin keeps its natural colour from the first to "
+                "the last picture.")                             # without it H3 let a boxer flash blue, green and white (seen on its clips)
+OUTPUT_TAIL_CHARACTERS = 1500                                   # how much of the program's last words a failure shows
 
 
 def _build_settings(scene: dict,
@@ -38,7 +41,9 @@ def _build_settings(scene: dict,
     """Give me WanGP's settings for one scene filmed by MiniMax H3, its words laid out the way its maker describes a shot."""
 
     frames = round((scene["seconds"] * FRAMES_PER_SECOND - 5) / H3_FRAME_STEP) * H3_FRAME_STEP + 5
-    prompt = (f"integrated_multimodal_description: [Shot 1] {scene['prompt']}\n"
+    has_own_light = scene.get("light_changes", False) or "light stays" in scene["prompt"]
+    light = "" if has_own_light else f" {STEADY_LIGHT}"
+    prompt = (f"integrated_multimodal_description: [Shot 1] {scene['prompt']}{light}\n"
               "overall_soundscape: Quiet wind.\nnon_diegetic_music: N/A")
     settings = {"model_type": "minimax_h3_fl2va_pruned", "prompt": prompt, "resolution": scene.get("size", DEFAULT_SIZE),
                 "video_length": max(H3_MIN_FRAMES, min(H3_MAX_FRAMES, frames)), "num_inference_steps": 8, "guidance_scale": 1, "flow_shift": 6,
