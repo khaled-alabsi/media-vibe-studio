@@ -51,8 +51,9 @@ became the name alone: "Yes, this design looks nice, it's smart, but it needs so
 own design (a ringed planet and our own ship; a door of light into a desert at night), never a ship, a ring or a symbol
 of the series. A new series gets its own picture in `scripts/series-intros/intros.html`.
 
-1. Make it: `node scripts/series-intros/render_intros.mjs --name "<SERIES>" --only 3 --out <the project's media>`, and
-   name the file `series-intro.mp4`.
+1. Make it: `node scripts/series-intros/render_intros.mjs --name "<SERIES>" --out <the project's media>`, which writes
+   `series-intro.mp4` there. With `--stills` it writes three full size pictures only: look at them first. List the photos
+   of the intro (`scripts/series-intros/assets/README.md`) among the video's credits.
 2. The first scene is a `screen_recording` with `src` `resource:series-intro.mp4`, `layout` `full`,
    `film_under_captions` and `film_sound` true, one animation with `words` "", `seconds` 3 and a `play`, and the
    `context` "The video starts". The build refuses a video without it.
