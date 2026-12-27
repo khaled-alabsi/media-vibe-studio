@@ -9,6 +9,8 @@ light cloth, and `clean_streak` for a white streak on a coloured ground: a light
 `mirror` (boxes with a fifth number, the middle of the thing) covers a part by the mirror image of its other side, for a streak whose glow is too wide to paint out:
 half a window by its clean half. A scene's `darken` (a list of such boxes) names parts of the
 place that sink into darkness, softly at their edges: somebody the model put into an empty hall.
+`even_grass` ([top, bottom] in shares of the frame's height) gives the grass between the two heights one even colour from far to near, for a field on which
+the model left a patch with a hard edge; whoever runs before it keeps their own colours.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
   kit/<effect>-scenes.js               the number of frames, their speed and size, and how they lie in the sheets
@@ -34,6 +36,12 @@ STREAK_EDGE = 12                                              # pixels painted o
 MIRROR_EDGE = 10                                              # pixels in which a mirrored part passes into the picture round it
 DARK_EDGE = 0.03                                          # of the frame's width: so softly a darkened part ends, tried on the seats of an arena
 DARK_LIGHT = 0.06                                             # of its light is left in a darkened part, as in the black corners of these halls
+GRASS_FAR = (92, 106, 68)                                     # red, green, blue of the far grass, read off the stadium at dusk of Last Lap
+GRASS_NEAR = (51, 72, 29)                                     # and of the near grass there
+GRASS_OVER_BLUE = 14                                          # so much more green than blue has grass (of 255): measured there, 24 to 50
+GRASS_OVER_RED = -9                                           # and so much more green than red: dull grass had -9 to 21, the red track -60 and skin less than -20
+GRASS_SMALLEST = 0.0015                                       # of the frame: a smaller green spot is no field
+GRASS_STREAK = 6                                              # how much lighter or darker (of 255) the grass's own streaks stay
 
 
 def _read_frames(clip_path: Path,
@@ -139,6 +147,39 @@ def _build_darkness(box_list: list[list[float]],
     return cv2.GaussianBlur(src=light, ksize=(0, 0), sigmaX=softness, borderType=cv2.BORDER_REPLICATE)[..., None]
 
 
+def _even_grass(frame: np.ndarray,
+                top: float,
+                bottom: float) -> np.ndarray:
+    """Give me the frame with its grass between the two heights in one even colour from far to near, its fine streaks kept."""
+
+    height, width = frame.shape[:2]
+
+    # 1. where the grass is; blurred first, since the clip holds its colours in small squares
+    red, green, blue = np.moveaxis(cv2.GaussianBlur(src=frame.astype(np.float32), ksize=(0, 0), sigmaX=1.5), -1, 0)
+    is_green = ((green - blue > GRASS_OVER_BLUE) & (green - red > GRASS_OVER_RED)).astype(np.uint8)
+    is_green[:round(top * height)] = 0
+    is_green[round(bottom * height):] = 0
+    count, label_array, stats, _ = cv2.connectedComponentsWithStats(is_green)
+    field_list = [number for number in range(1, count) if stats[number, cv2.CC_STAT_AREA] > GRASS_SMALLEST * height * width]
+    grass = np.isin(label_array, field_list).astype(np.uint8)
+    if not grass.any():
+        return frame
+    grass = cv2.morphologyEx(src=grass, op=cv2.MORPH_CLOSE, kernel=np.ones((7, 7), dtype=np.uint8))
+
+    # 2. its colour in each row
+    row_array = np.flatnonzero(grass.any(axis=1))
+    nearness = np.clip((np.arange(height) - row_array[0]) / max(1, row_array[-1] - row_array[0]), 0, 1)[:, None, None]
+    colour = np.array(GRASS_FAR) + (np.array(GRASS_NEAR) - np.array(GRASS_FAR)) * np.sqrt(nearness)
+    colour = np.broadcast_to(colour, frame.shape).astype(np.float32)
+
+    # 3. the streaks: what differs from the patch round it, so that a patch's own edge goes
+    only_grass = np.where(grass[..., None] > 0, frame, colour).astype(np.uint8)
+    streaks = np.clip(only_grass.astype(np.float32) - cv2.medianBlur(src=only_grass, ksize=31), -GRASS_STREAK, GRASS_STREAK)
+    cover = cv2.GaussianBlur(src=grass.astype(np.float32), ksize=(0, 0), sigmaX=2)[..., None]
+
+    return np.clip(frame * (1 - cover) + (colour + streaks) * cover, 0, 255).astype(np.uint8)
+
+
 def _write_sheets(effect: str,
                   scene: dict,
                   folder: Path) -> dict:
@@ -152,6 +193,9 @@ def _write_sheets(effect: str,
         frame_list = [_paint_out_streak(frame=frame, box=box) for frame in frame_list]
     for *box, centre in scene.get("mirror", []):
         frame_list = [_lay_mirror(frame=frame, box=box, centre=centre) for frame in frame_list]
+    if scene.get("even_grass"):
+        top, bottom = scene["even_grass"]
+        frame_list = [_even_grass(frame=frame, top=top, bottom=bottom) for frame in frame_list]
     height, width = frame_list[0].shape[:2]
     if scene.get("darken"):
         light = _build_darkness(box_list=scene["darken"], width=width, height=height)
