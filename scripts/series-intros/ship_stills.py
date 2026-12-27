@@ -1,9 +1,10 @@
 """Two stills of the Star Trek intro's ship, our own design, for the videos' own scenes, on a clear sky.
 
-    Blender -b -P ship_stills.py -- <out folder> <a,b>     ship-<view>.png, the ship alone on a clear ground
+    Blender -b -P ship_stills.py -- <out folder> <a,b,c>   ship-<view>.png, the ship alone on a clear ground
 
-`a` shows the ship from its side, small in the frame; `b` shows it from behind and a little above, flying away. The page
-or the caller puts the photo of the night sky behind it.
+`a` shows the ship from its side, small in the frame; `b` shows it from behind and a little above, flying away; `c`
+shows it close and slanting, its other end towards the viewer. The page or the caller puts the photo of the night sky
+behind it.
 """
 
 import math
@@ -18,7 +19,8 @@ import parts  # noqa: E402
 
 # the ship's turn in degrees (about its x, y and z), the frame's pixel its middle stands on, and its distance
 VIEW_DICT = {"a": ((12, -4, 14), (540, 830), 52.0),
-             "b": ((2, 13, 82), (540, 870), 23.0)}
+             "b": ((2, 13, 82), (540, 870), 23.0),
+             "c": ((10, 8, -42), (540, 860), 30.0)}
 
 
 def render_view(out, view):
