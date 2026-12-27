@@ -283,6 +283,8 @@ Follow "Draw sketches" of the who-is concept and `agent-context/base/picture-pro
   or so that no face shows, at the moment of the story, with the signs a viewer knows them by drawn in your own design
   (a captain alone at a window of stars), never the work's uniform, ship, emblem, creature or make-up, and never the
   actor's face.
+- A thing drawn more than once (a bomb, a weapon, a ship) gets one written look, copied into every prompt that draws it,
+  and its drawings are laid side by side before the critics see them (constitution rule 40).
 - A drawing never follows a shot of the work.
 - Ask its picture critic the protocol's third question too: does it show a design a viewer would know as the work's
   own? When yes, draw again.
@@ -296,5 +298,5 @@ Follow "Scene designer" of the who-is concept.
 Follow "Scene review" of the who-is concept, without its checks on a death, a year line and `film_reel`. Refuse as
 `major` also: a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
 "Design" says, is none), a thing the series is known by that a viewer does not recognise, a drawing in another look than
-charcoal, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
+charcoal, one thing (a bomb, a weapon, a ship) drawn in two looks, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
 on screen.
