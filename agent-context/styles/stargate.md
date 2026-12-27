@@ -22,8 +22,9 @@ list with the actor and enemy and everything."
   is told.
 - The video is tall (1080 x 1920) and about 150 to 170 seconds long, under 180.
 - The world of the franchise is a door to other planets: a way from a place on Earth to a place far away. Show it with
-  real pictures of planets, deserts and the night sky, the pyramids of Giza and your own drawings, never the gate ring
-  with its symbols, its blue pool, the armour, the staff weapons, the ships, the uniform patches, the fonts or the logo.
+  real pictures of planets, deserts and the night sky, the pyramids of Giza and your own drawings. Your drawings and design
+  never copy the gate ring with its symbols, its blue pool, the armour, the staff weapons, the ships, the uniform
+  patches, the fonts or the logo.
 - The look is `black` on every scene.
 
 ## Story
@@ -47,6 +48,5 @@ list with the actor and enemy and everything."
 
 ## Scene review
 
-- Refuse as `major` the gate ring, a ship, an armour, a patch or the logo of the franchise as the subject of a picture or
-  on a drawing, unless the picture is a public advert or a DVD cover the concept allows, and a character of several
-  versions whose second actor is never named.
+- Refuse as `major` a drawing that copies the gate ring, a ship, an armour, a patch or the logo of the franchise, and a
+  character of several versions whose second actor is never named. A legal photo the concept allows may show them.
