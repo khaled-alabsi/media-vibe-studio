@@ -33,6 +33,8 @@ list with the actor and enemy and everything."
   passed to another actor, say so in one sentence and name both ("In the film he is Kurt Russell. In the series he is
   Richard Dean Anderson."), and show each actor's free photo at the word that names them. Where the versions differ,
   tell the difference as a source states it, the spelling of a name included (the film's "O'Neil").
+- A character told in several parts names each actor over all parts of the character, in the part that tells that
+  actor's version. The description of part one names both actors.
 
 ## Scriptwriter
 
@@ -48,5 +50,7 @@ list with the actor and enemy and everything."
 
 ## Scene review
 
-- Refuse as `major` a drawing that copies the gate ring, a ship, an armour, a patch or the logo of the franchise, and a
-  character of several versions whose second actor is never named. A legal photo the concept allows may show them.
+- Refuse as `major` a drawing that copies the gate ring, a ship, an armour, a patch or the logo of the franchise, a
+  character of several versions whose second actor is never named over all parts of the character, and a part one whose
+  description does not name both actors. A legal photo the concept allows may show the ring, a ship, an armour, a patch
+  or the logo.
