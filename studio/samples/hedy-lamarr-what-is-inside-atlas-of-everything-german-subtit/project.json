@@ -1,0 +1,986 @@
+{
+ "name": "Hedy Lamarr, what is inside, Atlas of Everything, German subtitles",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "openingMeaning": "A fresh reader, shown the opening's still and its words alone: a pretty box with a mechanism inside it. The words say that men do not look inside a beautiful girl, and the open box shows clever machinery inside something pretty. A shelf or a hanger has no hidden inside, so it cannot be swapped.",
+ "language": "en",
+ "style": "whiteboard",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceSpeed": 1.1,
+ "voiceTake": 42,
+ "music": "hedy-lamarr-curious",
+ "thread": "A film star whom everybody looked at was an inventor: the child who took her music box to pieces later thought of a radio signal that nobody can catch, and people still saw only her face.",
+ "pictures": [
+  {
+   "file": "her-1940-portrait.jpg",
+   "credit": "Hedy Lamarr, 1940, Clarence Bull, Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Hedy_lamarr_-_1940.jpg"
+  },
+  {
+   "file": "her-1940-mgm.jpg",
+   "credit": "Hedy Lamarr, 1940 (enlarged), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Hedy_Lamarr_in_a_1940_MGM_publicity_still.jpg"
+  },
+  {
+   "file": "her-1941-stewart.jpg",
+   "credit": "Hedy Lamarr and James Stewart, about 1941 (press photo, cut), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Hedy_Lamarr_Jimmy_Stewart.jpg"
+  },
+  {
+   "file": "her-1939-lace.jpg",
+   "credit": "Hedy Lamarr, January 1939 (cut), Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Hedy_Lamarr,_1939.jpg"
+  },
+  {
+   "file": "her-1941-stars.jpg",
+   "credit": "Hedy Lamarr for \"Ziegfeld Girl\", 1941 (press photo), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Hedy_Lamarr_Ziegfeld_Girl.jpg"
+  },
+  {
+   "file": "her-1938-cafe.jpg",
+   "credit": "Hedy Lamarr in \"Algiers\", 1938 (press photo, cut, enlarged), Walter Wanger Productions, United Artists, public domain, https://commons.wikimedia.org/wiki/File:Algiers_1938_(7).jpg"
+  },
+  {
+   "file": "hughes-1938.jpg",
+   "credit": "Howard Hughes, July 1938 (cut), Harris & Ewing, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:L_to_R-_Howard_Huges,_Jesse_Jones,_Rene_St._Quentin_LCCN2016873814_(cropped).jpg"
+  },
+  {
+   "file": "plane-1935.jpg",
+   "credit": "Hughes H-1 Racer, 1935 (cut), San Diego Air and Space Museum, no known restrictions, https://commons.wikimedia.org/wiki/File:Hughes_H-1_Racer_R258Y.jpg"
+  },
+  {
+   "file": "her-1944-sweater.jpg",
+   "credit": "Hedy Lamarr for \"The Heavenly Body\", 1944 (press photo, cut), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Hedy_Lamarr_in_The_Heavenly_Body_1944.jpg"
+  },
+  {
+   "file": "athenia-1939.jpg",
+   "credit": "Survivors of the passenger ship Athenia, September 1939 (cut), Imperial War Museums HU 51008, public domain, https://commons.wikimedia.org/wiki/File:Sinking_of_Ss_Athenia,_September_1939_HU51008.jpg"
+  },
+  {
+   "file": "torpedo-dock.jpg",
+   "credit": "A torpedo on its way to a submarine, Second World War (cut), U.S. Navy, National Archives 520831, public domain, https://commons.wikimedia.org/wiki/File:Crewmen_transferring_a_torpedo_from_a_submarine_tender_to_a_submarine_about_to_leave_on_war_patrol._-_NARA_-_520831.jpg"
+  },
+  {
+   "file": "radio-dial-1.jpg",
+   "credit": "Dial of an Ingelen Geographic radio (cut), Ricardo Reis, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Ingelen_Geographic_tube_radio_-_tuning_dial_(2360639895).jpg"
+  },
+  {
+   "file": "radio-dial-2.jpg",
+   "credit": "Dial of another Ingelen Geographic radio (cut), Ricardo Reis, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Ingelen_Geographic_tube_radio_-_tuning_dial_(2360641017).jpg"
+  },
+  {
+   "file": "ship-1942.jpg",
+   "credit": "USS Fletcher off New York, 1942 (cut), U.S. Navy, public domain, https://commons.wikimedia.org/wiki/File:USS_Fletcher_(DD-445)_off_New_York,_1942.jpg"
+  },
+  {
+   "file": "antheil-1925.jpg",
+   "credit": "George Antheil at the piano, mid 1920s (cut), public domain, https://commons.wikimedia.org/wiki/File:Antheil_at_piano,_mid_1920s.jpg"
+  },
+  {
+   "file": "patent-1.jpg",
+   "credit": "U.S. patent 2,292,387, sheet 1, Hedy Kiesler Markey and George Antheil, 1942, public domain, https://patents.google.com/patent/US2292387"
+  },
+  {
+   "file": "patent-names.jpg",
+   "credit": "U.S. patent 2,292,387, sheet 1 (cut), Hedy Kiesler Markey and George Antheil, 1942, public domain, https://patents.google.com/patent/US2292387"
+  },
+  {
+   "file": "her-1942-premiere.jpg",
+   "credit": "Hedy Lamarr at the premiere of \"Tales of Manhattan\", August 1942 (cut), Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Hedy_Lamarr_at_the_Tales_of_Manhattan_premiere.jpg"
+  },
+  {
+   "file": "her-1941-gown.jpg",
+   "credit": "Hedy Lamarr in \"Ziegfeld Girl\", 1941 (press photo), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Hedy_Lamarr-Ziegfeld_Girl.jpg"
+  },
+  {
+   "file": "1942-command-performance-lamarr-berle.mp3",
+   "credit": "Radio programme \"Command Performance\", 14 May 1942 (first five seconds of her part), U.S. War Department, https://archive.org/details/c7f96319-af42-47eb-817a-410d819a911b"
+  },
+  {
+   "file": "ships-1962.jpg",
+   "credit": "Ships of the Latin American and United States quarantine force off Trinidad, 12 November 1962 (cut), U.S. Navy, public domain, https://commons.wikimedia.org/wiki/File:Latin_American-United_States_quarantine_task_force_leaves_Trinidad_on_12_November_1962.jpg"
+  },
+  {
+   "file": "phone-1997.jpg",
+   "credit": "Nokia 6110, sold from 1997 on, Raimond Spekking, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nokia_6110_blue-92107.jpg"
+  },
+  {
+   "file": "patent-2.jpg",
+   "credit": "U.S. patent 2,292,387, sheet 2, Hedy Kiesler Markey and George Antheil, 1942, public domain, https://patents.google.com/patent/US2292387"
+  },
+  {
+   "file": "her-1940-comrade.jpg",
+   "credit": "Hedy Lamarr for \"Comrade X\", 1940 (press photo, cut, enlarged), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/wiki/File:Clark_Gable_and_Hedy_Lamarr_Publicity_Photo_for_Comrade_X_1940.jpg"
+  },
+  {
+   "file": "her-1942-screenland.jpg",
+   "credit": "Hedy Lamarr on the cover of the magazine \"Screenland\", October 1942 (cut), unnamed photographer, public domain, https://commons.wikimedia.org/wiki/File:Hedy_Lamarr_-_Screenland_(October_1942).png"
+  },
+  {
+   "file": "her-1944-colour.jpg",
+   "credit": "Hedy Lamarr, 1944 (enlarged), public domain, https://commons.wikimedia.org/wiki/File:Hedy_Lamarr_1944.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: her portrait stands in the lid of an open music box, and her words are punched into its paper, before anything is said about them.",
+   "turn": "from a beautiful face, to a woman who asks for more than looks",
+   "template": "musicbox_quote",
+   "data": {
+    "src": "resource:her-1940-portrait.jpg",
+    "words": "When a girl is beautiful, a man does not try to find out what is inside; he does not try to scratch the surface."
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "\"When a girl is beautiful, a man does not try to find out what is inside; he does not try to scratch the surface.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Wenn ein Mädchen schön ist, versucht ein Mann nicht herauszufinden, was in ihr steckt; er versucht nicht, an der Oberfläche zu kratzen.“"
+    }
+   ]
+  },
+  {
+   "id": "s02-who-said-it",
+   "title": "Who said it",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now under whose name they were printed, when, and what people did not see in her.",
+   "turn": "from words with no owner, to a film star who is an inventor",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:her-1940-mgm.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:her-1941-stars.jpg",
+      "from_animation": 2
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "name",
+      "x": 0.3,
+      "y": 0.74,
+      "w": 0.3,
+      "h": 0.08,
+      "note": "Hedy Lamarr"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "These words stood in a film magazine in nineteen forty, under the name of Hedy Lamarr.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a man does not try to find out"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "name"
+       ],
+       "at": 0.82
+      }
+     ],
+     "subtitle": "Diese Worte standen 1940 in einem Filmmagazin, unter dem Namen Hedy Lamarr."
+    },
+    {
+     "words": "She was called the most beautiful woman in the world. But nobody noticed that she was an inventor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Hedy Lamarr"
+     },
+     "events": [],
+     "subtitle": "Man nannte sie die schönste Frau der Welt. Doch niemand merkte, dass sie eine Erfinderin war."
+    }
+   ]
+  },
+  {
+   "id": "s03-music-box",
+   "title": "The music box",
+   "titleIsDefault": true,
+   "context": "She was an inventor, the viewer has just heard; now where that began.",
+   "turn": "from a pretty box, to a child who knows what is inside it",
+   "template": "musicbox_works",
+   "data": {},
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "It began in Vienna. At five, she was already curious about gadgets.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she was an inventor"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.22
+      }
+     ],
+     "subtitle": "Es begann in Wien. Mit fünf war sie schon neugierig auf Geräte."
+    },
+    {
+     "words": "She took her music box to pieces. Then she put it together again.",
+     "mood": "neutral",
+     "hold": 1.6,
+     "link": {
+      "kind": "question",
+      "picksUp": "curious about gadgets"
+     },
+     "events": [
+      {
+       "action": "apart",
+       "targets": [],
+       "at": 0.08
+      },
+      {
+       "action": "together",
+       "targets": [],
+       "at": 0.72
+      }
+     ],
+     "subtitle": "Sie nahm ihre Spieldose auseinander. Dann setzte sie sie wieder zusammen."
+    }
+   ]
+  },
+  {
+   "id": "s04-hollywood",
+   "title": "Hollywood",
+   "titleIsDefault": true,
+   "context": "The child looks inside things; the viewer asks what became of her, and Hollywood answers.",
+   "turn": "from a face with few lines, to somebody a plane builder listens to",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "actress",
+      "kind": "photo",
+      "src": "resource:her-1939-lace.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "looks",
+      "kind": "photo",
+      "src": "resource:her-1941-stewart.jpg",
+      "move": "push_in",
+      "y": 0.42
+     },
+     {
+      "id": "bored",
+      "kind": "photo",
+      "src": "resource:her-1938-cafe.jpg",
+      "move": "push_in",
+      "y": 0.0
+     },
+     {
+      "id": "hughes",
+      "kind": "photo",
+      "src": "resource:hughes-1938.jpg",
+      "move": "push_in",
+      "y": 0.38
+     },
+     {
+      "id": "plane",
+      "kind": "photo",
+      "src": "resource:plane-1935.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "genius",
+      "kind": "photo",
+      "src": "resource:her-1944-sweater.jpg",
+      "move": "push_in",
+      "y": 0.38
+     }
+    ],
+    "texts": [
+     {
+      "id": "friend",
+      "text": "Howard Hughes",
+      "place": "bottom"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But she grew up to be an actress. In Hollywood, her parts were mostly about her looks, and had few lines.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "took her music box to pieces"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "actress"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "looks"
+       ],
+       "at": 0.46,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Doch sie wurde Schauspielerin. In Hollywood ging es in ihren Rollen meist um ihr Aussehen, und sie hatte wenig Text."
+    },
+    {
+     "words": "She was bored. So she had a drafting table at home, and invented things there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "had few lines",
+      "because": "her parts \"had few lines\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bored"
+       ],
+       "at": 0.02,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Ihr war langweilig. Darum hatte sie zu Hause einen Zeichentisch und erfand dort Dinge."
+    },
+    {
+     "words": "Howard Hughes, a friend of hers, built planes that he wanted faster. She drew him a wing, part fastest bird, part fastest fish.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "invented things there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hughes"
+       ],
+       "at": 0.03,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "friend"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "show",
+       "targets": [
+        "plane"
+       ],
+       "at": 0.38,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Ihr Freund Howard Hughes baute Flugzeuge und wollte sie schneller machen. Sie zeichnete ihm einen Flügel, halb schnellster Vogel, halb schnellster Fisch."
+    },
+    {
+     "words": "You are a genius, he told her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "She drew him a wing",
+      "because": "he wanted his planes \"faster\" and \"she drew him a wing\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "genius"
+       ],
+       "at": 0.3,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Du bist ein Genie, sagte er ihr."
+    }
+   ]
+  },
+  {
+   "id": "s05-torpedo",
+   "title": "The torpedo",
+   "titleIsDefault": true,
+   "context": "A plane builder calls her a genius; the viewer asks what else she will think of, and the war answers.",
+   "turn": "from a signal anybody can block, to one that jumps away",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:athenia-1939.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:torpedo-dock.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:radio-dial-1.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:radio-dial-2.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:ship-1942.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:antheil-1925.jpg",
+      "from_animation": 6
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "ship",
+      "x": 0.3,
+      "y": 0.72,
+      "w": 0.3,
+      "h": 0.08,
+      "note": "Die Athenia, 1939"
+     },
+     {
+      "id": "antheil",
+      "x": 0.3,
+      "y": 0.72,
+      "w": 0.3,
+      "h": 0.08,
+      "note": "George Antheil"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Her most famous idea came during the war, as submarines sank ships full of passengers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a genius"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.72
+      }
+     ],
+     "subtitle": "Ihre berühmteste Idee kam im Krieg, als U-Boote Schiffe voller Passagiere versenkten."
+    },
+    {
+     "words": "It was a torpedo that is steered by radio.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Her most famous idea"
+     },
+     "events": [],
+     "subtitle": "Es war ein Torpedo, der per Funk gesteuert wird."
+    },
+    {
+     "words": "But once an enemy finds the radio channel, he can block it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "steered by radio"
+     },
+     "events": [],
+     "subtitle": "Doch findet ein Feind den Funkkanal, kann er ihn stören."
+    },
+    {
+     "words": "So she let the signal jump between channels, too fast for anybody to catch.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he can block it",
+      "because": "an enemy who finds the channel \"can block it\""
+     },
+     "events": [],
+     "subtitle": "Darum ließ sie das Signal von Kanal zu Kanal springen, zu schnell für jeden, der es fangen will."
+    },
+    {
+     "words": "But the ship and its torpedo had to make the same jumps.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "jump between channels"
+     },
+     "events": [],
+     "subtitle": "Doch das Schiff und sein Torpedo mussten dieselben Sprünge machen."
+    },
+    {
+     "words": "A composer helped her, George Antheil.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "had to make the same jumps"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "antheil"
+       ],
+       "at": 0.55
+      }
+     ],
+     "subtitle": "Ein Komponist half ihr, George Antheil."
+    }
+   ]
+  },
+  {
+   "id": "s06-two-rolls",
+   "title": "The two rolls",
+   "titleIsDefault": true,
+   "context": "A composer helps her; the viewer asks how a man of music can help, and his pianos answer.",
+   "turn": "from an idea, to a machine that works like her music box",
+   "template": "musicbox_rolls",
+   "data": {
+    "left": "Schiff",
+    "right": "Torpedo"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "He knew pianos that are played by a paper roll with holes in it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "A composer helped her"
+     },
+     "events": [
+      {
+       "action": "start",
+       "targets": [],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Er kannte Klaviere, die von einer Papierrolle mit Löchern gespielt werden."
+    },
+    {
+     "words": "So the ship would get one roll, and the torpedo another just like it. Their holes set both to the same channel.",
+     "mood": "neutral",
+     "hold": 1.0,
+     "link": {
+      "kind": "cause",
+      "picksUp": "a paper roll with holes in it",
+      "because": "\"a paper roll with holes in it\" can tell a machine what to do"
+     },
+     "events": [
+      {
+       "action": "left",
+       "targets": [],
+       "at": 0.06
+      },
+      {
+       "action": "right",
+       "targets": [],
+       "at": 0.34
+      }
+     ],
+     "subtitle": "Also bekäme das Schiff eine Rolle und der Torpedo eine genau gleiche. Ihre Löcher stellten beide auf denselben Kanal."
+    }
+   ]
+  },
+  {
+   "id": "s07-patent",
+   "title": "The patent",
+   "titleIsDefault": true,
+   "context": "The two rolls work on paper; the viewer asks whether anybody will use them.",
+   "turn": "from an inventor with a patent, back to a glamorous star",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "patent",
+      "kind": "photo",
+      "src": "resource:patent-1.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "premiere",
+      "kind": "photo",
+      "src": "resource:her-1942-premiere.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "star",
+      "kind": "photo",
+      "src": "resource:her-1941-gown.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "names",
+      "kind": "photo",
+      "src": "resource:patent-names.jpg",
+      "move": "push_in",
+      "y": 0.6
+     }
+    ],
+    "texts": [
+     {
+      "id": "year",
+      "text": "1942",
+      "place": "bottom"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In nineteen forty-two, the invention was patented. But the navy did not want it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "set both to the same channel"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "patent"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "1942 bekam die Erfindung ein Patent. Doch die Marine wollte sie nicht."
+    },
+    {
+     "words": "Instead, she was told to use her fame, and sell war bonds. In the same year, the radio announced her to soldiers like this.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the navy did not want it",
+      "because": "she had wanted to help, and \"the navy did not want it\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "premiere"
+       ],
+       "at": 0.02,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "year"
+       ],
+       "at": 0.48
+      }
+     ],
+     "subtitle": "Stattdessen sollte Hedy Lamarr mit ihrem Ruhm Kriegsanleihen verkaufen. Im selben Jahr kündigte das Radio die Schauspielerin den Soldaten so an."
+    },
+    {
+     "words": "\"Ladies and gentlemen, may I introduce the very glamorous star of MGM pictures, Hedy Lamarr.\"",
+     "mood": "neutral",
+     "recording": "resource:1942-command-performance-lamarr-berle.mp3@0.0-5.2",
+     "link": {
+      "kind": "question",
+      "picksUp": "announced her to soldiers like this"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "„Meine Damen und Herren, darf ich vorstellen: der überaus glamouröse Star von MGM, Hedy Lamarr.“"
+    },
+    {
+     "words": "The patent never brought her any money.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the very glamorous star"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "names"
+       ],
+       "at": 0.15,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Das Patent brachte ihr nie Geld ein."
+    }
+   ]
+  },
+  {
+   "id": "s08-award-and-why",
+   "title": "The award, and why she said it",
+   "titleIsDefault": true,
+   "context": "The patent brought her nothing; now what became of the idea, whether anybody ever saw the inventor, and why she said the opening's words.",
+   "turn": "from a forgotten patent, to an award after a lifetime, and back to the words",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "navy",
+      "src": "resource:ships-1962.jpg",
+      "year": 1962
+     },
+     {
+      "id": "phones",
+      "src": "resource:phone-1997.jpg",
+      "year": 1997
+     },
+     {
+      "id": "award",
+      "src": "resource:patent-2.jpg",
+      "year": 1997,
+      "caption": "Pioneer Award"
+     },
+     {
+      "id": "working",
+      "src": "resource:her-1940-comrade.jpg",
+      "year": 1940
+     },
+     {
+      "id": "face",
+      "src": "resource:her-1942-screenland.jpg",
+      "year": 1940
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But years later, navy ships used signals that jump, and after them, mobile phones.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never brought her any money"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "navy"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "phones"
+       ],
+       "at": 0.78
+      }
+     ],
+     "subtitle": "Doch Jahre später nutzten Schiffe der Marine springende Signale, und nach ihnen Mobiltelefone."
+    },
+    {
+     "words": "Her idea won an award in nineteen ninety-seven, when she was eighty-two. \"It's about time,\" she said.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "signals that jump"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "award"
+       ],
+       "at": 0.22
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "award"
+       ],
+       "at": 0.32
+      }
+     ],
+     "subtitle": "1997 bekam ihre Idee einen Preis, da war die Erfinderin zweiundachtzig. „Es wurde auch Zeit“, sagte sie."
+    },
+    {
+     "words": "In nineteen forty, when her words were printed, she was busy with that very idea.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "It's about time"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "working"
+       ],
+       "at": 0.03
+      }
+     ],
+     "subtitle": "Als 1940 ihre Worte gedruckt wurden, arbeitete sie gerade an dieser Idee."
+    },
+    {
+     "words": "But all that people saw was her face. That is the reason for her words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "busy with that very idea"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.03
+      }
+     ],
+     "subtitle": "Doch die Leute sahen nur ihr Gesicht. Das ist der Grund für ihre Worte."
+    }
+   ]
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator has just said why she said them; the words stand once more in the music box, with no voice.",
+   "turn": "from a stranger's words, to words the viewer now understands",
+   "template": "musicbox_quote",
+   "data": {
+    "src": "resource:her-1940-portrait.jpg",
+    "words": "When a girl is beautiful, a man does not try to find out what is inside; he does not try to scratch the surface.",
+    "still": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7.0,
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The story is told; the question asks the viewer for something of their own that nobody sees.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:her-1944-colour.jpg",
+    "face": {
+     "x": 0.3354,
+     "y": 0.2084,
+     "w": 0.4198,
+     "h": 0.4227
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What are you good at that nobody would guess by looking at you?",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Was kannst du gut, das niemand errät, der dich ansieht?"
+    }
+   ]
+  }
+ ],
+ "taste": "music-box",
+ "tasteReason": "Everybody admired her face, and nobody asked what was in her head. As a child she took her music box apart, and her patent steers a torpedo with two punched paper rolls like those of a piano: a pretty box with clever works inside is what she was, and what she built.",
+ "burnSubtitles": true
+}
