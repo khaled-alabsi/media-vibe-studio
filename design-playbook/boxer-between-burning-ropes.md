@@ -22,6 +22,7 @@ holds what is new in it: ropes that play the song, and blows that land on the be
 | Tool or model | What it does here | Licence |
 | --- | --- | --- |
 | Z-Image Turbo | draws the boxer, with pores and sweat on her skin | Apache 2.0 |
+| MiniMax H3-Image | draws her from behind with one glove raised, for the tall video | MiniMax licence, credit "Powered by MiniMax-H3-Image" |
 | FLUX.2 klein 4B | draws the empty ring and the ropes, once plain and once glowing | Apache 2.0 |
 | MiniMax H3 with the 8-step add-on by LightX2V | makes the moving scenes from these pictures | MiniMax H3 Community License, credit "Powered by MiniMax H3" |
 | 4xNomos8kDAT | enlarges the pictures for full HD | CC BY 4.0, credit "Photos enlarged with 4xNomos8kDAT by Philip Hofmann" |

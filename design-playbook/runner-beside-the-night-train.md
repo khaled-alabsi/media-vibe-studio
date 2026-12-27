@@ -3,7 +3,7 @@
 A man of about fifty-five in a dark wool coat has let the last train go and runs home beside the tracks. The lamps along the rails burn while their sound is loud, and the windows of a passing train light up as high as each sound reaches.
 
 It is built as the [sport film of photos](sport-film-of-photos.md), with filmed scenes as in the [player in the empty arena](player-in-the-empty-arena.md). This page
-holds what is new in it: two things of the place that play the song, and a runner in everyday clothes.
+holds what is new in it: two things of the place that play the song, and runs whose every step lands on a beat.
 
 ## Videos in this design
 
@@ -15,7 +15,7 @@ holds what is new in it: two things of the place that play the song, and a runne
 
 - **The words of the song:** "Tail lights fade at the end of the track", "Tie my laces, zip up my coat", "They said take a taxi, I said I'm fast".
 - **The breakdown:** "Did you miss it?" "No" "I let it go". He looks at us, then after the train that is gone.
-- **An athlete without sports clothes.** He wears what one wears on the way home, so the will counts and not the gear.
+- **The way home as a race.** Nobody else runs, since he only runs against the train that has left.
 
 ## What it needs
 
@@ -35,7 +35,7 @@ holds what is new in it: two things of the place that play the song, and a runne
 3. **Tell the kit where the lamps begin and end** (`depth`) and where the lowest and highest windows lie (`seats`).
 4. **Keep him off the rails.** He runs on a road or a path beside the track, behind a fence, since nobody should copy a run between the rails.
 5. **Draw his moments:** portrait, a stride, a race beside the train, from behind, the zip of his coat, a look back, a shout.
-6. **Film the runs with the camera at his speed,** and let each play straight on through its shot.
+6. **Film the runs with the camera at his speed.** Measure one stride in each scene, then repeat whole strides so that a foot lands on every beat.
 
 ## How it follows the sound
 
@@ -46,6 +46,19 @@ holds what is new in it: two things of the place that play the song, and a runne
 | "Did you miss it?" "No" | he looks at us, then after the train |
 | Drop | every lamp and every window burns for a second, then the song plays them again |
 | Last drop | he races the train |
+
+## Values that worked
+
+- **From the front:** eight beats run from second 0.71 to 4.29.
+- **From behind:** six beats run from second 0.25 to 4.25.
+- **Beside the train:** six beats run from second 0.1 to 4.14.
+- **The zip:** the scene shows the coat being opened, and it runs backwards from second 2.9 to 0.
+
+## What to do differently next time
+
+- **Dress the runner for running.** A coat makes him look like somebody on the way to the office, and the film is about sport.
+- **Let him run faster where the song gets faster.** Give the scene two speeds (`paces`), one for the quiet parts and one for the loud ones, and leave the song as it is.
+- **Show his portrait as a filmed scene.** As a photo it stood still for up to six seconds.
 
 ## Where its files are
 
