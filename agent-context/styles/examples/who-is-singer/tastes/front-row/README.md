@@ -17,10 +17,10 @@ redesigned, enhanced and extended. Set each photo's `from` and `to` anew: they b
 | 2 The first music | `footage_mix`, `how` `slide` | four full screen photos |
 | 3 The seats | `recital_seats` | the hat and the bag in the front row, then at the back, then in front again (kept in every video) |
 | 4 The singer's own words | `recital_quote` | the words printed on the programme line by line as they are said |
-| 5 The refusal | `spotlight_photo` | full screen photos, one to a sentence |
-| 6 The way up | `tour_photos` | five full screen photos with the fast sideways change |
+| 5 The refusal | `spotlight_photo` | three full screen photos, one to a line |
+| 6 The way up | `tour_photos` | six full screen photos with the fast sideways change |
 | 7 The singer's own song | `spotlight_photo` | four full screen photos, one to a sentence |
-| 8 The later years | `footage_mix` | six full screen photos |
+| 8 The later years | `footage_mix` | five full screen photos |
 | 9 The death | `recital_farewell` | only when the singer died: the name and the years, then the empty chairs |
 | 10 The question | `depth_photo` | a pause in which the singer comes forward, then the closing question alone (kept in every video) |
 
