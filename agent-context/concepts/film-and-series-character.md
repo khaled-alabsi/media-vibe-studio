@@ -242,9 +242,9 @@ reviewer, and so does the sketch list with each drawing's description: no drawin
 
 Follow "Draw sketches" of the who-is concept and `agent-context/base/picture-protocol.md`, with these for a character:
 
-- Every drawing is a pencil drawing or a dramatic charcoal drawing: the looks `pencil` and `charcoal`, one of them for
-  the whole video (`mvs pick-drawing-look <project.json>`). The owner: "I would uh prefer uh pencil sketches or dramatic
-  sketching using" charcoal. A free photo still comes first: draw only a moment no free photo holds.
+- Every drawing is a dramatic charcoal drawing, the look `charcoal`, drawn with the image model Z-Image, unless the owner
+  names another look or model. The owner: "I would uh prefer uh pencil sketches or dramatic sketching using" charcoal.
+  A free photo still comes first: draw only a moment no free photo holds, and only an interesting one.
 - A character with no free picture is drawn, so they are never missing from their own video. Draw them seen from behind
   or so that no face shows, at the moment of the story, with the signs a viewer knows them by drawn in your own design
   (a captain alone at a window of stars), never the work's uniform, ship, emblem, creature or make-up, and never the
@@ -260,6 +260,6 @@ Follow "Scene designer" of the who-is concept.
 ## Scene review
 
 Follow "Scene review" of the who-is concept, without its checks on a death, a year line and `film_reel`. Refuse as
-`major` also: a character who is in no picture, a work's own design on a drawing, a drawing in another look than pencil
-or charcoal, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
+`major` also: a character who is in no picture, a work's own design on a drawing, a drawing in another look than
+charcoal, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
 on screen.
