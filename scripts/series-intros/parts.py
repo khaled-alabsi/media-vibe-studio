@@ -350,7 +350,7 @@ def ship_place(seconds):
     share = min(1.0, max(0.0, (seconds - SHIP_FROM_SECONDS) / SHIP_SECONDS))
     eased = 1 - (1 - share) ** 2.4
     late = max(0.0, seconds - SHIP_FROM_SECONDS - SHIP_SECONDS)
-    start, end = place_on_screen(-520, 1540, 17.0), place_on_screen(740, 960, 40.0)
+    start, end = place_on_screen(-520, 1150, 17.0), place_on_screen(600, 1400, 40.0)
     return start.lerp(end, eased) + (end - start) * 0.05 * late
 
 
@@ -427,6 +427,7 @@ def render_name(words, path):
 # ---------- the door: two stone piers and a lintel with real thickness, its light inside ----------
 EYE_HIGH, HORIZON_Y = 1.6, 1050
 DOOR_AWAY, DOOR_HALF, DOOR_HIGH, PIER = 25.6, 1.75, 8.0, 0.95
+PORTAL_DEPTH = 0.75                                    # how far the light stands behind the middle of the stones
 
 
 def rough_block(middle, size, material, chance):
@@ -460,26 +461,35 @@ def build_door():
 
 
 def make_portal():
-    """The light in the door: a slow swirl, white in the middle and blue toward its sides."""
+    """The light in the door: steady smooth white, brightest deep in its middle. No swirl and no ripple on it, which would
+    make it the gate of one series."""
     material = bpy.data.materials.new("portal")
     material.use_nodes = True
     nodes, links = material.node_tree.nodes, material.node_tree.links
     shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
     shader.inputs["Base Color"].default_value = (0, 0, 0, 1)
     where = nodes.new("ShaderNodeNewGeometry")
-    swirl = nodes.new("ShaderNodeTexNoise")
-    swirl.inputs["Scale"].default_value = 0.55
-    swirl.inputs["Detail"].default_value = 9
-    swirl.inputs["Distortion"].default_value = 2.6
-    links.new(where.outputs["Position"], swirl.inputs["Vector"])
+    off_middle = nodes.new("ShaderNodeVectorMath")
+    off_middle.operation = "SUBTRACT"
+    off_middle.inputs[1].default_value = (0, DOOR_AWAY + PORTAL_DEPTH, DOOR_HIGH * 0.45)
+    links.new(where.outputs["Position"], off_middle.inputs[0])
+    measured = nodes.new("ShaderNodeVectorMath")                          # the distance, a door narrower than it is tall
+    measured.operation = "MULTIPLY"
+    measured.inputs[1].default_value = (1 / DOOR_HALF, 0, 2 / DOOR_HIGH)
+    links.new(off_middle.outputs[0], measured.inputs[0])
+    length = nodes.new("ShaderNodeVectorMath")
+    length.operation = "LENGTH"
+    links.new(measured.outputs[0], length.inputs[0])
+    reach = nodes.new("ShaderNodeMapRange")
+    reach.inputs["From Min"].default_value, reach.inputs["From Max"].default_value = 0.0, 1.35
+    links.new(length.outputs["Value"], reach.inputs["Value"])
     ramp = nodes.new("ShaderNodeValToRGB")
-    links.new(swirl.outputs["Fac"], ramp.inputs["Fac"])
-    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.34, (0.10, 0.30, 0.75, 1)
-    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.72, (1.0, 0.97, 0.90, 1)
-    middle = ramp.color_ramp.elements.new(0.52)
-    middle.color = (0.45, 0.72, 1.0, 1)
+    ramp.color_ramp.interpolation = "EASE"
+    links.new(reach.outputs["Result"], ramp.inputs["Fac"])
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.1, (1.0, 1.0, 1.0, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 1.0, (0.36, 0.38, 0.42, 1)
     links.new(ramp.outputs["Color"], shader.inputs["Emission Color"])
-    shader.inputs["Emission Strength"].default_value = 0.95
+    shader.inputs["Emission Strength"].default_value = 1.3
     return material
 
 
@@ -493,8 +503,9 @@ def render_door(path):
     scene.render.resolution_percentage = 200                              # the camera comes close to it
     scene.cycles.samples = 64
     build_door()
-    add_solid("light", [(-DOOR_HALF, DOOR_AWAY + 0.25, -0.1), (DOOR_HALF, DOOR_AWAY + 0.25, -0.1), (DOOR_HALF, DOOR_AWAY + 0.25, DOOR_HIGH),
-                        (-DOOR_HALF, DOOR_AWAY + 0.25, DOOR_HIGH)], [(0, 1, 2, 3)], make_portal())
+    wide, deep = DOOR_HALF + 0.3, DOOR_AWAY + PORTAL_DEPTH             # set back, so the stones' inner sides show its depth
+    add_solid("light", [(-wide, deep, -0.1), (wide, deep, -0.1), (wide, deep, DOOR_HIGH + 0.3), (-wide, deep, DOOR_HIGH + 0.3)],
+              [(0, 1, 2, 3)], make_portal())
     set_world((0.015, 0.025, 0.06), 1.0)
     add_sun((0.9, -0.35, 0.45), 4.0, (0.62, 0.74, 1.0), 0.02)             # the moon from the right
     add_sun((-0.8, -0.5, 0.15), 0.5, (1.0, 0.75, 0.55), 0.3)              # a last warm edge of the day on the left

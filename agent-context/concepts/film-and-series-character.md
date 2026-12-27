@@ -49,7 +49,8 @@ Every video opens on it, before the opening, in every part of a character too: a
 of the series' own story, the name last and held still, 3 seconds with its own sound. The owner, of a flight whose stars
 became the name alone: "Yes, this design looks nice, it's smart, but it needs some more than text." The picture is our
 own design (a ringed planet and our own ship; a door of light into a desert at night), never a ship, a ring or a symbol
-of the series. A new series gets its own picture in `scripts/series-intros/intros.html`.
+of the series. The light in the door stands steady and smooth, with no swirl and no ripple, which would make it the
+series' own gate. A new series gets its own picture in `scripts/series-intros/intros.html`.
 
 1. Make it: `node scripts/series-intros/render_intros.mjs --name "<SERIES>" --out <the project's media>`, which writes
    `series-intro.mp4` there. With `--stills` it writes three full size pictures only: look at them first. List the photos

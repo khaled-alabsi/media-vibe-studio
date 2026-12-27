@@ -138,14 +138,16 @@
 
   // ---------- Star Trek: the flight reaches Saturn, and a ship of our own design passes toward it ----------
   // in the mosaic: the ring spans 143..1438 of 1600 and the planet's middle is at (792, 398) of 1600 x 818
-  const RING_WIDE_PX = 840;                                   // 120 px in from each side (constitution rule 8)
-  const PLANET_Y = 1300;
+  // Saturn is huge: it rises from the bottom of the frame and its ring leaves both sides, which gives the scale of space
+  const RING_WIDE_PX = 1900;
+  const PLANET_FROM_Y = 2500, PLANET_Y = 1700;
   const drawSaturn = (seconds) => {
     const near = ease((seconds - 0.15) / 1.8);
-    const grown = 0.42 + 0.58 * near + 0.025 * ease((seconds - 1.9) / 1.1);
+    const grown = 0.6 + 0.4 * near + 0.02 * ease((seconds - 1.9) / 1.1);
     const unit = RING_WIDE_PX / (1438 - 143) * grown;          // one pixel of the 1600 wide picture, on the screen
-    const [left, top] = [W / 2 - (143 + 1438) / 2 * unit, PLANET_Y - 398 * unit];
-    const [middleX, middleY] = [left + 792 * unit, PLANET_Y];
+    const height = PLANET_FROM_Y + (PLANET_Y - PLANET_FROM_Y) * near - 24 * ease((seconds - 1.9) / 1.1);
+    const [left, top] = [W / 2 - (143 + 1438) / 2 * unit, height - 398 * unit];
+    const [middleX, middleY] = [left + 792 * unit, height];
     context.save();
     context.globalAlpha = ease((seconds - 0.15) / 0.5);
     context.save();                                            // the planet itself hides the stars behind it
