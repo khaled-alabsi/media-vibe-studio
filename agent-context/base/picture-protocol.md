@@ -213,7 +213,9 @@ sixth try."
    `"accepted": true` and `"best_of_tries": 6`, with every try's scores beside it. Only a try whose `story` check
    passed, and in which no two people are grown together, can go in: a picture that reads as another moment shows the sentence wrong whatever its other scores (a
    mother laughing drawn so she reads as crying). When no try passed `story`, the sentence gets a real photo, a picture
-   the scene already shows, or leaves the video.
+   the scene already shows, or leaves the video. Constitution rule 42 stands above this: whoever runs the video may
+   still put in the best of six tries that all failed `story`, and then writes the critic's words and scores as they are
+   and, beside them, that rule 42 put the picture in and by whose choice.
 
 Write each try in the picture's record as it is drawn (its file, its look, the check that failed it and its scores), so
 the count is read, never remembered. **Why:** a drawing of the actor's daughter pulling him onto a boat was drawn 6 times in the
