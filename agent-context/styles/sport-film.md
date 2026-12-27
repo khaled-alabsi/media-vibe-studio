@@ -91,10 +91,10 @@ anybody can make them again. Copy the list of a finished film and change it.
 5. Look at every picture at full size: the same person, two arms, two legs, five fingers on each hand, nothing that passes through the body,
    no letters, no stranger in the background. Follow the way of each runner with the eye: where would the next twenty steps lead? Compare
    each exercise with how a coach shows it, at its lowest and its highest point.
-6. Send the portrait and the key pictures to the user, and wait for the answer. A picture is drawn again in about a minute, and a filmed
-   scene costs about seven.
+6. Choose the pictures yourself, and film as soon as they pass point 5: the user sees the whole draft, never the pictures before it. Draw a
+   picture with a fault again before you film from it: that takes about a minute, and a filmed scene costs about seven.
 
-**Go on when** the user accepts the pictures.
+**Go on when** every picture passes point 5 without an excuse.
 
 ## Filmed scenes
 
@@ -143,8 +143,7 @@ seconds steady.
 2. Lay dust, sweat, smoke, rain or sparks over the picture, stronger in the loud parts. Let the light flare on the kick.
 3. Keep the two or three biggest moments (a storm, a wall of light) for the loudest parts.
 4. Show the artist's name once, in the last seconds, on a thing of the place.
-5. Draw stills of every shot, wide and tall, at most 40 in one call. Copy `stills.mjs` and its page from another film's folder in `temp/` of
-   `mvs-sp`:
+5. Draw stills of every shot, wide and tall, at most 40 in one call:
 
    ```bash
    bash scripts/song-videos/draw_stills_on_pc.sh <effect> <song> stills.mjs --features <song> --stills 5,20,40 --size 1920x1080 --card 3060
@@ -183,4 +182,4 @@ seconds steady.
 | One whole draft | about 6 minutes on the RTX 3060 |
 | One video in full HD | 4 to 5 minutes on the RTX 3060, with nothing else on the card |
 
-While one film waits for the user's answer, make the pictures of the next one.
+While one film's draft waits for the user's answer, draw the pictures of the next one and film it.
