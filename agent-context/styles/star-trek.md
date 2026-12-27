@@ -1,0 +1,36 @@
+# Style: star trek
+
+Fits: a short video about one character of Star Trek: The Next Generation, told by a narrator over photos and drawings,
+as a YouTube Short.
+
+Concept: `film-and-series-character` (`agent-context/concepts/film-and-series-character.md`). This file adds only what is
+this series' own.
+
+The characters and their order are in `internal/covered-stories/star-trek-progress.json`: take the first `pending` one
+unless the request names a character.
+
+## For every worker
+
+- The series ran from 1987 to 1994. Call it "Star Trek: The Next Generation" the first time, since other Star Trek
+  series share its name.
+- The video is tall (1080 x 1920) and about 150 to 170 seconds long, under 180.
+- The world of the series is space: a ship among the stars, one bridge, one captain's chair. Show it with real pictures
+  of space from space agencies and your own drawings, never the series' ship, uniform, badge, fonts or the colours of its
+  logo.
+- The look is `black`, the colour of the night sky, on every scene.
+
+## Scriptwriter
+
+- A viewer may know only the films, or no Star Trek at all: say what a Klingon, the Borg, an android or the holodeck is
+  in a few words the first time.
+- Name a bond the way the story shows it ("the man he trusts with his ship"), never as a label alone.
+
+## Draw sketches
+
+- Signs of your own for this world: a tall window full of stars, an empty command chair, a cup of tea on a desk, a
+  flute. Never a saucer with two engines, a delta badge, a uniform with coloured shoulders, the engineer's visor or
+  ridged foreheads.
+
+## Scene review
+
+- Refuse as `major` the series' ship, badge, uniform or logo anywhere, on a drawing or in a photo that is about them.

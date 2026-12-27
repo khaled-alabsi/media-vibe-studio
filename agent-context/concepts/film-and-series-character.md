@@ -1,0 +1,189 @@
+# Concept: film and series character
+
+Fits: a video about one character of a film or a series: who the character is, what is great about them, what people
+hold against them, and how they stand to the others. Not for the life of the actor (`who-is`), and not for a news
+event.
+
+One video, one character. Every video of this concept is made by its workflow
+(`film-and-series-character.workflow.json`). `mvs workflow --concept film-and-series-character` prints the steps.
+Among them is a legal check ("Copyright review"), before the voice, the drawings and the build.
+
+Each style holds one film or series and adds only what is that work's own. A style keeps the list of its characters,
+the most important first; a work with several versions has one list for each, and a character of several versions
+stands in each of them. An enemy is a character like any other.
+
+Styles:
+
+- `star-trek`: the characters of Star Trek: The Next Generation, as a tall YouTube Short.
+- `stargate`: the characters of the Stargate films and series, version by version, as a tall YouTube Short.
+
+A project of this concept names its style in `videoStyle`.
+
+## Where the who-is concept's parts hold
+
+Several steps take a part of `agent-context/concepts/who-is.md`. When your step's part below names one, read it there
+to its last line and follow it, with "the person" and "the subject" read as the character, and "the life" as the
+character's story in the work. What it says of a real person's birth, family, death and private life does not hold: a
+character has a story, and the actor's life is told in no more than one or two sentences on how the part was made.
+
+## For every worker
+
+- Tell about the work, never rebuild it. Read in `agent-context/styles/who-is-actor_long_15.md` the part "Talking about
+  a work" to its last line and follow it, with "actor" read as "character": its list of what you never do holds in every
+  video of this concept. Its thread rules for a long life do not hold.
+- Judge the character and the writing, never the actor as a person.
+- Facts and opinions come from the research note. Never invent an opinion, a quote or an event of the story.
+- A free licence on a photo frees the photographer's part only. Never use a picture, a film or a sound that shows the
+  work's own artwork: a still, a poster, a cover, an advert, a logo, its music (constitution rule 29).
+- One narrator, in English. No character gets a voice, and no actor's voice is imitated.
+
+## The parts of the video
+
+A style keeps these parts, in this order, and gives each its length.
+
+1. **Opening**: what this character is known for, and in one sentence what makes them great, over their picture. Never
+   a question that asks who. The first picture is a real free photo (constitution rule 27), which for a character is a
+   photo of the actor in their own clothes; the narrator names the actor and the part as it shows.
+2. **The character**: who they are in the work: their place, their job, where they come from, what they want.
+3. **What is great about them**: two or three strong points, each with the moment of the story that shows it. Say them
+   as our own view, in our own words ("what makes him great is ..."): the research holds who else says so, and the video
+   names nobody. Each point rests on a view the research found.
+4. **Their place among the others**: at least one other character, and what stands between the two: love, hate,
+   command, loyalty, a debt. Show both.
+5. **The moment that shows who they are**: one turn of the story, told in the narrator's words, after the spoiler
+   screen.
+6. **What people hold against them**: the criticism of the character or the writing, summed up in one or two points,
+   more only when the length holds them. Say whose criticism it is in general words the sources carry ("many viewers",
+   or the critic's name), and state it fairly and in full before you answer it.
+7. **Where we stand**: one or two sentences that agree with the praise and say why it outweighs the criticism.
+8. **The question**: alone in the last scene, after a pause over a new picture, one choice or view the viewer can answer
+   in a comment.
+
+**Spoiler screen.** Before the first sentence that gives away how an episode or a film turns out, show a screen with the
+words "SPOILER ALERT" for about 2 seconds, with no voice (an animation with `words` "" and `seconds` 2). The focus of
+that screen is its moving picture, the words are its label (constitution rule 20). Every sentence before it gives away
+no turn and no ending.
+
+## Timeline research
+
+- Read `agent-context/base/research-protocol.md` to its last line before the first search.
+- The research note is about one character. Sort it under these headings, each line with the full address of its page:
+  `## Who the character is`, `## Events` (one section per event of the character's story, `## E1: season 1, <episode>:
+  <what happens>`, in the order the work tells them), `## Other characters` (each bond, with the episodes that show it),
+  `## Making of the part` (casting and writing, from the makers' and actors' own words), `## Praise` and `## Criticism`.
+- **Praise and criticism are real ones**: each with who said it, their words, where and when, and its source. Look for
+  criticism as hard as for praise: critics' episode reviews, interviews with writers and actors, long reader
+  discussions. When the sources hold no criticism of this character, say so in the note; the video then leaves part 6
+  out.
+- Take what happens in an episode from a source that tells it, never from memory.
+- A character of several versions has one research note, with the events under each version's own heading.
+- The media are free photos and films only: the actor in their own clothes, and the real places and things the story
+  rests on (a telescope, a planet's photo from a space agency). Count the actor's free photos from different occasions
+  first (`internal/covered-stories/README.md`). A character with no free photo of the actor is still told, over
+  drawings and free photos of real places and things; the opening then shows a real photo of the thing they are known
+  for.
+
+## Event ranking
+
+Rank by "Event ranking" of the who-is concept. A turn that shows who the character is ranks above a famous scene in
+which the character only stands by.
+
+## Research enhancement
+
+Follow "Research enhancement" of the who-is concept. Mark every item that shows a thing of the work (a costume, a prop,
+a model of a ship in a museum, a fan in costume) with `work's design`, so the copyright review judges it.
+
+## Story
+
+- Write the outline by the parts above. Choose the two or three strong points, the one bond and the one defining moment
+  from the ranked events; leave the rest out.
+- Follow "Story events and images" and "Story technique" of the who-is concept inside each part. The parts stand in
+  their own order, so the video is not one time line: give each part its link to the one before ("And yet ...").
+- Give the outline no `agenda` of years.
+
+## Scriptwriter
+
+Follow "Scriptwriter" and "Script technique" of the who-is concept for the ear, the links and no thrown facts. These
+take the place of its rules on the person's life and works:
+
+- The first words name the character and what they are known for.
+- Say each name of the work in full the first time, with a word on who or what it is: a viewer may never have seen it.
+- Say the praise as your own view and the criticism as other people's.
+
+## Fact critic
+
+- Refuse as `major` an event, a bond or a quote the research note does not hold; praise or criticism with no line of the
+  note behind it; criticism of the actor as a person; a video with praise alone while the note holds criticism; a line
+  of the work's dialogue; and a sentence that gives away a turn before the spoiler screen.
+
+## Script validation
+
+Follow "Script validation" of the who-is concept. The thread is one question about the character that the video answers
+in "Where we stand".
+
+## Copyright review
+
+You are a reviewer who wrote none of these words and chose none of these pictures. This is an editorial estimate, no
+lawyer's advice; say so at the head of your notes.
+
+1. Read "Talking about a work" in `agent-context/styles/who-is-actor_long_15.md` and its "Copyright review" to their
+   last lines, and answer that review's eight questions for each part of the video and for the whole.
+2. Judge every planned picture, film and sound too, one line each: who made it, its licence, and whether it shows a thing
+   of the work. A sound or a picture with no licence that allows reuse, and every still, poster, cover, advert, logo and
+   piece of the work's music, is `HIGH`, whatever licence its page claims.
+3. Give each part and each item one level. `VERY LOW`, `LOW`, `MODERATE` and `HIGH` are as that review says them.
+   `LOW TO MODERATE` stands between: more of the story than a selective summary, yet far from retelling an episode; or a
+   free photo in which a thing of the work (a costume, a prop) is seen while the photo is about something real (a museum,
+   an event, a person).
+4. `VERY LOW`, `LOW` and `LOW TO MODERATE` pass. A `MODERATE` or `HIGH` part or item is changed and judged again; one
+   you cannot bring down is taken out.
+5. Write the levels and the changes, and end with `Passed` or `Not passed`. The voice is made only after `Passed`.
+
+A word, a picture, a film or a sound added or changed after `Passed` comes back to you before it is built.
+
+## Words rule check
+
+Follow "Words rule check" of the who-is concept, without its parts on marriages, deaths and `WORK:` lines. Refuse also
+what "Fact critic" above refuses.
+
+## Voice
+
+Follow "Voice" of the who-is concept: its narrator, no moods, its voice and take. The background music is made for the
+video in the feeling of the story and never copies or quotes the work's music.
+
+## Scene plan
+
+- Follow "Scene plan" of the who-is concept, with its ways to choose a tool, a move and a caption.
+- The actor's photo is never captioned with the character's name as if it showed the role: the caption names the actor,
+  or the voice says who played the part.
+- A moment of the story is drawn. Order a drawing for it, by "Draw sketches".
+
+## Words against plan
+
+Follow "Words against plan" of the who-is concept. A picture or a film you add here goes back to the copyright reviewer.
+
+## Draw sketches
+
+Follow "Draw sketches" of the who-is concept and `agent-context/base/picture-protocol.md`, with these for a character:
+
+- Every drawing is a pencil drawing or a dramatic charcoal drawing: the looks `pencil` and `charcoal`, one of them for
+  the whole video (`mvs pick-drawing-look <project.json>`). The owner: "I would uh prefer uh pencil sketches or dramatic
+  sketching using" charcoal. A free photo still comes first: draw only a moment no free photo holds.
+- A character with no free picture is drawn, so they are never missing from their own video. Draw them seen from behind
+  or so that no face shows, at the moment of the story, with the signs a viewer knows them by drawn in your own design
+  (a captain alone at a window of stars), never the work's uniform, ship, emblem, creature or make-up, and never the
+  actor's face.
+- A drawing never follows a shot of the work.
+- Ask its picture critic the protocol's third question too: does it show a design a viewer would know as the work's
+  own? When yes, draw again.
+
+## Scene designer
+
+Follow "Scene designer" of the who-is concept.
+
+## Scene review
+
+Follow "Scene review" of the who-is concept, without its checks on a death, a year line and `film_reel`. Refuse as
+`major` also: a character who is in no picture, a work's own design on a drawing, a drawing in another look than pencil
+or charcoal, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
+on screen.

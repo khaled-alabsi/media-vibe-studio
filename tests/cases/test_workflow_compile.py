@@ -451,6 +451,28 @@ def test_every_who_is_style_ranks_its_events_then_writes_the_story_with_its_imag
                       "outline" in step_dict["scene-plan"].reads, str(step_dict["scene-plan"].reads))
 
 
+def test_every_film_and_series_character_style_checks_the_law_before_the_voice_and_the_drawings():
+    # The owner: a step "before too much done from the video that validate if it's legal", which accepts low risk and
+    # "between mid and low", and every sketch a pencil or a charcoal drawing.
+    style_list = workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR,
+                                                              concept="film-and-series-character")
+    harness.check("the concept has the Star Trek style", "star-trek" in style_list, str(style_list))
+    for style in style_list:
+        workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style=style)
+        step_list = _step_ids(workflow)
+        harness.check(f"{style}: the copyright review comes before the voice, the drawings and the build",
+                      "copyright-review" in step_list
+                      and step_list.index("copyright-review") < min(step_list.index(step_id)
+                                                                    for step_id in ("narrate", "draw-sketches", "work")),
+                      str(step_list))
+        review_text = " ".join(part.text for step in workflow.steps if step.id == "copyright-review" for part in step.parts)
+        harness.check(f"{style}: the review passes a level between low and moderate and judges the pictures",
+                      "`LOW TO MODERATE` pass" in review_text and "every planned picture, film and sound" in review_text,
+                      review_text[:300])
+        harness.check(f"{style}: a drawing is a pencil or a charcoal drawing",
+                      workflow.design.get("drawing_looks") == ["pencil", "charcoal"], str(workflow.design))
+
+
 def test_the_quotation_style_scores_its_quotations_in_a_step_of_its_own():
     workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="quotation")
     step_dict = {step.id: step for step in workflow.steps}

@@ -12,6 +12,11 @@
       "paint": "pencil"
     },
     {
+      "name": "charcoal",
+      "sentence": "A dramatic charcoal drawing on rough white paper, deep black and soft grey charcoal strokes with smudged shading, strong light from one side against heavy shadow, clearly a hand drawing and not a photo. The picture runs to all four edges with no border and no margin. No text, no letters, no numbers, no signature.",
+      "paint": ""
+    },
+    {
       "name": "watercolour",
       "sentence": "A loose hand-painted watercolour on white paper, transparent washes of natural colours with soft wet edges, fine dark pen lines, visible paper grain, clearly a painting and not a photo. The picture runs to all four edges with no border and no margin. No text, no letters, no numbers, no signature.",
       "paint": "watercolour"

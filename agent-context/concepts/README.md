@@ -148,6 +148,9 @@ designs so far; it is read first and kept up to date.
   actor style `who-is-actor_long_15` adds a fifteenth step after the script validation, the copyright review
   (`steps/copyright-review/`, part heading `Copyright review`): a separate reviewer judges every part about an
   existing work, and the whole script, before the voice is made.
+- `film-and-series-character`: one character of a film or a series in each video, what is great about them, what people
+  hold against them and how they stand to the others; who-is's research, story and script steps, with a copyright review
+  before the voice, the drawings and the build; styles `star-trek` and `stargate`.
 - `review`: someone who checked a thing tells the viewer how good it is, with a verdict, the evidence, the good and the bad,
   and a score card; style `app-review`.
 - `benchmarking`: several contenders given the same task and checked the same way, ranked with the evidence for each,
