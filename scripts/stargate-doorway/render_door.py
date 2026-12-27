@@ -2,10 +2,11 @@
 
     Blender -b -P render_door.py -- <door-assets folder> <still.png> [man: a|b] [samples] [size in percent]
 
-The sand is a relief with wind ripples and pressed boot prints, the stones are the intro's door with a photographed rock
-surface, the door's light is what lights the sand and throws the man's shadow, the sky is a photo of the Milky Way. The
-man is a soldier cut from a public domain photo (`cut_soldiers.py`). The door is our own design: two piers and a lintel,
-a steady light, no ring, no swirl and no ripple.
+The sand is a relief with dunes far off, wind ripples and pressed boot prints, the stones are the intro's door with a
+photographed rock surface, the door's light is what lights the sand and throws the man's shadow, dust hangs in it, the
+sky is a photo of the Milky Way. The man is a soldier cut from a public domain photo (`cut_soldiers.py`). The door is our
+own design: two piers and a lintel, a steady light, no ring, no swirl and no ripple. The assets folder holds the sand and
+rock textures, `sky-night.jpg` (NPS / Patrick Myers, public domain) and `soldier-a.png`.
 """
 
 import math
@@ -23,6 +24,8 @@ MAN_AWAY, MAN_ASIDE, MAN_HIGH = 9.6, 0.05, 1.76        # metres from the eye
 SAND_TILE, STONE_TILE = 1.7, 1.6                       # metres one picture of the texture covers
 NEAR_STEP = 0.018                                      # metres between the points of the near sand
 PRINT_LONG, PRINT_WIDE, PRINT_DEEP, PRINT_RIM = 0.31, 0.125, 0.045, 0.018
+# the part of the sky photo the frame shows, as shares of the photo: how wide, from where, and how far its crest is pushed down
+SKY_WIDE, SKY_LEFT, SKY_LOWER, SKY_SEEN = 1080 * 1.5 / 3840, 1050 * 1.5 / 3840, 0.125, 0.95
 
 
 def smooth_noise(x, y, size, seed):
@@ -59,14 +62,18 @@ def list_prints():
 def sand_height(x, y):
     """The ground's height: flat where the man walks and the door stands, dunes far off, wind ripples everywhere near."""
 
-    far = np.clip((y - 34) / 40, 0, 1)
+    far = np.clip((y - 30) / 24, 0, 1)
     height = smooth_noise(x, y, 2.6, 1) * 0.05 + smooth_noise(x, y, 0.8, 2) * 0.018
-    height += far * (smooth_noise(x, y * 1.6, 26, 3) * 3.4 + smooth_noise(x, y, 9, 4) * 0.9 + far * 0.6)
-    bend = smooth_noise(x, y, 1.7, 5) * 2.6 + smooth_noise(x, y, 0.45, 6) * 0.7
-    wave = (y * 0.94 + x * 0.34) / 0.19 * 2 * math.pi + bend * 1.7
+    crest_line = (1 - np.abs(smooth_noise(x, y * 1.7, 11, 3))) ** 2.2                       # dunes: rounded hills with a sharp ridge
+    height += far * (crest_line * 5.8 - 1.7 + smooth_noise(x, y, 5, 4) * 0.8 + smooth_noise(x, y, 31, 9) * 1.5)
+    bend = smooth_noise(x, y, 1.7, 5) * 2.8 + smooth_noise(x, y, 0.55, 6) * 0.9 + smooth_noise(x, y, 0.19, 10) * 0.3
+    wave = (y * 0.94 + x * 0.34) / 0.2 * 2 * math.pi + bend * 2.1
     crest = (0.5 + 0.5 * np.sin(wave + 0.55 * np.sin(wave))) ** 1.5          # a long back and a short steep front
-    strength = np.clip(0.62 + smooth_noise(x, y, 2.1, 7), 0.15, 1) * np.clip(1 - (y - 14) / 22, 0, 1)
-    height += crest * strength * 0.022
+    other = (y * 0.8 - x * 0.6) / 0.31 * 2 * math.pi + bend * 1.6                  # where the wind turned, ripples cross
+    crest_other = (0.5 + 0.5 * np.sin(other + 0.5 * np.sin(other))) ** 1.5
+    turned = np.clip(smooth_noise(x, y, 2.3, 11) * 6 - 1.5, 0, 1)
+    strength = np.clip(0.45 + smooth_noise(x, y, 1.4, 7) * 1.1, 0, 1) * np.clip(1 - (y - 14) / 22, 0, 1)
+    height += (crest * (1 - turned) + crest_other * turned * 0.7) * strength * 0.015
     for print_x, print_y, turn in list_prints():
         near = (np.abs(x - print_x) < 0.4) & (np.abs(y - print_y) < 0.4)
         if not near.any():
@@ -152,26 +159,78 @@ def make_textured(name, assets, stem, tile, tint, bump_strength, is_boxed):
 
 
 def set_sky(assets, strength):
-    """The Milky Way photo all round: dim, a little blue, its band standing over the door."""
+    """The eye sees a real photo of the Milky Way over dunes, its sky laid above the scene's own horizon, so the stars are
+    the photo's round points; everything else in the scene gets a soft blue light from all round, as on a clear night."""
 
     world = bpy.data.worlds.new("sky")
     bpy.context.scene.world = world
     world.use_nodes = True
     nodes, links = world.node_tree.nodes, world.node_tree.links
-    background = nodes["Background"]
+    seen = nodes["Background"]
     where = nodes.new("ShaderNodeTexCoord")
-    turn = nodes.new("ShaderNodeMapping")
-    turn.vector_type = "TEXTURE"
-    turn.inputs["Rotation"].default_value = (math.radians(-8), math.radians(-58), math.radians(-90))
-    links.new(where.outputs["Generated"], turn.inputs["Vector"])
-    sky = nodes.new("ShaderNodeTexEnvironment")
-    sky.image = load_picture(assets / "eso-milky-way.jpg")
-    links.new(turn.outputs["Vector"], sky.inputs["Vector"])
-    curve = nodes.new("ShaderNodeGamma")
-    curve.inputs["Gamma"].default_value = 1.35                       # the faint glow goes darker, the stars stay
-    links.new(sky.outputs["Color"], curve.inputs["Color"])
-    links.new(curve.outputs["Color"], background.inputs["Color"])
-    background.inputs["Strength"].default_value = strength
+    crop = nodes.new("ShaderNodeMapping")
+    crop.inputs["Scale"].default_value = (SKY_WIDE, 1.0, 1.0)
+    crop.inputs["Location"].default_value = (SKY_LEFT, -SKY_LOWER, 0.0)
+    links.new(where.outputs["Window"], crop.inputs["Vector"])
+    photo = nodes.new("ShaderNodeTexImage")
+    photo.image, photo.extension = load_picture(assets / "sky-night.jpg"), "EXTEND"
+    links.new(crop.outputs["Vector"], photo.inputs["Vector"])
+    links.new(photo.outputs["Color"], seen.inputs["Color"])
+    seen.inputs["Strength"].default_value = SKY_SEEN
+    fill = nodes.new("ShaderNodeBackground")
+    fill.inputs["Color"].default_value = (0.05, 0.11, 0.27, 1)
+    fill.inputs["Strength"].default_value = strength
+    ray = nodes.new("ShaderNodeLightPath")
+    mix = nodes.new("ShaderNodeMixShader")
+    links.new(ray.outputs["Is Camera Ray"], mix.inputs["Fac"])
+    links.new(fill.outputs[0], mix.inputs[1])
+    links.new(seen.outputs[0], mix.inputs[2])
+    out = next(node for node in nodes if node.type == "OUTPUT_WORLD")
+    links.new(mix.outputs[0], out.inputs["Surface"])
+
+
+def deepen_the_light():
+    """White far in the middle of the door, falling off to pale blue where it meets the stones."""
+
+    nodes = bpy.data.materials["portal"].node_tree.nodes
+    ramp = next(node for node in nodes if node.type == "VALTORGB").color_ramp
+    ramp.elements[0].position, ramp.elements[0].color = 0.0, (1.0, 1.0, 1.0, 1)
+    ramp.elements[1].position, ramp.elements[1].color = 1.0, (0.05, 0.11, 0.26, 1)
+    ramp.elements.new(0.34).color = (0.62, 0.74, 1.0, 1)
+    ramp.elements.new(0.66).color = (0.18, 0.31, 0.62, 1)
+    next(node for node in nodes if node.type == "BSDF_PRINCIPLED").inputs["Emission Strength"].default_value = 3.6
+
+
+def add_air(density=0.0018):
+    """Thin haze before the door, which shows the beam, and fine dust drifting in it; gives the dust's motes."""
+
+    haze = bpy.data.materials.new("haze")
+    haze.use_nodes = True
+    nodes, links = haze.node_tree.nodes, haze.node_tree.links
+    nodes.remove(next(node for node in nodes if node.type == "BSDF_PRINCIPLED"))
+    scatter = nodes.new("ShaderNodeVolumeScatter")
+    scatter.inputs["Density"].default_value = density
+    scatter.inputs["Anisotropy"].default_value = 0.55
+    scatter.inputs["Color"].default_value = (0.75, 0.85, 1.0, 1)
+    links.new(scatter.outputs[0], next(node for node in nodes if node.type == "OUTPUT_MATERIAL").inputs["Volume"])
+    parts.add_box((0, parts.DOOR_AWAY - 7.5, 4.0), (9.0, 13.0, 8.4), haze)
+    glint = parts.make_glow("dust", (0.8, 0.88, 1.0), 2.2)
+    chance = random.Random(91)
+    mesh = bpy.data.meshes.new("mote")
+    mesh.from_pydata([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], [],
+                     [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)])
+    mesh.materials.append(glint)
+    mote_list = []
+    for _ in range(420):
+        mote = bpy.data.objects.new("mote", mesh)
+        bpy.context.collection.objects.link(mote)
+        away = chance.uniform(12, parts.DOOR_AWAY - 0.8)
+        spread = 0.7 + (parts.DOOR_AWAY - away) * 0.13
+        mote.location = (chance.gauss(0, spread * 0.6), away, abs(chance.gauss(0.6, 1.9)))
+        mote.scale = (chance.choice((0.004, 0.005, 0.006, 0.011)),) * 3
+        mote_list.append(mote)
+
+    return mote_list
 
 
 def add_man(assets, which):
@@ -185,7 +244,10 @@ def add_man(assets, which):
     shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
     node = nodes.new("ShaderNodeTexImage")
     node.image, node.extension = picture, "CLIP"
-    links.new(node.outputs["Color"], shader.inputs["Base Color"])
+    dim = nodes.new("ShaderNodeHueSaturation")
+    dim.inputs["Value"].default_value, dim.inputs["Saturation"].default_value = 0.16, 0.5      # a shape, a trace of his cloth
+    links.new(node.outputs["Color"], dim.inputs["Color"])
+    links.new(dim.outputs["Color"], shader.inputs["Base Color"])
     links.new(node.outputs["Alpha"], shader.inputs["Alpha"])
     shader.inputs["Roughness"].default_value = 1.0
     shader.inputs["Specular IOR Level"].default_value = 0.0
@@ -207,7 +269,7 @@ def build(assets, which):
     scene.cycles.transparent_max_bounces = 16
     parts.add_camera(parts.EYE_HIGH, parts.HORIZON_Y)
 
-    sand = make_textured("sand", assets, "coast_sand_01", SAND_TILE, (0.62, 0.60, 0.62), 0.55, False)
+    sand = make_textured("sand", assets, "coast_sand_01", SAND_TILE, (0.40, 0.52, 0.80), 0.55, False)
     near_across = np.arange(-7.0, 7.0 + NEAR_STEP, NEAR_STEP)
     near_away = np.arange(2.6, 16.0 + NEAR_STEP, NEAR_STEP)
     add_grid("near", near_across, near_away, sand, sand_height)
@@ -216,7 +278,7 @@ def build(assets, which):
 
     before = set(scene.collection.objects)
     parts.build_door()
-    stone = make_textured("rock", assets, "rock_face_03", STONE_TILE, (0.72, 0.66, 0.58), 0.9, True)
+    stone = make_textured("rock", assets, "rock_face_03", STONE_TILE, (0.78, 0.55, 0.36), 0.9, True)
     for thing in set(scene.collection.objects) - before:
         thing.data.materials[0] = stone
 
@@ -224,9 +286,11 @@ def build(assets, which):
     parts.add_solid("light", [(-wide, deep, -0.3), (wide, deep, -0.3), (wide, deep, parts.DOOR_HIGH + 0.3),
                               (-wide, deep, parts.DOOR_HIGH + 0.3)], [(0, 1, 2, 3)], parts.make_portal())
     # the door's light: low and strong enough to reach the eye's side, so the man's shadow runs long towards the viewer
-    parts.add_area((0, parts.DOOR_AWAY - 0.3, 2.6), (0, 0, 0.4), 5200, (0.80, 0.89, 1.0), parts.DOOR_HALF * 1.8, 4.6)
-    set_sky(assets, 0.42)
-    parts.add_sun((0.95, 0.15, 0.2), 0.55, (0.50, 0.64, 1.0), 0.02)          # a low moon from the right draws the ripples
+    parts.add_area((0, parts.DOOR_AWAY - 0.3, 2.6), (0, 0, 0.4), 3600, (0.80, 0.89, 1.0), parts.DOOR_HALF * 1.8, 4.6)
+    # a small bright part of the same light, which gives the man's shadow a clear edge on the sand
+    parts.add_area((0, parts.DOOR_AWAY - 0.35, 2.4), (0, 0, 0.3), 2200, (0.82, 0.90, 1.0), 0.5, 1.2)
+    set_sky(assets, 0.55)
+    parts.add_sun((0.95, -0.1, 0.24), 1.7, (0.36, 0.52, 1.0), 0.02)          # a low moon from the right draws ripples and dunes
     add_man(assets, which)
 
     return scene
@@ -236,6 +300,9 @@ def main():
     value_list = sys.argv[sys.argv.index("--") + 1:]
     assets, still = Path(value_list[0]).resolve(), Path(value_list[1]).resolve()
     scene = build(assets, value_list[2] if len(value_list) > 2 else "a")
+    deepen_the_light()
+    add_air(0.0009)
+    scene.cycles.volume_bounces = 0
     scene.cycles.samples = int(value_list[3]) if len(value_list) > 3 else 160
     scene.render.resolution_percentage = int(value_list[4]) if len(value_list) > 4 else 100
     scene.render.filepath = str(still)
