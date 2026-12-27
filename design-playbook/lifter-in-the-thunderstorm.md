@@ -23,9 +23,9 @@ holds what is new in it: weights that hit the beat, windows that play the song, 
 
 | Tool or model | What it does here | Licence |
 | --- | --- | --- |
-| FLUX.2 klein 4B | draws the lifter and the hall | Apache 2.0 |
-| Wan 2.2 TI2V 5B with the FastWan LoRA | makes the moving scenes from these pictures | Apache 2.0 |
-| BEN3, on the model server | cuts the lifter out of his pictures | see the model server's record |
+| Z-Image Turbo | draws the lifter, with real skin | Apache 2.0 |
+| FLUX.2 klein 4B | draws the empty hall and its burning windows | Apache 2.0 |
+| MiniMax H3 | films the moving scenes from the pictures of the lifter | read its licence for your country before you publish |
 | 4xNomos8kDAT | enlarges the pictures for full HD | CC BY 4.0, credit "Photos enlarged with 4xNomos8kDAT by Philip Hofmann" |
 | three.js and shaders of our own | moves pictures, light, rain and windows | MIT |
 | the song visualizer of `mvs-sp` | reads the song and draws the video frame by frame | in its repository |
@@ -33,9 +33,10 @@ holds what is new in it: weights that hit the beat, windows that play the song, 
 ## Steps
 
 1. **Find the song's turns.** This one has eight drops, and six of them come after eight quieter beats. In these he sets himself, on the drop he lifts.
-2. **Draw the athlete and his moves:** grip, pull, bar overhead, seen from behind, sitting beside the bar, shout, and only his hands in a cloud of chalk.
+2. **Draw the athlete and his moves:** portrait, pull from the floor, bar overhead, seen from behind, sitting in the rain, shout, and the clap in a cloud of chalk.
 3. **Draw the hall empty,** then once more with every pane of its windows burning. The film shows the second picture as far as the sound reaches.
-4. **Film six moving scenes:** the chalk clap, the lift, the falling bar, the portrait, his back before a lightning, and the wait in the rain.
+4. **Film nine moving scenes:** the bar overhead (once more for the tall frame), the pull from the floor, the bar set down, the chalk clap, the wait in the rain, the
+   shout, the portrait, and his back before the storm. Film the bar overhead from the top down and play it backwards, since the way down comes out clean.
 5. **Read the hits off each scene** and lay them on the beat (next part).
 6. **Check the tall frame by itself.** It cuts the sides off a wide picture, so look at every shot once more in 1080 x 1920.
 
@@ -53,8 +54,9 @@ holds what is new in it: weights that hit the beat, windows that play the song, 
 
 ## Values that worked
 
-- **Beats of the falling bar:** the film plays second 0.45 to 1.3 in the first beat, which is faster than it was made. So the bar hangs, then crashes.
-- **Beats of the lift:** he rips the bar up in the first beat, holds it on his shoulders on the third, and the scene ends before the frame cuts his head.
+- **Beats of the bar overhead:** played backwards, it rises from his shoulders in two beats, passes in front of his face, and stands over his head from the third on.
+- **Beats of the pull:** one pull from the floor fills a beat and a half, and he lowers the bar again until the fourth.
+- **Near views of a clip:** when his head nearly touches the upper edge, `isTopHeld` keeps that edge in the picture while the camera comes closer.
 - **One portrait serves both frames:** a face filmed very near is cut at its sides in a tall frame. A portrait from the chest up fits both, and the wide frame goes nearer to it.
 - **Colours:** cold blue from the storm, one warm lamp on the brick.
 
@@ -65,7 +67,8 @@ holds what is new in it: weights that hit the beat, windows that play the song, 
 | Marks grew on his shirt while the bar fell | "one piece of plain black cloth" in the prompt, and the spot painted out of every frame |
 | He looked frightened when the bar hit the floor | "eyebrows low, furious and proud" in the prompt, and another seed |
 | His face was cut at both sides in the tall video | a portrait from the chest up instead of the very near face |
-| The bar left the picture at the end of the lift | the scene stops a tenth of a second earlier |
+| The bar went up behind his head, through his neck | the lift filmed again from a picture with the bar before his collarbones |
+| A push of the camera cut the top of his head | `isTopHeld` on every clip whose head nearly touches the upper edge |
 | The chalk between his hands looked like blue energy | a new picture with "dull white powder that gives no light", from the hips up, so one sees who claps |
 | He sat still for eight seconds in the quiet part | a moving scene in which he breathes in the rain and closes his fists, shown in two parts |
 | His near face ended its rage with shut eyes | the portrait scene, in which he raises his bowed head and stares |
