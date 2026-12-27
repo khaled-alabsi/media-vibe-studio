@@ -61,6 +61,11 @@ Must not have:
 A person may stand before the ring as a small dark shape at a distance, with no uniform or weapon. A render of the gate
 goes back to the copyright review.
 
+## Example and template
+
+Start a video from `agent-context/styles/examples/stargate/template/project.json` and look at the example it names in
+`agent-context/styles/examples/stargate/README.md`.
+
 ## The start intro
 
 Every video of this style, and every part of a character, opens on one fixed clip, which the owner accepted:

@@ -1,0 +1,1848 @@
+{
+ "name": "Stargate: Jack O'Neill (part 1 of 2)",
+ "kind": "short",
+ "concept": "film-and-series-character",
+ "videoStyle": "stargate",
+ "language": "en",
+ "style": "black",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "nextPart": 2,
+ "music": "jack-oneill-longing-cello",
+ "thread": "A man who no longer wants to live goes through the door, and a boy gives him a reason to live.",
+ "pictures": [
+  {
+   "file": "spoiler-night-dunes-4s.mp4",
+   "law_level": "VERY LOW",
+   "credit": "Night sky over dunes: NPS / Patrick Myers, public domain, https://commons.wikimedia.org/wiki/File:Milky_Way_over_dunes_in_Great_Sand_Dunes_National_Park,_Colorado,_United_States.jpg"
+  },
+  {
+   "file": "series-intro.mp4",
+   "credit": "Start intro, own animation. Sky: ESO/S. Brunier, CC BY 4.0, https://www.eso.org/public/images/eso0932a/. Sand and stone textures: Rob Tuytel, Dario Barresi and Rico Cilliers, Poly Haven, CC0"
+  },
+  {
+   "file": "d1-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. Straight back view, symmetrical: a man sits on a low crate in the middle, facing directly away from us toward a child's small bicycle. The bicycle leans against the far wall of a dark garage, straight ahead of him. One round pool of light falls on the bicycle, the rest is deep shadow. He is broad-shouldered, about forty, with short thick fair hair cut flat on top, in a plain dark jacket, his chin sunk on his chest, so we see the back of his head and both ears alike. Whole, both boots on the concrete floor.",
+   "review": {
+    "critic_saw": "A man seen from behind sits on a crate and looks at a child's bicycle in a pool of light. A father grieving for his child. (blind look, round 7, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "A man's broad back and the back of his bowed head, close in the foreground, as he sits looking at a child's small empty bed.",
+     "A man seen from behind sits on a low crate before a child's small bicycle, his head bowed, in a dark garage.",
+     "Straight back view, symmetrical: a man sits on a low crate, facing directly away from us toward a child's small bicycle."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a man on a crate looking at a small bicycle",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the chin is not sunk and the light falls in front of the bicycle",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person; the character from behind, broad, short hair darker than asked",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one head, no face, no letters, two boots",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the man, crate, child's bicycle, garage, pool of light and both boots are there. His chin is not sunk, the bicycle stands free of the wall, and the light falls in front of it.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "he sits firmly on the crate. The bicycle shows no clear pedals. A tiny unreadable smudge on its frame could pass for a label.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a man alone in the dark looking at a child's bicycle reads as loss.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no face and nothing demeaning.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "d2-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. A small baseball glove and a ball lying in the grass of an empty back yard at dusk.",
+   "review": {
+    "critic_saw": "A baseball glove and ball lie in the grass of a fenced back yard. A child's game left behind. (blind look, round 7, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "A small baseball glove and a ball lying in the grass of an empty back yard at dusk, nobody there, no weapon.",
+     "A small baseball glove and a ball lying in the grass of an empty back yard at dusk, nobody there, no weapon.",
+     "A small baseball glove and a ball lying in the grass of an empty back yard at dusk."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a baseball glove and ball in a back yard",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: dusk does not show",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no body, no letters; the glove's finger stalls are one too many",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "glove, ball, grass and empty yard are there. Dusk does not show.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the crossed lines are gone. A small dark wedge remains on the fence, and the glove's fingers form an odd ring.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a left-behind glove and ball read at once.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no problem.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "d3-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. A simple rectangular metal box seen from the front and above on a dark table, a bomb lying wholly inside. The box has a single lid, hinged along its far long side, half raised like the lid of a piano. The bomb is a closed thick steel cylinder with rounded ends and a ring of bolts. One man's single hand, in a plain dark jacket sleeve, holds the top edge of that lid and lowers it. Hard light on the box, the table black.",
+   "review": {
+    "critic_saw": "Round 7: rejected. A hand lifts the lid of a metal box that holds a riveted metal cylinder. Someone opening a box with a bomb or a secret device in it. (blind look, score 7)",
+    "accepted": true,
+    "best_of_tries": 6,
+    "rule_42": "Put in by constitution rule 42, the best of six tries, on the choice of the video's coordinator, although the round 7 critic rejected it.",
+    "try_scores": [
+     {
+      "file": "d3 try1",
+      "refused_by_maker": "the man stands far off with his back to us in a camouflage uniform, the bomb is hardly seen and nothing looks secret"
+     },
+     {
+      "file": "d3 try3",
+      "refused_by_maker": "two men, and one shows his face"
+     },
+     {
+      "file": "d3 try4",
+      "refused_by_maker": "the hands of two people hold the open case, so it reads as two looking at a bomb, not one hiding it"
+     },
+     {
+      "file": "d3 try5",
+      "score": 4,
+      "prompt": 4,
+      "real": 4,
+      "story": 6,
+      "people": 10,
+      "blind": 8
+     },
+     {
+      "file": "d3 try7",
+      "refused_by_maker": "the case has two lids"
+     },
+     {
+      "file": "d3 try8",
+      "score": 4,
+      "prompt": 6,
+      "real": 4,
+      "story": 7,
+      "people": 10,
+      "blind": 7
+     }
+    ],
+    "prompt_passes": [
+     "Very close view from the side of a table: one man's single hand presses down the half open lid of a heavy metal case. Inside lies a closed solid steel bomb.",
+     "One open metal case seen from above on a dark table, a bomb lying wholly inside it. The case has one lid, half raised. One man's single hand lowers it.",
+     "A simple rectangular metal box on a dark table, a bomb lying wholly inside. A single lid, half raised like the lid of a piano. One man's hand lowers it."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a hand on the lid of a metal box with a steel cylinder",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the lid is built oddly and the table is not black",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person; one hand in a dark sleeve",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one hand on its arm, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "box, bomb inside, one hand, jacket sleeve and half raised lid are there. The table is not black and the light is soft.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the lid is broken. It is a long shallow box with a second dark panel behind it, and its left end floats above the left hinge without touching it.",
+      "passed": false,
+      "score": 4
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a hand closing a case on a cylinder reads as packing it. \"Secretly\" does not show, and the box looks as small as a bread tin.",
+      "passed": false,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no face.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "d3-barrel-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. A simple rectangular metal box seen from the front and above on a dark table, a bomb lying wholly inside. The box has a single lid, hinged along its far long side, half raised like the lid of a piano. The bomb is a closed thick steel cylinder with rounded ends and a ring of bolts. One man's single hand, in a plain dark jacket sleeve, holds the top edge of that lid and lowers it. Hard light on the box, the table black.",
+   "review": {
+    "critic_saw": "Round 7: rejected. A hand lifts the lid of a metal box that holds a riveted metal cylinder. Someone opening a box with a bomb or a secret device in it. (blind look, score 7)",
+    "accepted": true,
+    "best_of_tries": 6,
+    "rule_42": "Put in by constitution rule 42, the best of six tries, on the choice of the video's coordinator, although the round 7 critic rejected it.",
+    "try_scores": [
+     {
+      "file": "d3 try1",
+      "refused_by_maker": "the man stands far off with his back to us in a camouflage uniform, the bomb is hardly seen and nothing looks secret"
+     },
+     {
+      "file": "d3 try3",
+      "refused_by_maker": "two men, and one shows his face"
+     },
+     {
+      "file": "d3 try4",
+      "refused_by_maker": "the hands of two people hold the open case, so it reads as two looking at a bomb, not one hiding it"
+     },
+     {
+      "file": "d3 try5",
+      "score": 4,
+      "prompt": 4,
+      "real": 4,
+      "story": 6,
+      "people": 10,
+      "blind": 8
+     },
+     {
+      "file": "d3 try7",
+      "refused_by_maker": "the case has two lids"
+     },
+     {
+      "file": "d3 try8",
+      "score": 4,
+      "prompt": 6,
+      "real": 4,
+      "story": 7,
+      "people": 10,
+      "blind": 7
+     }
+    ],
+    "prompt_passes": [
+     "Very close view from the side of a table: one man's single hand presses down the half open lid of a heavy metal case. Inside lies a closed solid steel bomb.",
+     "One open metal case seen from above on a dark table, a bomb lying wholly inside it. The case has one lid, half raised. One man's single hand lowers it.",
+     "A simple rectangular metal box on a dark table, a bomb lying wholly inside. A single lid, half raised like the lid of a piano. One man's hand lowers it."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a hand on the lid of a metal box with a steel cylinder",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the lid is built oddly and the table is not black",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person; one hand in a dark sleeve",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one hand on its arm, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "box, bomb inside, one hand, jacket sleeve and half raised lid are there. The table is not black and the light is soft.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the lid is broken. It is a long shallow box with a second dark panel behind it, and its left end floats above the left hinge without touching it.",
+      "passed": false,
+      "score": 4
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a hand closing a case on a cylinder reads as packing it. \"Secretly\" does not show, and the box looks as small as a bread tin.",
+      "passed": false,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no face.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "d4-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. Seen from behind, a young scholar presses a carved rock and a great ring fills with bright light, outdoors under a wide starry night sky. He is slim, about thirty, with untidy hair over his collar and the thin arms of round glasses behind his ears, in a rumpled plain jacket, his head facing straight ahead, away from us. He stands in the middle. On his left a rough natural rock face, carved with small birds, eyes and reeds, runs out of the picture, and his left hand presses it. Far ahead on his right, a wide stretch of bare sand away, a huge round upright ring of rough weathered stone blocks stands on a low stone base, filled with calm soft white light like mist, the ring's stones plain and bare. Open desert under a night sky. He is whole from head to feet.",
+   "review": {
+    "critic_saw": "A young man with glasses leans one hand on a tall rock with birds and plants and looks at a glowing stone ring. A boy finding a portal. (blind look, round 6, score 7)",
+    "accepted": true,
+    "prompt_passes": [
+     "Seen from behind, a young scholar presses a carved stone and a hidden door of light breaks open.",
+     "Seen from behind and a little above, a young scholar reads ancient signs as a great light wakes.",
+     "Seen from behind, a young scholar presses a carved rock and a great ring fills with bright light, under a starry night sky."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a young man at a carved rock before a glowing ring",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the carvings look like live birds and weeds",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person; slim, untidy hair, glasses",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one head, a sliver of cheek, two hands, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "scholar, glasses, hand on rock, ring, base, stars and desert are there. The \"carvings\" are drawn as live-looking birds and weeds, and there are no eyes.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "hands, ring and light hold together.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "he touches the rock and the ring glows, so \"opened the door\" reads. The desert slightly suggests he is already on Abydos.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "only a sliver of cheek and the glasses.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "d5-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. A long line of people carrying heavy baskets over dunes under two moons, seen from behind, nobody watching them.",
+   "review": {
+    "critic_saw": "A long line of people in simple dresses carries full baskets across sand under two large moons. Women carrying goods away, as workers or refugees on an alien world. (blind look, round 6, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "A long line of people carrying heavy baskets over dunes under two moons, seen from behind, nobody watching them.",
+     "A long line of people carrying heavy baskets over dunes under two moons, seen from behind, nobody watching them.",
+     "A long line of people carrying heavy baskets over dunes under two moons, seen from behind, nobody watching them."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "people carrying baskets over dunes under two moons",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person; all from behind",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no face, no letters; some baskets sit with little support",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the line of people, baskets, dunes, two moons and back view are all there.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "some baskets sit behind the head with little visible support.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "forced carrying on another world reads.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "bare-legged people carrying loads can recall real porters, but nobody is caricatured.",
+      "passed": true,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "file": "d6-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. A giant empty stone armchair, a king's throne, stands at the top of very high, steep stairs, and a huge long shadow of one tall thin figure falls down the stairs from the throne. The throne has a wide flat seat, two thick square armrests and a short rounded back, all plain smooth stone. One soft beam of light falls from the black sky onto the empty seat. Far below at the foot of the stairs stand a few tiny people, upright, seen from behind, in plain long tunics. Open desert, two pale moons, one large and one small.",
+   "review": {
+    "critic_saw": "A lone dark figure climbs a wide stairway to a giant empty stone throne, while four small figures wait at the foot under a moon. A man going up alone to claim the throne. (blind look, round 8, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "A huge empty throne of plain smooth stone stands at the top of very high, steep stone stairs, under one soft beam of light.",
+     "A giant empty stone armchair, a king's throne, stands at the top of very high, steep stairs under open sky.",
+     "A giant empty stone throne at the top of very high stairs, and a huge long shadow of one tall thin figure falls down the stairs from it."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a tall dark figure on the stairs below a giant empty throne, small people at the foot",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the shadow is drawn as a figure and one moon shows",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no face, no letters; a scribble in the sky was filled",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the throne, high steep stairs, long shadow, tiny people and desert are there. There is one moon instead of two, no clear beam on the seat, and the shadow is drawn as a figure.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the dark shape has a head, body and arms like a person, but its legs thin out into two streaks, so it half stands and half floats.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "it reads as a tall strange being above small people, below a throne far too large for a man. That still says master, and hints at a false god. It does not show slaves, which line 10 before it has already named.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no face and no stereotype. The stairs with sloping sides come near a stepped pyramid, which the copyright reviewer should judge.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "d7-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. Seen from directly behind, a man and a boy sit side by side on a flat rock, both holding one water canteen between them. We see their backs and the backs of their heads. The man on the left is a broad-shouldered man of about forty, with very short light hair cut flat on top and a thick neck, in a plain dark field jacket. The boy on the right is about fourteen, much smaller, with thick dark curly hair to his shoulders, wearing a sleeveless tunic of rough sackcloth tied with a cord, his thin arms bare. A large flat round army water canteen, wide as a dinner plate, in a rough cloth cover with a long strap, held by both of them. Both heads face straight ahead to the horizon, away from us. Smooth bare sand dunes without any plant, two pale moons in the night sky, one large and one small.",
+   "review": {
+    "critic_saw": "A man and a child sit on a rock under two moons, and the child holds a metal water can. A father and child resting on another planet. (blind look, round 6, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "Seen from behind, a man hands his water canteen to a thin boy in a desert.",
+     "Seen from directly behind, a man and a boy sit side by side on a flat rock, and the man hands the boy his water canteen.",
+     "Seen from directly behind, a man and a boy sit side by side on a flat rock, both holding one large water canteen between them."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a man and a boy on a rock under two moons",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: a metal bottle that only the boy holds, some grass",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person; broad short-haired man and curly-haired boy",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two heads, slivers of ear and cheek, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the man, boy, sleeveless tunic, cord and two moons are there. It is a metal bottle, not a leather water skin, only the boy holds it, and there are grass tufts.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the boy's hand follows from his own arm.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "quiet friendship on another world reads for both lines.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no face. The bottle could be taken for a flask, less so now that the boy holds it.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "d8-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. Very close view of a wide leather belt with a closed holster on it. A man's big open hand lies flat over the holster and covers it wholly. A child's small thin hand reaches in from the right, and its fingers rest on the back of the man's hand, stopped there. Only the belt, the covered holster and the two hands fill the picture, drawn in black and grey charcoal.",
+   "review": {
+    "critic_saw": "A man's large hand lies over a holstered gun on his belt, and a small child's hand rests on the backs of his fingers. A father keeping his child away from his gun. (blind look, round 8, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "Close view at waist height: a man's big hand catches a small boy's wrist just before the boy reaches a holster.",
+     "Very close view of a closed leather holster; a child's hand stretches toward it, and a man's hand holds the child's wrist tight.",
+     "Very close view of a belt with a closed holster. A man's big open hand lies flat over it; a child's small hand rests on the back of the man's hand."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a man's hand over a holster and a child's hand on it",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: part of the gun shows",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person; two hands",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two hands, separate; no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "judged by what the line needs, since its own words are not in drawings.md. Belt, holster, the man's hand flat over the gun and the child's hand on his fingers are there.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "both hands are well formed and separate. One knuckle is drawn as a whorl.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the holster and the trigger guard show beside the man's hand, so a viewer reads a man covering his gun while a child reaches for it. The hand is a small child's, younger than Skaara.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no face and nothing demeaning.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "d9-hands-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. Close view of a man's two hands tied together with thick rope behind his back, and an open metal case that stands to one side on the stone floor, clear of his body, a thick steel cylinder plainly inside it. The wrists are crossed and bound, in the sleeves of a plain dark jacket, the man on the left half of the picture, the open case low on the right. Hard light from the upper left, deep shadow.",
+   "review": {
+    "critic_saw": "A man stands with his wrists tied behind his back, beside an open metal case with a cylinder in it. A prisoner next to a bomb. (blind look, round 8, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "Very close view from above: a man's bare hand lifts the lid of a heavy metal case with a bomb inside.",
+     "Very close view of a man's two hands tied behind his back, a metal case open far behind, out of focus.",
+     "Close view of a man's two hands tied behind his back, and an open metal case to one side, a thick steel cylinder plainly inside it."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a tied man beside an open case with a cylinder",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close; the wrists are side by side",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person; from behind, no head in frame",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two arms, two hands, two legs, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "bound wrists, dark sleeves, the open case low on the right and the cylinder plainly inside are there. The wrists are side by side, not crossed.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "hands, rope, case and hinges hold together. The far boot is mostly hidden behind the case.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the prisoner is plain at once. The case and its cylinder are plain too, and with the voice they read as the bomb. Nobody is shown finding it.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "bound hands without humiliation, no face.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "d10-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. Very close view of a man's forearm hanging down, held by a boy's hand that wraps round it halfway between elbow and wrist. Below the boy's hand, a loose loop of thick rope hangs round the man's wrist and its cut, frayed end dangles free. Under the rope the man's big hand hangs open and empty, palm toward us, fingers spread. The man wears a dark jacket sleeve pushed up, the boy's bare arm comes in from the right. Dark stone floor behind, hard light from the upper left.",
+   "review": {
+    "critic_saw": "A man's bare forearm lies palm up on stony ground with a knotted rope loop on the wrist, and a smaller hand grips the arm from the right. Someone taking hold of a fallen man to help him or wake him. (blind look, round 8, score 7)",
+    "accepted": true,
+    "prompt_passes": [
+     "Very close view of two hands clasped: a child's hand grips a man's hand and pulls it upward, a loose loop of rope round the man's wrist.",
+     "Very close view: a boy's hand closes round a man's forearm and pulls him upward, the man's hand open, the cut rope end dangling.",
+     "Very close view of a man's forearm held by a boy's hand, a loose loop of rope round the wrist, the man's hand open and empty."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a hand holding a man's forearm, cut rope on the wrist",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person; two arms",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two hands, each on its arm, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the forearm, the boy's hand round it, the loose rope with a frayed end and the open empty hand are there.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "both hands are well formed. The rope is a neat ring with a knotted tassel, a little like a bracelet.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a boy takes hold of a man's arm and the rope on it hangs loose, so it reads as helping him up once freed. It does not show the boy untying him, and the arm seems to lie on the stone floor.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nothing demeaning and no face.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "d11-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. Very close view from above: two pairs of bare hands push a closed solid steel bomb, a thick cylinder with a rounded sealed nose, a ring of bolts and thick cables, down into a square of blinding white light in a stone floor, the bomb half sunk in the light. One pair of arms comes in from the left in the sleeves of a plain dark field jacket, the other from the right in the sleeves of a rumpled pale jacket. Only hands, arms, the bomb and the light on the stone slabs.",
+   "review": {
+    "critic_saw": "Two kneeling people lower a metal canister into a square, glowing opening in a stone floor. Two men hiding or placing a bomb, or sealing something dangerous. (blind look, round 6, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "Seen from behind and above, two men push an open bomb case onto a glowing floor.",
+     "Seen from high above and behind, two men shove a closed solid steel bomb into a large square of white light in a stone floor.",
+     "Very close view from above: two pairs of bare hands push a closed solid steel bomb down into a square of blinding white light."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "two people pushing a canister into light",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: three hands show and the bomb hovers",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person; two jackets",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "three hands, one hidden; no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the two jackets, bomb, square of light and stone floor are there. Only three hands show, and the bomb hovers more than sinks.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "each hand follows its own arm.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "two people sending the device into the light reads.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no problem.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "d12-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. A huge bomb explodes high in the black night sky: one blinding round white flash with a wide thin circular shockwave spreading out from it, far above dark empty desert dunes and small stars, the dunes lit white by the flash.",
+   "review": {
+    "critic_saw": "A blazing white cloud on a column of light, ringed by dark circles, above night dunes. An atomic bomb in the desert, or something coming down from the sky. (blind look, round 6, score 6)",
+    "accepted": true,
+    "prompt_passes": [
+     "A huge explosion of white light high in a black night sky, long blazing rays and sparks shooting out from one point.",
+     "A gigantic ball of white fire fills the upper half of a black night sky, a wide flat ring of blast light spreading around it.",
+     "A huge bomb explodes high in the black night sky: one blinding round white flash with a wide thin circular shockwave."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a huge explosion in the sky over dunes",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: many rings and a tail below",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no body, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "flash, dunes, stars and night are there. It has many rings instead of one thin shockwave, and an unasked tail below the burst.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the tail makes it look partly like a rocket or a mushroom cloud.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a huge explosion over the desert reads.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody shown.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "d13-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "prompt": "A dramatic charcoal drawing on rough grey paper, black and grey only, strong shadows, visible charcoal strokes. A giant perfect circle of rough bare stone blocks stands upright like a huge wheel, the whole circle in view, bottom included. The lowest stones of the circle curve along the ground into a low stone base. Inside the circle only calm soft white light like lit mist, filling it completely. In front of it, on the sand, a broad-shouldered man with very short fair hair, in a dark field jacket with a travel pack, walks toward the light, a few steps short of it. A slim young man with untidy hair stands nearer to us and raises one open hand. Both seen from behind, small beside the ring. Night sky, two pale moons.",
+   "review": {
+    "critic_saw": "Round 7: rejected. Two people with backpacks stand before a huge ring of stone blocks under two moons, and one raises a hand. Two travellers about to step through a portal. (blind look, score 8)",
+    "accepted": true,
+    "best_of_tries": 6,
+    "rule_42": "Put in by constitution rule 42, the best of six tries, on the choice of the video's coordinator, although the round 7 critic rejected it.",
+    "try_scores": [
+     {
+      "file": "d13 try1",
+      "refused_by_maker": "both men walk toward the ring together under one moon, and one holds a dark thing like a gun"
+     },
+     {
+      "file": "d13 try3",
+      "refused_by_maker": "a low round wall instead of a standing ring"
+     },
+     {
+      "file": "d13 try4",
+      "refused_by_maker": "a stone tower inside a low wall instead of a standing ring"
+     },
+     {
+      "file": "d13 try5",
+      "score": 5,
+      "prompt": 5,
+      "real": 7,
+      "story": 6,
+      "people": 9,
+      "blind": 9
+     },
+     {
+      "file": "d13 try7",
+      "refused_by_maker": "an arch open to the ground instead of a ring"
+     },
+     {
+      "file": "d13 try8",
+      "score": 5,
+      "prompt": 6,
+      "real": 8,
+      "story": 5,
+      "people": 10,
+      "blind": 8
+     }
+    ],
+    "prompt_passes": [
+     "Seen from behind, a huge round upright ring of stone blocks filled with light; a man walks toward it, a friend waves.",
+     "A round ring of rough bare stone blocks, closed all the way round, its whole opening filled with soft white light; a man walks toward it, a friend raises one hand.",
+     "A giant perfect circle of rough bare stone blocks stands upright like a huge wheel, the whole circle in view, filled with lit mist."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "two people before a giant stone ring filled with mist",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the waving man stands farther and wears a pack",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no real person; both from behind",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "charcoal, black and grey",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two whole figures, no face; corner marks filled",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "closed ring, light inside, two moons and both men from behind are there. The waving man stands farther from us than the walking man, not nearer, and wears a pack too.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the ring reads as closed and filled with mist, with nothing seen through it, though the upper light is nearly as grey as the sky. A faint stamp sits at the bottom right.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "two men with packs stand before the ring, so it reads as both setting off together, not one going home while the other stays.",
+      "passed": false,
+      "score": 5
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no face.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "russell-gage-skidmore.jpg",
+   "credit": "Kurt Russell, Gage Skidmore, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Kurt_Russell_by_Gage_Skidmore.jpg. Cut"
+  },
+  {
+   "file": "ring-night-front.png",
+   "law_level": "LOW TO MODERATE",
+   "credit": "Our own 3D render. Sky: ESO/S. Brunier, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://www.eso.org/public/images/eso0932a/, used in a rendered scene. Sand and stone textures: Rob Tuytel, Dario Barresi, Rico Cilliers, Poly Haven, CC0"
+  },
+  {
+   "file": "ring-night-side.png",
+   "law_level": "LOW TO MODERATE",
+   "credit": "Our own 3D render. Sky: ESO/S. Brunier, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://www.eso.org/public/images/eso0932a/, used in a rendered scene. Sand and stone textures: Rob Tuytel, Dario Barresi, Rico Cilliers, Poly Haven, CC0"
+  },
+  {
+   "file": "2006-russell-london-tall.jpg",
+   "law_level": "LOW",
+   "credit": "Kurt Russell, London, 2006: photo by S Pakhrin, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:P1090663_(155460893).jpg. Cut"
+  },
+  {
+   "file": "nasa-earth-blue-marble-tall.jpg",
+   "credit": "The Earth from Apollo 17, NASA, public domain, https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg"
+  },
+  {
+   "file": "2013-russell-tiff-tall-2.png",
+   "law_level": "LOW",
+   "credit": "Kurt Russell, 2013: photo by gdcgraphics, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:KurtRussellSept2013TIFF.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "russell-28046361873.jpg",
+   "credit": "Kurt Russell, 2016, Gage Skidmore, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:Kurt_Russell_(28046361873).jpg. Cut"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-intro",
+   "title": "Intro",
+   "titleIsDefault": true,
+   "context": "The video starts",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:series-intro.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "film_sound": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 3,
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s01-man",
+   "title": "The man",
+   "titleIsDefault": true,
+   "context": "The viewer may know no Stargate at all: who the colonel is, who played him, what the gate is and what grief he carries.",
+   "turn": "from a film's hero to a father who does not want to live",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:russell-gage-skidmore.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:ring-night-front.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:d1-zimage.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:d2-zimage.png",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:2013-russell-tiff-tall-2.png",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.17,
+      "y": 0.17,
+      "w": 0.66,
+      "h": 0.55,
+      "person": true,
+      "note": "Part 1"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Part one. Kurt Russell plays Colonel Jack O'Neil in the film Stargate.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "A Stargate is a ring-shaped door to another planet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Stargate"
+     },
+     "events": []
+    },
+    {
+     "words": "O'Neil no longer wants to live.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "door to another planet"
+     },
+     "events": []
+    },
+    {
+     "words": "His young son had shot himself dead by accident, with O'Neil's gun.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "no longer wants to live"
+     },
+     "events": []
+    },
+    {
+     "words": "Russell never overplays that grief, and we love him for it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "shot himself dead"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s02-mission",
+   "title": "The mission",
+   "titleIsDefault": true,
+   "context": "He grieves for his son; what he does next and what he takes with him.",
+   "turn": "from a grieving father to a soldier with a secret",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "ring",
+      "kind": "photo",
+      "src": "resource:ring-night-side.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "case",
+      "kind": "photo",
+      "src": "resource:d3-zimage.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5,
+      "boxes": [
+       {
+        "id": "bomb",
+        "x": 0.25,
+        "y": 0.44,
+        "w": 0.48,
+        "h": 0.2,
+        "named_by": "a nuclear bomb"
+       }
+      ]
+     },
+     {
+      "id": "earth",
+      "kind": "photo",
+      "src": "resource:nasa-earth-blue-marble-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "O'Neil still agrees to lead soldiers through that door.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "that grief"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ring"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He does not expect to return, and secretly takes a nuclear bomb.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "lead soldiers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "case"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "bomb"
+       ],
+       "at": 0.68
+      }
+     ]
+    },
+    {
+     "words": "He must destroy anything over there that could threaten Earth.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a nuclear bomb"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "earth"
+       ],
+       "at": 0.85
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-boy",
+   "title": "The boy",
+   "titleIsDefault": true,
+   "context": "He goes with a bomb and does not expect to return; who goes with him and whom he meets over there.",
+   "turn": "from a man ready to die to a man who guards a boy",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "scholar",
+      "src": "resource:d4-zimage.png",
+      "focus": 57
+     },
+     {
+      "id": "abydos",
+      "src": "resource:d5-zimage.png",
+      "focus": 65
+     },
+     {
+      "id": "ra",
+      "src": "resource:d6-zimage.png"
+     },
+     {
+      "id": "boy",
+      "src": "resource:d7-zimage.png"
+     },
+     {
+      "id": "hand",
+      "src": "resource:d8-zimage.png"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "With him goes Daniel Jackson, the scholar who opened the door.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "over there"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "scholar"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The door takes them to Abydos, a desert planet of slaves.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the door"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "abydos"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "Their master is Ra, an alien posing as their god.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "slaves"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "ra"
+       ],
+       "at": 0.32
+      }
+     ]
+    },
+    {
+     "words": "O'Neil befriends a slave boy, Skaara, who reminds him of his son.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "their god"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.27
+      }
+     ]
+    },
+    {
+     "words": "We love the no-nonsense way O'Neil keeps that boy from his gun.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Skaara"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hand"
+       ],
+       "at": 0.56
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-spoiler",
+   "title": "Spoiler alert",
+   "titleIsDefault": true,
+   "context": "The next words tell how the film turns out.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:spoiler-night-dunes-4s.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "texts": [
+     {
+      "id": "spoiler",
+      "text": "SPOILER ALERT",
+      "place": "middle",
+      "look": "film_title"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 3.5,
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "spoiler"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-moment",
+   "title": "The moment",
+   "titleIsDefault": true,
+   "context": "He guards a boy under Ra; what Ra does to him and what becomes of the bomb.",
+   "turn": "from a prisoner to a free man",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "prisoner",
+      "kind": "photo",
+      "src": "resource:d9-hands-tall.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.55
+     },
+     {
+      "id": "bomb",
+      "kind": "photo",
+      "src": "resource:d3-barrel-tall.png",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.3
+     },
+     {
+      "id": "earth",
+      "kind": "photo",
+      "src": "resource:nasa-earth-blue-marble-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "free",
+      "kind": "photo",
+      "src": "resource:d10-zimage.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "send",
+      "kind": "photo",
+      "src": "resource:d11-zimage.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "burst",
+      "kind": "photo",
+      "src": "resource:d12-zimage.png",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But then Ra takes O'Neil prisoner and finds the bomb.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "from his gun"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "prisoner"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "bomb"
+       ],
+       "at": 0.65
+      }
+     ]
+    },
+    {
+     "words": "Ra plans to make it far stronger and send it back to Earth.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "finds the bomb",
+      "because": "once Ra \"finds the bomb\" he holds it and answers with it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "earth"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "But Skaara and his friends help O'Neil get free.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "send it back"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "free"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "He and Jackson send the bomb to Ra instead.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "get free"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "send"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "It kills Ra, and the slaves are free.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "send the bomb to Ra",
+      "because": "they \"send the bomb to Ra\", and it goes off there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "burst"
+       ],
+       "at": 0.05
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-home",
+   "title": "Home",
+   "titleIsDefault": true,
+   "context": "Ra is dead and the slaves are free; what becomes of the man who did not expect to return, and what one critic held against him.",
+   "turn": "from a man who went to die to a man with a reason to live",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:d13-zimage.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:d7-zimage.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2006-russell-london-tall.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "man",
+      "x": 0.58,
+      "y": 0.66,
+      "w": 0.16,
+      "h": 0.25,
+      "named_by": "O'Neil"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "O'Neil goes home to Earth, and Jackson stays.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "free"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "man"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Skaara has given O'Neil a reason to live.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "O'Neil goes home"
+     },
+     "events": []
+    },
+    {
+     "words": "Yet one critic called this O'Neil dull.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a reason to live"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s07-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "A critic called this O'Neil dull; the viewer is asked whether that holds.",
+   "turn": "from the critic's word to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:russell-28046361873.jpg",
+    "face": {
+     "x": 0.37,
+     "y": 0.09,
+     "w": 0.2,
+     "h": 0.36
+    },
+    "continued": "To be continued in part 2"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Would a dull man care that much about a boy?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "dull"
+     },
+     "events": []
+    },
+    {
+     "words": "The story goes on in part two.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a boy"
+     },
+     "events": [
+      {
+       "action": "continued",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 2.7
+    }
+   ]
+  }
+ ]
+}
