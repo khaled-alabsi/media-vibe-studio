@@ -132,6 +132,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Clothes rail](clothes-rail.md) | Garments come onto a rail in a sunlit room, turn to the viewer, and slide away when somebody gives them up | Anna May Wong |
 | [Music box](music-box.md) | A walnut music box opens, its brass wheels lift out and go back, and two punched paper rolls run in step | Hedy Lamarr |
 | [Empty light](empty-light.md) | A filmed dancer dances on a dusty stage and vanishes, her steps and the light stay, and a red curtain rises on nobody | Anna Pavlova |
+| [Flying letter](flying-letter.md) | A goodbye letter folds itself into a paper aeroplane, takes ice over the sea, is caught, and at last flies away | Amelia Earhart |
 
 ## Add a design
 
