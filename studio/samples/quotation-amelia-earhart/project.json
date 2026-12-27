@@ -1,0 +1,1043 @@
+{
+ "name": "Amelia Earhart: the last grand adventure",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "openingMeaning": "The opening has no design: her portrait in the flying cap fills the screen, and her words stand on the card under her chin. The letter comes at the words that are read from it (scene 4), where the ink writes them.",
+ "language": "en",
+ "style": "whiteboard",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "amelia-earhart-farewell",
+ "thread": "A woman who wrote her father goodbye before a flight wanted to win that adventure by herself, and went again each time she came back.",
+ "pictures": [
+  {
+   "file": "1928-portrait-wide-world.jpg",
+   "credit": "Amelia Earhart, 1928, Wide World Photos, public domain, https://commons.wikimedia.org/wiki/File:Amelia_Earhart,_1928.jpg"
+  },
+  {
+   "file": "her-1928-profile.jpg",
+   "credit": "Amelia Earhart in a flying cap, from \"20 Hrs. 40 Min.\", 1928 (cut), public domain, https://commons.wikimedia.org/wiki/File:Pg_308-_20_Hours_40_Min.jpg"
+  },
+  {
+   "file": "her-1928-biplane.jpg",
+   "credit": "Amelia Earhart, about 1928 (cut), Los Angeles Daily News, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Amelia_Earhart,_circa_1928.jpg"
+  },
+  {
+   "file": "her-1928-friendship-tall.jpg",
+   "credit": "The seaplane Friendship, from \"The Fun of It\" (cut, plain sky added above), public domain, https://commons.wikimedia.org/wiki/File:The_Fun_of_It-fp054-The_Friendship.jpg"
+  },
+  {
+   "file": "1928-book-page-143.jpg",
+   "credit": "Inside the hull of a plane, from \"20 Hrs. 40 Min.\", 1928, public domain, https://commons.wikimedia.org/wiki/File:Pg_143-_20_Hours_40_Min.jpg"
+  },
+  {
+   "file": "1928-portrait-underwood.jpg",
+   "credit": "Amelia Earhart, 1928, Underwood & Underwood, public domain, https://commons.wikimedia.org/wiki/File:Earhart.jpg"
+  },
+  {
+   "file": "1920-at-columbia.png",
+   "credit": "Amelia Earhart in New York, 1920, Louise de Schweinitz, public domain, https://commons.wikimedia.org/wiki/File:Earhart_Columbia.png"
+  },
+  {
+   "file": "1928-book-page-35.png",
+   "credit": "Amelia Earhart, from \"20 Hrs. 40 Min.\", Underwood & Underwood, public domain, https://commons.wikimedia.org/wiki/File:Amelia_Earhart_from_page_35_of_20_Hours_40_Min.png"
+  },
+  {
+   "file": "her-1920-training-plane.jpg",
+   "credit": "Amelia Earhart in her first training plane, 1920 (cut), author not named, public domain, https://commons.wikimedia.org/wiki/File:Amelia_Earhart_in_her_first_training_plane,_1920.jpg"
+  },
+  {
+   "file": "1928-harbour-tall.jpg",
+   "credit": "The crowd on the harbour wall of Burry Port, 1928 (coloured, cut), Topeuph, CC0, https://commons.wikimedia.org/wiki/File:Earhart_Climbs_Burry_Port_Harbour_Wall.jpg"
+  },
+  {
+   "file": "her-1928-with-mechanic.jpg",
+   "credit": "Amelia Earhart on the ship home with one of the two men who flew with her, 1928 (cut), London News Agency, public domain, https://commons.wikimedia.org/wiki/File:ON_THE_%E2%80%9CPRESIDENT_ROOSEVELT%22-_20_Hrs._40_Min.jpg"
+  },
+  {
+   "file": "0000-riding-breeches.jpg",
+   "credit": "Amelia Earhart in riding breeches, author not named, public domain, https://commons.wikimedia.org/wiki/File:De_Amerikaanse_pilote,vliegenier_Amelia_Earhart_(1897-1937)_met_een_rijbroek_aan,_SFA005001556.jpg"
+  },
+  {
+   "file": "her-1932-hatch.jpg",
+   "credit": "Amelia Earhart in her Lockheed Vega, from \"The Fun of It\", 1932 (cut), public domain, https://commons.wikimedia.org/wiki/File:The_Fun_of_It-fp103-Amelia_Earhart_in_Lockheed-Vega.jpg"
+  },
+  {
+   "file": "her-1932-derry-tall.jpg",
+   "credit": "Amelia Earhart beside her plane near Derry, 1932 (cut, enlarged), National Library of Ireland, no known copyright restrictions, https://commons.wikimedia.org/wiki/File:Amelia_Earhart_at_Derry.jpg"
+  },
+  {
+   "file": "her-1932-juley.jpg",
+   "credit": "Amelia Earhart, 1932 (cut), Peter A. Juley, National Portrait Gallery, CC0, https://commons.wikimedia.org/wiki/File:NPG_75_82_Earhart.jpg"
+  },
+  {
+   "file": "her-1931-husband.jpg",
+   "credit": "Amelia Earhart and her husband George Putnam, 1931 (cut), International News Photos, public domain, https://commons.wikimedia.org/wiki/File:Amelia_Earhart_and_husband_George_Putnam_1931.jpg"
+  },
+  {
+   "file": "her-1932-paris.jpg",
+   "credit": "Amelia Earhart arrives in Paris, 1932 (cut), Agence Meurisse, public domain, https://commons.wikimedia.org/wiki/File:Gare_Saint-Lazare_-_arriv%C3%A9e_de_Miss_Earhardt_-_btv1b90301526.jpg"
+  },
+  {
+   "file": "her-1935-maps.jpg",
+   "credit": "Amelia Earhart over her maps in Hawaii, 1935 (cut), Matson Navigation Company Archives, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Earhart_Maps_Hawaii_-_1935_(9095784229).jpg"
+  },
+  {
+   "file": "her-1935-landing.mp4",
+   "credit": "Universal Newsreel, January 1935, public domain, https://archive.org/details/6263_Universal_Newsreel_Earhart_Hops_Foggy_Pacific_in_18_Hours_01_02_31_01"
+  },
+  {
+   "file": "1935-newsreel.mp4",
+   "credit": "Universal Newsreel, January 1935, public domain, https://archive.org/details/6263_Universal_Newsreel_Earhart_Hops_Foggy_Pacific_in_18_Hours_01_02_31_01"
+  },
+  {
+   "file": "her-1935-speaks-held.mp4",
+   "credit": "Universal Newsreel, January 1935, public domain, https://archive.org/details/6263_Universal_Newsreel_Earhart_Hops_Foggy_Pacific_in_18_Hours_01_02_31_01"
+  },
+  {
+   "file": "her-1937-overall.jpg",
+   "credit": "Amelia Earhart beside her Lockheed Electra, 1937 (cut), author not named, public domain, https://commons.wikimedia.org/wiki/File:Amerikaanse_pilote,_vliegenier_Amelia_Earhart_(1897-1937)_in_vliegoverall_bij_een_vliegtuig,_SFA005001551.jpg"
+  },
+  {
+   "file": "her-1937-cockpit.png",
+   "credit": "Amelia Earhart in the cockpit of her Electra, 1937 (cut, enlarged), New York World-Telegram and Sun, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Amelia_Earhart_1937.tif"
+  },
+  {
+   "file": "0000-dressed-to-fly.jpg",
+   "credit": "Amelia Earhart dressed to fly (cut), author not named, public domain, https://commons.wikimedia.org/wiki/File:Amelia-dressed-to-fly_(cropped).jpg"
+  },
+  {
+   "file": "1937-under-the-electra.jpg",
+   "credit": "Amelia Earhart under the nose of her Lockheed Electra, 1937, Underwood & Underwood, public domain, https://commons.wikimedia.org/wiki/File:Amelia_Earhart_standing_under_nose_of_her_Lockheed_Model_10-E_Electra.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: her words come in on the card under her face, before anything is said about them.",
+   "turn": "from an adventure, to one that was lost",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:1928-portrait-wide-world.jpg",
+    "face": {
+     "x": 0.3102,
+     "y": 0.1925,
+     "w": 0.4252,
+     "h": 0.3678
+    },
+    "words": "Hooray for the last grand adventure! I wish I had won, but it was worth while anyway."
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "\"Hooray for the last grand adventure! I wish I had won, but it was worth while anyway.\"",
+     "mood": "neutral",
+     "hold": 0.6,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-boston",
+   "title": "Who wrote it, and why she might not return",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them, to whom, and which adventure she meant.",
+   "turn": "from a lost adventure, to one that has not begun and may kill her",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:her-1928-profile.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:her-1928-biplane.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:her-1928-friendship-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1928-book-page-143.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:1928-portrait-underwood.jpg",
+      "from_animation": 5
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "name",
+      "x": 0.12,
+      "y": 0.74,
+      "w": 0.3,
+      "h": 0.08,
+      "note": "Amelia Earhart"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In Boston, in nineteen twenty-eight, the flyer Amelia Earhart wrote these words to her father.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I wish I had won"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "name"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "The adventure, a flight across the Atlantic, had not begun.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "wrote these words to her father"
+     },
+     "events": []
+    },
+    {
+     "words": "No woman had flown across that ocean. Three women had died trying the year before.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a flight across the Atlantic"
+     },
+     "events": []
+    },
+    {
+     "words": "But Amelia accepted a seat as a passenger.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Three women had died trying"
+     },
+     "events": []
+    },
+    {
+     "words": "In case she never returned, she wrote her parents two goodbyes. The cheerful one was for her father.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Amelia accepted a seat"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s03-first-flight",
+   "title": "Her father and her first flight",
+   "titleIsDefault": true,
+   "context": "One goodbye was for her father; the viewer asks who he was to her flying.",
+   "turn": "from an afternoon at an air show, to knowing that she must fly",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "show",
+      "src": "resource:1928-book-page-35.png",
+      "year": 1920
+     },
+     {
+      "id": "wish",
+      "src": "resource:1920-at-columbia.png",
+      "year": 1920
+     },
+     {
+      "id": "flight",
+      "src": "resource:her-1920-training-plane.jpg",
+      "year": 1920
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Her flying began in nineteen twenty, when she dragged him to an air show.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The cheerful one was for her father"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "show"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "She told him this. \"Dad, you know, I think I'd like to fly.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "to an air show"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wish"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So he booked her first flight. Up there, she knew she must fly.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "I think I'd like to fly",
+      "because": "he had heard her wish, \"I think I'd like to fly\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "flight"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-letter",
+   "title": "The letter, and the flight it was written for",
+   "titleIsDefault": true,
+   "context": "She became a flyer through that day with him; now the letter to him says what she expected of the ocean.",
+   "turn": "from a goodbye, to a safe crossing",
+   "template": "letter_desk",
+   "data": {
+    "lines": [
+     "May 20, 1928",
+     "Dearest Dad:",
+     "Hooray for the last",
+     "grand adventure!",
+     "I wish I had won, but it",
+     "was worth while anyway.",
+     "You know that.",
+     "I have no faith we'll meet",
+     "anywhere again,",
+     "but I wish we might."
+    ],
+    "already": 7
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Eight years later, her letter to him also said this. \"I have no faith we'll meet anywhere again, but I wish we might.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she knew she must fly"
+     },
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "But a pilot and a mechanic took her safely across, to Wales.",
+     "mood": "neutral",
+     "hold": 0.6,
+     "link": {
+      "kind": "contrast",
+      "picksUp": "I have no faith we'll meet anywhere again"
+     },
+     "events": [
+      {
+       "action": "fold",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "fly",
+       "targets": [],
+       "at": 0.9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-baggage",
+   "title": "Like a sack of potatoes",
+   "titleIsDefault": true,
+   "context": "She landed safely; the crowd cheers her, and she does not feel that the flight was hers.",
+   "turn": "from a landing everybody cheers, to a flight she does not count as hers",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:1928-harbour-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:her-1928-with-mechanic.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:0000-riding-breeches.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:her-1932-hatch.jpg",
+      "from_animation": 4
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "harbour",
+      "x": 0.12,
+      "y": 0.8,
+      "w": 0.3,
+      "h": 0.08,
+      "note": "Burry Port, Wales"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "The crowds cheered Amelia.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "took her safely across"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "harbour"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But the men did the flying.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The crowds cheered Amelia"
+     },
+     "events": []
+    },
+    {
+     "words": "She called herself just baggage, like a sack of potatoes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the men did the flying"
+     },
+     "events": []
+    },
+    {
+     "words": "Someday, she said, she would have to do it alone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "just baggage",
+      "because": "she did not want to be cheered as \"just baggage\""
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s06-ice",
+   "title": "Ice over the Atlantic",
+   "titleIsDefault": true,
+   "context": "She had said she would have to do it alone; now she does, and the ice pulls her down.",
+   "turn": "from a wish, to a fall over the sea",
+   "template": "letter_flight",
+   "data": {
+    "lines": [
+     "May 20, 1928",
+     "Dearest Dad:",
+     "Hooray for the last",
+     "grand adventure!",
+     "I wish I had won, but it",
+     "was worth while anyway.",
+     "You know that.",
+     "I have no faith we'll meet",
+     "anywhere again,",
+     "but I wish we might."
+    ],
+    "sky": "storm"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Four years later, she took off alone. At night, heavy with ice, the plane spun down.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she would have to do it alone"
+     },
+     "events": [
+      {
+       "action": "glide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "ice",
+       "targets": [],
+       "at": 0.5
+      },
+      {
+       "action": "fall",
+       "targets": [],
+       "at": 0.88
+      }
+     ]
+    },
+    {
+     "words": "She caught the plane less than a hundred feet above the waves.",
+     "mood": "neutral",
+     "hold": 0.4,
+     "link": {
+      "kind": "question",
+      "picksUp": "the plane spun down"
+     },
+     "events": [
+      {
+       "action": "catch",
+       "targets": [],
+       "at": 0.12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07-won",
+   "title": "The win, and her voice",
+   "titleIsDefault": true,
+   "context": "She has caught the plane over the waves; the viewer asks whether she reached land.",
+   "turn": "from a fall, to the win she had wished for",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "derry",
+      "kind": "photo",
+      "src": "resource:her-1932-derry-tall.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "told",
+      "kind": "photo",
+      "src": "resource:her-1932-juley.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "husband",
+      "kind": "photo",
+      "src": "resource:her-1931-husband.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "paris",
+      "kind": "photo",
+      "src": "resource:her-1932-paris.jpg",
+      "move": "push_in",
+      "x": 0.49,
+      "y": 0.45
+     },
+     {
+      "id": "maps",
+      "kind": "photo",
+      "src": "resource:her-1935-maps.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.45
+     },
+     {
+      "id": "landing",
+      "kind": "clip",
+      "src": "resource:her-1935-landing.mp4",
+      "clip_start": 4.0,
+      "speed": 1
+     },
+     {
+      "id": "speaks",
+      "kind": "clip",
+      "src": "resource:her-1935-speaks-held.mp4",
+      "clip_start": 6.1,
+      "speed": 1
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "She landed in Ireland, in a field of cows. A farmer ran out of a cottage.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "She caught the plane"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "derry"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She told him she came from America. She phoned her husband with the news. \"I did it!\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "A farmer ran out of a cottage"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "told"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "husband"
+       ],
+       "at": 0.42,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "This time she had won. No woman had flown that ocean alone before.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I did it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "paris"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "In nineteen thirty-five, she flew alone from Hawaii to California. The cinema news asked her about both flights.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "had flown that ocean alone"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "maps"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "landing"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "\"Of course, in both flights, I was very glad to see land.\"",
+     "mood": "neutral",
+     "recording": "resource:1935-newsreel.mp4@78.1-82.9",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked her about both flights"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s08-one-more",
+   "title": "One more good flight",
+   "titleIsDefault": true,
+   "context": "She was glad to see land each time; still she wants one more flight.",
+   "turn": "from two landings, to one more flight",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "more",
+      "src": "resource:her-1937-overall.jpg",
+      "year": 1937
+     },
+     {
+      "id": "world",
+      "src": "resource:her-1937-cockpit.png",
+      "year": 1937
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But in nineteen thirty-seven, she said one more good flight was in her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "very glad to see land"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "more"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "She set off round the world with navigator Fred Noonan.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "one more good flight"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "world"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s09-pacific",
+   "title": "The empty sea",
+   "titleIsDefault": true,
+   "context": "She is on her way round the world; over the Pacific no land comes.",
+   "turn": "from one more flight, to one she does not come back from",
+   "template": "letter_flight",
+   "data": {
+    "lines": [
+     "May 20, 1928",
+     "Dearest Dad:",
+     "Hooray for the last",
+     "grand adventure!",
+     "I wish I had won, but it",
+     "was worth while anyway.",
+     "You know that.",
+     "I have no faith we'll meet",
+     "anywhere again,",
+     "but I wish we might."
+    ],
+    "sky": "evening"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Over the Pacific, she could not find her next stop, an island. She radioed that her fuel was running low.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "round the world"
+     },
+     "events": [
+      {
+       "action": "glide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "leave",
+       "targets": [],
+       "at": 0.85
+      }
+     ]
+    },
+    {
+     "words": "She and Noonan were never found.",
+     "mood": "neutral",
+     "hold": 0.6,
+     "link": {
+      "kind": "question",
+      "picksUp": "her fuel was running low"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s10-kept",
+   "title": "What is left",
+   "titleIsDefault": true,
+   "context": "She was never found; the viewer asks what is left of her.",
+   "turn": "from a loss, to what was kept",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "her",
+      "kind": "photo",
+      "src": "resource:0000-dressed-to-fly.jpg",
+      "move": "push_in",
+      "y": 0.38
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But her goodbye to her father still exists.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "were never found"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "her"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s11-why",
+   "title": "Why she wrote it",
+   "titleIsDefault": true,
+   "context": "The letter still exists; now why she wrote the words the video opened on.",
+   "turn": "from a kept sheet of paper, to what it was for",
+   "template": "letter_desk",
+   "data": {
+    "lines": [
+     "May 20, 1928",
+     "Dearest Dad:",
+     "Hooray for the last",
+     "grand adventure!",
+     "I wish I had won, but it",
+     "was worth while anyway.",
+     "You know that.",
+     "I have no faith we'll meet",
+     "anywhere again,",
+     "but I wish we might."
+    ],
+    "creased": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "She wrote it to tell him the adventure was worth it, even if she lost.",
+     "mood": "neutral",
+     "hold": 0.6,
+     "link": {
+      "kind": "question",
+      "picksUp": "her goodbye to her father"
+     },
+     "events": [
+      {
+       "action": "near",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s12-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The viewer knows now what the words cost her; they stand still once more over the opening's photo.",
+   "turn": "from the story, back to her words",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:1928-portrait-wide-world.jpg",
+    "face": {
+     "x": 0.3102,
+     "y": 0.1925,
+     "w": 0.4252,
+     "h": 0.3678
+    },
+    "words": "Hooray for the last grand adventure! I wish I had won, but it was worth while anyway.",
+    "still": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s13-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "Her words have just stood on the screen; the question turns them to the viewer.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1937-under-the-electra.jpg",
+    "face": {
+     "x": 0.4311,
+     "y": 0.367,
+     "w": 0.1921,
+     "h": 0.3262
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What would you try, even if you might lose?",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  }
+ ],
+ "taste": "flying-letter",
+ "tasteReason": "She wrote her father a goodbye letter before a dangerous flight over the ocean, flew again although she knew the danger, and was lost at sea while the letter was kept."
+}
