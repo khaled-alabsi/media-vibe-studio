@@ -215,7 +215,8 @@
      them; it goes as the words fade, the rules close into one line, and that line shrinks to nothing */
   .rec-text.look-film_title { background: none; border-left: none; box-shadow: none; border-radius: 0; padding: 16px 10px;
                               font-family: Georgia, "Times New Roman", serif; font-weight: 400; text-transform: uppercase;
-                              letter-spacing: 0.18em; font-size: calc(48px * var(--text-scale, 1)); color: #f4ecd8;
+                              /* 76 px: a title card of 13 letters takes three quarters of a tall frame, inside its 120 px sides */
+                              letter-spacing: 0.18em; font-size: calc(76px * var(--text-scale, 1)); color: #f4ecd8;
                               text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }
   .rec-text.look-film_title .film-rule { position: absolute; left: 0; right: 0; height: 2px; background: rgba(244, 236, 216, 0.75); }
   .rec-text.look-film_title .film-rule.top { top: 0; }

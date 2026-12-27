@@ -16,6 +16,8 @@ PROJECT_FILE = "project.json"
 SOURCE_ADDRESS = re.compile(r"https?://[^\s|/]+/[^\s|]+")
 # The page of a whole collection of satellite pictures: every picture cut from it has this address, so it does not count either.
 COLLECTION_PAGE = re.compile(r"https?://registry\.opendata\.aws/")
+# A licence's own page stands under every picture given with that licence, so it names no picture: the credit's next address does.
+LICENCE_PAGE = re.compile(r"https?://creativecommons\.org/")
 # Commons keeps cropped copies of one photo under pages of their own, and each copy's name still holds the photo's Flickr number.
 FLICKR_NUMBER = re.compile(r"(?<!\d)\d{10,11}(?!\d)")
 WORD = re.compile(r"[a-z']{4,}")                              # a shorter word ("the", "and") stands in every script
@@ -58,7 +60,8 @@ def _find_shown_sources(project: dict) -> dict[str, str]:
     source_dict = {}
     for picture in project.get("pictures") or []:
         file_name = str(picture.get("file") or "")
-        address = SOURCE_ADDRESS.search(str(picture.get("credit") or ""))
+        address_list = SOURCE_ADDRESS.finditer(str(picture.get("credit") or ""))
+        address = next((found for found in address_list if not LICENCE_PAGE.match(found.group())), None)
         if address and COLLECTION_PAGE.match(address.group()):
             continue
         if address and file_name in scene_text and Path(file_name).suffix.lower() in photo_repeat_service.PHOTO_SUFFIXES:

@@ -88,6 +88,20 @@ def test_two_pictures_from_one_satellite_collection_are_no_shared_photo_defect()
     assert refusal_list == [], refusal_list
 
 
+def test_two_photos_credited_with_their_licence_page_first_are_told_apart_by_their_own_page_defect() -> None:
+    # Defect: a credit that named its licence's page before the photo's page was compared by the licence, so two photos of two
+    # people under one licence were refused as one, and one photo under two licences passed as two.
+    # Fix: a licence's page says nothing about which picture it is, so the photo's own page is compared.
+    licence = "https://creativecommons.org/licenses/by/2.0/),"
+    other_licence = "https://creativecommons.org/licenses/by-sa/2.0/),"
+    sample = _build_project(words=FIRST_WORDS, file_dict={"talk.jpg": f"{licence} {PAGE}Talk.jpg"})
+
+    assert _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"sea.jpg": f"{licence} {PAGE}Sea.jpg"}), sample=sample) == []
+    refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"face.jpg": f"{other_licence} {PAGE}Talk.jpg"}),
+                                  sample=sample)
+    assert len(refusal_list) == 1 and "(face.jpg)" in refusal_list[0], refusal_list
+
+
 def test_photos_of_its_own_and_a_shared_film_pass() -> None:
     film_dict = {"concert.mp4": "https://www.youtube.com/watch?v=concert"}
     refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"sea.jpg": f"{PAGE}Sea.jpg"} | film_dict),
