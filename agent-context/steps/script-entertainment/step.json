@@ -1,0 +1,8 @@
+{
+  "short": "one subagent makes the script a pleasure to hear, a second one criticizes it, twice",
+  "does": "Has a first subagent make the script that passed the quality gate entertaining and warm to listen to: one question that carries it, something to lose, suspense, a surprise, small actions, a detail nobody would make up, and an end that pays back. A second subagent criticizes it as a tired listener, the first improves it, the second criticizes it again, and the first makes the last improvement.",
+  "runner": "worker",
+  "reads": ["script", "research-note", "script-quality-gate"],
+  "writes": ["script-entertainment"],
+  "parts": ["Script entertainment"]
+}

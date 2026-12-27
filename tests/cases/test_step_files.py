@@ -11,23 +11,29 @@ import cli
 import config
 from services import studio_project_service
 
-PROJECT = {"concept": "who-is", "videoStyle": "quotation"}
+SPOKEN_SCENE = {"id": "s01-farm", "animations": [{"words": "A saw cut Jack, and he died."}, {"words": ""}]}
+PROJECT = {"concept": "who-is", "videoStyle": "quotation", "scenes": [SPOKEN_SCENE]}
 STEPS_BEFORE_THE_VOICE = ("quote-hunt", "select-quotation", "timeline-research", "rank-events", "research-enhancement", "write-story",
-                          "script", "validate-script", "words-rule-check")
+                          "script", "validate-script", "script-quality-gate", "script-entertainment", "words-rule-check")
 SEARCHED_IN_VAIN = "Recording of the person: none, searched Wikimedia Commons and the Internet Archive for the name"
 STEPS_BEFORE_THE_DRAWING =("scene-plan", "words-against-plan", "draw-sketches")
-HEARING = "## Last hearing\n\n| Line | What leads here | Follows |\n| --- | --- | --- |\n| 1 | the opening | yes |\n"
+HEARING = ("Script faults: 0\n\n## Last hearing\n\n| Line | What leads here | Follows |\n| --- | --- | --- |\n"
+           "| 1. A saw cut Jack, and he died. | the opening | yes |\n")
+FIVE_TURNS = "## Improvement 1\n\na\n\n## Critic 1\n\nb\n\n## Improvement 2\n\nc\n\n## Critic 2\n\nd\n\n## Improvement 3\n\ne\n"
 
 
 def _write_step_files(step_list: tuple[str, ...],
-                      words_check: str = f"Rules broken: 0\n\n{HEARING}",
-                      script: str = "done") -> Path:
+                      words_check: str = "Rules broken: 0",
+                      script_gate: str = HEARING,
+                      entertainment: str = FIVE_TURNS) -> Path:
     """Give me a project folder that holds a file of each named step."""
 
     project_dir = Path(tempfile.mkdtemp())
     (project_dir / "flow").mkdir()
+    text_dict = {"words-rule-check": words_check, "research-enhancement": SEARCHED_IN_VAIN, "script-quality-gate": script_gate,
+                 "script-entertainment": entertainment}
     for step in step_list:
-        text = {"words-rule-check": words_check, "research-enhancement": SEARCHED_IN_VAIN, "script": script}.get(step, "done")
+        text = text_dict.get(step, "done")
         (project_dir / "flow" / f"{step}.md").write_text(text, encoding="utf-8")
 
     return project_dir
@@ -72,35 +78,53 @@ def test_a_words_check_with_a_broken_rule_stops_the_voice_defect():
 def test_a_line_that_nothing_leads_to_stops_the_voice_defect():
     # Defect: a checker wrote three jumps of a script down as warnings ("no link", "follows only loosely") and ended on 0 broken rules, so
     # the voice was made; the owner: "No natural smooth transition / No logical sequence of sentences".
-    # Fix: the check ends on a hearing with one row for each final line, and one line that nothing leads to refuses the voice.
-    script = ("## Scene 1: the farm\n\n1. A saw cut Jack, and he died. (E2)\n2. Johnny joined the Air Force. (E3) · goes_on: \"Jack\"\n")
+    # Fix: a step of its own hears each final line, and one line that nothing leads to refuses the voice.
+    project = {**PROJECT, "scenes": [SPOKEN_SCENE, {"id": "s02-force", "animations": [{"words": "Johnny joined the Air Force."}]}]}
 
-    def list_for(words_check: str) -> list[str]:
-        return _list_refusals(_write_step_files(STEPS_BEFORE_THE_VOICE, words_check=words_check, script=script), is_voice_only=True)
+    def list_for(script_gate: str) -> list[str]:
+        project_dir = _write_step_files(STEPS_BEFORE_THE_VOICE, script_gate=script_gate)
 
-    missing_list = list_for("- warning · scene 2 · no link\n\nRules broken: 0")
-    harness.check("a check with no hearing is refused", len(missing_list) == 1 and "Last hearing" in missing_list[0], str(missing_list))
-    short_list = list_for(f"Rules broken: 0\n\n{HEARING}")
-    harness.check("a line nobody heard is named", len(short_list) == 1 and "no row for line(s) 2" in short_list[0], str(short_list))
-    jump_list = list_for(f"Rules broken: 0\n\n{HEARING}| 2 | nothing, he is suddenly a soldier | no |\n")
+        return _list_refusals(project_dir, is_voice_only=True, project=project)
+
+    missing_list = list_for("- warning · scene 2 · no link\n\nScript faults: 0")
+    harness.check("a gate with no hearing is refused", len(missing_list) == 1 and "Last hearing" in missing_list[0], str(missing_list))
+    short_list = list_for(HEARING)
+    harness.check("a line nobody heard is named", len(short_list) == 1 and "Johnny joined" in short_list[0], str(short_list))
+    jump_list = list_for(f"{HEARING}| 2. Johnny joined the Air Force. | nothing, he is suddenly a soldier | no |\n")
     harness.check("the jump is named", len(jump_list) == 1 and "leads to line(s) 2" in jump_list[0], str(jump_list))
-    loose_list = list_for(f"Rules broken: 0\n\n{HEARING}| 2 | only his name | loosely |\n")
+    loose_list = list_for(f"{HEARING}| 2. Johnny joined the Air Force. | only his name | loosely |\n")
     harness.check("a loose link is a jump", len(loose_list) == 1 and "leads to line(s) 2" in loose_list[0], str(loose_list))
-    heard_text = f"Rules broken: 0\n\n{HEARING}| 2 | nothing | no |\n\n{HEARING}| 2 | he carried his guilt with him | yes |\n"
+    heard_text = f"{HEARING}| 2. Johnny joined the Air Force. | nothing | no |\n\n{HEARING}| 2. Johnny joined the Air Force. | his guilt | yes |\n"
     harness.check("the last hearing is the one that holds", list_for(heard_text) == [], str(list_for(heard_text)))
 
 
-def test_a_hearing_that_writes_the_lines_out_is_read_defect():
-    # Defect: a checker wrote each row as the concept asks, with the whole line in its first column, and the build said that no line was heard.
-    # Fix: a row opens with the line's number, alone or before the line itself.
-    script = "## Scene 1: the farm\n\n1. A saw cut Jack. (E2)\n2. In 1950 he left. (E3) · goes_on: \"Jack\"\n"
-    row_text = "## Last hearing\n\n| Line | What leads here | Follows |\n|---|---|---|\n| 1. A saw cut Jack. | the opening | yes |\n"
-    heard_list = _list_refusals(_write_step_files(STEPS_BEFORE_THE_VOICE, f"Rules broken: 0\n\n{row_text}| 2. In 1950 he left. | why | yes |\n", script),
-                                is_voice_only=True)
-    harness.check("both lines are heard", heard_list == [], str(heard_list))
-    jump_list = _list_refusals(_write_step_files(STEPS_BEFORE_THE_VOICE, f"Rules broken: 0\n\n{row_text}| 2. In 1950 he left. | nothing | no |\n", script),
-                               is_voice_only=True)
-    harness.check("a jump is still named", len(jump_list) == 1 and "leads to line(s) 2" in jump_list[0], str(jump_list))
+def test_the_gate_counts_its_faults_and_the_last_count_holds():
+    faulty_list = _list_refusals(_write_step_files(STEPS_BEFORE_THE_VOICE, script_gate=f"{HEARING}\nScript faults: 3"), is_voice_only=True)
+    harness.check("three faults refuse the voice", len(faulty_list) == 1 and "3 script fault" in faulty_list[0], str(faulty_list))
+    silent_list = _list_refusals(_write_step_files(STEPS_BEFORE_THE_VOICE, script_gate="all good"), is_voice_only=True)
+    harness.check("a gate with no count is refused", len(silent_list) == 1 and "Script faults" in silent_list[0], str(silent_list))
+
+
+def test_words_changed_after_the_hearing_refuse_the_voice():
+    project_dir = _write_step_files(STEPS_BEFORE_THE_VOICE)
+    changed_project = {**PROJECT, "scenes": [{"id": "s01-farm", "animations": [{"words": "A saw hurt Jack, and he died."}]}]}
+    changed_list = _list_refusals(project_dir, is_voice_only=True, project=changed_project)
+    harness.check("one changed word is named with its line", len(changed_list) == 1 and "A saw hurt Jack" in changed_list[0], str(changed_list))
+    cut_project = {**PROJECT, "scenes": [{"id": "s01-farm", "animations": [{"words": "A saw cut Jack,"}]}]}
+    cut_list = _list_refusals(project_dir, is_voice_only=True, project=cut_project)
+    harness.check("a line cut after the hearing is named", len(cut_list) == 1 and "and he died" in cut_list[0], str(cut_list))
+    split_project = {**PROJECT, "scenes": [{"id": "s01-farm", "animations": [{"words": "\"A saw cut Jack,"}, {"words": "and he died.\""}]}]}
+    split_list = _list_refusals(project_dir, is_voice_only=True, project=split_project)
+    harness.check("the same words over two animations were heard", split_list == [], str(split_list))
+
+
+def test_a_script_no_critic_heard_twice_is_refused():
+    one_round = _write_step_files(STEPS_BEFORE_THE_VOICE, entertainment="## Improvement 1\n\na\n\n## Critic 1\n\nb\n\n## Improvement 2\n\nc")
+    one_round_list = _list_refusals(one_round, is_voice_only=True)
+    harness.check("the missing turns are named", len(one_round_list) == 1 and "Critic 2, Improvement 3" in one_round_list[0], str(one_round_list))
+    turned_text = "## Critic 1\n\n## Improvement 1\n\n## Improvement 2\n\n## Critic 2\n\n## Improvement 3\n"
+    turned_list = _list_refusals(_write_step_files(STEPS_BEFORE_THE_VOICE, entertainment=turned_text), is_voice_only=True)
+    harness.check("a critic before the first improvement is refused", len(turned_list) == 1 and "another order" in turned_list[0], str(turned_list))
 
 
 def test_an_empty_file_is_a_skipped_step():
@@ -159,7 +183,7 @@ def test_a_quotation_video_plays_a_free_recording_of_its_person_defect():
     refusal_list = _list_refusals(project_dir, is_voice_only=True)
     harness.check("a recording left out of the video is refused by name", len(refusal_list) == 1 and "2014-panel.mp4" in refusal_list[0],
                   str(refusal_list))
-    playing_project = {**PROJECT, "scenes": [{"data": {"src": "resource:2014-panel.mp4@3-9"}}]}
+    playing_project = {**PROJECT, "scenes": [SPOKEN_SCENE, {"data": {"src": "resource:2014-panel.mp4@3-9"}}]}
     harness.check("a recording in a scene passes", _list_refusals(project_dir, is_voice_only=True, project=playing_project) == [])
 
 
@@ -170,7 +194,7 @@ def test_a_singers_free_song_goes_on_as_the_background_music_defect():
     project_dir = _write_step_files(STEPS_BEFORE_THE_VOICE)
     research_file = project_dir / "flow" / "research-enhancement.md"
     research_file.write_text("Recording of the person: media/aria.mp3\n- Music of the person: `media/aria.mp3`, 1920, free", encoding="utf-8")
-    project = {**PROJECT, "scenes": [{"animations": [{"recording": "resource:aria.mp3@10-20"}]}]}
+    project = {**PROJECT, "scenes": [SPOKEN_SCENE, {"animations": [{"recording": "resource:aria.mp3@10-20"}]}]}
     refusal_list = _list_refusals(project_dir, is_voice_only=True, project=project)
     harness.check("a song played once and left is refused by name", len(refusal_list) == 1 and "aria.mp3" in refusal_list[0]
                   and "musicRecordings" in refusal_list[0], str(refusal_list))

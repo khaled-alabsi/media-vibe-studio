@@ -56,9 +56,9 @@ search after it.
   question has its own last scene), `closing_question_tool` (the tool that shows that scene's photo), `no_scene_titles` (no scene prints its title), `script_validated` (the project holds the script's
   `thread`, each scene's `turn` and each spoken line's `link`), `video_style_named` (the project names its style in `videoStyle`), `step_files_kept`
   (each step before the build leaves its result in `flow/<step>.md` beside the project, and the words check ends on "Rules broken: 0"; a new
-  version of a finished video names that video's file in `flow/version-of.md` instead), `last_hearing_kept` (the words check's file
-  ends with `## Last hearing`, one row for each spoken line of `flow/script.md`, and the voice is refused while a row does not say
-  `yes`), `person_recording_played` (a free recording of
+  version of a finished video names that video's file in `flow/version-of.md` instead; where the workflow holds `script-quality-gate`, its
+  file ends on "Script faults: 0" and `## Last hearing`, one row that says `yes` for each line the project speaks, word for word; where
+  it holds `script-entertainment`, its file holds the three improvements and the two critics), `person_recording_played` (a free recording of
   the person is in the video, or `flow/research-enhancement.md` says where it was searched), `named_people_shown` (each person the words
   name stands in the project's `people` with their pictures, one of them on screen while the name is spoken, and every other name of two
   words or more in `otherNames`), `won_awards_shown` (a scene whose words say that somebody won an Oscar, an Emmy or a Grammy shows
@@ -86,7 +86,8 @@ The headings each step reads are in its `step.json` (`parts`): `enumerate` reads
 `Scene designer` and `Tools`, `finalize` reads `Assembly` and `Reviewers and final critic`. The who-is steps read
 `Timeline research`, `Event ranking` (`rank-events`), `Research enhancement` (`research-enhancement`), `Story`, `Story
 events and images` and `Story technique` (`write-story`, which takes the place of `enumerate`, so a who-is level writes
-`Story`, never `Planner`), `Script technique` (`script`), `Script validation` (`validate-script`), `Scene plan` (`scene-plan`, which takes the
+`Story`, never `Planner`), `Script technique` (`script`), `Script validation` (`validate-script`), `Script quality gate`
+(`script-quality-gate`), `Script entertainment` (`script-entertainment`), `Scene plan` (`scene-plan`, which takes the
 place of `direct`), `Words rule check` (`words-rule-check`), `Words against plan` (`words-against-plan`), `Draw
 sketches` (`draw-sketches`), and `Scene review` (`own-look`, the maker's one look at the built video, with no helper). Any other heading is given to every step. A part for a step the workflow does not hold is refused,
 so a concept that replaces `direct` writes `Scene plan`, never `Director and casting`.
@@ -141,12 +142,13 @@ designs so far; it is read first and kept up to date.
 - `teaching`: styles `language-lesson`, `software-explainer`, `chalkboard-lesson`.
 - `news-report`: style `news`.
 - `who-is`: who an interesting public figure is and how they became that, a short biography; its workflow
-  (`who-is.workflow.json`) makes fourteen steps: timeline research, event ranking (each event scored from 0 to 10),
+  (`who-is.workflow.json`) makes sixteen steps: timeline research, event ranking (each event scored from 0 to 10),
   research enhancement, story (in place of the planner, with its images), scriptwriter, script validation (the maker checks
-  and mends the script as a whole: it flows and sounds like a story), words rule check, voice, scene plan (in place of the director), words-against-plan check, draw sketches, scene designer, the
+  and mends the script as a whole: it flows and sounds like a story), script quality gate (a fresh subagent hears whether each
+  line is led to and explained), script entertainment (one subagent improves, a second criticizes, twice), words rule check, voice, scene plan (in place of the director), words-against-plan check, draw sketches, scene designer, the
   maker's own look and assembly; styles `who-is-actor`, `who-is-politician`, `who-is-singer` and `who-is-place` (an interesting place in place of a
   person, with the tastes `vacation`, `hidden-gem`, `horror` and `special`, one for each kind of place). The long
-  actor style `who-is-actor_long_15` adds a fifteenth step after the script validation, the copyright review
+  actor style `who-is-actor_long_15` adds a seventeenth step after the script validation, the copyright review
   (`steps/copyright-review/`, part heading `Copyright review`): a separate reviewer judges every part about an
   existing work, and the whole script, before the voice is made.
 - `film-and-series-character`: one character of a film or a series in each video, what is great about them, what people

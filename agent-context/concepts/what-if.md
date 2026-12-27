@@ -131,6 +131,16 @@ it. A fact that no turn and no reason uses is cut. Write `thread` as the questio
 it, each scene's `turn` as what it changes, and each line's `link`. Then read it as the viewer watches it, each line
 beside what the screen shows then, and mend every fault of "Words rule check" about the imagined part.
 
+## Script quality gate
+
+Follow "Script quality gate" of the who-is concept (`agent-context/concepts/who-is.md`), with "the person" read as the two subjects.
+Give the subagent what the screen shows beside each line of the imagined part: a move the viewer sees needs no words.
+
+## Script entertainment
+
+Follow "Script entertainment" of the who-is concept. The question that carries the video is who wins, and no line hints at the
+answer before the end. In the imagined part the actions on screen carry the suspense: the words stay few.
+
 ## Words rule check
 
 Run this on the finished script, before any voice is made: one line per fault, ending with "Rules broken: <count>". Judge

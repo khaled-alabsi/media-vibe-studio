@@ -69,7 +69,18 @@ def test_a_series_with_no_playlist_is_refused_and_other_styles_have_none():
     harness.check("a series with no playlist is refused by name", "space-show" in words and "series_playlists" in words, words)
 
 
-def test_star_trek_and_stargate_have_a_playlist_on_both_english_channels():
-    for channel in ("media-vibe-studios", "culture-media-studios"):
+def test_an_arabic_series_video_names_the_earlier_ones_in_arabic():
+    text = series_links.add_earlier_links(description=TEXT, link_list=_make_links(200), playlist_name="قائمة", language="ar")
+    harness.check("the heading is Arabic", "الفيديوهات السابقة من هذه السلسلة" in text and series_links.HEADING not in text, text[:600])
+    harness.check("the playlist line is Arabic", "قائمة التشغيل \"قائمة\"" in text, text[-900:])
+    harness.check("a second pass adds nothing",
+                  series_links.add_earlier_links(description=text, link_list=_make_links(200), playlist_name="قائمة", language="ar") == text)
+
+
+def test_star_trek_and_stargate_have_a_playlist_on_all_three_channels():
+    # the owner: "I need this video to be uploaded in the [MVS] channel, in the Atlas of Everything channel, and in the Arabic channel".
+    accepted_list = json.loads(REAL_CHANNEL_FILE.read_text(encoding="utf-8"))["arabic-atlas"]["styles"]
+    harness.check("the Arabic channel takes both series", {"star-trek", "stargate"} <= set(accepted_list), str(accepted_list))
+    for channel in ("media-vibe-studios", "culture-media-studios", "arabic-atlas"):
         for style in ("star-trek", "stargate"):
             harness.check(f"{style} on {channel}", bool(series_links.find_series_playlist(channel=channel, style=style, channel_file=REAL_CHANNEL_FILE)))

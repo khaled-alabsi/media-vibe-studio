@@ -136,8 +136,9 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
      is `agent-context/base/tool-index.md`).
    - **Keep each step's result in `output/<name>/flow/<step>.md`** when the workflow sets `step_files_kept` (every
      style of the concept `who-is` does). `mvs build` refuses the voice while a step before it has no file, or while
-     `flow/words-rule-check.md` does not end on "Rules broken: 0" and on `## Last hearing`, a row for each spoken line that says
-     what leads to it and `yes`, and refuses the drawing while the scene plan or its check has
+     `flow/words-rule-check.md` does not end on "Rules broken: 0", while `flow/script-quality-gate.md` does not end on "Script
+     faults: 0" and on `## Last hearing`, a `yes` row for each line the project speaks, word for word, or while
+     `flow/script-entertainment.md` lacks one of its three improvements and two critics, and refuses the drawing while the scene plan or its check has
      none. A new version of a finished video (another voice, another speed) needs none: write that video's file, seen from
      the project's folder, into `flow/version-of.md` (`full/video-3.mp4`). Its voice (`--voice-only`) may be made as soon as that
      video's narration is spoken; its drawing waits for the finished file.

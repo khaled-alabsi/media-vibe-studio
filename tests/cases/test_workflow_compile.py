@@ -23,8 +23,8 @@ from models.ignore_list import IgnoreList
 
 BASE_STEPS = ["enumerate", "script", "narrate", "direct", "work", "finalize"]  # the program's six steps before workflows
 WHO_IS_STEPS = ["timeline-research", "rank-events", "research-enhancement", "write-story", "script", "validate-script",
-                "words-rule-check", "narrate", "scene-plan", "words-against-plan", "draw-sketches", "work", "own-look",
-                "finalize"]  # fourteen, in order: the events are ranked before more media is searched and the story written
+                "script-quality-gate", "script-entertainment", "words-rule-check", "narrate", "scene-plan", "words-against-plan",
+                "draw-sketches", "work", "own-look", "finalize"]  # sixteen, in order: the events are ranked before more media is searched and the story written
 
 
 def _make_context() -> Path:
@@ -514,7 +514,23 @@ def test_every_who_is_style_validates_its_script_and_is_told_the_techniques_defe
                       str(workflow.design))
 
 
-def test_who_is_actor_makes_its_fourteen_steps_in_order():
+def test_two_subagent_steps_judge_every_script_before_the_voice():
+    # the owner: "I want a special step as a quality [gate] for the script before making the video ... it should be a subagent", then
+    # "after ... that ... another step which is entertainment checker ... two subagents".
+    for concept in ("who-is", "film-and-series-character", "what-if"):
+        for style in workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR, concept=concept):
+            workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style=style)
+            step_list = _step_ids(workflow)
+            text_dict = {step.id: " ".join(part.text for part in step.parts) for step in workflow.steps}
+            place_list = [step_list.index(step) for step in ("validate-script", "script-quality-gate", "script-entertainment",
+                                                             "words-rule-check", "narrate")]
+            harness.check(f"{style} has the gate, then the entertainment, then the rules, then the voice", place_list == sorted(place_list),
+                          str(step_list))
+            harness.check(f"{style} gives both steps their text",
+                          bool(text_dict["script-quality-gate"].strip()) and bool(text_dict["script-entertainment"].strip()), style)
+
+
+def test_who_is_actor_makes_its_sixteen_steps_in_order():
     who_is = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
     harness.check("who-is researches, enhances the research, plans, writes, speaks, plans each scene sentence by sentence, "
                   "checks the words against the plan, draws the sketches, builds, reviews, checks the rules and joins",

@@ -38,9 +38,13 @@
   "arabic-atlas": {
     "title": "الاطلس العربي",
     "language": "ar",
-    "styles": ["who-is-place", "who-is-place_long_15"],
+    "styles": ["who-is-place", "who-is-place_long_15", "star-trek", "stargate"],
     "shorts_playlists": {
       "who-is-place": "أماكن: فيديوهات قصيرة"
+    },
+    "series_playlists": {
+      "star-trek": "ستار تريك: فيديوهات قصيرة",
+      "stargate": "ستارغيت: فيديوهات قصيرة"
     },
     "end_logo": {
       "wide": "works/arabic-atlas-end-logo/arabic-atlas-end-logo-wide.mp4",

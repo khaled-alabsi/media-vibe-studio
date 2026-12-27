@@ -9,9 +9,11 @@ The person is named in the request. When the request names nobody, the agent sug
 line on why now (in the news, a date, a surprising story), and the owner picks one. The person is asked or suggested
 again for every video.
 
-Every video of this concept is made by its workflow (`who-is.workflow.json`), in fourteen steps: timeline research,
+Every video of this concept is made by its workflow (`who-is.workflow.json`), in sixteen steps: timeline research,
 the event ranking, research enhancement, the story, the scriptwriter, the script validation (you check and mend the script as
-a whole: it flows and sounds like a story), the words rule check, the voice, the scene plan,
+a whole: it flows and sounds like a story), the script quality gate (a subagent hears whether every line is led to and explained),
+the script entertainment (one subagent makes the script a pleasure to hear, a second one criticizes it twice), the words rule check,
+the voice, the scene plan,
 the words-against-plan check, drawing the sketches, the scene designer, your own look and assembly. Every fault is caught
 at the earliest step that can see it: a fault of the words before the voice is made, a picture held too long by the
 build's own scene check, and only what needs the built frames by your own look at the end. A fault found only on
@@ -1016,21 +1018,111 @@ you found: the scene, the old words, what was wrong, the new words.
 - When a quote is another person's words about the subject, the face on the quote card is that person's: their words
   over a photo of the subject are heard as the subject's own.
 
+## Script quality gate
+
+A fresh subagent plays this step: it wrote none of the script, and it judges one thing, whether the script tells a story that a
+listener follows. The owner: "I want a special step as a quality [gate] for the script before making the video. That makes sure
+it is not ... just throwing fact ... make sure that smooth transition between sentences, make [sure] there is cause and effect,
+[that] there is explanation for everything and not some information from hidden context. And it should be a subagent."
+
+**You who send it:** give it this part as its instruction, the bare spoken words in their scenes with the numbers of
+`script.md`, and nothing else: no thread, no links, no notes, no word about what an earlier round found. Give it the path of the
+research note for part 3 alone. No voice is made before it has passed the final words.
+
+**1. Listen.** Read one sentence at a time, everything after it covered. Write one row for each, `| <line> | <what a listener
+who never heard of this person now believes happened> | <what they ask now> |`. Never fill in what you know of the person, and
+never correct a row from a later sentence.
+
+**2. Ask five questions of every line**, from the spoken words before it alone. Each `no` is one fault:
+
+- `thrown fact`: does the story need this line? Take it out, or swap it with its neighbour: when nothing breaks, it is thrown in.
+  Three lines in a row that each only add what happened next are thrown in too, however true.
+- `jump`: does it answer what you asked after the line before, or turn away from it for a reason you heard? A year, a name or
+  "then" leads nowhere. Listen hardest at each change of scene.
+- `no cause`: do the words say why this happened, and later what came of it? For each "so" and "because", say who did the second
+  thing and what the first one threatened, gave or took from them. When you had to think of a step yourself, it is missing.
+  ❌ "Her landlord heard the piano. So she moved to Vienna."
+- `not explained`: could you tell a friend who each person is, what each place, thing and hard word is, and why it is in the
+  story? A name with no job, an effect with no picture of it and a feeling with no reason are not explained.
+- `hidden context`: did you understand it from the words heard so far alone? It fails when you needed a later sentence, the
+  title, a fact you happen to know, or a guess at what "it", "this" or "they" means, and when it says what a story meant before
+  that story was told ("had to learn to laugh").
+
+Never clear a fault because it is small, because the length leaves no room, or because the maker must have had a reason: the
+listener has none of these.
+
+**3. Write each fault with its mend.** Only now open the research note. One line each:
+`fault · line <number> · <its kind> · "<the words>" · <what the listener misses> · "<the new words>"`. The new words say the missing
+step from the note. When the note holds no such step, the mend takes the line out. When the new words make the script longer, name
+the line that goes for them. Never write a link the note does not hold.
+
+**4. Close the file** `script-quality-gate.md` with `Script faults: <count>`. At 0, add `## Last hearing`: every final spoken line,
+word for word, as one friend tells it to another, `| <number>. <the line> | <the words heard before that made you expect it> | yes
+or no |`. Quote those words. A question that fits after any sentence ("so what happened next?") is a `no`. The first line of a
+scene says `yes` only when it answers what the scene before left you asking, or says why the story turns away from it.
+
+**5. Mend and send it again.** The maker mends every fault, then a new subagent that never heard the script takes the whole step
+from part 1. When the same scene fails twice, write that scene anew from its events, never patch it a third time. A line changed
+after the gate passed (by a later step, for the voice, for the length) goes back to the subagent that passed it, with the whole
+script, and it writes the last hearing anew. The build compares the heard lines with the words the project speaks, and refuses
+the voice when one word differs, when a line has no `yes`, or when the count is not 0. **Why:** the listener's questions stood
+inside the words rule check, among all other rules about words, and its checker ended on 0 broken rules with three jumps written
+down as warnings. The owner, of that video: "No natural smooth transition / No logical sequence of sentences".
+
+## Script entertainment
+
+This step starts once the script quality gate found 0 faults, with two subagents that did not write the script. The owner:
+"another step which is entertainment checker ... make sure that the script is [entertaining] enough and it makes sense to listen
+to it and it's ... [cozy]", played by "two subagents, the first one apply, the second criticize". A script can be clear in every line
+and still be nothing one wants to hear.
+
+**The order, all in `script-entertainment.md`, each under its heading:** `## Improvement 1` (the first subagent), `## Critic 1` (the
+second), `## Improvement 2` (the first again, from the critic), `## Critic 2`, `## Improvement 3`. Keep the same two subagents through
+all of it: the first gets the script, the research note and this part, the second the bare spoken words and this part. The build
+refuses the voice while one of the five is missing. Then the subagent that passed the script quality gate hears the whole new script
+and writes its last hearing.
+
+**What makes it entertaining.** The first subagent looks for each of these in the script and writes what it lacks; the critic judges
+each from the words alone and quotes the words that do it:
+
+1. **One question carries the video.** The listener can say it after the first two scenes, each scene answers a small part of it, and
+   it is answered only near the end.
+2. **Something can be lost.** The words say what, before the outcome, also in a quiet story: a friendship, a home, a wish.
+3. **The outcome is held back at the best moment.** Hearing a danger or a choice first and its end later makes suspense; hearing an
+   end first and asking how makes curiosity; a fact that goes against what one expected makes surprise. The script holds at least one
+   suspense and one surprise, each from the note.
+4. **Somebody does something.** A row of small actions in one place pulls the listener along by itself ("She lit the lamp. She went
+   down to the cellar. The door was open."). A summary ("She had a hard year.") does not. The peak and one more moment are told so.
+5. **One detail nobody would make up** in every scene: a thing, a price, a word somebody said, from the note.
+6. **A smile or a warm moment**, where the story allows it, from what really happened. Never a joke of the narrator's, never at the
+   person's cost, never beside a death.
+7. **It is good company.** It sounds like a friend who tells it by the fire and likes the person: plain words, short and longer
+   sentences in turn, one thought in each, a breath after a heavy line, and now and then one sentence on what it meant. A row of
+   sentences built the same way is a list, and a sentence nobody would say aloud to a friend is written anew.
+8. **The end pays back.** It answers the question, brings back something from the beginning, and leaves one feeling to go to sleep with.
+
+**The first subagent** changes the words where they lack one of these, and writes each change: the line, the old words, the new words,
+which of the eight it serves, and the event of the note it comes from. It reorders, tells a moment slower, brings a detail or a small
+action from the note, and takes out what bores. It keeps every rule of the script: the length, every fact as the note holds it, no
+teaser and no promise of what comes (constitution rule 2), no invented thought, weather or word, and every link the gate passed.
+More words for one moment are paid for with the dullest line. In `## Improvement 2` and `## Improvement 3` it answers every point of
+the critic: changed, or why the note does not allow it.
+
+**The critic** reads the words once, aloud, as somebody who came home tired and may swipe away at any second. It writes the
+line where it would have left and why, the line it would tell a friend tomorrow (none is a fault), a score from 0 to 10 for each of
+the eight with the words that earn it, and for each score under 7 what it wants to feel there and at which line. It judges the second
+time from the first word again, and says of each earlier point whether it is better now. It never asks for a fact the note does
+not hold, and never praises to be kind. When a score is still under 5 in `## Critic 2`, `## Improvement 3` writes that scene anew.
+
+**Why these eight:** listeners liked the same story better when its outcome was held back, told first or came unexpected (Brewer and
+Lichtenstein's experiments on suspense, curiosity and surprise); any row of actions makes one ask where it leads (Ira Glass of This
+American Life); a story says in small steps why to keep listening, with one thought to a sentence (NPR Training); and there are stakes
+in the gentlest true story (the Royal Television Society on factual television).
+
 ## Words rule check
 
-- **First read the spoken words one sentence at a time, with everything after it covered, and write what you understood.** Do
-  this before you open any rule file, the research note or the script file's own lines (`THREAD:`, `TURN:`, `LEFT OPEN:`, the links): the
-  one who sends you gives you the bare spoken words for it. Write one line for each sentence, in this order: what a listener
-  who never heard of this person now believes happened; what they ask at that moment; and, once you have uncovered the next
-  sentence, whether it answers that question. Write `broken` beside each sentence
-  - whose meaning you had to guess, or could write only from a later sentence, the opening's lines above all;
-  - that says what a story meant before it was told ("had to learn to laugh");
-  - after which the next sentence speaks of something else than what you were asking, so that you feel a jump;
-  - that a person telling this to a friend would have led to with a few more words.
-  Never clear such a line later because the rules, the links or the research note explain it: the listener has none of them.
-  This table opens `words-rule-check.md`, and a check without it does not count.
-- **Then say where you would stop watching.** Write each place where you would swipe away and why, each as one `broken` line. Then
-  read the rules.
+- The two steps before this one judge how the script leads and whether one wants to hear it. This step judges every other rule about
+  words, on the script they passed. A line you change goes back to the script quality gate, as its part 5 says.
 - Refuse as `major`: a `PEAK:` line that does not name the highest ranked event, or that event told as a summary; an
   outcome said before its choice; a script with no `IF:` line; a scene whose sentences could change order; a second
   praise of the person; and, in a script file that names no link kinds, three lines in a row where the same person only
@@ -1069,11 +1161,6 @@ you found: the scene, the old words, what was wrong, the new words.
   the parents ("born to Danes who moved") the same way.
   It refuses as `major` a death told in a word a listener may not know, or in a softer word, or with a circumstance in the place
   of the reason: it says in its own words what a listener who hears the line once believes happened, and why.
-- It lists every spoken "so", "because", "that is why" and every line whose link is `cause`, and tells each pair of lines back to
-  somebody who has heard nothing else: who did the second thing, and what did the first thing threaten, give or take from that
-  person? It answers from the spoken words alone, with the script's `because:` covered. When the answer needs a step it had to
-  think of itself, or read in the note, it refuses the line as `major`, and the fix says that step in the words. ❌ "Her landlord
-  heard the piano. So she moved to Vienna."
 - It tests the script validation's answers, never trusts them: it covers each line's `link`, reads the line and the one before
   it, and says for itself how the second follows. It refuses as `major` a link that holds only in the `link` field and not in
   the words a listener hears, a link the research note does not hold, a fact with no job in the story, a thread the spoken words
@@ -1097,15 +1184,6 @@ you found: the scene, the old words, what was wrong, the new words.
   length leaves no room" excuse none: the fix says the step between, or takes one of the two events out and gives its words to the
   others. A rule it cannot settle from the words alone (what the picture shows) is left to your own look at the built video. **Why:**
   of the 13 rules a Short's built video broke, 7 were in its words alone, and each cost a whole build to find.
-- **It ends the file with a hearing of the final words, `## Last hearing`.** Once 0 rules are broken, it copies out the final
-  spoken lines alone, with no source, link or note, and tells them to itself in order, as one friend telling another. Then it
-  writes one row for each line, the first line and the question too: `| <line> | <what in the line before made you expect this one, in
-  a listener's words> | yes or no |`. A name, a year or "he goes on" is a `no`, and so is an answer you know only from the note. For
-  the first line of a scene, it writes the question the scene before left it with, and says `yes` only when this line answers that
-  question or says why the story turns away from it. The voice is refused while a line has no row or a `no`. A line changed after the
-  hearing is heard again with all others. ❌ `| 6 | the same man goes on | yes |` for "Ann joined the navy" after her brother's
-  death. The owner, of a script that ended on 0 with three such jumps written down as warnings: "No natural smooth transition / No
-  logical sequence of sentences".
 
 ## Scene review
 

@@ -231,6 +231,16 @@ lawyer's advice; say so at the head of your notes.
 
 A word, a picture, a film or a sound added or changed after `Passed` comes back to you before it is built.
 
+## Script quality gate
+
+Follow "Script quality gate" of the who-is concept. The listener has never seen the work: every name, place and thing of it is
+explained at its first word, and a line that only a fan understands is `hidden context`.
+
+## Script entertainment
+
+Follow "Script entertainment" of the who-is concept. What can be lost is the character's, in the story. A moment is told slower only
+as far as the copyright review allows: give it the words you changed about the work, and take back what it does not pass.
+
 ## Words rule check
 
 Follow "Words rule check" of the who-is concept, without its parts on marriages, deaths and `WORK:` lines. Refuse also

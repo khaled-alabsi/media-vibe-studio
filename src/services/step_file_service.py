@@ -1,5 +1,5 @@
 """Check, before the build, that every step of the video's workflow was done: each step leaves a file named after it in the
-folder `flow` beside the project, and the words check's file ends on no broken rule and on a hearing in which every line follows."""
+folder `flow` beside the project, the words check's file ends on no broken rule, and the script quality gate heard every final line."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ from pathlib import Path
 
 from models import output_contract
 from models.workflow_spec import CompiledWorkflowSpec
-from services import script_check_service
 
 STEP_FILES_SETTING = "step_files_kept"                        # a level's design setting: each step of its videos leaves a file
 STEP_FILES_DIR = "flow"                                       # the folder beside `project.json` that holds them
@@ -19,10 +18,13 @@ VOICE_STEP = "narrate"                                        # the step that ma
 DRAWING_STEP = "work"                                         # the step that draws the scenes
 WORDS_CHECK_STEP = "words-rule-check"                         # the step whose file must end on 0 broken rules
 BROKEN_COUNT_PATTERN = re.compile(r"rules broken:\s*(\d+)", re.IGNORECASE)
-SCRIPT_STEP = "script"                                        # the step whose file holds the spoken lines
-LAST_HEARING_SETTING = "last_hearing_kept"                    # a level's design setting: the words check ends on a hearing of every final line
+SCRIPT_GATE_STEP = "script-quality-gate"                      # the step whose file must end on 0 script faults and on a hearing of every final line
+FAULT_COUNT_PATTERN = re.compile(r"script faults:\s*(\d+)", re.IGNORECASE)
 LAST_HEARING_HEADING = "## Last hearing"
-HEARD_LINE_PATTERN = re.compile(r"^\|\s*(?P<number>\d+)(?:\.\s[^|]*)?\s*\|.*\|\s*(?P<follows>[^|]*?)\s*\|\s*$", re.MULTILINE)   # `| 7 | <what leads here> | yes |`, or `| 7. <the line> | ...`
+HEARD_LINE_PATTERN = re.compile(r"^\|\s*(?P<number>\d+)\.\s+(?P<line>[^|]*?)\s*\|.*\|\s*(?P<follows>[^|]*?)\s*\|\s*$", re.MULTILINE)   # `| 7. <the line> | <what leads here> | yes |`
+SPOKEN_WORD_PATTERN = re.compile(r"\w+")                      # two spellings of a line are the same line when these are the same
+ENTERTAINMENT_STEP = "script-entertainment"                   # the step whose file holds each turn of its two subagents
+ENTERTAINMENT_TURN_LIST = ["Improvement 1", "Critic 1", "Improvement 2", "Critic 2", "Improvement 3"]   # its headings, in their order
 VERSION_FILE = "version-of.md"                               # names the finished video this project is a new version of
 RECORDING_SETTING = "person_recording_played"                 # a level's design setting: a free recording of the person is in the video when one exists
 MEDIA_STEP = "research-enhancement"                           # the step whose file says which recording was found, or where it was searched
@@ -58,25 +60,72 @@ def _find_words_check_refusal(check_text: str,
     return ""
 
 
-def _find_hearing_refusal(check_text: str,
-                          script_text: str,
-                          shown_name: str) -> str:
-    """Give me why the last hearing of the final words does not let the voice be made, in one sentence: nobody made it, it leaves
-    lines out, or a listener heard a line that nothing leads to. Empty when every line follows."""
+def _read_spoken_words(text: str) -> str:
+    """Give me a line's words alone, in small letters, one space between and around them, so that two lines can be compared."""
 
-    _, heading, hearing_text = check_text.rpartition(LAST_HEARING_HEADING)
-    if not heading:
-        return (f"{shown_name} has no part \"{LAST_HEARING_HEADING}\": a fresh checker hears the final words alone and writes one row for "
-                "each line, `| <line> | <what in the line before leads here> | yes or no |`")
-    follows_dict = {int(row.group("number")): row.group("follows").lower() for row in HEARD_LINE_PATTERN.finditer(hearing_text)}
-    spoken_line_list = script_check_service.list_spoken_lines(script_text)
-    unheard_list = [str(number) for number in range(1, len(spoken_line_list) + 1) if number not in follows_dict]
-    if unheard_list or not follows_dict:
-        return f"the last hearing in {shown_name} has no row for line(s) {', '.join(unheard_list) or '1'}: every final line is heard"
-    jump_list = [str(number) for number, follows in follows_dict.items() if follows != "yes"]
+    return f" {' '.join(SPOKEN_WORD_PATTERN.findall(text.lower()))} "
+
+
+def _find_unheard_refusal(heard_line_list: list[str],
+                          project: dict,
+                          shown_name: str) -> str:
+    """Give me where the words the project speaks differ from the lines that were heard, in one sentence; empty when they are the same."""
+
+    spoken_line_list = [animation["words"] for scene in project.get("scenes") or [] for animation in scene.get("animations") or []
+                        if (animation.get("words") or "").strip()]
+    heard_words = _read_spoken_words(" ".join(heard_line_list))
+    spoken_words = _read_spoken_words(" ".join(spoken_line_list))
+    if heard_words == spoken_words:
+        return ""
+    unheard_line = next((line for line in spoken_line_list if _read_spoken_words(line) not in heard_words), "")
+    if unheard_line:
+        return (f"the last hearing in {shown_name} never heard these words of the project: {unheard_line!r}. Give the whole script back to "
+                "the subagent that passed it, and let it write the last hearing anew")
+    unspoken_line = next((line for line in heard_line_list if _read_spoken_words(line) not in spoken_words), "")
+
+    return (f"the last hearing in {shown_name} heard other words than the project speaks, or in another order"
+            f"{f': {unspoken_line!r}' if unspoken_line else ''}. Let the words the project speaks be heard")
+
+
+def _find_script_gate_refusal(gate_text: str,
+                              project: dict,
+                              shown_name: str) -> str:
+    """Give me why the script quality gate does not let the voice be made, in one sentence: it counted no faults or found some, nobody
+    heard the final words, a listener heard a line that nothing leads to, or the project speaks other words. Empty when it passed them."""
+
+    count_list = FAULT_COUNT_PATTERN.findall(gate_text)
+    if not count_list:
+        return f"{shown_name} has no line \"Script faults: <count>\": give the bare spoken words to a fresh subagent and keep its report there"
+    if int(count_list[-1]) > 0:
+        return (f"{shown_name} ends with {count_list[-1]} script fault(s): mend the words, then have a new subagent hear them from the first "
+                "line, until it finds none")
+    _, heading, hearing_text = gate_text.rpartition(LAST_HEARING_HEADING)
+    row_list = list(HEARD_LINE_PATTERN.finditer(hearing_text)) if heading else []
+    if not row_list:
+        return (f"{shown_name} has no part \"{LAST_HEARING_HEADING}\" with one row for each final line, `| <number>. <the line> | <the words "
+                "before that lead here> | yes or no |`")
+    jump_list = [row.group("number") for row in row_list if row.group("follows").lower() != "yes"]
     if jump_list:
         return (f"the last hearing in {shown_name} found nothing that leads to line(s) {', '.join(jump_list)}: say the step between in the "
                 "words, from the note, or take the event out, then have the words heard again")
+    heard_line_list = [row.group("line") for row in row_list]
+
+    return _find_unheard_refusal(heard_line_list=heard_line_list, project=project, shown_name=shown_name)
+
+
+def _find_entertainment_refusal(entertainment_text: str,
+                                shown_name: str) -> str:
+    """Give me which turn of the two subagents that make the script entertaining is missing or out of its order, in one sentence; empty
+    when all five were done."""
+
+    place_list = [re.search(rf"^## {turn}\b", entertainment_text, re.MULTILINE) for turn in ENTERTAINMENT_TURN_LIST]
+    missing_list = [turn for turn, place in zip(ENTERTAINMENT_TURN_LIST, place_list) if place is None]
+    if missing_list:
+        return (f"{shown_name} has no part {', '.join(missing_list)}: one subagent improves the script, a second one criticizes it, and "
+                "each does so again, under these headings")
+    start_list = [place.start() for place in place_list]
+    if start_list != sorted(start_list):
+        return f"{shown_name} holds its parts in another order than {', '.join(ENTERTAINMENT_TURN_LIST)}: each critic judges the improvement before it"
 
     return ""
 
@@ -149,7 +198,7 @@ def list_refusals(workflow: CompiledWorkflowSpec,
                   project_dir: Path,
                   project: dict,
                   is_voice_only: bool) -> list[str]:
-    """Give me every step of the workflow that was skipped before this build, in one sentence, why the words check does not let the
+    """Give me every step of the workflow that was skipped before this build, in one sentence, why a check of the script does not let the
     voice be made, and why a recording of the person is missing; nothing when the workflow keeps no step files or the project is a
     version of a finished video."""
 
@@ -171,13 +220,17 @@ def list_refusals(workflow: CompiledWorkflowSpec,
         recording_refusal = _find_recording_refusal(research_text=text_dict[MEDIA_STEP], shown_name=shown_name, project=project)
         music_refusal = _find_music_refusal(research_text=text_dict[MEDIA_STEP], shown_name=shown_name, project=project)
         refusal_list += [refusal for refusal in (recording_refusal, music_refusal) if refusal]
+    if text_dict.get(SCRIPT_GATE_STEP):
+        shown_name = f"{STEP_FILES_DIR}/{SCRIPT_GATE_STEP}{STEP_FILE_SUFFIX}"
+        gate_refusal = _find_script_gate_refusal(gate_text=text_dict[SCRIPT_GATE_STEP], project=project, shown_name=shown_name)
+        refusal_list += [gate_refusal] if gate_refusal else []
+    if text_dict.get(ENTERTAINMENT_STEP):
+        shown_name = f"{STEP_FILES_DIR}/{ENTERTAINMENT_STEP}{STEP_FILE_SUFFIX}"
+        entertainment_refusal = _find_entertainment_refusal(entertainment_text=text_dict[ENTERTAINMENT_STEP], shown_name=shown_name)
+        refusal_list += [entertainment_refusal] if entertainment_refusal else []
     if text_dict.get(WORDS_CHECK_STEP):
         shown_name = f"{STEP_FILES_DIR}/{WORDS_CHECK_STEP}{STEP_FILE_SUFFIX}"
         words_refusal = _find_words_check_refusal(check_text=text_dict[WORDS_CHECK_STEP], shown_name=shown_name)
-        if not words_refusal and workflow.design.get(LAST_HEARING_SETTING):
-            words_refusal = _find_hearing_refusal(check_text=text_dict[WORDS_CHECK_STEP],
-                                                  script_text=text_dict.get(SCRIPT_STEP, ""),
-                                                  shown_name=shown_name)
         refusal_list += [words_refusal] if words_refusal else []
 
     return refusal_list

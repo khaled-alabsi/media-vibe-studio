@@ -5,15 +5,17 @@
     {"add": "outcome-argument", "after": "premise-research"},
     {"add": "plan-turns", "after": "outcome-argument"},
     {"add": "validate-script", "after": "script"},
-    {"add": "words-rule-check", "after": "validate-script"},
+    {"add": "script-quality-gate", "after": "validate-script"},
+    {"add": "script-entertainment", "after": "script-quality-gate"},
+    {"add": "words-rule-check", "after": "script-entertainment"},
     {"add": "draw-imagined", "after": "direct"},
     {"add": "own-look", "before": "finalize"}
   ],
   "reads": {
     "enumerate": ["outcome", "turns"],
     "script": ["research-note", "feature-sheet", "outcome", "turns"],
-    "words-rule-check": ["script-validation", "feature-sheet", "outcome"],
-    "narrate": ["words-rule-check"],
+    "words-rule-check": ["script-validation", "feature-sheet", "outcome", "script-entertainment"],
+    "narrate": ["script-quality-gate", "words-rule-check"],
     "work": ["sketches"],
     "finalize": ["own-look"]
   },

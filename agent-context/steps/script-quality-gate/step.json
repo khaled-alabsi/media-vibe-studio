@@ -1,0 +1,8 @@
+{
+  "short": "a fresh subagent hears the script line by line: a story with cause and effect, led to and explained",
+  "does": "Has a fresh subagent that wrote none of the script hear its bare spoken words one sentence at a time, and list each fact thrown in, each jump, each event with no cause, each thing nobody explained and each line that needs knowledge the listener was never given. The faults are mended and a new subagent hears it again, until none is left and every final line has its row in the last hearing.",
+  "runner": "worker",
+  "reads": ["script", "research-note"],
+  "writes": ["script-quality-gate"],
+  "parts": ["Script quality gate"]
+}

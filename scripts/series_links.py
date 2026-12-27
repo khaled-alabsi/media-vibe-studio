@@ -14,6 +14,9 @@ LINK_FOLDER = ROOT / "internal" / "works" / "series-links"
 STYLE_FOLDER = ROOT / "agent-context" / "styles"
 SERIES_CONCEPT = "film-and-series-character"
 HEADING = "EARLIER VIDEOS OF THIS SERIES, FROM THE FIRST ONE"
+PLAYLIST_NOTE = "All of them are in the playlist \"{name}\" on this channel."
+HEADING_DICT = {"ar": "الفيديوهات السابقة من هذه السلسلة، من الأول"}          # a channel's language, when it is not English
+PLAYLIST_NOTE_DICT = {"ar": "كل الفيديوهات في قائمة التشغيل \"{name}\" على هذه القناة."}
 LONGEST_BYTES = 4900                                                # YouTube takes 5000 bytes of description
 CREDITS_LINE = re.compile(r"^CREDITS\b", re.MULTILINE)
 
@@ -87,13 +90,17 @@ def save_link(channel: str,
 def add_earlier_links(description: str,
                       link_list: list[dict],
                       playlist_name: str,
-                      video_id: str = "") -> str:
-    """Give me the description with the links of the series' earlier videos before its credits. `video_id` is a video that is up already: only
-    those before it are named. Where all of them do not fit, the first and the newest ones stay and a line sends the viewer to the playlist."""
+                      video_id: str = "",
+                      language: str = "") -> str:
+    """Give me the description with the links of the series' earlier videos before its credits, their heading in the channel's `language`.
+    `video_id` is a video that is up already: only those before it are named. Where all of them do not fit, the first and the newest ones
+    stay and a line sends the viewer to the playlist."""
 
+    heading = HEADING_DICT.get(language, HEADING)
+    playlist_note = PLAYLIST_NOTE_DICT.get(language, PLAYLIST_NOTE)
     id_list = [link["id"] for link in link_list]
     earlier_list = link_list[:id_list.index(video_id)] if video_id in id_list else link_list
-    if not earlier_list or HEADING in description:
+    if not earlier_list or heading in description:
         return description
 
     credits_at = CREDITS_LINE.search(description)
@@ -102,9 +109,9 @@ def add_earlier_links(description: str,
     row_list = [f"{number}. {link['title']}\nhttps://www.youtube.com/watch?v={link['id']}" for number, link in enumerate(earlier_list, start=1)]
     note = ""
     while True:
-        block = "\n".join([HEADING, *row_list]) + note
+        block = "\n".join([heading, *row_list]) + note
         full_text = f"{before}\n\n{block}\n\n{after}".rstrip() + "\n"
         if len(full_text.encode("utf-8")) <= LONGEST_BYTES or len(row_list) <= 1:
             return full_text
-        note = f"\nAll of them are in the playlist \"{playlist_name}\" on this channel."
+        note = f"\n{playlist_note.format(name=playlist_name)}"
         row_list.pop(1)

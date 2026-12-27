@@ -20,7 +20,7 @@ Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <vide
   login ~/.agents/skills/_secrets/pingvin-agents.env); `archive` does the same for a video already on YouTube.
 An upload goes only to a channel in agent-context/youtube/channels.json and is refused when the video's language
   (YT_LANGUAGE, "ar") or style (YT_STYLE, "who-is-place") is not one that channel takes: arabic-atlas takes only
-  Arabic videos of the style who-is-place or who-is-place_long_15, each ending with the channel's end logo
+  Arabic videos of the styles who-is-place, who-is-place_long_15, star-trek and stargate, each ending with the channel's end logo
   (YT_END_LOGO="yes" says it was added).
 A Short goes into the playlist its channel keeps for its style (`shorts_playlists` in the same file: "Actor shorts" for
   who-is-actor) right after the upload, and is refused when YT_STYLE is missing. A style with no playlist goes into none.
@@ -282,10 +282,13 @@ def add_series_links(channel: str,
     if not playlist_name:
         return description
 
+    channel_language = json.loads(CHANNEL_LIST_FILE.read_text(encoding="utf-8"))[channel]["language"] or ""
+
     return series_links.add_earlier_links(description=description,
                                           link_list=series_links.load_links(channel=channel, style=style),
                                           playlist_name=playlist_name,
-                                          video_id=video_id)
+                                          video_id=video_id,
+                                          language=channel_language)
 
 
 def update(video_id: str, title: str, description: str) -> None:
