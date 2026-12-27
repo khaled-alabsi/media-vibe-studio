@@ -1,0 +1,951 @@
+{
+ "name": "Lillian Gish: the high mark",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "openingMeaning": "The opening has no design: the photo of Mary Gish, who looks at us while her daughter Lillian leans on her, fills the screen, and Mary's words stand on the card under the two faces. The room comes at the words that tell of the furniture (scene 3).",
+ "language": "en",
+ "style": "whiteboard",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "lillian-gish-lamplight-tenderness",
+ "thread": "A mother who asks her famous daughter how she will live up to a high mark had lived up to one herself, every night, and the daughter knew it.",
+ "taste": "lamplight",
+ "tasteReason": "Mary Gish lost her furniture and fed two girls alone, and Lillian remembered the light under which her mother sewed at night: the room loses its things, and by one lamp two dresses are sewn.",
+ "pictures": [
+  {
+   "file": "1922-mary-gish-and-lillian-movie-weekly-tall.png",
+   "credit": "Mary Gish and Lillian Gish: photo by Matzene, printed in Movie Weekly, 1922, public domain, https://archive.org/details/MovieWeeklyMarch191922. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1920-portrait-loc-tall.png",
+   "credit": "Lillian Gish, about 1920, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Lillian_Gish_3c04233u.jpg. Cut."
+  },
+  {
+   "file": "1920-way-down-east-poster-tall.png",
+   "credit": "Poster of \"Way Down East\", 1920, public domain, https://commons.wikimedia.org/wiki/File:D._W._Griffith_presents_way_down_east_LCCN2015645291.jpg. Cut."
+  },
+  {
+   "file": "1919-portrait-sayre-tall.png",
+   "credit": "Lillian Gish, 1919, J. Willis Sayre collection, public domain, https://commons.wikimedia.org/wiki/File:Film_actress_Lillian_Gish_(SAYRE_2511).jpg. Cut."
+  },
+  {
+   "file": "1900-gish-family-tall.png",
+   "credit": "Dorothy and Lillian Gish with the actress Helen Ray, about 1904, public domain, https://commons.wikimedia.org/wiki/File:Gish_family_1900.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1900-lillian-child-tall.png",
+   "credit": "Lillian Gish as a child, about 1904, public domain, https://commons.wikimedia.org/wiki/File:Gish_family_1900.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1920-way-down-east-4-tall.png",
+   "credit": "Lillian Gish in \"Way Down East\", 1920, public domain, https://commons.wikimedia.org/wiki/File:Lillian_Gish_in_Way_Down_East_(4).jpg. Cut."
+  },
+  {
+   "file": "floe.mp4",
+   "credit": "\"Way Down East\", D. W. Griffith, 1920, public domain, https://archive.org/details/way-down-east-1920-tmdb31509. Cut, without its blue tint."
+  },
+  {
+   "file": "1920-way-down-east-ice-floe-face.mp4",
+   "credit": "\"Way Down East\", D. W. Griffith, 1920, public domain, https://archive.org/details/way-down-east-1920-tmdb31509. Cut, without its blue tint."
+  },
+  {
+   "file": "floe-lying.mp4",
+   "credit": "\"Way Down East\", D. W. Griffith, 1920, public domain, https://archive.org/details/way-down-east-1920-tmdb31509. Cut, without its blue tint."
+  },
+  {
+   "file": "1921-portrait-june-tall.png",
+   "credit": "Lillian Gish, 1921, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Lillian_Gish,_6-29-21_LCCN2014712807.jpg. Cut."
+  },
+  {
+   "file": "1921-orphans-sisters-tall.png",
+   "credit": "Lillian and Dorothy Gish in \"Orphans of the Storm\", 1921, Eye Filmmuseum, public domain, https://commons.wikimedia.org/wiki/File:Still_from_D.W._Griffith_-_Orphans_of_the_Storm_-_1921_-_EYE_FOT300747.jpg. Cut."
+  },
+  {
+   "file": "1921-orphans-faces-tall.png",
+   "credit": "Lillian and Dorothy Gish in \"Orphans of the Storm\", 1921, Eye Filmmuseum, public domain, https://commons.wikimedia.org/wiki/File:Still_from_D.W._Griffith_-_Orphans_of_the_Storm_-_1921_-_EYE_FOT300747.jpg. Cut."
+  },
+  {
+   "file": "1928-the-wind-tall.png",
+   "credit": "Lillian Gish in \"The Wind\", 1928, public domain, https://commons.wikimedia.org/wiki/File:Lillian_Gish_in_The_Wind_(1928)_-_300-114.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1920-ice-floe-white-river-tall.png",
+   "credit": "Lillian Gish on the White River, Vermont, 1920, public domain, https://commons.wikimedia.org/wiki/File:Lillian_Gish_on_the_White_River_Junction,_Vermont.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1920-way-down-east-6-tall.png",
+   "credit": "Lillian Gish in \"Way Down East\", 1920, public domain, https://commons.wikimedia.org/wiki/File:Lillian_Gish_in_Way_Down_East_(6).jpg. Cut."
+  },
+  {
+   "file": "1972-warren-portrait-5-tall.png",
+   "credit": "Lillian Gish, about 1973: photo by Allan Warren, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Lilian_Gish_5_Allan_Warren.jpg. Cut."
+  },
+  {
+   "file": "1922-portrait-tall.png",
+   "credit": "Lillian Gish, 1922, public domain, https://commons.wikimedia.org/wiki/File:Lillian_Gish,_1922.jpg. Cut."
+  },
+  {
+   "file": "1923-white-sister-tall.png",
+   "credit": "Lillian Gish in \"The White Sister\", 1923, public domain, https://commons.wikimedia.org/wiki/File:Lillian_Gish_The_White_Sister_Henry_King_1923.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1926-la-boheme-sayre-tall.png",
+   "credit": "Lillian Gish and John Gilbert in \"La Bohème\", 1926, J. Willis Sayre collection, public domain, https://commons.wikimedia.org/wiki/File:La_Boheme_(SAYRE_14876).jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1926-scarlet-letter-tall.png",
+   "credit": "Lobby card of \"The Scarlet Letter\", 1926, public domain, https://commons.wikimedia.org/wiki/File:The_Scarlet_Letter_1926_lobby_card.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1927-portrait-pacific-tall.png",
+   "credit": "Lillian Gish, about 1927: Agence Pacific, Bibliothèque nationale de France, public domain, https://commons.wikimedia.org/wiki/File:Lilian_Gish_(Pacific)_-_btv1b53188024b.jpg. Cut."
+  },
+  {
+   "file": "1983-portrait-tall.png",
+   "credit": "Lillian Gish, 1983: photo by Menerbes, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Lilian_Gish.jpg. Cut."
+  },
+  {
+   "file": "1972-warren-portrait-33-tall.png",
+   "credit": "Lillian Gish, about 1973: photo by Allan Warren, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Lilian_Gish_33_Allan_Warren.jpg. Cut."
+  },
+  {
+   "file": "1922-portrait-witzel-tall.png",
+   "credit": "Lillian Gish, 1922: photo by Albert Witzel, public domain, https://commons.wikimedia.org/wiki/File:Lillian_Gish_by_Witzel_enhanced.jpg. Cut."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: a mother's words come in on the card under her face, before anything is said about them.",
+   "turn": "from a success, to the question of what comes after it",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:1922-mary-gish-and-lillian-movie-weekly-tall.png",
+    "face": {
+     "x": 0.15,
+     "y": 0.17,
+     "w": 0.7,
+     "h": 0.3
+    },
+    "words": "Well, young lady, you've set quite a high mark for yourself. How are you going to live up to it?"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "\"Well, young lady, you've set quite a high mark for yourself. How are you going to live up to it?\"",
+     "mood": "neutral",
+     "hold": 0.6,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, to whom, and what the young lady had done.",
+   "turn": "from two unknown voices, to a mother and her famous daughter",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "lillian",
+      "kind": "photo",
+      "src": "resource:1920-portrait-loc-tall.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "poster",
+      "kind": "photo",
+      "src": "resource:1920-way-down-east-poster-tall.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "listens",
+      "kind": "photo",
+      "src": "resource:1919-portrait-sayre-tall.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "girls",
+      "kind": "photo",
+      "src": "resource:1900-gish-family-tall.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Lillian Gish",
+      "place": "bottom"
+     },
+     {
+      "id": "sisters",
+      "text": "Dorothy, Lillian and an actress",
+      "place": "bottom"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In nineteen twenty, Mary Gish said these words to her daughter Lillian. Lillian was a star of silent films.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "young lady"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lillian"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "Her newest film was a triumph. Those words were her mother's only comment.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a star of silent films"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "poster"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "listens"
+       ],
+       "at": 0.78,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "Mary was no film lover, but she knew hard work. Her husband, James, drank. Around nineteen hundred, he left her with two small girls.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "her mother's only comment"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "girls"
+       ],
+       "at": 0.56,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "sisters"
+       ],
+       "at": 0.62
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-room",
+   "title": "The home",
+   "titleIsDefault": true,
+   "context": "He left her with two small girls; how she keeps a home for them now.",
+   "turn": "from a home, to an empty floor",
+   "template": "lamp_room",
+   "data": {
+    "view": "day"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "She got up at five to work in a store.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "left her with two small girls",
+      "because": "she had to feed them alone, since he \"left her with two small girls\""
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "One day she came home, and her furniture was gone. The dealers had taken it. She had given James the money for them, but it never arrived.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "to work in a store"
+     },
+     "events": [
+      {
+       "action": "taken",
+       "targets": [],
+       "at": 0.24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-stage",
+   "title": "On the stage",
+   "titleIsDefault": true,
+   "context": "The furniture is gone although she worked; what she does next.",
+   "turn": "from an empty home, to a child who works on a stage",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:1900-lillian-child-tall.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1921-portrait-june-tall.png",
+      "from_animation": 2
+     }
+    ],
+    "light": "spot"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "So Mary went on the stage, and Lillian followed at about five years old.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "her furniture was gone",
+      "because": "a day in a store did not keep the home, since \"her furniture was gone\""
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      }
+     ]
+    },
+    {
+     "words": "Lillian later remembered this warning. \"Speak loud and clear or we'll get another little girl.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Lillian followed at about five"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s05-ice",
+   "title": "The ice",
+   "titleIsDefault": true,
+   "context": "A girl learned early that she could be replaced; what that girl does as a star.",
+   "turn": "from an idea, to a pain for life",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "snow",
+      "kind": "photo",
+      "src": "resource:1920-way-down-east-4-tall.png",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.42
+     },
+     {
+      "id": "drift",
+      "kind": "clip",
+      "src": "resource:floe.mp4",
+      "clip_start": 0,
+      "speed": 0.8
+     },
+     {
+      "id": "river",
+      "kind": "photo",
+      "src": "resource:1920-ice-floe-white-river-tall.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.6
+     },
+     {
+      "id": "hand",
+      "kind": "photo",
+      "src": "resource:1920-way-down-east-6-tall.png",
+      "move": "push_in",
+      "x": 0.35,
+      "y": 0.65
+     },
+     {
+      "id": "face",
+      "kind": "clip",
+      "src": "resource:1920-way-down-east-ice-floe-face.mp4",
+      "clip_start": 0,
+      "speed": 0.74
+     },
+     {
+      "id": "lies",
+      "kind": "clip",
+      "src": "resource:floe-lying.mp4",
+      "clip_start": 0,
+      "speed": 0.7
+     },
+     {
+      "id": "old",
+      "kind": "photo",
+      "src": "resource:1972-warren-portrait-5-tall.png",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.3
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Lillian grew up to star in that triumph, \"Way Down East\". In it, she drifts away on river ice.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "another little girl"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "snow"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "drift"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "The ice was real, and Lillian lay down on it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "on river ice"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "river"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Then she had an idea, and let her hand hang into the water. Once the camera ran, she could not take her hand out.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Lillian lay down on it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hand"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "She lay there twenty times a day, for weeks. Half a century later, she said her hand still ached in the cold.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she could not take her hand out"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lies"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "old"
+       ],
+       "at": 0.42
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-praise",
+   "title": "The praise",
+   "titleIsDefault": true,
+   "context": "Her hand ached for life; the viewer asks whether it was worth it.",
+   "turn": "from praise, to work without end",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "praised",
+      "src": "resource:1922-portrait-tall.png"
+     },
+     {
+      "id": "sister",
+      "src": "resource:1923-white-sister-tall.png"
+     },
+     {
+      "id": "boheme",
+      "src": "resource:1926-la-boheme-sayre-tall.png"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "The actor John Barrymore found her acting exquisite.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "her hand still ached"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "praised"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She went on to star in one film after another.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "her acting exquisite"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "sister"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "boheme"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07-cable",
+   "title": "The cable",
+   "titleIsDefault": true,
+   "context": "One film follows the other; then news of the mother who had asked about the high mark.",
+   "turn": "from a mother who asks, to a mother who needs her",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "spot",
+    "photos": [
+     {
+      "src": "resource:1921-orphans-sisters-tall.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1921-orphans-faces-tall.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1926-scarlet-letter-tall.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1927-portrait-pacific-tall.png",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:1928-the-wind-tall.png",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "costume",
+      "x": 0.1,
+      "y": 0.42,
+      "w": 0.65,
+      "h": 0.4,
+      "named_by": "in costume"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But in nineteen twenty-six, Lillian's sister cabled from London.",
+     "mood": "neutral",
+     "take": 47,
+     "link": {
+      "kind": "question",
+      "picksUp": "one film after another"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      }
+     ]
+    },
+    {
+     "words": "Their mother had had a stroke and might die.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Lillian's sister cabled from London"
+     },
+     "events": []
+    },
+    {
+     "words": "Lillian was still filming. The crew worked three days and nights so she could finish.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "might die"
+     },
+     "events": []
+    },
+    {
+     "words": "She left for the train in costume.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "worked three days and nights"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "costume"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Twelve days later, she reached London. Mary was alive.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "She left for the train"
+     },
+     "events": []
+    },
+    {
+     "words": "Lillian took her back to California. Mary stayed ill, with nurses in Lillian's home for years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Mary was alive"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s08-example",
+   "title": "Her example",
+   "titleIsDefault": true,
+   "context": "She kept nurses for her mother for years; the viewer asks why she did so much for her.",
+   "turn": "from what the daughter did, to what the mother had shown her",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "old",
+      "src": "resource:1983-portrait-tall.png"
+     },
+     {
+      "id": "home",
+      "src": "resource:1972-warren-portrait-33-tall.png"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "At eighty-eight, Lillian kept her mother's Bible by her bed. She told a reporter about her mother. \"I respected the example she set for us.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "nurses in Lillian's home for years"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "old"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "home"
+       ],
+       "at": 0.42
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s09-light",
+   "title": "The light",
+   "titleIsDefault": true,
+   "context": "She respected her mother's example; now which example it was, and why Mary could ask about a high mark.",
+   "turn": "from the daughter's high mark, to the mother's",
+   "template": "lamp_room",
+   "data": {
+    "view": "bed"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "As a child, Lillian sometimes woke at night. Her mother's light was on.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the example she set for us"
+     },
+     "events": [
+      {
+       "action": "wake",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Mary was sewing something for her girls.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Her mother's light was on"
+     },
+     "events": [
+      {
+       "action": "first",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "That is why Mary could ask about a high mark. She had set one herself, night after night.",
+     "mood": "neutral",
+     "hold": 2.0,
+     "link": {
+      "kind": "cause",
+      "picksUp": "sewing something for her girls",
+      "because": "she had worked by day, and at night she \"was sewing something for her girls\""
+     },
+     "events": [
+      {
+       "action": "morning",
+       "targets": [],
+       "at": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The viewer knows now what stood behind the question; it stands still once more over the opening's photo.",
+   "turn": "from the story, back to her words",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:1922-mary-gish-and-lillian-movie-weekly-tall.png",
+    "face": {
+     "x": 0.15,
+     "y": 0.17,
+     "w": 0.7,
+     "h": 0.3
+    },
+    "words": "Well, young lady, you've set quite a high mark for yourself. How are you going to live up to it?",
+    "still": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "Her words have just stood on the screen; the question turns them to the viewer.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1922-portrait-witzel-tall.png",
+    "face": {
+     "x": 0.21,
+     "y": 0.25,
+     "w": 0.58,
+     "h": 0.41
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Whose example do you try to live up to?",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  }
+ ]
+}

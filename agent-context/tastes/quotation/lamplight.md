@@ -12,7 +12,7 @@ Atmosphere: a poor, clean room of about 1900, first in pale daylight, then at ni
 
 Feeling: warmth, and respect for work that nobody saw. The viewer lies in the bed as the child, and understands what the light meant.
 
-Look: worn wallpaper, dark wood and one flowered cloth in soft grey daylight or golden lamplight. Furniture is gone one piece after the other; a small dress
+Look: worn wallpaper, old wood and one checked cloth in soft grey daylight or golden lamplight. Furniture is gone one piece after the other; a small dress
 hangs on the wall, and in the morning there are two.
 
 Themes: a mother or a father who raised children alone and worked at night for them; a grown child who lived by that example; a family that lost its
