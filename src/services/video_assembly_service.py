@@ -47,7 +47,7 @@ EDGE_BLUR = 100                                               # softens those ro
 KEEP_FILTERS_RUNNING = ["-reinit_filter", "0"]
 # a video never stops on its last word (constitution rule 36): its last picture holds, then fades to black with the sound
 # (the owner, of a video that stopped 1.8 s after its last word: "The end of the video feel like hard cut off")
-ENDING_HOLD_S = 1.5                                       # the last picture held after the last scene ends
+ENDING_HOLD_S = video_format.ENDING_HOLD_S                # the last picture held after the last scene ends
 ENDING_FADE_S = 2.0                                           # the picture fades to black over the video's last seconds, and the sound with it
 # every scene page fades its picture to black over its own last half second (`TAIL_FADE_SECONDS` in
 # renderer_web/kit/page_kit.js, which a test keeps equal to this): the held picture is the last lit frame before that

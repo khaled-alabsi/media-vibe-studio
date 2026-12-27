@@ -13,3 +13,6 @@ UNRECORDED_VIDEO_FORMAT = LANDSCAPE
 # length is never checked. The one length that is checked is the platform's own: YouTube counts a tall video as a Short
 # only under 3 minutes (`video.shortsMaxSeconds`), so a script whose narration would reach it is sent back in phase 2 and
 # phase 3 fails on a narration that does.
+
+# the last picture held after the narration's last scene (constitution rule 36), so every video is this much longer than its narration
+ENDING_HOLD_S = 1.5

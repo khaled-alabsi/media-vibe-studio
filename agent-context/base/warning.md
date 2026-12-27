@@ -75,8 +75,8 @@ when it is relevant to your work. The constitution's opening says what this file
   a map or a sign. A camera move towards one person of a group cuts the face of the one at the edge the same way: cut the
   photo tighter first, so that person is left out. A photo made taller by mirroring its own edge shows a pattern where
   there are leaves, stones or water: fill the added rows from another part of the photo, and look at them at full size.
-- A Short's narration must stay under 180 seconds: the build refuses a longer one, so a script near the limit is cut
-  before the voice is made, not after.
+- A Short's narration must stay under 178.5 seconds, since the video holds its last picture 1.5 s longer: the build refuses a longer
+  one, so a script near the limit is cut before the voice is made, not after.
 - A who-is video always has background music. A session read the owner's words against an emotional voice mood
   ("Didn't I tell you don't add any?") as "no music", removed the background music from the concept and the project,
   and the owner: "This is background music. It was always there." Never remove a video's background music unless the
@@ -115,7 +115,9 @@ when it is relevant to your work. The constitution's opening says what this file
   2.43, plus 0.9 s a line, gave its length. Work out both, and plan by the longer one. It came back a fifth time after
   rounds of fixes to a script: 363 words in 24 lines lasted 187.4 s with a recording of 5 s, and 341 words in 22 lines lasted
   178.4 s. The build now names a planned length close to the limit before it makes the voice: read that note, and cut the
-  words then.
+  words then. It came back a sixth time: 373 words in 32 lines, planned at 182 s, lasted 187.2 s, and the note in the build's log
+  stood unread. The build now refuses a plan past the limit before the voice; below it, a voice still took up to 7 s more than
+  planned. Two lines spoken as one save about 0.9 s and lose no word.
 - Jane, the draft voice, speaks slowly: a who-is Short with about 400 spoken words and a 20 s recording lasted 182.8 s
   and the build refused it only after every line was spoken. With 354 words and a 14 s recording it lasted 160 s.
   Explanations added after the owner's remarks then took it to 176 s, which the build accepts and the end logo refuses:

@@ -65,7 +65,7 @@ from utils import mood_tag_utils
 KINDS_TO_FORMAT = {"short": video_format.SHORTS, "long": video_format.LANDSCAPE}   # the studio's two kinds
 TALL_FRAME = (1080, 1920)                                     # a Short's frame, the size its scenes are drawn at
 SLUG_WORDS_CHARS = 36                                         # a scene's id keeps this many characters of its title
-SLOWER_VOICE_SECONDS = 6.0                                    # the most a finished Short's voice took over its planned length (172.5 s planned, 178.4 s spoken)
+SLOWER_VOICE_SECONDS = 7.0                                    # the most a finished Short's voice took over its planned length (170.4 s planned, 177.4 s spoken)
 WORDS_PER_SECOND = 3.1                                      # the pace the studio's animation timing uses before a voice exists
 MIN_SILENT_SECONDS = 0.5                                      # the shortest own length of an animation with no words (copy: studio/server/animation_timing_service.py)
 MAX_SILENT_SECONDS = 15.0                                     # the longest
@@ -1930,14 +1930,28 @@ def list_planned_length_notes(project: dict) -> list[str]:
     """Give me one console line when a Short's narration is planned so close to the Shorts limit that the voice may pass it, since the
     build can refuse the length only after every line is spoken. The voice is still made."""
 
-    limit_s = config.settings.video.shorts_max_seconds
+    limit_s = config.settings.video.shorts_max_seconds - video_format.ENDING_HOLD_S
     width, height = project["resolution"]
     planned_s = _estimate_narration_seconds(project)
     if width >= height or planned_s + SLOWER_VOICE_SECONDS < limit_s:
         return []
 
     return [f"  this Short's narration is planned at about {planned_s:.0f} s, and a voice has taken up to {SLOWER_VOICE_SECONDS:.0f} s more "
-            f"than planned: at {limit_s:.0f} s the build stops after every line is spoken, so cut words, lines or holds first"]
+            f"than planned: at {limit_s:.1f} s the build stops after every line is spoken, so cut words, lines or holds first"]
+
+
+def list_planned_length_refusals(project: dict) -> list[str]:
+    """Give me one sentence when a Short's narration is already planned past the Shorts limit, so the build refuses it before a line
+    is spoken."""
+
+    limit_s = config.settings.video.shorts_max_seconds - video_format.ENDING_HOLD_S
+    width, height = project["resolution"]
+    planned_s = _estimate_narration_seconds(project)
+    if width >= height or planned_s < limit_s:
+        return []
+
+    return [f"this Short's narration is planned at about {planned_s:.0f} s and must last under {limit_s:.1f} s, since the video holds its last "
+            f"picture {video_format.ENDING_HOLD_S:.1f} s longer: take words out, or join lines, since each new line adds a pause of 0.9 s"]
 
 
 def list_side_face_notes(project: dict,

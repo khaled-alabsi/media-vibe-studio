@@ -28,6 +28,16 @@ def test_a_short_planned_past_the_limit_is_named_before_the_voice_defect():
     harness.check("40 s of holds more bring it to about 182 s, and it is named", len(note_list) == 1 and "about 182 s" in note_list[0], str(note_list))
 
 
+def test_a_short_planned_past_the_limit_is_refused_before_the_voice_defect():
+    # Defect: a Short planned at 182 s was only named in the build's log, its 32 lines were spoken, and then it was refused at 187.2 s.
+    # Fix: the build refuses a Short whose plan alone passes the limit, before a line is spoken.
+    refusal_list = studio_project_service.list_planned_length_refusals(_build_project(line_count=3, hold_s=4.0))
+    harness.check("182 s planned is refused", len(refusal_list) == 1 and "about 182 s" in refusal_list[0] and "178.5 s" in refusal_list[0], str(refusal_list))
+    harness.check("175 s planned is not", studio_project_service.list_planned_length_refusals(_build_project(line_count=3, hold_s=3.3)) == [])
+    wide_project = _build_project(line_count=5, hold_s=4.0, resolution=(1920, 1080))
+    harness.check("a wide video is not", studio_project_service.list_planned_length_refusals(wide_project) == [])
+
+
 def test_a_voice_sped_up_counts_with_its_speed():
     # 33 s of holds more plan 175 s at the voice's own speed; at 1.1 the 106.5 s of words take 96.8 s, so 166 s
     is_plain_named = bool(studio_project_service.list_planned_length_notes(_build_project(line_count=3, hold_s=3.3)))

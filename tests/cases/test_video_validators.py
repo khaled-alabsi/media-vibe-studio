@@ -559,8 +559,8 @@ def test_a_short_whose_spoken_narration_reaches_the_shorts_limit_is_refused_in_p
     harness.check("the finding sends the work back to the script", "go back to phase 2" in over.findings[0].fix,
                   over.findings[0].fix)
     harness.check("it is a hard finding, never one a last attempt may keep", not over.is_acceptable)
-    harness.check("a Short of 179.9 s passes",
-                  timing_validator.validate_timing_file(_build_timing_folder(2.6, video_format="shorts", total_seconds=179.9)).ok)
+    harness.check("a Short of 178.4 s passes",
+                  timing_validator.validate_timing_file(_build_timing_folder(2.6, video_format="shorts", total_seconds=178.4)).ok)
     harness.check("a Short of exactly 180 s is not under 180 s",
                   harness.codes(timing_validator.validate_timing_file(
                       _build_timing_folder(2.6, video_format="shorts", total_seconds=180.0))) == {"TIMING_SHORTS_LENGTH"})
@@ -577,6 +577,16 @@ def test_a_short_whose_spoken_narration_reaches_the_shorts_limit_is_refused_in_p
                           _build_timing_folder(2.6, video_format="shorts", total_seconds=203.2)).ok)
     finally:
         config.settings.video = saved_video
+
+
+def test_a_short_whose_held_last_picture_passes_the_limit_is_refused_in_phase_3_defect():
+    # Defect: a narration of 179.8 s passed as a Short, though the finished video holds its last picture 1.5 s longer and lasts 181.3 s.
+    # Fix: the timing check counts the held last picture, so the narration must last under 178.5 s.
+    over = timing_validator.validate_timing_file(_build_timing_folder(2.6, video_format="shorts", total_seconds=179.8))
+    harness.check("a narration of 179.8 s is refused", harness.codes(over) == {"TIMING_SHORTS_LENGTH"}, over.render_summary())
+    harness.check("the fix names the most a narration may last", "178.5 s" in over.findings[0].fix, over.findings[0].fix)
+    at_limit = timing_validator.validate_timing_file(_build_timing_folder(2.6, video_format="shorts", total_seconds=178.5))
+    harness.check("a narration of exactly 178.5 s is refused", harness.codes(at_limit) == {"TIMING_SHORTS_LENGTH"}, at_limit.render_summary())
 
 
 def test_a_worked_steps_hold_is_not_counted_as_slow_speech_defect():
@@ -1021,7 +1031,8 @@ def test_a_shorts_script_whose_narration_would_reach_the_shorts_limit_is_refused
     narration = config.settings.narration
     chars_per_second = narration.chars_per_second["en"]
     quiet_seconds = 2 * narration.animation_gap_s + narration.tail_s + narration.lead_in_s    # 2 gaps, the tail, the opening
-    most_chars = (config.settings.video.shorts_max_seconds - quiet_seconds) * chars_per_second
+    narration_limit = config.settings.video.shorts_max_seconds - 1.5    # the finished video holds its last picture 1.5 s longer
+    most_chars = (narration_limit - quiet_seconds) * chars_per_second
     most_words = int(720 * most_chars / 3957)
     harness.check("the finding names the script's 720 words and the 180 s limit",
                   "720 words" in finding_list[0].detail and "a Short is under 180 s" in finding_list[0].detail,

@@ -153,21 +153,22 @@ def _check_shorts_length(report: ValidationReport,
     video has no agenda returns. The finding names the script's words and the most words that fit."""
 
     limit_s = config.settings.video.shorts_max_seconds
+    narration_limit_s = limit_s - video_format.ENDING_HOLD_S      # the finished video holds its last picture after the narration
     pace = narration_service.build_pace(run_input["language"])
     animation_list = [animation for scene in script["scenes"] for animation in scene.get("animations") or []]
     spoken_s = sum(_estimate_scene_seconds(animations=scene.get("animations") or [], pace=pace) for scene in script["scenes"])
     estimated_s = spoken_s + config.settings.narration.lead_in_s
-    if estimated_s < limit_s:
+    if estimated_s < narration_limit_s:
         return
     char_count = sum(len(str(animation.get("text", ""))) for animation in animation_list)
     word_count = sum(len(str(animation.get("text", "")).split()) for animation in animation_list)
     quiet_s = estimated_s - char_count / pace.chars_per_second   # the pauses between animations, the holds, the opening silence
-    max_char_count = max(0.0, limit_s - quiet_s) * pace.chars_per_second
+    max_char_count = max(0.0, narration_limit_s - quiet_s) * pace.chars_per_second
     max_word_count = int(word_count * max_char_count / max(1, char_count))
     report.add("SCRIPT_SHORTS_LENGTH", f"the script has {word_count} words, which the narrator speaks in about {estimated_s:.0f} s "
                                        f"with the opening silence; a Short is under {limit_s:.0f} s",
                fix=f"write at most {max_word_count} words in total, and fewer animations when the pauses between them take "
-                   f"much of the time, so the narration stays under {limit_s:.0f} s; cut detail, never speed the voice up")
+                   f"much of the time, so the narration stays under {narration_limit_s:.1f} s; cut detail, never speed the voice up")
 
 
 def is_narration_recorded_for_script(script: dict,

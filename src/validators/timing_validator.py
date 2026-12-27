@@ -58,11 +58,12 @@ def validate_timing_file(paths) -> ValidationReport:
     # the platform's own limit, not a wish: a tall video as long as the Shorts limit is no Short, and a voice that spoke it
     # cannot be sped up here; the script is written again shorter
     limit_s = config.settings.video.shorts_max_seconds
-    if is_spoken and video_format_service.read_format(run_input) == video_format.SHORTS and timing["totalSeconds"] >= limit_s:
-        report.add("TIMING_SHORTS_LENGTH", f"the narration of this Short lasts {timing['totalSeconds']:.1f} s; a Short is under "
-                                           f"{limit_s:.0f} s",
+    narration_limit_s = limit_s - video_format.ENDING_HOLD_S      # the finished video holds its last picture after the narration
+    if is_spoken and video_format_service.read_format(run_input) == video_format.SHORTS and timing["totalSeconds"] >= narration_limit_s:
+        report.add("TIMING_SHORTS_LENGTH", f"the narration of this Short lasts {timing['totalSeconds']:.1f} s, and the video holds its last "
+                                           f"picture {video_format.ENDING_HOLD_S:.1f} s longer; a Short is under {limit_s:.0f} s",
                    fix="go back to phase 2: write the script again with fewer words (the script's own check names the most that "
-                       f"fit), so the narration lasts under {limit_s:.0f} s; never speed the voice up")
+                       f"fit), so the narration lasts under {narration_limit_s:.1f} s; never speed the voice up")
     # the video's style names the longest it may last (a 15-minute style), which the Studio writes into the run's input
     longest_s = float(run_input.get("longestSeconds") or 0.0)
     if is_spoken and longest_s and timing["totalSeconds"] > longest_s:
