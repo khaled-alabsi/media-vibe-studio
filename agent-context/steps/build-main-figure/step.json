@@ -1,0 +1,9 @@
+{
+  "short": "the main figure alone, with real material and light",
+  "does": "Builds the main figure or thing of the world alone, until a stranger can name it at the size of a thumbnail and nothing on it looks like plastic.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["song-plan"],
+  "writes": ["main-figure"],
+  "parts": ["Main figure"]
+}

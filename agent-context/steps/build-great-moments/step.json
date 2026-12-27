@@ -1,0 +1,9 @@
+{
+  "short": "two or three changes of the whole picture in the loudest parts",
+  "does": "Builds the two or three great moments that change the whole picture, each from the first beat of a drop on.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["measured-song", "song-scene", "sound-and-light"],
+  "writes": ["great-moments"],
+  "parts": ["Great moments"]
+}

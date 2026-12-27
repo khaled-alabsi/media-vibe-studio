@@ -1,0 +1,9 @@
+{
+  "short": "the world round the figure, with a view and a light for each part of the song",
+  "does": "Builds the place round the main figure, gives each part of the song its view and its light, and keeps the figure whole in the wide and the tall video.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["song-plan", "main-figure", "figure-movement"],
+  "writes": ["song-scene"],
+  "parts": ["Place"]
+}

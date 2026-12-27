@@ -1,0 +1,9 @@
+{
+  "short": "the song's sound file, its words and its measured beats and drops",
+  "does": "Brings the song to the PC and measures its beats, kicks, loud parts and drops, as `agent-context/steps/measure-song/instruction.md` says: read it to its last line first.",
+  "runner": "tools",
+  "tools": ["read-file", "write-file"],
+  "reads": ["request"],
+  "writes": ["measured-song"],
+  "parts": ["Song"]
+}

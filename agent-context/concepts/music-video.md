@@ -1,49 +1,71 @@
 # Concept: music video
 
-Fits: a video clip for a song a music model made, carried by a singing avatar and a design around it, mixing
-avatar, video model, music model and animated design, with the singer shown at every body size.
+Fits: a video for a song a music model made, which shows the song itself: its beat, its words and its feeling. The song visualizer draws it
+as a world, a dive or a film, or a singing avatar carries it with a design around it.
 
 Every video of this concept:
 
-- Gets its song from a music model, sung in a voice that matches the singer on screen (a young woman's voice gets a
-  young woman's face), and never changes the song's audio after it is made. A song of a kind that has a song
+- Gets its song from a music model, and never changes the song's audio after it is made. A song of a kind that has a song
   blueprint (`agent-context/blueprints/`) is made by that blueprint: read it to its last line before you write
   the lyrics or the prompt.
-- Shows its singer at every body size across the clip: her face, her half body and her full body, as a talking avatar
-  or in a video model's shots of her, as its style says.
-- Never shows the avatar's face plainly for long. The main goal is to hide what makes an avatar look made by a
-  computer: each shot of her face is short, and an effect lies over its details (glass, smoke, grain, colour, light,
-  distance, a dissolve). The owner: "when we use the avatar we will try to not show the face too long and always hide
-  the detail with some nice effect to hide [the] AI feeling ... that is the main goal I think in this concept".
-- Fills the screen with effects and colour that entertain the viewer, so they watch the atmosphere, the music scene
-  and the feeling more than the avatar.
-- Moves her mouth only where the song's words are sung; wherever no words are sung, her mouth is closed, also where
-  the voice split from the song still holds sound (an echo, a hum, an instrument leaking in). The owner: "it's bad
-  when the character should not sings because there is no lyrics, but the [mouth] is moving". The song is made with
-  its score, which says where the voice rests, and the mouth is closed by the score as well as by the voice's
-  loudness.
-- Is carried by animated design rendered by the program, with the avatar in it. A video model makes only short scenes
-  that are cut into that animated video, never the whole clip and never most of it. The owner, of a clip joined from
-  fifteen video model shots: "Stop it / It is failure / So we use the model for only short scenes to be merged in
-  video". Every reviewer refuses, as `major`, a clip made wholly or mostly of video model shots.
+- Has a picture of its own that comes from the song's words, and that no other video has.
 - Cuts and moves on the song's beats and loud parts, and gives the song's drops and hits an effect of their own, so
   the clip feels live.
+- Is carried by design rendered by the program. A video model makes only short scenes
+  that are cut into that video, never the whole clip and never most of it. The owner, of a clip joined from
+  fifteen video model shots: "Stop it / It is failure / So we use the model for only short scenes to be merged in
+  video". Every reviewer refuses, as `major`, a clip made wholly or mostly of video model shots.
 - Puts every model's output in the clip only after its licence is read and allows publishing it.
 
 Styles:
 
-- `avatar-singer`: the avatar sings through scenes of effects that hide her, with fire, thunder, breaking glass and
-  her face floating through space among stars.
-- `video-model-clip`: how to make the short video model scenes the other styles cut in, with the singer's pictures
-  as the model's reference; never a whole clip on its own.
-- `avatar-design-video-mix`: the avatar, animated design and video model shots in one clip; to be done.
-- `techno`: a techno song with few words, carried by animated scenes, with short video model scenes of the singer
-  listening, dancing and banging her head cut in on the song's parts, the avatar used little.
+| Style | What the viewer sees | Take it for |
+| --- | --- | --- |
+| `sport-film` | one athlete in pictures that look like photos and in short filmed scenes, cut on the beat | workout music |
+| `fractal-dive` | one flight without a cut into a world that opens inside itself again and again | techno, psychedelic techno |
+| `3d-world` | a world built for one song, with one main figure and great moments | every other song |
+| `avatar-singer` | an avatar sings through scenes of effects that hide her: fire, thunder, breaking glass, her face floating among stars | a song whose singer shall be seen |
+| `techno` | animated scenes, with short video model scenes of the singer listening, dancing and banging her head, the avatar used little | a techno song with few words whose singer shall be seen |
+| `video-model-clip` | how to make the short video model scenes the avatar styles cut in, with the singer's pictures as the model's reference | never a whole clip on its own |
+| `avatar-design-video-mix` | the avatar, animated design and video model shots in one clip | to be done |
 
-A song's video with no singing avatar, drawn by the song visualizer of mvs-sp, follows one of three other styles
-instead: the sport film for workout music, the fractal dive for techno, the 3D world for every other song. They stand
-in `design-playbook/music-video-styles/`: read its `index.md` and the page of your style to their last lines before
-you design the picture. The points above on the singer and her mouth do not hold for them.
+Choose the style first. When the request does not ask for a singer on the screen, take one of the first three by the kind of music.
+
+## In the styles drawn by the song visualizer
+
+This holds for `sport-film`, `fractal-dive` and `3d-world`. Each has a workflow of its own: `mvs workflow --style <style>` prints its steps
+in order, each with its part of the style. Follow it step by step, and go on to the next step only when the "Go on when" line of the last
+one holds.
+
+- **Taking over a video somebody else began:** look for the first step whose "Go on when" does not hold yet, and start there.
+- **Folders:** run every command from the folder of Media Vibe Studio, unless the step names another one. The song visualizer is in
+  `~/projects/mvs-sp/song_visualizer/`.
+- **Names:** `<song>` is the song's folder name (`round-twelve`), and `<effect>` is one new word for this video's picture (`lastbell`). No
+  other video may have it, and it stays the same in every file.
+- **The PC:** a second computer with two NVIDIA cards, reached as `ssh pc`. The RTX 5060 Ti (card 0) makes pictures and films scenes, the
+  RTX 3060 (card 1) draws the videos. Read who uses it before each job. Run one model at a time on each card, and never two filmings side by
+  side: each needs about 25 GB of the PC's main memory.
+- **How a frame is made:** a page in a browser without a window draws one second of the song after the other, 30 frames for each second, and
+  ffmpeg joins them with the sound. Nothing is recorded from a screen, so no frame is lost and each one lies on the beat.
+
+## In the styles with a singer on the screen
+
+This holds for `avatar-singer`, `techno`, `video-model-clip` and `avatar-design-video-mix`.
+
+- Give the song a voice that matches the singer on screen (a young woman's voice gets a young woman's face).
+- Show the singer at every body size across the clip: her face, her half body and her full body, as a talking avatar
+  or in a video model's shots of her, as its style says.
+- Never show the avatar's face plainly for long. The main goal is to hide what makes an avatar look made by a
+  computer: each shot of her face is short, and an effect lies over its details (glass, smoke, grain, colour, light,
+  distance, a dissolve). The owner: "when we use the avatar we will try to not show the face too long and always hide
+  the detail with some nice effect to hide [the] AI feeling ... that is the main goal I think in this concept".
+- Fill the screen with effects and colour that entertain the viewer, so they watch the atmosphere, the music scene
+  and the feeling more than the avatar.
+- Move her mouth only where the song's words are sung; wherever no words are sung, her mouth is closed, also where
+  the voice split from the song still holds sound (an echo, a hum, an instrument leaking in). The owner: "it's bad
+  when the character should not sings because there is no lyrics, but the [mouth] is moving". The song is made with
+  its score, which says where the voice rests, and the mouth is closed by the score as well as by the voice's
+  loudness.
 
 The owner has not decided yet how the styles of the avatar and their tastes split: "We are not sure yet how we will do that. We
 might have different styles on the tastes."

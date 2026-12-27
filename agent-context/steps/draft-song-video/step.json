@@ -1,0 +1,9 @@
+{
+  "short": "the whole video, small, with its music, accepted by the user",
+  "does": "Draws the whole video small, checks it second by second, mends it, and shows it to the user with its music, as `agent-context/steps/draft-song-video/instruction.md` says: read it to its last line first.",
+  "runner": "tools",
+  "tools": ["read-file", "write-file"],
+  "reads": ["song-scene", "sound-and-light"],
+  "writes": ["song-draft"],
+  "parts": ["Song draft"]
+}

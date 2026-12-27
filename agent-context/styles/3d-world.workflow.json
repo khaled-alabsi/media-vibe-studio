@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {"replace": "enumerate", "with": "measure-song"},
+    {"replace": "script", "with": "find-song-idea"},
+    {"replace": "narrate", "with": "build-main-figure"},
+    {"replace": "direct", "with": "move-main-figure"},
+    {"replace": "work", "with": "build-place"},
+    {"replace": "finalize", "with": "follow-the-sound"},
+    {"add": "build-great-moments"},
+    {"add": "draft-song-video"},
+    {"add": "finish-song-video"}
+  ],
+  "reads": {
+    "draft-song-video": ["great-moments"]
+  }
+}

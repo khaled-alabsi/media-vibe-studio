@@ -1,0 +1,9 @@
+{
+  "short": "the surface, the light and the mist of the fractal",
+  "does": "Gives the forms of the fractal a surface nobody can name, light from inside, deep shadow and coloured mist, with no sand and no flicker.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["song-plan", "song-scene"],
+  "writes": ["fractal-matter"],
+  "parts": ["Fractal matter"]
+}

@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {"replace": "enumerate", "with": "measure-song"},
+    {"replace": "script", "with": "find-song-idea"},
+    {"replace": "narrate", "with": "draw-athlete"},
+    {"replace": "direct", "with": "draw-key-pictures"},
+    {"replace": "work", "with": "film-scenes"},
+    {"replace": "finalize", "with": "cut-on-beat"},
+    {"add": "follow-the-sound"},
+    {"add": "draft-song-video"},
+    {"add": "finish-song-video"}
+  ]
+}

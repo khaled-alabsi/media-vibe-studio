@@ -1,0 +1,9 @@
+{
+  "short": "the long video and the Short in full HD, checked, uploaded and written down",
+  "does": "Draws the long video and the Short in full HD, checks both, writes their texts, uploads them and writes the design down, as `agent-context/steps/finish-song-video/instruction.md` says: read it to its last line first.",
+  "runner": "tools",
+  "tools": ["read-file", "write-file"],
+  "reads": ["song-draft"],
+  "writes": ["song-video"],
+  "parts": ["Song video"]
+}

@@ -1,0 +1,9 @@
+{
+  "short": "the forms the dive falls through, and a free way for the eye",
+  "does": "Searches the forms that grow into each other through the whole song, and checks that the eye never flies into one of them and never sees a seam.",
+  "runner": "tools",
+  "tools": ["read-file", "write-file"],
+  "reads": ["measured-song", "song-plan"],
+  "writes": ["song-scene"],
+  "parts": ["Fractal world"]
+}

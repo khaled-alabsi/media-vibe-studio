@@ -9,10 +9,12 @@ made from it, both in this folder, in the same change that keeps the video.
 
 | Style | Its folder here | Example | Template |
 |---|---|---|---|
+| 3d-world | none | the design `design-playbook/burning-motorcycle-race.md` | none: each song has a world of its own |
 | app-review | none | none | none |
 | avatar-design-video-mix | none | none | none |
 | avatar-singer | `avatar-singer/` | the bottles clip, as inspiration | none, by the owner's word: each clip has its own design |
 | chalkboard-lesson | none | none | none |
+| fractal-dive | none | the design `design-playbook/endless-fractal-dive.md` | none: each song has a fractal of its own |
 | game-build | none | none | none |
 | hardware-speed-research | `hardware-speed-research/` | the Qwen Flash speed lab draft: its project and a picture of each kind of scene | none |
 | language-lesson | none | none | none |
@@ -23,6 +25,7 @@ made from it, both in this folder, in the same change that keeps the video.
 | podcast | none | none | none |
 | quotation | `quotation/` | the sample `studio/samples/keanu-reeves-quotation/`; the taste red thread: the sample `studio/samples/marie-dressler-something-for-others/`; the taste book: the sample `studio/samples/ellen-terry-happy-or-miserable/`; the taste playing cards: the sample `studio/samples/harry-houdini-one-word/`; the taste gramophone: the sample `studio/samples/harry-lauder-heart-is-breaking/`; the taste board game: the sample `studio/samples/nellie-bly-dead-and-successful/` | `quotation/template/`, `tastes/red-thread/template/`, `tastes/book/template/`, `tastes/playing-cards/template/`, `tastes/gramophone/template/` and `tastes/board-game/template/` |
 | software-explainer | none | none | none |
+| sport-film | none | the designs `design-playbook/sport-film-of-photos.md` and `design-playbook/player-in-the-empty-arena.md` | none: each song has an athlete and a place of its own |
 | techno | none | none yet: its first clip becomes it | none, by the owner's word for music videos |
 | title-fight | none | none | none |
 | video-model-clip | `video-model-clip/` | three stills, as inspiration | none, by the owner's word for music videos |

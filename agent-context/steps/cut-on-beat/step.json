@@ -1,0 +1,9 @@
+{
+  "short": "the film's plan: which picture or clip comes on which beat",
+  "does": "Writes every shot of the film and lays the shots on the song, so that steps, blows and lifts land on the beat.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["measured-song", "song-plan", "key-pictures", "filmed-scenes"],
+  "writes": ["song-scene"],
+  "parts": ["Cut on the beat"]
+}

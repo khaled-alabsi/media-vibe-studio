@@ -1,0 +1,179 @@
+# Style: sport film
+
+Fits: workout music and other songs that shall make the listener train, as a long video and a Short: a short sport film cut on the beat, with
+one athlete, one place, hard light from behind, sweat and will. It is made of generated pictures that look like photos, with short filmed
+scenes between them. Leave it for songs about love, loss or a joke, whose feeling an athlete does not carry.
+
+Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+
+This style has no template, since each song gets an athlete and a place of its own. Its examples are the designs in
+`design-playbook/index.md`, "Sport film": `design-playbook/sport-film-of-photos.md` for the pictures and their layers, and
+`design-playbook/player-in-the-empty-arena.md` for the filmed scenes.
+
+## What the viewer sees
+
+1. **One athlete, the same from the first to the last second.** Each song gets an athlete of its own: women and men, young and old.
+2. **One place at one time of day,** taken from the words of the song: a night road, an empty arena, a factory hall in a storm.
+3. **Movement on the beat:** a step, a ball or a barbell lands on the kick.
+4. **An equalizer that is a thing of the place:** lamps on the seats, the lines of the lanes, the windows of the city. Never bars laid over
+   the picture.
+5. **A new picture on every drop,** with the strongest one on its first beat.
+6. **The artist's name once,** in the last seconds, on a thing of the place.
+
+## What works
+
+- Hard warm light from behind that draws the edge of the body.
+- The eyes and the face close, then the whole body in full movement, then the athlete small in a wide place.
+- Four to eight filmed scenes of 2 to 4 seconds: a deed with a start and an end, laid on the beat.
+- The shout inside a training scene: a second take of the boxing, the run or the lift, in which the athlete shouts while going on.
+- A story in few turns: the start alone, the pain, the moment where it nearly ends, the win.
+
+## What to avoid
+
+| Never | Because |
+| --- | --- |
+| A 3D figure or a 3D place as the main thing | it reads as a game and motivates nobody |
+| Animals, jokes, cute or sad pictures | the video shall make one want to train |
+| Skin that is smooth and evenly shiny | it reads as plastic: pores, sweat and uneven skin must show |
+| A bar, a ball or a rope that goes through the body | one single frame of it breaks the film |
+| An exercise no coach would show | a pull-up has the bar before the face and the chin over it, a lift passes before the throat and ends over the head |
+| Steps that repeat one leg, jump back or swap sides | left and right come in turn, a step lasts 0.25 to 0.8 seconds |
+| A portrait that stands still for longer than 2 seconds | film the face: it breathes and stares |
+| A shout as a scene of its own in every film | it repeats from film to film and stands apart from the training |
+| Letters, brand marks or numbers on clothes | the picture models like to add them |
+
+## The film's list
+
+`internal/works/song-visualizer/sport-style/<song>.json`, below called `<list>`, holds every picture and every scene with its words, so that
+anybody can make them again. Copy the list of a finished film and change it.
+
+## Song idea
+
+1. Take the place, the hour and the story from the words of the song. Four turns are enough: alone at the start, the pain, the moment where
+   it nearly ends, the win.
+2. Choose an athlete no other film has: another age, face, hair, build and clothes. Clothes are plain old cotton with nothing printed on
+   them.
+3. Choose the thing of the place that plays the song: lamps, windows, lines on the ground.
+4. Write the film's list: the portraits, the key pictures and the scenes to film.
+5. Compare it with the designs in `design-playbook/index.md`, "Sport film". Change what a viewer has seen in another one.
+
+**Go on when** every picture and scene in the list can be traced to a line or a part of the song, and no framing comes twice in a row.
+
+## Athlete
+
+1. Draw three portraits of the same description:
+
+   ```bash
+   bash scripts/song-videos/try_picture_models.sh <list> h3-image 0 1344x768 <folder> <picture ids>
+   ```
+
+2. Look at each one at full size. Keep the one a stranger would call a photo of a real, strong person, with pores, sweat and uneven skin.
+3. Save it as `hero.png` in the list's `ref_dir`. Every other picture of the athlete gets it as `ref`, and its words begin with
+   "The woman in <Picture 1> is <Subject 1>".
+
+**Go on when** the portrait resembles no known person and shows no letters, no brand mark and no jewellery.
+
+## Key pictures
+
+1. Draw the start picture of each scene, with the command that drew the portrait. Take the moment with the most energy: the ball raised, the
+   bar above the head.
+2. Draw a tall picture of the same moment when the middle of the wide one cuts off the hands, the bar or the head.
+3. Draw each place with nobody in it, and once more with its lamps lit. The film shows the lit picture only where the sound reaches:
+
+   ```bash
+   .venv/bin/mvs draw <list> --only <picture ids> --size 1344x768
+   ```
+
+4. Look at every picture at full size: the same person, two arms, two legs, five fingers on each hand, nothing that passes through the body,
+   no letters, no stranger in the background. Compare each exercise with how a coach shows it, at its lowest and its highest point.
+5. Send the portrait and the key pictures to the user, and wait for the answer. A picture is drawn again in about a minute, and a filmed
+   scene costs about seven.
+
+**Go on when** the user accepts the pictures.
+
+## Filmed scenes
+
+1. Write each scene into the list's `scenes`: its start picture, the seconds, a seed, and one deed with a start and an end ("she slams both
+   ropes down"). Say how fast it goes, what stays still, and that nothing new comes into the picture.
+2. Give every film a run or an exercise from the front, one from behind or from the side, a face that breathes and stares, and the shout as
+   a second take of a training scene.
+3. Film a lift, a jump or a stand up from its highest point downwards. The film plays it backwards later.
+4. Write one line for each scene into `internal/works/song-visualizer/scenes-to-film.txt` (`<song> <scene id>`), and start the filming in
+   the background, never two at once:
+
+   ```bash
+   .venv/bin/python -u scripts/song-videos/film_listed_scenes.py --card 0
+   ```
+
+   A scene whose light flashes is filmed again with another seed, three times at most.
+5. Lay every third frame of each clip on one sheet and look at it, then look at six frames at full size. Write down the seconds that are
+   right. Refuse steps that repeat one leg, a bar that jumps behind the head, fingers that melt, colours that turn, a mark on the clothes.
+6. Pack the clips that are right:
+
+   ```bash
+   .venv/bin/python scripts/song-videos/pack_moving_scenes.py <list> <scene ids>
+   ```
+
+`design-playbook/player-in-the-empty-arena.md`, "Making the moving scenes", says how to paint out a mark or darken a stranger.
+
+**Go on when** each scene has at least 2 seconds without a fault, and `python3 scripts/song-videos/find_light_jumps.py <clips>` calls those
+seconds steady.
+
+## Cut on the beat
+
+1. Pack the places: `.venv/bin/python scripts/song-videos/pack_sport_pictures.py <list> pack`.
+2. Copy `scenes/heartropes.js` of the song visualizer to `scenes/<effect>.js`. Its first part names every shot, its second part lays the
+   shots on the song.
+3. Lay every hit on a beat with `play`: a path of pairs of a beat and a second of the clip. A foot, a fist or a bar lands on the kick.
+4. Change the shot every 4 beats in loud parts and every 8 in quiet ones. Every drop starts a new shot, and the strongest one comes first.
+5. Give each shot a view for the wide video and one for the tall video. Set `isTopHeld: true` where a head or a fist nearly touches the
+   upper edge.
+6. Test the plan: `node scripts/song-videos/check_film_plan.mjs ~/projects/mvs-sp <effect>`.
+
+**Go on when** the test prints `RIGHT`.
+
+## Sound and light
+
+1. Let the thing you chose for the equalizer play the song: each lamp or window lights up as far as its own sound is loud.
+2. Lay dust, sweat, smoke, rain or sparks over the picture, stronger in the loud parts. Let the light flare on the kick.
+3. Keep the two or three biggest moments (a storm, a wall of light) for the loudest parts.
+4. Show the artist's name once, in the last seconds, on a thing of the place.
+5. Draw stills of every shot, wide and tall, at most 40 in one call. Copy `stills.mjs` and its page from another film's folder in `temp/` of
+   `mvs-sp`:
+
+   ```bash
+   bash scripts/song-videos/draw_stills_on_pc.sh <effect> <song> stills.mjs --features <song> --stills 5,20,40 --size 1920x1080 --card 3060
+   ```
+
+**Go on when** no still cuts through a head, a hand or a foot in either shape, and the thing of the place clearly shows how loud the song is.
+
+## Song draft
+
+- Lay 10 frames a second of every run, blow and lift side by side. Left and right step in turn, no frame jumps back, and nothing passes
+  through the body.
+- Look at the highest and the lowest point of each exercise at full size.
+
+## Song video
+
+- **Before the drawing:** enlarge the places and pack them again:
+
+  ```bash
+  bash scripts/song-videos/enlarge_sport_pictures.sh <list> "RTX 3060"
+  .venv/bin/python scripts/song-videos/pack_sport_pictures.py <list> pack
+  ```
+
+- **Texts:** write the film's own words into `internal/works/song-visualizer/sport-film-texts.json`, and
+  `.venv/bin/python scripts/song-videos/write_sport_film_texts.py <song>` makes the three upload texts from them.
+- **Label:** the video goes up with the label for AI-generated content on every channel, since its people look real. The upload scripts
+  switch it on: read "the label for AI-generated content: on" in the output.
+
+## How long it takes
+
+| Work | Time |
+| --- | --- |
+| One picture of the athlete with MiniMax H3-Image | 43 to 84 seconds on the RTX 5060 Ti |
+| One filmed scene | about 7 minutes on the RTX 5060 Ti |
+| One whole draft | about 6 minutes on the RTX 3060 |
+| One video in full HD | 4 to 5 minutes on the RTX 3060, with nothing else on the card |
+
+While one film waits for the user's answer, make the pictures of the next one.

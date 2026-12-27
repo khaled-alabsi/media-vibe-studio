@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {"replace": "enumerate", "with": "measure-song"},
+    {"replace": "script", "with": "find-song-idea"},
+    {"replace": "narrate", "with": "find-fractal-world"},
+    {"replace": "direct", "with": "build-fractal-matter"},
+    {"replace": "work", "with": "follow-the-sound"},
+    {"replace": "finalize", "with": "build-great-moments"},
+    {"add": "draft-song-video"},
+    {"add": "finish-song-video"}
+  ],
+  "reads": {
+    "follow-the-sound": ["fractal-matter"],
+    "draft-song-video": ["great-moments"]
+  }
+}

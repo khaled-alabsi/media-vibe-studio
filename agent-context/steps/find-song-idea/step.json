@@ -1,0 +1,9 @@
+{
+  "short": "what one sees, taken from the words of the song, and like no other video",
+  "does": "Finds the picture of the song in its words, compares it with every design that exists, and plans what one sees in each part of the song.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["measured-song"],
+  "writes": ["song-plan"],
+  "parts": ["Song idea"]
+}

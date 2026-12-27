@@ -1,0 +1,9 @@
+{
+  "short": "one portrait that every other picture of the athlete is drawn from",
+  "does": "Draws three portraits of the athlete, judges their skin at full size, and keeps one as the reference of every other picture.",
+  "runner": "tools",
+  "tools": ["picture-model", "read-file", "write-file"],
+  "reads": ["song-plan"],
+  "writes": ["athlete"],
+  "parts": ["Athlete"]
+}

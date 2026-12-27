@@ -1,0 +1,9 @@
+{
+  "short": "steps, blows and flight that look as they do in life",
+  "does": "Makes everything that walks, flies or strikes move as it does in life: weight in each blow, feet on the ground, the head first.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["measured-song", "main-figure"],
+  "writes": ["figure-movement"],
+  "parts": ["Movement"]
+}

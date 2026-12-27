@@ -1,0 +1,9 @@
+{
+  "short": "short clips a video model films from the key pictures, each looked at frame by frame",
+  "does": "Writes one deed for each scene, has the video model film it from its key picture, and keeps only the seconds without a fault.",
+  "runner": "tools",
+  "tools": ["read-file", "write-file"],
+  "reads": ["song-plan", "key-pictures"],
+  "writes": ["filmed-scenes"],
+  "parts": ["Filmed scenes"]
+}

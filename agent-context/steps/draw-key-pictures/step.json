@@ -1,0 +1,9 @@
+{
+  "short": "the start picture of each scene and the empty places, accepted by the user",
+  "does": "Draws the picture each filmed scene starts from and each place with nobody in it, checks every one at full size, and shows them to the user before anything is filmed.",
+  "runner": "tools",
+  "tools": ["picture-model", "read-file", "write-file"],
+  "reads": ["song-plan", "athlete"],
+  "writes": ["key-pictures"],
+  "parts": ["Key pictures"]
+}

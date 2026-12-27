@@ -1,0 +1,9 @@
+{
+  "short": "the equalizer in the picture, and what each kick and each pitch moves",
+  "does": "Ties the picture to the song: a thing of the picture shows how loud each pitch is, and the light and the movement follow the beat.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["measured-song", "song-scene"],
+  "writes": ["sound-and-light"],
+  "parts": ["Sound and light"]
+}
