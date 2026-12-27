@@ -51,6 +51,13 @@ In a slow shot each frame fades into the next one, which keeps it from stutterin
 return mix(texture2D(film, findInSheet(cell, p)).rgb, texture2D(nextFilm, findInSheet(nextCell, p)).rgb, between);
 ```
 
+Fast camera moves are smeared by drawing several moments into one frame of the video. The clip must show the same picture in
+all of them, taken by the time at which the frame begins, or the runner has two faces laid over each other:
+
+```js
+const filmTime = Math.max(now.frameTime ?? t, cut.from), passed = findBeatShare(beatList, filmTime) - fromBeat;
+```
+
 Two shots from `scenes/anvilhall.js`. The hammer hits on the second beat, and the lift is the sinking bar played backwards.
 
 ```js
@@ -88,5 +95,6 @@ pull:  {scene: "h3-pull", play: {path: [[0, 4.1], [2, 0.4], [2.6, 0.2], [4, 4.1]
 - [Player in the empty arena](../player-in-the-empty-arena.md): the ball hits the floor
 - [Lifter in the thunderstorm](../lifter-in-the-thunderstorm.md): the barbell crashes
 - [Strongman before the furnaces](../strongman-before-the-furnaces.md): the lift and the hammer
-- [Last lap on the red track](../last-lap-on-the-red-track.md) and
-  [runner beside the night train](../runner-beside-the-night-train.md): the steps
+- [Last lap on the red track](../last-lap-on-the-red-track.md),
+  [runner beside the night train](../runner-beside-the-night-train.md) and
+  [runner through the rain tunnel](../runner-through-the-rain-tunnel.md): the steps

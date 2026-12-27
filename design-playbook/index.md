@@ -29,6 +29,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Rope waves in the hall of light](rope-waves-in-the-hall-of-light.md) | A woman beats heavy ropes into waves, and frames of light turn red like a beating heart | Heartbeat One Eighty |
 | [Runner beside the night train](runner-beside-the-night-train.md) | A man in a wool coat runs home beside the tracks, whose lamps and train windows play the song | Last Train Gone |
 | [Strongman before the furnaces](strongman-before-the-furnaces.md) | A giant strongman lifts and swings a sledgehammer at night, and a wall of furnaces burns as high as each sound is loud | Iron Prayer |
+| [Runner through the rain tunnel](runner-through-the-rain-tunnel.md) | The last runner of a long race runs through rain and a round tunnel, whose rings of lamps play the song | Too Late to Quit |
 | [Giant athlete before fire](giant-athlete-before-fire.md) | A giant hooded athlete who breathes before a wall of fire whose flames play the song, and whose eyes turn red on the drop | Ghost in the Gym |
 
 #### Fractal dive
