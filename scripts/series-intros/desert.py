@@ -2,8 +2,8 @@
 
     Blender -b -P desert.py -- <textures folder> <out folder> <frame,frame,...>     desert-<frame>.png
 
-The gate is an upright round ring of our own design: rim segments of dark weathered stone between two metal bands, plain
-bar marks, a low stone base, and a calm rippling sheet of blue-white light inside. The sand and rock surfaces are laid by
+The gate is our own build of an upright round ring, within the lists of `styles/stargate.md`, "The gate": rough
+weathered stone blocks, two thin dull metal hoops, no signs of any kind, a low irregular base and a soft lit mist inside.The sand and rock surfaces are laid by
 the helpers of `../stargate-doorway/render_door.py`; the ring, the ground's shape, the sky that lights it and every lamp
 are this file's own, so a change to that style's scenes does not change this intro. Nobody stands in this desert, sand is
 blown against the ring's base, the sheet's light reaches through the air and dust onto the sand, and the name rises out
@@ -35,7 +35,7 @@ DRIFT_HIGH, DRIFT_WIDE = 0.5, 0.85                          # metres: the sand b
 BEAM_WATTS = 5200                                           # the light from the ring onto the sand
 FAR_WATTS = 1800                                         # a soft fill on the ground behind the ring, set by looking
 RING_OUT, RING_IN, RING_MIDDLE_HIGH = 4.0, 3.15, 3.65       # metres: taller than three people, its foot under the sand
-RING_SEGMENTS = 26
+RING_BLOCKS = 12                                            # the gate's list in styles/stargate.md: 10 to 14
 BASE_HALF = 2.6                                             # metres from the middle to each end of the low base
 SAND_TILE, STONE_TILE = 1.7, 1.6                            # metres one picture of the texture covers
 NEAR_STEP = 0.018                                           # metres between the points of the near sand
@@ -92,38 +92,44 @@ def add_arc(name, inner, outer, start, end, deep, material):
                  for step in range(steps) for side in range(4)]
     face_list += [(3, 2, 1, 0), tuple(range(4 * steps, 4 * steps + 4))]
 
-    return parts.add_solid(name, point_list, face_list, material, 0.035)
+    return parts.add_solid(name, point_list, face_list, material, 0.04)
+
+
+def wear_stone(thing):
+    """Break a smooth block into rough stone: finer faces, pushed in and out by two sizes of noise."""
+    fine = thing.modifiers.new("fine", "SUBSURF")
+    fine.subdivision_type, fine.levels, fine.render_levels = "SIMPLE", 4, 4
+    for scale, strength in ((0.6, 0.11), (0.14, 0.04)):
+        noise = bpy.data.textures.new("wear", "CLOUDS")
+        noise.noise_scale, noise.noise_depth = scale, 4
+        push = thing.modifiers.new("worn", "DISPLACE")
+        push.texture, push.strength, push.mid_level, push.texture_coords = noise, strength, 0.5, "GLOBAL"
 
 
 def add_ring(textures):
-    """The ring's rim, its two metal bands, a few plain bars on each segment and the low stone base."""
-    stone = render_door.make_textured("rock", textures, "rock_face_03", STONE_TILE, (0.40, 0.38, 0.36), 0.9, True)
-    metal = parts.make_surface("ring metal", (0.17, 0.18, 0.20), 0.85, 0.42, grime=0.6, bump=0.35, grain=30)
+    """The ring of rough stone blocks of uneven width, its two thin dull metal hoops and the low irregular base."""
+    stone = render_door.make_textured("rock", textures, "rock_face_03", STONE_TILE, (0.46, 0.41, 0.35), 0.9, True)
+    metal = parts.make_surface("ring metal", (0.10, 0.085, 0.07), 0.7, 0.6, grime=0.75, bump=0.6, grain=25)
     chance = random.Random(23)
-    share = 2 * math.pi / RING_SEGMENTS
-    for number in range(RING_SEGMENTS):
-        start = number * share
-        add_arc("segment", 3.38, 3.84, start + 0.006, start + share - 0.006, 0.62, stone)
-        add_arc("outer band", 3.84, RING_OUT, start, start + share, 0.76, metal)
-        add_arc("inner band", RING_IN, 3.38, start, start + share, 0.72, metal)
-        # short straight bars, along the rim or across it: our own marks, no sign of any writing
-        along = chance.random() < 0.5
-        count = chance.randint(1, 3)
-        for bar in range(count):
-            angle = start + share / 2 + (0 if along else (bar - (count - 1) / 2) * 0.035)
-            radius = 3.61 + ((bar - (count - 1) / 2) * 0.11 if along else 0)
-            thing = parts.add_box((radius * math.cos(angle), parts.DOOR_AWAY - 0.32, RING_MIDDLE_HIGH + radius * math.sin(angle)),
-                                  (0.05, 0.04, 0.24), metal, 0.008)
-            thing.rotation_euler = (0, math.pi / 2 - angle + (math.pi / 2 if along else 0), 0)
+    width_list = [chance.uniform(0.7, 1.35) for _ in range(RING_BLOCKS)]
+    start = 0.4
+    for width in width_list:
+        end = start + 2 * math.pi * width / sum(width_list)
+        outer = RING_OUT - chance.uniform(0.0, 0.14)                       # no two blocks were hewn alike
+        wear_stone(add_arc("block", RING_IN + 0.1, outer, start + 0.007, end - 0.007, chance.uniform(0.66, 0.76), stone))
+        start = end
+    add_arc("inner hoop", RING_IN, RING_IN + 0.11, 0.0, 2 * math.pi, 0.56, metal)
+    add_arc("outer hoop", RING_OUT - 0.3, RING_OUT - 0.22, 0.0, 2 * math.pi, 0.86, metal)
 
-    parts.rough_block((0, parts.DOOR_AWAY, -0.1), (BASE_HALF * 2 + 0.8, 2.6, 0.55), stone, chance)
-    for side in (-1, 1):
-        parts.rough_block((side * (BASE_HALF - 0.15), parts.DOOR_AWAY, 0.36), (1.15, 1.7, 0.55), stone, chance)
+    for aside, high, size in ((-1.7, -0.12, (2.3, 2.5, 0.55)), (0.4, -0.16, (2.2, 2.7, 0.5)), (2.1, -0.08, (1.7, 2.2, 0.6)),
+                              (-BASE_HALF, 0.34, (1.0, 1.6, 0.5)), (-1.7, 0.2, (0.9, 1.5, 0.35)),
+                              (BASE_HALF - 0.1, 0.4, (1.25, 1.7, 0.6)), (1.55, 0.16, (0.7, 1.4, 0.3))):
+        parts.rough_block((aside, parts.DOOR_AWAY + chance.uniform(-0.1, 0.1), high), size, stone, chance)
 
 
-def add_water():
-    """The sheet of light in the ring: white in the middle, pale blue at the rim, with slow uneven ripples."""
-    material = bpy.data.materials.new("water")
+def add_mist():
+    """The light in the ring, like lit mist: mostly white, pale blue only near the stone, drifting slowly."""
+    material = bpy.data.materials.new("mist")
     material.use_nodes = True
     nodes, links = material.node_tree.nodes, material.node_tree.links
     shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
@@ -148,32 +154,33 @@ def add_water():
     length = nodes.new("ShaderNodeVectorMath")
     length.operation = "LENGTH"
     links.new(off_middle.outputs[0], length.inputs[0])
-    phase = nodes.new("ShaderNodeValue")
-    phase.name = "phase"
-    wobble = nodes.new("ShaderNodeTexNoise")
-    wobble.noise_dimensions = "4D"
-    wobble.inputs["Scale"].default_value = 0.9
-    wobble.inputs["Detail"].default_value = 2.0
-    links.new(where.outputs["Position"], wobble.inputs["Vector"])
-    links.new(work("MULTIPLY", phase.outputs[0], 0.08), wobble.inputs["W"])
-    bent = work("ADD", length.outputs["Value"], work("MULTIPLY", wobble.outputs["Fac"], 1.1))
-    ripple = work("SINE", work("SUBTRACT", work("MULTIPLY", bent, 8.0), phase.outputs[0]))
-    reach = work("ADD", work("DIVIDE", length.outputs["Value"], RING_IN), work("MULTIPLY", ripple, 0.09))
-    reach = work("ADD", reach, work("MULTIPLY", work("SUBTRACT", wobble.outputs["Fac"], 0.5), 0.9))
+    drift = nodes.new("ShaderNodeValue")
+    cloud = nodes.new("ShaderNodeTexNoise")
+    cloud.noise_dimensions = "4D"
+    cloud.inputs["Scale"].default_value = 0.55
+    cloud.inputs["Detail"].default_value = 5.0
+    cloud.inputs["Roughness"].default_value = 0.62
+    links.new(where.outputs["Position"], cloud.inputs["Vector"])
+    links.new(drift.outputs[0], cloud.inputs["W"])
+    reach = work("ADD", work("DIVIDE", length.outputs["Value"], RING_IN),
+                 work("MULTIPLY", work("SUBTRACT", cloud.outputs["Fac"], 0.5), 0.5))
     ramp = nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.interpolation = "EASE"
     links.new(reach, ramp.inputs["Fac"])
-    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.0, (1.0, 1.0, 1.0, 1)
-    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 1.0, (0.06, 0.14, 0.34, 1)
-    ramp.color_ramp.elements.new(0.36).color = (0.55, 0.72, 1.0, 1)
-    ramp.color_ramp.elements.new(0.68).color = (0.17, 0.34, 0.68, 1)
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.45, (0.96, 0.98, 1.0, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 1.05, (0.30, 0.45, 0.72, 1)
+    ramp.color_ramp.elements.new(0.82).color = (0.66, 0.77, 0.96, 1)
     links.new(ramp.outputs["Color"], shader.inputs["Emission Color"])
-    shader.inputs["Emission Strength"].default_value = 3.0
+    thickness = nodes.new("ShaderNodeMapRange")                            # thicker and thinner patches of the mist
+    thickness.inputs["From Min"].default_value, thickness.inputs["From Max"].default_value = 0.35, 0.68
+    thickness.inputs["To Min"].default_value, thickness.inputs["To Max"].default_value = 0.8, 2.3
+    links.new(cloud.outputs["Fac"], thickness.inputs["Value"])
+    links.new(thickness.outputs["Result"], shader.inputs["Emission Strength"])
     point_list = [(RING_IN * math.cos(2 * math.pi * step / 128), parts.DOOR_AWAY, RING_MIDDLE_HIGH + RING_IN * math.sin(2 * math.pi * step / 128))
                   for step in range(128)]
-    parts.add_solid("sheet", point_list, [tuple(range(128))], material)
+    parts.add_solid("mist", point_list, [tuple(range(128))], material)
 
-    return phase
+    return drift
 
 
 def build_desert(textures):
@@ -269,7 +276,7 @@ def main():
     textures, out, frames = sys.argv[sys.argv.index("--") + 1:]
     textures, out = Path(textures).resolve(), Path(out).resolve()
     scene = build_desert(textures)
-    phase = add_water()
+    drift = add_mist()
     before = set(scene.collection.objects)                  # the sheet's light reaches forward, so it makes a path
     parts.add_area((0, parts.DOOR_AWAY - 0.6, RING_MIDDLE_HIGH), (0, 9.0, 0.0), BEAM_WATTS, (0.82, 0.90, 1.0), 4.0, 4.0)
     lamp = next(iter(set(scene.collection.objects) - before))
@@ -306,7 +313,7 @@ def main():
     scene.render.use_persistent_data = True
     for frame in [int(value) for value in frames.split(",")]:
         seconds = frame / FPS
-        phase.outputs[0].default_value = seconds * 4.0               # the ripples run slowly outwards
+        drift.outputs[0].default_value = seconds * 0.22              # the mist changes slowly, in place
         short = (1 - min(1.0, seconds / FLIGHT_SECONDS)) ** 2.2              # how much of the flight is left
         camera.location = (0, -FLIGHT_BACK * short, rest_height - FLIGHT_LOW * short)
         beam.energy = BEAM_WATTS *(0.45 + 0.55 * ease((seconds - 0.2) / 1.6))
