@@ -27,6 +27,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Boxer between burning ropes](boxer-between-burning-ropes.md) | A boxer of forty-five in the twelfth round, between ropes that glow red as far as each sound is loud | Round Twelve |
 | [Rope waves in the hall of light](rope-waves-in-the-hall-of-light.md) | A woman beats heavy ropes into waves, and frames of light turn red like a beating heart | Heartbeat One Eighty |
 | [Runner beside the night train](runner-beside-the-night-train.md) | A man in a wool coat runs home beside the tracks, whose lamps and train windows play the song | Last Train Gone |
+| [Strongman before the furnaces](strongman-before-the-furnaces.md) | A giant strongman lifts and swings a sledgehammer at night, and a wall of furnaces burns as high as each sound is loud | Iron Prayer |
 | [Giant athlete before fire](giant-athlete-before-fire.md) | A giant hooded athlete who breathes before a wall of fire whose flames play the song, and whose eyes turn red on the drop | Ghost in the Gym |
 
 #### Fractal dive
