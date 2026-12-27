@@ -40,7 +40,13 @@ NAMELESS_WORDS = frozenset(
     "man marine medic medical member minister mother father nurse officer old operator orderly pilot police prime "
     "priest prior prisoner private queen replicator reporter room scientist security sergeant sf soldier son daughter "
     "student sub system lord tau team tech technician the of tok ra tokra tollan unas villager waiter warrior woman "
-    "wraith young abydonian athosian serpent horus red human form doc officers man".split()
+    "wraith young abydonian athosian serpent horus red human form doc officers "
+    "msgt tsgt ssgt smsgt cmsgt sra capt cpl col maj lt sgt gen cmdr adm cpt colonel captain major sergeant master senior "
+    "staff technical petty sg sgc nid usaf s c f big old screaming bar weapons weapon room security military force forces "
+    "special med crew guardsman bodyguard driver attendant prisoner player slave monk zombie sheriff waitress director "
+    "chancellor counselor committee rebel russian kelownan tagrean alteran alliance lucian ori university professor "
+    "ambassador second wife guy bodyguards lady person crowd voice worker shopkeeper patient shaman elder number one two "
+    "three four st nd rd th yrs year".split()
 )
 
 
