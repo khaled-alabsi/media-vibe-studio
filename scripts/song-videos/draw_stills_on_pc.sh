@@ -16,6 +16,9 @@ cd "$repo" || exit 1
 
 # 1. Copy what the effect's page loads; a kit file of its own starts with the effect's name, and the kits `foldworld` and `sportfilm` serve many effects
 ssh -n pc "if not exist $pc_dir\\temp\\$effect mkdir $pc_dir\\temp\\$effect" >/dev/null
+shared=~/projects/media-vibe-studio/scripts/song-videos/effect-stills      # the still page most effects use: an effect with none of its own gets it
+mkdir -p "temp/$effect"
+for file in stills.mjs page.html; do [ -f "temp/$effect/$file" ] || cp "$shared/$file" "temp/$effect/" || exit 1; done
 own_files=()
 while IFS= read -r file; do own_files+=("$file"); done < <(find "temp/$effect" -maxdepth 1 -type f \( -name '*.mjs' -o -name '*.js' -o -name '*.html' \) ! -name '*.built.html')
 scp -q "${own_files[@]}" "$pc_copy/temp/$effect/" || exit 1

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>icefern stills</title>
+<!--IMPORT MAP-->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import {Song, buildRandom} from "../../song_visualizer/kit/song.js";
+
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance"});
+renderer.setPixelRatio(1);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.NeutralToneMapping;
+document.body.prepend(renderer.domElement);
+const blend = Object.assign(document.createElement("canvas"), {width: window.innerWidth, height: window.innerHeight}).getContext("2d");
+blend.canvas.style.cssText = "position:fixed;left:0;top:0;display:none";
+document.body.append(blend.canvas);
+
+let scene;
+window.visualizer = {
+  async load(features, seed, only) {
+    const song = new Song(features);
+    // the same numbers the video's own page gives the scene
+    const effect = location.pathname.split("/").at(-2);         // this page lies in temp/<effect>/
+    const random = buildRandom(seed * 7 + effect.length);
+    const study = only ? (await import(`./${only}.js`)).default : null;
+    const build = Object.values(await import(`../../song_visualizer/scenes/${effect}.js`)).find((one) => typeof one === "function");
+    scene = await build({renderer, song, random, study});
+    this.song = song;
+  },
+  draw(t) { blend.canvas.style.display = "none"; scene.draw(t, this.song.at(t)); },
+  drawSmeared(t, open, count) {
+    blend.canvas.style.display = "block";
+    for (let number = 0; number < count; number += 1) {
+      scene.draw(t + (open * number) / count, this.song.at(t));
+      blend.globalAlpha = 1 / (number + 1);
+      blend.drawImage(renderer.domElement, 0, 0);
+    }
+  },
+  time(t) {
+    const from = performance.now();
+    scene.draw(t, this.song.at(t));
+    const gl = renderer.getContext();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    return performance.now() - from;
+  },
+  facts() { return scene.facts(); },
+};
+</script>
+</body>
+</html>
