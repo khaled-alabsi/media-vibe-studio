@@ -1036,7 +1036,9 @@ never correct a row from a later sentence.
 **2. Ask five questions of every line**, from the spoken words before it alone. Each `no` is one fault:
 
 - `thrown fact`: does the story need this line? Take it out, or swap it with its neighbour: when nothing breaks, it is thrown in.
-  Three lines in a row that each only add what happened next are thrown in too, however true.
+  Three lines in a row that each only add what happened next are thrown in too, however true. A detail that lets you see a moment, or
+  like or fear for somebody, has its job when the next line goes on from it. ❌ "She had a gift, he wrote." The next line speaks of a
+  contract. ✅ "She made each pupil feel loved the most, he wrote. And it was him she asked to come along."
 - `jump`: does it answer what you asked after the line before, or turn away from it for a reason you heard? A year, a name or
   "then" leads nowhere. Listen hardest at each change of scene.
 - `no cause`: do the words say why this happened, and later what came of it? For each "so" and "because", say who did the second
