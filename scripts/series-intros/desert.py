@@ -50,9 +50,9 @@ TURN_LIST = [(0.10, 0.60), (0.80, 1.30), (1.50, 2.00)]      # seconds from and t
 TURN_LEAST_DEGREES = 40                                     # no turn is shorter than this
 FILL_FROM_SECONDS, FILL_SECONDS = 2.05, 0.6                 # the mist brightens after the third stop
 MARK_HALF = 0.4                                             # metres: half a mark's height and width, about half a block
-MARK_WIDE, MARK_DEEP = 0.11, 0.18                           # metres: how wide and how deep one chisel cut is
-MARK_COLOUR, MARK_GLOW, MARK_LIGHT_WATTS, BASE_LIGHT_WATTS = (1.0, 0.74, 0.45), 7.0, 35, 160      # warm white
-MARK_WALL_SHARE = 0.12                                      # how much of the glow the walls of a cut give
+MARK_WIDE, MARK_DEEP = 0.085, 0.18                          # metres: how wide and how deep one chisel cut is
+MARK_COLOUR, MARK_GLOW, MARK_LIGHT_WATTS, BASE_LIGHT_WATTS = (1.0, 0.74, 0.45), 3.5, 12, 160      # warm white
+MARK_WALL_SHARE = 0.04                                      # how much of the glow the walls of a cut give
 MARK_POOL_WATTS = 140                                       # the light a lit mark throws down onto the sand
 MIST_COLOUR_LIST = [(0.45, (0.96, 0.98, 1.0, 1)), (0.82, (0.70, 0.80, 0.97, 1)), (1.05, (0.36, 0.50, 0.76, 1))]
 MIST_STRENGTH = (1.1, 1.8)                                  # of its thinner and its thicker patches
@@ -66,16 +66,17 @@ def draw_arc(middle_x, middle_y, radius, from_degrees, to_degrees):
     return [(middle_x + radius * math.cos(angle), middle_y + radius * math.sin(angle)) for angle in angle_list]
 
 
-# mason's marks of our own, each of three or more parts, so that none reads as a letter or a figure however the ring has
-# turned it; no wedge, no dot
+# mason's marks of our own: separate cuts that never touch, cross or point at one middle, of uneven lengths and slants, so
+# that none forms a letter, a digit, a star, a cross, a crescent or any other known sign, however the ring has turned or
+# mirrored it
 MARK_SHAPE_LIST = [
-    [draw_arc(0.0, 0.55, 0.8, 205, 335), [(-0.25, 0.3), (-0.25, -0.75)], [(0.25, 0.3), (0.25, -0.75)]],
-    [draw_arc(-0.85, 0.0, 0.6, -55, 55), draw_arc(0.85, 0.0, 0.6, 125, 235), [(-0.8, 0.0), (0.8, 0.0)]],
-    [draw_arc(0.0, -0.25, 0.3, 0, 360), draw_arc(0.0, -0.25, 0.75, 35, 145), [(0.3, -0.25), (0.8, -0.25)]],
-    [draw_arc(0.0, -0.1, 0.75, 25, 155), draw_arc(0.0, 0.1, 0.75, 205, 335), [(-0.4, -0.4), (0.4, 0.4)]],
-    [draw_arc(0.0, 0.0, 0.75, 0, 180), draw_arc(0.0, -0.3, 0.22, 0, 360), [(-0.75, 0.0), (-0.75, -0.65)], [(0.75, 0.0), (0.75, -0.65)]],
-    [draw_arc(-0.3, 0.3, 0.38, 0, 360), [(0.0, 0.05), (0.7, -0.6)], [(0.2, 0.5), (0.75, 0.0)], [(-0.55, -0.15), (0.0, -0.75)]],
-    [draw_arc(0.0, 0.0, 0.3, 0, 360), [(-0.75, 0.75), (-0.3, 0.3)], [(0.75, 0.75), (0.3, 0.3)], [(0.0, -0.4), (0.0, -0.85)]],
+    [[(-0.75, -0.35), (0.05, 0.75)], [(0.0, -0.75), (0.7, 0.15)], [(-0.8, 0.45), (-0.55, 0.8)]],
+    [draw_arc(0.9, 0.1, 1.6, 155, 200), [(-0.05, 0.75), (0.7, 0.6)], [(0.05, -0.05), (0.75, -0.7)]],
+    [[(-0.8, 0.6), (0.1, 0.8)], [(-0.55, -0.15), (0.35, 0.3)], [(-0.05, -0.8), (0.75, -0.25)]],
+    [[(-0.75, -0.7), (-0.65, 0.45)], [(-0.15, 0.75), (0.7, 0.55)], [(0.0, -0.75), (0.7, -0.1)]],
+    [[(-0.8, -0.1), (-0.35, 0.75)], [(0.1, 0.75), (0.25, 0.0)], [(-0.45, -0.6), (0.5, -0.7)], [(0.65, -0.2), (0.8, 0.45)]],
+    [draw_arc(-1.2, -0.7, 1.3, 25, 70), draw_arc(1.9, 0.1, 1.55, 150, 180), [(-0.75, -0.75), (-0.1, -0.6)]],
+    [[(-0.8, 0.3), (-0.45, 0.8)], draw_arc(-0.75, -0.9, 1.35, 22, 68), [(0.45, 0.8), (0.8, 0.0)]],
 ]
 MARK_BLOCK_LIST = [0, 2, 3, 5, 7, 8, 10]                    # which blocks carry a mark, at uneven gaps
 
