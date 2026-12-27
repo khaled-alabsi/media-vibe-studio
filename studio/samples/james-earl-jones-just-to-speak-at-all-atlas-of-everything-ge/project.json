@@ -1,0 +1,894 @@
+{
+ "name": "James Earl Jones, just to speak at all: Atlas of Everything, German subtitles",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "taste": "words-in-the-air",
+ "tasteReason": "He was a boy who stopped speaking and only wrote, until a teacher made him say his own poem aloud: so what is only written lies grey on a school desk, what he says rises red and stays, and the poems his blind teacher knows by heart shine on in the dark.",
+ "language": "en",
+ "style": "whiteboard",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceSpeed": 1.1,
+ "voiceTake": 42,
+ "music": "james-earl-jones-tender",
+ "thread": "A boy who had given up on speaking still wished to speak; a teacher who kept poems in his head tricked him into saying one aloud, and when that teacher went blind, the poems were what he had left.",
+ "pictures": [
+  {
+   "file": "him-1961-looking-at-you.jpg",
+   "credit": "James Earl Jones, 1961 (cut), Carl Van Vechten, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Jones,_James_Earl_2.jpg"
+  },
+  {
+   "file": "him-1961-profile.jpg",
+   "credit": "James Earl Jones, 1961 (cut), Carl Van Vechten, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Jones,_James_Earl_1.jpg"
+  },
+  {
+   "file": "farm-dog-1942.jpg",
+   "credit": "A shepherd's dog, Madison County, Montana, August 1942 (cut), Russell Lee, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Shepherd_with_horse_and_dog,_Madison_County,_Montana_fsac.1a35022u.jpg"
+  },
+  {
+   "file": "2009-bbc-front-row-voice.flac",
+   "credit": "Voice of James Earl Jones, \"Front Row\", BBC Radio 4, 31 December 2009 (cut), BBC, CC BY 3.0, https://commons.wikimedia.org/wiki/File:James_Earl_Jones_BBC_Radio4_Front_Row_31_Dec_2009_b00pfl98.flac"
+  },
+  {
+   "file": "him-2009-lectern.mp4",
+   "credit": "Film of James Earl Jones, 12 May 2009 (cut, without its sound), The White House, public domain, https://commons.wikimedia.org/wiki/File:James_Earl_Jones_Performs_Shakespeare_at_the_White_House_Poetry_Jam-_(3_of_8).webm"
+  },
+  {
+   "file": "him-2009-speaking-2.mp4",
+   "credit": "Film of James Earl Jones, 12 May 2009 (cut, without its sound), The White House, public domain, https://commons.wikimedia.org/wiki/File:James_Earl_Jones_Performs_Shakespeare_at_the_White_House_Poetry_Jam-_(3_of_8).webm"
+  },
+  {
+   "file": "bbc-day.jpg",
+   "credit": "BBC Broadcasting House, London (cut), Briantist, public domain, https://commons.wikimedia.org/wiki/File:Bbc_broadcasting_house_front.jpg"
+  },
+  {
+   "file": "michigan-farm-1941-1.jpg",
+   "credit": "Farm near White Cloud, Michigan, August 1941 (cut), unnamed photographer, National Archives 2129272, public domain, https://commons.wikimedia.org/wiki/File:Photograph_of_Stump_Fence_Around_Fields_on_a_Farm_Near_White_Cloud,_Michigan_-_NARA_-_2129272.jpg"
+  },
+  {
+   "file": "michigan-farm-1941-2.jpg",
+   "credit": "Farm near White Cloud, Michigan, August 1941 (cut), unnamed photographer, National Archives 2129273, public domain, https://commons.wikimedia.org/wiki/File:Photograph_of_Stump_Fence_Around_Fields_on_a_Farm_Near_White_Cloud,_Michigan_-_NARA_-_2129273.jpg"
+  },
+  {
+   "file": "mississippi-house-1937.jpg",
+   "credit": "Tenant house in the Mississippi Delta, June 1937 (cut), Dorothea Lange, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Abandoned_tenant_house_on_a_mechanized_plantation_of_the_Mississippi_Delta,_8b32027.jpg"
+  },
+  {
+   "file": "farm-pigs-1940.jpg",
+   "credit": "Pigs on a farm, Placer County, California, December 1940 (cut), Russell Lee, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Feeding_unmarketable_pears_to_hogs_on_farm._Placer_County,_California_LCCN2017788573.tif"
+  },
+  {
+   "file": "times-square.jpg",
+   "credit": "Broadway at Times Square, postcard, 1950s or earlier (cut), Lumitone Photoprint, public domain, https://commons.wikimedia.org/wiki/File:Lumitone_Photoprint_-_Times_Square_Looking_North,_New_York_City.jpg"
+  },
+  {
+   "file": "him-on-stage-2013.jpg",
+   "credit": "James Earl Jones on stage in Sydney, 2013 (cut, enlarged), Eva Rinaldi, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Driving_Miss_Daisy_(8520308801).jpg"
+  },
+  {
+   "file": "him-standing-2013.jpg",
+   "credit": "James Earl Jones in Sydney, 2013 (cut, enlarged), Eva Rinaldi, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Alfred_Uhry,_James_Earl_Jones,_Boyd_Gaines,_Angela_Lansbury_,_David_Esbjornson_(8516678911).jpg"
+  },
+  {
+   "file": "him-serious-2013.jpg",
+   "credit": "James Earl Jones in Sydney, 2013, Eva Rinaldi, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:James_Earl_Jones_(8355161299).jpg"
+  },
+  {
+   "file": "him-smiling-2013.jpg",
+   "credit": "James Earl Jones in Sydney, 2013, Eva Rinaldi, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:James_Earl_Jones_(8356220202).jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his portrait stands on a school desk, and his own voice says the words, before anything is said about them.",
+   "turn": "from an unknown voice, to somebody who once could not speak",
+   "template": "verse_quote",
+   "data": {
+    "src": "resource:him-1961-looking-at-you.jpg",
+    "words": "In the back of my mind, there was a need to learn how to speak again, just to speak at all."
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "\"In the back of my mind, there was a need to learn how to speak again, just to speak at all.\"",
+     "mood": "neutral",
+     "recording": "resource:2009-bbc-front-row-voice.flac@16.9-24.05",
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Im Hinterkopf hatte ich das Bedürfnis, wieder sprechen zu lernen, einfach überhaupt zu sprechen.“"
+    }
+   ]
+  },
+  {
+   "id": "s02-who-said-it",
+   "title": "Who said it",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, when and where, and which years of his life they speak of.",
+   "turn": "from words with no owner, to a boy who stutters",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "lectern",
+      "kind": "clip",
+      "src": "resource:him-2009-lectern.mp4",
+      "clip_start": 0.0,
+      "clip_end": 6.9
+     },
+     {
+      "id": "radio",
+      "kind": "photo",
+      "src": "resource:bbc-day.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "michigan",
+      "kind": "photo",
+      "src": "resource:michigan-farm-1941-1.jpg",
+      "move": "push_in",
+      "y": 0.6
+     },
+     {
+      "id": "mississippi",
+      "kind": "photo",
+      "src": "resource:mississippi-house-1937.jpg",
+      "move": "pull_out",
+      "y": 0.45
+     },
+     {
+      "id": "stump",
+      "kind": "photo",
+      "src": "resource:michigan-farm-1941-2.jpg",
+      "move": "push_in",
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "James Earl Jones",
+      "place": "bottom"
+     },
+     {
+      "id": "farm",
+      "text": "Michigan"
+     },
+     {
+      "id": "south",
+      "text": "Mississippi"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "James Earl Jones, the actor, spoke these words on British radio in two thousand nine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "In the back of my mind"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lectern"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "radio"
+       ],
+       "at": 0.55,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Der Schauspieler James Earl Jones sagte diese Worte 2009 im britischen Radio."
+    },
+    {
+     "words": "They were about his boyhood on a farm in Michigan. There he was nearly silent for about eight years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "michigan"
+       ],
+       "at": 0.1,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "farm"
+       ],
+       "at": 0.44
+      }
+     ],
+     "subtitle": "Es ging um seine Kindheit auf einer Farm in Michigan. Dort blieb er etwa acht Jahre lang fast stumm."
+    },
+    {
+     "words": "His grandparents had brought him there from Mississippi when he was about five. He later said the move made him stutter.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "nearly silent"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mississippi"
+       ],
+       "at": 0.12,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "south"
+       ],
+       "at": 0.34
+      },
+      {
+       "action": "show",
+       "targets": [
+        "stump"
+       ],
+       "at": 0.7,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Seine Großeltern hatten ihn mit etwa fünf aus Mississippi dorthin gebracht. Durch den Umzug, sagte er später, begann er zu stottern."
+    }
+   ]
+  },
+  {
+   "id": "s03-the-answers",
+   "title": "The written answers",
+   "titleIsDefault": true,
+   "context": "The viewer knows that he stutters; this scene says how the stutter made him silent: his answers stay on the paper.",
+   "turn": "from a boy who stutters, to a boy who only writes",
+   "template": "verse_desk",
+   "data": {
+    "place": "window",
+    "title": [
+     "James Earl"
+    ],
+    "lines": [
+     "My answers:",
+     "1."
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "The others laughed when he read in class. So he gave up talking, and put his answers on paper.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "made him stutter",
+      "because": "the others laughed at him since the move \"made him stutter\""
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [],
+       "at": 0.42
+      },
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Las er im Unterricht vor, lachten die anderen. Also hörte er auf zu reden und schrieb seine Antworten auf."
+    }
+   ]
+  },
+  {
+   "id": "s04-the-animals",
+   "title": "The animals",
+   "titleIsDefault": true,
+   "context": "He has stopped talking at school; the viewer asks whether he speaks to nobody at all.",
+   "turn": "from no words at school, to words that only animals hear",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:farm-pigs-1940.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:farm-dog-1942.jpg",
+      "from_animation": 2
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "pig",
+      "x": 0.15,
+      "y": 0.52,
+      "w": 0.72,
+      "h": 0.42,
+      "named_by": "talked to the pigs"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "He still talked to the pigs and the dog on the farm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he gave up talking"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "pig"
+       ],
+       "at": 0.22
+      }
+     ],
+     "subtitle": "Auf der Farm sprach er noch mit den Schweinen und dem Hund."
+    },
+    {
+     "words": "But before strangers, he could not get a word out.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He still talked"
+     },
+     "events": [],
+     "subtitle": "Doch vor Fremden brachte er kein Wort heraus."
+    }
+   ]
+  },
+  {
+   "id": "s05-the-teacher",
+   "title": "The teacher",
+   "titleIsDefault": true,
+   "context": "No word comes out before strangers; now somebody comes who wants to hear him, and who keeps poems in his head.",
+   "turn": "from nobody who asks him, to a teacher who does",
+   "template": "verse_book",
+   "data": {
+    "lines": [
+     "By the shores",
+     "of Gitche Gumee,",
+     "By the shining",
+     "Big-Sea-Water,"
+    ],
+    "rest": [
+     "Stood the wigwam of Nokomis,",
+     "Daughter of the Moon, Nokomis.",
+     "Dark behind it rose the forest,",
+     "Rose the black and gloomy pine-trees,",
+     "Rose the firs with cones upon them;"
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But at fourteen, his new teacher Donald Crouch wanted to hear him. Crouch learned a poem by heart every day, in case he went blind.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "could not get a word out"
+     },
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.52
+      }
+     ],
+     "subtitle": "Doch mit vierzehn wollte sein neuer Lehrer Donald Crouch ihn hören. Crouch lernte jeden Tag ein Gedicht auswendig, falls er einmal blind würde."
+    },
+    {
+     "words": "When Crouch found out that the boy wrote poems, he asked him to read one aloud. The boy shook his head.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a poem"
+     },
+     "events": [
+      {
+       "action": "close",
+       "targets": [],
+       "at": 0.66
+      }
+     ],
+     "subtitle": "Als Crouch erfuhr, dass der Junge Gedichte schrieb, bat er ihn, eines vorzulesen. Der Junge schüttelte den Kopf."
+    }
+   ]
+  },
+  {
+   "id": "s06-the-grapefruit",
+   "title": "The grapefruit poem",
+   "titleIsDefault": true,
+   "context": "The boy has said no; now the teacher's trick, and the first words he says before a class.",
+   "turn": "from a boy who is thought a cheat, to one who has spoken before them all",
+   "template": "verse_desk",
+   "data": {
+    "place": "class",
+    "title": [
+     "Ode to",
+     "Grapefruit"
+    ],
+    "lines": [
+     "... and my belly",
+     "full of grapefruit."
+    ],
+    "grapefruit": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "So Crouch played a trick. The boy had given him a new poem, about a grapefruit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "The boy shook his head",
+      "because": "asking did not help, since \"The boy shook his head\""
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Also griff Crouch zu einem Trick. Der Junge hatte ihm ein neues Gedicht gegeben, über eine Grapefruit."
+    },
+    {
+     "words": "Crouch spoke to him before the whole class. \"Jim, I don't think you wrote this.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "played a trick"
+     },
+     "events": [
+      {
+       "action": "back",
+       "targets": [],
+       "at": 0.24
+      }
+     ],
+     "subtitle": "Vor der ganzen Klasse sagte Crouch zu ihm: „Jim, ich glaube nicht, dass du das geschrieben hast.“"
+    },
+    {
+     "words": "The boy got angry. He could only prove it by saying the poem aloud.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "I don't think you wrote this",
+      "because": "his teacher said \"I don't think you wrote this\""
+     },
+     "events": [
+      {
+       "action": "face",
+       "targets": [],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "Der Junge wurde wütend. Beweisen konnte er es nur, wenn er das Gedicht laut aufsagte."
+    },
+    {
+     "words": "He walked to the front with shaking knees.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "saying the poem aloud"
+     },
+     "events": [],
+     "subtitle": "Mit zitternden Knien ging er nach vorne."
+    },
+    {
+     "words": "Then he started, and he kept going. He got through the whole poem and did not stutter once.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "shaking knees"
+     },
+     "events": [
+      {
+       "action": "say",
+       "targets": [],
+       "at": 0.08
+      }
+     ],
+     "subtitle": "Dann fing er an und hielt durch. Er sagte das ganze Gedicht auf und stotterte kein einziges Mal."
+    },
+    {
+     "words": "The class applauded, and he went back in a daze.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "did not stutter once",
+      "because": "he got through it and \"did not stutter once\""
+     },
+     "events": [],
+     "subtitle": "Die Klasse klatschte, und er ging wie benommen zurück."
+    }
+   ]
+  },
+  {
+   "id": "s07-the-actor",
+   "title": "The actor",
+   "titleIsDefault": true,
+   "context": "He has said one poem aloud; the viewer wonders what he does with his voice now, and whom he owes it to.",
+   "turn": "from a boy with one poem, to an actor who thanks his teacher",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "young",
+      "kind": "photo",
+      "src": "resource:him-1961-profile.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "broadway",
+      "kind": "photo",
+      "src": "resource:times-square.jpg",
+      "move": "push_in",
+      "y": 0.45
+     },
+     {
+      "id": "speaking",
+      "kind": "clip",
+      "src": "resource:him-2009-speaking-2.mp4",
+      "clip_start": 0.0,
+      "clip_end": 8.0,
+      "speed": 0.75
+     },
+     {
+      "id": "stage",
+      "kind": "photo",
+      "src": "resource:him-on-stage-2013.jpg",
+      "move": "push_in",
+      "y": 0.3
+     }
+    ],
+    "texts": [
+     {
+      "id": "street",
+      "text": "Broadway"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "He said more poems aloud, and took up acting at college. But he still stuttered. Once, on Broadway, he could not get past the letter M.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "The class applauded",
+      "because": "he had spoken, and \"The class applauded\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "broadway"
+       ],
+       "at": 0.6,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "street"
+       ],
+       "at": 0.64
+      }
+     ],
+     "subtitle": "Er trug weitere Gedichte vor und begann am College zu schauspielern. Doch das Stottern blieb. Einmal, am Broadway, kam er nicht über den Buchstaben M hinweg."
+    },
+    {
+     "words": "But he got through it. He later said that speech was what had drawn him to acting.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "could not get past"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "speaking"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Aber er schaffte es. Gerade das Sprechen, sagte er später, habe ihn zur Schauspielerei gezogen."
+    },
+    {
+     "words": "He had Crouch to thank for his speech. Years later, he called him, and offered to fly him in for a play.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "speech"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.37,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Das Sprechen verdankte er Crouch. Jahre später rief er Crouch an und bot ihm an, ihn zu einem Stück einfliegen zu lassen."
+    }
+   ]
+  },
+  {
+   "id": "s08-the-poems",
+   "title": "What the teacher kept",
+   "titleIsDefault": true,
+   "context": "He has offered to bring his teacher to a play; the viewer waits for the teacher's answer.",
+   "turn": "from a teacher who fears for his eyes, to a blind man who still has his poems",
+   "template": "verse_book",
+   "data": {
+    "lines": [
+     "Stood the wigwam",
+     "of Nokomis,",
+     "Daughter of the",
+     "Moon, Nokomis."
+    ],
+    "rest": [
+     "Dark behind it rose the forest,",
+     "Rose the black and gloomy pine-trees,",
+     "Rose the firs with cones upon them;"
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Crouch turned it down with these words. \"I'm blind now. I'd hate not to be able to see you acting.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "for a play"
+     },
+     "events": [
+      {
+       "action": "dark",
+       "targets": [],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "Crouch lehnte mit diesen Worten ab: „Ich bin jetzt blind. Es wäre schlimm für mich, dich nicht spielen sehen zu können.“"
+    },
+    {
+     "words": "But Crouch still had his poems, all the ones he knew by heart. Jones found comfort in that.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "I'm blind now"
+     },
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "Doch Crouch hatte noch seine Gedichte, alle, die er auswendig konnte. Das tröstete Jones."
+    }
+   ]
+  },
+  {
+   "id": "s09-why",
+   "title": "Why he said it",
+   "titleIsDefault": true,
+   "context": "The poems comforted him; this scene says what his teacher was to him, and that this is why he said the opening's words.",
+   "turn": "from the teacher's death, back to the boy with no voice",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "thanks",
+      "src": "resource:him-serious-2013.jpg",
+      "year": 1993
+     },
+     {
+      "id": "why",
+      "src": "resource:him-standing-2013.jpg",
+      "year": 2009
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "After the death of Crouch, Jones called him the father of his voice.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Jones found comfort in that"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "thanks"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Nach Crouchs Tod nannte Jones ihn den Vater seiner Stimme."
+    },
+    {
+     "words": "Jones never forgot his years without a voice. That is why he said the words you heard first.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "his voice"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "why"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Jones vergaß seine Jahre ohne Stimme nie. Darum sagte er, was du zuerst gehört hast."
+    }
+   ]
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator has just said why he said them; the words stand once more on the desk, with no voice.",
+   "turn": "from a stranger's words, to words the viewer now understands",
+   "template": "verse_quote",
+   "data": {
+    "src": "resource:him-1961-looking-at-you.jpg",
+    "words": "In the back of my mind, there was a need to learn how to speak again, just to speak at all.",
+    "still": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 6,
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The story is told; the question asks the viewer for a Donald Crouch of their own.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:him-smiling-2013.jpg",
+    "face": {
+     "x": 0.22,
+     "y": 0.24,
+     "w": 0.5,
+     "h": 0.34
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Who helped you find your voice?",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Wer hat dir geholfen, deine Stimme zu finden?"
+    }
+   ]
+  }
+ ],
+ "burnSubtitles": true
+}
