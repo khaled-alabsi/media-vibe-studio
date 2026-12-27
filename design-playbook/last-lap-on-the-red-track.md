@@ -23,9 +23,11 @@ holds what is new in it: a race with a beginning and an end, running steps that 
 
 | Tool or model | What it does here | Licence |
 | --- | --- | --- |
-| FLUX.2 klein 4B | draws the sprinter, her rivals, the bell and the stadium | Apache 2.0 |
-| Wan 2.2 TI2V 5B with the FastWan LoRA | makes the moving scenes from these pictures | Apache 2.0 |
-| BEN3, on the model server | cuts the sprinter out of her pictures | see the model server's record |
+| Z-Image Turbo | draws the sprinter and her rivals, with pores and sweat on their skin | Apache 2.0 |
+| MiniMax H3-Image | draws the runners again on straight lanes, from a picture we laid together | MiniMax licence, credit "Powered by MiniMax-H3-Image" |
+| FLUX.2 klein 4B | draws the bell and the empty stadium | Apache 2.0 |
+| MiniMax H3 with the 8-step add-on by LightX2V | makes the moving scenes from these pictures | MiniMax H3 Community License, credit "Powered by MiniMax H3" |
+| BEN3, on the model server | cuts the runners out, to lay them on the lanes | see the model server's record |
 | 4xNomos8kDAT | enlarges the pictures for full HD | CC BY 4.0, credit "Photos enlarged with 4xNomos8kDAT by Philip Hofmann" |
 | three.js and shaders of our own | moves pictures, light, dust and lanes | MIT |
 | the song visualizer of `mvs-sp` | reads the song and draws the video frame by frame | in its repository |
@@ -53,8 +55,8 @@ holds what is new in it: a race with a beginning and an end, running steps that 
 
 ## Values that worked
 
-- **A step per beat:** from the front, the film's seconds 0.25, 1.48 and 3.13 are landings. Each lies on the next beat.
-- **A shot of the rivals lasts four beats,** since their scene holds three steps. In three beats the last step is cut off.
+- **A step per beat:** find the frame that looks most like an earlier one, which is two steps later. Loop over whole pairs of steps from a frame in which a foot lands.
+- **A lane's width:** about 70% of the runner's height, measured where her foot stands.
 - **White clothes:** turn the whole picture's light down to 0.86 and the lamps' beat to 0.25, or her shirt loses its folds.
 - **The start:** eleven beats of stillness against three beats of leap.
 - **Colours:** red ground, violet sky, white floodlight, and white and pink in the lines.
@@ -63,6 +65,7 @@ holds what is new in it: a race with a beginning and an end, running steps that 
 
 | What one saw | What mended it |
 | --- | --- |
+| She and her rivals ran across the track into the grass, since the picture model ends the lanes a few steps ahead | the runners are cut out and laid over an empty track whose lanes run to one far point, one runner in the middle of each lane, and the model draws that picture again |
 | Marks grew on her shirt at the ribbon | "one piece of plain white cloth, blank" in the prompt, and another seed |
 | Boards with letters behind the start and the ribbon | darkened in every frame (`darken`) |
 | Water dripped from the bell | a new picture and a new scene of a dry bell |

@@ -9,7 +9,7 @@ holds what is new in it: ropes that play the song, and blows that land on the be
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Round Twelve | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Round Twelve | 3:00, 1920 x 1080, and a Short 1080 x 1920 | in work |
 
 ## Inspiration
 
@@ -47,6 +47,22 @@ holds what is new in it: ropes that play the song, and blows that land on the be
 | "Bell rings / I'm on my feet" | she gets up from her knee, then stares |
 | Drop | the lamp over the ring blows out the picture for a moment |
 | Last chorus | every rope burns |
+
+## Values that worked
+
+- **The straight blow:** the scene runs backwards from second 1.05 to 0.3 and back again in two beats.
+- **The shout:** she shouts while she boxes, four blows in two beats, from second 1.08 to 2.08. The scene looks the same at both ends, so it repeats without a jump.
+- **Getting up:** the scene ends at second 2.88, before the upper edge cuts her head.
+- **Near views of moving scenes** hang from the upper edge (`isTopHeld`), so that no push of the camera cuts her head.
+
+## Faults it had, and what mended them
+
+| What one saw | What mended it |
+| --- | --- |
+| Coloured light flickered over her gloves | "steady white lamp, all colours stay natural" in every prompt, and a new take with another seed |
+| The close shout cut off her chin | a wider view |
+| Every shot of three pictures was black | the pictures are packed after they are enlarged, and the drawing stops when one is missing |
+| Her raised glove left the tall frame | a tall picture of its own, her arm straight up beside her head |
 
 ## Where its files are
 
