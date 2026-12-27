@@ -34,7 +34,8 @@ H3_MAX_FRAMES = 362                                              # what H3 was t
 DEFAULT_SIZE = "1280x704"                                        # the size asked of H3, which returns 1248x704 (measured on its first clips)
 STEADY_LIGHT = ("The light stays steady: its colour and its strength never change, and the skin keeps its natural colour from the first to "
                 "the last picture.")                             # without it H3 let a boxer flash blue, green and white (seen on its clips)
-OUTPUT_TAIL_CHARACTERS = 1500                                   # how much of the program's last words a failure shows
+OUTPUT_TAIL_CHARACTERS = 1500                                    # how much of the program's last words a failure shows
+FILM_TIME_LIMIT = 1800                                           # seconds; a film took 427 s on the RTX 5060 Ti, 791 s on the RTX 3060
 
 
 def _build_settings(scene: dict,
@@ -72,19 +73,27 @@ def run_wangp(file_id: str,
               folder: Path,
               card_number: str,
               ending: str) -> bool:
-    """Let WanGP make one file and put it into the folder as <file_id><ending>; say whether it is there afterwards."""
+    """Let WanGP make one file and put it into the folder as <file_id><ending>; say whether it is there afterwards.
+    What WanGP says stands in <file_id>-log.txt while it works; it is stopped after FILM_TIME_LIMIT seconds."""
 
     settings_path, clip_dir = folder / f"{file_id}-settings.json", folder / f"{file_id}-clips"
+    log_path = folder / f"{file_id}-log.txt"
     settings_path.write_text(json.dumps(settings), encoding="utf-8")
     shutil.rmtree(clip_dir, ignore_errors=True)
     environment = {**os.environ, "HF_HUB_OFFLINE": "1", "PYTHONUNBUFFERED": "1", "CUDA_VISIBLE_DEVICES": card_number}
     command = [str(WANGP_DIR / ".venv" / "Scripts" / "python.exe"), "wgp.py", "--offline", "--process", str(settings_path),
                "--config", str(folder / "config"), "--output-dir", str(clip_dir)]
-    finished = subprocess.run(command, cwd=WANGP_DIR, env=environment, capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", check=False)
+    is_ended_well = False
+    with log_path.open("w", encoding="utf-8") as log_file:
+        try:
+            finished = subprocess.run(command, cwd=WANGP_DIR, env=environment, stdout=log_file, stderr=subprocess.STDOUT,
+                                      timeout=FILM_TIME_LIMIT, check=False)
+            is_ended_well = finished.returncode == 0
+        except subprocess.TimeoutExpired:  # the program was stopped, so the next file can be made
+            print(f"STOOD STILL: {file_id} was stopped after {FILM_TIME_LIMIT} s", flush=True)
     clip_list = sorted(clip_dir.glob(f"*{ending}")) if clip_dir.is_dir() else []
-    if finished.returncode != 0 or not clip_list:
-        last_words = (finished.stdout + finished.stderr).strip()[-OUTPUT_TAIL_CHARACTERS:]
+    if not is_ended_well or not clip_list:
+        last_words = log_path.read_text(encoding="utf-8", errors="replace").strip()[-OUTPUT_TAIL_CHARACTERS:]
         print(last_words.encode("ascii", errors="replace").decode("ascii"), flush=True)  # Windows' console cannot print a progress bar's signs
         return False
     shutil.move(str(clip_list[-1]), str(folder / f"{file_id}{ending}"))
