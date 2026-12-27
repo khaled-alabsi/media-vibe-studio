@@ -36,7 +36,8 @@ FLIGHT_BACK, FLIGHT_LOW = 6.0, 0.25                         # metres: where the 
 CAMERA_HIGH, CAMERA_ASIDE, CAMERA_AHEAD = 0.7, -6.0, 5.5    # metres: low, to one side, and close enough that the ring
 HORIZON_Y = 1245                                            # fills most of the width with its foot in the lower third
 DRIFT_HIGH, DRIFT_WIDE = 0.75, 1.1                          # metres: the sand blown against each end of the base
-BEAM_WATTS = 5200                                           # the mist's light onto the sand
+BEAM_WATTS = 900                                            # the mist's light onto the sand
+POOL_WATTS = 650                                            # low light over the sand, whose ripples throw shadows
 FAR_WATTS = 1800                                            # a soft fill on the ground behind the ring, set by looking
 STONE_LIGHT_WATTS, RIM_LIGHT_WATTS = 2400, 4200             # moonlight on the ring alone
 FRONT_SAND_WATTS = 260                                      # moonlight on the near sand alone
@@ -54,8 +55,15 @@ MARK_HALF = 0.46                                            # metres one unit of
 MARK_DEEP = 0.035                                           # metres a cut looks deep
 MARK_COLOUR, MARK_GLOW, MARK_HALO, BASE_LIGHT_WATTS = (1.0, 0.40, 0.07), 1.5, 3.2, 160     # warm amber
 MARK_POOL_WATTS = 140                                       # the light a lit mark throws down onto the sand
-MIST_COLOUR_LIST = [(0.45, (0.96, 0.98, 1.0, 1)), (0.82, (0.70, 0.80, 0.97, 1)), (1.05, (0.36, 0.50, 0.76, 1))]
-MIST_STRENGTH = (1.1, 1.8)                                  # of its thinner and its thicker patches
+# the light in the still ring: warm white deep in its middle, amber like the lit signs near the stone, no blue
+MIST_COLOUR_LIST = [(0.2, (1.0, 0.90, 0.74, 1)), (0.62, (1.0, 0.74, 0.46, 1)), (0.98, (0.95, 0.44, 0.12, 1))]
+# from far back to the front: how far behind the ring's middle a veil stands (metres), the share it hides at its thinnest
+# and thickest patch, the strength of its light there, and the size of its patches (waves a metre)
+VEIL_LIST = [(0.34, (0.80, 0.97), (0.45, 1.05), 0.55), (0.14, (0.0, 0.50), (0.55, 1.1), 0.95),
+             (-0.08, (0.0, 0.32), (0.45, 0.9), 1.6)]
+MIST_CORE = 1.3                                             # how much brighter the far veil is in its middle
+INNER_LAMPS, INNER_LAMP_WATTS = 16, 16                      # the light on the stones' inner faces
+WARM_WHITE = (1.0, 0.80, 0.56)
 
 
 MARK_BLOCK_LIST = [0, 2, 3, 5, 8, 10]                       # which blocks carry a sign of `ring_signs`, at uneven gaps
@@ -289,9 +297,9 @@ def add_ring(textures, mark_block_list):
     return wheel, mark_angle_list, glow_list
 
 
-def add_mist():
-    """The light in the still ring, like lit mist: mostly white, pale blue only near the stone. Gives back how far it has
-    brightened (0 to 1), how far it has drifted, and the sheet."""
+def add_veil(behind, cover_range, strength_range, waves, core):
+    """One veil of lit mist in the still ring, soft towards the stone. Gives back the value that brightens it (0 to 1),
+    the value that drifts it, and its sheet."""
     material = bpy.data.materials.new("mist")
     material.use_nodes = True
     nodes, links = material.node_tree.nodes, material.node_tree.links
@@ -321,13 +329,14 @@ def add_mist():
     drift = nodes.new("ShaderNodeValue")
     cloud = nodes.new("ShaderNodeTexNoise")
     cloud.noise_dimensions = "4D"
-    cloud.inputs["Scale"].default_value = 0.55
-    cloud.inputs["Detail"].default_value = 5.0
+    cloud.inputs["Scale"].default_value = waves
+    cloud.inputs["Detail"].default_value = 6.0
     cloud.inputs["Roughness"].default_value = 0.62
+    cloud.inputs["Distortion"].default_value = 0.6                          # drawn into wisps
     links.new(where.outputs["Position"], cloud.inputs["Vector"])
     links.new(drift.outputs[0], cloud.inputs["W"])
-    reach = work("ADD", work("DIVIDE", length.outputs["Value"], RING_IN),
-                 work("MULTIPLY", work("SUBTRACT", cloud.outputs["Fac"], 0.5), 0.45))
+    off_share = work("DIVIDE", length.outputs["Value"], RING_IN)
+    reach = work("ADD", off_share, work("MULTIPLY", work("SUBTRACT", cloud.outputs["Fac"], 0.5), 0.7))
     ramp = nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.interpolation = "EASE"
     links.new(reach, ramp.inputs["Fac"])
@@ -337,22 +346,46 @@ def add_mist():
     ramp.color_ramp.elements.new(middle_stop[0]).color = middle_stop[1]
     links.new(ramp.outputs["Color"], shader.inputs["Emission Color"])
     thickness = nodes.new("ShaderNodeMapRange")                            # thicker and thinner patches of the mist
-    thickness.inputs["From Min"].default_value, thickness.inputs["From Max"].default_value = 0.35, 0.68
-    thickness.inputs["To Min"].default_value, thickness.inputs["To Max"].default_value = MIST_STRENGTH
+    thickness.inputs["From Min"].default_value, thickness.inputs["From Max"].default_value = 0.35, 0.66
+    thickness.inputs["To Min"].default_value, thickness.inputs["To Max"].default_value = strength_range
     links.new(cloud.outputs["Fac"], thickness.inputs["Value"])
-    links.new(thickness.outputs["Result"], shader.inputs["Emission Strength"])
+    # brighter in the middle: 1 + core * exp(-(share / 0.5)^2)
+    middle = work("EXPONENT", work("MULTIPLY", work("POWER", work("DIVIDE", off_share, 0.5), 2), -1.0))
+    brighter = work("ADD", work("MULTIPLY", middle, core), 1.0)
+    links.new(work("MULTIPLY", thickness.outputs["Result"], brighter), shader.inputs["Emission Strength"])
+    cover = nodes.new("ShaderNodeMapRange")
+    cover.interpolation_type = "SMOOTHSTEP"
+    cover.inputs["From Min"].default_value, cover.inputs["From Max"].default_value = 0.36, 0.66
+    cover.inputs["To Min"].default_value, cover.inputs["To Max"].default_value = cover_range
+    links.new(cloud.outputs["Fac"], cover.inputs["Value"])
+    edge = nodes.new("ShaderNodeMapRange")                                  # thins out towards the stone
+    edge.interpolation_type = "SMOOTHSTEP"
+    edge.inputs["From Min"].default_value, edge.inputs["From Max"].default_value = 0.72, 1.04
+    edge.inputs["To Min"].default_value, edge.inputs["To Max"].default_value = 1.0, 0.0
+    links.new(reach, edge.inputs["Value"])
     fill = nodes.new("ShaderNodeValue")
+    fill.outputs[0].default_value = 0.0
     clear = nodes.new("ShaderNodeBsdfTransparent")
     blend = nodes.new("ShaderNodeMixShader")
-    links.new(fill.outputs[0], blend.inputs["Fac"])
+    links.new(work("MULTIPLY", work("MULTIPLY", cover.outputs["Result"], edge.outputs["Result"]), fill.outputs[0]),
+              blend.inputs["Fac"])
     links.new(clear.outputs[0], blend.inputs[1])
     links.new(shader.outputs[0], blend.inputs[2])
     links.new(blend.outputs[0], next(node for node in nodes if node.type == "OUTPUT_MATERIAL").inputs["Surface"])
-    point_list = [(RING_IN * math.cos(2 * math.pi * step / 128), parts.DOOR_AWAY, RING_MIDDLE_HIGH + RING_IN * math.sin(2 * math.pi * step / 128))
-                  for step in range(128)]
+    wide = RING_IN * 1.04                                                   # behind the ring's inner edge, seen from any side
+    point_list = [(wide * math.cos(2 * math.pi * step / 128), parts.DOOR_AWAY + behind,
+                   RING_MIDDLE_HIGH + wide * math.sin(2 * math.pi * step / 128)) for step in range(128)]
     sheet = parts.add_solid("mist", point_list, [tuple(range(128))], material)
 
     return fill.outputs[0], drift.outputs[0], sheet
+
+
+def add_mist():
+    """The light in the still ring, as veils of lit mist one behind the other. Gives back each veil's brightening value,
+    drifting value and sheet."""
+
+    return [add_veil(behind, cover_range, strength_range, waves, MIST_CORE if place == 0 else 0.0)
+            for place, (behind, cover_range, strength_range, waves) in enumerate(VEIL_LIST)]
 
 
 def build_desert(textures):
@@ -395,10 +428,10 @@ def add_uneven_air():
     links.new(patches.outputs["Fac"], thickness.inputs["Value"])
     links.new(thickness.outputs["Result"], scatter.inputs["Density"])
     scatter.inputs["Anisotropy"].default_value = 0.55
-    scatter.inputs["Color"].default_value = (0.75, 0.85, 1.0, 1)
+    scatter.inputs["Color"].default_value = (*WARM_WHITE, 1)
     links.new(scatter.outputs[0], next(node for node in nodes if node.type == "OUTPUT_MATERIAL").inputs["Volume"])
     parts.add_box((0, parts.DOOR_AWAY - 7.5, 4.0), (9.0, 13.0, 8.4), haze)
-    glint = parts.make_glow("dust", (0.8, 0.88, 1.0), 2.2)
+    glint = parts.make_glow("dust", WARM_WHITE, 2.2)
     chance = random.Random(91)
     mesh = bpy.data.meshes.new("mote")
     mesh.from_pydata([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], [],
@@ -483,8 +516,13 @@ def add_front_sand_light(scene):
 def add_fill_lamps(scene):
     """The lamps that carry the mist's light onto the sand, each with its full strength."""
     before = set(scene.collection.objects)
-    parts.add_area((0, parts.DOOR_AWAY - 0.6, RING_MIDDLE_HIGH), (0, 9.0, 0.0), BEAM_WATTS, (0.82, 0.90, 1.0), 4.0, 4.0)
-    parts.add_area((0, parts.DOOR_AWAY - 1.2, 3.0), (0, parts.DOOR_AWAY - 7, 0.0), 160, (0.75, 0.85, 1.0), 2.6, 3.0)
+    parts.add_area((0, parts.DOOR_AWAY - 0.6, RING_MIDDLE_HIGH), (0, 9.0, 0.0), BEAM_WATTS, WARM_WHITE, 4.0, 4.0)
+    # round the inside of the ring, in front of the far veil, so the blocks' inner faces take the mist's light
+    for step in range(INNER_LAMPS):
+        angle = 2 * math.pi * step / INNER_LAMPS
+        where = (math.cos(angle) * (RING_IN - 0.3), parts.DOOR_AWAY + 0.02,
+                 RING_MIDDLE_HIGH + math.sin(angle) * (RING_IN - 0.3))
+        add_lamp("POINT", where, INNER_LAMP_WATTS, WARM_WHITE).data.shadow_soft_size = 0.3
     lamp_list = list(set(scene.collection.objects) - before)
     for lamp in lamp_list:
         lamp.visible_camera = False
@@ -492,10 +530,13 @@ def add_fill_lamps(scene):
     scene.collection.children.link(sand_only)
     for ground in ("near", "middle"):
         sand_only.objects.link(bpy.data.objects[ground])
-    for away, long, watts in ((17.0, 14.0, 230), (8.0, 10.0, 70)):
+    for where, aim, watts, wide, long in (((0, 17.0, 0.9), (0, 17.0, 0.0), 60, 1.3, 14.0),
+                                          ((0, 8.0, 0.9), (0, 8.0, 0.0), 20, 1.3, 10.0),
+                                          ((0, parts.DOOR_AWAY - 1.6, 1.1), (0, 10.0, 0.0), POOL_WATTS, 3.2, 0.3)):
         before_path = set(scene.collection.objects)
-        parts.add_area((0, away, 0.9), (0, away, 0.0), watts, (0.82, 0.90, 1.0), 1.3, long)
+        parts.add_area(where, aim, watts, WARM_WHITE, wide, long)
         path = next(iter(set(scene.collection.objects) - before_path))
+        path.visible_camera = False
         path.light_linking.receiver_collection = sand_only
         lamp_list.append(path)
     far_only = bpy.data.collections.new("sand fill")                        # behind the ring no light falls, which would
@@ -533,7 +574,7 @@ def main():
     scene = build_desert(textures)
     wheel, mark_angle_list, glow_list = add_ring(textures, MARK_BLOCK_LIST)
     stop_list = calculate_turn_by_stop(mark_angle_list)
-    fill, drift, sheet = add_mist()
+    veil_list = add_mist()
     fill_lamp_list = add_fill_lamps(scene)
     add_stone_light(scene)
     add_front_sand_light(scene)
@@ -566,13 +607,14 @@ def main():
         rise_list = [ease((seconds - end) / 0.12) * (1 - ease((seconds - end - 0.18) / 0.3)) for _start, end in TURN_LIST]
         base_light.data.energy = BASE_LIGHT_WATTS * max(rise_list)
         filled = ease((seconds - FILL_FROM_SECONDS) / FILL_SECONDS)
-        fill.default_value = filled
-        sheet.hide_render = filled <= 0
+        for place, (fill, drift, sheet) in enumerate(veil_list):
+            fill.default_value = filled
+            sheet.hide_render = filled <= 0
+            drift.default_value = seconds * 0.22 * (1 + place * 0.6)          # the mist changes slowly, in place
         for mote in mote_list:
             mote.hide_render = filled <= 0                                   # dust shows only in the mist's light
         for light, full in fill_lamp_list:
             light.energy = full * filled
-        drift.default_value = seconds * 0.22                                 # the mist changes slowly, in place
         up = ease((seconds - NAME_FROM_SECONDS) / NAME_UP_SECONDS)
         name.location.z = name_height - (1 - up) * 1.2                       # out of the sand's light
         name.hide_render = up <= 0
