@@ -14,7 +14,7 @@ Hang only garments that a source tells of, and as many as the words count.
 
 | Scene | Tool | What it holds |
 |---|---|---|
-| 1 The words | `wardrobe_quote` | the person's portrait on a clothes hanger, their words woven into the label under it as they are said (kept in every video) |
+| 1 The words | `transcript_quote` | the person's portrait fills the screen, their words come in under the face as they are said (kept in every video) |
 | 2 Who said it | `spotlight_photo` | two full screen photos: the person, and the family they came from |
 | 3 What others made them wear | `wardrobe_rail` | a dress, pins, and coat after coat |
 | 4 The same look, years later | `footage_mix` | photos that slide to the next, and a film of the person |
@@ -22,7 +22,7 @@ Hang only garments that a source tells of, and as many as the words count.
 | 6 How they were received | `footage_mix` | photos and a film of the person |
 | 7 What they chose themselves | `wardrobe_rail` | an old cloth that becomes a gown, and the clothes they give up |
 | 8 Why | `year_ruler` | two photos of the person: why they said the words |
-| 9 The words again | `wardrobe_quote` with `still` | the opening's portrait and label, silent, 6.7 seconds (kept in every video) |
+| 9 The words again | `transcript_quote` | the opening's portrait with the whole words, silent, 6.7 seconds (kept in every video) |
 | 10 The question | `depth_photo` | a pause of 1.5 s in which the person comes forward, then the closing question alone (kept in every video) |
 
 The template is made by a script of the owner's private repository from the example, with `--taste clothes-rail`. When the taste

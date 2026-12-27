@@ -5,6 +5,7 @@
  "videoStyle": "quotation",
  "taste": "clothes-rail",
  "tasteReason": "She wore what others saw in her: six coats against a schoolboy's pins, then the costumes of film villains; in Peking she chose a cloth nobody wore, and gave all her American clothes away. So the clothes on the rail tell who she was made to be, and who she became.",
+ "openingMeaning": "No design stands in the opening: her portrait of 1937 fills the screen. A fresh reader said that she wears a Chinese collar, which fits the words on China. The clothes come in at the sentence on her school, where the boy's pins and her coats are told.",
  "language": "en",
  "style": "whiteboard",
  "resolution": [
@@ -104,11 +105,17 @@
    "id": "s01-words",
    "title": "The words",
    "titleIsDefault": true,
-   "context": "The video's first seconds: her portrait hangs on a clothes hanger, and her words are woven into the label under it, before anything is said about them.",
+   "context": "The video's first seconds: her portrait of the year she said the words, in a Chinese gown, fills the screen, and the words come in under it, before anything is said about them.",
    "turn": "from an unknown face, to somebody who missed a country she had never seen",
-   "template": "wardrobe_quote",
+   "template": "transcript_quote",
    "data": {
-    "src": "resource:her-1935-portrait.jpg",
+    "src": "resource:her-1937.jpg",
+    "face": {
+     "x": 0.3564,
+     "y": 0.1148,
+     "w": 0.2796,
+     "h": 0.2847
+    },
     "words": "I had never been to China, but somehow it seemed that I had always been homesick for it."
    },
    "avatar": {
@@ -122,7 +129,7 @@
      "mood": "neutral",
      "events": [
       {
-       "action": "write",
+       "action": "mark",
        "targets": [],
        "at": 0.0
       }
@@ -918,7 +925,7 @@
      },
      {
       "id": "why",
-      "src": "resource:her-1937.jpg",
+      "src": "resource:her-1935-portrait.jpg",
       "year": 1937
      }
     ]
@@ -971,11 +978,17 @@
    "id": "s09-words-again",
    "title": "The words again",
    "titleIsDefault": true,
-   "context": "The narrator has just said why she said them; the words stand once more on the label, with no voice.",
+   "context": "The narrator has just said why she said them; the words stand once more under the opening's portrait, with no voice.",
    "turn": "from a stranger's words, to words the viewer now understands",
-   "template": "wardrobe_quote",
+   "template": "transcript_quote",
    "data": {
-    "src": "resource:her-1935-portrait.jpg",
+    "src": "resource:her-1937.jpg",
+    "face": {
+     "x": 0.3564,
+     "y": 0.1148,
+     "w": 0.2796,
+     "h": 0.2847
+    },
     "words": "I had never been to China, but somehow it seemed that I had always been homesick for it.",
     "still": true
    },
@@ -990,7 +1003,7 @@
      "seconds": 6.7,
      "events": [
       {
-       "action": "write",
+       "action": "mark",
        "targets": [],
        "at": 0.0
       }

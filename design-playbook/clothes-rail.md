@@ -12,14 +12,14 @@ Garments come onto a brass rail in a sunlit room, swing and turn to the viewer, 
 
 - **The coats:** as a schoolgirl she put on coat after coat against a boy's pins, until she wore six.
 - **The gown:** in Peking she had a gown made from an old cloth that nobody wore, and later gave up all her American clothes.
-- **The label:** a label in a garment says who made it. Here it holds the person's own words.
 
 ## What it needs
 
 | Tool | What it does here |
 | --- | --- |
-| `wardrobe_quote` | the portrait on a hanger, and the words woven into a silk label under it as they are spoken |
+| `transcript_quote` | the opening: the portrait fills the screen, and each word comes in as it is spoken |
 | `wardrobe_rail` | garments that come, get pins, are looked at closely and are taken away |
+| `wardrobe_quote` | the portrait on a hanger with the words woven into a silk label, only for a quotation that speaks of clothes |
 | `footage_mix`, `spotlight_photo` | full screen photos and films between the scenes at the rail |
 | `depth_photo` | the last photo, whose person comes forward before the closing question |
 
@@ -36,7 +36,7 @@ The garments, the rail and the room are drawn in 3D, with cloth, plaster and woo
 
 ## How it follows the voice
 
-Each word of the opening is woven in when it is heard. A garment comes in about one second, at the word that names it, and the one that came last faces the viewer.
+Each word of the opening comes in when it is heard. A garment comes in about one second, at the word that names it, and the one that came last faces the viewer.
 
 ## Values that worked
 
@@ -48,6 +48,7 @@ Each word of the opening is woven in when it is heard. A garment comes in about 
 
 | What one saw | What mended it |
 | --- | --- |
+| A portrait on a clothes hanger opened the video under words on homesickness, and nobody understood why | The portrait fills the screen, and the first garment comes at the words that tell of it |
 | Six coats on one hook cut through each other | They hang side by side on the rail |
 | Ragged collars | The collar lies on the mean of the cloth under it |
 | Pins stuck through the next coat | A garment that turns aside has its pins pressed in |

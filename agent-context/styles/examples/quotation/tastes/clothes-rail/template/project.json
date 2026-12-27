@@ -5,6 +5,7 @@
   "videoStyle": "quotation",
   "taste": "clothes-rail",
   "tasteReason": "",
+  "openingMeaning": "",
   "language": "en",
   "style": "whiteboard",
   "resolution": [
@@ -125,13 +126,19 @@
   "scenes": [
     {
       "id": "s01-words",
-      "title": "The words, on a label under the portrait",
+      "title": "The words, over the full screen portrait",
       "titleIsDefault": true,
-      "context": "The first seconds: the person's portrait hangs on a clothes hanger, and each of their words is woven into the label as it is said.",
+      "context": "The first seconds: the person's portrait fills the screen, and each of their words comes in under the face as it is said.",
       "turn": "from an unknown face, to words the viewer wants explained",
-      "template": "wardrobe_quote",
+      "template": "transcript_quote",
       "data": {
         "src": "resource:template-s01-words-1.jpg",
+        "face": {
+          "x": 0.3564,
+          "y": 0.1148,
+          "w": 0.2796,
+          "h": 0.2847
+        },
         "words": "The quotation, word for word: I had to learn how to say it."
       },
       "avatar": {
@@ -145,7 +152,7 @@
           "mood": "neutral",
           "events": [
             {
-              "action": "write",
+              "action": "mark",
               "targets": [],
               "at": 0.0
             }
@@ -868,11 +875,17 @@
       "id": "s09-words-again",
       "title": "The words again, still and silent",
       "titleIsDefault": true,
-      "context": "The narrator has just said why the words were said; they stand on the label once more, and nobody speaks.",
+      "context": "The narrator has just said why the words were said; they stand over the opening's portrait once more, and nobody speaks.",
       "turn": "from the words as a riddle, to the words understood",
-      "template": "wardrobe_quote",
+      "template": "transcript_quote",
       "data": {
         "src": "resource:template-s09-words-again-1.jpg",
+        "face": {
+          "x": 0.3564,
+          "y": 0.1148,
+          "w": 0.2796,
+          "h": 0.2847
+        },
         "words": "The quotation, word for word: I had to learn how to say it.",
         "still": true
       },
@@ -887,7 +900,7 @@
           "seconds": 6.7,
           "events": [
             {
-              "action": "write",
+              "action": "mark",
               "targets": [],
               "at": 0.0
             }
