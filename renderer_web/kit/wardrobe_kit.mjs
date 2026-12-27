@@ -5,9 +5,10 @@ import {clamp, ease, loadImage, makeCanvas, makeGatherer, mix, noise, openRender
 import {buildGarment, buildHanger, cast, paint, weave} from "./wardrobe_pieces.mjs";
 
 const SHUTTER_SECONDS = 1 / 50, FULL_SAMPLES = 20, QUICK_SAMPLES = 8;
-export const RAIL = {high: 1.86, away: 0.72, half: 0.98};
+export const RAIL = {high: 1.86, away: 0.72, half: 1.9};
 const HANGER_DICT = {robe: 0.41, gown: 0.35, jacket: 0.39, dancer: 0.25, evening: 0.26, coat_a: 0.27, coat_b: 0.28, coat_c: 0.27};
 export const CLOTHES_DICT = {
+  school_dress: {shape: "coat_c", cloth: "tweed", colour: "#5b7391", trim: "#fbf6ea", detail: "school"},
   // six small coats, in the order the girl puts them on
   coat_1: {shape: "coat_a", cloth: "wool", colour: "#b23a2e", trim: "#8c2a22", trimCloth: "velvet", detail: "coat"},
   coat_2: {shape: "coat_c", cloth: "tweed", colour: "#7b8f6a", trim: "#5b6b4c", trimCloth: "wool", detail: "coat"},
@@ -26,11 +27,7 @@ export const CLOTHES_DICT = {
   gown_green: {shape: "gown", cloth: "brocade", colour: "#6f9a77", trim: "#f1e8cd", detail: "gown"},
   gown_cream: {shape: "gown", cloth: "brocade", colour: "#e5d3ae", trim: "#a8453a", detail: "gown"},
 };
-// Where the camera can stand, and what it looks at.
-export const VIEW_DICT = {
-  coats: {angle: 40, from: [0.1, 1.5, 3.05], to: [0, 1.38, 0.72]}, rail: {angle: 40, from: [0.0, 1.32, 3.9], to: [0, 1.12, 0.6]}, near: {angle: 34, from: [0.05, 1.42, 2.95], to: [0, 1.25, 0.7]},
-  quote: {angle: 34, from: [0, 1.42, 2.78], to: [0, 1.32, 0.72]},
-};
+const ANGLE = 36, RAIL_DOWN = 0.17, QUOTE_VIEW = {angle: 34.2, from: [0, 1.1, 3.6], to: [0, 1.045, 0.72]}, PIN = {short: 0.075, long: 0.15};
 
 const box = (parent, material, size, at) => { const one = cast(new THREE.Mesh(new THREE.BoxGeometry(...size), material)); one.position.set(...at); parent.add(one); return one; };
 
@@ -54,7 +51,7 @@ async function loadPlaster(colour) {
 
 // The room: its wall, its floor, and the window that the sun comes through, off the picture at the left.
 async function buildRoom(scene) {
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.6), await loadPlaster("#ece7da")), floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), await loadFloor());
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.6), await loadPlaster("#bccbc3")), floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), await loadFloor());
   wall.position.set(0, 2.3, 0);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0, 3.5);
@@ -90,8 +87,9 @@ function lightRoom(scene, window, target) {
   };
 }
 
-// clothesList: names of CLOTHES_DICT, each once. print: {src, faceList, lineList, font}.
-export async function openWardrobe({canvas, width, height, isQuick = false, clothesList = [], length = null, print = null}) {
+// clothes: [{id, kind}], a kind being a name of CLOTHES_DICT or "cloth", a length of old cloth thrown over the rail. pins: [{id, group, k}], pins that get
+// stuck into a garment, a later group's pins longer. print: {src, faceList, lineList, font}.
+export async function openWardrobe({canvas, width, height, isQuick = false, clothes = [], pins = [], print = null}) {
   const renderer = openRenderer(canvas, width, height), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 60);
   const sky = await new HDRLoader().setDataType(THREE.FloatType).loadAsync("../../assets/book/reading-room.hdr");
   sky.mapping = THREE.EquirectangularReflectionMapping;
@@ -108,52 +106,65 @@ export async function openWardrobe({canvas, width, height, isQuick = false, clot
       box(scene, wood, [0.04, RAIL.high + 0.02, 0.04], [side * RAIL.half, (RAIL.high + 0.02) / 2, RAIL.away]);
       box(scene, wood, [0.05, 0.045, 0.6], [side * RAIL.half, 0.05, RAIL.away]);
     });
-    for (const name of clothesList) {
-      const holder = new THREE.Group(), garment = await buildGarment(CLOTHES_DICT[name]), {shape} = CLOTHES_DICT[name], hanger = buildHanger(HANGER_DICT[shape]);
+    for (const {id, kind} of clothes) {
+      if (kind === "cloth") {
+        wornDict[id] = await hangLength(scene);
+        continue;
+      }
+      const holder = new THREE.Group(), {shape} = CLOTHES_DICT[kind], garment = await buildGarment(CLOTHES_DICT[kind]), hanger = buildHanger(HANGER_DICT[shape]);
       garment.position.y = shape === "dancer" || shape === "evening" ? -0.036 : -0.006;            // a strap lies on the hanger, further down than a neck
       garment.scale.z = 0.66;                                                                      // clothes beside each other on a rail press each other flat
       holder.add(hanger, garment);
       holder.userData.drop = hanger.rodOver;
       scene.add(holder);
-      wornDict[name] = holder;
+      wornDict[id] = holder;
     }
   }
-  const panel = length && await hangLength(scene, length), card = print && await hangPrint(scene, print);
+  const pinList = pins.map((pin) => ({...pin, ...stickPin(wornDict[pin.id], pin)})), card = print && await hangPrint(scene, print);
 
-  // 2. One moment. clothes(name): {x, turn, sway} on the rail or null. lengthAt: {x} or null. seen(k): how far the k-th word is woven in.
-  function setTo(time, {clothes = () => null, lengthAt = null, seen = () => 1}) {
-    Object.entries(wornDict).forEach(([name, holder]) => {
-      const now = clothes(name, time);
+  // 2. One moment of `planRail`, or of the print: seen(k) says how far its k-th word is woven in.
+  function setTo({itemDict = {}, pinList: pinnedList = [], seen = () => 1}) {
+    Object.entries(wornDict).forEach(([id, holder]) => {
+      const now = itemDict[id];
       holder.visible = Boolean(now);
       if (now) {
         holder.position.set(now.x, RAIL.high - holder.userData.drop - 0.012, RAIL.away);
-        holder.rotation.set(0, now.turn ?? 0, now.sway ?? 0);
+        holder.rotation.set(0, now.turn, now.sway);
       }
     });
-    if (panel) {
-      panel.visible = Boolean(lengthAt);
-      panel.position.x = lengthAt?.x ?? 0;
-    }
+    pinList.forEach(({id, mesh, end, way, long}, k) => {
+      const part = pinnedList[k]?.part ?? 0, deep = (long - 0.02) * (1 - (itemDict[id]?.front ?? 1));   // the next garment presses the pins in, so none sticks through it
+      mesh.visible = part > 0;
+      mesh.position.copy(end).addScaledVector(way, 0.3 * (1 - part) ** 2 - deep);
+    });
     card?.write(seen);
   }
 
-  function placeCamera({way: [first, second, part], drift = 0}) {
-    const a = VIEW_DICT[first], b = VIEW_DICT[second], one = (key) => new THREE.Vector3(...a[key]).lerp(new THREE.Vector3(...b[key]), part), aim = one("to");
-    camera.fov = mix(a.angle, b.angle, part);
-    camera.position.copy(one("from")).lerp(aim, 0.045 * drift);
-    camera.lookAt(aim);
+  // The camera steps back until all that hangs there is in the picture, and comes close to the garment it looks at.
+  function placeCamera({span = null, look = {part: 0}, drift = 0}) {
+    if (span === null) {
+      const {angle, from, to} = QUOTE_VIEW, aim = new THREE.Vector3(...to);
+      camera.fov = angle;
+      camera.position.set(...from).lerp(aim, 0.045 * drift);
+      camera.lookAt(aim);
+    } else {
+      const tall = mix(span, 0.66, look.part) * height / width, x = look.part * (look.x ?? 0), y = mix(RAIL.high - (0.5 - RAIL_DOWN) * tall, 1.36, look.part), far = tall / 2 / Math.tan(ANGLE / 2 / 180 * Math.PI);
+      camera.fov = ANGLE;
+      camera.position.set(x + 0.1 - 0.12 * drift, y + 0.08, RAIL.away + far);
+      camera.lookAt(x, y, RAIL.away);
+    }
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   }
   const toScreen = (point) => { const spot = point.clone().project(camera); return {x: (spot.x + 1) / 2 * width, y: (1 - spot.y) / 2 * height}; };
 
-  // 4. One frame: the mean of several pictures, each lit from another side, so it is dark in every fold and soft at every edge.
+  // 3. One frame: the mean of several pictures, each lit from another side, so it is dark in every fold and soft at every edge.
   const gatherer = makeGatherer(renderer, width, height), count = isQuick ? QUICK_SAMPLES : FULL_SAMPLES;
   function draw(time, findState) {
     gatherer.start();
     for (let k = 0; k < count; k += 1) {
       const moment = time + ((k + 0.5) / count - 0.5) * SHUTTER_SECONDS, now = findState(moment);
-      setTo(moment, now);
+      setTo(now);
       placeCamera(now);
       setLight(k, count);
       camera.setViewOffset(width, height, noise(k) - 0.5, noise(k + 0.5) - 0.5, width, height);
@@ -162,19 +173,40 @@ export async function openWardrobe({canvas, width, height, isQuick = false, clot
     gatherer.show(time);
     camera.clearViewOffset();
     const now = findState(time);
-    setTo(time, now);
+    setTo(now);
     placeCamera(now);
     scene.updateMatrixWorld(true);
   }
+  // Where each garment stands in the picture, from its hanger to its hem.
+  const listGarments = () => Object.entries(wornDict).filter(([, holder]) => holder.visible).map(([id, holder]) => {
+    const {min, max} = new THREE.Box3().setFromObject(holder), spotList = [min.x, max.x].flatMap((x) => [min.y, max.y].map((y) => toScreen(new THREE.Vector3(x, y, (min.z + max.z) / 2))));
+    return {id, left: Math.min(...spotList.map(({x}) => x)), right: Math.max(...spotList.map(({x}) => x)), top: Math.min(...spotList.map(({y}) => y)), bottom: Math.max(...spotList.map(({y}) => y))};
+  });
 
-  return {draw, listRows: () => card?.listRows(toScreen) ?? [], listFaceBoxes: () => (card?.cornerList() ?? []).map((list) => {
+  return {draw, listGarments, listRows: () => card?.listRows(toScreen) ?? [], listFaceBoxes: () => (card?.cornerList() ?? []).map((list) => {
     const spotList = list.map(toScreen), xList = spotList.map(({x}) => x), yList = spotList.map(({y}) => y);
     return {left: Math.min(...xList), right: Math.max(...xList), top: Math.min(...yList), bottom: Math.max(...yList)};
   })};
 }
 
+// A pin with a glass head that goes into the front of a garment, its point first; a later group's pins are longer.
+function stickPin(holder, {group, k}) {
+  const long = group ? PIN.long : PIN.short, mesh = new THREE.Group(), steel = paint("#d9d8d4", 0.2, {metalness: 0.95}), glass = new THREE.MeshPhysicalMaterial({color: group ? "#f4c430" : "#e8e4da", roughness: 0.12, clearcoat: 1});
+  const at = [[-0.05, -0.2], [0.045, -0.25], [-0.015, -0.33]][k], [garment] = holder.children.slice(-1), ray = new THREE.Raycaster(new THREE.Vector3(at[0], at[1], 1), new THREE.Vector3(0, 0, -1));
+  holder.updateMatrixWorld(true);
+  const point = holder.worldToLocal((ray.intersectObject(garment, true)[0]?.point ?? new THREE.Vector3(at[0], at[1], 0.08)).clone()), way = new THREE.Vector3(0.75 - 0.18 * k, 0.5 + 0.12 * k, 1).normalize();
+  const shaft = cast(new THREE.Mesh(new THREE.CylinderGeometry(0.0017, 0.0012, long, 12), steel)), head = cast(new THREE.Mesh(new THREE.SphereGeometry(group ? 0.0095 : 0.0078, 24, 16), glass));
+  shaft.position.y = long / 2 - 0.012;
+  head.position.y = long - 0.012;
+  mesh.add(shaft, head);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), way);
+  holder.add(mesh);
+
+  return {mesh, end: point, way, long};
+}
+
 // A length of cloth thrown over the rail, its two ends hanging down in folds.
-async function hangLength(scene, {cloth = "brocade", colour = "#c4473a"}) {
+async function hangLength(scene, {cloth = "brocade", colour = "#c4473a"} = {}) {
   const wide = 0.5, front = 0.86, back = 1.12, shape = new THREE.PlaneGeometry(1, 1, 120, 160), place = shape.getAttribute("position"), uv = shape.getAttribute("uv"), all = front + back, bend = 0.03;
   for (let k = 0; k < place.count; k += 1) {
     const across = place.getX(k) + 0.5, along = (0.5 - place.getY(k)) * all, isFront = along < front, down = isFront ? front - along : along - front, deep = clamp((down - 0.02) / 0.9);
@@ -184,7 +216,8 @@ async function hangLength(scene, {cloth = "brocade", colour = "#c4473a"}) {
   }
   shape.computeVertexNormals();
   const holder = new THREE.Group(), panel = cast(new THREE.Mesh(shape, await weave(cloth, colour)));
-  holder.position.set(0, RAIL.high + 0.004, RAIL.away);
+  panel.position.y = 0.016;                                                                        // it lies on the rail itself, with no hanger
+  holder.userData.drop = 0;
   holder.add(panel);
   scene.add(holder);
 
@@ -192,8 +225,8 @@ async function hangLength(scene, {cloth = "brocade", colour = "#c4473a"}) {
 }
 
 // The person's photo as a large print that two clips hold on a hanger, and under it a woven label with their words.
-async function hangPrint(scene, {src, faceList = [], lineList, font, wide = 0.74, tall = 0.94, label = {wide: 0.72, tall: 0.37, drop: 0.012}}) {
-  const holder = new THREE.Group(), hanger = buildHanger(0.44), detail = 2200, rim = 0.014, image = await loadImage(src), canvas = makeCanvas(Math.round(wide * detail), Math.round(tall * detail)), pen = canvas.getContext("2d");
+async function hangPrint(scene, {src, faceList = [], lineList, font, wide = 0.74, tall = 0.7, label = {wide: 0.76, tall: 0.35, drop: 0.012}}) {
+  const holder = new THREE.Group(), hanger = buildHanger(0.44), detail = 2200, rim = 0, image = await loadImage(src), canvas = makeCanvas(Math.round(wide * detail), Math.round(tall * detail)), pen = canvas.getContext("2d");
   const room = {width: (wide - 2 * rim) * detail, height: (tall - 2 * rim) * detail}, cut = placePhoto({image, faceList, src}, room, {leastPixels: 0.35, place: "on the print", faceAt: 0.42}), [left, top, cutWide, cutHigh] = cut;
   pen.fillStyle = "#f6f3ea";
   pen.fillRect(0, 0, canvas.width, canvas.height);
@@ -211,7 +244,7 @@ async function hangPrint(scene, {src, faceList = [], lineList, font, wide = 0.74
   bar.rotation.z = Math.PI / 2;
   bar.position.y = -0.1;
   holder.add(hanger, sheet, bar);
-  [-0.17, 0.17].forEach((x) => {
+  [-0.2, 0.2].forEach((x) => {
     box(holder, steel, [0.044, 0.052, 0.022], [x, -0.127, 0.012]);
     box(holder, steel, [0.012, 0.03, 0.03], [x, -0.108, 0.01]);
   });

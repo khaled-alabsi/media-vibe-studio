@@ -153,6 +153,8 @@ const TOOL_ACTION_WORDS = {
   verse_quote: {write: "Bring the words up on the paper"},
   verse_desk: {write: "Write the lines", look: "Go close to the paper", back: "Go back to the desk", face: "Look up from the desk", say: "Let the words rise"},
   verse_book: {rise: "Let the lines rise from the page", close: "Shut the book", dark: "Let the daylight go"},
+  wardrobe_quote: {write: "Weave the words into the label"},
+  wardrobe_rail: {hang: "Hang up clothes", take: "Take clothes away", pin: "Stick pins into it", look: "Go close to it"},
   workshop_quote: {write: "Bring the words up on the print"},
   workshop_motorcycle: {stand: "Show the motorcycle", crash: "Let it fall into pieces", helmet: "Go close to the helmet", crush: "Let a truck crush the helmet", pieces: "Show all the pieces",
                         strip: "Take the parts off", build: "Build a new motorcycle", done: "Show the new motorcycle"},

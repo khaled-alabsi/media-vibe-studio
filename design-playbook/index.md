@@ -126,6 +126,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Speaking hands](speaking-hands.md) | Photos on the wall of a sunlit home, and shadows of hands that say what was said without a voice | Lon Chaney |
 | [Motorcycle in pieces](motorcycle-in-pieces.md) | A motorcycle falls into its parts in a workshop and is built anew round its engine | Keanu Reeves |
 | [Words in the air](words-in-the-air.md) | Words in grey pencil on a school desk turn red once somebody says them, and hang in the morning light | James Earl Jones |
+| [Clothes rail](clothes-rail.md) | Garments come onto a rail in a sunlit room, turn to the viewer, and slide away when somebody gives them up | Anna May Wong |
 
 ## Add a design
 

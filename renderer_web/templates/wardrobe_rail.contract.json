@@ -1,0 +1,90 @@
+{
+  "template": "wardrobe_rail",
+  "hint": "Clothes come onto a rail in a sunlit room, turn to the viewer, and are taken away",
+  "use_for": "a part of a story that clothes tell, in the clothes rail look: on a brass rail in a sunlit room real garments of cloth come one after the other, the newest faces the viewer, and what is given up is taken away; pins can be stuck into a garment. For what others made a person wear, for a costume, a uniform or a change of who somebody is, for a gown made from a found cloth, for coat after coat. Every garment is one a source tells of, or of the kind it names. Subtitles stand over the lower part. Tall video only. Needs no picture. It is never the person's own real garment: say so in the video's description. For the person themselves use a full screen photo",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 45},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["clothes"],
+    "properties": {
+      "clothes": {
+        "title": "The garments",
+        "comes_with": "hang",
+        "said_by": "hang, take, pin, look",
+        "pull_hint": "",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 9,
+        "shown_text": "id",
+        "description": "every garment of the scene in the order they hang on the rail, from left to right; an event brings each one in, or it hangs there from the start (`there`)",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "kind": {
+              "title": "What it is",
+              "type": "string",
+              "enum": ["school_dress", "coat_1", "coat_2", "coat_3", "coat_4", "coat_5", "coat_6", "suit", "jacket", "dress", "evening", "dancer", "robe", "cloth", "gown", "gown_blue", "gown_green", "gown_cream"],
+              "enum_titles": {
+                "school_dress": "A girl's blue school dress", "coat_1": "A child's red coat", "coat_2": "A child's green coat", "coat_3": "A child's yellow coat",
+                "coat_4": "A child's blue coat", "coat_5": "A child's checked coat", "coat_6": "A child's plum coat", "suit": "A dark suit jacket", "jacket": "A grey tweed jacket",
+                "dress": "A pale blue evening dress", "evening": "A dark red evening dress", "dancer": "A dancer's dress with beads", "robe": "A stage robe with golden trimming",
+                "cloth": "A length of old red silk", "gown": "A red Chinese gown", "gown_blue": "A blue Chinese gown", "gown_green": "A green Chinese gown", "gown_cream": "A cream Chinese gown"
+              },
+              "description": "the garment. `gown` is made of the same silk as `cloth`, so a cloth can become a gown: take the cloth away and hang the gown"
+            },
+            "there": {
+              "title": "It hangs there from the start",
+              "type": "boolean",
+              "description": "true: it hangs on the rail when the scene opens. Left out: it comes with its `hang`"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"garment": "clothes[].id"},
+  "actions": {
+    "hang": {
+      "hint": "Garments come onto the rail",
+      "targets": "one or more garment ids",
+      "target_ids": "garment",
+      "does": "the garments slide in along the rail from the right, one after the other, and swing to rest; the others move aside. One garment alone turns to the viewer; several at once hang side by side. Put it on the word that names them"
+    },
+    "take": {
+      "hint": "Garments are taken away",
+      "targets": "one or more garment ids",
+      "target_ids": "garment",
+      "does": "the garments slide away to the left, and the others close the gap. Put it on the word that says they are given up"
+    },
+    "pin": {
+      "hint": "Pins are stuck into a garment",
+      "targets": "one garment id",
+      "target_ids": "garment",
+      "does": "three pins with glass heads go into the garment's front, one after the other, and stay there; the second time in a scene the pins are twice as long. Only where the voice speaks of pins"
+    },
+    "look": {
+      "hint": "The camera comes close to a garment",
+      "targets": "one garment id",
+      "target_ids": "garment",
+      "does": "the camera comes slowly close to the garment, so its cloth is seen, and goes back with the next event of another kind"
+    }
+  },
+  "design_notes": [
+    "Give a sentence of more than about 6 seconds a second event.",
+    "Leave the garments the story ends on alone on the rail: what is gone tells as much as what stays.",
+    "At most two scenes of a video stand at the rail; full screen photos of the person tell what is between."
+  ],
+  "example": {
+    "data": {"clothes": [{"id": "suit", "kind": "jacket", "there": true}, {"id": "silk", "kind": "cloth"}, {"id": "gown", "kind": "gown"}]},
+    "events": [
+      {"animation": 1, "action": "hang", "targets": ["silk"], "at": 0.2},
+      {"animation": 2, "action": "look", "targets": ["silk"], "at": 0.1},
+      {"animation": 3, "action": "take", "targets": ["silk"], "at": 0.0},
+      {"animation": 3, "action": "hang", "targets": ["gown"], "at": 0.2}
+    ]
+  }
+}

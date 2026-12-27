@@ -880,6 +880,17 @@
 - The box's title is printed on its cover when it comes close, so tip a box at a moment the voice does not say that title.
 - Use a photo of the role as free of rights (a stage still, a press photo), never a film poster, and give each box the year of that role only when the photo shows that role.
 
+## `wardrobe_quote`
+
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- At the end of the video use the same photo and the same words with `still`.
+
+## `wardrobe_rail`
+
+- Give a sentence of more than about 6 seconds a second event.
+- Leave the garments the story ends on alone on the rail: what is gone tells as much as what stays.
+- At most two scenes of a video stand at the rail; full screen photos of the person tell what is between.
+
 ## `workshop_motorcycle`
 
 - One scene holds the crash or the rebuilding, never both.

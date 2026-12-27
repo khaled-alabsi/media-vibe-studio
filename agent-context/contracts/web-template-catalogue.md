@@ -4134,6 +4134,48 @@ Actions:
 {"template":"video_shelf","header":"Video shelf","web_data":{"boxes":[{"id":"young","src":"sample:example-young.jpg","title":"First role","year":"1956","focus_x":40},{"id":"later","src":"sample:example-later.jpg","title":"Later role","year":"1966","focus_x":50},{"id":"latest","src":"sample:example-photo.jpg","title":"Last role","year":"1971","focus_x":45}]},"animations":[{"animation":1,"events":[{"action":"tip","targets":["young"]}]},{"animation":2,"events":[{"action":"tip","targets":["latest"]}]}]}
 ```
 
+## `wardrobe_quote`
+
+Use for: the opening of a video that starts on a person's own words, in the clothes rail look: the person's photo hangs as a large print on a clothes hanger in a sunlit room, and on the silk label sewn under it each word is woven in the moment the voice says it. For a person whom others dressed as they saw them, or who found out who they are. No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For a person whose story has nothing to do with clothes or with how others saw them use `transcript_quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words; the print shows an almost square part of it with the face whole. A printed name on the photo is seen too: cut it off when the voice has not said the name yet"},"words":{"type":"string","minLength":2,"maxLength":130,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"still":{"type":"boolean","description":"true for the label that brings the words back at the end of the video: every word stands on it, nothing moves, and the narrator says nothing. Leave it out for the opening"}}}
+```
+
+Ids:
+
+Actions:
+- `write` (targets: none): each of the person's words is woven into the label as it is spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
+
+```json
+{"template":"wardrobe_quote","header":"Wardrobe quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great."},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]}]}
+```
+
+## `wardrobe_rail`
+
+Use for: a part of a story that clothes tell, in the clothes rail look: on a brass rail in a sunlit room real garments of cloth come one after the other, the newest faces the viewer, and what is given up is taken away; pins can be stuck into a garment. For what others made a person wear, for a costume, a uniform or a change of who somebody is, for a gown made from a found cloth, for coat after coat. Every garment is one a source tells of, or of the kind it names. Subtitles stand over the lower part. Tall video only. Needs no picture. It is never the person's own real garment: say so in the video's description. For the person themselves use a full screen photo.
+
+`web_data` shape:
+
+```json
+{"required":["clothes"],"properties":{"clothes":{"type":"array","minItems":1,"maxItems":9,"description":"every garment of the scene in the order they hang on the rail, from left to right; an event brings each one in, or it hangs there from the start (`there`)","items":{"required":["id","kind"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"kind":{"type":"string","enum":["school_dress","coat_1","coat_2","coat_3","coat_4","coat_5","coat_6","suit","jacket","dress","evening","dancer","robe","cloth","gown","gown_blue","gown_green","gown_cream"],"description":"the garment. `gown` is made of the same silk as `cloth`, so a cloth can become a gown: take the cloth away and hang the gown"},"there":{"type":"boolean","description":"true: it hangs on the rail when the scene opens. Left out: it comes with its `hang`"}}}}}}
+```
+
+Ids:
+- garment: clothes[].id
+
+Actions:
+- `hang` (targets: one or more garment ids): the garments slide in along the rail from the right, one after the other, and swing to rest; the others move aside. One garment alone turns to the viewer; several at once hang side by side. Put it on the word that names them
+- `take` (targets: one or more garment ids): the garments slide away to the left, and the others close the gap. Put it on the word that says they are given up
+- `pin` (targets: one garment id): three pins with glass heads go into the garment's front, one after the other, and stay there; the second time in a scene the pins are twice as long. Only where the voice speaks of pins
+- `look` (targets: one garment id): the camera comes slowly close to the garment, so its cloth is seen, and goes back with the next event of another kind
+
+```json
+{"template":"wardrobe_rail","header":"Wardrobe rail","web_data":{"clothes":[{"id":"suit","kind":"jacket","there":true},{"id":"silk","kind":"cloth"},{"id":"gown","kind":"gown"}]},"animations":[{"animation":1,"events":[{"action":"hang","targets":["silk"],"at":0.2}]},{"animation":2,"events":[{"action":"look","targets":["silk"],"at":0.1}]},{"animation":3,"events":[{"action":"take","targets":["silk"],"at":0.0},{"action":"hang","targets":["gown"],"at":0.2}]}]}
+```
+
 ## `workshop_motorcycle`
 
 Use for: a crash, or a new beginning, in the story of a rider, in the look of the motorcycle in pieces: a motorcycle of no brand stands in a bright workshop, a helmet on its seat; it tips over and falls into its thirteen parts, a truck of which only the shadow is seen runs over the helmet; or its parts are taken off down to the engine, and new ones come one after the other until a new motorcycle stands there. No road, no person and no blood are shown. Subtitles stand under it. Tall video only. It needs no picture. It is never the very motorcycle of a real crash: the voice names no brand while it shows. For a sentence about the person use a full screen photo.

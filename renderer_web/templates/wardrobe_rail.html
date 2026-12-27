@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>wardrobe_rail</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A clothes rail in a sunlit room: garments come onto it, turn to the viewer, get pins stuck into them, and are taken away again. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #e9e6dc; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {clothes}; events: hang, take (garment ids), pin, look (one garment id). Where all of it hangs when is worked out in `wardrobe_plan.mjs`.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {openWardrobe} from "../kit/wardrobe_kit.mjs";
+  import {COMES_IN, GOES_IN, LOOK_IN, NEXT_AFTER, PIN_AFTER, PIN_IN, PINS, planRail} from "../kit/wardrobe_plan.mjs";
+
+  const ACTIONS = ["hang", "take", "pin", "look"];
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const {clothes} = timeline.data, sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+
+    // What happens when, from the events in the order of the words.
+    const eventList = timeline.events.filter((event) => ACTIONS.includes(event.action))
+      .map((event) => ({event, action: event.action, targets: event.targets, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const plan = planRail({clothes, events: eventList}), pins = plan.findRail(0).pinList;
+    const room = await openWardrobe({canvas, width, height, isQuick: isQuickView(timeline), clothes, pins});
+    const findState = (time) => ({...plan.findRail(time), drift: Math.min(1, Math.max(0, time / sceneEnd))});
+    kit.markField(canvas, "clothes", "clothes");
+
+    kit.onSeek((time) => {
+      room.draw(time, findState);
+      const {pinList, look} = plan.findRail(time);
+      window.wardrobeState = {garmentList: room.listGarments(), pinCount: pinList.filter(({part}) => part === 1).length, look};
+    });
+    room.draw(0, findState);
+
+    // The layout report looks at the rail once each thing has happened.
+    const lasts = {hang: ({targets}) => COMES_IN + (targets.length - 1) * NEXT_AFTER, take: () => GOES_IN, pin: () => PIN_IN + (PINS - 1) * PIN_AFTER, look: () => LOOK_IN};
+    for (const one of eventList) {
+      kit.addLayoutMoment(one.event.animation, Math.min(sceneEnd - 0.1, one.start + lasts[one.action](one)));
+    }
+  });
+</script>
+</body>
+</html>

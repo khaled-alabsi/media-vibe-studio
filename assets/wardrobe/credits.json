@@ -1,0 +1,12 @@
+{
+  "about": "The cloth of the garments that the `wardrobe_` templates draw, tracked in git. The garments' own shapes (`<name>.json`) are made by `scripts/wardrobe/drape_clothes.mjs`. A credit line is never drawn on screen (constitution rule 29).",
+  "pictures": [
+    {"file": "caban-colour.jpg", "what": "plain wool of the coats, with `caban-bumps.jpg`", "source": "Poly Haven, Caban", "source_url": "https://polyhaven.com/a/caban", "licence": "CC0 1.0", "changed": "its colour is set by the kit"},
+    {"file": "poly_wool_herringbone-colour.jpg", "what": "tweed of coats, jackets and the school dress, with `poly_wool_herringbone-bumps.jpg`", "source": "Poly Haven, Poly Wool Herringbone", "source_url": "https://polyhaven.com/a/poly_wool_herringbone", "licence": "CC0 1.0", "changed": "its colour is set by the kit"},
+    {"file": "wool_boucle-colour.jpg", "what": "the checked coat, with `wool_boucle-bumps.jpg`", "source": "Poly Haven, Wool Boucle", "source_url": "https://polyhaven.com/a/wool_boucle", "licence": "CC0 1.0", "changed": "nothing"},
+    {"file": "velour_velvet-colour.jpg", "what": "velvet collars, with `velour_velvet-bumps.jpg`", "source": "Poly Haven, Velour Velvet", "source_url": "https://polyhaven.com/a/velour_velvet", "licence": "CC0 1.0", "changed": "its colour is set by the kit"},
+    {"file": "crepe_satin-colour.jpg", "what": "satin of the evening dresses, with `crepe_satin-bumps.jpg`", "source": "Poly Haven, Crepe Satin", "source_url": "https://polyhaven.com/a/crepe_satin", "licence": "CC0 1.0", "changed": "its colour is set by the kit"},
+    {"file": "floral_jacquard-colour.jpg", "what": "the silk of the gowns, the robe and the length of cloth, with `floral_jacquard-bumps.jpg`", "source": "Poly Haven, Floral Jacquard", "source_url": "https://polyhaven.com/a/floral_jacquard", "licence": "CC0 1.0", "changed": "its colour is set by the kit"},
+    {"file": "quatrefoil_jacquard_fabric-colour.jpg", "what": "the robe's trimming, with `quatrefoil_jacquard_fabric-bumps.jpg`", "source": "Poly Haven, Quatrefoil Jacquard Fabric", "source_url": "https://polyhaven.com/a/quatrefoil_jacquard_fabric", "licence": "CC0 1.0", "changed": "its colour is set by the kit"}
+  ]
+}

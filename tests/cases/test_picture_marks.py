@@ -151,6 +151,8 @@ MARKED_AT_THE_END = {
     "verse_quote": ["src", "words"],
     "verse_desk": ["lines"],
     "verse_book": ["lines"],
+    "wardrobe_quote": ["src", "words"],
+    "wardrobe_rail": ["clothes"],
     "gramophone_quote": ["src", "words"],
     "gramophone_table": ["things"],
     "thread_cloth": ["photos.2", "photos.2.src", "photos.2.items.0", "photos.2.items.0.text", "photos.2.items.1"],

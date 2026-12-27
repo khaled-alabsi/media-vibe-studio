@@ -151,10 +151,12 @@ export async function buildGarment({shape: name, cloth, colour, trim = "#2a2522"
 
   // A turned-down collar: it stands round the neck, folds over, and its two points lie on the chest.
   function putCollar(cloth, reach) {
-    const steps = 72, gap = 0.1, place = [], uv = [], index = [], rowCount = 9;
+    const steps = 144, gap = 0.1, place = [], uv = [], index = [], rowCount = 9, turnOf = (k) => Math.PI / 2 + gap + k / steps * (2 * Math.PI - 2 * gap);
+    const between = (row, k) => { const r = Math.floor(row), c = Math.floor(k); return point(r, c % round).lerp(point(r, (c + 1) % round), k - c).lerp(point(r + 1, c % round).lerp(point(r + 1, (c + 1) % round), k - c), row - r); };
+    const underList = Array.from({length: steps + 1}, (_, k) => between(9 + 3 * Math.abs(Math.sin(turnOf(k))), (turnOf(k) / (2 * Math.PI) * round) % round));
     for (let k = 0; k <= steps; k += 1) {
-      const turn = Math.PI / 2 + gap + k / steps * (2 * Math.PI - 2 * gap), cos = Math.cos(turn), sin = Math.sin(turn), toFront = Math.max(0, sin) ** 4, at = (turn / (2 * Math.PI) * round) % round;
-      const near = Array.from({length: 9}, (_, one) => point(9 + Math.round(3 * Math.abs(sin)), (Math.round(at) + one - 4 + round) % round)).reduce((sum, one) => sum.add(one), new THREE.Vector3()).divideScalar(9);
+      const turn = turnOf(k), cos = Math.cos(turn), sin = Math.sin(turn), toFront = Math.max(0, sin) ** 4;
+      const part = underList.slice(Math.max(0, k - 12), k + 13), near = part.reduce((sum, one) => sum.add(one), new THREE.Vector3()).divideScalar(part.length);   // it lies calmer than the cloth under it
       const neck = new THREE.Vector3(0.064 * cos, 0.004, 0.05 * sin), fold = new THREE.Vector3(0.071 * cos, 0.024, 0.058 * sin), over = near.clone().add(new THREE.Vector3(0.014 * cos, 0.012, 0.016 * sin));
       const edge = fold.clone().lerp(over, reach * (1 + 0.35 * toFront)).add(new THREE.Vector3(0.012 * cos + 0.03 * toFront * Math.sign(cos), 0, 0.012 * sin));
       const way = new THREE.CatmullRomCurve3([neck, fold, fold.clone().lerp(edge, 0.4).add(new THREE.Vector3(0.012 * cos, 0.006, 0.014 * sin)), edge]);
@@ -176,6 +178,10 @@ export async function buildGarment({shape: name, cloth, colour, trim = "#2a2522"
     putCollar(edge, 0.42);
     putButtons(front - 1, [0.2, 0.36, 0.52, 0.68].map((part) => Math.round(part * rows)), 0.0125);
     [front - 12, front + 12].forEach((k) => group.add(sewBand(body, stride, ring(Math.round(rows * 0.55), k - 5, k + 5), 0.035, material, 0.007)));
+  } else if (detail === "school") {                                                                // a girl's plain dress with a white collar, a belt and white cuffs
+    putCollar(edge, 0.55);
+    group.add(sewBand(body, stride, ring(Math.round(rows * 0.5)), 0.03, material, 0.007));
+    hem(0.022, [1, 2]);
   } else if (detail === "robe") {
     hem(0.055);
     group.add(sewBand(body, stride, ring(2), 0.035, edge));
