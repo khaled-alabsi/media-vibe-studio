@@ -37,7 +37,7 @@ holds what is new in it: a race with a beginning and an end, running steps that 
 1. **Write the race as a row of moments** and lay them on the song: she waits on the line, leaps on the first drop, chases the three, hears the bell where it is
    sung and once more before the solo, tears the ribbon on the last drop, and lies on the track when it is over.
 2. **Draw the sprinter and each moment,** and the empty stadium twice, once with every lane line burning.
-3. **Film seven moving scenes:** the sprint from the side, the sprint from the front, the start, the three rivals, the bell, the ribbon and her face.
+3. **Film nine moving scenes:** the sprint from the side, from the front and from behind, the same sprint with a shout, the start, the three rivals, the bell, the ribbon and her face.
 4. **Read the steps off each scene.** Lay the feet of every third frame side by side, and write down the second in which a foot lands.
 5. **Lay the landings on the beats** and let the scene run evenly between them.
 6. **Check the tall frame by itself,** since a runner seen from the side soon leaves it.
@@ -46,7 +46,7 @@ holds what is new in it: a race with a beginning and an end, running steps that 
 
 | Sound | What moves |
 | --- | --- |
-| Beat | a foot of hers lands |
+| Beat | a foot of hers lands, in the quiet parts on every second one |
 | Low to high sounds | each lane line is a sound of its own, and its light shoots towards us as far as the sound is loud |
 | The last beats before the first drop | she waits on the line, then leaps up and over the lens |
 | Quiet part | her face, with her eyes on the lens |
@@ -56,6 +56,8 @@ holds what is new in it: a race with a beginning and an end, running steps that 
 ## Values that worked
 
 - **A step per beat:** find the frame that looks most like an earlier one, which is two steps later. Loop over whole pairs of steps from a frame in which a foot lands.
+- **Two speeds:** `paces: [0.5, 1]`, at 176 beats a minute.
+- **The longest shot of each run in the fast parts:** 6 beats from the side and from behind, 8 with the shout, 10 from the front. The [clip would start again](effects/filmed-scenes-on-the-beat.md) after that.
 - **A lane's width:** about 70% of the runner's height, measured where her foot stands.
 - **White clothes:** turn the whole picture's light down to 0.86 and the lamps' beat to 0.25, or her shirt loses its folds.
 - **The start:** eleven beats of stillness against three beats of leap.
@@ -66,6 +68,8 @@ holds what is new in it: a race with a beginning and an end, running steps that 
 | What one saw | What mended it |
 | --- | --- |
 | She and her rivals ran across the track into the grass, since the picture model ends the lanes a few steps ahead | the runners are cut out and laid over an empty track whose lanes run to one far point, one runner in the middle of each lane, and the model draws that picture again |
+| A photo of her stood still in the middle of the race | the photo is gone, and every picture of her moves |
+| The same steps came twice in one shot | the picture changes before the clip starts again |
 | Marks grew on her shirt at the ribbon | "one piece of plain white cloth, blank" in the prompt, and another seed |
 | Boards with letters behind the start and the ribbon | darkened in every frame (`darken`) |
 | Water dripped from the bell | a new picture and a new scene of a dry bell |

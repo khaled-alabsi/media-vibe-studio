@@ -18,6 +18,8 @@ for every frame of the video which moment of the clip is shown. The song itself 
 4. **Write a `path`:** a list that says at which beat which second is seen. Between two entries the program plays the clip
    evenly, faster or slower as needed.
 5. **Give a repeating clip two speeds** with `paces`, one for the quiet and one for the loud parts of the song.
+6. **Change the picture before the clip starts again.** A path of 6 beats at a pace of 2 is over after 3 beats of the
+   song, and its shot is at most that long. `scripts/song-videos/check_film_plan.mjs` names every longer one.
 
 A path can also run backwards. A weight that sinks under control looks like a clean lift that way.
 
@@ -77,6 +79,13 @@ all of them, taken by the time at which the frame begins, or the runner has two 
 const filmTime = Math.max(now.frameTime ?? t, cut.from), passed = findBeatShare(beatList, filmTime) - fromBeat;
 ```
 
+The length of a shot in beats stands behind its name in the scene plan. This line of `scenes/raintunnel.js` gives most shots
+6 beats, but the run in the rain only 3, since its clip is over by then:
+
+```js
+fill(at.full, at.verse1, 6, ["rain/3", "tunnel", "front/4", "coast", "away/5"]);
+```
+
 Two shots from `scenes/anvilhall.js`. The hammer hits on the second beat, and the lift is the sinking bar played backwards.
 
 ```js
@@ -96,7 +105,7 @@ pull:  {scene: "h3-pull", play: {path: [[0, 4.1], [2, 0.4], [2.6, 0.2], [4, 4.1]
 
 | Setting | Value | What it does |
 | --- | --- | --- |
-| `path` for a run | whole strides, from a foot on the ground to the same foot again | repeats without a seam |
+| `path` for a run | whole strides, from a foot on the ground to the same foot again | the shot can begin at any step and still land on the beat |
 | `paces` | `[0.5, 1]` at 140 beats a minute | beats of the path for each beat of the song |
 | Length of one step | 0.25 to 0.8 seconds | outside of this it looks hurried or like slow motion |
 | `isWhole` | `true` for a single movement | spreads it over the shot, so that its end lies on the cut |
@@ -105,6 +114,7 @@ pull:  {scene: "h3-pull", play: {path: [[0, 4.1], [2, 0.4], [2.6, 0.2], [4, 4.1]
 
 - **The run looks like slow motion:** the model filmed it too slowly. Film it again and ask for many short, quick steps in
   real time.
+- **A viewer sees the same few steps twice in one shot:** make the shot shorter, or show another picture in between.
 - **The end of a repeating clip jumps:** measure a whole stride. The right length is the one after which the body looks
   most like it did before.
 - **The clip changes its brightness by itself:** `scripts/song-videos/find_light_jumps.py` finds it before you look.

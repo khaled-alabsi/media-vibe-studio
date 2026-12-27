@@ -66,6 +66,7 @@ Its effects have pages of their own, with their code: [rain dust and mist](effec
   back to her face and round to her back.
 - **The second slow run, from her face to her back:** second 0.05 to 3.3 of its clip, twelve beats too.
 - **Two speeds:** `paces: [1, 2]`. The song has 194 beats a minute, and the film counts every second one.
+- **The longest shot of each run in the fast parts:** 3 beats in the rain, 4 toward us and 5 into the tunnel. The clip would start again after that.
 
 ## What to look out for
 
