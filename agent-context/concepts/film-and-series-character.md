@@ -136,8 +136,8 @@ of the plan.
 Show a thing the series is known by so that a viewer who knows the series recognises it at a glance: keep its outline and
 what it does, built as our own, and leave its signs, lettering and surface detail out. The owner, of a stone door shown
 for a series' round gate: "The gate is different". Show the still alone to a reader, and make it again when they cannot
-name the thing. Show it whole in every picture of it (a ring all the way round, a ship from end to end): set a photo of
-it that the tall frame would cut at the sides whole on a tall black frame.
+name the thing. Show it whole in every picture of it (a ring all the way round, a ship from end to end): when the frame
+would cut a photo of it, show our own build of it, made in the frame's shape.
 
 A planet, a ship, a door or a desert is shown by real photos or a detailed 3D model with real light, never by flat
 drawn shapes: a planet has a dark night side and its shadows, a ship has panels, windows, seams and wear, stars differ
