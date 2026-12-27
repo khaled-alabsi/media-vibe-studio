@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import random
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -53,45 +54,51 @@ def open_door(scene: Image.Image, width: int, height: int) -> None:
     pen.polygon([(left - 52, FOOT + 22), (right + 52, FOOT + 22), (right + 52, FOOT + 50), (left - 52, FOOT + 50)], fill=STONE)
 
 
-def stand_man(scene: Image.Image, foot: int, tall: int, broad: float = 1.0, hair: int = 0, fade: int = 255,
-              offset: int = 0, shadow: bool = True) -> None:
-    """A man seen from behind, dark against the light, with his long shadow towards the viewer."""
-    unit = tall / 100
-    centre = MIDDLE + offset
+@dataclass(frozen=True)
+class Walker:
+    """A man cut from a free photo against a bright background: his file, the box round him (shares of the photo), how
+    dark a pixel of his upper and of his lower half is at most, and a point on his body (shares of the box)."""
 
-    def at(x: float, y: float) -> tuple[int, int]:
-        return int((centre + x * unit * broad) * SHARP), int((foot - y * unit) * SHARP)
+    file: str
+    box: tuple[float, float, float, float]
+    dark_above: int
+    dark_below: int
+    seed: tuple[float, float]
 
-    big = Image.new("L", (WIDTH * SHARP, HEIGHT * SHARP), 0)
-    pen = ImageDraw.Draw(big)
-    def limb(points: list[tuple[float, float, float]]) -> None:
-        """A limb as a chain of (x, y, thickness), round at every joint."""
-        for (x1, y1, w1), (x2, y2, w2) in zip(points, points[1:]):
-            for step in range(25):
-                share = step / 24
-                x, y, half = x1 + (x2 - x1) * share, y1 + (y2 - y1) * share, (w1 + (w2 - w1) * share) / 2
-                pen.ellipse([*at(x - half, y + half * broad), *at(x + half, y - half * broad)], fill=255)
 
-    # Mid step: the left leg carries him, the right one trails with its heel up, the arms swing against the legs.
-    pen.ellipse([*at(-5.2, 99 + hair), *at(5.4, 85)], fill=255)
-    limb([(0, 87, 6), (0, 80, 8)])
-    pen.polygon([at(-4, 82), at(4, 82), at(12.5, 77), at(13.5, 71), at(9, 58), at(8, 50), at(10.5, 37), at(1, 39),
-                 at(-10, 36), at(-8, 50), at(-9, 58), at(-13.5, 71), at(-12.5, 77)], fill=255)
-    limb([(-12, 74, 6), (-15.5, 59, 4.8), (-15, 45, 3.6), (-14.6, 42, 4)])
-    limb([(12, 74, 6), (16, 61, 4.8), (18.5, 49, 3.6), (19, 46, 4)])
-    limb([(-5, 45, 9.5), (-6, 23, 6.6), (-6.4, 3, 4.6)])
-    limb([(-6.4, 3, 5), (-8, 1, 4)])
-    limb([(5, 45, 9.5), (7.5, 25, 6.6), (11.5, 9, 4.6)])
-    limb([(11.5, 9, 5), (12.5, 5, 4)])
-    body = big.filter(ImageFilter.GaussianBlur(unit * 0.7 * SHARP)).point(lambda value: 255 if value > 120 else 0)
-    body = body.resize((WIDTH, HEIGHT), Image.LANCZOS)
+FIRST = Walker("silhouette-walk-toward-the-light.jpg", (0.50, 0.21, 0.70, 0.62), 150, 228, (0.42, 0.35))
+SECOND = Walker("silhouette-walking.jpg", (0.33, 0.23, 0.53, 0.835), 80, 80, (0.45, 0.35))
+
+
+def cut_man(media: Path, walker: Walker) -> Image.Image:
+    """The man's shape by the brightness of the photo: the dark patch his body point lies in, trimmed to its edges."""
+    photo = Image.open(media / walker.file).convert("L")
+    left, top, right, bottom = walker.box
+    part = photo.crop((int(left * photo.width), int(top * photo.height), int(right * photo.width), int(bottom * photo.height)))
+    part = part.resize((part.width * SHARP, part.height * SHARP), Image.LANCZOS)
+    half = part.height // 2
+    shape = part.point(lambda value: 255 if value <= walker.dark_below else 0)
+    shape.paste(part.crop((0, 0, part.width, half)).point(lambda value: 255 if value <= walker.dark_above else 0), (0, 0))
+    seed = (int(walker.seed[0] * part.width), int(walker.seed[1] * part.height))
+    ImageDraw.floodfill(shape, seed, 128)
+    shape = shape.point(lambda value: 255 if value == 128 else 0)
+    return shape.crop(shape.getbbox())
+
+
+def stand_man(scene: Image.Image, shape: Image.Image, foot: int, tall: int, fade: int = 255, shadow: bool = True) -> None:
+    """The man's shape, dark against the light, with a long shadow of the same shape towards the viewer."""
+    wide = max(1, round(shape.width * tall / shape.height))
+    figure = shape.resize((wide, tall), Image.LANCZOS)
+    body = Image.new("L", (WIDTH, HEIGHT), 0)
+    body.paste(figure, (MIDDLE - wide // 2, foot - tall))
     if shadow:
-        reach = tall * 1.25
-        cast = mask_of(("polygon", [(centre - 9 * unit, foot), (centre + 9 * unit, foot), (centre + 24 * unit, foot + reach),
-                                    (centre - 24 * unit, foot + reach)], 190),
-                       ("ellipse", [centre - 20 * unit, foot + reach - 14 * unit, centre + 20 * unit,
-                                    foot + reach + 12 * unit], 190))
-        lay(scene, (8, 14, 30), cast, 10)
+        cast = Image.new("L", (WIDTH, HEIGHT), 0)
+        long = min(round(tall * 1.2), HEIGHT - foot)
+        flipped = ImageOps.flip(shape).resize((wide, long), Image.LANCZOS)
+        spread = flipped.transform((wide * 2, long), Image.QUAD,
+                                   (wide * 0.25, 0, -wide * 0.5, long, wide * 1.5, long, wide * 0.75, 0), Image.BICUBIC)
+        cast.paste(spread.point(lambda value: value * 180 // 255), (MIDDLE - wide, foot - 4))
+        lay(scene, (8, 14, 30), cast, 7)
     rim = ImageChops.subtract(body, ImageChops.offset(body, 0, 6))
     lay(scene, (12, 16, 28), body.point(lambda value: value * fade // 255), 1)
     lay(scene, (200, 228, 255), rim.point(lambda value: value * fade // 510), 1)
@@ -123,16 +130,18 @@ def main() -> None:
     media, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
 
+    first, second = cut_man(media, FIRST), cut_man(media, SECOND)
+
     goes = draw_night(media)
     open_door(goes, 360, 760)
     leave_steps(goes, 3)
-    stand_man(goes, FOOT + 120, 440)
+    stand_man(goes, first, FOOT + 120, 460)
     goes.save(out / "1-before-the-door.jpg", quality=92)
 
     enters = draw_night(media)
     open_door(enters, 360, 760)
     leave_steps(enters, 3)
-    stand_man(enters, FOOT + 4, 330, fade=190)
+    stand_man(enters, first, FOOT + 4, 340, fade=190)
     lay(enters, (235, 246, 255), mask_of(("ellipse", [MIDDLE - 130, FOOT - 330, MIDDLE + 130, FOOT - 40], 110)), 50)
     enters.save(out / "2-the-light-takes-him.jpg", quality=92)
 
@@ -148,13 +157,13 @@ def main() -> None:
 
     other = draw_night(media)
     open_door(other, 360, 760)
-    stand_man(other, FOOT + 60, 400, broad=0.9, hair=3, offset=14)
+    stand_man(other, second, FOOT + 60, 420)
     other.save(out / "4-another-man.jpg", quality=92)
 
     onward = draw_night(media)
     open_door(onward, 150, 320)
     leave_steps(onward, 5)
-    stand_man(onward, FOOT + 200, 320, broad=0.9, hair=3)
+    stand_man(onward, second, FOOT + 200, 330)
     write_words(onward, "PART 2", 760, 130)
     onward.save(out / "5-goes-on.jpg", quality=92)
 
