@@ -26,20 +26,22 @@ export function buildCutter(beatList) {
 }
 """}
 FILM = """import {buildCutter} from "../kit/sportfilm-film.js";
-const SHOT_DICT = {lane: {place: "lane"}, circle: showOnce("h3-circle", 0.1, 4.7)};
+const SHOT_DICT = {lane: {place: "lane"}, circle: showOnce("h3-circle", 0.1, 4.7), run: {scene: "h3-run", play: {path: [[0, 0.3], [8, 3.1]], paces: [1, 2]}}};
 export async function buildTestfilm({song}) {
   const film = buildFilm({song, shotDict: SHOT_DICT}), cutter = buildCutter(film.beatList);
   // PACE
   const at = {full: 5.0, end: 16.0};
-  cutter.fill(0, at.end, 8, ["lane", "circle"]);
+  cutter.fill(0, at.end, BEATS, ["lane", "SHOT"]);
   cutter.fill(at.end, 20, 99, ["lane"]);
   return {facts: () => ({cuts: cutter.cutList.map((cut) => `${cut.from.toFixed(1)} ${cut.name}${cut.view}`).join(", ")}), draw() {}};
 }
 """
 
 
-def _check_film(pace: str) -> str:
-    """Give me what the check says about a film whose text names this pace."""
+def _check_film(pace: str,
+                shot: str = "circle",
+                beats: int = 8) -> str:
+    """Give me what the check says about a film whose text names this pace and that shows this shot, so many beats long, in turn with the lane."""
 
     root = Path(tempfile.mkdtemp())
     for name, text in KIT_DICT.items():
@@ -49,7 +51,8 @@ def _check_film(pace: str) -> str:
     (root / "package.json").write_text('{"type": "module"}', encoding="utf-8")
     film_file = root / "song_visualizer" / "scenes" / "testfilm.js"
     film_file.parent.mkdir()
-    film_file.write_text(FILM.replace("PACE", pace), encoding="utf-8")
+    film_text = FILM.replace("PACE", pace).replace("BEATS", str(beats)).replace('"SHOT"', f'"{shot}"')
+    film_file.write_text(film_text, encoding="utf-8")
     node = shutil.which("node") or str(max(Path.home().glob(".nvm/versions/node/*/bin/node")))
     result = subprocess.run([node, str(SCRIPT), str(root), "testfilm", "--shots"], capture_output=True, text=True, check=False)
 
@@ -77,3 +80,12 @@ def test_a_camera_flight_pressed_into_a_short_shot_is_named_defect():
     right = _check_film(pace="It has 120 beats a minute")
     harness.check("4.6 seconds of film in a shot of 2.8 seconds are named", "circle: 4.6 s of its clip in 2.8 s" in fast, fast)
     harness.check("4.6 seconds of film in a shot of 4 seconds are not", "of its clip in" not in right, right)
+
+
+def test_a_clip_that_starts_again_inside_its_shot_is_named_defect():
+    # Defect: a running clip of eight steps is over after four beats of a fast song, but its shot stood for six, so the viewer saw the same clip begin again.
+    # Now the check names each shot that outlasts its clip at the clip's fastest pace, so the picture changes before the clip starts again.
+    long = _check_film(pace="It has 120 beats a minute", shot="run", beats=6)
+    right = _check_film(pace="It has 120 beats a minute", shot="run", beats=4)
+    harness.check("a shot of six beats over a clip of four is named", "run: its clip starts again after 4 of its 6 beats" in long, long)
+    harness.check("a shot of four beats over a clip of four is not", "starts again" not in right, right)

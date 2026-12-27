@@ -3,7 +3,7 @@
 // The song is taken as even beats at the pace the film's own text names ("It has 145 beats a minute"). A song of more than 180 is heard at half its pace, and its
 // film counts every second beat, so its text says that too ("It has 194 beats a minute, and the film counts 97"); bring_song_to_pc.sh prints the counted beats.
 // The check names a shot that comes twice in a row, a photo or a clip that stands too long, a photo of the athlete that stands for more than a second, a clip that
-// ends before its shot, a camera's flight round somebody ("circle" in the clip's name) pressed into too short a shot, a run or an exercise that keeps one speed in the song's quiet and fast parts, and a place that no
+// ends or starts again before its shot is over, a camera's flight round somebody ("circle" in the clip's name) pressed into too short a shot, a run or an exercise that keeps one speed in the song's quiet and fast parts, and a place that no
 // shot shows. Once the film's pictures are packed, it names each picture or clip a shot asks for that is not among them. `--shots` prints every shot.
 import {existsSync, readdirSync, readFileSync} from "node:fs";
 import path from "node:path";
@@ -37,7 +37,7 @@ async function layOut(effect) {
   kit.buildFilm = (asked) => { ({shotDict} = asked); return {beatList, show() {}}; };
   const show = await new Function(...Object.keys(kit), body)(...Object.values(kit))({renderer: null, song: {seconds}});
   show.draw(seconds / 2, seconds / 2);
-  return {shotDict, seconds, isPaceOpen: songPace > FASTEST_COUNTED && !countedPace, cutList: show.facts().cuts.split(", ").map((cut) => ({from: Number(cut.split(" ")[0]), name: cut.split(" ")[1].replace(/\d+$/, "")}))};
+  return {shotDict, seconds, pace, isPaceOpen: songPace > FASTEST_COUNTED && !countedPace, cutList: show.facts().cuts.split(", ").map((cut) => ({from: Number(cut.split(" ")[0]), name: cut.split(" ")[1].replace(/\d+$/, "")}))};
 }
 
 // What the film's shots ask for and its packed pictures lack; null while nothing of it is packed
@@ -59,7 +59,7 @@ function findAthletePhotos(effect) {
 
 let faults = 0;
 for (const effect of effectList) {
-  const {shotDict, seconds, isPaceOpen, cutList} = await layOut(effect), faultList = [], athletePhotoList = findAthletePhotos(effect);
+  const {shotDict, seconds, pace, isPaceOpen, cutList} = await layOut(effect), faultList = [], athletePhotoList = findAthletePhotos(effect);
   if (isPaceOpen) faultList.push(`its text does not say how many beats the film counts: a song this fast is heard at half its pace, write "and the film counts <number>"`);
   cutList.forEach(({from, name}, number) => {
     const long = (cutList[number + 1]?.from ?? seconds) - from, shot = shotDict[name], at = `${from.toFixed(1)} s, ${name}`;
@@ -72,6 +72,9 @@ for (const effect of effectList) {
     // a lift or a shout may be pressed into a short shot, the camera's flight round somebody may not
     const played = /circle/.test(shot.scene ?? "") && shot.play?.path ?shot.play.path.slice(1).reduce((sum, [, second], place) => sum + Math.abs(second - shot.play.path[place][1]), 0) : 0;
     if (played > long * FASTEST_FLIGHT) faultList.push(`${at}: ${played.toFixed(1)} s of its clip in ${long.toFixed(1)} s, give the shot more beats`);
+    // the picture changes before a clip that repeats begins again; where the song is fast it is over sooner
+    const clipBeats = shot.scene && shot.play?.path && !shot.play.isWhole ? shot.play.path.at(-1)[0] / (shot.play.paces?.[1] ?? 1) : Infinity, shotBeats = Math.round((long * pace) / 60);
+    if (shotBeats > clipBeats) faultList.push(`${at}: its clip starts again after ${clipBeats} of its ${shotBeats} beats, change to another shot before`);
     // a photo of the athlete may only flash by, near or far
     if ((/hero$/.test(shot.place ?? "") || athletePhotoList.includes(shot.place)) && long > LONGEST_STILL_ATHLETE) faultList.push(`${at}: a photo of the athlete stands still for ${long.toFixed(1)} s, film them moving or let the camera circle them`);
     if (shot.play?.speed &&(shot.play.from ?? 0) + long * shot.play.speed > CLIP_SECONDS) faultList.push(`${at}: the clip ends ${((shot.play.from ?? 0) + long * shot.play.speed - CLIP_SECONDS).toFixed(1)} s too early`);
