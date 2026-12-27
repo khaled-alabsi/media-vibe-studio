@@ -28,15 +28,16 @@ import parts  # noqa: E402
 import render_door  # noqa: E402
 
 NAME, FPS, SAMPLES = "STARGATE", 30, 48
-NAME_WIDE_PX, NAME_FOOT_Y, NAME_TALLER = 840, 1500, 1.9
+NAME_WIDE_PX, NAME_FOOT_Y, NAME_TALLER = 840, 1710, 1.5
 NAME_FROM_SECONDS, NAME_UP_SECONDS = 2.25, 0.45             # it stands from about 2.7 s and is held to the end
 FLIGHT_SECONDS = 2.3                                        # then the camera rests
-FLIGHT_BACK, FLIGHT_LOW = 7.0, 0.5                          # metres: where the flight starts behind and below the rest
-CAMERA_HIGH, CAMERA_ASIDE = 1.15, -8.0                      # metres: low down and to one side of the ring
-DRIFT_HIGH, DRIFT_WIDE = 0.5, 0.85                          # metres: the sand blown against each end of the base
+FLIGHT_BACK, FLIGHT_LOW = 6.0, 0.25                         # metres: where the flight starts behind and below the rest
+CAMERA_HIGH, CAMERA_ASIDE, CAMERA_AHEAD = 0.7, -6.0, 5.5    # metres: low, to one side, and close enough that the ring
+HORIZON_Y = 1245                                            # fills most of the width with its foot in the lower third
+DRIFT_HIGH, DRIFT_WIDE = 0.75, 1.1                          # metres: the sand blown against each end of the base
 BEAM_WATTS = 5200                                           # the mist's light onto the sand
 FAR_WATTS = 1800                                            # a soft fill on the ground behind the ring, set by looking
-STONE_LIGHT_WATTS = 1500                                    # moonlight on the ring alone
+STONE_LIGHT_WATTS, RIM_LIGHT_WATTS = 2400, 4200             # moonlight on the ring alone
 RING_OUT, RING_IN, RING_MIDDLE_HIGH = 4.0, 2.95, 4.2        # metres: taller than three people, resting in its base
 RING_BLOCKS = 12
 BASE_HALF = 2.6                                             # metres from the middle to each end of the low base
@@ -47,9 +48,11 @@ NEAR_STEP = 0.018                                           # metres between the
 TURN_LIST = [(0.10, 0.60), (0.80, 1.30), (1.50, 2.00)]      # seconds from and to of each turn; a stop follows each
 TURN_LEAST_DEGREES = 40                                     # no turn is shorter than this
 FILL_FROM_SECONDS, FILL_SECONDS = 2.05, 0.6                 # the mist brightens after the third stop
-MARK_HALF = 0.3                                             # metres: half a mark's height and width
-MARK_WIDE = 0.065                                           # metres: how wide one chisel cut is
-MARK_COLOUR, MARK_GLOW, MARK_LIGHT_WATTS, BASE_LIGHT_WATTS = (1.0, 0.84, 0.62), 9.0, 45, 160      # warm white
+MARK_HALF = 0.34                                            # metres: half a mark's height and width
+MARK_WIDE, MARK_DEEP = 0.085, 0.13                          # metres: how wide and how deep one chisel cut is
+MARK_COLOUR, MARK_GLOW, MARK_LIGHT_WATTS, BASE_LIGHT_WATTS = (1.0, 0.74, 0.45), 7.0, 35, 160      # warm white
+MARK_WALL_SHARE = 0.12                                      # how much of the glow the walls of a cut give
+MARK_POOL_WATTS = 140                                       # the light a lit mark throws down onto the sand
 MIST_COLOUR_LIST = [(0.45, (0.96, 0.98, 1.0, 1)), (0.82, (0.70, 0.80, 0.97, 1)), (1.05, (0.36, 0.50, 0.76, 1))]
 MIST_STRENGTH = (1.1, 1.8)                                  # of its thinner and its thicker patches
 
@@ -62,15 +65,15 @@ def draw_arc(middle_x, middle_y, radius, from_degrees, to_degrees):
     return [(middle_x + radius * math.cos(angle), middle_y + radius * math.sin(angle)) for angle in angle_list]
 
 
-# mason's marks of our own, each a few cuts in a square from -1 to 1; no letter, no wedge, no dot
+# mason's marks of our own, curves with a few straight nicks, so that none reads as a letter or a figure; no wedge, no dot
 MARK_SHAPE_LIST = [
-    [[(-0.6, -0.7), (-0.6, 0.35), (-0.2, 0.75), (0.35, 0.7), (0.6, 0.3)], [(-0.1, -0.1), (0.55, -0.6)]],
-    [draw_arc(0.0, 0.0, 0.7, 25, 165), [(-0.55, -0.7), (0.6, -0.2)]],
-    [[(-0.75, -0.55), (-0.15, 0.75)], [(-0.2, -0.75), (0.35, 0.45)], draw_arc(0.45, -0.45, 0.3, 40, 320)],
-    [[(-0.75, 0.0), (0.75, 0.0)], [(0.2, 0.0), (0.2, 0.75), (-0.3, 0.75)], [(-0.35, 0.0), (-0.35, -0.7)]],
-    [draw_arc(0.0, 0.0, 0.75, 105, 300), [(0.1, -0.4), (0.6, 0.55)]],
-    [[(-0.7, 0.65), (0.05, 0.65), (0.05, -0.05), (0.65, -0.05), (0.65, -0.7)]],
-    [draw_arc(-0.2, 0.2, 0.45, 0, 360), [(0.1, -0.15), (0.7, -0.75)], [(0.7, -0.35), (0.3, -0.75)]],
+    [draw_arc(0.0, -0.35, 0.85, 30, 150), draw_arc(0.0, -0.35, 0.45, 30, 150), [(-0.7, -0.55), (0.7, -0.55)]],
+    [draw_arc(0.15, 0.0, 0.7, 100, 260), [(0.15, 0.45), (0.7, 0.45)], [(0.15, 0.0), (0.55, 0.0)], [(0.15, -0.45), (0.7, -0.45)]],
+    [draw_arc(-0.35, 0.3, 0.4, 0, 180), draw_arc(0.35, -0.3, 0.4, 180, 360), [(0.05, 0.3), (-0.05, -0.3)]],
+    [draw_arc(0.0, 0.9, 1.15, 235, 305), draw_arc(0.0, -0.9, 1.15, 55, 125), [(-0.3, 0.55), (-0.3, -0.55)], [(0.3, 0.55), (0.3, -0.55)]],
+    [draw_arc(0.0, 0.0, 0.75, 200, 340), draw_arc(0.0, 0.0, 0.35, 20, 160), [(-0.75, 0.55), (-0.4, 0.2)]],
+    [draw_arc(-0.75, 0.0, 0.6, -55, 55), draw_arc(-0.15, 0.0, 0.6, -55, 55), draw_arc(0.45, 0.0, 0.6, -55, 55)],
+    [draw_arc(0.0, 0.25, 0.45, 200, 340), draw_arc(0.0, -0.25, 0.45, 20, 160), [(-0.75, 0.0), (-0.45, 0.0)], [(0.45, 0.0), (0.75, 0.0)]],
 ]
 MARK_BLOCK_LIST = [0, 2, 3, 5, 7, 8, 10]                    # which blocks carry a mark, at uneven gaps
 
@@ -81,14 +84,19 @@ def drifted_sand_height(x, y):
     far = np.clip((y - 34) / 40, 0, 1)
     height = noise(x, y, 2.6, 1) * 0.05 + noise(x, y, 0.8, 2) * 0.018
     height += far * (noise(x, y * 1.6, 26, 3) * 3.4 + noise(x, y, 9, 4) * 0.9 + far * 0.6)
+    # low dunes with soft crests between the eye and the far ones, none under the eye or under the ring
+    open_ground = np.clip((y - 9) / 6, 0, 1) * np.clip((np.hypot(x, y - parts.DOOR_AWAY) - 4.5) / 4, 0, 1)
+    swell = 0.5 + 0.5 * np.sin((y * 0.8 - x * 0.6) / 7.5 * 2 * math.pi + noise(x, y, 6, 8) * 5)
+    height += open_ground * (swell ** 2.2) * 0.75
     bend = noise(x, y, 1.7, 5) * 2.6 + noise(x, y, 0.45, 6) * 0.7
-    wave = (y * 0.94 + x * 0.34) / 0.19 * 2 * math.pi + bend * 1.7
+    wave = (y * 0.94 + x * 0.34) / 0.27 * 2 * math.pi + bend * 1.7
     crest = (0.5 + 0.5 * np.sin(wave + 0.55 * np.sin(wave))) ** 1.5         # a long back and a short steep front
-    height += crest * np.clip(0.62 + noise(x, y, 2.1, 7), 0.15, 1) * np.clip(1 - (y - 14) / 22, 0, 1) * 0.022
-    foot_away = parts.DOOR_AWAY - 1.2
-    for side in (-1, 1):
-        foot_aside = side * (BASE_HALF + 0.4)
-        height += DRIFT_HIGH * np.exp(-(((x - foot_aside) / DRIFT_WIDE) ** 2) - ((y - foot_away) / DRIFT_WIDE) ** 2)
+    height += crest * np.clip(0.75 + noise(x, y, 2.1, 7), 0.3, 1) * np.clip(1 - (y - 24) / 22, 0, 1) * 0.045
+    foot_away = parts.DOOR_AWAY - 1.0
+    for side in (-1, 0, 1):
+        foot_aside = side * (BASE_HALF + 0.3)
+        high = DRIFT_HIGH if side else DRIFT_HIGH * 0.35
+        height += high * np.exp(-(((x - foot_aside) / DRIFT_WIDE) ** 2) - ((y - foot_away) / DRIFT_WIDE) ** 2)
 
     return height
 
@@ -145,35 +153,44 @@ def add_block(inner, outer, start, end, deep, material):
         noise.noise_scale, noise.noise_depth = scale, 4
         push = block.modifiers.new("worn", "DISPLACE")                   # by its own places, so it turns with the stone
         push.texture, push.strength, push.mid_level, push.texture_coords = noise, strength, 0.5, "LOCAL"
+    chips = bpy.data.textures.new("chips", "VORONOI")                      # flat broken faces, as a chisel leaves them
+    chips.noise_scale = 0.3
+    push = block.modifiers.new("chipped", "DISPLACE")
+    push.texture, push.strength, push.mid_level, push.texture_coords = chips, 0.06, 0.45, "LOCAL"
 
     return block
 
 
-def add_mark(shape, angle, block, material):
-    """The chisel cuts of one mark, laid onto the front of its block, the mark's foot towards the ring's middle."""
+def add_mark(shape, angle, face_away, block, wall_material, floor_material):
+    """Cut one mark into the front of its block, its foot towards the ring's middle. Gives back the hidden cutting
+    pieces, which must turn with the block."""
     radius = (RING_IN + RING_OUT) / 2
     out_way = Vector((math.cos(angle), 0.0, math.sin(angle)))
     along_way = Vector((-math.sin(angle), 0.0, math.cos(angle)))
-    middle = Vector((0.0, parts.DOOR_AWAY - 0.55, RING_MIDDLE_HIGH)) + out_way * radius
+    middle = Vector((0.0, face_away, RING_MIDDLE_HIGH)) + out_way * radius
+    cutters = bpy.data.collections.new("mark cutters")
+    bpy.context.scene.collection.children.link(cutters)
     cut_list = []
     for line in shape:
-        point_list = []
-        face_list = []
         for start, end in zip(line, line[1:]):
             first = middle - along_way * (start[0] * MARK_HALF) - out_way * (start[1] * MARK_HALF)
             last = middle - along_way * (end[0] * MARK_HALF) - out_way * (end[1] * MARK_HALF)
-            way = last - first
-            aside = way.cross(Vector((0.0, 1.0, 0.0))).normalized() * (MARK_WIDE / 2)
-            steps = max(2, int(way.length / 0.025))
-            base = len(point_list)
-            for step in range(steps + 1):
-                point = first + way * (step / steps)
-                point_list += [tuple(point - aside), tuple(point + aside)]
-            face_list += [(base + 2 * step, base + 2 * step + 1, base + 2 * step + 3, base + 2 * step + 2) for step in range(steps)]
-        cut = parts.add_solid("cut", point_list, face_list, material)
-        wrap = cut.modifiers.new("on the stone", "SHRINKWRAP")
-        wrap.target, wrap.wrap_method, wrap.wrap_mode, wrap.offset = block, "NEAREST_SURFACEPOINT", "ABOVE_SURFACE", 0.008
-        cut_list.append(cut)
+            way = (last - first).normalized()
+            aside = way.cross(Vector((0.0, 1.0, 0.0))) * (MARK_WIDE / 2)
+            longer = way * (MARK_WIDE * 0.35)                               # the pieces of one curve run into each other
+            corner_list = [first - longer - aside, first - longer + aside, last + longer + aside, last + longer - aside]
+            point_list = [tuple(corner + Vector((0.0, -0.4, 0.0))) for corner in corner_list]
+            point_list += [tuple(corner + Vector((0.0, MARK_DEEP, 0.0))) for corner in corner_list]
+            face_list = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
+            cut = parts.add_solid("cutter", point_list, face_list, wall_material)
+            cut.data.materials.append(floor_material)
+            cut.data.polygons[1].material_index = 1                         # the floor of the cut holds the light
+            cut.hide_render = True
+            cutters.objects.link(cut)
+            cut_list.append(cut)
+    carve = block.modifiers.new("carved", "BOOLEAN")
+    carve.operation, carve.operand_type, carve.collection = "DIFFERENCE", "COLLECTION", cutters
+    carve.solver, carve.material_mode, carve.use_self = "EXACT", "TRANSFER", True
 
     return cut_list
 
@@ -213,28 +230,38 @@ def add_ring(textures):
     for number, width in enumerate(width_list):
         end = start + 2 * math.pi * width / sum(width_list)
         outer = RING_OUT - chance.uniform(0.0, 0.14)                       # no two blocks were hewn alike
-        block = add_block(RING_IN, outer, start + 0.007, end - 0.007, chance.uniform(0.66, 0.76), ring_stone)
+        deep = chance.uniform(0.66, 0.76)
+        block = add_block(RING_IN, outer, start + 0.007, end - 0.007, deep, ring_stone)
         turning_list.append(block)
         if number in MARK_BLOCK_LIST:
             place = len(mark_angle_list)
             angle = (start + end) / 2
             mark_angle_list.append(angle)
-            glow = parts.make_surface(f"mark {place}", (0.035, 0.028, 0.022), 0.0, 0.95)
-            shader = next(node for node in glow.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
-            shader.inputs["Emission Color"].default_value = (*MARK_COLOUR, 1)
-            turning_list += add_mark(MARK_SHAPE_LIST[place], angle, block, glow)
+            face_away = parts.DOOR_AWAY - deep / 2
+            material_list = [parts.make_surface(f"mark {place} {part}", (0.045, 0.035, 0.026), 0.0, 0.95, bump=0.8, grain=30)
+                             for part in ("wall", "floor")]
+            strength_list = []
+            for material in material_list:
+                shader = next(node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+                shader.inputs["Emission Color"].default_value = (*MARK_COLOUR, 1)
+                strength_list.append(shader.inputs["Emission Strength"])
+            turning_list += add_mark(MARK_SHAPE_LIST[place], angle, face_away, block, *material_list)
             radius = (RING_IN + RING_OUT) / 2
-            lamp = add_lamp("POINT", centre + Vector((radius * math.cos(angle), -0.75, radius * math.sin(angle))), 0.0, MARK_COLOUR)
+            lamp = add_lamp("POINT", Vector((radius * math.cos(angle), face_away - 0.3, RING_MIDDLE_HIGH + radius * math.sin(angle))),
+                            0.0, MARK_COLOUR)
             turning_list.append(lamp)
-            glow_list.append((shader.inputs["Emission Strength"], lamp.data))
+            pool = add_lamp("AREA", centre, 0.0, MARK_COLOUR)              # it shines straight down, wherever its mark is
+            pool.data.size = 0.5
+            glow_list.append((*strength_list, lamp.data, pool, angle))
         start = end
     for thing in turning_list:
         thing.parent = wheel
         thing.matrix_parent_inverse = Matrix.Translation(-centre)
 
-    for aside, high, size in ((-1.6, -0.14, (2.4, 2.5, 0.55)), (0.45, -0.17, (2.3, 2.7, 0.52)), (2.15, -0.1, (1.7, 2.2, 0.58)),
-                              (-BASE_HALF, 0.55, (1.25, 1.7, 1.05)), (BASE_HALF - 0.05, 0.58, (1.35, 1.6, 1.1)),
-                              (-BASE_HALF - 0.95, 0.12, (0.9, 1.5, 0.5)), (BASE_HALF + 0.9, 0.1, (0.8, 1.4, 0.42))):
+    # one cradle hewn to the ring's curve and broken in the middle, on a low flat stone
+    for from_degrees, to_degrees in ((224, 267), (268.5, 316)):
+        add_block(RING_OUT - 0.1, RING_OUT + 0.8, math.radians(from_degrees), math.radians(to_degrees), 1.35, base_stone)
+    for aside, high, size in ((0.0, -0.2, (6.4, 2.3, 0.5)), (-3.7, -0.02, (0.8, 1.2, 0.4)), (3.55, -0.08, (0.6, 1.0, 0.3))):
         parts.rough_block((aside, parts.DOOR_AWAY + chance.uniform(-0.1, 0.1), high), size, base_stone, chance)
 
     return wheel, calculate_turn_by_stop(mark_angle_list), glow_list
@@ -310,9 +337,9 @@ def build_desert(textures):
     """The sand, the sky's light and a low moon, seen by the intro's camera from low down and to one side."""
     scene = parts.clear_scene()
     scene.cycles.transparent_max_bounces = 16
-    camera = parts.add_camera(CAMERA_HIGH, parts.HORIZON_Y)
-    camera.location = (CAMERA_ASIDE, 0.0, CAMERA_HIGH)
-    camera.rotation_euler = (math.pi / 2, 0.0, math.atan2(CAMERA_ASIDE, parts.DOOR_AWAY))
+    camera = parts.add_camera(CAMERA_HIGH, HORIZON_Y)
+    camera.location = (CAMERA_ASIDE, CAMERA_AHEAD, CAMERA_HIGH)
+    camera.rotation_euler = (math.pi / 2, 0.0, math.atan2(CAMERA_ASIDE, parts.DOOR_AWAY - CAMERA_AHEAD))
     sand = render_door.make_textured("sand", textures, "coast_sand_01", SAND_TILE, (0.62, 0.60, 0.62), 0.55, False)
     near_across = np.arange(-12.0, 7.0 + NEAR_STEP, NEAR_STEP)
     render_door.add_grid("near", near_across, np.arange(2.0, 16.0 + NEAR_STEP, NEAR_STEP), sand, drifted_sand_height)
@@ -321,7 +348,7 @@ def build_desert(textures):
     # the sand flies past the camera from behind its place of rest too
     render_door.add_grid("behind", np.arange(-16.0, 7.02, 0.03), np.arange(-6.0, 2.01, 0.03), sand, drifted_sand_height)
     add_milky_way(textures, 0.42)
-    parts.add_sun((0.95, 0.15, 0.2), 1.1, (0.50, 0.64, 1.0), 0.02)           # a low moon from the right draws the ripples
+    parts.add_sun((0.95, 0.1, 0.13), 1.6, (0.50, 0.64, 1.0), 0.02)           # a low moon from the right draws the ripples
     parts.add_sun((0.9, -0.35, 0.45), 1.3, (0.62, 0.74, 1.0), 0.02)          # more moon on the stones' faces
     parts.add_sun((-0.55, -0.75, 0.5), 0.5, (0.55, 0.68, 1.0), 0.05)         # a little on the side the camera sees
 
@@ -370,7 +397,7 @@ def add_uneven_air():
 
 def add_name(camera):
     """The name on the sand, square to the camera where it comes to rest."""
-    away = parts.FOCAL_PX * CAMERA_HIGH / (NAME_FOOT_Y - parts.HORIZON_Y)
+    away = parts.FOCAL_PX * CAMERA_HIGH / (NAME_FOOT_Y - HORIZON_Y)
     yaw = Matrix.Rotation(camera.rotation_euler.z, 3, "Z")
     rest = Vector((camera.location.x, camera.location.y, 0.0))
     text = bpy.data.curves.new("name", "FONT")
@@ -401,18 +428,21 @@ def add_name(camera):
 
 
 def add_stone_light(scene):
-    """A pale moonlight on the ring and its base alone, high from the front left, which draws the worn stone."""
+    """Moonlight on the ring and its base alone: a cool key from the front left, and from the side and a little behind,
+    which draws a bright rim round the ring against the sky."""
     stone_only = bpy.data.collections.new("stone only")
     scene.collection.children.link(stone_only)
     for thing in scene.collection.objects:
-        if thing.type == "MESH" and thing.name.split(".")[0] in ("block", "box", "cut"):
+        if thing.type == "MESH" and thing.name.split(".")[0] in ("block", "box"):
             stone_only.objects.link(thing)
-    before = set(scene.collection.objects)
-    parts.add_area((-11.0, parts.DOOR_AWAY - 7.0, 11.0), (0.0, parts.DOOR_AWAY, RING_MIDDLE_HIGH), STONE_LIGHT_WATTS,
-                   (0.66, 0.76, 1.0), 2.0, 2.0)
-    lamp = next(iter(set(scene.collection.objects) - before))
-    lamp.visible_camera = False
-    lamp.light_linking.receiver_collection = stone_only
+    for where, watts in (((-11.0, parts.DOOR_AWAY - 7.0, 11.0), STONE_LIGHT_WATTS),
+                         ((10.0, parts.DOOR_AWAY + 3.5, 9.0), RIM_LIGHT_WATTS),
+                         ((-10.0, parts.DOOR_AWAY + 3.0, 6.0), RIM_LIGHT_WATTS / 2)):
+        before = set(scene.collection.objects)
+        parts.add_area(where, (0.0, parts.DOOR_AWAY, RING_MIDDLE_HIGH), watts, (0.66, 0.76, 1.0), 1.5, 1.5)
+        lamp = next(iter(set(scene.collection.objects) - before))
+        lamp.visible_camera = False
+        lamp.light_linking.receiver_collection = stone_only
 
 
 def add_fill_lamps(scene):
@@ -489,10 +519,15 @@ def main():
         camera.location = rest - ahead * (FLIGHT_BACK * short) - Vector((0.0, 0.0, FLIGHT_LOW * short))
         turned, lit_dict = calculate_dialling(seconds, stop_list)
         wheel.rotation_euler = (0.0, -turned, 0.0)
-        for number, (strength, lamp) in enumerate(glow_list):
+        for number, (wall, floor, lamp, pool, angle) in enumerate(glow_list):
             lit = lit_dict.get(number, 0.0)
-            strength.default_value = MARK_GLOW * lit
+            floor.default_value = MARK_GLOW * lit
+            wall.default_value = MARK_GLOW * MARK_WALL_SHARE * lit
             lamp.energy = MARK_LIGHT_WATTS * lit
+            radius = (RING_IN + RING_OUT) / 2
+            pool.location = (radius * math.cos(angle + turned), parts.DOOR_AWAY - 0.95,
+                             RING_MIDDLE_HIGH + radius * math.sin(angle + turned) - 0.3)
+            pool.data.energy = MARK_POOL_WATTS * lit
         rise_list = [ease((seconds - end) / 0.12) * (1 - ease((seconds - end - 0.18) / 0.3)) for _start, end in TURN_LIST]
         base_light.data.energy = BASE_LIGHT_WATTS * max(rise_list)
         filled = ease((seconds - FILL_FROM_SECONDS) / FILL_SECONDS)
