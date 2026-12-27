@@ -1250,7 +1250,8 @@ def list_drawn_opening_refusals(project: dict) -> list[str]:
 
 def list_closing_question_refusals(project: dict) -> list[str]:
     """Give me why the video's closing question has no scene of its own after a pause, when its concept, style or taste
-    asks for one (`closing_question_scene` in its workflow's design settings), one sentence each."""
+    asks for one (`closing_question_scene` in its workflow's design settings), one sentence each. A video with a next part
+    (`nextPart`) ends on its question and then on the words that the story goes on, which stand on the picture too."""
 
     concept = str(project.get("concept") or "")
     if not concept:
@@ -1263,6 +1264,18 @@ def list_closing_question_refusals(project: dict) -> list[str]:
     animation_list = last_scene.get("animations", [])
     spoken_list = [str(animation.get("words") or "").strip() for animation in animation_list]
     said_list = [words for words in spoken_list if words]
+    next_part = project.get(script_validation_service.NEXT_PART_KEY)
+    if next_part:
+        goes_on_words = said_list[-1] if said_list else ""
+        if goes_on_words.endswith("?") or "part" not in goes_on_words.lower():
+            return [f"the last scene {last_scene.get('id')!r} says {said_list!r}: the project has a next part, so after the closing "
+                    f"question the very last words say that the story goes on in part {next_part}"]
+        said_list = said_list[:-1]
+        closing_label = str(last_scene.get("data", {}).get("continued") or "")
+        last_action_list = [event.get("action") for event in animation_list[-1].get("events", [])]
+        if f"part {next_part}" not in closing_label.lower() or "continued" not in last_action_list:
+            return [f"the last scene {last_scene.get('id')!r} does not show that the story goes on: give its data `continued` "
+                    f"(\"To be continued in part {next_part}\") and its last words the action `continued`"]
     if not said_list or any(not words.endswith("?") for words in said_list):
         return [f"the last scene {last_scene.get('id')!r} says {said_list!r}: the closing question gets its own last scene, "
                 f"holding only the question, never asked in the scene before it ({source} asks for this scene)"]

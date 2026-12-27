@@ -7,6 +7,7 @@ import re
 import unicodedata
 
 LINK_KINDS = ("cause", "question", "contrast", "goes_on")    # how one line leads to the next, the words of instructions/story_check.md
+NEXT_PART_KEY = "nextPart"                                   # in a project: the number of the part that follows, when the story goes on
 
 
 def _spell_plain(text: str) -> str:
@@ -26,12 +27,15 @@ def _list_spoken_lines(scene: dict) -> list[tuple[int, dict]]:
 
 
 def _is_closing_question(scene: dict,
-                         last_scene: dict) -> bool:
-    """Say whether `scene` is the video's last one and only asks the viewer something."""
+                         last_scene: dict,
+                         has_next_part: bool) -> bool:
+    """Say whether `scene` is the video's last one and only asks the viewer something; in a video with a next part, its
+    last line after the question says that the story goes on."""
 
     spoken_list = [animation["words"].strip() for _, animation in _list_spoken_lines(scene)]
+    question_list = spoken_list[:-1] if has_next_part else spoken_list
 
-    return scene is last_scene and bool(spoken_list) and all(words.endswith("?") for words in spoken_list)
+    return scene is last_scene and bool(question_list) and all(words.endswith("?") for words in question_list)
 
 
 def _find_link_refusal(animation: dict,
@@ -66,7 +70,8 @@ def list_refusals(project: dict) -> list[str]:
     words_before = ""
     for scene in scene_list:
         line_list = _list_spoken_lines(scene)
-        if not line_list or _is_closing_question(scene=scene, last_scene=scene_list[-1]):
+        if not line_list or _is_closing_question(scene=scene, last_scene=scene_list[-1],
+                                                 has_next_part=bool(project.get(NEXT_PART_KEY))):
             continue
         if not str(scene.get("turn") or "").strip():
             refusal_list.append(f"the scene {scene.get('id')!r} has no `turn`: say what it changes for the subject, from what to "

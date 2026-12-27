@@ -32,6 +32,8 @@ DATA_BY_TEMPLATE = {
     "depth_photo": {"src": "resource:photo.png", "cutout": {"src": "resource:cutout.png"}, "face": FACE},
 }
 EVENTS_BY_TEMPLATE = {"clipping_photo": ["clip_in", "clip_out"], "depth_photo": ["pop", "settle"]}
+ACTIONS_BY_TEMPLATE = {"clipping_photo": ["clip_in", "clip_out"], "depth_photo": ["continued", "pop", "settle"]}
+CONTINUED_WORDS = "To be continued in part 2"
 READ_SCRIPT_BY_TEMPLATE = {"clipping_photo": "return window.clippingState;", "depth_photo": "return window.depthState;"}
 
 
@@ -96,7 +98,7 @@ def test_each_contract_and_example_hold_together_and_every_tool_list_knows_them(
         report = ValidationReport(subject=template)
         web_template_contract_service.check_scene(template=template, scene_data=contract.example["data"], events=contract.example["events"], report=report)
         harness.check(f"{template}: the example passes the contract", report.ok, str([finding.as_dict() for finding in report.findings]))
-        harness.check(f"{template}: the actions are {EVENTS_BY_TEMPLATE[template]}", sorted(contract.actions) == sorted(EVENTS_BY_TEMPLATE[template]),
+        harness.check(f"{template}: the actions are {ACTIONS_BY_TEMPLATE[template]}", sorted(contract.actions) == ACTIONS_BY_TEMPLATE[template],
                       str(sorted(contract.actions)))
         page_text = (config.PLAYBOOK_ROOT / "renderer_web" / "templates" / f"{template}.html").read_text(encoding="utf-8")
         harness.check(f"{template}: the page has a branch for each action", all(f'"{action}"' in page_text for action in contract.actions))
@@ -146,6 +148,34 @@ def test_the_depth_photo_brings_the_person_forward_and_pushes_the_background_bac
                       str(deep))
         harness.check(f"{photo_size}: the person is drawn at most 1.25 screen pixels per photo pixel",
                       deep["personScale"] <= MAX_PIXEL_SIZE + SCALE_TOLERANCE, str(deep["personScale"]))
+
+
+def test_the_words_that_the_story_goes_on_come_on_at_their_action_and_stay_clear_of_the_head_defect():
+    # Defect: a part of a longer story could not show on its closing picture that it goes on. Fix: `continued` shows the words at its
+    # action, until the end, at the bottom, or at the top when the head reaches down to them.
+    animation_list = [{"index": 1, "start": 0.0, "end": 4.0}, {"index": 2, "start": 4.0, "end": 8.0}]
+    for face in (FACE, {"x": 0.3, "y": 0.55, "w": 0.4, "h": 0.4}):
+        data = {**DATA_BY_TEMPLATE["depth_photo"], "face": face, "continued": CONTINUED_WORDS}
+        spec = {"template": "depth_photo", "header": "Photo", "web_data": data,
+                "animations": [{"animation": 1, "events": [{"action": "pop", "targets": []}]},
+                               {"animation": 2, "events": [{"action": "continued", "targets": []}]}]}
+        plan = ScenePlanRequest(template="depth_photo", cast_dict={}, on_screen_dict={}, resource_dir=_write_pictures(2400, 3000))
+        timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                     {"slug": "s01-photo", "duration": 8.6, "animations": animation_list},
+                                                                     page_probe.TALL, 15, plan)
+        harness.check("the scene with the words compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+        placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+        page_probe.theme.apply_style(page_probe.STYLE_NAME)
+        look = {**page_probe.theme.STYLES[page_probe.STYLE_NAME], "NAME": page_probe.STYLE_NAME, "HEADER": page_probe.theme.find_header_colour()}
+        read_script = ("async () => { const label = document.getElementById('continued'); const box = label.getBoundingClientRect();"
+                       " return {shown: D2V.listShownTexts().map((one) => one.text), top: box.top, bottom: box.bottom, head: window.depthState.head}; }")
+        before, after = page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
+                                           "expression": read_script} for time in (2.0, 8.3)])
+        harness.check(f"face at {face['y']}: the words are not there before their action", CONTINUED_WORDS not in before["shown"], str(before))
+        harness.check(f"face at {face['y']}: the words stand there at the end", CONTINUED_WORDS in after["shown"], str(after))
+        harness.check(f"face at {face['y']}: they stay inside the safe frame", after["top"] >= 240 and after["bottom"] <= 1500, str(after))
+        is_apart = after["bottom"] <= after["head"]["top"] + EDGE_PX or after["top"] >= after["head"]["bottom"] - EDGE_PX
+        harness.check(f"face at {face['y']}: they cover no part of the head", is_apart, str(after))
 
 
 def test_a_photo_nobody_can_be_cut_out_of_stays_flat_with_a_line_that_says_so_defect():

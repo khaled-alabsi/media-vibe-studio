@@ -23,6 +23,7 @@ from services import avatar_look_service
 from steps import chain_dispatch_service
 from services import presenter_place_service
 from services import run_input_service
+from services import script_validation_service
 from services import studio_project_service
 from services import workflow_compile_service
 
@@ -1148,6 +1149,45 @@ def test_a_closing_question_asked_right_after_the_death_is_refused_defect():
     except BadTarget as error:
         refused_text = str(error)
     harness.check("the build's project check refuses the question in the death's scene", "own" in refused_text, refused_text)
+
+
+def test_a_part_that_goes_on_ends_on_the_words_that_say_so_defect():
+    # Defect: in a video told in several parts, the words that it goes on could only stand in the scene before the closing
+    # question, since the question had to be the last thing said; the owner: "at the end to be continue on part two".
+    # Fix: a project with `nextPart` ends on its question, then on those words, which also stand on the picture.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    *story_scene_list, last_scene = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
+    pause_animation = {"words": "", "seconds": 1.5, "events": []}
+    question_animation = {"words": "Would you have followed him?", "events": []}
+    goes_on_animation = {"words": "The story goes on in part two.", "events": [{"action": "continued", "targets": []}]}
+    label_data = {"continued": "To be continued in part 2"}
+    part_scene = {**last_scene, "data": label_data, "animations": [pause_animation, question_animation, goes_on_animation]}
+    part_project = {**project, "concept": "film-and-series-character", "videoStyle": "star-trek", "nextPart": 2,
+                    "scenes": [*story_scene_list, part_scene]}
+    refusal_list = studio_project_service.list_closing_question_refusals(part_project)
+    harness.check("a part that goes on ends on its question and then the words that say so", refusal_list == [], str(refusal_list))
+
+    question_only_scene = {**part_scene, "animations": [pause_animation, question_animation]}
+    question_only_project = {**part_project, "scenes": [*story_scene_list, question_only_scene]}
+    question_only_refusal_list = studio_project_service.list_closing_question_refusals(question_only_project)
+    harness.check("a part that goes on and ends on its question alone is refused",
+                  len(question_only_refusal_list) == 1 and "part 2" in question_only_refusal_list[0], str(question_only_refusal_list))
+
+    unlabelled_scene = {**part_scene, "data": {}}
+    unlabelled_project = {**part_project, "scenes": [*story_scene_list, unlabelled_scene]}
+    unlabelled_refusal_list = studio_project_service.list_closing_question_refusals(unlabelled_project)
+    harness.check("the words on the picture are asked for",
+                  len(unlabelled_refusal_list) == 1 and "continued" in unlabelled_refusal_list[0], str(unlabelled_refusal_list))
+
+    last_part_project = {key: value for key, value in part_project.items() if key != "nextPart"}
+    last_part_refusal_list = studio_project_service.list_closing_question_refusals(last_part_project)
+    harness.check("the last part ends on its question alone", len(last_part_refusal_list) == 1, str(last_part_refusal_list))
+
+    spoken_project = {**part_project, "thread": "He wanted to do right and it cost him."}
+    link_refusal_list = script_validation_service.list_refusals(spoken_project)
+    harness.check("the closing scene of a part needs no turn and no link",
+                  not any(repr(part_scene["id"]) in refusal for refusal in link_refusal_list), str(link_refusal_list))
 
 
 def test_a_closing_question_over_a_flat_photo_is_refused_defect():

@@ -81,8 +81,10 @@ two".
 - Each part makes sense to somebody who sees only that one: it opens on the character and who they are in one sentence,
   in new words, and has its own spoiler screen. It says no fact another part says (constitution rule 35) and uses
   pictures of its own (rule 28).
-- Every part ends with its own closing question, alone in the last scene. In each part but the last, the sentence before
-  that scene says that the story goes on in part two (or three).
+- Every part has its own closing question in its last scene. In each part but the last, the very last words after that
+  question say that the story goes on in part two (or three), and "To be continued in part 2" stands on the picture
+  until the fade: write `nextPart` (that part's number) into the project, those words into the closing scene's data
+  `continued`, and the action `continued` on the last line. The last part ends on its question alone.
 - The first words say which part it is, and the label "Part 1" comes on screen at those words. The thumbnail is a frame
   that shows the label, and the title ends with "(part 1 of 2)".
 - Make part two only after the owner's feedback on part one.
