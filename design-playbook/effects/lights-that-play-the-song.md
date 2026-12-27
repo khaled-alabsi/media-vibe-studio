@@ -20,7 +20,7 @@ Only these two pictures exist. Every mixture of lit and dark lights is made by t
    belongs to, and how high that sound reaches now.
 6. **Show the lit picture below that height** and the dark one above it, with a soft edge between them.
 
-There are four ways to share the sounds out over a place.
+There are five ways to share the sounds out over a place.
 
 | Kind of place | Where a sound lies | Setting |
 | --- | --- | --- |
@@ -28,8 +28,9 @@ There are four ways to share the sounds out over a place.
 | Lamps or furnaces along a way | at a distance, the deep sounds near the viewer | `depth` |
 | Lanes of a track | in a lane, and its light shoots towards the viewer | `isLanes` |
 | Stairs or ropes | on a step, and its light runs out to both sides | `stairs` |
+| A sky of northern lights | in a soft hanging curtain that flows into its neighbours and fades out upwards | `seats` with `curtain` |
 
-A fifth kind needs no second picture. `beams` draws rays of light that stand on the horizon like the glow of a far city.
+A sixth kind needs no second picture. `beams` draws rays of light that stand on the horizon like the glow of a far city.
 
 ## The code
 
@@ -59,6 +60,17 @@ float burning = high_ > 0.0 ? smoothstep(reach + 0.05, reach - 0.05, high_) : mi
 vec3 other = texture2D(lit, p).rgb;
 colour = mix(colour, max(colour, other), burning * seats.z);
 colour += max(vec3(0.0), other - 0.45) * burning * seats.z * (0.5 + among);
+```
+
+The sky is the wall with three changes. Neighbouring sounds are mixed, so no column stands alone (`hills` holds each
+sound mixed with three neighbours on each side). Moving noise in thin upright strips makes the rays, and the upper end
+fades over 0.3 of the height instead of 0.05.
+
+```glsl
+among = 0.55 * mix(bars[near_], bars[near_ + 1], fract(place_)) + 0.6 * mix(hills[near_], hills[near_ + 1], fract(place_));
+float ray_ = (billow(vec2(p.x * 34.0 + now * 0.25, now * 0.4)) - 0.5) * 0.3;
+float reach = mix(among * 1.1 + ray_, 1.3 + curtain, full);
+float burning = smoothstep(reach + curtain, reach - curtain, high_);
 ```
 
 The lights along a way. The logarithm gives the far lamps, which stand close together in the photo, as many sounds as
@@ -92,6 +104,7 @@ aisle: {place: "aisle-dark", lit: "aisle-lights", seats: [0, 1, 1], depth: [0.85
 | Setting | Value | What it does |
 | --- | --- | --- |
 | `seats` | `[lowest row, highest row, shine]`, such as `[0.22, 0.78, 1]` | where the lights begin and end |
+| `curtain` | `0.3` | how softly each part of a sky ends upwards |
 | `depth` | `[nearest, farthest]`, such as `[0.85, 0.2]` | distance of the lights from the far point, times 1.78 to the side |
 | `horizon`, `vanish` | measured on the photo | the point where the way ends |
 
@@ -100,6 +113,10 @@ aisle: {place: "aisle-dark", lit: "aisle-lights", seats: [0, 1, 1], depth: [0.85
 - **Walls jump when a light turns on:** the two pictures do not match. Draw the dark one again from the lit one.
 - **The tall video shows an empty floor:** it holds only the middle third of a wide photo. Point the camera at one row of
   lights, at about 0.21 or 0.79 of the width.
+- **Northern lights that look like a city skyline:** the wall's hard columns are right for windows, not for a sky. Give the
+  shot `curtain: 0.3`.
+- **White clothes that burn out in the loud parts:** raise the film's `glowFrom` to 0.92, set `lamp` to 0 in the shots of
+  the athlete, and keep the flash on a drop at 0.35.
 - **Light on the wet ground:** it stands as a streak under each lamp, so only the distance to the side counts there.
 
 ## Where it is used
@@ -108,6 +125,7 @@ aisle: {place: "aisle-dark", lit: "aisle-lights", seats: [0, 1, 1], depth: [0.85
 - [Player in the empty arena](../player-in-the-empty-arena.md): lamps on the seats
 - [Pull-ups above the waking city](../pull-ups-above-the-waking-city.md): windows of a city
 - [Runner in the green wave](../runner-in-the-green-wave.md): traffic lights that turn green
+- [Runner under the northern lights](../runner-under-the-northern-lights.md): a sky
 - [Last lap on the red track](../last-lap-on-the-red-track.md): lines of the lanes
 - [Runner up the moon stairs](../runner-up-the-moon-stairs.md) and
   [boxer between burning ropes](../boxer-between-burning-ropes.md): steps and ropes

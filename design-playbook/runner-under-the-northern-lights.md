@@ -65,6 +65,9 @@ Its effects have pages of their own, with their code: [snow dust and mist](effec
 - **Two speeds:** `paces: [0.5, 1]`. The song has 140 beats a minute.
 - **The blow:** his fist hits the ice at second 1.75 of its clip, laid on the second beat of the shot.
 - **The camera's circle round his slow run:** second 0.1 to 4.7.
+- **The shout:** eight steps from second 0.54 to 4.54.
+- **The sky:** `curtain: 0.3`, so that it fades out upwards as real northern lights do.
+- **His white top:** `glowFrom: 0.92`, `lamp: 0` and `light: 0.86`, so that it stays cloth in the loud parts.
 - **The flight from his back to his face:** second 4.7 back to 0.1.
 
 ## What to look out for
