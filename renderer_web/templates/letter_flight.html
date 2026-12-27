@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>letter_flight</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The letter as a paper aeroplane over the open sea: it flies, takes ice, spins down and is caught over the waves; or it flies away until only the sea is left. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #22313a; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {lines: [text], sky}; events: glide, ice, fall, catch, leave (none). What happens when is worked out in `letter_plan.mjs`.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {loadHand, openLetter} from "../kit/letter_kit.mjs";
+  import {FLIGHT, planFlight} from "../kit/letter_plan.mjs";
+
+  const ACTIONS = ["glide", "ice", "fall", "catch", "leave"];
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), {data} = timeline, sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const events = timeline.events.filter((event) => ACTIONS.includes(event.action))
+      .map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const plan = planFlight({events, sceneEnd});
+    await loadHand();
+    const letter = await openLetter({canvas, width, height, isQuick: isQuickView(timeline), place: data.sky, lineList: data.lines});
+
+    const drawMoment = async (time) => {
+      const now = plan.find(time);
+      letter.draw(time, {...now, folded: 1, tilt: now.lean});
+      window.letterState = {ice: now.ice, falling: now.falling, saved: now.saved, gone: now.gone, seen: now.seen, high: now.at[1], middle: letter.placeOnScreen(now.at)};
+    };
+    kit.onSeek(drawMoment);
+    await drawMoment(0);
+
+    // The layout report looks at the sea once each thing has happened.
+    const lasts = {glide: 1, ice: FLIGHT.ices, fall: 1, catch: FLIGHT.catches, leave: FLIGHT.leaves};
+    events.forEach(({event, action, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + lasts[action])));
+  });
+</script>
+</body>
+</html>

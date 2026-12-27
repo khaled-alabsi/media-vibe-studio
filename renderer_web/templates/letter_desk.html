@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>letter_desk</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A letter in ink on a wooden desk: its words are written, it is folded into a paper aeroplane and flies off; or it lies there, kept. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #2b1a10; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {lines: [text], already?, creased?}; events: write, fold, fly, near (none). What happens when is worked out in `letter_plan.mjs`.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {loadHand, openLetter} from "../kit/letter_kit.mjs";
+  import {DESK, planDesk} from "../kit/letter_plan.mjs";
+
+  const ACTIONS = ["write", "fold", "fly", "near"];
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), {data} = timeline, sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const endDict = Object.fromEntries(timeline.animations.map((one) => [one.animation ?? one.index, one.end]));
+    const events = timeline.events.filter((event) => ACTIONS.includes(event.action))
+      .map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event), end: endDict[event.animation] ?? sceneEnd})).sort((one, other) => one.start - other.start);
+    const plan = planDesk({events, lineCount: data.lines.length, already: data.already, sceneEnd});
+    await loadHand();
+    const letter = await openLetter({canvas, width, height, isQuick: isQuickView(timeline), hasDesk: true, lineList: data.lines});
+
+    const drawMoment = async (time) => {
+      const now = plan.find(time);
+      letter.draw(time, {...now, creased: data.creased === true});
+      window.letterState = {written: now.written, folded: now.folded, gone: now.gone, middle: letter.placeOnScreen(now.at)};
+    };
+    kit.onSeek(drawMoment);
+    await drawMoment(0);
+
+    // The layout report looks at the desk once each thing has happened.
+    const lasts = {write: 1, fold: DESK.lifts + DESK.folds, fly: DESK.flies * 0.4, near: 2};
+    events.forEach(({event, action, start, end}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, action === "write" ? end : start + lasts[action])));
+  });
+</script>
+</body>
+</html>
