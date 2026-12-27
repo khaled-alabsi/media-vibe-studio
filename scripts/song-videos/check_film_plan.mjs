@@ -1,8 +1,9 @@
 // Tests the plan of a sport film before any picture of it exists: which shot stands from when to when, and what would look wrong.
 // node scripts/song-videos/check_film_plan.mjs <mvs-sp folder> <effect> [<effect> ...] [--shots]
 // The song is taken as even beats at the pace the film's own text names ("It has 145 beats a minute"). It names a shot that comes twice in a row, a photo or a
-// clip that stands too long, a clip that ends before its shot, and a place that no shot shows. `--shots` prints every shot.
-import {readFileSync} from "node:fs";
+// clip that stands too long, a clip that ends before its shot, and a place that no shot shows. Once the film's pictures are packed, it names each picture or
+// clip a shot asks for that is not among them. `--shots` prints every shot.
+import {existsSync, readFileSync} from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
 
@@ -13,7 +14,7 @@ const [folder, ...wordList] = process.argv.slice(2);
 const effectList = wordList.filter((word) => !word.startsWith("--")), areShotsShown = wordList.includes("--shots");
 const root = path.resolve(folder, "song_visualizer");
 const load = (name) => import(pathToFileURL(path.join(root, "kit", name)).href);
-const {buildCutter} = await load("sportfilm-film.js"), shotKit = await load("sportfilm-shots.js"), songKit = await load("song.js");
+const {buildCutter, findMissingPictures} = await load("sportfilm-film.js"), shotKit = await load("sportfilm-shots.js"), songKit = await load("song.js");
 
 // The film's own text, run with a film that draws nothing: its cutter tells which shot comes when
 async function layOut(effect) {
@@ -31,6 +32,15 @@ async function layOut(effect) {
   return {shotDict, seconds, cutList: show.facts().cuts.split(", ").map((cut) => ({from: Number(cut.split(" ")[0]), name: cut.split(" ")[1].replace(/\d+$/, "")}))};
 }
 
+// What the film's shots ask for and its packed pictures lack; null while nothing of it is packed
+async function findUnpacked(effect, shotDict) {
+  if (!existsSync(path.join(root, "kit", `${effect}-pictures.js`))) return null;
+  const {PLACE_LIST, ATHLETE_DICT} = await load(`${effect}-pictures.js`);
+  const {SCENE_DICT = {}} = existsSync(path.join(root, "kit", `${effect}-scenes.js`)) ? await load(`${effect}-scenes.js`) : {};
+
+  return findMissingPictures(shotDict, {placeDict: Object.fromEntries(PLACE_LIST.map((name) => [name, true])), bodyDict: ATHLETE_DICT, movingDict: SCENE_DICT});
+}
+
 let faults = 0;
 for (const effect of effectList) {
   const {shotDict, seconds, cutList} = await layOut(effect), faultList = [];
@@ -45,8 +55,10 @@ for (const effect of effectList) {
     if (shot.play?.speed && (shot.play.from ?? 0) + long * shot.play.speed > CLIP_SECONDS) faultList.push(`${at}: the clip ends ${((shot.play.from ?? 0) + long * shot.play.speed - CLIP_SECONDS).toFixed(1)} s too early`);
   });
   for (const name of Object.keys(shotDict)) if (!cutList.some((cut) => cut.name === name)) faultList.push(`${name}: no moment of the song shows it`);
+  const unpackedList = await findUnpacked(effect, shotDict);
+  faultList.push(...(unpackedList ?? []));
   if (areShotsShown) console.log(cutList.map((cut) => `${cut.from} ${cut.name}`).join(", "));
-  console.log(`${effect}: ${cutList.length} shots, ${faultList.length ? `${faultList.length} faults\n  ${faultList.join("\n  ")}` : "RIGHT"}`);
+  console.log(`${effect}: ${cutList.length} shots, ${faultList.length ? `${faultList.length} faults\n  ${faultList.join("\n  ")}` : `RIGHT${unpackedList ? "" : ", its pictures are not packed yet"}`}`);
   faults += faultList.length;
 }
 process.exitCode = faults ? 1 : 0;
