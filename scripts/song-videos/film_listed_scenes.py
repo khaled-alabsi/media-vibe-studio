@@ -1,0 +1,105 @@
+"""Films the listed moving scenes one after the other on one card of the PC, and films a scene again when its light flashes.
+
+Usage, from the program folder, in the background: .venv/bin/python -u scripts/song-videos/film_listed_scenes.py [--card 0]
+It reads internal/works/song-visualizer/scenes-to-film.txt before every scene, so lines can be added, moved or taken out while it runs. A line is
+"<film> <scene>", with a word behind it for a new take ("round-twelve h3-guard again"). What is filmed stands in
+temp/filming/filmed-scenes.txt, so a new start goes on where the last one ended. A scene whose picture is meant to flash (lightning) holds
+"light_changes": true in its film's list. Prints FILMED or FAILED for each line, and LIST ENDED at the end.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+import find_light_jumps
+
+PROGRAM_FOLDER = next(folder for folder in Path(__file__).resolve().parents if (folder / "scripts" / "tiktok_post.mjs").is_file())
+WORKS_FOLDER = PROGRAM_FOLDER / "internal" / "works" / "song-visualizer"
+LIST_PATH = WORKS_FOLDER / "scenes-to-film.txt"                          # the scenes to film, in their order
+FILMED_PATH = PROGRAM_FOLDER / "temp" / "filming" / "filmed-scenes.txt"  # the lines of the list that are filmed
+MAX_TAKES = 3                                                            # a take is about 7 minutes; the steadiest of three is kept
+SEED_STEP = 10000                                                        # moves a new take away from the seeds of all other scenes
+
+
+def _find_next_line() -> str | None:
+    """Give me the first line of the list that is not filmed yet."""
+
+    filmed_list = FILMED_PATH.read_text(encoding="utf-8").splitlines() if FILMED_PATH.exists() else []
+    line_list = [line.strip() for line in LIST_PATH.read_text(encoding="utf-8").splitlines()]
+
+    return next((line for line in line_list if line and line not in filmed_list), None)
+
+
+def _film_take(film: str,
+               film_plan: dict,
+               scene: dict,
+               card_number: str) -> bool:
+    """Film one take of a scene on the PC and say whether it came back."""
+
+    with tempfile.TemporaryDirectory() as work_folder:
+        take_path = Path(work_folder) / f"{film}.json"
+        take_path.write_text(json.dumps({"ref_dir": film_plan["ref_dir"], "scenes": [scene]}), encoding="utf-8")
+        command = ["bash", str(PROGRAM_FOLDER / "scripts" / "song-videos" / "make_moving_scenes.sh"), str(take_path),
+                   "--card", card_number, scene["id"]]
+        finished = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False)
+    last_words = " | ".join(finished.stdout.strip().splitlines()[-2:])
+    print(f"  {last_words}", flush=True)
+
+    return f"made {scene['id']} " in finished.stdout and "SCENES MADE" in finished.stdout
+
+
+def film_scene(film: str,
+               scene_id: str,
+               card_number: str) -> bool:
+    """Film one scene, again with another seed while its light flashes, and keep its steadiest take."""
+
+    film_plan = json.loads((WORKS_FOLDER / "sport-style" / f"{film}.json").read_text(encoding="utf-8"))
+    scene = next(entry for entry in film_plan["scenes"] if entry["id"] == scene_id)
+    clip_path = Path(film_plan["ref_dir"]) / f"{scene_id}.mp4"
+    best_path = clip_path.with_name(f"{scene_id}-steadiest.mp4")
+    best_jump = None
+    for take in range(MAX_TAKES):
+        take_scene = {**scene, "seed": scene["seed"] + take * SEED_STEP}
+        if not _film_take(film=film, film_plan=film_plan, scene=take_scene, card_number=card_number):
+            break
+        light = find_light_jumps.measure_light(clip_path=clip_path)
+        print(f"  take {take + 1}, seed {take_scene['seed']}: {find_light_jumps.describe_light(clip_path=clip_path)}", flush=True)
+        if best_jump is None or light.largest_jump < best_jump:
+            best_jump = light.largest_jump
+            shutil.copyfile(clip_path, best_path)
+        if not light.flash_frames or scene.get("light_changes", False):
+            break
+    if best_jump is None:
+        return False
+    best_path.replace(clip_path)
+
+    return True
+
+
+def main() -> None:
+    """Film the list until every line of it is filmed."""
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--card", default="0", help="the PC's card: 0 = RTX 5060 Ti, 1 = RTX 3060")
+    card_number = parser.parse_args().card
+    FILMED_PATH.parent.mkdir(parents=True, exist_ok=True)
+    while (line := _find_next_line()) is not None:
+        film, scene_id = line.split()[:2]
+        print(f"{time.strftime('%H:%M')} starts {line}", flush=True)
+        is_filmed = film_scene(film=film, scene_id=scene_id, card_number=card_number)
+        print(f"{time.strftime('%H:%M')} {'FILMED' if is_filmed else 'FAILED'} {line}", flush=True)
+        if not is_filmed:
+            break
+        with FILMED_PATH.open("a", encoding="utf-8") as filmed_file:
+            filmed_file.write(f"{line}\n")
+    print("LIST ENDED", flush=True)
+
+
+if __name__ == "__main__":
+    main()
