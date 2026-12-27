@@ -34,9 +34,9 @@ character has a story, and the actor's life is told in no more than one or two s
   video of this concept. Its thread rules for a long life do not hold.
 - Judge the character and the writing, never the actor as a person.
 - Facts and opinions come from the research note. Never invent an opinion, a quote or an event of the story.
-- Never use a still or a clip cut out of the work, or its music (constitution rule 29). A public advert, a poster and a
-  cover may be used ("Adverts, posters and covers"). A free licence on a photo frees the photographer's part only: the
-  copyright review judges what else the photo shows.
+- A public advert, a poster and a cover may be used ("Adverts, posters and covers"), and a still or a short clip of the
+  work that the copyright review passed as a quotation (constitution rule 29). Never use the work's music on its own. A free licence on a photo
+  frees the photographer's part only: the copyright review judges what else the photo shows.
 - One narrator, in English. No character gets a voice, and no actor's voice is imitated.
 
 ## The parts of the video
@@ -117,7 +117,8 @@ picture out.
 - Take what happens in an episode from a source that tells it, never from memory.
 - A character of several versions has one research note, with the events under each version's own heading.
 - The media are free photos and films of the actor in their own clothes and of the real places and things the story
-  rests on (a telescope, a planet's photo from a space agency), and the work's public adverts, posters and covers. Count
+  rests on (a telescope, a planet's photo from a space agency), the work's public adverts, posters and covers, and the
+  stills and trailers its studio published, each listed with the moment it shows. Count
   the actor's free photos from different occasions
   first (`internal/covered-stories/README.md`). A character with no free photo of the actor is still told, over
   drawings and free photos of real places and things; the opening then shows a real photo of the thing they are known
@@ -171,9 +172,11 @@ lawyer's advice; say so at the head of your notes.
 1. Read "Talking about a work" in `agent-context/styles/who-is-actor_long_15.md` and its "Copyright review" to their
    last lines, and answer that review's eight questions for each part of the video and for the whole.
 2. Judge every planned picture, film and sound too, one line each: who made it, its licence, and whether it shows a thing
-   of the work. A sound or a picture with no licence that allows reuse, every still or clip cut out of the work and
-   every piece of its music is `HIGH`, whatever licence its page claims. A public advert, a poster or a cover needs no
-   licence of its artwork: write its level, and it passes at any level ("Adverts, posters and covers").
+   of the work. A sound or a picture with no licence that allows reuse, and every piece of the work's music, is `HIGH`,
+   whatever licence its page claims. A public advert, a poster or a cover needs no licence of its artwork: write its
+   level, and it passes at any level ("Adverts, posters and covers"). A still or a clip of the work is
+   `LOW TO MODERATE` when it keeps every condition of constitution rule 29, checked one by one against the words over
+   it, and `HIGH` when it breaks one. Write beside it on what ground it may be used; a studio's trailer is no licence.
 3. Give each part and each item one level. `VERY LOW`, `LOW`, `MODERATE` and `HIGH` are as that review says them.
    `LOW TO MODERATE` stands between: more of the story than a selective summary, yet far from retelling an episode; or a
    free photo in which a thing of the work (a costume, a prop) is seen while the photo is about something real (a museum,

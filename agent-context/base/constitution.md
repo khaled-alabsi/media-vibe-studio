@@ -442,10 +442,21 @@ Where pictures, music and sounds come from, how they are credited, and what is k
 
 29. **Use only legal resources, and collect every resource you use for the video's description.** The owner's words:
     "never use non-legal resources, and also collect all used resources to be used in the detail of the video when
-    it's published." A photo, a drawing, a piece of music or a sound is used only when its licence allows it; a scene
-    of a film under copyright is never used. A public advert, a film poster and a DVD or album cover may be shown, as a
-    photo of one or as the published picture, and zoomed in on: the owner, "every resource is important". Each one the
-    video uses is listed with its source, author and licence for the description. The owner: "never write a credit on the screen": the program draws no credit line in
+    it's published." A photo, a drawing, a piece of music or a sound is used only when its licence allows it, with two
+    exceptions, since the owner says "every resource is important":
+    - A public advert, a film poster and a DVD or album cover may be shown, as a photo of one or as the published
+      picture, and zoomed in on.
+    - A still or a short clip of a film or a series under copyright goes in only when a fresh copyright reviewer has
+      judged that very clip, in that very sentence, as a quotation and passed it. The owner: "if it's legal to take some
+      scene from video to cut it from film, uh yes, as I said, every resource is important. I mean I would also like that
+      to have more resources." The reviewer checks that the words over it speak of that very moment; that it lasts only
+      as long as those words need; that it never decorates; that the stills and clips of all videos together do not
+      retell the work; that it comes from material published without copy protection, never off a disc or a streaming
+      service; and that the description names its source. That a studio published it (a trailer) is no licence: the
+      reviewer writes on what ground each clip may be used, and a clip judged `HIGH` is taken out. A video whose concept
+      or style has no copyright review step uses no such still or clip.
+
+    Each one the video uses is listed with its source, author and licence for the description. The owner: "never write a credit on the screen": the program draws no credit line in
     any scene, and a scene's credits stay in its data (`credits` in its `timeline.json`) for the description.
 
 39. **Keep every video as a sample.** The owner's rule, in his words: "each video you create should be as a sample in

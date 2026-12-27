@@ -108,8 +108,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   The scriptwriter gives that line `recording: resource:<file>@<from>-<to>` (at most 20 s), and the program plays the
   cut in place of the narrator.
 - Never use a resource that is not legal, and collect every resource the video uses (its source, author and licence)
-  for the description when the video is published (the constitution's rule 29). A scene of a film under copyright is
-  never shown; a free photo of the same people (a premiere, a festival) is used instead. **Why:** the owner: "never
+  for the description when the video is published (the constitution's rule 29). A still or a clip of a film under
+  copyright is shown only as a quotation, as that rule says; else a free photo of the same people (a premiere, a
+  festival) is used. **Why:** the owner: "never
   use non-legal resources and also collect all used resources to be used in the detail of the video when it's
   published."
 - No icons and no library pictures (the 3D objects): every picture is a photo of the person, a place or a thing of
