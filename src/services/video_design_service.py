@@ -12,6 +12,7 @@ from services import workflow_compile_service
 DESIGNS_SETTING = "video_designs"                             # a style's design setting: the tastes that are designs of its whole video
 TASTE_KEY = "taste"                                           # the design of a video, in its project
 REASON_KEY = "tasteReason"                                    # why the design fits the video's story, in its project
+OPENING_KEY = "openingMeaning"                                # what a fresh reader said of the opening's picture, in its project
 SMALLEST_REASON_WORDS = 8                                     # "it fits" is no reason: it names something of the story and of the design
 TEMPLATE_PROJECT = "styles/examples/{style}/tastes/{design}/template/project.json"   # a design's template, under `agent-context/`
 THEME_LINES = {"atmosphere": re.compile(r"^Atmosphere: (.+?)(?:\n\n|\Z)", re.M | re.S),   # each up to the blank line after it
@@ -101,5 +102,10 @@ def list_refusals(project: dict,
     reason_fault = _find_reason_fault(str(project.get(REASON_KEY) or ""))
     if reason_fault:
         return [f"the project does not say why the design {design_name} was chosen (`{REASON_KEY}`): {reason_fault}; {command}"]
+    if len(str(project.get(OPENING_KEY) or "").split()) < SMALLEST_REASON_WORDS:
+        return [f"nobody tested what the opening's picture means (`{OPENING_KEY}`): show a fresh reader the first scene's still with the words "
+                "spoken in it and nothing else, and ask why the design's thing stands there and what it has to do with these words. Write "
+                f"the answer into the project in at least {SMALLEST_REASON_WORDS} words; when the reader has none, let the person's photo fill "
+                "the screen and bring the design in at the sentence that tells of its thing (constitution rule 44, step 3)"]
 
     return []

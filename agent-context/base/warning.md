@@ -376,7 +376,9 @@ when it is relevant to your work. The constitution's opening says what this file
   hand-over, and only then the owner said that the design itself does not fit. When he asks what a main thing of a design means,
   ask first whether the design fits the person at all, before you mend how that thing moves.
 - A design's meaning lives in its maker's plan and in the sentence sent with the draft, and the pictures alone say nothing. The owner
-  sent two designs back for it: a card table ("I'm not sure what the design want to tell us"), then lit windows of a house ("Make no
+  sent three designs back for it, the third with the test already in the rules: the fresh reader had seen six stills of garments on a
+  rail, and the opening, a portrait on a clothes hanger, was drawn afterwards and shown to nobody ("Start design make no sense"). A test
+  passed by some pictures says nothing of a scene that was not among them. The first two were a card table ("I'm not sure what the design want to tell us"), then lit windows of a house ("Make no
   sense"). The second one had its sentence ready, as the brief asked, and its tools were finished and tested before he had seen the
   draft. Test the idea on plain stills first (`design-brief.md`, "What a good design shows"), and build no tool before he accepts.
 - A design is accepted on a draft of about one minute, and the whole video then shows it in every scene, since the design's file names a

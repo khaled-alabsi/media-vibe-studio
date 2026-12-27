@@ -19,6 +19,7 @@ from services import video_design_service
 
 STYLE = "who-is-singer"
 REASON = "the singer finds one friend after another through music, which its bright rings show"
+OPENING_MEANING = "the reader saw a singer in front of the rings of her own voice, which grow as she speaks"
 SINGER_PROJECT = {"concept": "who-is", "videoStyle": STYLE, "name": "Who is Bärbel", "scenes": [{"id": "opening"}]}
 
 
@@ -72,7 +73,8 @@ def test_a_quotation_video_has_its_designs_with_their_atmosphere_and_the_build_r
         bare_list = studio_project_service.list_design_choice_refusals(project=project, project_dir=Path(folder))
         harness.check("a video with no design is refused, and told how to choose",
                       len(bare_list) == 1 and "pick-design quotation" in bare_list[0], str(bare_list))
-        chosen_project = {**project, "taste": "red-thread", "tasteReason": "she helped a stranger, and the thread ties the two together"}
+        chosen_project = {**project, "taste": "red-thread", "tasteReason": "she helped a stranger, and the thread ties the two together",
+                          "openingMeaning": OPENING_MEANING}
         chosen_list = studio_project_service.list_design_choice_refusals(project=chosen_project, project_dir=Path(folder))
         harness.check("a chosen design with its reason passes", chosen_list == [], str(chosen_list))
 
@@ -92,7 +94,8 @@ def test_an_actor_video_has_eight_designs_with_their_atmosphere_and_the_build_re
         bare_list = studio_project_service.list_design_choice_refusals(project=project, project_dir=Path(folder))
         harness.check("a design with no reason is refused, and told how to choose",
                       len(bare_list) == 1 and "pick-design who-is-actor" in bare_list[0], str(bare_list))
-        chosen_project = {**project, "tasteReason": "the whole world photographed her, and this design is about glamour and what it was worth"}
+        chosen_project = {**project, "tasteReason": "the whole world photographed her, and this design is about glamour and what it was worth",
+                          "openingMeaning": OPENING_MEANING}
         chosen_list = studio_project_service.list_design_choice_refusals(project=chosen_project, project_dir=Path(folder))
         harness.check("a chosen design with its reason passes", chosen_list == [], str(chosen_list))
 
@@ -151,6 +154,18 @@ def test_a_design_without_its_themes_is_refused_by_name():
     harness.check("the missing line and its file are named", "Themes: " in refused_text and "plain.md" in refused_text, refused_text)
 
 
+def test_the_build_refuses_an_opening_whose_meaning_no_fresh_reader_said_defect():
+    # Defect: a quotation video opened on a portrait hanging from a clothes hanger, which meant nothing with its words; only later scenes
+    # had been shown to a fresh reader. Fix: the build asks for what a fresh reader said of the opening's own picture.
+    project = {**SINGER_PROJECT, "taste": "sound-picture", "tasteReason": REASON}
+    with tempfile.TemporaryDirectory() as folder:
+        for opening_meaning in ("", "it looks nice"):
+            refusal_list = studio_project_service.list_design_choice_refusals(project={**project, "openingMeaning": opening_meaning},
+                                                                              project_dir=Path(folder))
+            harness.check(f"an opening with {opening_meaning!r} is refused, and told what to ask",
+                          len(refusal_list) == 1 and "openingMeaning" in refusal_list[0] and "fresh reader" in refusal_list[0], str(refusal_list))
+
+
 def test_the_build_refuses_a_new_singer_video_whose_design_nobody_chose():
     with tempfile.TemporaryDirectory() as folder:
         project_dir = Path(folder)
@@ -160,9 +175,9 @@ def test_the_build_refuses_a_new_singer_video_whose_design_nobody_chose():
         no_reason_list = studio_project_service.list_design_choice_refusals(project={**SINGER_PROJECT, "taste": "sound-picture"},
                                                                             project_dir=project_dir)
         harness.check("a design with no reason is refused", len(no_reason_list) == 1 and "tasteReason" in no_reason_list[0], str(no_reason_list))
-        chosen_project = {**SINGER_PROJECT, "taste": "sound-picture", "tasteReason": REASON}
+        chosen_project = {**SINGER_PROJECT, "taste": "sound-picture", "tasteReason": REASON, "openingMeaning": OPENING_MEANING}
         chosen_list = studio_project_service.list_design_choice_refusals(project=chosen_project, project_dir=project_dir)
-        harness.check("a chosen design with its reason passes", chosen_list == [], str(chosen_list))
+        harness.check("a chosen design with its reason and its opening's meaning passes", chosen_list == [], str(chosen_list))
         politician_list = studio_project_service.list_design_choice_refusals(project={**SINGER_PROJECT, "videoStyle": "who-is-politician"},
                                                                              project_dir=project_dir)
         harness.check("a style with no such designs is not asked", politician_list == [], str(politician_list))

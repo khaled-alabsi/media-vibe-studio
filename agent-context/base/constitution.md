@@ -387,6 +387,11 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
        A design has a meaning that a viewer reads off its pictures without being told, or it is not made. The owner: "The design
        should have meaning and sense, otherwise its a slop". Test it as `design-brief.md`, "What a good design shows", says, before
        you build it, and refuse as `major` a design whose meaning stands only in its plan.
+       **The opening is tested on its own, on its finished picture**: the viewer sees it first and knows nothing of the story yet, so
+       the design's thing in it has a meaning together with the words spoken there, never through a later scene. ❌ A portrait clipped to a
+       clothes hanger under words on homesickness, since the story tells of coats later. The owner: "Start design make no sense.
+       There absolute no meaning in it." ✅ The portrait fills the screen, and the first coat comes at the words that tell of it. Write
+       what a fresh reader said of that picture into the project's `openingMeaning`: the build refuses a new video without it.
     4. Run `mvs pick-design <style> --project <project.json> --design <name> --why "<what of the character or the topic it fits>"`, and
        read that design's file with the style's. The build refuses a new video with no design or no reason.
     5. Use the design as the introduction and at specific moments, never through the whole video. Between these moments, switch to

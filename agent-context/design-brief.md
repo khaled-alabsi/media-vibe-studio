@@ -49,6 +49,13 @@ right. He should never have to repeat himself.
      in it, what does it say about the person, and why is it told with this thing and not with another?
   3. Drop the idea when the checker cannot say what you wrote down, or could swap the thing for any other (a house, a train, a
      shelf) and lose nothing. Never save it by explaining more in the message to the owner or in the spoken words.
+  4. Test every scene that shows the design again on its finished picture, before the voice is made, the opening first. Stills of
+     the idea prove nothing for a scene that was not among them. Give the fresh reader the opening's picture with the words spoken in
+     it, and nothing else, and ask: why does this thing hold, carry or stand beside the person, and what has it to do with these
+     words? When the answer is "decoration", "I do not know" or a guess at the later story, take the design out of the opening: the
+     person's photo fills the screen there, and the design starts at the sentence that tells of its thing. Copy the reader's answer
+     into the project's `openingMeaning`; for an opening with no design in it, write that the photo fills the screen and which
+     sentence brings the design in.
   ❌ An old house at night whose lit windows show an actress's roles as shadows, and whose one dark window stands for her mother:
   the viewer sees a house, and only the plan knows whose window it is.
 - The design's own thing alone (a train riding past, an empty road) never fills the change from one photo to the next: photo follows

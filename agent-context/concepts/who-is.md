@@ -1163,6 +1163,9 @@ touches, look at those scenes, and send the video.
 - Refuse as `major` a video whose special design runs through all of it (constitution rule 44, step 5): write beside each scene
   "design" or "full screen", and send the scene plan back when no full screen photos stand between the opening and the quote, or
   when a later scene in the design has no moment that asks for it.
+- Refuse as `major` an opening whose design says nothing with its words (constitution rule 44, step 3): look at the first scene's still,
+  read only the words spoken in it, and say why the person's photo hangs, lies or stands in that thing. When you need a later scene or
+  the plan for the answer, the opening goes back to the scene plan. Do the same for the scene that shows the words again.
 - Refuse as `major` a photo at a death that a family would not put on the funeral card (a party, a laugh, revealing clothes).
 - Refuse as `major` a video whose closing question is not a `depth_photo` scene: look at its stills for the background
   blurring and darkening while the person comes forward. A new version of a finished video keeps the ending it has.

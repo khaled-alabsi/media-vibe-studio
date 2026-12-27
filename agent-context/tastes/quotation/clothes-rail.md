@@ -2,7 +2,7 @@
 
 Style: `quotation`
 
-Changes: the look and the tools of the words, of what others made the person wear and what they chose themselves, and of the words' return.
+Changes: the look and the tools of what others made the person wear and what they chose themselves.
 The order of the parts, the words, the voice and the music stay the style's.
 
 Example and template: `agent-context/styles/examples/quotation/tastes/clothes-rail/` (its `README.md` names the sample, and `template/` is
@@ -39,7 +39,8 @@ style says of that scene still holds (what it tells, when things come in, which 
 
 ## Scene plan
 
-- The words: `wardrobe_quote`, with a portrait that has a light background, so it reads as a print on a hanger.
+- The words: `transcript_quote`, the portrait filling the screen, as the style says. No hanger and no garment stands there: the viewer knows of
+  no clothes yet. `wardrobe_quote` is taken only when the quotation itself speaks of clothes.
 - The rail tells the garments, in two `wardrobe_rail` scenes at most. Full screen photos and films that slide to the next (`footage_mix`,
   `spotlight_photo`) tell everything between.
 - Choose what happens on the rail by who decides:
@@ -54,7 +55,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 
 - Count the garments the words count: six coats are six on the rail, and the last one hangs still for a second before the scene ends. Give the
   sentence a `hold` when its words are too short for that.
-- The words again: `wardrobe_quote` with `still` true, 6 seconds. The closing question: `depth_photo`, as the concept says.
+- The words again: the opening's tool with `still` true, 6 seconds. The closing question: `depth_photo`, as the concept says.
 
 ## Scene review
 
