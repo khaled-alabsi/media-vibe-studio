@@ -317,7 +317,11 @@ must stay see-through.
 Before you write a song's lyrics or prompt, read the song blueprint of its kind to its last line
 (`agent-context/blueprints/`, listed in its `README.md`) and make the song by it.
 
-A music video (concept `music-video`, styles `avatar-singer`, `video-model-clip` and `techno`) is carried by animated design, and a
+A music video without a singer on the screen (concept `music-video`, styles `sport-film`, `fractal-dive` and `3d-world`) is drawn by the
+song visualizer: print its steps with `mvs workflow --style <style>` and follow them one after the other. The rest of this part is for
+the styles with a singer.
+
+A music video with a singer (styles `avatar-singer`, `video-model-clip` and `techno`) is carried by animated design, and a
 video model makes only short scenes cut into it, never the whole clip. It is made by one command with an action for
 each tool, from the repository root. Each tool is also a call of the model server, so a client that is not the command can
 ask for the same work:

@@ -8,8 +8,10 @@ Every design has a file of its own with its inspiration, its steps, its tools an
 
 ### Music videos
 
-Every song's video belongs to one of three styles: read [Music video styles](music-video-styles/index.md) to choose the one that fits the
-song, then take or build a design in it.
+Every song's video drawn by the song visualizer belongs to one of three styles of the concept
+[music video](../agent-context/concepts/music-video.md), whose table says which one fits the song. Each style has its own page and its own
+workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](../agent-context/styles/fractal-dive.md) and
+[3D world](../agent-context/styles/3d-world.md). A design below is one picture inside a style.
 
 #### Sport film
 
