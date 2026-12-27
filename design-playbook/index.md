@@ -133,6 +133,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Music box](music-box.md) | A walnut music box opens, its brass wheels lift out and go back, and two punched paper rolls run in step | Hedy Lamarr |
 | [Empty light](empty-light.md) | A filmed dancer dances on a dusty stage and vanishes, her steps and the light stay, and a red curtain rises on nobody | Anna Pavlova |
 | [Flying letter](flying-letter.md) | A goodbye letter folds itself into a paper aeroplane, takes ice over the sea, is caught, and at last flies away | Amelia Earhart |
+| [Lamplight](lamplight.md) | A poor room loses its furniture, and at night, seen from a child's bed, two dresses are sewn by one lamp | Lillian Gish |
 
 ## Add a design
 
