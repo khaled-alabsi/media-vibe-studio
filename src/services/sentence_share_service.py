@@ -14,6 +14,8 @@ NAME_LEAD = re.compile(r"^Who (?:is|was)(?: place)?[^:A-Z]*:?\s*")
 PERSON_NAME = re.compile(r"[A-Z][\w'’.-]+(?: [A-Z][\w'’.-]+)+")
 QUOTATION = re.compile(r"[\"“][^\"”]*[\"”]")                  # a person's own words are said as they were said, in every video
 WORD = re.compile(r"[\w'’]+")
+# one name or title: capitalized words, with "of", "the", "and", a hyphen or a colon between them ("Tales of the Sea: The Long Way Home")
+NAME = re.compile(r"[A-Z][\w'’]*(?:(?::? |-)(?:(?:of|the|and) )*[A-Z][\w'’]*)+")
 QUOTATION_BREAK = "|"                                         # no run of words goes on across a quotation taken out
 # "the star of the matrix" has 5 words; a year or a magazine's name with its little words has 4 at most
 MIN_SHARED_WORDS = 5
@@ -33,6 +35,16 @@ def _list_runs(word_list: list[str]) -> set[str]:
     run_list = [word_list[start:start + MIN_SHARED_WORDS] for start in range(len(word_list) - MIN_SHARED_WORDS + 1)]
 
     return {" ".join(run) for run in run_list if QUOTATION_BREAK not in run}
+
+
+def _list_name_runs(line: str) -> set[str]:
+    """Give me the runs of words that stand wholly inside one name or title of the line, which every video may say."""
+
+    run_set: set[str] = set()
+    for name in NAME.findall(line):
+        run_set |= _list_runs(WORD.findall(name.lower()))
+
+    return run_set
 
 
 def _find_longest_shared_run(word_list: list[str],
@@ -89,7 +101,8 @@ def find_shared_sentences(line_list: list[str],
     fault_list = []
     for number, line in enumerate(line_list, start=1):
         word_list = _split_words(line)
-        shared = _find_longest_shared_run(word_list=word_list, said_run_set=set(said_dict))
+        said_run_set = set(said_dict) - _list_name_runs(line)
+        shared = _find_longest_shared_run(word_list=word_list, said_run_set=said_run_set)
         if shared:
             video_set = set().union(*(said_dict[run] for run in _list_runs(shared.split())))
             fault_list.append(f"spoken line {number} says \"{shared}\" as {len(video_set)} finished video(s) of the same person do "

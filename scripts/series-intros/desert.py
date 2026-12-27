@@ -2,14 +2,16 @@
 
     Blender -b -P desert.py -- <textures folder> <out folder> <frame,frame,...>     desert-<frame>.png
 
-The sand, the stone door and the light on them are those of `../stargate-doorway/render_door.py`, so the intro and the
-style's scenes are one desert: here nobody stands in it and nobody has walked it, sand is blown against the door's feet,
-the light stands deep behind the door and reaches through the air and dust onto the sand, and the name rises out of that
-light. The camera flies low over the ripples towards the door and comes to rest. The sky is left clear, for the photo of
-the night sky that the page puts behind it.
+The stone door is that of `parts.py`, the sand and rock surfaces are laid by the helpers of
+`../stargate-doorway/render_door.py`; the ground's shape, the sky that lights it and every lamp are this file's own, so a
+change to that style's scenes does not change the accepted intro. Nobody stands in this desert, sand is blown against the
+door's feet, the light stands deep behind the door and reaches through the air and dust onto the sand, and the name rises
+out of that light. The camera flies low over the ripples towards the door and comes to rest. The sky is left clear, for
+the photo of the night sky that the page puts behind it.
 The textures folder holds coast_sand_01_diff_2k.jpg, rock_face_03_diff_2k.jpg and eso-milky-way.jpg.
 """
 
+import math
 import random
 import sys
 from pathlib import Path
@@ -30,19 +32,74 @@ FLIGHT_SECONDS = 2.3                                        # then the camera re
 FLIGHT_BACK, FLIGHT_LOW = 7.0, 0.55                         # metres: where the flight starts behind and below the rest
 DRIFT_HIGH, DRIFT_WIDE = 0.5, 0.85                          # metres: the sand blown against each foot of the door
 BEAM_WATTS = 5200                                           # the light through the door onto the sand
+FAR_WATTS = 1800                                         # a soft fill on the ground behind the door, set by looking
 LIGHT_DEPTH = 1.6                                         # metres the light stands behind the middle of the stones
-
-bare_sand_height = render_door.sand_height
+SAND_TILE, STONE_TILE = 1.7, 1.6                            # metres one picture of the texture covers
+NEAR_STEP = 0.018                                           # metres between the points of the near sand
 
 
 def drifted_sand_height(x, y):
-    height = bare_sand_height(x, y)
+    """The ground's height: wind ripples near, dunes far off, and sand blown against the door's feet."""
+    noise = render_door.smooth_noise
+    far = np.clip((y - 34) / 40, 0, 1)
+    height = noise(x, y, 2.6, 1) * 0.05 + noise(x, y, 0.8, 2) * 0.018
+    height += far * (noise(x, y * 1.6, 26, 3) * 3.4 + noise(x, y, 9, 4) * 0.9 + far * 0.6)
+    bend = noise(x, y, 1.7, 5) * 2.6 + noise(x, y, 0.45, 6) * 0.7
+    wave = (y * 0.94 + x * 0.34) / 0.19 * 2 * math.pi + bend * 1.7
+    crest = (0.5 + 0.5 * np.sin(wave + 0.55 * np.sin(wave))) ** 1.5         # a long back and a short steep front
+    height += crest * np.clip(0.62 + noise(x, y, 2.1, 7), 0.15, 1) * np.clip(1 - (y - 14) / 22, 0, 1) * 0.022
     foot_away = parts.DOOR_AWAY - 0.9
     for side in (-1, 1):
         foot_aside = side * (parts.DOOR_HALF + parts.PIER * 0.6)
         height += DRIFT_HIGH * np.exp(-(((x - foot_aside) / DRIFT_WIDE) ** 2) - ((y - foot_away) / DRIFT_WIDE) ** 2)
 
     return height
+
+
+def add_milky_way(textures, strength):
+    """The Milky Way photo all round the scene, dim, which is the light the stones and the sand get from the sky."""
+    world = bpy.data.worlds.new("milky way")
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    nodes, links = world.node_tree.nodes, world.node_tree.links
+    background = nodes["Background"]
+    where = nodes.new("ShaderNodeTexCoord")
+    turn = nodes.new("ShaderNodeMapping")
+    turn.vector_type = "TEXTURE"
+    turn.inputs["Rotation"].default_value = (math.radians(-8), math.radians(-58), math.radians(-90))
+    links.new(where.outputs["Generated"], turn.inputs["Vector"])
+    sky = nodes.new("ShaderNodeTexEnvironment")
+    sky.image = render_door.load_picture(textures / "eso-milky-way.jpg")
+    links.new(turn.outputs["Vector"], sky.inputs["Vector"])
+    curve = nodes.new("ShaderNodeGamma")
+    curve.inputs["Gamma"].default_value = 1.35                      # the faint glow goes darker, the stars stay
+    links.new(sky.outputs["Color"], curve.inputs["Color"])
+    links.new(curve.outputs["Color"], background.inputs["Color"])
+    background.inputs["Strength"].default_value = strength
+
+
+def build_desert(textures):
+    """The sand, the door with its light, the sky's light and a low moon, seen by the intro's camera."""
+    scene = parts.clear_scene()
+    scene.cycles.transparent_max_bounces = 16
+    parts.add_camera(parts.EYE_HIGH, parts.HORIZON_Y)
+    sand = render_door.make_textured("sand", textures, "coast_sand_01", SAND_TILE, (0.62, 0.60, 0.62), 0.55, False)
+    near_across = np.arange(-7.0, 7.0 + NEAR_STEP, NEAR_STEP)
+    render_door.add_grid("near", near_across, np.arange(2.6, 16.0 + NEAR_STEP, NEAR_STEP), sand, drifted_sand_height)
+    render_door.add_grid("middle", np.arange(-20, 20.05, 0.05), np.arange(16.0, 34.05, 0.05), sand, drifted_sand_height)
+    render_door.add_grid("far", np.arange(-160, 160.5, 0.5), np.arange(34.0, 230.5, 0.5), sand, drifted_sand_height)
+    before = set(scene.collection.objects)
+    parts.build_door()
+    stone = render_door.make_textured("rock", textures, "rock_face_03", STONE_TILE, (0.72, 0.66, 0.58), 0.9, True)
+    for thing in set(scene.collection.objects) - before:
+        thing.data.materials[0] = stone
+    wide, deep = parts.DOOR_HALF + 0.3, parts.DOOR_AWAY + parts.PORTAL_DEPTH
+    parts.add_solid("light", [(-wide, deep, -0.3), (wide, deep, -0.3), (wide, deep, parts.DOOR_HIGH + 0.3),
+                              (-wide, deep, parts.DOOR_HIGH + 0.3)], [(0, 1, 2, 3)], parts.make_portal())
+    add_milky_way(textures, 0.42)
+    parts.add_sun((0.95, 0.15, 0.2), 0.55, (0.50, 0.64, 1.0), 0.02)          # a low moon from the right draws the ripples
+
+    return scene
 
 
 def deepen_the_light():
@@ -54,16 +111,62 @@ def deepen_the_light():
     ramp.elements.new(0.34).color = (0.62, 0.74, 1.0, 1)
     ramp.elements.new(0.66).color = (0.18, 0.31, 0.62, 1)
     next(node for node in nodes if node.type == "BSDF_PRINCIPLED").inputs["Emission Strength"].default_value = 3.6
+    break_the_oval()
+
+
+def break_the_oval():
+    """Uneven haze and soft shafts fanning up from low behind the door, so the light has no clean oval. Both stand still."""
+    tree = bpy.data.materials["portal"].node_tree
+    nodes, links = tree.nodes, tree.links
+    ramp = next(node for node in nodes if node.type == "VALTORGB")
+    reach = ramp.inputs["Fac"].links[0].from_socket
+    position = next(node for node in nodes if node.type == "NEW_GEOMETRY").outputs["Position"]
+
+    def work(operation, first, second=None):
+        node = nodes.new("ShaderNodeMath")
+        node.operation = operation
+        for index, value in enumerate(value for value in (first, second) if value is not None):
+            if isinstance(value, (int, float)):
+                node.inputs[index].default_value = value
+            else:
+                links.new(value, node.inputs[index])
+
+        return node.outputs[0]
+
+    split = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(position, split.inputs[0])
+    angle = work("ARCTAN2", split.outputs["X"], work("ADD", split.outputs["Z"], 1.5))       # seen from 1.5 m under the sand
+    shafts = nodes.new("ShaderNodeTexNoise")
+    shafts.noise_dimensions = "1D"
+    shafts.inputs["Scale"].default_value = 5.0
+    shafts.inputs["Detail"].default_value = 0.0
+    links.new(angle, shafts.inputs["W"])
+    cloud = nodes.new("ShaderNodeTexNoise")
+    cloud.inputs["Scale"].default_value = 0.75
+    cloud.inputs["Detail"].default_value = 3.0
+    links.new(position, cloud.inputs["Vector"])
+    shaft_part = work("MULTIPLY", work("SUBTRACT", shafts.outputs["Fac"], 0.5), 0.8)
+    cloud_part = work("MULTIPLY", work("SUBTRACT", cloud.outputs["Fac"], 0.5), 1.0)
+    links.new(work("ADD", reach, work("ADD", shaft_part, cloud_part)), ramp.inputs["Fac"])
 
 
 def add_air():
-    """Thin haze before the door, which shows the beam, and fine dust drifting in it."""
+    """Uneven haze before the door, which shows the beam, and fine dust drifting in it."""
     haze = bpy.data.materials.new("haze")
     haze.use_nodes = True
     nodes, links = haze.node_tree.nodes, haze.node_tree.links
     nodes.remove(next(node for node in nodes if node.type == "BSDF_PRINCIPLED"))
     scatter = nodes.new("ShaderNodeVolumeScatter")
-    scatter.inputs["Density"].default_value = 0.0018
+    where = nodes.new("ShaderNodeNewGeometry")
+    patches = nodes.new("ShaderNodeTexNoise")
+    patches.inputs["Scale"].default_value = 0.45
+    patches.inputs["Detail"].default_value = 2.0
+    links.new(where.outputs["Position"], patches.inputs["Vector"])
+    thickness = nodes.new("ShaderNodeMapRange")
+    thickness.inputs["From Min"].default_value, thickness.inputs["From Max"].default_value = 0.4, 0.66
+    thickness.inputs["To Min"].default_value, thickness.inputs["To Max"].default_value = 0.0, 0.0045
+    links.new(patches.outputs["Fac"], thickness.inputs["Value"])
+    links.new(thickness.outputs["Result"], scatter.inputs["Density"])
     scatter.inputs["Anisotropy"].default_value = 0.55
     scatter.inputs["Color"].default_value = (0.75, 0.85, 1.0, 1)
     links.new(scatter.outputs[0], next(node for node in nodes if node.type == "OUTPUT_MATERIAL").inputs["Volume"])
@@ -122,14 +225,9 @@ def ease(share):
 def main():
     textures, out, frames = sys.argv[sys.argv.index("--") + 1:]
     textures, out = Path(textures).resolve(), Path(out).resolve()
-    render_door.sand_height = drifted_sand_height
-    render_door.list_prints = lambda: []
-    render_door.add_man = lambda *_given: None
     parts.PORTAL_DEPTH = LIGHT_DEPTH
-    scene = render_door.build(textures, "a")
-    for lamp in [thing for thing in scene.collection.objects if thing.type == "LIGHT" and thing.data.type == "AREA"]:
-        bpy.data.objects.remove(lamp)                       # the light comes from behind the door, so it makes a path
-    before = set(scene.collection.objects)
+    scene = build_desert(textures)
+    before = set(scene.collection.objects)                  # the light comes from behind the door, so it makes a path
     parts.add_area((0, parts.DOOR_AWAY + 1.2, 4.2), (0, 9.0, 0.0), BEAM_WATTS,(0.82, 0.90, 1.0), parts.DOOR_HALF * 1.9, 6.0)
     beam = next(iter(set(scene.collection.objects) - before)).data
     parts.add_area((0, parts.DOOR_AWAY - 1.2, 3.0), (0, parts.DOOR_AWAY - 7, 0.0), 160,(0.75, 0.85, 1.0), 2.6, 3.0)
@@ -142,6 +240,13 @@ def main():
         before_path = set(scene.collection.objects)
         parts.add_area((0, away, 0.9), (0, away, 0.0), watts, (0.82, 0.90, 1.0), 1.3, long)
         next(iter(set(scene.collection.objects) - before_path)).light_linking.receiver_collection = sand_only
+    far_only = bpy.data.collections.new("far sand only")                    # behind the door no light falls, which would
+    scene.collection.children.link(far_only)                                # draw a dark straight band under the far dunes
+    for ground in ("middle", "far"):
+        far_only.objects.link(bpy.data.objects[ground])
+    before_far = set(scene.collection.objects)
+    parts.add_area((0, parts.DOOR_AWAY + 1.0, 10.0), (0, parts.DOOR_AWAY + 3.0, 0.0), FAR_WATTS, (0.62, 0.74, 1.0), 40.0, 8.0)
+    next(iter(set(scene.collection.objects) - before_far)).light_linking.receiver_collection = far_only
     # the sand flies past the camera from behind its place of rest too
     sand = bpy.data.materials["sand"]
     render_door.add_grid("behind", np.arange(-7.0, 7.02, 0.03), np.arange(-5.0, 2.61, 0.03), sand, drifted_sand_height)

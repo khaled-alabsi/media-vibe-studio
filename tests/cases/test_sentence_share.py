@@ -39,6 +39,20 @@ def test_a_sentence_of_another_video_of_the_person_is_named_defect():
     harness.check("other words pass", _find_shared(other_words) == [], str(_find_shared(other_words)))
 
 
+def test_a_works_full_title_is_a_name_and_no_repeated_sentence_defect():
+    # Defect: a style asks every video to say its series' full title the first time, and the check refused that title in the
+    # second video of an actor as words another finished video says.
+    # Fix: words that stand wholly inside one name (capitalized words, with "of", "the", "and" or a colon between them) are free.
+    said = ["\"I never wanted a boat.\"", "Her best part was in Tales of the Sea: The Long Way Home, a series about a ferry.",
+            FIRST_VIDEO[2]]
+    title_only = [NEW_VIDEO[0], "Mary Hill played a cook on Tales of the Sea: The Long Way Home.", NEW_VIDEO[2]]
+    harness.check("the title alone passes", _find_shared(title_only, sample_line_list=said) == [],
+                  str(_find_shared(title_only, sample_line_list=said)))
+    more = [*NEW_VIDEO, "Her best part was in Tales of the Sea: The Long Way Home."]
+    harness.check("the sentence round the title is still named", len(_find_shared(more, sample_line_list=said)) == 1,
+                  str(_find_shared(more, sample_line_list=said)))
+
+
 def test_the_narrators_lines_of_a_json_script_are_read_without_silence_and_recordings():
     script = {"scenes": [{"lines": [{"words": "", "seconds": 4}, {"words": NEW_VIDEO[1], "photo": 1}]},
                          {"lines": [{"words": "I sang for them.", "recording": "talk.mp4@1-3"}, {"words": NEW_VIDEO[2], "photo": 2}]}]}
