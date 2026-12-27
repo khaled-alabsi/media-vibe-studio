@@ -7,8 +7,8 @@ import {box} from "./hall_pieces.mjs";
 import {loadImage, makeCanvas, noise, toTexture} from "./daylight_room.mjs";
 
 const CHAIR_FILE = "../../assets/recital/painted_wooden_chair_02_1k.gltf", CHAIR_HIGH = 0.88;
-export const ROOM = {wide: 7.4, back: -0.75, long: 11.2, high: 4.3};
-export const ROWS = {count: 7, first: 2.5, step: 1.02, seatList: [-2.72, -2.08, -1.44, -0.8, 0.8, 1.44, 2.08, 2.72]};
+export const ROOM = {wide: 7.4, back: -0.75, long: 10.2, high: 4.3};
+export const ROWS = {count: 4, first: 3.5, step: 1.02, seatList: [-2.72, -2.08, -1.44, -0.8, 0.8, 1.44, 2.08, 2.72]};
 
 const paint = (color, roughness = 0.75, more = {}) => new THREE.MeshStandardMaterial({color, roughness, ...more});
 
@@ -65,9 +65,9 @@ function paintGarden() {
   pen.filter = "blur(9px)";
   for (let k = 0; k < 420; k += 1) {
     const tree = Math.floor(noise(k + 0.2) * 9), x = 60 + tree * 118 + 105 * (noise(k) - 0.5), y = 235 + 60 * noise(tree + 0.5) + 150 * (noise(k + 0.4) - 0.5);
-    pen.fillStyle = `hsla(${84 + 26 * noise(k + 0.6)},${30 + 16 * noise(k + 0.1)}%,${46 + 32 * noise(k + 0.8)}%,0.75)`;
+    pen.fillStyle = `hsla(${72 + 30 * noise(k + 0.6)},${20 + 14 * noise(k + 0.1)}%,${56 + 34 * noise(k + 0.8)}%,0.6)`;
     pen.beginPath();
-    pen.arc(x, y, 9 + 22 * noise(k + 0.9), 0, Math.PI * 2);
+    pen.arc(x, y, 6 + 13 * noise(k + 0.9), 0, Math.PI * 2);
     pen.fill();
   }
 
@@ -117,8 +117,22 @@ export async function buildRoom(scene) {
   ceiling.position.set(0, high, back + long / 2);
   scene.add(ceiling);
 
-  // 1. The wall behind the piano: panelling below, a tall window on each side of the piano, a clock over it, and trees outside. The wall behind the last
-  //    row is not drawn, since the camera looks in from there.
+  // 1. The two end walls. The one behind the last row: panelling below, and a rail of coat hooks. A camera that stands behind it sees through it, since its
+  //    plaster is one plane that shows its face to the room only. The one behind the piano: a tall window on each side of the piano, a clock, trees outside.
+  const last = new THREE.Mesh(new THREE.PlaneGeometry(wide, high), cream);
+  last.rotation.y = Math.PI;
+  last.position.set(0, high / 2, front);
+  last.receiveShadow = true;
+  scene.add(last);
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(wide, 1.02), white);
+  panel.rotation.y = Math.PI;
+  panel.position.set(0, 0.51, front - 0.01);
+  panel.receiveShadow = true;
+  scene.add(panel);
+  [[1.04, 0.05, white], [0.08, 0.16, white], [1.72, 0.11, wood]].forEach(([y, tall, material]) => box(scene, material, [wide, tall, 0.03], [0, y, front - 0.025]));
+  for (let x = -half + 0.3; x < half; x += 0.36) {
+    box(scene, wood, [0.03, 0.03, 0.1], [x, 1.72, front - 0.08]);
+  }
   const wall = back - 0.1, low = 1.18, lintel = 3.62;
   [[-half - 0.2, -2.75], [-1.45, 1.45], [2.75, half + 0.2]].forEach(([start, end]) => box(scene, cream, [end - start, high, 0.2], [(start + end) / 2, high / 2, wall]));
   [-2.1, 2.1].forEach((x) => {
@@ -261,8 +275,8 @@ export const listRowPlaces = () => Array.from({length: ROWS.count}, (_, row) => 
 })).flat();
 
 // A man's felt hat, its brim turned a little, a dent in its crown.
-export function buildHat() {
-  const hat = new THREE.Group(), felt = paint("#4a4038", 1, {side: THREE.DoubleSide}), band = paint("#1f1a18", 0.55);
+export function buildHat(colour = "#4a4038", bandColour = "#1f1a18") {
+  const hat = new THREE.Group(), felt = paint(colour, 1, {side: THREE.DoubleSide}), band = paint(bandColour, 0.55);
   const outline = [[0.0, 0.098], [0.03, 0.1], [0.06, 0.108], [0.078, 0.104], [0.088, 0.085], [0.094, 0.05], [0.098, 0.012], [0.102, 0.002], [0.125, 0.0], [0.15, 0.004], [0.165, 0.012], [0.168, 0.016], [0.164, 0.014], [0.15, 0.007], [0.125, 0.003], [0.1, 0.004]];
   const crown = new THREE.LatheGeometry(outline.map(([r, y]) => new THREE.Vector2(r, y)), 72), place = crown.attributes.position;
   for (let k = 0; k < place.count; k += 1) {
@@ -280,9 +294,55 @@ export function buildHat() {
   return hat;
 }
 
+// The grain of leather: small dark creases between raised spots.
+function drawLeather() {
+  const canvas = makeCanvas(512, 512), pen = canvas.getContext("2d");
+  pen.fillStyle = "#777";
+  pen.fillRect(0, 0, 512, 512);
+  for (let k = 0; k < 5200; k += 1) {
+    pen.fillStyle = noise(k + 0.7) > 0.5 ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.25)";
+    pen.beginPath();
+    pen.ellipse(512 * noise(k), 512 * noise(k + 0.37), 2 + 4 * noise(k + 0.2), 1.5 + 2 * noise(k + 0.5), Math.PI * noise(k + 0.9), 0, Math.PI * 2);
+    pen.fill();
+  }
+
+  return toTexture(canvas, false);
+}
+
+// A coat folded once and laid down, soft at its edges.
+function buildFoldedCoat(colour) {
+  const coat = new THREE.Group(), cloth = paint(colour, 1);
+  [[0.36, 0.05, 0.3, 0.025], [0.33, 0.045, 0.25, 0.068]].forEach(([wide, tall, deep, up], layer) => {
+    const shape = new RoundedBoxGeometry(wide, tall, deep, 10, 0.022), place = shape.attributes.position;
+    for (let k = 0; k < place.count; k += 1) {
+      const x = place.getX(k), z = place.getZ(k);
+      place.setY(k, place.getY(k) + 0.007 * Math.sin(x * 31 + layer * 2) * Math.cos(z * 23) - 0.09 * Math.max(0, Math.abs(x) - 0.13));
+    }
+    shape.computeVertexNormals();
+    const mesh = new THREE.Mesh(shape, cloth);
+    mesh.position.set(0.01 * layer, up, 0.015 * layer);
+    mesh.rotation.y = 0.07 * layer;
+    coat.add(mesh);
+  });
+  coat.traverse((part) => { part.castShadow = part.receiveShadow = true; });
+
+  return coat;
+}
+
+// What the other guests left on their chairs: hats, bags and coats in quiet colours, so that the couple's red bag stands alone.
+export function layGuestThings(scene, placeList) {
+  const kindList = [() => buildHat("#c9bda0", "#4d5a68"), () => buildHandbag("#d8ccb2"), () => buildFoldedCoat("#5d6a78"), () => buildHat("#6f7378", "#2b2d31"), () => buildFoldedCoat("#a99a80"), () => buildHandbag("#39465a"), () => buildFoldedCoat("#6b6a5e")];
+  placeList.forEach(({x, z, row, seat}) => {
+    const thing = kindList[(row * 3 + seat * 2 + (seat > 3 ? 1 : 0)) % kindList.length]();
+    thing.position.set(x, 0.465, z);
+    thing.rotation.y = 0.9 * (noise(row * 13 + seat) - 0.5);
+    scene.add(thing);
+  });
+}
+
 // A woman's leather handbag with a clasp and a round handle, standing on its foot.
-export function buildHandbag() {
-  const bag = new THREE.Group(), leather = new THREE.MeshPhysicalMaterial({color: "#7e2a26", roughness: 0.5, clearcoat: 0.25}), brass = paint("#d0a550", 0.28, {metalness: 0.95});
+export function buildHandbag(colour = "#a3241f") {
+  const bag = new THREE.Group(), leather = new THREE.MeshPhysicalMaterial({color: colour, roughness: 0.5, clearcoat: 0.25, bumpMap: drawLeather(), bumpScale: 1.2}), brass = paint("#d0a550", 0.28, {metalness: 0.95});
   const body = new RoundedBoxGeometry(0.27, 0.18, 0.1, 8, 0.035), place = body.attributes.position;
   for (let k = 0; k < place.count; k += 1) {
     const up = place.getY(k) / 0.18 + 0.5;
