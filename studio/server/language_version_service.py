@@ -129,6 +129,7 @@ def build_language_content(content: dict,
                              f"{len(line_list)} lines were given")
         for animation, line in zip(spoken_animation_list, line_list):
             animation["words"] = line
+            animation.pop("take", None)                         # a line's own take was chosen by ear for the sentence it replaces
             if animation.get("mood", PLAIN_MOOD) != PLAIN_MOOD:
                 animation["mood"] = PLAIN_MOOD                  # a mood word of the first language does not carry over to the new voice
         if subtitle_dict is not None:

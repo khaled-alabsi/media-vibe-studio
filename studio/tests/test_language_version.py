@@ -87,6 +87,16 @@ def test_a_spoken_line_of_the_first_language_that_carried_a_mood_is_spoken_plain
     assert moody["animations"][0]["mood"] == "serious", "the content it was made from keeps its mood"
 
 
+def test_a_line_with_a_take_of_its_own_is_spoken_in_the_new_version_s_take_defect():
+    # Defect: a line of the first version had a take of its own, chosen by ear for its sentence, and the new version kept that number
+    # for another sentence in another voice, where it wins over the project's take. Fix: a line's own take is left out.
+    content = {"name": "n", "scenes": [{"id": "s01", "animations": [{"words": "One night.", "take": 47, "events": []}]}]}
+
+    made = _build(content=content, line_dict={"s01": ["ليلة واحدة."]})
+
+    assert made["scenes"][0]["animations"][0] == {"words": "ليلة واحدة.", "events": [], "subtitle": "ليلة واحدة."}
+
+
 def test_a_wide_video_made_in_a_new_language_draws_its_subtitles_into_the_picture_defect():
     # Defect: a long Arabic version was made with its subtitles only as a track inside the file, which YouTube does not show, so the
     # viewer saw no words. Fix: every new-language version sets the subtitles to be drawn into the picture.
