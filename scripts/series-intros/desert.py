@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "stargate-doorway")]
 import parts  # noqa: E402
 import render_door  # noqa: E402
+import ring_signs  # noqa: E402
 
 NAME, FPS, SAMPLES = "STARGATE", 30, 48
 NAME_WIDE_PX, NAME_FOOT_Y, NAME_TALLER = 840, 1710, 1.5
@@ -49,37 +50,15 @@ NEAR_STEP = 0.018                                           # metres between the
 TURN_LIST = [(0.10, 0.60), (0.80, 1.30), (1.50, 2.00)]      # seconds from and to of each turn; a stop follows each
 TURN_LEAST_DEGREES = 40                                     # no turn is shorter than this
 FILL_FROM_SECONDS, FILL_SECONDS = 2.05, 0.6                 # the mist brightens after the third stop
-MARK_HALF = 0.4                                             # metres: half a mark's height and width, about half a block
-MARK_WIDE, MARK_DEEP = 0.11, 0.13                           # metres: how wide a chisel cut is at the face, and how deep
-MARK_BOTTOM_WIDE, MARK_PROUD = 0.035, 0.2                   # metres: its width at the bottom, and how far the cutter
-MARK_COLOUR, MARK_GLOW, MARK_LIGHT_WATTS, BASE_LIGHT_WATTS = (1.0, 0.52, 0.18), 2.2, 3, 160       # starts before the face
-MARK_WALL_SHARE = 0.08                                      # how much of the glow the slopes of a cut give
+MARK_HALF = 0.46                                            # metres one unit of a sign covers, two thirds of a block
+MARK_DEEP = 0.035                                           # metres a cut looks deep
+MARK_COLOUR, MARK_GLOW, MARK_HALO, BASE_LIGHT_WATTS = (1.0, 0.40, 0.07), 1.5, 3.2, 160     # warm amber
 MARK_POOL_WATTS = 140                                       # the light a lit mark throws down onto the sand
 MIST_COLOUR_LIST = [(0.45, (0.96, 0.98, 1.0, 1)), (0.82, (0.70, 0.80, 0.97, 1)), (1.05, (0.36, 0.50, 0.76, 1))]
 MIST_STRENGTH = (1.1, 1.8)                                  # of its thinner and its thicker patches
 
 
-def draw_arc(middle_x, middle_y, radius, from_degrees, to_degrees):
-    """The points of a curved cut."""
-    steps = max(2, int(abs(to_degrees - from_degrees) / 15))
-    angle_list = [math.radians(from_degrees + (to_degrees - from_degrees) * step / steps) for step in range(steps + 1)]
-
-    return [(middle_x + radius * math.cos(angle), middle_y + radius * math.sin(angle)) for angle in angle_list]
-
-
-# mason's marks of our own: separate cuts that never touch, cross or point at one middle, of uneven lengths and slants, so
-# that none forms a letter, a digit, a star, a cross, a crescent or any other known sign, however the ring has turned or
-# mirrored it
-MARK_SHAPE_LIST = [
-    [[(-0.75, -0.35), (0.05, 0.75)], [(0.0, -0.75), (0.7, 0.15)], [(-0.8, 0.45), (-0.55, 0.8)]],
-    [draw_arc(0.9, 0.1, 1.6, 155, 200), [(-0.05, 0.75), (0.7, 0.6)], [(0.05, -0.05), (0.75, -0.7)]],
-    [[(-0.8, 0.6), (0.1, 0.8)], [(-0.55, -0.15), (0.35, 0.3)], [(-0.05, -0.8), (0.75, -0.25)]],
-    [[(-0.75, -0.7), (-0.65, 0.45)], [(-0.15, 0.75), (0.7, 0.55)], [(0.0, -0.75), (0.7, -0.1)]],
-    [[(-0.8, -0.1), (-0.35, 0.75)], [(0.1, 0.75), (0.25, 0.0)], [(-0.45, -0.6), (0.5, -0.7)], [(0.65, -0.2), (0.8, 0.45)]],
-    [draw_arc(-1.2, -0.7, 1.3, 25, 70), draw_arc(1.9, 0.1, 1.55, 150, 180), [(-0.75, -0.75), (-0.1, -0.6)]],
-    [[(-0.8, 0.3), (-0.45, 0.8)], draw_arc(-0.75, -0.9, 1.35, 22, 68), [(0.45, 0.8), (0.8, 0.0)]],
-]
-MARK_BLOCK_LIST = [0, 2, 3, 5, 7, 8, 10]                    # which blocks carry a mark, at uneven gaps
+MARK_BLOCK_LIST = [0, 2, 3, 5, 8, 10]                       # which blocks carry a sign of `ring_signs`, at uneven gaps
 
 
 def drifted_sand_height(x, y):
@@ -165,42 +144,88 @@ def add_block(inner, outer, start, end, deep, material):
     return block
 
 
-def add_mark(shape, angle, face_away, block, wall_material, floor_material):
-    """Cut one mark into the front of its block, its foot towards the ring's middle. Gives back the hidden cutting
-    pieces, which must turn with the block."""
-    radius = (RING_IN + RING_OUT) / 2
-    out_way = Vector((math.cos(angle), 0.0, math.sin(angle)))
-    along_way = Vector((-math.sin(angle), 0.0, math.cos(angle)))
-    middle = Vector((0.0, face_away, RING_MIDDLE_HIGH)) + out_way * radius
-    cutters = bpy.data.collections.new("mark cutters")
-    bpy.context.scene.collection.children.link(cutters)
-    cut_list = []
-    for line in shape:
-        for start, end in zip(line, line[1:]):
-            first = middle - along_way * (start[0] * MARK_HALF) - out_way * (start[1] * MARK_HALF)
-            last = middle - along_way * (end[0] * MARK_HALF) - out_way * (end[1] * MARK_HALF)
-            way = (last - first).normalized()
-            aside = way.cross(Vector((0.0, 1.0, 0.0)))
-            longer = way * (MARK_WIDE * 0.2)                                # the pieces of one curve run into each other
-            # a V cut: the sides slope from wider than the mark, before the face, to a narrow bottom
-            half_bottom = MARK_BOTTOM_WIDE / 2
-            half_front = MARK_WIDE / 2 + (MARK_WIDE / 2 - half_bottom) * MARK_PROUD / MARK_DEEP
-            point_list = []
-            for half, away in ((half_front, -MARK_PROUD), (half_bottom, MARK_DEEP)):
-                side = aside * half
-                corner_list = [first - longer - side, first - longer + side, last + longer + side, last + longer - side]
-                point_list += [tuple(corner + Vector((0.0, away, 0.0))) for corner in corner_list]
-            face_list = [(3, 2, 1, 0), (4, 5, 6, 7), (1, 5, 4, 0), (2, 6, 5, 1), (3, 7, 6, 2), (0, 4, 7, 3)]    # faces outwards
-            cut = parts.add_solid("cutter", point_list, face_list, wall_material)
-            cut.data.materials.append(floor_material)
-            cut.data.polygons[1].material_index = 1                         # the floor of the cut holds the light
-            cutters.objects.link(cut)
-            cut_list.append(cut)
-    carve = block.modifiers.new("carved", "BOOLEAN")
-    carve.operation, carve.operand_type, carve.collection = "DIFFERENCE", "COLLECTION", cutters
-    carve.solver, carve.material_mode, carve.use_self = "EXACT", "TRANSFER", True
+def make_sign_material(place, angle, face_away, stone):
+    """The stone's material with the sign of place `place` carved into its face at the block's angle, the sign's top
+    towards the ring's middle. Gives back the material and the value that lights the sign (0 to 1)."""
+    material = stone.copy()
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
+    stone_colour = shader.inputs["Base Color"].links[0].from_socket
+    stone_normal = shader.inputs["Normal"].links[0].from_socket
 
-    return cut_list
+    def work(operation, first, second=None):
+        node = nodes.new("ShaderNodeMath")
+        node.operation = operation
+        for index, value in enumerate(value for value in (first, second) if value is not None):
+            if isinstance(value, (int, float)):
+                node.inputs[index].default_value = value
+            else:
+                links.new(value, node.inputs[index])
+
+        return node.outputs[0]
+
+    def mix(first, second, share):
+        node = nodes.new("ShaderNodeMix")
+        node.data_type = "RGBA"
+        links.new(share, node.inputs["Factor"])
+        for name, value in (("A", first), ("B", second)):
+            if isinstance(value, tuple):
+                node.inputs[name].default_value = value
+            else:
+                links.new(value, node.inputs[name])
+
+        return node.outputs["Result"]
+
+    # 1. where a place of the stone lies in the sign: across it and towards the ring's middle, in the sign's units
+    where = nodes.new("ShaderNodeTexCoord")
+    apart = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(where.outputs["Object"], apart.inputs["Vector"])
+    radius = (RING_IN + RING_OUT) / 2
+    off_x = work("SUBTRACT", apart.outputs["X"], radius * math.cos(angle))
+    off_z = work("SUBTRACT", apart.outputs["Z"], RING_MIDDLE_HIGH + radius * math.sin(angle))
+    across = work("ADD", work("MULTIPLY", off_x, -math.sin(angle)), work("MULTIPLY", off_z, math.cos(angle)))
+    inward = work("ADD", work("MULTIPLY", off_x, -math.cos(angle)), work("MULTIPLY", off_z, -math.sin(angle)))
+    span = 2 * ring_signs.MASK_REACH * MARK_HALF
+    flat = nodes.new("ShaderNodeCombineXYZ")
+    links.new(work("ADD", work("DIVIDE", across, span), 0.5), flat.inputs["X"])
+    links.new(work("ADD", work("DIVIDE", inward, span), 0.5), flat.inputs["Y"])
+    picture = bpy.data.images.new(f"sign {place}", ring_signs.MASK_SIDE, ring_signs.MASK_SIDE, alpha=True, float_buffer=True)
+    picture.colorspace_settings.name = "Non-Color"
+    picture.pixels.foreach_set(ring_signs.build_mask(ring_signs.SIGN_LIST[place], 40 + place).ravel())
+    picture.pack()
+    mask = nodes.new("ShaderNodeTexImage")
+    mask.image, mask.extension = picture, "CLIP"
+    links.new(flat.outputs[0], mask.inputs["Vector"])
+    channel = nodes.new("ShaderNodeSeparateColor")
+    links.new(mask.outputs["Color"], channel.inputs[0])
+    front = work("LESS_THAN", apart.outputs["Y"], face_away + 0.16)          # the face the camera sees, no other side
+    cut = work("MULTIPLY", channel.outputs["Red"], front)
+    near = work("MULTIPLY", channel.outputs["Green"], front)
+    inside = work("MINIMUM", work("MULTIPLY", cut, 2.5), 1.0)
+    # 2. the cut: the stone's own colour, darker, and its slopes drawn by the light
+    dark = mix((0.0, 0.0, 0.0, 1), stone_colour, work("SUBTRACT", 1.0, work("MULTIPLY", inside, 0.45)))
+    links.new(dark, shader.inputs["Base Color"])
+    relief = nodes.new("ShaderNodeBump")
+    relief.inputs["Strength"].default_value = 1.0
+    relief.inputs["Distance"].default_value = MARK_DEEP
+    links.new(work("MULTIPLY", inside, -1.0), relief.inputs["Height"])
+    links.new(stone_normal, relief.inputs["Normal"])
+    links.new(relief.outputs["Normal"], shader.inputs["Normal"])
+    # 3. the light: the whole floor glows, brightest in its middle, and a soft glow lies on the stone round the cut
+    lit = nodes.new("ShaderNodeValue")
+    lit.outputs[0].default_value = 0.0
+    amber = (*MARK_COLOUR, 1)
+    stone_glow = nodes.new("ShaderNodeMix")
+    stone_glow.data_type, stone_glow.blend_type = "RGBA", "MULTIPLY"
+    stone_glow.inputs["Factor"].default_value = 1.0
+    stone_glow.inputs["B"].default_value = amber
+    links.new(stone_colour, stone_glow.inputs["A"])
+    links.new(mix(stone_glow.outputs["Result"], amber, inside), shader.inputs["Emission Color"])
+    floor = work("MULTIPLY", work("POWER", cut, 0.8), MARK_GLOW)
+    halo = work("MULTIPLY", work("MULTIPLY", near, work("SUBTRACT", 1.0, inside)), MARK_HALO)
+    links.new(work("MULTIPLY", work("ADD", floor, halo), lit.outputs[0]), shader.inputs["Emission Strength"])
+
+    return material, lit.outputs[0]
 
 
 def calculate_turn_by_stop(mark_angle_list):
@@ -220,12 +245,11 @@ def calculate_turn_by_stop(mark_angle_list):
     return stop_list
 
 
-def add_ring(textures):
-    """The turning ring with its marks, on its low base. Gives back the wheel that turns, the three stops and each
-    mark's glow and lamp."""
+def add_ring(textures, mark_block_list):
+    """The turning ring, with a mark on each block of `mark_block_list`, on its low base. Gives back the wheel that turns,
+    each mark's angle and each mark's glow and lamp."""
     ring_stone = render_door.make_textured("ring rock", textures, "rock_face_03", STONE_TILE, (0.46, 0.41, 0.35), 0.9, True, True)
     base_stone = render_door.make_textured("base rock", textures, "rock_face_03", STONE_TILE, (0.42, 0.38, 0.33), 0.9, True)
-    mark_stone = render_door.make_textured("mark rock", textures, "rock_face_03", STONE_TILE, (0.40, 0.35, 0.29), 0.95, True, True)
     chance = random.Random(23)
     centre = Vector((0.0, parts.DOOR_AWAY, RING_MIDDLE_HIGH))
     wheel = bpy.data.objects.new("wheel", None)
@@ -236,44 +260,22 @@ def add_ring(textures):
     turning_list = []
     mark_angle_list = []
     glow_list = []
-    cut_list = []
-    carved_list = []
     for number, width in enumerate(width_list):
         end = start + 2 * math.pi * width / sum(width_list)
         outer = RING_OUT - chance.uniform(0.0, 0.14)                       # no two blocks were hewn alike
         deep = chance.uniform(0.66, 0.76)
         block = add_block(RING_IN, outer, start + 0.007, end - 0.007, deep, ring_stone)
         turning_list.append(block)
-        if number in MARK_BLOCK_LIST:
+        if number in mark_block_list:
             place = len(mark_angle_list)
             angle = (start + end) / 2
             mark_angle_list.append(angle)
-            face_away = parts.DOOR_AWAY - deep / 2
-            material_list = [mark_stone.copy() for _part in ("wall", "floor")]     # the same rock, darker, as a fresh cut
-            strength_list = []
-            for material in material_list:
-                shader = next(node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
-                shader.inputs["Emission Color"].default_value = (*MARK_COLOUR, 1)
-                strength_list.append(shader.inputs["Emission Strength"])
-            cut_list += add_mark(MARK_SHAPE_LIST[place], angle, face_away, block, *material_list)
-            carved_list.append(block)
-            radius = (RING_IN + RING_OUT) / 2
-            lamp = add_lamp("POINT", Vector((radius * math.cos(angle), face_away - 0.3, RING_MIDDLE_HIGH + radius * math.sin(angle))),
-                            0.0, MARK_COLOUR)
-            turning_list.append(lamp)
-            pool = add_lamp("AREA", centre, 0.0, MARK_COLOUR)              # it shines straight down, wherever its mark is
+            material, lit_value = make_sign_material(place, angle, parts.DOOR_AWAY - deep / 2, ring_stone)
+            block.data.materials[0] = material
+            pool = add_lamp("AREA", centre, 0.0, MARK_COLOUR)              # it shines straight down, wherever its sign is
             pool.data.size = 0.5
-            glow_list.append((*strength_list, lamp.data, pool, angle))
+            glow_list.append((lit_value, pool, angle))
         start = end
-    # cut the marks once and keep the carved stone: a cut made anew for each picture takes minutes, and a render leaves
-    # hidden cutting pieces out
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    for block in carved_list:
-        mesh = bpy.data.meshes.new_from_object(block.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)
-        block.modifiers.clear()
-        block.data = mesh
-    for cut in cut_list:
-        bpy.data.objects.remove(cut)
     for thing in turning_list:
         thing.parent = wheel
         thing.matrix_parent_inverse = Matrix.Translation(-centre)
@@ -284,7 +286,7 @@ def add_ring(textures):
     for aside, high, size in ((0.0, -0.2, (6.4, 2.3, 0.5)), (-3.7, -0.02, (0.8, 1.2, 0.4)), (3.55, -0.08, (0.6, 1.0, 0.3))):
         parts.rough_block((aside, parts.DOOR_AWAY + chance.uniform(-0.1, 0.1), high), size, base_stone, chance)
 
-    return wheel, calculate_turn_by_stop(mark_angle_list), glow_list
+    return wheel, mark_angle_list, glow_list
 
 
 def add_mist():
@@ -529,7 +531,8 @@ def main():
     textures, out, frames = sys.argv[sys.argv.index("--") + 1:]
     textures, out = Path(textures).resolve(), Path(out).resolve()
     scene = build_desert(textures)
-    wheel, stop_list, glow_list = add_ring(textures)
+    wheel, mark_angle_list, glow_list = add_ring(textures, MARK_BLOCK_LIST)
+    stop_list = calculate_turn_by_stop(mark_angle_list)
     fill, drift, sheet = add_mist()
     fill_lamp_list = add_fill_lamps(scene)
     add_stone_light(scene)
@@ -553,11 +556,9 @@ def main():
         camera.location = rest - ahead * (FLIGHT_BACK * short) - Vector((0.0, 0.0, FLIGHT_LOW * short))
         turned, lit_dict = calculate_dialling(seconds, stop_list)
         wheel.rotation_euler = (0.0, -turned, 0.0)
-        for number, (wall, floor, lamp, pool, angle) in enumerate(glow_list):
+        for number, (lit_value, pool, angle) in enumerate(glow_list):
             lit = lit_dict.get(number, 0.0)
-            floor.default_value = MARK_GLOW * lit
-            wall.default_value = MARK_GLOW * MARK_WALL_SHARE * lit
-            lamp.energy = MARK_LIGHT_WATTS * lit
+            lit_value.default_value = lit
             radius = (RING_IN + RING_OUT) / 2
             pool.location = (radius * math.cos(angle + turned), parts.DOOR_AWAY - 0.95,
                              RING_MIDDLE_HIGH + radius * math.sin(angle + turned) - 0.3)
@@ -581,4 +582,5 @@ def main():
         bpy.ops.render.render(write_still=True)
 
 
-main()
+if __name__ == "__main__":                              # `ring_stills.py` builds its pictures from the same scene
+    main()
