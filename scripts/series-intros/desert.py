@@ -36,6 +36,7 @@ CAMERA_HIGH, CAMERA_ASIDE = 1.15, -8.0                      # metres: low down a
 DRIFT_HIGH, DRIFT_WIDE = 0.5, 0.85                          # metres: the sand blown against each end of the base
 BEAM_WATTS = 5200                                           # the mist's light onto the sand
 FAR_WATTS = 1800                                            # a soft fill on the ground behind the ring, set by looking
+STONE_LIGHT_WATTS = 1500                                    # moonlight on the ring alone
 RING_OUT, RING_IN, RING_MIDDLE_HIGH = 4.0, 2.95, 4.2        # metres: taller than three people, resting in its base
 RING_BLOCKS = 12
 BASE_HALF = 2.6                                             # metres from the middle to each end of the low base
@@ -320,7 +321,7 @@ def build_desert(textures):
     # the sand flies past the camera from behind its place of rest too
     render_door.add_grid("behind", np.arange(-16.0, 7.02, 0.03), np.arange(-6.0, 2.01, 0.03), sand, drifted_sand_height)
     add_milky_way(textures, 0.42)
-    parts.add_sun((0.95, 0.15, 0.2), 0.55, (0.50, 0.64, 1.0), 0.02)          # a low moon from the right draws the ripples
+    parts.add_sun((0.95, 0.15, 0.2), 1.1, (0.50, 0.64, 1.0), 0.02)           # a low moon from the right draws the ripples
     parts.add_sun((0.9, -0.35, 0.45), 1.3, (0.62, 0.74, 1.0), 0.02)          # more moon on the stones' faces
     parts.add_sun((-0.55, -0.75, 0.5), 0.5, (0.55, 0.68, 1.0), 0.05)         # a little on the side the camera sees
 
@@ -399,6 +400,21 @@ def add_name(camera):
     return thing
 
 
+def add_stone_light(scene):
+    """A pale moonlight on the ring and its base alone, high from the front left, which draws the worn stone."""
+    stone_only = bpy.data.collections.new("stone only")
+    scene.collection.children.link(stone_only)
+    for thing in scene.collection.objects:
+        if thing.type == "MESH" and thing.name.split(".")[0] in ("block", "box", "cut"):
+            stone_only.objects.link(thing)
+    before = set(scene.collection.objects)
+    parts.add_area((-11.0, parts.DOOR_AWAY - 7.0, 11.0), (0.0, parts.DOOR_AWAY, RING_MIDDLE_HIGH), STONE_LIGHT_WATTS,
+                   (0.66, 0.76, 1.0), 2.0, 2.0)
+    lamp = next(iter(set(scene.collection.objects) - before))
+    lamp.visible_camera = False
+    lamp.light_linking.receiver_collection = stone_only
+
+
 def add_fill_lamps(scene):
     """The lamps that carry the mist's light onto the sand, each with its full strength."""
     before = set(scene.collection.objects)
@@ -417,9 +433,9 @@ def add_fill_lamps(scene):
         path = next(iter(set(scene.collection.objects) - before_path))
         path.light_linking.receiver_collection = sand_only
         lamp_list.append(path)
-    far_only = bpy.data.collections.new("far sand only")                    # behind the ring no light falls, which would
-    scene.collection.children.link(far_only)                                # draw a dark straight band under the far dunes
-    for ground in ("middle", "far"):
+    far_only = bpy.data.collections.new("sand fill")                        # behind the ring no light falls, which would
+    scene.collection.children.link(far_only)                                # draw a dark straight band under the far dunes;
+    for ground in ("behind", "near", "middle", "far"):                      # every ground gets it, so no edge shows
         far_only.objects.link(bpy.data.objects[ground])
     before_far = set(scene.collection.objects)
     parts.add_area((0, parts.DOOR_AWAY + 1.0, 10.0), (0, parts.DOOR_AWAY + 3.0, 0.0), FAR_WATTS, (0.62, 0.74, 1.0), 40.0, 8.0)
@@ -453,6 +469,7 @@ def main():
     wheel, stop_list, glow_list = add_ring(textures)
     fill, drift, sheet = add_mist()
     fill_lamp_list = add_fill_lamps(scene)
+    add_stone_light(scene)
     base_light = add_lamp("AREA", (0.0, parts.DOOR_AWAY - 0.85, 0.42), 0.0, MARK_COLOUR)
     base_light.rotation_euler = (math.radians(155), 0.0, 0.0)                # up at the ring's foot and a little back
     base_light.data.size = 1.2
@@ -481,6 +498,8 @@ def main():
         filled = ease((seconds - FILL_FROM_SECONDS) / FILL_SECONDS)
         fill.default_value = filled
         sheet.hide_render = filled <= 0
+        for mote in mote_list:
+            mote.hide_render = filled <= 0                                   # dust shows only in the mist's light
         for light, full in fill_lamp_list:
             light.energy = full * filled
         drift.default_value = seconds * 0.22                                 # the mist changes slowly, in place
