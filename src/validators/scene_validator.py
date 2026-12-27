@@ -177,10 +177,8 @@ def _find_frame_fault(box: list[float],
     return "cut" if reaches_edge else ""
 
 
-def _read_template(scene_dir: Path) -> str:
-    timeline = _read_json(scene_dir / "timeline.json") or {}
-
-    return timeline.get("template", "")
+def _read_timeline(scene_dir: Path) -> dict:
+    return _read_json(scene_dir / "timeline.json") or {}
 
 
 def _is_one_drawing(first_id: str,
@@ -417,10 +415,25 @@ def _add_short_reading_findings(report: ValidationReport,
                        is_soft=True)
 
 
+def _add_unshown_text_findings(report: ValidationReport,
+                               shown: dict,
+                               event_list: list[dict]) -> None:
+    """Add a finding for each text a `text` event lays over the picture that the page showed on none of its sampled frames."""
+
+    wanted_id_set = {target for event in event_list if event.get("action") == "text" for target in event.get("targets") or []}
+    for target in sorted(wanted_id_set):
+        if f"text:{target}" not in shown["words"]:
+            report.add("TEXT_NEVER_SHOWN",
+                       f"the words {target!r} of a `text` event stand on none of the scene's frames",
+                       fix="put the `text` event where its words have time to come in before the scene ends; when they still "
+                           "never show, the tool is at fault")
+
+
 def _check_layout(report: ValidationReport,
                   layout: dict,
                   min_text_px: float,
-                  template: str) -> None:
+                  timeline: dict) -> None:
+    template = timeline.get("template", "")
     for code in ("TEXT_OFF_FRAME", "TEXT_IN_PHONE_CUT", "TEXT_OVERLAP", "TEXT_OVERFLOW", "TEXT_TOO_SMALL", "TEXT_ON_FACE", "EFFECTS_OVERLAP",
                  "FILM_CUT", "FILM_TOO_SMALL"):
         report.mark_ran(code)
@@ -528,6 +541,9 @@ def _check_layout(report: ValidationReport,
     if "shownTexts" in layout and template not in FLASHED_TEXT_TEMPLATES:
         report.mark_ran("TEXT_READ_TOO_SHORT")
         _add_short_reading_findings(report=report, shown=layout["shownTexts"])
+    if "shownTexts" in layout:
+        report.mark_ran("TEXT_NEVER_SHOWN")
+        _add_unshown_text_findings(report=report, shown=layout["shownTexts"], event_list=timeline.get("events") or [])
 
 
 def _find_own_voice_spans(timing_path: Path,
@@ -563,7 +579,7 @@ def validate_layout_file(scene_dir: Path,
     refuses a scene before the reviewer is worth asking."""
 
     report = ValidationReport(scene_dir.name)
-    _check_layout(report, _read_json(scene_dir / LAYOUT_REPORT_FILE) or {}, min_text_px, _read_template(scene_dir))
+    _check_layout(report, _read_json(scene_dir / LAYOUT_REPORT_FILE) or {}, min_text_px, _read_timeline(scene_dir))
 
     return report
 
@@ -632,7 +648,7 @@ def validate_scene(paths,
                                        f"{picture_hold_service.HELD_LIMIT_S:.0f} s (constitution rule 18)",
                        fix=PICTURE_HELD_FIX)
     _check_layout(report, _read_json(scene_dir / LAYOUT_REPORT_FILE) or {}, check.min_text_px,
-                  _read_template(scene_dir))
+                  _read_timeline(scene_dir))
     report.mark_ran("VISUAL_ISSUE")
     review = _read_json(scene_dir / REVIEW_FILE)
     if review:

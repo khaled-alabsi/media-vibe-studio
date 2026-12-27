@@ -957,8 +957,10 @@
       masterTimeline.set(film.top, {y: halfHeight}, 0);
       masterTimeline.set(film.bottom, {y: -halfHeight}, 0);
       masterTimeline.set(film.words, {opacity: 0}, 0);
-      // every step names where it starts and ends, since the renderer seeks to any frame in any order
-      masterTimeline.set(element, {opacity: 1}, start);
+      // every step names where it starts and ends, since the renderer seeks to any frame in any order. The title is shown by a
+      // tween that lasts a moment: a `set` at the scene's first second, beside the `set` that hides it, never ran again once the
+      // page was back at its first frame, and the words stayed hidden in every frame
+      masterTimeline.fromTo(element, {opacity: 0}, {opacity: 1, duration: 0.001, immediateRender: false}, start);
       masterTimeline.fromTo([film.top, film.bottom], {scaleX: 0}, {scaleX: 1, duration: total * 0.3, ease: "power2.out", immediateRender: false}, start);
       masterTimeline.fromTo(film.top, {y: halfHeight}, {y: 0, duration: total * 0.35, ease: "power2.inOut", immediateRender: false}, start + total * 0.3);
       masterTimeline.fromTo(film.bottom, {y: -halfHeight}, {y: 0, duration: total * 0.35, ease: "power2.inOut", immediateRender: false}, start + total * 0.3);
