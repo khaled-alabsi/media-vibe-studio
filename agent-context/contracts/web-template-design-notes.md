@@ -208,7 +208,7 @@
 
 ## `film_cans`
 
-- The photos are free photos of the roles (a stage, a set, a portrait in costume), never a film poster, and every one is 700 x 875 pixels on the screen: choose photos of at least 450 x 560 pixels, portrait or near square; a landscape photo loses more than half of its width.
+- The photos are free photos of the roles (a stage, a set, a portrait in costume), or their posters or covers, and every one is 700 x 875 pixels on the screen: choose photos of at least 450 x 560 pixels, portrait or near square; a landscape photo loses more than half of its width.
 - Give each can its own sentence: `open` a can on the words that name its role, and let the next `open` take the one before home. A scene of four cans needs 4 animations of about 3 to 4 seconds each; one more `close` at the end shows the whole shelf again.
 - The label is the only writing and it stays on the can, so never give it the words the voice says at that moment: give the year and the production, and leave the role's name to the voice, or the other way round.
 - Put the cans in the order the voice names them: the first lies on the left of the upper row. With 1 or 2 cans the shelf has one row of them and dim empty cans on the other boards; 5 or 6 cans fill three rows.
@@ -400,7 +400,7 @@
 ## `lobby_wall`
 
 - Read each photo before you set its crop: `focus_x` and `focus_y` are the place of the photo, in percent, that stays in the frame's middle (a face: its middle), and `zoom` crops tighter round it. The frame is almost square, so a tall photo of a figure needs a zoom of 1.3 to 1.6 on the face, and a wide photo of a crowd a zoom of 3 or more on the one face that matters.
-- Use a free photo or a drawing of each role, never a film poster; a sign or a title printed in the photo is cut out by the crop, so frame the face and the costume.
+- Use a free photo or a drawing of each role, or its poster or cover; a sign or a title printed in a photo is cut out by the crop, so frame the face and the costume.
 - Number the frames 1 to 4 in reading order when the narrator asks the viewer to answer by number, and light them in that order at the words that name them; end with `wide` on the question.
 - The sign shows the role and the year so the voice need not say them: write nothing on the screen that the voice says at that moment, and give the scene no title.
 - The tool keeps the bottom of the tall frame (row 1500 and below) free of everything but the wall's dark panelling: the burnt subtitles stand there.
@@ -893,7 +893,7 @@
 
 - A scene that asks the viewer to choose a role ("which of these would you watch first") tips each box once, left to right, about one box every 3 to 4 seconds; the camera follows by itself.
 - The box's title is printed on its cover when it comes close, so tip a box at a moment the voice does not say that title.
-- Use a photo of the role as free of rights (a stage still, a press photo), never a film poster, and give each box the year of that role only when the photo shows that role.
+- Use a photo of the role as free of rights (a stage still, a press photo), or its poster or cover, and give each box the year of that role only when the photo shows that role.
 
 ## `wardrobe_quote`
 

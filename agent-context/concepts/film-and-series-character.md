@@ -4,7 +4,8 @@ Fits: a video about one character of a film or a series: who the character is, w
 hold against them, and how they stand to the others. Not for the life of the actor (`who-is`), and not for a news
 event.
 
-One video, one character. Every video of this concept is made by its workflow
+One character in each video; a character with much to tell gets several ("A character in several parts"). Every video
+of this concept is made by its workflow
 (`film-and-series-character.workflow.json`). `mvs workflow --concept film-and-series-character` prints the steps.
 Among them is a legal check ("Copyright review"), before the voice, the drawings and the build.
 
@@ -33,10 +34,9 @@ character has a story, and the actor's life is told in no more than one or two s
   video of this concept. Its thread rules for a long life do not hold.
 - Judge the character and the writing, never the actor as a person.
 - Facts and opinions come from the research note. Never invent an opinion, a quote or an event of the story.
-- A free licence on a photo frees the photographer's part only. Never use a picture, a film or a sound that shows the
-  work's own artwork: a still, a poster, a cover, an advert, a logo, its music (constitution rule 29). A franchise's
-  things of its own design (a gate ring and its symbols, a ship, an emblem) and their replicas are its artwork too:
-  never the subject of a picture.
+- Never use a still or a clip cut out of the work, or its music (constitution rule 29). A public advert, a poster and a
+  cover may be used ("Adverts, posters and covers"). A free licence on a photo frees the photographer's part only: the
+  copyright review judges what else the photo shows.
 - One narrator, in English. No character gets a voice, and no actor's voice is imitated.
 
 ## The parts of the video
@@ -69,6 +69,24 @@ words "SPOILER ALERT" for about 2 seconds, with no voice (an animation with `wor
 that screen is its moving picture, the words are its label (constitution rule 20). Every sentence before it gives away
 no turn and no ending.
 
+## A character in several parts
+
+The owner: "I prefer for important characters and especially the one they have a lot to discuss ... to have ...
+multiple part video since ... we can only do ... three minutes for the short ... at the end [say] to be continue on part
+two".
+
+- A character with much to discuss gets two or more videos, each within the style's length. The story step decides how
+  many and, before the first script, which events and which points stand in which part. Write the number as `parts`
+  into the character's entry of the style's list.
+- Each part makes sense to somebody who sees only that one: it opens on the character and who they are in one sentence,
+  in new words, and has its own spoiler screen. It says no fact another part says (constitution rule 35) and uses
+  pictures of its own (rule 28).
+- Every part ends with its own closing question, alone in the last scene. In each part but the last, the sentence before
+  that scene says that the story goes on in part two (or three).
+- The first words say which part it is, and the label "Part 1" comes on screen at those words. The thumbnail is a frame
+  that shows the label, and the title ends with "(part 1 of 2)".
+- Make part two only after the owner's feedback on part one.
+
 ## Design
 
 Each style brings a design of its own, taken from the story of its work: what the viewer looks at, the atmosphere and
@@ -76,10 +94,12 @@ how things move (constitution rule 44; `agent-context/design-brief.md`, "What a 
 stills before you build a tool or a video for it, the opening on its finished picture with a reader who knows nothing
 of the plan.
 
-## Adverts and covers
+## Adverts, posters and covers
 
-The owner's idea: a photo of a public advert or a DVD cover, zoomed in on its details. Until the owner decides, use
-none: the artwork in such a photo stays the studio's, whoever took the photo (constitution rule 29).
+Show one where it serves the sentence: a public advert in the street, a film poster, a DVD or Blu-ray cover, zoomed in
+on its details. The owner, of a ban on them: "No its not. Remove this rule", and "You remove it from everywhere. I mean
+every resource is important." The copyright review writes down a risk level for each, and that level never takes the
+picture out.
 
 ## Timeline research
 
@@ -94,8 +114,9 @@ none: the artwork in such a photo stays the studio's, whoever took the photo (co
   out.
 - Take what happens in an episode from a source that tells it, never from memory.
 - A character of several versions has one research note, with the events under each version's own heading.
-- The media are free photos and films only: the actor in their own clothes, and the real places and things the story
-  rests on (a telescope, a planet's photo from a space agency). Count the actor's free photos from different occasions
+- The media are free photos and films of the actor in their own clothes and of the real places and things the story
+  rests on (a telescope, a planet's photo from a space agency), and the work's public adverts, posters and covers. Count
+  the actor's free photos from different occasions
   first (`internal/covered-stories/README.md`). A character with no free photo of the actor is still told, over
   drawings and free photos of real places and things; the opening then shows a real photo of the thing they are known
   for.
@@ -117,6 +138,7 @@ a model of a ship in a museum, a fan in costume) with `work's design`, so the co
 - Follow "Story events and images" and "Story technique" of the who-is concept inside each part. The parts stand in
   their own order, so the video is not one time line: give each part its link to the one before ("And yet ...").
 - Give the outline no `agenda` of years.
+- Decide first whether the character needs several videos, and plan all of them ("A character in several parts").
 
 ## Scriptwriter
 
@@ -131,7 +153,8 @@ take the place of its rules on the person's life and works:
 
 - Refuse as `major` an event, a bond or a quote the research note does not hold; praise or criticism with no line of the
   note behind it; criticism of the actor as a person; a video with praise alone while the note holds criticism; a line
-  of the work's dialogue; and a sentence that gives away a turn before the spoiler screen.
+  of the work's dialogue; and a sentence that gives away a turn before the spoiler screen. Judge praise and criticism
+  over all planned parts of a character together, and refuse as `major` a fact two parts say.
 
 ## Script validation
 
@@ -146,8 +169,9 @@ lawyer's advice; say so at the head of your notes.
 1. Read "Talking about a work" in `agent-context/styles/who-is-actor_long_15.md` and its "Copyright review" to their
    last lines, and answer that review's eight questions for each part of the video and for the whole.
 2. Judge every planned picture, film and sound too, one line each: who made it, its licence, and whether it shows a thing
-   of the work. A sound or a picture with no licence that allows reuse, and every still, poster, cover, advert, logo and
-   piece of the work's music, is `HIGH`, whatever licence its page claims.
+   of the work. A sound or a picture with no licence that allows reuse, every still or clip cut out of the work and
+   every piece of its music is `HIGH`, whatever licence its page claims. A public advert, a poster or a cover needs no
+   licence of its artwork: write its level, and it passes at any level ("Adverts, posters and covers").
 3. Give each part and each item one level. `VERY LOW`, `LOW`, `MODERATE` and `HIGH` are as that review says them.
    `LOW TO MODERATE` stands between: more of the story than a selective summary, yet far from retelling an episode; or a
    free photo in which a thing of the work (a costume, a prop) is seen while the photo is about something real (a museum,

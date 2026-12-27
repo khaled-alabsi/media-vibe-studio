@@ -346,6 +346,8 @@ Then give the part one risk level, in the owner's words:
   storytelling structure."
 - `HIGH`: "Scene reconstruction, dialogue reproduction, dramatization or substantial recreation."
 
+A public advert, a poster or a cover may be shown (constitution rule 29): write its level, and it holds no part back.
+
 Only a part at `VERY LOW` or `LOW` goes on. For a part at `MODERATE` or `HIGH`, name the sentences or the drawings
 that raise it and what to change; the writer changes them and you judge the part again. A part you cannot bring down
 is flagged for the owner, and the video waits for him.

@@ -61,8 +61,7 @@ mistakes.
   So you should use the maximum of it."
 - When the person's life is a body of work (films, songs, books, games, buildings), one scene is their work board: a
   wall that fills up one piece at a time in the order they were made, each with its year, while the year line moves
-  on. Each piece is a free picture of it (a film's free photo or a free poster, a cover), kept with its source; never
-  a poster or a cover under copyright. **Why:** the owner: "this character have contribution in many films ... we
+  on. Each piece is a picture of it (a film's free photo, its poster or its cover), kept with its source. **Why:** the owner: "this character have contribution in many films ... we
   show ... the poster of the films in one place in animated way, one after the other."
 - A recording of the actor's own voice is introduced before it plays (rule 33): "He told the BBC in 2010 how
   he got the part."
@@ -248,10 +247,9 @@ mistakes.
   known role fill its place. No photo in the usable media replaces them, and a research note with no gap does not cancel them.
 - Hint, not a rule, and only when the user asks for the shelf, since the closing question is a `depth_photo` scene (the
   concept's part 8) and the build refuses another tool until a taste names it in `closing_question_tool`: when the closing
-  question asks the viewer which of the actor's works to watch, show those works in one place while it is asked, never a film
-  poster. The owner: "when the speaker says which your favorite movie ...
-  create a shelf ... films posters I know we cannot use films poster for legal stuff but maybe we find the internet
-  some photo for his work ... that should be hint for next video also". He picked `film_archive`: closed film cans on a
+  question asks the viewer which of the actor's works to watch, show those works in one place while it is asked. The owner:
+  "when the speaker says which your favorite movie ... create a shelf ... maybe we find the internet some photo for his
+  work ... that should be hint for next video also". He picked `film_archive`: closed film cans on a
   shelf, each label the film's name and year, the camera coming in from afar and moving along it, and only a can with a real published photo of that work opening to show it: a scene of the work or
   its poster, free to use, never a photo of a premiere or a festival. The owner: "we open only the ones that we have a
   nice photo to show, a real photo, a published photo. If we don't have, we don't open it", and "What you are showing

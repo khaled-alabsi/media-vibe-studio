@@ -1,7 +1,7 @@
 {
   "template": "lobby_wall",
   "hint": "A cinema lobby wall: each role in a gold frame on red velvet with a brass sign, lit one by one",
-  "use_for": "the closing scene of a biography when the narrator asks the viewer which of the person's roles to watch first: a cinema lobby with gold frames hung on a deep red velvet wall, one role in each frame (a free photo of the role, never a film poster), and under it a small brass sign with the role, its year and a big number (1, 2, 3, 4) the viewer answers with in the comments. A warm picture light over a frame comes on at the words that name it (`light`), the camera follows it a little and the frame stands out while every other frame stays dim; `wide` lights all frames evenly for the last words. Two to four frames: four fill the tall screen in two rows, and the bottom of the frame (from row 1500) stays free for the subtitles. It writes no title and nothing the voice says at that moment: the signs hold the role and the year, so let the voice say the question, not the names. Needs each photo as one of the request's pictures (`resource:<file>`) of at least 600 pixels on its short side; each is cropped to its frame round a place you read off the picture. For roles told one after another in time use `film_reel`; for one photo with parts to point at use `spotlight_photo`",
+  "use_for": "the closing scene of a biography when the narrator asks the viewer which of the person's roles to watch first: a cinema lobby with gold frames hung on a deep red velvet wall, one role in each frame (a free photo of the role, or its poster or cover), and under it a small brass sign with the role, its year and a big number (1, 2, 3, 4) the viewer answers with in the comments. A warm picture light over a frame comes on at the words that name it (`light`), the camera follows it a little and the frame stands out while every other frame stays dim; `wide` lights all frames evenly for the last words. Two to four frames: four fill the tall screen in two rows, and the bottom of the frame (from row 1500) stays free for the subtitles. It writes no title and nothing the voice says at that moment: the signs hold the role and the year, so let the voice say the question, not the names. Needs each photo as one of the request's pictures (`resource:<file>`) of at least 600 pixels on its short side; each is cropped to its frame round a place you read off the picture. For roles told one after another in time use `film_reel`; for one photo with parts to point at use `spotlight_photo`",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -35,8 +35,8 @@
               "title": "The photo",
               "type": "string",
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
-              "hint": "A photo or a drawing of the role, never a film poster",
-              "description": "`resource:<file>`: one of the request's pictures, a free photo or drawing of the role (never a film poster); it fills the frame, cropped round `focus_x` and `focus_y`, and a photo that would have to be enlarged more than 2 times to fill it is refused"
+              "hint": "A photo or a drawing of the role, or its poster",
+              "description": "`resource:<file>`: one of the request's pictures, a free photo or drawing of the role, or its poster or cover; it fills the frame, cropped round `focus_x` and `focus_y`, and a photo that would have to be enlarged more than 2 times to fill it is refused"
             },
             "role": {
               "title": "Role on the sign",
@@ -112,7 +112,7 @@
   },
   "design_notes": [
     "Read each photo before you set its crop: `focus_x` and `focus_y` are the place of the photo, in percent, that stays in the frame's middle (a face: its middle), and `zoom` crops tighter round it. The frame is almost square, so a tall photo of a figure needs a zoom of 1.3 to 1.6 on the face, and a wide photo of a crowd a zoom of 3 or more on the one face that matters.",
-    "Use a free photo or a drawing of each role, never a film poster; a sign or a title printed in the photo is cut out by the crop, so frame the face and the costume.",
+    "Use a free photo or a drawing of each role, or its poster or cover; a sign or a title printed in a photo is cut out by the crop, so frame the face and the costume.",
     "Number the frames 1 to 4 in reading order when the narrator asks the viewer to answer by number, and light them in that order at the words that name them; end with `wide` on the question.",
     "The sign shows the role and the year so the voice need not say them: write nothing on the screen that the voice says at that moment, and give the scene no title.",
     "The tool keeps the bottom of the tall frame (row 1500 and below) free of everything but the wall's dark panelling: the burnt subtitles stand there."

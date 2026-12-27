@@ -84,8 +84,8 @@ What the narration says and what facts appear.
    never try. A teaser is a part or a line made to catch the viewer before anything is said (a question only there to
    wonder about, a promise of what comes, a cliffhanger, a slogan, a clever count of the parts such as "one task, one
    prompt, two models"), or a line that sounds deep and says nothing until the lesson is over ("it all comes
-   together"); say instead what the viewer will be able to do, with a real example. The first words of a video, and of
-   every scene, say what it is in plain words, the way a person would at the start of a meeting: the thing it is about,
+   together"); say instead what the viewer will be able to do, with a real example. The one line that says a video of
+   several parts goes on in the next part is no teaser. The first words of a video, and of every scene, say what it is in plain words, the way a person would at the start of a meeting: the thing it is about,
    and who or what it compares or teaches. A title is plain and exact, never a slogan, nickname or question: at a
    wedding the title is "Marriage", never "A man sleeps with a woman". It names the exact thing presented, never the field it belongs to, and each thing tested by
    its own name (the card, each quantization), never by a count ("three of them") or a general word ("my hardware
@@ -443,8 +443,9 @@ Where pictures, music and sounds come from, how they are credited, and what is k
 29. **Use only legal resources, and collect every resource you use for the video's description.** The owner's words:
     "never use non-legal resources, and also collect all used resources to be used in the detail of the video when
     it's published." A photo, a drawing, a piece of music or a sound is used only when its licence allows it; a scene
-    or a poster of a film under copyright is never used. Each one the video uses is listed with its source, author and
-    licence for the description. The owner: "never write a credit on the screen": the program draws no credit line in
+    of a film under copyright is never used. A public advert, a film poster and a DVD or album cover may be shown, as a
+    photo of one or as the published picture, and zoomed in on: the owner, "every resource is important". Each one the
+    video uses is listed with its source, author and licence for the description. The owner: "never write a credit on the screen": the program draws no credit line in
     any scene, and a scene's credits stay in its data (`credits` in its `timeline.json`) for the description.
 
 39. **Keep every video as a sample.** The owner's rule, in his words: "each video you create should be as a sample in

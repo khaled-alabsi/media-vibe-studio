@@ -15,8 +15,9 @@ unless the request names a character.
   series share its name.
 - The video is tall (1080 x 1920) and about 150 to 170 seconds long, under 180.
 - The world of the series is space: a ship among the stars, one bridge, one captain's chair. Show it with real pictures
-  of space from space agencies and your own drawings, never the series' ship, uniform, badge, fonts or the colours of its
-  logo.
+  of space from space agencies and your own drawings. In your drawings and your design, never copy the series' ship,
+  uniform, badge, fonts or the colours of its logo. The series' own adverts, posters and DVD covers may be shown, as the
+  concept says.
 - The look is `black`, the colour of the night sky, on every scene.
 
 ## Scriptwriter
@@ -33,4 +34,4 @@ unless the request names a character.
 
 ## Scene review
 
-- Refuse as `major` the series' ship, badge, uniform or logo anywhere, on a drawing or in a photo that is about them.
+- Refuse as `major` the series' ship, badge, uniform or logo on a drawing or in the design.

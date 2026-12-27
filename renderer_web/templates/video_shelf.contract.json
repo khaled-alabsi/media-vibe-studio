@@ -1,7 +1,7 @@
 {
   "template": "video_shelf",
   "hint": "A video shop shelf of old boxes, one per role; the camera slides along it and one box tips out",
-  "use_for": "a person's roles shown as the boxes of a video shop's shelf at night: two dark wooden shelves of old video boxes standing in a row under a warm lamp, each box's cover a photo of one role (a free photo of the role, never a film poster) with the role's title and year printed on its spine; the camera slides slowly along the shelves on its own, and at the words that name a role (`tip`) that one box tips forward out of the row, comes close with its title and year on the cover and the rest of the shelf dimmed, then settles back into its place. The title and the year are printed on the box, so tip a box at a moment the voice does not say them: choose it for the closing scene of a biography, when the voice asks the viewer which of the person's roles to watch first, or for any list of a person's works the voice does not name one by one. It is drawn for the tall frame: the shelves end above the subtitles and nothing is written across the top. Needs 2 to 12 photos, each nearer a portrait or a square than a landscape (a photo whose shape the cover would crop below a third of it is refused). For photos told one after another in time use `film_reel`",
+  "use_for": "a person's roles shown as the boxes of a video shop's shelf at night: two dark wooden shelves of old video boxes standing in a row under a warm lamp, each box's cover a photo of one role (a free photo of the role, or its poster or cover) with the role's title and year printed on its spine; the camera slides slowly along the shelves on its own, and at the words that name a role (`tip`) that one box tips forward out of the row, comes close with its title and year on the cover and the rest of the shelf dimmed, then settles back into its place. The title and the year are printed on the box, so tip a box at a moment the voice does not say them: choose it for the closing scene of a biography, when the voice asks the viewer which of the person's roles to watch first, or for any list of a person's works the voice does not name one by one. It is drawn for the tall frame: the shelves end above the subtitles and nothing is written across the top. Needs 2 to 12 photos, each nearer a portrait or a square than a landscape (a photo whose shape the cover would crop below a third of it is refused). For photos told one after another in time use `film_reel`",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -36,8 +36,8 @@
               "title": "The photo on the cover",
               "type": "string",
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
-              "hint": "A photo of the role, never a film poster",
-              "description": "`resource:<file>` (a picture of the request): a free photo of the role, such as a still of a stage production or a press photo, never a film poster; it fills the cover, cropped round `focus_x` and `focus_y`, and is never drawn over twice its size even when the box comes close"
+              "hint": "A photo of the role, or its poster or cover",
+              "description": "`resource:<file>` (a picture of the request): a free photo of the role, such as a still of a stage production or a press photo, or its poster or cover; it fills the cover, cropped round `focus_x` and `focus_y`, and is never drawn over twice its size even when the box comes close"
             },
             "title": {
               "title": "Title of the role",
@@ -106,7 +106,7 @@
   "design_notes": [
     "A scene that asks the viewer to choose a role (\"which of these would you watch first\") tips each box once, left to right, about one box every 3 to 4 seconds; the camera follows by itself.",
     "The box's title is printed on its cover when it comes close, so tip a box at a moment the voice does not say that title.",
-    "Use a photo of the role as free of rights (a stage still, a press photo), never a film poster, and give each box the year of that role only when the photo shows that role."
+    "Use a photo of the role as free of rights (a stage still, a press photo), or its poster or cover, and give each box the year of that role only when the photo shows that role."
   ],
   "example": {
     "starts_with": ["tip"],
