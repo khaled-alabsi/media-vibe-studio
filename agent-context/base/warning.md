@@ -281,6 +281,9 @@ when it is relevant to your work. The constitution's opening says what this file
   green dots, which come out as coloured specks over faces and which a contact sheet hides: turn it grey first. In a cut under about 200 px wide the
   enlarger can invent such a mesh itself, over grass or seats, where the small photo has none: then enlarge it plainly
   (`ffmpeg -i <photo> -vf "scale=1080:-2:flags=bicubic,gblur=sigma=1.6,unsharp=11:11:0.7,noise=alls=5:allf=t" <large>`).
+  Never enlarge the frames of a film this way: an old film's small frames came back with a smeared face and ice like paint, after 18 minutes.
+  Look for a sharper copy of the film first (the Internet Archive often holds several uploads of one film: compare `width` and `height` in
+  `https://archive.org/metadata/<item>`), and cut only the seconds you need from it (`ffmpeg -ss <second> -i <address> -t <seconds> -c copy`).
   `footage_mix` refuses the same, and fills the whole 1080 x 1920 frame, so a photo there needs at least 960 px of
   height, and about 1000 px (562 x 999) when the camera moves over it. A cut that takes marks or labels off a picture
   shrinks it: count the cut's pixels against 562 x 999 before the build, and cut a taller window when it falls short.
