@@ -1,0 +1,1017 @@
+{
+ "name": "Anna May Wong: homesick for it",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "taste": "clothes-rail",
+ "tasteReason": "She wore what others saw in her: six coats against a schoolboy's pins, then the costumes of film villains; in Peking she chose a cloth nobody wore, and gave all her American clothes away. So the clothes on the rail tell who she was made to be, and who she became.",
+ "language": "en",
+ "style": "whiteboard",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "anna-may-wong-longing",
+ "thread": "An American girl whom others saw only as the Chinese girl, at school and in films, went to see China for herself, and found there what had been out of tune in her.",
+ "pictures": [
+  {
+   "file": "her-1935-portrait.jpg",
+   "credit": "Anna May Wong, 1935 (enlarged), Paramount Pictures, public domain, https://commons.wikimedia.org/?curid=20403793"
+  },
+  {
+   "file": "her-1935-flowers-tall.jpg",
+   "credit": "Anna May Wong, 22 September 1935 (cut),Carl Van Vechten, Library of Congress, public domain, https://commons.wikimedia.org/?curid=399415"
+  },
+  {
+   "file": "family-1905.jpg",
+   "credit": "Anna May Wong as a baby with her mother and her sister, about 1905 (cut, enlarged), unnamed photographer, public domain, https://commons.wikimedia.org/?curid=30018564"
+  },
+  {
+   "file": "chinese-children-1920.jpg",
+   "credit": "A Chinese kindergarten in Los Angeles, about 1920 (cut), C. C. Pierce, California Historical Society, public domain, https://commons.wikimedia.org/?curid=30821372"
+  },
+  {
+   "file": "her-1931-dragon.jpg",
+   "credit": "Anna May Wong for \"Daughter of the Dragon\", 1931 (cut, enlarged), Paramount Pictures, public domain, https://commons.wikimedia.org/?curid=114260444"
+  },
+  {
+   "file": "her-1930-stairs.jpg",
+   "credit": "Anna May Wong, about 1930 (cut, enlarged), unnamed photographer, public domain, https://commons.wikimedia.org/?curid=114899335"
+  },
+  {
+   "file": "her-film-london.mp4",
+   "credit": "Film \"Piccadilly\", 1929 (cut, without sound), directed by E. A. Dupont, British International Pictures, public domain, https://archive.org/details/piccadilly-1929-by-e.a.-dupont"
+  },
+  {
+   "file": "her-1935-gown.jpg",
+   "credit": "Anna May Wong, 1935, Carl Van Vechten, Library of Congress, public domain, https://commons.wikimedia.org/?curid=3864018"
+  },
+  {
+   "file": "muni-1937.jpg",
+   "credit": "Paul Muni in \"The Good Earth\", 1937 (press photo, cut, enlarged), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/?curid=119115094"
+  },
+  {
+   "file": "rainer-1937-whole.jpg",
+   "credit": "Luise Rainer in \"The Good Earth\", 1937 (press photo, cut, enlarged), Metro-Goldwyn-Mayer, public domain, https://commons.wikimedia.org/?curid=119115094"
+  },
+  {
+   "file": "her-1935-shawl.jpg",
+   "credit": "Anna May Wong, 1935 (cut, enlarged), Carl Van Vechten, Library of Congress, public domain, https://commons.wikimedia.org/?curid=3885089"
+  },
+  {
+   "file": "her-1928-jacket.jpg",
+   "credit": "Anna May Wong for \"Chinatown Charlie\", 1928 (cut, enlarged), First National, public domain, https://commons.wikimedia.org/?curid=153584708"
+  },
+  {
+   "file": "ship-hoover.jpg",
+   "credit": "S.S. President Hoover, picture of 1931 (cut, enlarged), unnamed author, public domain, https://commons.wikimedia.org/?curid=38278504"
+  },
+  {
+   "file": "her-1932-profile.jpg",
+   "credit": "Anna May Wong, 1932, Carl Van Vechten, Library of Congress, public domain, https://commons.wikimedia.org/?curid=11160761"
+  },
+  {
+   "file": "her-1939-jacket.jpg",
+   "credit": "Anna May Wong, 25 April 1939, Carl Van Vechten, Library of Congress, public domain, https://commons.wikimedia.org/?curid=399395"
+  },
+  {
+   "file": "her-film-1929.mp4",
+   "credit": "Film \"Pavement Butterfly\" (\"Großstadtschmetterling\"), 1929 (cut, without sound), directed by Richard Eichberg, public domain, https://archive.org/details/grossstadtschmetterling-1929"
+  },
+  {
+   "file": "her-1939-embroidery.jpg",
+   "credit": "Anna May Wong, 1939, Carl Van Vechten, Library of Congress, public domain, https://commons.wikimedia.org/?curid=3864002"
+  },
+  {
+   "file": "her-1937.jpg",
+   "credit": "Anna May Wong, November 1937, Eugene Robert Richee, Paramount Pictures, public domain, https://commons.wikimedia.org/?curid=87338450"
+  },
+  {
+   "file": "her-1938-chair.jpg",
+   "credit": "Anna May Wong, 1938 (cut), Vitagraph, public domain, https://commons.wikimedia.org/?curid=193977470"
+  },
+  {
+   "file": "her-1957-silk.jpg",
+   "credit": "Anna May Wong, 1957 (press photo, cut, enlarged), NBC, public domain, https://commons.wikimedia.org/?curid=127943927"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: her portrait hangs on a clothes hanger, and her words are woven into the label under it, before anything is said about them.",
+   "turn": "from an unknown face, to somebody who missed a country she had never seen",
+   "template": "wardrobe_quote",
+   "data": {
+    "src": "resource:her-1935-portrait.jpg",
+    "words": "I had never been to China, but somehow it seemed that I had always been homesick for it."
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "\"I had never been to China, but somehow it seemed that I had always been homesick for it.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-who-said-it",
+   "title": "Who said it",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, when and to whom, and where she came from.",
+   "turn": "from words with no owner, to an American from a Chinese family",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:her-1935-flowers-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:family-1905.jpg",
+      "from_animation": 2
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "name",
+      "x": 0.3,
+      "y": 0.05,
+      "w": 0.3,
+      "h": 0.1,
+      "note": "Anna May Wong"
+     },
+     {
+      "id": "city",
+      "x": 0.3,
+      "y": 0.72,
+      "w": 0.3,
+      "h": 0.1,
+      "note": "Los Angeles, 1905"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "The actress Anna May Wong said these words to a Hollywood writer, in nineteen thirty-seven.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I had never been to China"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "name"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "She was an American, born in Los Angeles to a Chinese family.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "city"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-coats",
+   "title": "Coat after coat",
+   "titleIsDefault": true,
+   "context": "She is an American from a Chinese family; the viewer asks whether she felt at home there, and school answers.",
+   "turn": "from an American girl, to one who must hide under six coats",
+   "template": "wardrobe_rail",
+   "data": {
+    "clothes": [
+     {
+      "id": "school",
+      "kind": "school_dress"
+     },
+     {
+      "id": "one",
+      "kind": "coat_1"
+     },
+     {
+      "id": "two",
+      "kind": "coat_2"
+     },
+     {
+      "id": "three",
+      "kind": "coat_3"
+     },
+     {
+      "id": "four",
+      "kind": "coat_4"
+     },
+     {
+      "id": "five",
+      "kind": "coat_5"
+     },
+     {
+      "id": "six",
+      "kind": "coat_6"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But at school in Los Angeles, boys pulled her braids for being Chinese.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "She was an American"
+     },
+     "events": [
+      {
+       "action": "hang",
+       "targets": [
+        "school"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "The boy behind her stuck pins into her, a magazine wrote. He wanted to see whether Chinese people feel pain.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "boys pulled her braids"
+     },
+     "events": [
+      {
+       "action": "pin",
+       "targets": [
+        "school"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "look",
+       "targets": [
+        "school"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "She did not tell the teacher. The next day, she came in an overcoat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "stuck pins into her",
+      "because": "the boy \"stuck pins into her\""
+     },
+     "events": [
+      {
+       "action": "hang",
+       "targets": [
+        "one"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "So he brought a longer pin, and she put on a second coat. In the end, she wore six.",
+     "mood": "neutral",
+     "hold": 1.4,
+     "link": {
+      "kind": "cause",
+      "picksUp": "she came in an overcoat",
+      "because": "his pin was too short once \"she came in an overcoat\""
+     },
+     "events": [
+      {
+       "action": "pin",
+       "targets": [
+        "one"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "hang",
+       "targets": [
+        "two"
+       ],
+       "at": 0.45
+      },
+      {
+       "action": "take",
+       "targets": [
+        "school"
+       ],
+       "at": 0.62
+      },
+      {
+       "action": "hang",
+       "targets": [
+        "three",
+        "four",
+        "five",
+        "six"
+       ],
+       "at": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-films",
+   "title": "The films",
+   "titleIsDefault": true,
+   "context": "She wore six coats; the viewer asks whether it stopped, and whether others will go on seeing only the Chinese girl.",
+   "turn": "from villains, to a star far from home",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "children",
+      "kind": "photo",
+      "src": "resource:chinese-children-1920.jpg",
+      "move": "push_in",
+      "y": 0.45
+     },
+     {
+      "id": "chinese-girl",
+      "kind": "photo",
+      "src": "resource:her-1928-jacket.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "villain",
+      "kind": "photo",
+      "src": "resource:her-1931-dragon.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "europe",
+      "kind": "photo",
+      "src": "resource:her-1930-stairs.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "london",
+      "kind": "clip",
+      "src": "resource:her-film-london.mp4",
+      "clip_start": 0.0,
+      "clip_end": 5.7,
+      "speed": 0.9
+     }
+    ],
+    "texts": [
+     {
+      "id": "film",
+      "text": "London, 1929",
+      "place": "bottom"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "The bullying stopped only at a Chinese school.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "In the end"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "children"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But in films, years later, she was the Chinese girl again. She often played villains, and did not like it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a Chinese school"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "chinese-girl"
+       ],
+       "at": 0.03,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "villain"
+       ],
+       "at": 0.58,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "So she left for Europe, and became a star there. This is her, in a London film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "did not like it",
+      "because": "at home she got parts she \"did not like\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "europe"
+       ],
+       "at": 0.08,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "london"
+       ],
+       "at": 0.58,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "film"
+       ],
+       "at": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-the-part",
+   "title": "The part",
+   "titleIsDefault": true,
+   "context": "She is a star in Europe; the viewer asks what could bring her back, and what she does when it is taken from her.",
+   "turn": "from the part she had wished for, to a journey of her own",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:her-1935-gown.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:her-1935-shawl.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:muni-1937.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:rainer-1937-whole.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:ship-hoover.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:her-1932-profile.jpg",
+      "from_animation": 6
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "back",
+      "x": 0.3,
+      "y": 0.7,
+      "w": 0.3,
+      "h": 0.1,
+      "note": "Hollywood, 1935"
+     },
+     {
+      "id": "ship",
+      "x": 0.3,
+      "y": 0.7,
+      "w": 0.3,
+      "h": 0.1,
+      "note": "January, 1936"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Still, one part brought her back to Hollywood, in nineteen thirty-five.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "became a star there"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "back"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "It was a Chinese farmer's wife, in the film The Good Earth.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "one part"
+     },
+     "events": []
+    },
+    {
+     "words": "But the farmer was played by a white actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a Chinese farmer's wife"
+     },
+     "events": []
+    },
+    {
+     "words": "The studio did not consider her, and took a white actress.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "played by a white actor",
+      "because": "the farmer was already \"played by a white actor\""
+     },
+     "events": []
+    },
+    {
+     "words": "So in nineteen thirty-six, she sailed to see China.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "did not consider her",
+      "because": "for Hollywood's own China film the studio \"did not consider her\""
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "As she left, she said she might feel like an outsider there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she sailed to see China"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s06-the-village",
+   "title": "The village",
+   "titleIsDefault": true,
+   "context": "She fears to be an outsider in China; now her family's village answers.",
+   "turn": "from an outsider, to a guest of the whole village",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "jacket",
+      "kind": "photo",
+      "src": "resource:her-1939-jacket.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "screen",
+      "kind": "clip",
+      "src": "resource:her-film-1929.mp4",
+      "clip_start": 0.0,
+      "clip_end": 16.8
+     },
+     {
+      "id": "table",
+      "kind": "photo",
+      "src": "resource:her-1939-embroidery.jpg",
+      "move": "push_in",
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "courses",
+      "text": "43 courses",
+      "place": "bottom"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But in her family's old village, all her relatives came to admire her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "feel like an outsider"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "jacket"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Many of the women had seen her in films. They had thought that a machine made her up.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "came to admire her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "screen"
+       ],
+       "at": 0.2,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "But now she sat at their table. They gave her forty-three courses, and she politely ate from every one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a machine made her up"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "table"
+       ],
+       "at": 0.05,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "courses"
+       ],
+       "at": 0.45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07-the-gown",
+   "title": "The gown",
+   "titleIsDefault": true,
+   "context": "In the village she did what others wanted of her; now she chooses for herself, and takes it home.",
+   "turn": "from clothes that others chose, to clothes she chose herself",
+   "template": "wardrobe_rail",
+   "data": {
+    "clothes": [
+     {
+      "id": "jacket",
+      "kind": "jacket",
+      "there": true
+     },
+     {
+      "id": "dress",
+      "kind": "dress",
+      "there": true
+     },
+     {
+      "id": "evening",
+      "kind": "evening",
+      "there": true
+     },
+     {
+      "id": "silk",
+      "kind": "cloth"
+     },
+     {
+      "id": "gown",
+      "kind": "gown"
+     },
+     {
+      "id": "green",
+      "kind": "gown_green"
+     },
+     {
+      "id": "cream",
+      "kind": "gown_cream"
+     },
+     {
+      "id": "blue",
+      "kind": "gown_blue"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But in Peking, she could please herself. She found a piece of old cloth in a shop, for a gown.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she politely ate from every one"
+     },
+     "events": [
+      {
+       "action": "hang",
+       "targets": [
+        "silk"
+       ],
+       "at": 0.48
+      }
+     ]
+    },
+    {
+     "words": "Her tailor was amazed. \"No one wears such stuff,\" he told her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a piece of old cloth"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "silk"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "But she insisted, and he made it. Soon, fashionable Chinese women were copying her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "No one wears such stuff"
+     },
+     "events": [
+      {
+       "action": "take",
+       "targets": [
+        "silk"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "hang",
+       "targets": [
+        "gown"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "hang",
+       "targets": [
+        "green",
+        "cream",
+        "blue"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "Back home in Hollywood, she gave up all her American clothes for Chinese gowns.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he made it",
+      "because": "the gowns had begun when \"he made it\""
+     },
+     "events": [
+      {
+       "action": "take",
+       "targets": [
+        "jacket",
+        "dress",
+        "evening"
+       ],
+       "at": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s08-why",
+   "title": "Why she said it",
+   "titleIsDefault": true,
+   "context": "She wears only Chinese gowns now; this scene says what had happened to her in China, and that this is why she said the opening's words.",
+   "turn": "from what she did, back to the words",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "china",
+      "src": "resource:her-1938-chair.jpg",
+      "year": 1936
+     },
+     {
+      "id": "why",
+      "src": "resource:her-1937.jpg",
+      "year": 1937
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Something in her had been out of tune, she told the writer. In China, it came right.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Chinese gowns"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "china"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She felt at peace there. That is why she said she had been homesick for China.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "it came right"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "why"
+       ],
+       "at": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator has just said why she said them; the words stand once more on the label, with no voice.",
+   "turn": "from a stranger's words, to words the viewer now understands",
+   "template": "wardrobe_quote",
+   "data": {
+    "src": "resource:her-1935-portrait.jpg",
+    "words": "I had never been to China, but somehow it seemed that I had always been homesick for it.",
+    "still": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 6.7,
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The story is told; the question asks the viewer for a place of their own.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:her-1957-silk.jpg",
+    "face": {
+     "x": 0.22,
+     "y": 0.21,
+     "w": 0.54,
+     "h": 0.41
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which place do you miss, although you have never been there?",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  }
+ ]
+}

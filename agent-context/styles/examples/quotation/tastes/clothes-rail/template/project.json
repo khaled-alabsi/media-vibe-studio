@@ -1,0 +1,938 @@
+{
+  "name": "Quotation, clothes rail: template",
+  "kind": "short",
+  "concept": "who-is",
+  "videoStyle": "quotation",
+  "taste": "clothes-rail",
+  "tasteReason": "",
+  "language": "en",
+  "style": "whiteboard",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "face": "young-woman",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-who-said-it-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-who-said-it-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-films-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-films-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-films-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-films-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-films-5.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-part-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-part-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-part-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-part-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-part-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-the-part-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-village-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-village-2.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-village-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-why-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-why-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, on a label under the portrait",
+      "titleIsDefault": true,
+      "context": "The first seconds: the person's portrait hangs on a clothes hanger, and each of their words is woven into the label as it is said.",
+      "turn": "from an unknown face, to words the viewer wants explained",
+      "template": "wardrobe_quote",
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "words": "The quotation, word for word: I had to learn how to say it."
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: I had to learn how to say it.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02-who-said-it",
+      "title": "Full screen: who said it, and their origin",
+      "titleIsDefault": true,
+      "context": "The words were just heard; now who said them, when and to whom, and where the person came from.",
+      "turn": "from words with no owner, to somebody others see as somebody else",
+      "template": "spotlight_photo",
+      "data": {
+        "photos": [
+          {
+            "src": "resource:template-s02-who-said-it-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s02-who-said-it-2.jpg",
+            "from_animation": 2
+          }
+        ],
+        "light": "none",
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.3,
+            "y": 0.05,
+            "w": 0.3,
+            "h": 0.1,
+            "note": "Anna May Wong"
+          },
+          {
+            "id": "spot-2",
+            "x": 0.3,
+            "y": 0.72,
+            "w": 0.3,
+            "h": 0.1,
+            "note": "Los Angeles, 1905"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Who said these words, when, and to whom.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "label",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.12
+            }
+          ]
+        },
+        {
+          "words": "Where the person was born, and to which family.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "label",
+              "targets": [
+                "spot-2"
+              ],
+              "at": 0.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03-coats",
+      "title": "The rail: what others made them wear",
+      "titleIsDefault": true,
+      "context": "The viewer knows where the person comes from; now how others saw them, told by the clothes they put on.",
+      "turn": "from somebody who belongs, to one who must hide under clothes",
+      "template": "wardrobe_rail",
+      "data": {
+        "clothes": [
+          {
+            "id": "school",
+            "kind": "school_dress"
+          },
+          {
+            "id": "one",
+            "kind": "coat_1"
+          },
+          {
+            "id": "two",
+            "kind": "coat_2"
+          },
+          {
+            "id": "three",
+            "kind": "coat_3"
+          },
+          {
+            "id": "four",
+            "kind": "coat_4"
+          },
+          {
+            "id": "five",
+            "kind": "coat_5"
+          },
+          {
+            "id": "six",
+            "kind": "coat_6"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where it was, and what others did.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "hang",
+              "targets": [
+                "school"
+              ],
+              "at": 0.03
+            }
+          ]
+        },
+        {
+          "words": "What one of them did, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pin",
+              "targets": [
+                "school"
+              ],
+              "at": 0.18
+            },
+            {
+              "action": "look",
+              "targets": [
+                "school"
+              ],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "What the person did about it. What they wore the next day.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "hang",
+              "targets": [
+                "one"
+              ],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "How it went on. How many garments they wore in the end.",
+          "mood": "neutral",
+          "hold": 1.4,
+          "events": [
+            {
+              "action": "pin",
+              "targets": [
+                "one"
+              ],
+              "at": 0.2
+            },
+            {
+              "action": "hang",
+              "targets": [
+                "two"
+              ],
+              "at": 0.45
+            },
+            {
+              "action": "take",
+              "targets": [
+                "school"
+              ],
+              "at": 0.62
+            },
+            {
+              "action": "hang",
+              "targets": [
+                "three",
+                "four",
+                "five",
+                "six"
+              ],
+              "at": 0.7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s04-films",
+      "title": "Full screen: the same look, years later",
+      "titleIsDefault": true,
+      "context": "The person wore coat after coat; the viewer asks whether others stop seeing somebody else in them.",
+      "turn": "from the same look again, to a place where it was better",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s04-films-1.jpg",
+            "move": "push_in",
+            "y": 0.45
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s04-films-2.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s04-films-3.jpg",
+            "move": "push_in",
+            "y": 0.5
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s04-films-4.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-5",
+            "kind": "clip",
+            "src": "resource:template-s04-films-5.mp4",
+            "clip_start": 0.0,
+            "clip_end": 5.7,
+            "speed": 0.9
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "A place, 1900",
+            "place": "bottom"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What ended it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "How others saw the person again, years later. What they thought of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.03,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.58,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Where they went because of it. What the film shows.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.08,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.58,
+              "how": "slide"
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05-the-part",
+      "title": "Full screen: the wish that was not granted",
+      "titleIsDefault": true,
+      "context": "It is better far away; the viewer asks what could bring the person back.",
+      "turn": "from a wish, to a journey of their own",
+      "template": "spotlight_photo",
+      "data": {
+        "photos": [
+          {
+            "src": "resource:template-s05-the-part-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s05-the-part-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s05-the-part-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s05-the-part-4.jpg",
+            "from_animation": 4
+          },
+          {
+            "src": "resource:template-s05-the-part-5.jpg",
+            "from_animation": 5
+          },
+          {
+            "src": "resource:template-s05-the-part-6.jpg",
+            "from_animation": 6
+          }
+        ],
+        "light": "none",
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.3,
+            "y": 0.7,
+            "w": 0.3,
+            "h": 0.1,
+            "note": "Hollywood, 1935"
+          },
+          {
+            "id": "spot-2",
+            "x": 0.3,
+            "y": 0.7,
+            "w": 0.3,
+            "h": 0.1,
+            "note": "January, 1936"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What brought the person back, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "label",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.55
+            }
+          ]
+        },
+        {
+          "words": "What it was.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What stood in the way.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "Who got it in their place.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "Where the person went because of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "label",
+              "targets": [
+                "spot-2"
+              ],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "What they feared as they left.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s06-the-village",
+      "title": "Full screen: how they were received",
+      "titleIsDefault": true,
+      "context": "The person feared what waited there; now what did.",
+      "turn": "from an outsider, to a guest",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s06-the-village-1.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-2",
+            "kind": "clip",
+            "src": "resource:template-s06-the-village-2.mp4",
+            "clip_start": 0.0,
+            "clip_end": 16.8
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s06-the-village-3.jpg",
+            "move": "push_in",
+            "y": 0.35
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "A number and its thing",
+            "place": "bottom"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Who came to see the person.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What these people had believed about them.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.2,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What they did together.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.05,
+              "how": "slide"
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.45
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07-the-gown",
+      "title": "The rail: what they chose themselves",
+      "titleIsDefault": true,
+      "context": "The person did what others wished; now they choose for themselves.",
+      "turn": "from clothes that others chose, to clothes they chose themselves",
+      "template": "wardrobe_rail",
+      "data": {
+        "clothes": [
+          {
+            "id": "jacket",
+            "kind": "jacket",
+            "there": true
+          },
+          {
+            "id": "dress",
+            "kind": "dress",
+            "there": true
+          },
+          {
+            "id": "evening",
+            "kind": "evening",
+            "there": true
+          },
+          {
+            "id": "silk",
+            "kind": "cloth"
+          },
+          {
+            "id": "gown",
+            "kind": "gown"
+          },
+          {
+            "id": "green",
+            "kind": "gown_green"
+          },
+          {
+            "id": "cream",
+            "kind": "gown_cream"
+          },
+          {
+            "id": "blue",
+            "kind": "gown_blue"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where the person could do as they liked. What they found.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "hang",
+              "targets": [
+                "silk"
+              ],
+              "at": 0.48
+            }
+          ]
+        },
+        {
+          "words": "What somebody said against it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "look",
+              "targets": [
+                "silk"
+              ],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "What the person did all the same. Who copied it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "take",
+              "targets": [
+                "silk"
+              ],
+              "at": 0.18
+            },
+            {
+              "action": "hang",
+              "targets": [
+                "gown"
+              ],
+              "at": 0.24
+            },
+            {
+              "action": "hang",
+              "targets": [
+                "green",
+                "cream",
+                "blue"
+              ],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "What they gave up at home.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "take",
+              "targets": [
+                "jacket",
+                "dress",
+                "evening"
+              ],
+              "at": 0.35
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s08-why",
+      "title": "Why they said the words",
+      "titleIsDefault": true,
+      "context": "The person has changed what they wear; now what had happened to them, and that this is why they said the opening's words.",
+      "turn": "from what they did, back to the words",
+      "template": "year_ruler",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s08-why-1.jpg",
+            "year": 1900
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s08-why-2.jpg",
+            "year": 1910
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What the person said about themselves, and what changed.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What they found. That this is why they said the words.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.03
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09-words-again",
+      "title": "The words again, still and silent",
+      "titleIsDefault": true,
+      "context": "The narrator has just said why the words were said; they stand on the label once more, and nobody speaks.",
+      "turn": "from the words as a riddle, to the words understood",
+      "template": "wardrobe_quote",
+      "data": {
+        "src": "resource:template-s09-words-again-1.jpg",
+        "words": "The quotation, word for word: I had to learn how to say it.",
+        "still": true
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 6.7,
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s10-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s10-question-1.jpg",
+        "face": {
+          "x": 0.22,
+          "y": 0.21,
+          "w": 0.54,
+          "h": 0.41
+        }
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    }
+  ]
+}
