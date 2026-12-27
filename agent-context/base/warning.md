@@ -6,6 +6,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - A new concept or style written with a legal worry in mind forbids a resource the owner never forbade (adverts, DVD
   covers, replicas in a museum), and he has to ask for it back. Write no ban on a resource of your own: give the legal
   check the job of rating it, and ask him about the one you doubt.
+- A picture drawn by code (a planet of stripes, a ship of flat shapes, a desert of one colour and one line) is quick to
+  make and passes its maker, who sees the idea and not the surface; the owner turns it down as cheap each time. Start a
+  thing that exists in the world from a real photo or a detailed 3D model, and lay your first frame beside a real photo
+  before you show it.
 - A story that should be watched is planned as pictures with a narrator over them, and every check of words, facts and
   holds passes: a What If Short of a fight stood mostly still while the voice explained it, and the owner: "It's not
   entertainment". He had called a cheap drawing out before ("The train is very cheap"), and said of this one's pictures

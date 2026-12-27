@@ -35,8 +35,9 @@ character has a story, and the actor's life is told in no more than one or two s
 - Judge the character and the writing, never the actor as a person.
 - Facts and opinions come from the research note. Never invent an opinion, a quote or an event of the story.
 - A public advert, a poster and a cover may be used ("Adverts, posters and covers"), and a still or a short clip of the
-  work that the copyright review passed as a quotation (constitution rule 29). Never use the work's music on its own. A free licence on a photo
-  frees the photographer's part only: the copyright review judges what else the photo shows.
+  work that the copyright review passed as a quotation (constitution rule 29). A free licence on a photo frees the
+  photographer's part only: the copyright review judges what else the photo shows.
+- The music is our own, made new for each video, and never the work's. A clip of the work plays without its sound.
 - One narrator, in English. No character gets a voice, and no actor's voice is imitated.
 
 ## The start intro
@@ -114,6 +115,13 @@ Each style brings a design of its own, taken from the story of its work: what th
 how things move (constitution rule 44; `agent-context/design-brief.md`, "What a good design shows"). Test it on plain
 stills before you build a tool or a video for it, the opening on its finished picture with a reader who knows nothing
 of the plan.
+
+A planet, a ship, a door or a desert is shown by real photos or a detailed 3D model with real light, never by flat
+drawn shapes: a planet has a dark night side and its shadows, a ship has panels, windows, seams and wear, stars differ
+in brightness and colour, and a name is solid and lit like the things around it. Before a still goes to anybody, lay it
+at full size beside a real photo of the same kind of thing: when yours is the one that looks drawn, make it again. The
+owner, of a planet of drawn stripes and a flat ship: "the quality of the things that you show is not good enough. It's
+very cheap. Need more detail, high quality ... make a planet look like a planet."
 
 ## Adverts, posters and covers
 
