@@ -262,6 +262,8 @@ video in the feeling of the story and never copies or quotes the work's music.
 - Follow "Scene plan" of the who-is concept, with its ways to choose a tool, a move and a caption.
 - The actor's photo is never captioned with the character's name as if it showed the role: the caption names the actor,
   or the voice says who played the part.
+- A fan photo of the actor is used only when nobody else in it is cut in half and no stranger's hand or arm lies on the
+  actor: take another photo, and never paint the person out. Refuse such a photo as `major`.
 - A moment of the story is drawn. Order a drawing for it, by "Draw sketches".
 
 ## Words against plan
