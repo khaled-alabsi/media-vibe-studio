@@ -20,6 +20,13 @@ unless the request names a character.
   concept says.
 - The look is `black`, the colour of the night sky, on every scene.
 
+## The start intro
+
+Every video of this style, and every part of a character, opens on one fixed clip, which the owner accepted:
+`agent-context/styles/examples/star-trek/template/media/series-intro.mp4`. Copy it into the video's media as it is,
+never render another, and take its credits from `agent-context/styles/examples/star-trek/README.md`. It shows the flight
+through the stars, then Saturn rising huge from below with our own ship in front of it, and the name in solid metal.
+
 ## Scriptwriter
 
 - A viewer may know only the films, or no Star Trek at all: say what a Klingon, the Borg, an android or the holodeck is

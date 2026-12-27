@@ -52,9 +52,15 @@ own design (a ringed planet and our own ship; a door of light into a desert at n
 of the series. The light in the door stands steady and smooth, with no swirl and no ripple, which would make it the
 series' own gate. A new series gets its own picture in `scripts/series-intros/intros.html`.
 
-1. Make it: `node scripts/series-intros/render_intros.mjs --name "<SERIES>" --out <the project's media>`, which writes
-   `series-intro.mp4` there. With `--stills` it writes three full size pictures only: look at them first. List the photos
-   of the intro (`scripts/series-intros/assets/README.md`) among the video's credits.
+The bar for every series' intro is what the owner accepted for Star Trek: a flight or a journey; one detailed thing of
+that world with real surfaces, large in the frame; a real photo or a 3D model behind it; the name in solid metal; 3
+seconds. Once a series' intro is accepted it is fixed: its style names the clip, and every video of the style opens on
+that very file.
+
+1. Take the style's fixed clip as `series-intro.mp4` in the project's media. When the style has none yet, make it:
+   `node scripts/series-intros/render_intros.mjs --name "<SERIES>" --out <the project's media>`; with `--stills` it
+   writes three full size pictures only, to look at first. List the photos of the intro
+   (`scripts/series-intros/assets/README.md`, or the style's template README) among the video's credits.
 2. The first scene is a `screen_recording` with `src` `resource:series-intro.mp4`, `layout` `full`,
    `film_under_captions` and `film_sound` true, one animation with `words` "", `seconds` 3 and a `play`, and the
    `context` "The video starts". The build refuses a video without it.
