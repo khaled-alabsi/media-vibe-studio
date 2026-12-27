@@ -62,7 +62,7 @@ def test_a_quotation_video_has_its_designs_with_their_atmosphere_and_the_build_r
     name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style="quotation")
     harness.check("the accepted designs are there to choose from",
                   set(name_list) == {"cinema", "red-thread", "book", "playing-cards", "gramophone", "board-game", "medals", "speaking-hands",
-                                     "motorcycle-in-pieces", "words-in-the-air", "clothes-rail", "music-box", "empty-light"}, str(name_list))
+                                     "motorcycle-in-pieces", "words-in-the-air", "clothes-rail", "music-box", "empty-light", "flying-letter"}, str(name_list))
     theme_list = [video_design_service.load_design_themes(context_dir=config.AGENT_CONTEXT_DIR, style="quotation", design_name=name)
                   for name in name_list]
     thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]
