@@ -1,0 +1,9 @@
+{
+  "about": "The chair and the floor of the small-town recital room that the `recital_` templates draw, tracked in git. A credit line is never drawn on screen (constitution rule 29).",
+  "pictures": [
+    {"file": "painted_wooden_chair_02_1k.gltf", "what": "the wooden chairs of the rows: their shape, with `painted_wooden_chair_02.bin` and the three pictures in `textures/`", "source": "Poly Haven, Painted Wooden Chair 02", "source_url": "https://polyhaven.com/a/painted_wooden_chair_02", "licence": "CC0 1.0", "changed": "nothing"},
+    {"file": "floor-colour.jpg", "what": "the boards of the floor: their colour, made paler by the kit", "source": "Poly Haven, Wood Floor Worn", "source_url": "https://polyhaven.com/a/wood_floor_worn", "licence": "CC0 1.0", "changed": "nothing"},
+    {"file": "floor-rough.jpg", "what": "the boards of the floor: how dull they are", "source": "Poly Haven, Wood Floor Worn", "source_url": "https://polyhaven.com/a/wood_floor_worn", "licence": "CC0 1.0", "changed": "nothing"},
+    {"file": "floor-bumps.jpg", "what": "the boards of the floor: how they stand out", "source": "Poly Haven, Wood Floor Worn", "source_url": "https://polyhaven.com/a/wood_floor_worn", "licence": "CC0 1.0", "changed": "nothing"}
+  ]
+}
