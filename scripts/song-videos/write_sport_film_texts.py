@@ -6,7 +6,8 @@ internal/works/song-visualizer/sport-film-texts.json says what belongs to each f
   {"phone-died": {"title": "Phone Died", "kind": "phonk for running without a map", "beat": "what one hears", "story": "what one sees, in full sentences",
    "short": "what one sees, in one line without a capital and without a full stop", "person": "runner", "lights": "the lanterns", "quote": ["line", "line"],
    "tag": "#phonk", "chapters": [["", "The first one, at 0:00"], ["drop1", "one that begins at the plan's turn drop1"]]}}
-Its part "pictures" names who drew them: "h3-image" (also without this part) is MiniMax H3-Image, "zimage" Z-Image Turbo with FLUX.2 klein for the places.
+Its part "pictures" names who drew them: "h3-image" (also without this part) is MiniMax H3-Image, "zimage" Z-Image Turbo with FLUX.2 klein for the places,
+"zimage, h3-image" the same with some pictures drawn again by MiniMax H3-Image.
 Its part "list" names its picture list when that is not called like the song.
 A chapter takes its time from the film's plan in ~/projects/mvs-sp, so change the plan and write the texts again.
 It writes into internal/works/song-visualizer/youtube/: <song>-<effect>.txt, -short.txt and -tiktok.txt
@@ -40,6 +41,10 @@ PICTURE_CREDIT_DICT = {                                                       # 
                  "MiniMax H3-Image"),
     "zimage": ("The {person}: drawn with Z-Image Turbo, Tongyi-MAI (Apache License 2.0). The empty places: drawn with FLUX.2 klein 4B, Black Forest Labs (Apache License 2.0).",
                "Z-Image Turbo, FLUX.2 klein"),
+    "zimage, h3-image": ("The {person}: drawn with Z-Image Turbo, Tongyi-MAI (Apache License 2.0), and in some pictures drawn again with MiniMax H3-Image, MiniMax "
+                         "(MiniMax-H3-Image Community License Agreement). Powered by MiniMax-H3-Image. "
+                         "The empty places: drawn with FLUX.2 klein 4B, Black Forest Labs (Apache License 2.0).",
+                         "Z-Image Turbo, MiniMax H3-Image, FLUX.2 klein"),
 }
 TIKTOK_CREDITS = ("The song was made with an AI music model (ACE Music), the pictures and moving scenes with AI models ({models}, MiniMax H3). "
                   "All music, picture and font credits are in the description of this video on our YouTube channel.")
