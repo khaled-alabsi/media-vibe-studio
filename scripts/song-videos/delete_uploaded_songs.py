@@ -127,7 +127,7 @@ def read_missing_channels() -> dict[tuple[str, str], set[str]]:
     for line in count_waiting_videos.ACCEPTED_SONGS_PATH.read_text(encoding="utf-8").splitlines():
         if len(line.split()) == 2:
             song_name, effect_name = line.split()
-            title = title_dict.get(song_name) or title_dict.get(count_waiting_videos.SONG_VERSION_PATTERN.sub("", song_name))
+            title = title_dict.get(song_name) or title_dict.get(count_waiting_videos.find_song_key(song_name=song_name))
             if title:
                 key_dict.update({(f"{song_name}-{effect_name}", shape): count_waiting_videos.build_title_key(title=title)
                                  for shape in ("long", "short")})

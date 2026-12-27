@@ -59,7 +59,7 @@ def list_missing_videos(accepted_text: str,
         if len(line.split()) != 2 or line.split()[0] in left_out_list:
             continue
         song_name, effect_name = line.split()
-        title = title_dict.get(song_name) or title_dict.get(count_waiting_videos.SONG_VERSION_PATTERN.sub("", song_name))
+        title = title_dict.get(song_name) or title_dict.get(count_waiting_videos.find_song_key(song_name=song_name))
         if title is None:
             print(f"LEFT OUT {song_name}: its title is not in {SONG_TYPES_PATH.name}")
             continue
