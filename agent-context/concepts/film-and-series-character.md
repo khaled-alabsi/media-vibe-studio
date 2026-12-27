@@ -34,7 +34,9 @@ character has a story, and the actor's life is told in no more than one or two s
 - Judge the character and the writing, never the actor as a person.
 - Facts and opinions come from the research note. Never invent an opinion, a quote or an event of the story.
 - A free licence on a photo frees the photographer's part only. Never use a picture, a film or a sound that shows the
-  work's own artwork: a still, a poster, a cover, an advert, a logo, its music (constitution rule 29).
+  work's own artwork: a still, a poster, a cover, an advert, a logo, its music (constitution rule 29). A franchise's
+  things of its own design (a gate ring and its symbols, a ship, an emblem) and their replicas are its artwork too:
+  never the subject of a picture.
 - One narrator, in English. No character gets a voice, and no actor's voice is imitated.
 
 ## The parts of the video
@@ -44,7 +46,10 @@ A style keeps these parts, in this order, and gives each its length.
 1. **Opening**: what this character is known for, and in one sentence what makes them great, over their picture. Never
    a question that asks who. The first picture is a real free photo (constitution rule 27), which for a character is a
    photo of the actor in their own clothes; the narrator names the actor and the part as it shows.
-2. **The character**: who they are in the work: their place, their job, where they come from, what they want.
+2. **The character**: who they are in the work: their place, their job, where they come from, what they want. Where
+   the versions of a work differ about them, tell the difference from the sources, never from a guess. When several
+   actors played them, say in one sentence that the part passed on, in the order of the versions, and show each actor's
+   free photo at the word that names them; the opening shows the actor who played the part longest.
 3. **What is great about them**: two or three strong points, each with the moment of the story that shows it. Say them
    as our own view, in our own words ("what makes him great is ..."): the research holds who else says so, and the video
    names nobody. Each point rests on a view the research found.
@@ -63,6 +68,18 @@ A style keeps these parts, in this order, and gives each its length.
 words "SPOILER ALERT" for about 2 seconds, with no voice (an animation with `words` "" and `seconds` 2). The focus of
 that screen is its moving picture, the words are its label (constitution rule 20). Every sentence before it gives away
 no turn and no ending.
+
+## Design
+
+Each style brings a design of its own, taken from the story of its work: what the viewer looks at, the atmosphere and
+how things move (constitution rule 44; `agent-context/design-brief.md`, "What a good design shows"). Test it on plain
+stills before you build a tool or a video for it, the opening on its finished picture with a reader who knows nothing
+of the plan.
+
+## Adverts and covers
+
+The owner's idea: a photo of a public advert or a DVD cover, zoomed in on its details. Until the owner decides, use
+none: the artwork in such a photo stays the studio's, whoever took the photo (constitution rule 29).
 
 ## Timeline research
 
@@ -160,7 +177,9 @@ video in the feeling of the story and never copies or quotes the work's music.
 
 ## Words against plan
 
-Follow "Words against plan" of the who-is concept. A picture or a film you add here goes back to the copyright reviewer.
+Follow "Words against plan" of the who-is concept. A picture or a film you add here goes back to the copyright
+reviewer, and so does the sketch list with each drawing's description: no drawing is made before the reviewer wrote
+`Passed` under them.
 
 ## Draw sketches
 
