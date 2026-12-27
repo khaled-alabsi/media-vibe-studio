@@ -52,7 +52,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | somebody only wrote, or kept silent | `verse_desk` at the window with `write`, and no `say`: the words stay on the paper |
 | somebody speaks before others for the first time | `verse_desk` before the class: `look` at the lines, `face` at the walk to the front, `say` at the first word |
 | somebody learns words by heart | `verse_book` with `rise`, then `close`: the book is shut and the words stay |
-| somebody cannot see or read any more and still knows them | `verse_book` with no `rise`, and `dark` at the word that says it |
+| somebody cannot see or read any more and still knows them | `verse_book` with `dark` at the word that says it, then `rise` at the word that says they still know them, with the next lines of the same text. Leave `rise` out only when the scene ends within 6 seconds after the `dark` |
 
 - Let the viewer read the lines once with `look` before they rise.
 - The words again: `verse_quote` with `still` true, 6 seconds. The closing question: `depth_photo`, as the concept says.
