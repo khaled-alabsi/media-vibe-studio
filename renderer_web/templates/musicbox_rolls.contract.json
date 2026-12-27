@@ -1,0 +1,68 @@
+{
+  "template": "musicbox_rolls",
+  "hint": "Two punched paper rolls that run in step, and the same lamp that lights up in both",
+  "use_for": "how two things far apart do the same at the same moment, in the music box look: two wooden frames stand side by side, each with the same punched paper roll; where a hole passes the brass bar the lamp above its track lights up, the same one in both frames, and a red clip can shut one track while the others play on. For a signal that jumps between channels, a secret code both sides know, player pianos, or two people in step. Tall video only. Needs no picture",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 40},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "left": {
+        "title": "The name of the left roll",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 14,
+        "hint": "For example: Ship",
+        "description": "one or two words on a brass plate over the left frame, shown by a `left` event at the word that names it"
+      },
+      "right": {
+        "title": "The name of the right roll",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 14,
+        "hint": "For example: Torpedo",
+        "description": "one or two words on a brass plate over the right frame, shown by a `right` event at the word that names it"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "start": {
+      "hint": "Both rolls start to run",
+      "targets": "none",
+      "plays_once": true,
+      "does": "both rolls start together, and with each hole the same lamp lights up on both sides, to the scene's end. Put it on the first word about the rolls or their start"
+    },
+    "left": {
+      "hint": "The left name comes in",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the brass plate with the text of `left` comes in over the left frame and stays. Put it on the word that says the name"
+    },
+    "right": {
+      "hint": "The right name comes in",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the brass plate with the text of `right` comes in over the right frame and stays. Put it on the word that says the name"
+    },
+    "block": {
+      "hint": "One track is shut",
+      "targets": "none",
+      "plays_once": true,
+      "does": "an iron clip with a red band shuts the middle track on both sides: its lamp stays dark, and the others play on. Put it on the word that blocks the channel, at least a second after `start`"
+    }
+  },
+  "design_notes": [
+    "Say in the words what the rolls do for the story before a name comes in, so the viewer knows what the lamps mean.",
+    "Each name needs its own event: a name with no event never appears."
+  ],
+  "example": {
+    "data": {"left": "Ship", "right": "Torpedo"},
+    "events": [
+      {"animation": 1, "action": "start", "targets": []},
+      {"animation": 2, "action": "left", "targets": [], "at": 0.3},
+      {"animation": 2, "action": "right", "targets": [], "at": 0.6},
+      {"animation": 3, "action": "block", "targets": []}
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "template": "musicbox_quote",
+  "hint": "A person's own words on a strip of music paper that hangs out of an open music box, with their portrait in its lid",
+  "use_for": "the opening of a video that starts on a person's own words, in the music box look: a polished music box stands open, the person's portrait shines in its lid, the brass works turn under it, and on the strip of music paper that hangs out of the box each word is punched in the moment the voice says it. For a person who was looked at for their beauty or their fame and had a clever mind nobody asked about. No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For a person whose story has nothing to do with what is hidden inside use `transcript_quote`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 40},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "words"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A .jpg or .png file, shown in the lid of the music box",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, the person who said the words; the lid shows an almost square part of it with the face whole. A printed name on the photo is seen too: cut it off when the voice has not said the name yet"
+      },
+      "words": {
+        "title": "The person's words",
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 130,
+        "hint": "For example: I never wanted to be famous. I wanted to be great.",
+        "description": "the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"
+      },
+      "still": {
+        "title": "All the words at once, with no voice",
+        "type": "boolean",
+        "hint": "For the end of the video, where the words come back once",
+        "description": "true for the paper that brings the words back at the end of the video: every word stands on it, nothing moves, and the narrator says nothing. Leave it out for the opening"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "write": {
+      "hint": "The words start to be punched into the paper",
+      "targets": "none",
+      "plays_once": true,
+      "does": "each of the person's words is punched into the paper as it is spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word"
+    }
+  },
+  "design_notes": [
+    "Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.",
+    "At the end of the video use the same photo and the same words with `still`."
+  ],
+  "example": {
+    "data": {"src": "sample:example-young-tall.jpg", "words": "I never wanted to be famous. I wanted to be great."},
+    "events": [{"animation": 1, "action": "write", "targets": []}]
+  }
+}

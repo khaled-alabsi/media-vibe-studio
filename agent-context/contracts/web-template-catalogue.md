@@ -2318,6 +2318,69 @@ Actions:
 {"template":"motion","header":"Motion","web_data":{"look":"paper","sceneries":[{"src":"scenery:small coffee shop counter","animation":1},{"src":"scenery:city park bench","animation":3,"zoom":"out"}],"objects":[{"id":"barista","src":"photo:barista","width":300,"height":450,"x":500,"y":700,"visible":false},{"id":"cup","src":"object:hot beverage","width":160,"height":160,"x":700,"y":640,"visible":false},{"id":"guest","src":"photo:man waiting","width":300,"height":450,"x":1450,"y":700}],"moves":[{"object":"barista","animation":1,"kind":"appear"},{"object":"cup","animation":2,"kind":"appear"},{"object":"cup","animation":2,"start":0.4,"to":[1300,640],"via":[[950,420]],"trail":true},{"object":"guest","animation":2,"start":0.8,"kind":"say","text":"Thanks!"},{"object":"guest","animation":3,"kind":"pulse"},{"object":"barista","animation":3,"kind":"think","src":"object:light bulb","text":"An idea!"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["barista"]}]},{"animation":2,"events":[{"action":"show","targets":["cup"]}]},{"animation":3,"events":[{"action":"show","targets":["guest"]}]}]}
 ```
 
+## `musicbox_quote`
+
+Use for: the opening of a video that starts on a person's own words, in the music box look: a polished music box stands open, the person's portrait shines in its lid, the brass works turn under it, and on the strip of music paper that hangs out of the box each word is punched in the moment the voice says it. For a person who was looked at for their beauty or their fame and had a clever mind nobody asked about. No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For a person whose story has nothing to do with what is hidden inside use `transcript_quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words; the lid shows an almost square part of it with the face whole. A printed name on the photo is seen too: cut it off when the voice has not said the name yet"},"words":{"type":"string","minLength":2,"maxLength":130,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"still":{"type":"boolean","description":"true for the paper that brings the words back at the end of the video: every word stands on it, nothing moves, and the narrator says nothing. Leave it out for the opening"}}}
+```
+
+Ids:
+
+Actions:
+- `write` (targets: none): each of the person's words is punched into the paper as it is spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
+
+```json
+{"template":"musicbox_quote","header":"Musicbox quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great."},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]}]}
+```
+
+## `musicbox_rolls`
+
+Use for: how two things far apart do the same at the same moment, in the music box look: two wooden frames stand side by side, each with the same punched paper roll; where a hole passes the brass bar the lamp above its track lights up, the same one in both frames, and a red clip can shut one track while the others play on. For a signal that jumps between channels, a secret code both sides know, player pianos, or two people in step. Tall video only. Needs no picture.
+
+`web_data` shape:
+
+```json
+{"properties":{"left":{"type":"string","minLength":1,"maxLength":14,"description":"one or two words on a brass plate over the left frame, shown by a `left` event at the word that names it"},"right":{"type":"string","minLength":1,"maxLength":14,"description":"one or two words on a brass plate over the right frame, shown by a `right` event at the word that names it"}}}
+```
+
+Ids:
+
+Actions:
+- `start` (targets: none): both rolls start together, and with each hole the same lamp lights up on both sides, to the scene's end. Put it on the first word about the rolls or their start
+- `left` (targets: none): the brass plate with the text of `left` comes in over the left frame and stays. Put it on the word that says the name
+- `right` (targets: none): the brass plate with the text of `right` comes in over the right frame and stays. Put it on the word that says the name
+- `block` (targets: none): an iron clip with a red band shuts the middle track on both sides: its lamp stays dark, and the others play on. Put it on the word that blocks the channel, at least a second after `start`
+
+```json
+{"template":"musicbox_rolls","header":"Musicbox rolls","web_data":{"left":"Ship","right":"Torpedo"},"animations":[{"animation":1,"events":[{"action":"start","targets":[]}]},{"animation":2,"events":[{"action":"left","targets":[],"at":0.3},{"action":"right","targets":[],"at":0.6}]},{"animation":3,"events":[{"action":"block","targets":[]}]}]}
+```
+
+## `musicbox_works`
+
+Use for: a moment in which somebody looks inside a thing to know how it works, in the music box look: a polished box with a star in its lid stands shut on a table; the lid opens on the turning works, six parts are taken out and laid on the table, and they go back until the works turn again. For a child who takes things apart, a watchmaker, an inventor, an engineer, or a secret mechanism. Tall video only. Needs no picture. It is a drawn box: never say that it is the person's own one. For things of a story with photos of their own use a photo tool.
+
+`web_data` shape:
+
+```json
+{"properties":{"open":{"type":"boolean","description":"true when the lid stands open and the works turn as the scene begins; without it the box is shut, and an `open` event lifts its lid"}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the lid goes up in about a second and the works turn. Put it on the word that names the box or its inside
+- `apart` (targets: none): six parts leave the box one after the other in about two seconds and lie on the table: the fan, the comb, two wheels, the spring and the cylinder. Put it on the word that takes the thing apart, at least a second after `open`
+- `together` (targets: none): the parts go back into the box in about two seconds, and the works turn again. Put it on the word that puts the thing together, at least 2.2 seconds after `apart`
+- `close` (targets: none): the lid goes down over the works in about a second, once they are all in the box
+
+```json
+{"template":"musicbox_works","header":"Musicbox works","web_data":{},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"apart","targets":[]}]},{"animation":3,"events":[{"action":"together","targets":[],"at":0.3}]}]}
+```
+
 ## `number_line`
 
 Use for: a number line for a maths lesson: a line with ticks and numbers over a range (whole numbers, negative numbers, decimals, fractions) on which the teacher marks points, jumps from number to number with an arc and its size (adding and taking away, +4 then -3), shades an interval, the solution of an inequality, with open or closed ends (x > 2, -1 <= x < 4), splits a unit into equal parts and takes some of them (3 of 4 parts is 3/4), compares two numbers (which is bigger, -3 < 2) and zooms in between two numbers to show the decimals between them (2 and 3, then 2.4 and 2.5). Choose it for arithmetic with signs, ordering numbers, inequalities and their solution sets, fractions and decimals as places on a line, and the idea that there is always another number between two numbers. In a tall frame the line stands upright and fills the frame. Choose `chalkboard` instead for a written sum or equation, `unit_chart` for counts of things, `function_plot` for a graph of a formula, and `bits` for a binary number. Settings suit the lesson: `denominator` for a fractions lesson, `step` 0.1 for decimals, `label_every` 2 or `show_numbers` false when the voice names the numbers, a larger `text_size` and `dot_size` for a phone.

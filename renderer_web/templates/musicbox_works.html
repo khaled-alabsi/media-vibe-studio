@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>musicbox_works</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A polished music box on a table: its lid opens, its brass works are taken out and laid on the table part by part, and put back until it plays. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #cfd9dc; }
+  #picture { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {open?}; events: open, apart, together, close (none). What lies where when is worked out in `musicbox_plan.mjs`.
+  import {isQuickView} from "../kit/book_page_texts.mjs";
+  import {openMusicBox} from "../kit/musicbox_kit.mjs";
+  import {LIFT, PARTS, planWorks} from "../kit/musicbox_plan.mjs";
+
+  const ACTIONS = ["open", "apart", "together", "close"];
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const eventList = timeline.events.filter((event) => ACTIONS.includes(event.action))
+      .map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const plan = planWorks({events: eventList, isOpen: timeline.data.open === true});
+    const room = await openMusicBox({canvas, width, height, isQuick: isQuickView(timeline), kind: "works"});
+
+    // The works turn while they are whole: how long they have turned until now, counted once for each tenth of a second.
+    const turnedList = [0];
+    for (let k = 1; k <= Math.ceil(sceneEnd * 10) + 20; k += 1) { turnedList.push(turnedList[k - 1] + (plan.find(k / 10).isPlaying ? 0.1 : 0)); }
+    const findTurned = (time) => { const at = Math.max(0, time * 10), k = Math.min(turnedList.length - 2, Math.floor(at)); return turnedList[k] + (turnedList[k + 1] - turnedList[k]) * Math.min(1, at - k); };
+    // The camera steps back before the first part leaves the box and comes near again behind the last one.
+    const findState = (time) => {
+      const now = plan.find(time), ahead = plan.find(time + 0.35).wide, soft = Math.max(now.wide, ahead);
+      const view = soft > 0 ? {from: "open", to: "apart", part: soft} : {from: "shut", to: "open", part: now.lid};
+      return {...now, turned: findTurned(time), view, drift: Math.min(1, Math.max(0, time / sceneEnd))};
+    };
+
+    kit.onSeek((time) => {
+      room.draw(time, findState);
+      const {lid, outDict, isPlaying} = plan.find(time);
+      window.musicboxState = {lid, isPlaying, outCount: Object.values(outDict).filter((part) => part === 1).length, partList: room.listParts()};
+    });
+    room.draw(0, findState);
+
+    // The layout report looks at the table once each thing has happened.
+    const lasts = {open: LIFT.opens, close: LIFT.opens, apart: LIFT.every * (PARTS.length - 1) + LIFT.seconds, together: LIFT.back * (PARTS.length - 1) + LIFT.seconds};
+    eventList.forEach(({event, action, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + lasts[action])));
+  });
+</script>
+</body>
+</html>

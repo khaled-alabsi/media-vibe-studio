@@ -451,6 +451,21 @@
 - Every year on the screen is a year the voice says in this scene: give `born` only when the death line says the year of birth too ("He was born in nineteen forty. He died ... in twenty twenty-six.").
 - Use it once in a video, for the death of the video's own person, and never with the brush: it is the scene's only change.
 
+## `musicbox_quote`
+
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- At the end of the video use the same photo and the same words with `still`.
+
+## `musicbox_rolls`
+
+- Say in the words what the rolls do for the story before a name comes in, so the viewer knows what the lamps mean.
+- Each name needs its own event: a name with no event never appears.
+
+## `musicbox_works`
+
+- The scene's first animation needs an event: let the lid open at the word that names the box.
+- Take the works out only where a source tells that somebody took a thing apart.
+
 ## `number_line`
 
 - One scene is one picture that the voice builds up: `show` first, then one event per sentence. Everything a later event draws is laid out when the scene loads, so nothing moves when it arrives.

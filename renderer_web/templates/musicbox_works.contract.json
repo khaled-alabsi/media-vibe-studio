@@ -1,0 +1,53 @@
+{
+  "template": "musicbox_works",
+  "hint": "A music box whose lid opens, whose brass works are taken out part by part, and put back until it plays",
+  "use_for": "a moment in which somebody looks inside a thing to know how it works, in the music box look: a polished box with a star in its lid stands shut on a table; the lid opens on the turning works, six parts are taken out and laid on the table, and they go back until the works turn again. For a child who takes things apart, a watchmaker, an inventor, an engineer, or a secret mechanism. Tall video only. Needs no picture. It is a drawn box: never say that it is the person's own one. For things of a story with photos of their own use a photo tool",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 40},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "open": {
+        "title": "The box stands open from the start",
+        "type": "boolean",
+        "hint": "Leave it out when the lid shall open at a word",
+        "description": "true when the lid stands open and the works turn as the scene begins; without it the box is shut, and an `open` event lifts its lid"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "open": {
+      "hint": "The lid opens",
+      "targets": "none",
+      "does": "the lid goes up in about a second and the works turn. Put it on the word that names the box or its inside"
+    },
+    "apart": {
+      "hint": "The works are taken out",
+      "targets": "none",
+      "does": "six parts leave the box one after the other in about two seconds and lie on the table: the fan, the comb, two wheels, the spring and the cylinder. Put it on the word that takes the thing apart, at least a second after `open`"
+    },
+    "together": {
+      "hint": "The works are put back",
+      "targets": "none",
+      "does": "the parts go back into the box in about two seconds, and the works turn again. Put it on the word that puts the thing together, at least 2.2 seconds after `apart`"
+    },
+    "close": {
+      "hint": "The lid shuts",
+      "targets": "none",
+      "does": "the lid goes down over the works in about a second, once they are all in the box"
+    }
+  },
+  "design_notes": [
+    "The scene's first animation needs an event: let the lid open at the word that names the box.",
+    "Take the works out only where a source tells that somebody took a thing apart."
+  ],
+  "example": {
+    "data": {},
+    "events": [
+      {"animation": 1, "action": "open", "targets": []},
+      {"animation": 2, "action": "apart", "targets": []},
+      {"animation": 3, "action": "together", "targets": [], "at": 0.3}
+    ]
+  }
+}

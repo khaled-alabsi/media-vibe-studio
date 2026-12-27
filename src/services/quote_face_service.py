@@ -51,8 +51,9 @@ HANDS_TOOL = "hands_quote"               # the tool that prints the opening's qu
 WORKSHOP_TOOL = "workshop_quote"         # the tool that prints the opening's quotation under the photo on the print over a motorcycle
 VERSE_TOOL = "verse_quote"               # the tool that writes the opening's quotation in pencil on the desk under the photo
 WARDROBE_TOOL = "wardrobe_quote"         # the tool that weaves the opening's quotation into a label under the photo on a clothes hanger
+MUSICBOX_TOOL = "musicbox_quote"         # the tool that punches the opening's quotation into the paper of a music box with the photo in its lid
 OPENING_QUOTATION_TOOLS = (QUOTATION_TOOL, LINEN_TOOL, BOOK_TOOL, CARD_TOOL, GRAMOPHONE_TOOL, BOARDGAME_TOOL, MEDAL_TOOL, HANDS_TOOL, WORKSHOP_TOOL, VERSE_TOOL,
-                           WARDROBE_TOOL)  # the tools a video opens on a quotation with
+                           WARDROBE_TOOL, MUSICBOX_TOOL)  # the tools a video opens on a quotation with
 LINEN_SIDE_PX = 140                      # thread_quote.html SIDE_PX
 LINEN_WORDS_BOTTOM_PX = 1476             # thread_quote.html WORDS_BOTTOM_PX
 LINEN_LOWEST_CHIN_PX = 830               # thread_quote.html LOWEST_CHIN_Y: the photo is moved up until the chin stands here, as far as it reaches
