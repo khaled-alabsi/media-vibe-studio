@@ -102,7 +102,7 @@ def build_desert(textures):
     return scene
 
 
-def deepen_the_light():
+def deepen_the_broken_light():
     """White far in the middle of the door, falling off to pale blue where it meets the stones."""
     nodes = bpy.data.materials["portal"].node_tree.nodes
     ramp = next(node for node in nodes if node.type == "VALTORGB").color_ramp
@@ -150,7 +150,7 @@ def break_the_oval():
     links.new(work("ADD", reach, work("ADD", shaft_part, cloud_part)), ramp.inputs["Fac"])
 
 
-def add_air():
+def add_uneven_air():
     """Uneven haze before the door, which shows the beam, and fine dust drifting in it."""
     haze = bpy.data.materials.new("haze")
     haze.use_nodes = True
@@ -250,8 +250,8 @@ def main():
     # the sand flies past the camera from behind its place of rest too
     sand = bpy.data.materials["sand"]
     render_door.add_grid("behind", np.arange(-7.0, 7.02, 0.03), np.arange(-5.0, 2.61, 0.03), sand, drifted_sand_height)
-    deepen_the_light()
-    mote_list = add_air()
+    deepen_the_broken_light()
+    mote_list = add_uneven_air()
     name = add_name()
     camera = scene.camera
     rest_height, name_height = camera.location.z, name.location.z
