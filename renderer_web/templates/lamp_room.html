@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>lamp_room</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A poor, well-kept room of about 1900: by day its furniture is taken piece by piece until only the lamp is left; at night a child wakes and
+     sees the lamp still on over the sewing, and by the morning the cloth has become dresses. The pictures are drawn by `scripts/lamp-room/room.py`. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #120d09; }
+  #camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  #camera img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="camera"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {view}; events: look, taken (view `day`); wake, look, first, morning (view `bed`). What happens when is worked out in `lamp_room_plan.mjs`.
+  import {PICTURES, SECONDS, planRoom} from "../kit/lamp_room_plan.mjs";
+
+  const ACTIONS = ["look", "taken", "wake", "first", "morning"];
+
+  function loadPicture(name) {
+    return new Promise((done, fail) => {
+      const picture = new Image();
+      picture.onload = () => done(picture);
+      picture.onerror = () => fail(new Error(`the picture ${name} of the lamp room does not load`));
+      picture.src = `../../assets/lamp-room/${name}.jpg`;
+      picture.alt = "";
+    });
+  }
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {data} = timeline, sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const room = document.getElementById("room"), camera = document.getElementById("camera");
+    const events = timeline.events.filter((event) => ACTIONS.includes(event.action))
+      .map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const plan = planRoom({view: data.view, events, sceneEnd});
+    const pictureList = await Promise.all(PICTURES[data.view].map(loadPicture));
+    camera.append(...pictureList);
+    kit.markField(room, "view", "view");
+
+    const drawMoment = (time) => {
+      const now = plan.find(time);
+      pictureList.forEach((picture, index) => { picture.style.opacity = now.shown[index]; });
+      camera.style.transformOrigin = `${now.towards[0]}% ${now.towards[1]}%`;
+      camera.style.transform = `scale(${now.near})`;
+      camera.style.filter = now.open < 1 ? `blur(${(1 - now.open) * 14}px)` : "none";
+      const lids = now.open < 1 ? `radial-gradient(ellipse ${60 + now.open * 90}% ${now.open * 95 + 0.1}% at 50% 48%, #000 62%, transparent 100%)` : "none";
+      camera.style.maskImage = camera.style.webkitMaskImage = lids;
+      window.lampRoomState = {shown: now.shown.map((one) => Number(one.toFixed(3))), open: now.open, near: now.near};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+
+    // The layout report looks at the room once each thing has happened.
+    events.forEach(({event, action, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SECONDS[action])));
+  });
+</script>
+</body>
+</html>

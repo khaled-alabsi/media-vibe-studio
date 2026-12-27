@@ -393,6 +393,12 @@
 - Six signs in 4 seconds is the pace the eye can follow; with eight, give the run 5 seconds.
 - Put the best known role last and give it the sign with the most to see, since it fills the frame.
 
+## `lamp_room`
+
+- The scene's first animation needs an event: `wake` on the first word, or `look` when nothing happens yet.
+- The room by day shows nothing of the sewing, so the story can keep it back until the night.
+- The two views are two scenes, one near the beginning and one near the end: full screen photos stand between them.
+
 ## `laptop_xray`
 
 - Every gigabyte comes from a measurement of that machine, one decimal. One part can stand for the model and its context and working memory together ("On the card 2.6 GB"); never invent a split nobody measured, leave the part out.

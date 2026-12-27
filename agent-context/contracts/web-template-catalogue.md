@@ -1914,6 +1914,29 @@ Actions:
 {"template":"kinetic_text","header":"Kinetic text","web_data":{"phrases":[{"id":"p1","text":"Every record is **copied** to *three* brokers"},{"id":"p2","text":"One broker fails, **nothing is lost**"}]},"animations":[{"animation":1,"events":[{"action":"say","targets":["p1"]}]},{"animation":2,"events":[{"action":"say","targets":["p2"]}]}]}
 ```
 
+## `lamp_room`
+
+Use for: a moment that tells of a parent who kept a home going alone, in the lamplight look. By day: a furnished room whose cabinet, chairs and table are taken one after the other, until only the lamp stands on the floor. Seen from a child's bed at night: the eyes open, the lamp is still on and cloth lies on the table; then a small dress of that cloth hangs on the wall, and in the morning two. For a mother or a father who worked at night for the children. Tall video only. It is a drawn room: never say that it is the person's real one.
+
+`web_data` shape:
+
+```json
+{"required":["view"],"properties":{"view":{"type":"string","enum":["day","bed"],"description":"`day`: the furnished room by day, for the furniture that is taken; `bed`: the same room at night, seen from a child's bed"}}}
+```
+
+Ids:
+
+Actions:
+- `look` (targets: none): nothing new comes: the camera goes on slowly towards the lamp. For the scene's first words when nothing happens yet
+- `taken` (targets: none): view `day`: the cabinet with its clock, then the chairs, then the table are gone, in 2.4 seconds, and the lamp stands on the bare floor. Put it on the word that says so
+- `wake` (targets: none): view `bed`: the picture is dark, then two eyes open in 1.9 seconds and see the lamp still on. Put it on the scene's first word
+- `first` (targets: none): view `bed`: a small dress of the cloth hangs on the wall and less cloth lies on the table, in 1.2 seconds. Put it on the word that says what is sewn
+- `morning` (targets: none): view `bed`: the second dress hangs there, daylight fills the room and the lamp is still on, in 2.4 seconds. Put it after `first`
+
+```json
+{"template":"lamp_room","header":"Lamp room","web_data":{"view":"bed"},"animations":[{"animation":1,"events":[{"action":"wake","targets":[]}]},{"animation":2,"events":[{"action":"first","targets":[]}]},{"animation":3,"events":[{"action":"morning","targets":[]}]}]}
+```
+
 ## `laptop_xray`
 
 Use for: a scene about one laptop running a model: an open laptop seen from the front, its screen above and its keyboard below; the keys turn see-through and show the graphics card (its memory as a gauge), the main memory as one bar and optionally the processor. The model arrives from outside as a file block, is shown too big for the card, and splits: its pieces fly into the card and into main memory at their measured gigabytes. A `spill` shows a card overfilling, its pieces falling into main memory and the speed dropping. The laptop's own screen shows a list of lines typed in, a big number with its unit (a speed), a moving picture (a haystack of scrolling lines with one found, a small app being built, a phone game) or a stamp (a result, a placeholder), so trials can play on it; a scene can start with the laptop already open and filled; a dial on the laptop's side turns between settings and the speed on the screen follows. Wide and tall video. Use it for the opening of a video about a laptop and for each trial run on it; for a desktop PC with several cards use `pc_build`. Take every number from a measurement of that machine, one decimal.

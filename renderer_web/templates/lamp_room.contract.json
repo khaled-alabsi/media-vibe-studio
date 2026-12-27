@@ -1,0 +1,59 @@
+{
+  "template": "lamp_room",
+  "hint": "A poor room of about 1900: its furniture is taken, or a child wakes to the lamp still on over the sewing",
+  "use_for": "a moment that tells of a parent who kept a home going alone, in the lamplight look. By day: a furnished room whose cabinet, chairs and table are taken one after the other, until only the lamp stands on the floor. Seen from a child's bed at night: the eyes open, the lamp is still on and cloth lies on the table; then a small dress of that cloth hangs on the wall, and in the morning two. For a mother or a father who worked at night for the children. Tall video only. It is a drawn room: never say that it is the person's real one",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["view"],
+    "properties": {
+      "view": {
+        "title": "Which view of the room",
+        "type": "string",
+        "enum": ["day", "bed"],
+        "description": "`day`: the furnished room by day, for the furniture that is taken; `bed`: the same room at night, seen from a child's bed"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "look": {
+      "hint": "The camera goes slowly nearer",
+      "targets": "none",
+      "does": "nothing new comes: the camera goes on slowly towards the lamp. For the scene's first words when nothing happens yet"
+    },
+    "taken": {
+      "hint": "The furniture is taken",
+      "targets": "none",
+      "does": "view `day`: the cabinet with its clock, then the chairs, then the table are gone, in 2.4 seconds, and the lamp stands on the bare floor. Put it on the word that says so"
+    },
+    "wake": {
+      "hint": "The child's eyes open",
+      "targets": "none",
+      "does": "view `bed`: the picture is dark, then two eyes open in 1.9 seconds and see the lamp still on. Put it on the scene's first word"
+    },
+    "first": {
+      "hint": "The first dress hangs there",
+      "targets": "none",
+      "does": "view `bed`: a small dress of the cloth hangs on the wall and less cloth lies on the table, in 1.2 seconds. Put it on the word that says what is sewn"
+    },
+    "morning": {
+      "hint": "Two dresses, and the day begins",
+      "targets": "none",
+      "does": "view `bed`: the second dress hangs there, daylight fills the room and the lamp is still on, in 2.4 seconds. Put it after `first`"
+    }
+  },
+  "design_notes": [
+    "The scene's first animation needs an event: `wake` on the first word, or `look` when nothing happens yet.",
+    "The room by day shows nothing of the sewing, so the story can keep it back until the night.",
+    "The two views are two scenes, one near the beginning and one near the end: full screen photos stand between them."
+  ],
+  "example": {
+    "data": {"view": "bed"},
+    "events": [
+      {"animation": 1, "action": "wake", "targets": []},
+      {"animation": 2, "action": "first", "targets": []},
+      {"animation": 3, "action": "morning", "targets": []}
+    ]
+  }
+}

@@ -159,6 +159,7 @@ MARKED_AT_THE_END = {
     "dust_steps": [],
     "letter_desk": ["lines"],
     "letter_flight": ["lines"],
+    "lamp_room": ["view"],
     "gramophone_quote": ["src", "words"],
     "gramophone_table": ["things"],
     "thread_cloth": ["photos.2", "photos.2.src", "photos.2.items.0", "photos.2.items.0.text", "photos.2.items.1"],
