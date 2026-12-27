@@ -5,7 +5,8 @@ smaller 20B build with the eight steps of LightX2V, films every scene; there is 
 
 Usage: python make_moving_scenes_pc.py <folder with scenes.json and the pictures> <number of the card as PyTorch counts>
 scenes.json is a list of {"id", "picture", "prompt", "seconds", "seed"}, "picture_end" for a scene that ends exactly on a second picture, and
-"size": "704x1280" for a scene of a tall picture. Every scene is told to keep its light steady, unless its words name a steady light
+"size": "704x1280" for a scene of a tall picture. "add_ons": [{"file", "strength"}] lays further add-ons of WanGP's folder loras/minimax_h3 on the
+model for that scene. Every scene is told to keep its light steady, unless its words name a steady light
 themselves or it holds "light_changes": true (lightning, a lamp that goes on). It writes <id>.mp4 beside each picture and leaves out a scene that has one newer than its
 picture and its words.
 """
@@ -45,9 +46,11 @@ def _build_settings(scene: dict,
     light = "" if has_own_light else f" {STEADY_LIGHT}"
     prompt = (f"integrated_multimodal_description: [Shot 1] {scene['prompt']}{light}\n"
               "overall_soundscape: Quiet wind.\nnon_diegetic_music: N/A")
+    add_on_list = [{"file": H3_LORA, "strength": 1.0}, *scene.get("add_ons", [])]
     settings = {"model_type": "minimax_h3_fl2va_pruned", "prompt": prompt, "resolution": scene.get("size", DEFAULT_SIZE),
                 "video_length": max(H3_MIN_FRAMES, min(H3_MAX_FRAMES, frames)), "num_inference_steps": 8, "guidance_scale": 1, "flow_shift": 6,
-                "sample_solver": "euler", "activated_loras": [H3_LORA], "loras_multipliers": "1.0", "config": "gguf_q4_k_m",
+                "sample_solver": "euler", "activated_loras": [add_on["file"] for add_on in add_on_list],
+                "loras_multipliers": " ".join(str(add_on["strength"]) for add_on in add_on_list), "config": "gguf_q4_k_m",
                 "seed": scene["seed"], "image_prompt_type": "S", "image_start": str(folder / f"{scene['picture']}.png")}
     if "picture_end" in scene:
         settings.update({"image_prompt_type": "SE", "image_end": str(folder / f"{scene['picture_end']}.png")})
