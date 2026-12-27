@@ -8,9 +8,9 @@ import {clamp, loadImage, makeCanvas, makeGatherer, mix, noise, openRenderer, to
 const SKY_DICT = {
   morning: {file: "../../assets/downloaded/highway/skies/kloofendal_48d_partly_cloudy_puresky.hdr", bright: 0.72, sun: "#fff1dc", power: 1.7, fill: 0.5, deep: "#0b2f42", shallow: "#2f7f86", haze: 0.0036, wind: 0.75},
   evening: {file: "../../assets/downloaded/highway/skies/qwantani_sunset_puresky.hdr", bright: 0.6, sun: "#ffd9b0", power: 0.9, fill: 0.62, deep: "#12283a", shallow: "#4a6f78", haze: 0.006, wind: 0.6},
-  storm: {file: "../../assets/downloaded/windows/skies/qwantani_dusk_2_puresky.hdr", bright: 0.42, sun: "#c4d8f0", power: 1.3, fill: 0.3, deep: "#0a1d28", shallow: "#2f5562", haze: 0.012, wind: 1.7},
+  storm: {file: "../../assets/downloaded/highway/skies/qwantani_dusk_2_puresky.hdr", bright: 0.42, sun: "#c4d8f0", power: 1.3, fill: 0.3, deep: "#0a1d28", shallow: "#2f5562", haze: 0.012, wind: 1.7},
 };
-const FULL_SAMPLES = 12, QUICK_SAMPLES = 4, TEXTURE = 1500, INK_WIDE = 0.82, CUTS = 7, SOFT_SKY = {wide: 96, tall: 48};
+const FULL_SAMPLES = 12, QUICK_SAMPLES = 4, TEXTURE = 1500, INK_WIDE = 0.74, CUTS = 7, SOFT_SKY = {wide: 96, tall: 48};
 export const HAND = "Letter hand";
 
 export async function loadHand() {
@@ -39,7 +39,7 @@ function paintLetter(pen, paper, {lineList, written, creased}) {
       const at = done + column, lean = (noise(at + 3) - 0.5) * 0.09, big = 1 + (noise(at + 57) - 0.5) * 0.09;
       const down = tall * 0.14 + k * size * 1.36 + size * (0.05 * (noise(at + 91) - 0.5) + 0.05 * Math.sin(column * 0.34 + k * 2.1));
       pen.save();
-      pen.translate(wide * 0.1 + pen.measureText(line.slice(0, column)).width, down);
+      pen.translate(wide * (1 - INK_WIDE) / 2 + pen.measureText(line.slice(0, column)).width, down);
       pen.transform(big, 0, lean, big, 0, 0);
       pen.globalAlpha = 0.74 + 0.26 * noise(at + 133);
       pen.fillText(letter, 0, 0);
@@ -276,12 +276,15 @@ export async function openLetter({canvas, width, height, isQuick, place = "morni
   let shownLetter = "";
 
   return {
-    // state: {folded, written, ice, at, turn: {pitch, yaw, roll}, eye, look, angle, seconds}
+    // state: {folded, written, ice, seen, at, turn: {pitch, yaw, roll}, eye, look, angle, seconds}; `seen` from 1 to 0 lets the letter go into the haze
     draw(time, state) {
       const key = `${state.written ?? 1}`;
       if (key !== shownLetter) { shownLetter = key; paintLetter(pen, paper, {lineList, written: state.written ?? 1, creased: Boolean(state.creased)}); map.needsUpdate = true; }
       sheet.fold(state.folded ?? 0);
       ice.value = state.ice ?? 0;
+      const seen = state.seen ?? 1;
+      Object.assign(material, {opacity: seen, transparent: seen < 1});
+      plane.visible = seen > 0.004;
       holder.position.set(...(state.at ?? [0, 0, 0]));
       const {pitch = 0, yaw = 0, roll = 0} = state.turn ?? {};
       holder.rotation.set(pitch, yaw, roll, "YXZ");

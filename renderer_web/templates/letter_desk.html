@@ -34,6 +34,7 @@
     const events = timeline.events.filter((event) => ACTIONS.includes(event.action))
       .map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event), end: endDict[event.animation] ?? sceneEnd})).sort((one, other) => one.start - other.start);
     const plan = planDesk({events, lineCount: data.lines.length, already: data.already, sceneEnd});
+    kit.markField(canvas, "lines", "lines");
     await loadHand();
     const letter = await openLetter({canvas, width, height, isQuick: isQuickView(timeline), hasDesk: true, lineList: data.lines});
 

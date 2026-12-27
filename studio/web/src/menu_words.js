@@ -160,6 +160,8 @@ const TOOL_ACTION_WORDS = {
   musicbox_rolls: {start: "Let both rolls run", left: "Show the left name", right: "Show the right name", block: "Shut one track"},
   dust_steps: {dance: "Let the dancer dance", vanish: "Let the dancer vanish", settle: "Let the steps fade", follow: "Let somebody follow the steps", light: "Turn the lamp on",
                rise: "Raise the curtain", near: "Go close to the light"},
+  letter_desk: {write: "Write the letter", fold: "Fold it into an aeroplane", fly: "Let it fly off", near: "Go close to the letter"},
+  letter_flight: {glide: "Let it fly on", ice: "Let ice grow on it", fall: "Let it spin down", catch: "Catch it over the waves", leave: "Let it fly away"},
   workshop_quote: {write: "Bring the words up on the print"},
   workshop_motorcycle: {stand: "Show the motorcycle", crash: "Let it fall into pieces", helmet: "Go close to the helmet", crush: "Let a truck crush the helmet", pieces: "Show all the pieces",
                         strip: "Take the parts off", build: "Build a new motorcycle", done: "Show the new motorcycle"},

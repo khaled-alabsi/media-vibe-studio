@@ -1,5 +1,6 @@
-"""The photographed surfaces, skies, rocks and things of the highway look (`renderer_web/kit/highway/`), and the bricks and the concrete of
-the motorcycle's workshop (`renderer_web/kit/workshop_kit.mjs`), 126 MB: where each file goes below `assets/downloaded/highway/`, where
+"""The photographed surfaces, skies, rocks and things of the highway look (`renderer_web/kit/highway/`), the bricks and the concrete of
+the motorcycle's workshop (`renderer_web/kit/workshop_kit.mjs`) and the skies over the flying letter's sea
+(`renderer_web/kit/letter_kit.mjs`), 131 MB: where each file goes below `assets/downloaded/highway/`, where
 it comes from and its SHA-256.
 
 All but the hands are from Poly Haven (CC0). The hands are the WebXR input profiles' generic hand (MIT); the speaking hands
@@ -70,6 +71,8 @@ HAVEN_FILES = (
      "3061c00a16ecae748e84fd6c44c04804f539c118bb66325db858bad87b11bf88"),
     ("skies/qwantani_sunset_puresky.hdr", "HDRIs/hdr/4k/qwantani_sunset_puresky_4k.hdr",
      "10ac5a0327925511e17fb0b6d903899265ffbb2b4a5ebdc9c66abec38778eddb"),
+    ("skies/qwantani_dusk_2_puresky.hdr", "HDRIs/hdr/2k/qwantani_dusk_2_puresky_2k.hdr",
+     "440d1b5d29c79bea0985a13777642df6829e80399602a9d5f39bc20203ae6d1b"),
     ("models/Camera_01/Camera_01.bin", "Models/gltf/8k/Camera_01/Camera_01.bin",
      "d3d2c78458a4823bc9821c2ba3994c95d15b044c7a1444ba089b163f74c3fcf2"),
     ("models/Camera_01/Camera_01.gltf", "Models/gltf/2k/Camera_01/Camera_01_2k.gltf",

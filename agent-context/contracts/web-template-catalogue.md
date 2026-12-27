@@ -1977,6 +1977,51 @@ Actions:
 {"template":"layer_stack","header":"Layer stack","web_data":{"layers":[{"id":"app","name":"Application","note":"HTTP: GET /home"},{"id":"transport","name":"Transport","note":"TCP: port 443"},{"id":"internet","name":"Internet","note":"IP: 10.0.0.7"},{"id":"link","name":"Link","note":"Ethernet frame"}],"labels":["Phone"]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"down","targets":["GET /home","transport"]}]},{"animation":3,"events":[{"action":"down","targets":["GET /home","internet"]}]},{"animation":4,"events":[{"action":"down","targets":["GET /home"]}]}]}
 ```
 
+## `letter_desk`
+
+Use for: a moment that tells of a letter somebody wrote before they set out, in the flying letter look: the sheet lies on an old desk, the ink runs along its lines, then the sheet lifts, folds itself into a paper aeroplane and flies out of the picture. Or, with `creased`, the old letter lies there with its folds and the camera goes slowly nearer, for a letter that was kept. For a flyer, a sailor, a traveller or a soldier whose real letter the sources hold. Tall video only. The sheet and the hand are drawn: never say that it is the real letter. Its words are the letter's own, word for word.
+
+`web_data` shape:
+
+```json
+{"required":["lines"],"properties":{"lines":{"type":"array","minItems":2,"maxItems":11,"description":"the words that stand on the sheet, one entry for each written line, word for word from the letter; the longest line sets the size of the hand","items":{"type":"string","minLength":1,"maxLength":34}},"already":{"type":"integer","minimum":0,"maximum":10,"description":"how many of the lines stand on the sheet as the scene begins; a `write` event writes the others. Leave it out when the whole letter stands there"},"creased":{"type":"boolean","description":"true for the kept letter: two creases run across the sheet, as after years in its envelope"}}}
+```
+
+Ids:
+
+Actions:
+- `write` (targets: none): the ink writes the lines that are still missing, in time with the animation's words. It needs `already`. Put it on the first word that is read from the letter
+- `fold` (targets: none): the sheet lifts off the desk and folds itself into a paper aeroplane, in 3.7 seconds. Put it on the word that says the writer sets out
+- `fly` (targets: none): the folded letter flies up and out of the picture in a second and a half, at least 3.4 seconds after `fold`. For the last words of the scene
+- `near` (targets: none): the camera goes slowly nearer to the sheet until the scene ends. For the kept letter
+
+```json
+{"template":"letter_desk","header":"Letter desk","web_data":{"lines":["Dear Anna,","the ship leaves tonight.","Keep my chair by the window.","Yours, Tom"],"already":1},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]},{"animation":2,"events":[{"action":"fold","targets":[]}]},{"animation":3,"events":[{"action":"fly","targets":[],"at":0.5}]}]}
+```
+
+## `letter_flight`
+
+Use for: a moment that tells of a dangerous crossing in the flying letter look: the letter from the desk, now a paper aeroplane, flies over the open sea with its ink still to be read on the wings. In the storm it takes ice, spins down and is caught just over the waves; in the evening it flies away until only the sea is left, for somebody who never came back. For a flyer, a sailor or a traveller over the sea. Tall video only. It stands for the journey: never say that the real aeroplane or ship is seen.
+
+`web_data` shape:
+
+```json
+{"required":["lines","sky"],"properties":{"lines":{"type":"array","minItems":2,"maxItems":11,"description":"the words that stand on the sheet, the same as in the scene at the desk","items":{"type":"string","minLength":1,"maxLength":34}},"sky":{"type":"string","enum":["morning","evening","storm"],"description":"`morning`: blue with a few clouds; `evening`: the last light, for a leaving; `storm`: dark, with rain and high waves, for a fall"}}}
+```
+
+Ids:
+
+Actions:
+- `glide` (targets: none): nothing new comes: the aeroplane flies on over the sea and the camera goes with it. For the scene's first words when nothing happens to it yet
+- `ice` (targets: none): frost grows over the wings from their front edges in 2.6 seconds and the flight grows rough. Put it on the word that names the ice
+- `fall` (targets: none): it tips over its nose and spins down towards the waves until `catch`, which comes 1.4 to 5 seconds later
+- `catch` (targets: none): it comes out of the fall just over the waves and flies on. Put it on the word that says it was saved
+- `leave` (targets: none): it flies ahead, grows small and is lost in the haze; the sea stays empty. Put it at least 3 seconds before the scene ends
+
+```json
+{"template":"letter_flight","header":"Letter flight","web_data":{"lines":["Dear Anna,","the ship leaves tonight.","Keep my chair by the window.","Yours, Tom"],"sky":"storm"},"animations":[{"animation":1,"events":[{"action":"ice","targets":[]}]},{"animation":2,"events":[{"action":"fall","targets":[]}]},{"animation":3,"events":[{"action":"catch","targets":[]}]}]}
+```
+
 ## `lineup`
 
 Use for: two to five contenders set against each other at once, side by side or one after another full screen (parade, slideshow): several models given one task, several products, several teams; each is a column with its name, a card or a screen recording that plays, a row of pips (one for every thing tried, lit for every one that worked), its result badge and, at the end, a rank medal by its score; the task they were all given stands under them. For two contenders facing each other with a VS between them use versus.

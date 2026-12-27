@@ -26,7 +26,7 @@ export function planDesk({events, lineCount, already = lineCount, sceneEnd}) {
     const drift = clamp(time / sceneEnd);
     return {written, folded: time < fold ? 0 : folded, gone,
             at: [0.25 * away, DESK.high * lifted + 1.5 * away, 0.05 * lifted - 3.4 * away], turn: {pitch: 0.12 * lifted * folded + 0.2 * away, yaw: mix(0.06, 0.02, lifted) - 0.12 * away, roll: -0.25 * away},
-            eye: [mix(0.06, 0.3, lifted), mix(2.75, 2.7, lifted) - 0.12 * drift - 0.75 * push, mix(0.8, 1.55, lifted) - 0.2 * push], look: [0, 0.2 * lifted, mix(0.06, 0, lifted) - 0.16 * push], angle: 40};
+            eye: [mix(0.06, 0.3, lifted), mix(2.75, 2.7, lifted) - 0.08 * drift - 0.36 * push, mix(0.8, 1.55, lifted) - 0.12 * push], look: [0, 0.2 * lifted, mix(0.06, 0, lifted) - 0.08 * push], angle: 40};
   }};
 }
 
@@ -46,15 +46,15 @@ export function planFlight({events, sceneEnd}) {
     const drop = mix(0.35, 1, falling) * falling, sway = (speed, phase) => Math.sin(time * speed + phase);
     const high = fall < NEVER ? mix(FLIGHT.high, FLIGHT.low, drop) - 0.5 * Math.sin(Math.PI * clamp(after / 1.2)) + 0.8 * goes(time, caught + 0.8, 5) : FLIGHT.high + 0.22 * sway(0.9, 0);
     const run = -FLIGHT.speed * time + (fall < NEVER ? 0.6 * FLIGHT.speed * (Math.min(time, caught) - Math.min(time, fall)) : 0);
-    const gone = leave < NEVER ? clamp((time - leave) / leaves) : 0, ahead = FLIGHT.far * gone * gone, tilt = falling * (1 - saved);
-    const at = [0.12 * sway(0.7, 1) + 3 * gone * gone, high + 1.4 * gone, run - ahead];
+    const gone = leave < NEVER ? clamp((time - leave) / leaves) : 0, ahead = FLIGHT.far * gone ** 2.6, tilt = falling * (1 - saved);
+    const at = [0.12 * sway(0.7, 1) + 1.4 * gone * gone, high + 1.4 * gone, run - ahead];
     const rough = ice < NEVER ? goes(time, ice, 1.5) * (1 - 0.6 * saved) : 0;
     const turnAround = 2 * Math.PI * FLIGHT.turns * falling ** 1.5;                                  // whole turns, so the aeroplane is caught heading where it was going
     return {
       ice: ice < NEVER ? 0.92 * goes(time, ice, FLIGHT.ices) * (1 - 0.35 * goes(time, caught + 0.6, 4)) : 0, falling, saved, gone, at,
       seen: 1 - ease(clamp((gone - 0.45) / 0.55)),
       turn: {pitch: 0.05 + 0.03 * sway(1.1, 2) - 0.6 * tilt + 0.22 * Math.sin(Math.PI * saved), yaw: 0.14 + 0.05 * sway(0.6, 0) + turnAround - 0.2 * gone, roll: 0.13 * sway(0.8, 0.5) + 0.12 * rough * sway(6.3, 0) + 0.5 * tilt},
-      eye: [0.5 - 0.2 * gone, Math.max(high + 1.45 + 0.55 * tilt, 6.2), run + 2.75 + 0.5 * tilt], look: [0.1 * at[0], mix(high - 0.05, high + 0.35, gone) - 0.5 * tilt, run - 0.7], angle: 42,
+      eye: [0.5 - 0.2 * gone, Math.max(high + 1.45 + 0.55 * tilt, 6.2), run + 2.75 + 0.5 * tilt], look: [0.1 * at[0], mix(high - 0.05, high + 0.8, ease(clamp(gone * 1.6))) - 0.5 * tilt, run - 0.7], angle: 42,
       lean: 0.05 * sway(0.5, 0) + 0.1 * tilt + 0.012 * rough * sway(17, 1),
     };
   }};

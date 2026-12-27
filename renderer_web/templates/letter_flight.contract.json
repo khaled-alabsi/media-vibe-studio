@@ -1,0 +1,69 @@
+{
+  "template": "letter_flight",
+  "hint": "The letter flies over the sea as a paper aeroplane: it falls and is caught, or it flies away",
+  "use_for": "a moment that tells of a dangerous crossing in the flying letter look: the letter from the desk, now a paper aeroplane, flies over the open sea with its ink still to be read on the wings. In the storm it takes ice, spins down and is caught just over the waves; in the evening it flies away until only the sea is left, for somebody who never came back. For a flyer, a sailor or a traveller over the sea. Tall video only. It stands for the journey: never say that the real aeroplane or ship is seen",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 45},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["lines", "sky"],
+    "properties": {
+      "lines": {
+        "title": "The letter's lines",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 11,
+        "hint": "The same lines as on the desk",
+        "description": "the words that stand on the sheet, the same as in the scene at the desk",
+        "items": {"type": "string", "minLength": 1, "maxLength": 34}
+      },
+      "sky": {
+        "title": "The sky",
+        "type": "string",
+        "enum": ["morning", "evening", "storm"],
+        "description": "`morning`: blue with a few clouds; `evening`: the last light, for a leaving; `storm`: dark, with rain and high waves, for a fall"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "glide": {
+      "hint": "The aeroplane flies on",
+      "targets": "none",
+      "does": "nothing new comes: the aeroplane flies on over the sea and the camera goes with it. For the scene's first words when nothing happens to it yet"
+    },
+    "ice": {
+      "hint": "Ice grows on the wings",
+      "targets": "none",
+      "does": "frost grows over the wings from their front edges in 2.6 seconds and the flight grows rough. Put it on the word that names the ice"
+    },
+    "fall": {
+      "hint": "The aeroplane spins down",
+      "targets": "none",
+      "does": "it tips over its nose and spins down towards the waves until `catch`, which comes 1.4 to 5 seconds later"
+    },
+    "catch": {
+      "hint": "It is caught over the waves",
+      "targets": "none",
+      "does": "it comes out of the fall just over the waves and flies on. Put it on the word that says it was saved"
+    },
+    "leave": {
+      "hint": "It flies away",
+      "targets": "none",
+      "does": "it flies ahead, grows small and is lost in the haze; the sea stays empty. Put it at least 3 seconds before the scene ends"
+    }
+  },
+  "design_notes": [
+    "The scene's first animation needs an event: `ice` or `fall` at its word, or `glide` when nothing happens to the aeroplane yet.",
+    "Never two flights one after the other: full screen photos stand between them, and a fall and a leaving are two scenes.",
+    "The empty sea stands for somebody who is gone: use `leave` only at words that say so."
+  ],
+  "example": {
+    "data": {"lines": ["Dear Anna,", "the ship leaves tonight.", "Keep my chair by the window.", "Yours, Tom"], "sky": "storm"},
+    "events": [
+      {"animation": 1, "action": "ice", "targets": []},
+      {"animation": 2, "action": "fall", "targets": []},
+      {"animation": 3, "action": "catch", "targets": []}
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "template": "letter_desk",
+  "hint": "A letter on a desk is written, folds itself into a paper aeroplane and flies off; or it lies there",
+  "use_for": "a moment that tells of a letter somebody wrote before they set out, in the flying letter look: the sheet lies on an old desk, the ink runs along its lines, then the sheet lifts, folds itself into a paper aeroplane and flies out of the picture. Or, with `creased`, the old letter lies there with its folds and the camera goes slowly nearer, for a letter that was kept. For a flyer, a sailor, a traveller or a soldier whose real letter the sources hold. Tall video only. The sheet and the hand are drawn: never say that it is the real letter. Its words are the letter's own, word for word",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 30},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["lines"],
+    "properties": {
+      "lines": {
+        "title": "The letter's lines",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 11,
+        "hint": "The letter's own words, one entry per written line",
+        "description": "the words that stand on the sheet, one entry for each written line, word for word from the letter; the longest line sets the size of the hand",
+        "items": {"type": "string", "minLength": 1, "maxLength": 34}
+      },
+      "already": {
+        "title": "Lines that stand at the start",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10,
+        "description": "how many of the lines stand on the sheet as the scene begins; a `write` event writes the others. Leave it out when the whole letter stands there"
+      },
+      "creased": {
+        "title": "An old letter with folds",
+        "type": "boolean",
+        "description": "true for the kept letter: two creases run across the sheet, as after years in its envelope"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "write": {
+      "hint": "The words are written",
+      "targets": "none",
+      "does": "the ink writes the lines that are still missing, in time with the animation's words. It needs `already`. Put it on the first word that is read from the letter"
+    },
+    "fold": {
+      "hint": "The letter becomes an aeroplane",
+      "targets": "none",
+      "does": "the sheet lifts off the desk and folds itself into a paper aeroplane, in 3.7 seconds. Put it on the word that says the writer sets out"
+    },
+    "fly": {
+      "hint": "The aeroplane flies off",
+      "targets": "none",
+      "does": "the folded letter flies up and out of the picture in a second and a half, at least 3.4 seconds after `fold`. For the last words of the scene"
+    },
+    "near": {
+      "hint": "The camera goes to the letter",
+      "targets": "none",
+      "does": "the camera goes slowly nearer to the sheet until the scene ends. For the kept letter"
+    }
+  },
+  "design_notes": [
+    "The scene's first animation needs an event: `write` at the first word read from the letter, or `near` for the kept one.",
+    "Say in the description that the letter is drawn, and name the source that holds its words.",
+    "The writing and the kept letter are two scenes, one near the beginning and one near the end: full screen photos stand between them."
+  ],
+  "example": {
+    "data": {"lines": ["Dear Anna,", "the ship leaves tonight.", "Keep my chair by the window.", "Yours, Tom"], "already": 1},
+    "events": [
+      {"animation": 1, "action": "write", "targets": []},
+      {"animation": 2, "action": "fold", "targets": []},
+      {"animation": 3, "action": "fly", "targets": [], "at": 0.5}
+    ]
+  }
+}

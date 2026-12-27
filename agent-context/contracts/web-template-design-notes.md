@@ -403,6 +403,18 @@
 - A speed that changes (a spill, the dial) replaces the one big number: give it in `spills[].speed` or in the dial position's `speed`; the screen with the number is shown by itself when it is not up.
 - Tall: the file sits on top, the laptop under it, the stack of blocks inside the deck and the dial under that, all inside the area a phone's player leaves free.
 
+## `letter_desk`
+
+- The scene's first animation needs an event: `write` at the first word read from the letter, or `near` for the kept one.
+- Say in the description that the letter is drawn, and name the source that holds its words.
+- The writing and the kept letter are two scenes, one near the beginning and one near the end: full screen photos stand between them.
+
+## `letter_flight`
+
+- The scene's first animation needs an event: `ice` or `fall` at its word, or `glide` when nothing happens to the aeroplane yet.
+- Never two flights one after the other: full screen photos stand between them, and a fall and a leaving are two scenes.
+- The empty sea stands for somebody who is gone: use `leave` only at words that say so.
+
 ## `lobby_wall`
 
 - Read each photo before you set its crop: `focus_x` and `focus_y` are the place of the photo, in percent, that stays in the frame's middle (a face: its middle), and `zoom` crops tighter round it. The frame is almost square, so a tall photo of a figure needs a zoom of 1.3 to 1.6 on the face, and a wide photo of a crowd a zoom of 3 or more on the one face that matters.
