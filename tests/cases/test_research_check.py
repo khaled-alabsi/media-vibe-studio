@@ -55,6 +55,17 @@ def test_a_research_with_sources_media_descriptions_and_a_transcript_is_whole():
     harness.check("a whole research exits 0", exit_code == 0, printed)
 
 
+def test_a_characters_note_without_criticism_is_named_defect():
+    # Defect: a character's research was finished with praise alone, and nothing asked whether criticism had been searched.
+    # Fix: a note that says who the character is holds a `## Criticism` part, with the criticism or that the sources hold none.
+    note = NOTE.replace("# Ann Lee", "# Ann Lee\n\n## Who the character is\n\n- A baker. https://paper.example/series")
+    exit_code, printed = _check(note=note)
+
+    harness.check("a character's note with no criticism exits 1", exit_code == 1 and "## Criticism" in printed, printed)
+    exit_code, printed = _check(note=f"{note}\n## Criticism\n\n- The sources searched hold none.\n")
+    harness.check("with its criticism part it is whole", exit_code == 0, printed)
+
+
 def test_an_event_without_a_full_source_or_its_media_is_named_defect():
     # Defect: a finished research wrote "same page" for its sources and named no photo at any event, and nothing sent it back.
     # Fix: the check names each event whose facts have no full address and each event with no media part.

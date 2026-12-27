@@ -15,6 +15,8 @@ EVENT_HEADING = re.compile(r"^#{2,4} \W*(E\d+)\b", re.M)
 ANY_HEADING = re.compile(r"^#{1,4} ", re.M)
 ADDRESS = re.compile(r"https?://\S+")
 MEDIA_PART = "**Media**"
+CHARACTER_HEADING = re.compile(r"^## Who the character is\b", re.M)    # the note of a film or series character
+CRITICISM_HEADING = re.compile(r"^## Criticism\b", re.M)
 MEDIA_LINK = re.compile(r"\]\((media/[^)\s]+)\)")
 FACT_LINE = re.compile(r"^- ", re.M)
 SPOKEN_ENDINGS = (".mp4", ".webm", ".ogv", ".mov", ".mp3", ".wav", ".ogg", ".oga", ".flac", ".m4a", ".opus")
@@ -105,6 +107,9 @@ def find_research_faults(research_folder: Path) -> list[str]:
         return [f"there is no {NOTE_FILE} in {research_folder}"]
     note_text = note_file.read_text(encoding="utf-8")
     fault_list = _find_event_faults(note_text=note_text, research_folder=research_folder)
+    if CHARACTER_HEADING.search(note_text) and not CRITICISM_HEADING.search(note_text):
+        fault_list.append(f"{NOTE_FILE} is a character's and has no `## Criticism` part: search for criticism as hard as for praise, and "
+                          "write it there with who said it, or write that the sources hold none")
     if not media_folder.is_dir():
         return [*fault_list, f"there is no folder {MEDIA_FOLDER}: download every item that is free to use into it"]
 
