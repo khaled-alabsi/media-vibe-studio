@@ -37,7 +37,7 @@ Make the gate our own build of the ring, within these lists of the copyright rev
 Must have:
 
 - One thick, upright, fixed ring of rough weathered stone, built of 10 to 14 blocks of uneven width with joints like
-  masonry, with a few dull dark metal bands.
+  masonry, bare stone alone.
 - Marks of wear only: tool cuts, pits, cracks, chipped edges, moss.
 - A low, plain, irregular stone base standing in our desert under a real night sky.
 - Inside the ring a soft, calm light that drifts slowly like lit mist, mostly white, pale blue only near the stone.
@@ -59,6 +59,17 @@ Must not have:
 
 A person may stand before the ring as a small dark shape at a distance, with no uniform or weapon. A render of the gate
 goes back to the copyright review.
+
+## The start intro
+
+The intro of this series shows the gate being dialled: the ring turns, stops, and marks of our own light on its stones
+before the light fills it (`scripts/series-intros/desert.py`). This is the owner's decision, knowing the risk: the
+copyright review rates the dialling `MODERATE`, above what passes, and it is used on his word. Never write that the
+review passed it.
+
+It holds for the start intro alone: there the ring may turn and its marks may light. Every other line of "The gate"
+holds in the intro too, and every picture, drawing and scene after it keeps the whole list. It widens the limit for
+nothing else.
 
 ## Story
 
@@ -84,7 +95,8 @@ goes back to the copyright review.
 
 ## Scene review
 
-- Refuse as `major` a gate that is no round upright ring, a gate that breaks a line of "The gate", a drawing that copies
+- Refuse as `major` a gate that is no round upright ring, a gate that breaks a line of "The gate" (the start intro's
+  turning and marks excepted, as "The start intro" says), a drawing that copies
   the gate symbols, a ship, an armour, a patch or the logo of the franchise, a character of several versions whose second
   actor is never named over all parts of the character, and a part one whose description does not name both actors. A
   legal photo the concept allows may show the series' own gate, a ship, an armour, a patch or the logo.
