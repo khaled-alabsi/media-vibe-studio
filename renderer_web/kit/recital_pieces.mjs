@@ -7,6 +7,7 @@ import {box, loadSurface} from "./hall_pieces.mjs";
 import {loadImage, makeCanvas, noise, toTexture} from "./daylight_room.mjs";
 
 const CHAIR_FILE = "../../assets/recital/painted_wooden_chair_02_1k.gltf", CHAIR_HIGH = 0.88;
+export const SEAT_HIGH = 0.412;                                                                    // the top of the seat's board, read off the chair's own shape
 export const ROOM = {wide: 7.4, back: -0.75, long: 10.2, high: 4.3};
 export const ROWS = {count: 4, first: 3.5, step: 1.02, seatList: [-2.72, -2.08, -1.44, -0.8, 0.8, 1.44, 2.08, 2.72]};
 
@@ -358,7 +359,7 @@ export function layGuestThings(scene, placeList) {
   const kindList = [() => buildHat("#c9bda0", "#4d5a68"), () => buildHandbag("#d8ccb2"), () => buildFoldedCoat("#5d6a78"), () => buildHat("#6f7378", "#2b2d31"), () => buildFoldedCoat("#a99a80"), () => buildHandbag("#39465a"), () => buildFoldedCoat("#6b6a5e")];
   placeList.forEach(({x, z, row, seat}) => {
     const thing = kindList[(row * 3 + seat * 2 + (seat > 3 ? 1 : 0)) % kindList.length]();
-    thing.position.set(x, 0.465, z);
+    thing.position.set(x, SEAT_HIGH, z);
     thing.rotation.y = 0.9 * (noise(row * 13 + seat) - 0.5);
     scene.add(thing);
   });

@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import {HDRLoader} from "three/addons/loaders/HDRLoader.js";
 import {clamp, ease, loadImage, makeCanvas, makeGatherer, mix, noise, openRenderer, placePhoto, share, toTexture} from "./daylight_room.mjs";
-import {buildHandbag, buildHat, buildPiano, buildRoom, buildStool, layGuestThings, listRowPlaces, ROOM, setChairs} from "./recital_pieces.mjs";
+import {buildHandbag, buildHat, buildPiano, buildRoom, buildStool, layGuestThings, listRowPlaces, ROOM, SEAT_HIGH, setChairs} from "./recital_pieces.mjs";
 
 export {clamp, ease, share};
 const FONT = "Recital Print", FONT_FILE = "../../assets/fonts/LibreCaslonText.ttf", SHUTTER_SECONDS = 1 / 50;
@@ -13,7 +13,7 @@ const PAIR_FRONT = [1.44, 0.8], LAST_ROW = ROOM.back + ROOM.long - 0.75, STOOL =
 
 // Where the camera can stand. "face" and "sheet" are worked out from the programme.
 const VIEW_DICT = {
-  piano: {angle: 46, from: [1.7, 2.3, 6.1], to: [0.72, 0.86, 2.3]},                                // over the couple's two chairs to the piano
+  piano: {angle: 52, from: [1.45, 2.45, 5.75], to: [0.72, 0.8, 1.6]},                               // over the couple's two chairs to the piano
   room: {angle: 48, from: [2.2, 2.5, 7.9], to: [0.3, 1.0, 1.2]},
   seen: {angle: 58, from: [0.1, 1.62, -0.72], to: [0.5, 0.72, 3.9]},                               // what the pianist sees: the piano's lid, the stool, the guests
   front: {angle: 50, from: [0.55, 1.5, 0.9], to: [1.0, 0.55, 3.5]},
@@ -128,7 +128,7 @@ export async function openRecital({canvas, width, height, isQuick, photo = null,
   await setChairs(scene, [...rowList, ...backPair]);
   layGuestThings(scene, rowList.filter((one) => !frontPair.includes(one)));
   const layCouple = (parent, [hatSeat, bagSeat]) => {
-    [[buildHat(), hatSeat, 0.47, 0.5], [buildHandbag(), bagSeat, 0.46, -0.35]].forEach(([thing, {x, z}, y, turn]) => {
+    [[buildHat(), hatSeat, SEAT_HIGH + 0.004, 0.5], [buildHandbag(), bagSeat, SEAT_HIGH, -0.35]].forEach(([thing, {x, z}, y, turn]) => {
       thing.position.set(x, y, z);
       thing.rotation.y = turn;
       parent.add(thing);
