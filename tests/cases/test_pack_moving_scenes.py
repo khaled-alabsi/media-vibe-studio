@@ -35,6 +35,23 @@ def test_a_mark_that_moves_with_the_camera_is_painted_out_in_every_frame():
         harness.check(f"the hand in frame {number} is as it was filmed", np.array_equal(frame[0:40], frame_list[number][0:40]))
 
 
+def test_a_shirt_keeps_its_colour_through_a_clip_whose_colours_drift_defect():
+    # Defect: the video model made a clip redder and darker from second to second, so an orange shirt was red in the film's close view.
+    # Now a scene can hold its colours: every frame gets those of the first one, and what moves still moves.
+    first = np.zeros((80, 120, 3), dtype=np.uint8)
+    first[:] = np.linspace(start=20, stop=90, num=120, dtype=np.uint8)[None, :, None]
+    first[40:, 30:90] = (146, 60, 20)
+    frame_list = []
+    for number in range(20):
+        frame = np.roll(a=first, shift=number // 5, axis=1)
+        frame_list.append((frame * (1 + 0.01 * number, 1 - 0.02 * number, 1 - 0.02 * number)).astype(np.uint8))
+    held = pack_moving_scenes.hold_colours(frame_list=frame_list)
+    shirt = held[19][60, 60].astype(int)
+    harness.check(f"the shirt is as orange as at first, it is {shirt}", np.abs(shirt - (146, 60, 20)).max() <= 6)
+    harness.check("the first frame stays nearly as it was filmed", np.abs(held[0].astype(int) - frame_list[0]).max() <= 8)
+    harness.check("the shirt still moves", held[19][60, 31].max() < 100 and held[19][60, 91].max() > 100)
+
+
 def test_a_cut_out_dancer_keeps_no_grey_of_the_studio_at_the_edge():
     # a dancer of 200 before a wall of 100: the dancer's edge is half wall, so it was filmed as 150
     frame = np.full((40, 60, 3), 100, dtype=np.uint8)

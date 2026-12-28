@@ -13,6 +13,7 @@ half a window by its clean half. A scene's `darken` (a list of such boxes) names
 place that sink into darkness, softly at their edges: somebody the model put into an empty hall.
 `even_grass` ([top, bottom] in shares of the frame's height) gives the grass between the two heights one even colour from far to near, for a field on which
 the model left a patch with a hard edge; whoever runs before it keeps their own colours.
+`hold_colours` (true) gives every frame the colours of the first one, for a clip whose camera stands still and whose colours drift: an orange shirt that turns red.
 `cut_out` (true) makes everything but the person see-through, by the masks in the folder `<id>-masks` beside the clip: one picture for each frame of the whole
 clip, 0000.png the first one, white where the person is. A dancer then stands on a stage the visualizer draws.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
@@ -48,7 +49,8 @@ GRASS_SMALLEST = 0.0015                                       # of the frame: a 
 SOLID_MASK = 242                                              # of 255: from here on a pixel is all person and shows no ground; to be read off Eva's first clip
 EDGE_REACHES = (2, 6, 18)                                     # pixels from which an edge pixel takes its colour, the nearest that hold some first
 EDGE_WEIGHT = 0.01                                            # so much of a solid person must lie within that reach
-GRASS_STREAK = 6                                              # how much lighter or darker (of 255) the grass's own streaks stay
+COLOUR_REACH = 4                                              # frames before and after one that are measured with it when the colours are held
+GRASS_STREAK = 6                                             # how much lighter or darker (of 255) the grass's own streaks stay
 
 
 def _read_frames(clip_path: Path,
@@ -241,12 +243,31 @@ def cut_out_person(frame: np.ndarray,
     return np.dstack([colour, mask])
 
 
+def hold_colours(frame_list: list[np.ndarray]) -> list[np.ndarray]:
+    """Give me the frames in the colours and the light of the first one."""
+
+    level_array = np.arange(256)
+    share_array = np.linspace(start=0, stop=100, num=65)
+    step_list = [np.percentile(a=frame[::4, ::4], q=share_array, axis=(0, 1)) for frame in frame_list]     # how light each share of the frame is, for each colour
+    held_list = []
+    for number, frame in enumerate(frame_list):
+        # a few frames together, so nobody sees a flicker when a hand or a shadow moves
+        near = np.mean(step_list[max(0, number - COLOUR_REACH):number + COLOUR_REACH + 1], axis=0) + np.linspace(start=0, stop=0.01, num=65)[:, None]
+        table = np.stack([np.interp(level_array, near[:, channel], step_list[0][:, channel]) for channel in range(3)], axis=1)
+        held = np.dstack([table[frame[..., channel], channel] for channel in range(3)])
+        held_list.append(held.round().astype(np.uint8))
+
+    return held_list
+
+
 def _write_sheets(effect: str,
                   scene: dict,
                   folder: Path) -> dict:
     """Write one scene's sheets and give me what the visualizer needs to find a frame in them."""
 
     frame_list, fps = _read_frames(clip_path=folder / f"{scene['id']}.mp4", keep=scene.get("keep"))
+    if scene.get("hold_colours"):
+        frame_list = hold_colours(frame_list=frame_list)
     for field, is_mark_dark in (("clean", False), ("clean_dark", True)):
         for box in scene.get(field, []):
             frame_list = [_paint_out_marks(frame=frame, box=box, is_mark_dark=is_mark_dark) for frame in frame_list]
