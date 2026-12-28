@@ -32,11 +32,15 @@ holds what is new in it: an equalizer that runs into the depth of the picture, a
 
 1. **Draw the avenue from the middle of the road,** so that the lights run to one point far off. Draw it with every light red, then the same picture with every light green.
 2. **Tell the kit where the row of lights begins and ends** (`depth` of the shot). It gives the deep sounds to the near lights and the high ones to the far lights.
-3. **Draw the runner and his moments:** portrait, a stride from the front, a stride from behind, a leap, a shout, a look over his shoulder, and still before the lights.
-4. **Film the running from the front and from behind,** with the camera flying along at his speed. Write "left knee up, right knee up" and "about four quick steps every second"
+3. **Draw the runner in running clothes and his moments:** portrait, a stride from the front, a stride from behind, a leap over a wall, a shout and a look over his shoulder.
+4. **Lay all these pictures side by side before you film them.** Each one shows deep night and an empty street. FLUX.2 klein turns a dusk picture into night
+   and takes the cars out, and the man stays the same.
+5. **Film the running from the front and from behind,** with the camera flying along at his speed. Write "left knee up, right knee up" and "about four quick steps every second"
    into the words.
-5. **Let a run play straight on through its whole shot.** Never repeat a part of it, or the same leg steps twice.
-6. **Film the turn as a turning away** and play it backwards, so that it ends on his face.
+6. **Measure his steps and lay one on each beat,** one on every second beat where the song is quiet. Change the picture before the clip starts again.
+7. **Film the leap from the picture in the air:** he drops from the wall, lands, and sprints at us. The landing lies on a beat.
+8. **Film the shout as a run too,** from a picture that shows him from the hips up, so that his face stays his own.
+9. **Film the turn as a turning away** and play it backwards, so that it ends on his face.
 
 ## How it follows the sound
 
@@ -49,7 +53,9 @@ holds what is new in it: an equalizer that runs into the depth of the picture, a
 
 ## Values that worked
 
-- **A run:** 5 seconds filmed at 1248 x 704, with the camera at his speed. The whole clip can be used.
+- **A run:** 5 seconds filmed at 1248 x 704, with the camera at his speed. He makes a step every 0.5 seconds from the front, every 0.37 seconds from behind and every 0.44 seconds
+  while he shouts. The song has a beat every 0.43 seconds.
+- **The leap:** "within half a second both his feet hit the wet street" and "the camera flies backward in front of him" in the words keep him whole in the picture.
 - **Wet asphalt** doubles every light, so the equalizer fills the lower half of the picture too.
 
 ## Where its files are
