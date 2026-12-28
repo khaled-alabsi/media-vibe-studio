@@ -55,8 +55,11 @@ def test_a_boy_drawn_as_another_person_in_each_picture_is_refused_defect():
     _check_one_refusal("a hand with no age is refused", ageless, "a hand has an age too")
 
     unsaid = copy.deepcopy(project)
-    unsaid["pictures"][0]["review"]["prompt_passes"][-1] = "A small hand reaches from the sleeve of a plain rough tunic. Thin fingers."
+    unsaid["pictures"][0]["prompt"] = "A small hand reaches from the sleeve of a plain rough tunic. Thin fingers."
+    unsaid["pictures"][0]["review"]["prompt_passes"][-1] = unsaid["pictures"][0]["prompt"]
     _check_one_refusal("a prompt that leaves the age out is refused", unsaid, "'the boy''s age")
+    unsaid["pictures"][0]["cast"][0]["critic_compared"] = {"age": "a hand of twelve to fourteen"}
+    harness.check("an older picture passes on a critic's words", _list_refusals(unsaid) == [], str(_list_refusals(unsaid)))
 
     uncompared = copy.deepcopy(project)
     del uncompared["drawnCast"]["the boy"]["side_by_side"]

@@ -274,6 +274,9 @@ that show, or `[]` for nobody of the story:
 "cast": [{"who": "<name>", "seen": ["age", "build", "clothes"]}]
 ```
 
+For a picture drawn before the look was written, a fresh critic compares it with the look, and its words on each part the prompt does not say
+stand in the entry as `"critic_compared": {"age": "<its words>"}`.
+
 A picture kept as the best of six failed tries carries the fields of part 7 and its own checks with `"passed": false`
 where they failed; the build takes it as accepted.
 

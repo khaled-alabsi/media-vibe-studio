@@ -33,7 +33,7 @@ def _list_picture_faults(picture: dict,
         return [f"the drawn picture {file_name!r} does not say who is in it: write `{SEEN_KEY}`, one entry for each person seen, a hand "
                 "alone included, or [] when it shows nobody of the story"]
     review = picture.get("review") or {}
-    prompt = ([str(prompt) for prompt in review.get("prompt_passes") or []] or [str(picture.get("prompt") or "")])[-1]
+    prompt = " ".join([str(picture.get("prompt") or ""), *[str(text) for text in (review.get("prompt_passes") or [])[-1:]]])   # what was drawn
     person_answer = next((str(line.get("answer") or "") for line in review.get("self_check") or [] if line.get("question") == "person"), "")
     fault_list = []
     for seen in picture[SEEN_KEY]:
@@ -45,10 +45,13 @@ def _list_picture_faults(picture: dict,
         part_list = seen.get("seen") or []
         if "age" not in part_list:
             fault_list.append(f"the drawn picture {file_name!r} shows {name!r} without their age in `seen`: a hand has an age too")
-        unsaid_list = [part for part in part_list if str(look.get(part) or "").casefold() not in prompt.casefold()]
+        compared = seen.get("critic_compared") or {}           # a picture drawn before the look was written: what a fresh critic saw of a part
+        unsaid_list = [part for part in part_list
+                       if str(look.get(part) or "").casefold() not in prompt.casefold() and not str(compared.get(part) or "").strip()]
         if unsaid_list:
             fault_list.append(f"the prompt of {file_name!r} does not say {name!r}'s {', '.join(unsaid_list)} in the words of `{CAST_KEY}`: "
-                              "copy them into the prompt, so the person looks the same in every picture")
+                              "copy them into the prompt, so the person looks the same in every picture, or, for a picture drawn before the "
+                              "look was written, give a fresh critic's words on these parts in `critic_compared`")
     if picture[SEEN_KEY] and person_answer.casefold().startswith(NOBODY_ANSWERS):
         fault_list.append(f"the maker of {file_name!r} answered the question `person` with {person_answer!r}, and the picture shows somebody of "
                           "the story: compare them with their written look, part by part")
