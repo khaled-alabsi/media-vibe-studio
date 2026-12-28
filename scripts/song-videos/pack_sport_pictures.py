@@ -175,6 +175,8 @@ def make_fires_glow(lit: np.ndarray,
     halo = cv2.GaussianBlur(src=flame, ksize=(0, 0), sigmaX=unit * 1.2)
     ground = cv2.GaussianBlur(src=flame, ksize=(0, 0), sigmaX=unit * 5)
     light = flame * 1.4 + halo * 1.6 + ground * 2.0                                              # tried on the hill of One More Stupid Hill
+    is_sky = lit[..., 0].astype(int) - lit[..., 2].astype(int) < -SKY_COLD                       # clear air shows no light of a fire
+    light = np.where(is_sky[..., None], 0, light)
 
     return (lit + light * strength).round().clip(0, 255).astype(np.uint8)
 

@@ -68,7 +68,9 @@ def test_small_fires_get_a_larger_flame_and_light_the_ground_round_them():
     lit = np.full(shape=(400, 800, 3), fill_value=INDIGO_NIGHT, dtype=np.uint8)
     lit[160:] = (14, 16, 22)
     lit[300:302, 400:402] = (200, 90, 30)
+    lit[160:162, 600:602] = (200, 90, 30)      # on the ridge, right under the sky
     glowing = pack_sport_pictures.make_fires_glow(lit=lit, strength=1.0).astype(int)
+    harness.check("the sky over the ridge stays", (glowing[:160] == INDIGO_NIGHT).all(), str(glowing[158, 600]))
     harness.check("the flame is brighter", glowing[300, 400].sum() > 320, str(glowing[300, 400]))
     harness.check("the flame is larger", glowing[300, 403, 0] > 60, str(glowing[300, 403]))
     harness.check("the ground beside it is warm", glowing[300, 412, 0] > 16, str(glowing[300, 412]))
