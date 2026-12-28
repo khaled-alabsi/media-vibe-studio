@@ -32,7 +32,8 @@ H3_LORA = ("https://huggingface.co/DeepBeepMeep/MiniMax-H3/resolve/main/loras/"
 GUIDED_MODEL = "mvs_h3_guided"                                   # our name for the H3 that also reads a clip and pictures (Ref2VA, pruned)
 GUIDED_WEIGHTS = r"D:\models\video\minimax-h3\minimax_h3_ref2va_pruned-Q4_K_M.gguf"  # leejet/MiniMax-H3-GGUF, 11.4 GB
 GUIDED_FAST_LORA = r"D:\models\video\minimax-h3\loras\minimax_h3_lightx2v_ref2v_turbo_8step_alpha8_v1.1_768p_bf16.safetensors"  # eight steps
-COMPRESSION_LORA = r"D:\models\video\minimax-h3\loras\minimax_h3_ref2va_codecopsd_lora_bf16.safetensors"  # DeepBeepMeep/MiniMax-H3, 1.3 GB
+# DeepBeepMeep/MiniMax-H3's minimax_h3_ref2va_codecopsd_lora_bf16 without its four parts of block 49 (to_k, to_v), which the pruned model does not have
+COMPRESSION_LORA = r"D:\models\video\minimax-h3\loras\minimax_h3_ref2va_codecopsd_pruned_bf16.safetensors"
 MOTION_LORA = "minimax_h3_motion_transfer_v2.0_ref2va_fro99.safetensors"  # Alissonerdx/Minimax-H3-ComfyUI, in WanGP's folder loras/minimax_h3
 FRAMES_PER_SECOND = 24                                          # the rate H3 makes its films at
 H3_FRAME_STEP = 17                                               # H3's frame count is a multiple of 17 plus 5 (WanGP's handler)
