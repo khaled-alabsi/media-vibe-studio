@@ -8,6 +8,8 @@ The list is the one `mvs draw` reads. Its part `pack` says what the visualizer t
 `with_thing` names the athletes beside whom a thing of theirs lies apart from the body, such as a ball on the floor: it stays in the cut-out.
 `same_night`, such as {"road-dark": "road-lights"}, gives the photo with its lamps off the night colour of the one with its lamps on. Use it when the two skies
 differ in colour: a film shows parts of both beside each other.
+`dark_from`, such as {"street-dark": "street-lights"}, makes the photo with its lamps off from the one with its lamps on. Use it when the picture model's own dark
+photo keeps lamps or reflections burning, or adds things the lit one does not have.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>.webp     a place whole, an athlete cut out and cropped to the body
   kit/<effect>-pictures.js      where each cut-out lies in its picture: left, bottom, width and height in shares of it
@@ -37,7 +39,10 @@ QUALITY = 90                                                    # WebP: no block
 NIGHT_SEEN = 30                                                  # darker than this (of 255) is black and has no colour of its own to compare
 NIGHT_GAIN = 25                                                  # what gets lighter by more than this when the lamps are on is lit by them
 NIGHT_SHARE = 0.03                                               # less night than this share of the photo says nothing
-WAIT_S = 1800                                                   # one enlargement took over 110 s on the home server
+UNLIT = 0.12                                                     # darker than this share of white is lit by no lamp; tried on two streets of coloured lamps
+MOON_TINT = (0.72, 1.0, 1.35)                                    # red, green and blue of what no lamp lights any more, tried on the same two
+NIGHT_FLOOR = (3, 5, 9)                                          # added everywhere, so black walls still show in a dark room
+WAIT_S = 1800                                                  # one enlargement took over 110 s on the home server
 
 
 def _ask_server(server: str,
@@ -114,6 +119,19 @@ def match_night(dark: np.ndarray,
     return (dark * share_array).round().clip(0, 255).astype(np.uint8)
 
 
+def switch_lamps_off(lit: np.ndarray) -> np.ndarray:
+    """Give me the same photo after a power cut: every lamp and its reflection dim and grey, the sky and the dark walls as they were."""
+
+    bright = lit.max(axis=2).astype(np.float32) / 255
+    glow = cv2.GaussianBlur(src=bright, ksize=(0, 0), sigmaX=lit.shape[1] / 60)                 # the light a lamp throws on what is near it
+    lit_share = np.clip((bright - UNLIT) * 3, 0, 1)[..., None]                                   # 1 where a lamp gives the colour
+    moonlight = lit.mean(axis=2, keepdims=True) * np.array(MOON_TINT, dtype=np.float32)
+    calm = lit * (1 - lit_share) + moonlight * lit_share
+    share = 1 / (1 + 3 * bright + 1.5 * glow)
+
+    return (calm * share[..., None] + np.array(NIGHT_FLOOR)).round().clip(0, 255).astype(np.uint8)
+
+
 def enlarge_pictures(server: str,
                      folder: Path,
                      id_list: list[str]) -> None:
@@ -135,7 +153,9 @@ def pack_pictures(server: str,
     effect = pack["effect"]
     box_dict = {}
     for picture_id in pack["places"]:
-        picture = _load_picture(folder=folder, picture_id=picture_id)
+        picture = _load_picture(folder=folder, picture_id=pack.get("dark_from", {}).get(picture_id, picture_id))
+        if picture_id in pack.get("dark_from", {}):
+            picture = Image.fromarray(switch_lamps_off(lit=np.array(picture)))
         if picture_id in pack.get("same_night", {}):
             lit = _load_picture(folder=folder, picture_id=pack["same_night"][picture_id]).resize(size=picture.size, resample=Image.LANCZOS)
             picture = Image.fromarray(match_night(dark=np.array(picture), lit=np.array(lit)))

@@ -35,6 +35,19 @@ def test_the_dark_photo_has_the_same_night_as_the_lit_one_defect():
     harness.check("the rock is still black", matched[:, :50].max() <= 4, str(matched[:, :50].max()))
 
 
+def test_a_dark_photo_made_from_the_lit_one_has_every_lamp_off_defect():
+    # Defect: the picture model's dark twin of a street kept some lamps on, hung a moon in the sky and left the lamps' colours on the wet ground.
+    # Now a list can have the dark photo made from the lit one: the lamps are dim and grey, and what no lamp lights stays as it was.
+    lit = _draw_place(night=INDIGO_NIGHT, has_light=True)
+    dark = pack_sport_pictures.switch_lamps_off(lit=lit)
+    lamp, sky = dark[30, 130].astype(int), dark[60, 100].astype(int)
+    harness.check("the lamp is off", lamp.max() < 80, str(lamp))
+    harness.check("the lamp's warm colour is gone", lamp[0] <= lamp[2], str(lamp))
+    harness.check("the lamp is still seen as a thing before the sky", lamp.sum() > sky.sum(), f"{lamp} {sky}")
+    harness.check("the sky stays blue and gets no lighter", sky[2] > sky[0] and sky.max() <= max(INDIGO_NIGHT), str(sky))
+    harness.check("the rock is still black", dark[:, :40].max() <= 14, str(dark[:, :40].max()))
+
+
 def test_two_photos_with_nothing_in_common_are_refused():
     is_refused = False
     try:

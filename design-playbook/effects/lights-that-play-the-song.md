@@ -124,6 +124,9 @@ aisle: {place: "aisle-dark", lit: "aisle-lights", seats: [0, 1, 1], depth: [0.85
 - **A coloured disc stands round every lamp that is off:** the night of the dark picture has another blue than the lit
   one's. Write `"same_night": {"road-dark": "road-lights"}` into the part `pack` of the film's list, and
   `pack_sport_pictures.py` gives the dark picture the lit one's night colour.
+- **The dark picture keeps lamps or reflections burning, or a moon hangs in it:** write
+  `"dark_from": {"street-dark": "street-lights"}` into `pack`, and `pack_sport_pictures.py` makes the dark picture from
+  the lit one, every lamp dim and grey under the same sky. Keep the model's own dark picture where the sky is bright.
 - **The tall video shows an empty floor:** it holds only the middle third of a wide photo. Point the camera at one row of
   lights, at about 0.21 or 0.79 of the width.
 - **Northern lights that look like a city skyline:** the wall's hard columns are right for windows, not for a sky. Give the
