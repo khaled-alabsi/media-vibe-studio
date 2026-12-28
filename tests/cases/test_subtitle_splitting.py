@@ -49,6 +49,23 @@ def test_a_cut_near_a_sentence_end_goes_to_the_sentence_end_defect():
                   len(dated_pieces) == 2 and not dated_pieces[0].endswith("12."), str(dated_pieces))
 
 
+def test_a_quotation_starts_on_its_own_subtitle_defect():
+    # Defect: a subtitle read "Einem Reporter erzählte sie von ihrer Mutter: „Ich", with the quotation's first word on it.
+    # Fix: a line that must be cut in the middle is cut where its quotation starts, when both parts are long enough to read.
+    german_pieces = _split_line(text="Einem Reporter erzählte sie von ihrer Mutter: „Ich hatte Achtung vor dem Beispiel, das sie uns gab.“")
+    english_pieces = _split_line(text="Many years later she told a reporter, “I had respect for the example that she gave to all of us.”")
+    late_pieces = _split_line(text="The teacher asked the whole class to read the scene again from the very first page: “Again.”")
+
+    harness.check("the German quotation starts the second part",
+                  german_pieces == ["Einem Reporter erzählte sie von ihrer Mutter:",
+                                    "„Ich hatte Achtung vor dem Beispiel, das sie uns gab.“"], str(german_pieces))
+    harness.check("the English quotation starts the second part",
+                  english_pieces == ["Many years later she told a reporter,",
+                                     "“I had respect for the example that she gave to all of us.”"], str(english_pieces))
+    harness.check("a quotation of one word is not shown alone",
+                  len(late_pieces) == 2 and min(len(piece) for piece in late_pieces) >= 30, str(late_pieces))
+
+
 def test_a_short_sentence_of_its_own_stays_alone():
     pieces = _split_line(text="He read the scene again from the first page to the last while the class was waiting. He left.")
 
