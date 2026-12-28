@@ -13,6 +13,16 @@
   #place { position: absolute; overflow: hidden; background: #000; }
   .fm-layer { position: absolute; inset: 0; overflow: hidden; display: none; will-change: transform, opacity; }
   .fm-layer video, .fm-layer img { position: absolute; display: block; max-width: none; }
+  /* a film too small to fill the frame (`as` film_strip): the strip of 35 mm film itself, as film_reel draws it, with the film whole in the
+     lit frame and its neighbours dimmed */
+  .fm-strip { position: absolute; background: linear-gradient(to right, #0d0906 0%, #1f1610 6%, #1a120c 94%, #0d0906 100%); }
+  .fm-strip.is-across { background: linear-gradient(to bottom, #0d0906 0%, #1f1610 6%, #1a120c 94%, #0d0906 100%); }
+  .fm-holes { position: absolute; top: 0; bottom: 0; width: 34px; background-repeat: repeat-y;
+              background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='76'><rect x='0' y='15' width='34' height='46' rx='9' fill='%23f3e6c8'/></svg>"); }
+  .fm-strip.is-across .fm-holes { top: auto; bottom: auto; left: 0; right: 0; width: auto; height: 34px; background-repeat: repeat-x;
+              background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='76' height='34'><rect x='15' y='0' width='46' height='34' rx='9' fill='%23f3e6c8'/></svg>"); }
+  .fm-gate { position: absolute; overflow: hidden; border-radius: 10px; background: #000; }
+  .fm-gate canvas { position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(0.42); }
   #words { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 </style>
 </head>
@@ -45,7 +55,13 @@
   const MIN_STRETCH_SPEED_SHARE = 0.4;     // a stretch never slows a clip under this share of its own speed
   const MAX_ENLARGE = 2;                   // page_kit MAX_FILL_SCALE: the most screen pixels one pixel of a photo is drawn over
   const MAX_CLIP_ENLARGE = 2.7;            // a clip's motion hides the softness a still shows: 720 lines of film fill a tall frame
-  const CLIP_END_MARGIN = 0.05;            // a clip's last usable second is this much before its file's end
+  // a clip shown as a film strip: the holes start at the side band a phone cuts (film_reel's own sizes)
+  const STRIP_HOLES_PX = {side: 120, inset: 22, edge: 78};  // the holes' distance from a tall frame's side, from the strip's edge, and the strip's edge beside a frame
+  const STRIP_ACROSS_SHARE = 0.72;         // in a wide frame the strip runs across, its film this share of the frame's height
+  const STRIP_GAP_PX = 26;                 // the dark line between two frames of the strip
+  const STRIP_REACH = 2;                   // frames drawn on each side of the lit one, so the roll never shows the strip's end
+  const STRIP_ROLL_SECONDS = 1.1;          // the strip rolls half a frame on as it comes in, then rests: the film plays on in its lit frame
+  const CLIP_END_MARGIN = 0.05;           // a clip's last usable second is this much before its file's end
   const WIDE_TAG_EDGE = {left: 96, top: 72};   // the tag's corner in a wide frame
   const TAG_GAP_PX = 14;                   // between the words that come in at one moment, one under the other
   const SAME_MOMENT_SECONDS = 0.3;         // words that start within this of each other come in together, so none takes the place of another
@@ -74,6 +90,53 @@
     Object.assign(place.style, {left: "0px", top: "0px", width: `${FRAME_W}px`, height: `${FRAME_H}px`});
     const placeW = FRAME_W;
     const placeH = FRAME_H;
+
+    // The film strip's sizes for a film of this shape (width by height): one frame of it, how far the next one stands, and the strip's width
+    const measureStrip = (shape) => {
+      const holesSide = STRIP_HOLES_PX.edge - STRIP_HOLES_PX.inset;
+      const across = isTall ? placeW - 2 * (STRIP_HOLES_PX.side + holesSide) : placeH * STRIP_ACROSS_SHARE;
+      const width = Math.round(isTall ? across : across * shape);
+      const height = Math.round(isTall ? across / shape : across);
+
+      return {width, height, pitch: (isTall ? height : width) + STRIP_GAP_PX, left: (placeW - width) / 2, top: (placeH - height) / 2};
+    };
+    // The strip in one layer: its dark film with the holes, the lit frame with the clip in the middle, and its dimmed neighbours, which show
+    // the same moment (two frames of a film stand 1/24 s apart)
+    const buildStrip = ({layer, media}, size) => {
+      const strip = document.createElement("div");
+      strip.className = isTall ? "fm-strip" : "fm-strip is-across";
+      const reach = STRIP_REACH * size.pitch + STRIP_GAP_PX;
+      const edge = STRIP_HOLES_PX.edge;
+      Object.assign(strip.style, isTall
+        ? {left: `${size.left - edge}px`, width: `${size.width + 2 * edge}px`, top: `${size.top - reach}px`, height: `${size.height + 2 * reach}px`}
+        : {top: `${size.top - edge}px`, height: `${size.height + 2 * edge}px`, left: `${size.left - reach}px`, width: `${size.width + 2 * reach}px`});
+      for (const side of isTall ? ["left", "right"] : ["top", "bottom"]) {
+        const holes = document.createElement("div");
+        holes.className = "fm-holes";
+        holes.style[side] = `${STRIP_HOLES_PX.inset}px`;
+        strip.appendChild(holes);
+      }
+      const canvasList = [];
+      for (let number = -STRIP_REACH; number <= STRIP_REACH; number += 1) {
+        const gate = document.createElement("div");
+        gate.className = "fm-gate";
+        const along = reach + number * size.pitch;
+        Object.assign(gate.style, {width: `${size.width}px`, height: `${size.height}px`,
+                                   left: `${isTall ? edge : along}px`, top: `${isTall ? along : edge}px`});
+        if (number === 0) {
+          gate.appendChild(media);
+        } else {
+          const canvas = document.createElement("canvas");
+          Object.assign(canvas, {width: size.width, height: size.height});
+          gate.appendChild(canvas);
+          canvasList.push(canvas);
+        }
+        strip.appendChild(gate);
+      }
+      layer.appendChild(strip);
+
+      return {element: strip, canvasList};
+    };
 
     // 2. Each item's layers: a clip has two (the same clip can cross over itself at a `cut`), a photo one. Each fills the place.
     const itemById = new Map();
@@ -112,12 +175,18 @@
         const crop = entry.item.crop || {x: 0, y: 0, width: 1, height: 1};
         const cropW = crop.width * entry.width;
         const cropH = crop.height * entry.height;
-        const scale = kit.findCoverScale(cropW, cropH, placeW, placeH, entry.item.src, MAX_CLIP_ENLARGE);
+        // as a film strip the part keeps its own shape and fills one frame of the strip; else it fills the place
+        entry.strip = entry.item.as === "film_strip" ? measureStrip(cropW / cropH) : null;
+        const {width: shownW, height: shownH} = entry.strip || {width: placeW, height: placeH};
+        const scale = kit.findCoverScale(cropW, cropH, shownW, shownH, entry.item.src, MAX_CLIP_ENLARGE);
         const middleX = (crop.x + crop.width / 2) * entry.width;
         const middleY = (crop.y + crop.height / 2) * entry.height;
         entry.layers.forEach((one, number) => {
+          if (entry.strip) {
+            one.strip = buildStrip(one, entry.strip);
+          }
           Object.assign(one.media.style, {width: `${entry.width * scale}px`, height: `${entry.height * scale}px`,
-                                          left: `${placeW / 2 - middleX * scale}px`, top: `${placeH / 2 - middleY * scale}px`});
+                                          left: `${shownW / 2 - middleX * scale}px`, top: `${shownH / 2 - middleY * scale}px`});
           // the tool cuts every clip to the place's shape on purpose: the layout check takes it as cropped
           kit.registerFilm(`clip:${entry.item.id}:${number + 1}`, one.media, true, null, true, false);
         });
@@ -415,7 +484,8 @@
 
     // 6. Drawing one moment: the shot on the screen, and the one before under it while this one comes in
     const drawShot = (shot, time, style) => {
-      const {layer, media} = shot.entry.layers[shot.layerNumber];
+      const {layer, media, strip} = shot.entry.layers[shot.layerNumber];
+      const size = shot.entry.strip;
       layer.style.display = "block";
       layer.style.opacity = String(style.opacity);
       layer.style.transform = style.transform;
@@ -425,11 +495,17 @@
       if (shot.entry.isClip) {
         second = clamp(secondAt(shot.entry, time, shot.clockUntil), 0, shot.entry.lastSecond);
         rect = {left: parseFloat(media.style.left), top: parseFloat(media.style.top), width: parseFloat(media.style.width), height: parseFloat(media.style.height)};
+        if (size) {
+          const rolled = -0.5 * size.pitch * (1 - smoothstep(progress(time, shot.start, shot.start + STRIP_ROLL_SECONDS)));
+          strip.element.style.transform = isTall ? `translateY(${rolled}px)` : `translateX(${rolled}px)`;
+          // the lit frame's own box on the screen stands for the film's
+          rect = {left: size.left + (isTall ? 0 : rolled), top: size.top + (isTall ? rolled : 0), width: size.width, height: size.height};
+        }
       } else {
         rect = photoCamera(shot, time);
         Object.assign(media.style, {left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px`});
       }
-      return {id: shot.entry.item.id, kind: shot.entry.item.kind, media, second, opacity: style.opacity, offsetX: style.offsetX || 0,
+      return {id: shot.entry.item.id, kind: shot.entry.item.kind, isStrip: Boolean(size), media, strip, second, opacity: style.opacity, offsetX: style.offsetX || 0,
               scale: style.scale || 1, rect, enlargement: shot.entry.isClip ? shot.entry.enlargement : rect.width / shot.entry.width};
     };
     const drawMoment = (time) => {
@@ -468,7 +544,7 @@
       }
       window.footageMixState = {time, shot: {id: shot.entry.item.id, kind: shot.entry.item.kind, start: shot.start, how: shot.how},
                                 tags: tagList,
-                                layers: layerList.map(({media, ...rest}) => rest), place: {left: 0, top: 0, width: placeW, height: placeH},
+                                layers: layerList.map(({media, strip, ...rest}) => rest), place: {left: 0, top: 0, width: placeW, height: placeH},
                                 frame: {width: FRAME_W, height: FRAME_H}};
       // each clip on the screen is moved to its own second before the frame is taken
       const seekList = layerList.filter((one) => one.second !== null).map(({media, second}) => {
@@ -479,7 +555,15 @@
         media.currentTime = second;
         return arrived;
       });
-      return seekList.length ? Promise.all(seekList) : undefined;
+      // a strip's dimmed frames show the picture its clip has reached, so they are drawn once the clip stands there
+      const stripList = layerList.filter((one) => one.isStrip);
+      return seekList.length ? Promise.all(seekList).then(() => { stripList.forEach(drawStripNeighbours); }) : undefined;
+    };
+    const drawStripNeighbours = ({media, strip}) => {
+      const [left, top, width, height] = ["left", "top", "width", "height"].map((side) => parseFloat(media.style[side]));
+      for (const canvas of strip.canvasList) {
+        canvas.getContext("2d").drawImage(media, left, top, width, height);
+      }
     };
     kit.onSeek(drawMoment);
     // the faces of the photo on the screen, for the check that no words lie on one; a photo still fading in counts from its half

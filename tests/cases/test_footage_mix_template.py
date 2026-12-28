@@ -302,6 +302,46 @@ def test_a_clip_of_720_lines_fills_a_tall_frame_defect():
     harness.check("648 lines of a clip are refused with the clip's own limit", "2.96 times" in error and "at most 2.7" in error, error[:300])
 
 
+SMALL_FILM_CROP = {"x": 0.3, "y": 0.3, "width": 0.25, "height": 1 / 3}   # 480 x 360 of the sample clip: an old film's size
+
+
+def test_a_film_of_360_lines_is_shown_whole_on_a_strip_tall_and_wide_defect():
+    # Defect: the only free film of a woman filmed in 1929 is 480 x 360, and no tool could show it silent under the narrator: this one
+    # refused it as too small to fill the screen. Fix: `as` film_strip shows it whole in the lit frame of a strip of film.
+    show_clip = [[{"action": "show", "targets": ["clip-a"]}]]
+    for frame_name, frame in (("tall", page_probe.TALL), ("wide", page_probe.WIDE)):
+        small_film = _with_item(0, crop=SMALL_FILM_CROP)[:1]
+        error = str(_read_page(spec=_build_spec(footage=small_film, animation_list=show_clip), seconds_list=[2], frame=frame).get("error", ""))
+        harness.check(f"{frame_name}: filling the screen with it is still refused", "at most 2.7" in error, error[:300])
+
+        strip_film = _with_item(0, crop=SMALL_FILM_CROP, **{"as": "film_strip"})[:1]
+        result = _read_page(spec=_build_spec(footage=strip_film, animation_list=show_clip), seconds_list=[2], frame=frame)
+        harness.check(f"{frame_name}: the page draws it on a strip", "value" in result, str(result.get("error"))[:600])
+        if "value" not in result:
+            continue
+        last = result["value"]["states"][-1]
+        layer, rect = last["layers"][0], last["layers"][0]["rect"]
+        harness.check(f"{frame_name}: the film is enlarged less than 2.7 times", layer["enlargement"] < 2.7, str(layer["enlargement"]))
+        harness.check(f"{frame_name}: the lit frame keeps the film's own shape", abs(rect["width"] / rect["height"] - 480 / 360) < 0.01, str(rect))
+        middle = (rect["left"] + rect["width"] / 2, rect["top"] + rect["height"] / 2)
+        harness.check(f"{frame_name}: it rests in the middle of the screen", abs(middle[0] - frame[0] / 2) < 1 and abs(middle[1] - frame[1] / 2) < 1, str(middle))
+
+
+def test_only_a_clip_is_shown_on_a_strip():
+    code_list = _find_codes(spec=_build_spec(footage=_with_item(1, **{"as": "film_strip"}), animation_list=[[{"action": "show", "targets": ["photo-b"]}]]),
+                            seconds_list=[3])
+    harness.check("a photo on a strip is refused", "FOOTAGE_FIELD" in code_list, str(code_list))
+
+
+def test_the_builds_scene_check_finds_nothing_on_a_strip():
+    strip_film = [*_with_item(0, crop=SMALL_FILM_CROP, **{"as": "film_strip"})[:1], BASE_FOOTAGE[1]]
+    timeline, report = _compile(spec=_build_spec(footage=strip_film, animation_list=MIX_ANIMATIONS[:2], texts=MIX_TEXTS), seconds_list=MIX_SECONDS[:2])
+    harness.check("the scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    findings = page_probe.find_scene_check_findings(timeline=placed, style=_build_look())
+    harness.check("the build's scene check finds nothing", findings == [], str([finding.as_dict() for finding in findings])[:900])
+
+
 def test_every_change_crosses_over_and_is_never_a_hard_cut():
     result = _read_page(spec=_build_spec(footage=BASE_FOOTAGE, animation_list=MIX_ANIMATIONS, texts=MIX_TEXTS), seconds_list=MIX_SECONDS)
     if "value" not in result:

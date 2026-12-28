@@ -340,7 +340,7 @@ def check_spotlight_photo(scene_data: dict,
     _check_photo_list(scene_data=scene_data, animation_index_list=animation_index_list, report=report, template="spotlight_photo")
 
 
-FOOTAGE_CLIP_ONLY_FIELDS = ("clip_start", "clip_end", "speed", "crop")
+FOOTAGE_CLIP_ONLY_FIELDS = ("clip_start", "clip_end", "speed", "crop", "as")
 FOOTAGE_PHOTO_ONLY_FIELDS = ("move", "x", "y", "boxes")
 FOOTAGE_CLIP_SUFFIX = ".mp4"
 FOOTAGE_SCREEN_ACTIONS = ("show", "insert", "cut", "stretch", "focus")
