@@ -37,6 +37,12 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Cyclist between fires](cyclist-between-fires.md) | A woman rides a heavy old bicycle up a vineyard hill before sunrise, and the small fires between the vines play the song | One More Stupid Hill |
 | [Party of the last runner](party-of-the-last-runner.md) | A very tall woman full of mud comes in last and has a party of her own, under strings of lamps that play the song | Last Place Party |
 | [Runner up the car park](runner-up-the-car-park.md) | A woman of fifty runs up through an empty car park in the rain, and the light tubes on its ten decks play the song | Bad Day Good Legs |
+| [Swimmer over the rows of lamps](swimmer-over-the-rows-of-lamps.md) | A strong swimmer is alone in an old swimming hall at night, and the lamps on the floor of the pool play the song | Quit Tomorrow |
+| [Grandmother under the cherry lanterns](grandmother-under-the-cherry-lanterns.md) | A woman of eighty-two outruns two young runners under blossoming cherry trees, whose paper lanterns play the song | Grandma Beat Me |
+| [Marcher in red boots](marcher-in-red-boots.md) | A heavy woman marches in red boots through a fishing village to the sea, and the lamps over the doors play the song | Small Steps Loud Shoes |
+| [Jumper on the ten metre tower](jumper-on-the-ten-metre-tower.md) | A thin man with knocking knees jumps from a diving tower all the same, over a pool whose lamps play the song | Scared and Doing It |
+| [Dancer in the palm house](dancer-in-the-palm-house.md) | A round man dances alone and badly in a glass palm house at night, and the lamps on its iron ribs play the song | Nobody Is Watching |
+| [Two runners in the quarry of fire](two-runners-in-the-quarry-of-fire.md) | A woman pulls a young man who has given up over a wall, and they run on together between bowls of fire that play the song | Borrow My Courage |
 | [Giant athlete before fire](giant-athlete-before-fire.md) | A giant hooded athlete who breathes before a wall of fire whose flames play the song, and whose eyes turn red on the drop | Ghost in the Gym |
 
 #### Fractal dive
