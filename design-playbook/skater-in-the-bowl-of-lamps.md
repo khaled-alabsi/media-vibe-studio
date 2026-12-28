@@ -65,6 +65,12 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
   points at the camera, or away from it, and that both shoes stand on the one same board.
 - **A close picture that shows no feet leaves the board out.** Say that it is outside the picture, or it stands
   upright before her body.
+- **The light of a row ends in a hard wedge on the floor.** Give the bowl `curtain: 0.22` beside `isLanes: true`:
+  neighbouring sounds flow into each other, and the light ends softly.
+- **The bowl with its lamps off has another colour than the lit one.** Make it from the lit photo when you pack the
+  pictures (`"dark_from": {"bowl-dark": "bowl-lights"}`), and both floors match.
+- **Lamps behind her and the morning sky burn out to white.** Set `glow: 0.26` and `glowFrom: 0.9` for the film, and
+  `light` between 0.74 and 0.8 with `lamp: 0` for the scenes on her knees and at sunrise.
 
 ## Where its files are
 
