@@ -43,7 +43,8 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
    points of fire, and the road that climbs between the vines. Take the fires out of the hill's picture by a script
    (`fires_out`), and draw the road a second time with a black lid on every tin.
 2. **Let the hill climb with the song.** Its rows of fires burn upward from the deep sounds in the middle, the louder
-   the higher.
+   the higher. The rows fan out over the round hill, so give the shot the point where they would meet (`fan`), or
+   upright strips of light cut through them.
 3. **Let the road run away from us.** The pairs of fires beside it burn with the deep sounds near us and the high ones
    at the far end (`depth`).
 4. **Film the climb from the front, from behind and close at the legs,** standing on the pedals.

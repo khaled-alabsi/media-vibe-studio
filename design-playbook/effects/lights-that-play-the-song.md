@@ -116,6 +116,7 @@ aisle: {place: "aisle-dark", lit: "aisle-lights", seats: [0, 1, 1], depth: [0.85
 | `seats` | `[lowest row, highest row, shine]`, such as `[0.22, 0.78, 1]` | where the lights begin and end |
 | `curtain` | `0.3` | how softly each part of a sky ends upwards |
 | `depth` | `[nearest, farthest]`, such as `[0.85, 0.2]` | distance of the lights from the far point, times 1.78 to the side |
+| `fan` | `1.0`, the height of the point where the rows would meet, measured on the photo | each sound climbs its own rows up a hill |
 | `horizon`, `vanish` | measured on the photo | the point where the way ends |
 
 ## What to look out for
