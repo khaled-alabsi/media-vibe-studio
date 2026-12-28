@@ -733,6 +733,10 @@ you found: the scene, the old words, what was wrong, the new words.
     outbursts are the usual ones: join a short line to its neighbour, or word it anew, and have it spoken again.
   - A line heard as other words: listen, then word it anew. Never put "too", "to" or "for" right after a name: "Keanu too
     ethnic" is heard as "Keanu the second".
+  - Every question and its answer, also when the build says nothing of them: its check compares words only, never how they sound. Join
+    the two lines into one sound file and listen to the end of the question and the whole answer. An answer that rises like a question,
+    is shouted, or runs into the question is worded anew as a whole sentence and spoken again. When you cannot hear, measure both
+    lines (`librosa.pyin`, first and last half second): an answer whose pitch ends higher than it began is one.
   - "nothing new on screen": the scene plan gets a picture or a move in that stretch.
 - Every video of this concept has background music that fits the person, made new for it: in the spirit of the
   person's best-known work (for an actor, the feel of his best-known films or stage work), never a copy of that work's
@@ -1030,10 +1034,13 @@ it is not ... just throwing fact ... make sure that smooth transition between se
 research note for part 3 alone. No voice is made before it has passed the final words.
 
 **1. Listen.** Read one sentence at a time, everything after it covered. Write one row for each, `| <line> | <what a listener
-who never heard of this person now believes happened> | <what they ask now> |`. Never fill in what you know of the person, and
-never correct a row from a later sentence.
+who never heard of this person now believes happened> | <where the people are now, and the words that took them there> | <what they ask
+now> |`. Never fill in what you know of the person, and never correct a row from a later sentence. In the third cell quote words that say
+who went, where to and that they arrived. A sentence that only said who somebody is ("she led the first crew to the island"), or "she
+goes" without a place, takes nobody anywhere: write `still <the place before>`. When a later line speaks of a place where nobody has
+arrived, that is a `jump`, and the fault stands at the line where they should have left.
 
-**2. Ask five questions of every line**, from the spoken words before it alone. Each `no` is one fault:
+**2. Ask six questions of every line**, from the spoken words before it alone. Each `no` is one fault:
 
 - `thrown fact`: does the story need this line? Take it out, or swap it with its neighbour: when nothing breaks, it is thrown in.
   Three lines in a row that each only add what happened next are thrown in too, however true. A detail that lets you see a moment, or
@@ -1049,6 +1056,8 @@ never correct a row from a later sentence.
 - `hidden context`: did you understand it from the words heard so far alone? It fails when you needed a later sentence, the
   title, a fact you happen to know, or a guess at what "it", "this" or "they" means, and when it says what a story meant before
   that story was told ("had to learn to laugh").
+- `broken piece`: is every sentence whole when you say it aloud alone, with who and what in it? Take each question and its answer first: an
+  answer such as "Now, yes." or "Never." fails, also when you understood it, since the voice speaks it like a question or a shout.
 
 A thing you would only like to know more about is no fault. Leave the detail out and read on: when the next lines still make sense and
 you believe the right thing, the story may leave it open. ❌ "He caught a cold on the ship" · fault: how did he catch it? ✅ "The judge

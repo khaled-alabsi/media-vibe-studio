@@ -50,6 +50,10 @@ sounds like the series' themes.
 - A viewer may know only the films, or no Star Trek at all: say what a Klingon, the Borg, an android or the holodeck is
   in a few words the first time.
 - Name a bond the way the story shows it ("the man he trusts with his ship"), never as a label alone.
+- Say each time the captain leaves the ship: who goes along, to which planet or station, and that they are there. ❌ "On the planet, he
+  refuses." ✅ "Picard and two officers beam down to a planet at war. There he refuses."
+- Answer the video's own question in a whole sentence. ❌ "Is his distance a weakness? Sometimes, yes." ✅ "We think his distance is a
+  weakness when a friend needs him."
 - Say which acts are ordered by Starfleet, an admiral or a judge, and which are the character's own. ❌ "Picard's
   first officer speaks against Data in court." ✅ "The judge makes Picard's first officer speak against Data in court."
 
@@ -64,7 +68,8 @@ sounds like the series' themes.
 - Draw every scene on board: pale curved walls and a window full of stars, in bright pencil and watercolour. ❌ Picard's card game at a
   living room table.
 - Picard keeps one look in every drawing: a slim, upright man of about fifty-five, bald with a narrow ring of short grey hair, in a plain
-  dark blue jacket. The children in the lift keep
+  dark blue jacket. The jacket is our own, since the series' uniform is an invented one: keep its colour, collar and cut the same in every
+  drawing, and look up where each moment happens and who holds what before you draw it. The children in the lift keep
   their number, ages, hair and clothes from one drawing to the next.
 
 ## Scene review

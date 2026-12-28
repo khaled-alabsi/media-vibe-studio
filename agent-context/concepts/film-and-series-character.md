@@ -229,8 +229,11 @@ picture out.
   criticism as hard as for praise: critics' episode reviews, interviews with writers and actors, long reader
   discussions. When the sources hold no criticism of this character, say so in the note; the video then leaves part 6
   out.
-- Write for each character of an event how old they are and how they look at that time of the story (hair, build, clothes), each with its
-  source: the drawings are made from these lines.
+- Write for each character of an event how old they are and how they look at that time of the story, one line for each part: the hair at the
+  neck, at the sides and on top; the build; every piece of clothing, with its colour, and the army, country or trade it belongs to. Look in
+  a transcript, the sale of the costume at an auction house, and the costume designer's interviews. The drawings are made from these lines.
+- For every moment that may be drawn, copy what a transcript says of it: inside or outside, day or night, who stands where, who holds or
+  wears each thing. ❌ "The boy touches the gun." ✅ "At night, in a room, he sits beside the man, reaches over the cigarettes and pulls the gun out."
 - Write for each act of the character who decided it: the character, or somebody who gave the order, and what the character knew of it.
 - Take what happens in an episode from a source that tells it, never from memory.
 - A character of several versions has one research note, with the events under each version's own heading.
@@ -281,6 +284,10 @@ take the place of its rules on the person's life and works:
   - `DISCUSSION LINES: 7, 10-12`, the number of every line that analyses or weighs ("The video discusses the character"), at least a third of
     all lines together with the next ones, and none of them a story line;
   - `CRITICISM LINES: 21-25`, the lines that give the criticism and our answer to it, or `none` when the note holds no criticism.
+- Under each scene but the last write where its people are, one line for each place: `WHERE: <the place> · "<words>"`, the words copied from
+  this scene that say who goes there and that they arrive. A scene that stays where the one before ended needs the place alone, and one
+  that shows nobody in a place says `WHERE: nowhere`. When you cannot copy such words, the trip is missing from the script: write it as a
+  story line, and pay for it with another one. Words of the introduction that only say who the character is are no trip.
 - Before each story line, say or make clear which side of the character it shows. After it, say what it tells us about them.
 - Say whose decision an act was, above all one people could hold against the character. What the character was ordered to do is told as an
   order, with who gave it; then say what the character made of it. ❌ "He takes a bomb along." ✅ "The general orders him to take a bomb
@@ -400,12 +407,14 @@ Follow "Draw sketches" of the who-is concept and `agent-context/base/picture-pro
   invented ship under the real ship's name.
 - A character with no free picture is drawn, so they are never missing from their own video. Draw them seen from behind
   or so that no face shows, at the moment of the story, with the signs a viewer knows them by drawn in your own design
-  (a captain alone at a window of stars), never the work's uniform, ship, emblem, creature or make-up, and never the
-  actor's face.
+  (a captain alone at a window of stars), never a uniform the work invented, its ship, emblem, creature or make-up, and never the
+  actor's face. The uniform of a real army is drawn as that army wore it, without the work's patches: a soldier of the American Air
+  Force is one at a glance.
 - A thing drawn more than once (a bomb, a weapon, a ship) gets one written look, copied into every prompt that draws it,
   and its drawings are laid side by side before the critics see them (constitution rule 40).
 - Every person of the story you draw gets a written look too, as the protocol's part 4 says, before the first prompt: write it into the
-  project's `drawnCast` from the note's lines, and `cast` into every drawing. The build refuses a drawing without them.
+  project's `drawnCast` from the note's lines, with the source of each part, and `cast` and `told` into every drawing. The build refuses a
+  drawing without them.
 - A drawing never follows a shot of the work.
 - Ask its picture critic the protocol's third question too: does it show a design a viewer would know as the work's
   own? When yes, draw again.
@@ -421,5 +430,6 @@ Follow "Scene review" of the who-is concept, without its checks on a death, a ye
 "Design" says, is none), a thing the series is known by that a viewer does not recognise, an invented ship or
 thing under the name of the real one while a free photo of the real one passed the copyright review, a drawing in another look than
 `pencil-watercolour`, a drawing that is dark all over or whose place a viewer cannot name, one thing (a bomb, a weapon, a ship) or one person drawn in two looks, a person or a hand of another age than the story's, a
-pose nobody would take there (lay all drawings of each person side by side, at full size), no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
+pose nobody would take there (lay all drawings of each person side by side, at full size), a soldier a viewer takes for another country's, a
+haircut that differs between two drawings of one time of the story, a thing in another place or hand than the transcript has it, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
 on screen.

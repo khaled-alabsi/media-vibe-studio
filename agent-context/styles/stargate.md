@@ -101,6 +101,11 @@ nothing else.
 - A viewer may know no Stargate at all: say in a few words what the gate, a Goa'uld, a Jaffa, a Wraith or the Destiny
   is, the first time each is named.
 - Name a bond the way the story shows it ("the man who taught him to fight"), never as a label alone.
+- Tell the first trip through the gate as a step of the story: the team steps into the ring on Earth and comes out on another planet. ❌ "He
+  goes, and gives orders, never reasons.", with "that planet" four lines later. ✅ "He leads his team through the ring. They come out on a
+  desert planet."
+- Answer the video's own question in a whole sentence. ❌ "So is he brave? Now, yes." ✅ "So is he brave? We think so, since now he has a
+  boy to lose."
 - The people of this franchise act under orders: say which acts are ordered. ❌ "Without telling his team, he takes a nuclear bomb through
   the ring." ✅ "He has an order his team does not know: at any sign of danger, set off a nuclear bomb at the ring." The owner: "the bomb
   was not [O'Neil's] [decision], he [has] been asked to."
@@ -115,9 +120,15 @@ nothing else.
   watercolour. ❌ Black dunes under a black sky.
 - A nuclear bomb is the same bomb in each drawing, and carries the correct black and yellow warning sign: ask the model for a plain yellow
   disc and lay the sign on it yourself, since a picture model draws it wrong.
-- Jack O'Neil of the film has two looks: long hair at home, while he mourns his son, and a flat-top, shaved, from the base on. Skaara is a
-  teenager of about thirteen, in one tunic and with one head of hair in every drawing. The owner: "the boy i think is like 13 years old, he
-  look different in each image", and of the hand that reaches for the gun: "show baby hand".
+- Jack O'Neil of the film has two looks. At home, while he mourns his son: long hair. From the base on he is a colonel of the United States
+  Air Force: neck and sides shaved, a flat-top of light brown hair; the moss green field uniform with trousers bloused into black
+  boots, a black beret, a black mesh vest with pouches, a belt with a gun holster, black fingerless gloves. His men wear the same.
+  Leave off the film's patches. The owner, of a belted green coat with shoulder straps: "It look like uh one from the Red Army", and "the
+  hair of [O'Neil], it keeps changing".
+- Skaara reaches for the gun O'Neil has on him: at night, in a room of the city, he sits beside him and pulls it out. The owner, of a pistol on
+  a stone in the sun: "the gun was in the pocket of [O'Neil], not [laid] on a stone".
+- Skaara is a teenager of about thirteen, in one tunic of one colour and with one head of hair in every drawing. The owner: "the boy i think
+  is like 13 years old, he look different in each image", and of the hand that reaches for the gun: "show baby hand".
 
 ## Scene review
 

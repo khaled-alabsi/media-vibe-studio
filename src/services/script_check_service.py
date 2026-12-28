@@ -1,10 +1,11 @@
 """What a program can count in a finished script, before anybody reads it: its thread, peak, choice, turns and open ends, each
-line's source and link, the spoken reason of each cause, a scene that opens with a jump, a contrast no word says, sentences too long
+line's source and link, the spoken reason of each cause, a question answered with a broken piece, a place nobody is said to reach, a scene that opens with a jump, a contrast no word says, sentences too long
 for one breath, two in a row that open on a time, three in a row that only go on, too many events, and the length of the whole
 narration."""
 
 from __future__ import annotations
 
+import itertools
 import re
 
 from services import script_validation_service
@@ -13,6 +14,8 @@ SCENE_HEADING = re.compile(r"^## (Scene \d+.*)$")
 THREAD_LINE = re.compile(r"^THREAD:\s*(\S.*)$")
 TURN_LINE = re.compile(r"^TURN:\s*(\S.*)$")
 OPEN_LINE = re.compile(r"^LEFT OPEN:\s*\S")
+WHERE_LINE = re.compile(r'^WHERE:\s*(?P<name>[^·]*[^·\s])(?:\s*·\s*"(?P<words>[^"]+)")?\s*$')   # `WHERE: the island · "the boat lands"`
+NOWHERE = "nowhere"                                          # a scene that shows nobody in a place
 PEAK_LINE = re.compile(r"^PEAK:\s*(\S+)")
 NEXT_PART_LINE = re.compile(r"^NEXT PART:\s*(\d+)")           # the story goes on: the last scene's last line says so, after its question
 # a character's script: `INTRODUCTION: work: "..." · actor: "..." · who: "..." · kind: "..."`, each part as spoken, and the numbers of its lines
@@ -43,7 +46,9 @@ CAPITAL_WORD = re.compile(r"\b[A-Z][a-z]+")
 SENTENCE_OPENERS = frozenset("A After An And As At Before Both But By For From He Her His In It Later Next No Of On Once One So Still That The Their "
                              "Then They This To Two Until When While With".split())   # capital letters that are no name
 NAME_BEFORE_TOO = re.compile(r"\b([A-Z][a-z]+) too\b")       # "Keanu too ethnic" was heard as "Keanu II ethnic", three times of three
-MAX_SENTENCE_WORDS = 15                                      # about 6 s of speech, the longest one picture is held
+BARE_ANSWER = re.compile(r"\b(?:yes|no)[.!]$", re.I)         # "But by now, yes."
+MIN_ANSWER_WORDS = 3                                         # "Now, yes." and "Never." are pieces, "We think so." is a sentence
+MAX_SENTENCE_WORDS = 15                                     # about 6 s of speech, the longest one picture is held
 WORDS_PER_SECOND = 2.2                                       # the whole narration, its pauses included
 SHORT_NARRATION_S = 170.0
 SPOKEN_WORDS_PER_SECOND = 2.73                               # speech alone, the median of 25 finished Shorts (2.53 to 2.91)
@@ -91,7 +96,7 @@ def _read_script(script_text: str) -> dict:
         if title := TITLE_LINE.match(line):
             script["person"] = title.group("person").strip()
         elif heading := SCENE_HEADING.match(line):
-            script["scenes"].append({"id": heading.group(1), "turn": "", "is_left_open": False, "animations": []})
+            script["scenes"].append({"id": heading.group(1), "turn": "", "is_left_open": False, "places": [], "animations": []})
         elif thread := THREAD_LINE.match(line):
             script["thread"] = thread.group(1)
         elif peak := PEAK_LINE.match(line):
@@ -108,6 +113,8 @@ def _read_script(script_text: str) -> dict:
             continue
         elif turn := TURN_LINE.match(line):
             script["scenes"][-1]["turn"] = turn.group(1)
+        elif where := WHERE_LINE.match(line):
+            script["scenes"][-1]["places"].append({"name": where.group("name"), "words": where.group("words") or ""})
         elif OPEN_LINE.match(line):
             script["scenes"][-1]["is_left_open"] = True
         elif spoken := SPOKEN_LINE.match(line):
@@ -291,6 +298,45 @@ def _find_character_faults(introduction: dict[str, str] | None,
     return fault_list + _find_discussion_faults(job_number_dict=known_job_dict, line_count=len(animation_list))
 
 
+def _find_place_faults(scene_list: list[dict]) -> list[str]:
+    """Give me each scene that does not say where its people are, and each place they reach without a spoken word that takes them there."""
+
+    fault_list = []
+    place_before = ""
+    for scene in scene_list[:-1]:                             # the last scene is the closing question
+        if not scene["places"]:
+            fault_list.append(f"{scene['id']} has no `WHERE:` line: write where its people are and the spoken words that bring them there "
+                              "(`WHERE: the island · \"the boat lands on the island\"`), or `WHERE: nowhere`")
+        for place in scene["places"]:
+            name, words = place["name"], place["words"]
+            if name == NOWHERE:
+                continue
+            is_spoken = any(words.casefold() in animation["words"].casefold() for animation in scene["animations"])
+            if not words and name.casefold() != place_before.casefold():
+                fault_list.append(f"{scene['id']} moves to {name!r}, and `WHERE:` quotes no words that bring its people there: say who goes, "
+                                  "where to, and that they arrive")
+            elif words and not is_spoken:
+                fault_list.append(f"{scene['id']}, `WHERE:` quotes {words!r}, which no line of this scene says: say who goes, where to, and that "
+                                  "they arrive")
+            place_before = name
+
+    return fault_list
+
+
+def _find_broken_answers(words: str,
+                         words_before: str,
+                         label: str) -> list[str]:
+    """Give me each answer to a question that is no whole sentence, in this line or right after the question the line before ends on."""
+
+    sentence_list = [SENTENCE_BREAK.split(words_before)[-1], *SENTENCE_BREAK.split(words)]
+    broken_list = [answer for question, answer in itertools.pairwise(sentence_list)
+                   if question.endswith("?") and not answer.startswith(QUOTE_MARKS)
+                   and (len(answer.split()) < MIN_ANSWER_WORDS or BARE_ANSWER.search(answer))]
+
+    return [f"{label} answers a question with {answer!r}, a broken piece the voice speaks badly: answer in a whole sentence that says who and "
+            "what" for answer in broken_list]
+
+
 def _find_scene_faults(scene_list: list[dict],
                        person: str) -> list[str]:
     """Give me what is wrong with the lines of each scene, and each scene that leaves nothing open for the next."""
@@ -303,6 +349,7 @@ def _find_scene_faults(scene_list: list[dict],
             label = f"{scene['id']}, line {number}"
             words = animation["words"]
             fault_list += _find_line_faults(words=words, source=animation["source"], label=label)
+            fault_list += _find_broken_answers(words=words, words_before=words_before, label=label)
             fault_list += _find_unnamed_marriages(words=words, person=person, label=label)
             fault_list += _find_reason_faults(animation=animation, words_before=words_before, label=label)
             fault_list += _find_link_faults(animation=animation, is_scene_start=number == 1, label=label)
@@ -364,6 +411,7 @@ def find_script_faults(script_text: str,
         fault_list += _find_character_faults(introduction=script["introduction"],
                                              job_number_dict=script["job_numbers"],
                                              animation_list=[animation for scene in scene_list for animation in scene["animations"]])
+        fault_list += _find_place_faults(scene_list)
     event_id_set = {event_id for scene in scene_list for animation in scene["animations"] for event_id in EVENT_ID.findall(animation["source"])}
     if narration_seconds == SHORT_NARRATION_S and len(event_id_set) > MAX_SHORT_EVENTS:
         fault_list.append(f"the script tells {len(event_id_set)} events in {line_count} lines, more than the {MAX_SHORT_EVENTS} a Short has "

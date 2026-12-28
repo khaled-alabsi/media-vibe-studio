@@ -139,8 +139,15 @@ You have no tools. Everything you need is in the message.
   never "two producers" or "a friend"; search for the name when your sources lack it. A work, a role, a prize or a group you name gets a few words on what it is or what it is about, the first
   time it is named. When your sources hold no such detail, search for it; when none is found and the event means
   nothing without it, leave the event out. Fewer events told whole beat many told bare.
-- **A question and its answer are separate animations.** End the animation on the question; the voice pauses longer after a
-  question, and the answer starts the next animation.
+- **A question and its answer are separate animations, and the answer is a whole sentence.** End the animation on the question; the
+  voice pauses longer after a question, and the answer starts the next animation. Say in the answer who and what, so that somebody
+  who missed the question still understands it: the voice speaks a piece of two or three words as a question or a shout. ❌ "So is she
+  brave? Now, yes." ✅ "So is she brave? We think she became brave that night, because now she had somebody to lose."
+- **Tell every trip as a step of the story: who goes, where to, and that they arrive.** The listener is only where your words took them.
+  "She goes" without the place is no trip, and neither is a place named earlier to say who somebody is. ❌ "Captain Ann led the first crew
+  to the island. [...] She goes, and gives orders. [...] But one person reaches her: a boy on that island." ✅ "Ann and her crew sail
+  through the storm, and land on an island nobody knows. There she gives orders, and never reasons." The owner, of such a script: "I
+  didn't hear that [he] went to a planet with a team. The planet just was part of the story."
 - **Give the animation a `hold` of about 1 second when its picture lands what the viewer must read.** A figure, a verdict,
   the picture of a new term or the answer to a question is on the screen the moment the voice ends, and the next animation's
   picture takes over after the animation's pause: a `hold` keeps the landing quiet for a second more. *Example:* "So the

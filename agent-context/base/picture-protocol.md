@@ -43,7 +43,11 @@ a look asked of the model and made again by the tool comes out twice, and right 
 
 Draw only from the third pass, and keep all three. The owner: "I want the prompt ... to be enhanced in three passes."
 
-1. **The moment.** From the sentence and the research: the thing and how it looks at a glance in the first sentence,
+1. **The moment.** Copy the source's own words on this very moment first: where it happens (inside or outside, day or night), who is
+   there, who holds or wears what, and where each thing is before somebody reaches for it. Search for them when the research note only
+   names the moment ("the boy touches the gun"), and write `not told, searched <where>` for what no source says. Never make up a place
+   for a thing: ❌ a gun lying on a rock in the sun, when the source has the boy pull it out beside the man, in a room at night. Then
+   write, from the sentence and these words: the thing and how it looks at a glance in the first sentence,
    under 20 words (some picture models read only the first 60 words), then each part a viewer will see: shape,
    material, colours, how many of each thing, where each stands from the front to the back, the angle, the light. Name
    nothing that is not part of the picture: a picture model draws every noun it reads, so "a hand would reach halfway
@@ -97,7 +101,18 @@ given to the model as a reference, and no prompt asks for a known shot of a film
 
 **A person of the story who is no real person (a character of a film, a book or a legend) gets one written look before the first
 prompt.** Read in the research how they look and how old they are, and write four parts, a few words each: age, hair, build,
-clothes. When the story changes them (long hair at home, cut short in the army), write one look for each time. Copy each part a picture shows into its prompt,
+clothes. Write beside each part the source's words that tell it. When none tells it, search for that part alone (a transcript, a
+costume sale, the costume designer's interviews, reviews), and only then write `not told, searched <where>` and choose something plain
+that says nothing false.
+
+- **Clothes say who somebody is.** Name the army, the country, the trade or the people, the year, and each piece a viewer knows them by,
+  on the head and over the chest and back too. ❌ "A green field jacket", drawn as the belted coat of another country's army. ✅ "The
+  moss green field uniform of the United States Air Force of 1994, a black beret, a black mesh vest with pouches, black boots." A
+  real army's uniform is nobody's design: draw it as that army wore it, and leave out the work's own patches and emblems.
+- **Hair is written so that it can be drawn one way only**: the length at the neck, at the sides and on top, and the colour ("shaved at
+  the neck and sides, a flat brush of light brown on top"). "Short hair" is drawn another way each time.
+
+When the story changes them (long hair at home, cut short in the army), write one look for each time. Copy each part a picture shows into its prompt,
 word for word, the age always, also when only a hand or an arm is seen: a boy of about thirteen has a boy's hand, never a small
 child's. ❌ "A small child's hand" for a thirteen-year-old, and a boy with other hair, another build and another tunic in each
 picture. The owner: "he look different in each image", and of a man on a bed: "dont look like [him], no one sit like this".
@@ -183,7 +198,8 @@ listed.
    without its prompt, and says what the picture shows and what a viewer would call it in a few words. Compare that
    name with the sentence's moment yourself: keep the picture only when the critic named the moment, the role or the
    time without being told ("a starship captain on his bridge"), and nothing in it reads as a religion, a culture, a
-   country or a time the person did not have.
+   country or a time the person did not have. For anybody in uniform or in the clothes of a trade it also says which country's army or
+   which trade a viewer takes them for, and by which piece. Another country than the story's fails the picture.
 2. **Judge it against its prompt.** The owner: "the critical agent should see the prompt that used to generate the
    images and see if the image are good enough for the prompt." A fresh critic gets the picture, the prompt it was
    drawn from, the reference photo when the picture shows a real person, and the look sentence. It goes through the
@@ -197,12 +213,16 @@ listed.
      two arms run into each other as one shape. Say how old each person and each hand looks, and whether a person would sit, stand or
      hold the thing like that in that place: a pose nobody takes fails;
    - `story`: does it show the very thing the sentence names, judged against the whole story (a sentence on plastic
-     surgery shows a surgeon marking a face, never a man beside an empty bed);
+     surgery shows a surgeon marking a face, never a man beside an empty bed)? This critic gets the source's words on the moment too, and
+     writes one row for each thing they name: what they say of its place and its holder, and what the picture shows. One row that differs
+     fails the picture, however well it carries the mood;
    - `people`: is every real person seen from behind and whole, and does the video's person match the reference
      photo's hair, head, height and build. A character is compared with their written look (part 4), part by part, the age first.
 4. **One critic sees all pictures of a person side by side**, once the last one is drawn, and is told only that they should show the same
-   person. It says of each picture how old the person looks, their hair, build and clothes, and whether a stranger would take them all for
-   one. Each picture that shows somebody else is drawn again.
+   person. It writes one row for each picture: how old the person looks, the hair at the neck, at the sides and on top with its colour, the
+   build, and each piece of clothing with its colour and cut (collar, belt, shoulder straps, trousers, boots). Then it reads each column down
+   and lists every cell that differs from the others, the small ones too, and never says that a difference is too small to matter. Each
+   picture it lists is drawn again, until the list is empty. ❌ "All ten: yes. The hair is flat in three, but softer in the others."
 
 **A critic's own words decide, never its "passed".** When a critic writes that a hand is "younger than" the person, that the hair is
 "darker than asked" or that somebody sits "rather than" as the prompt says, the picture has failed, however well it carries the mood.
@@ -269,8 +289,9 @@ that show, or `[]` for nobody of the story:
 
 ```json
 "drawnCast": {"<name>": {"look": {"age": "about thirteen years old", "hair": "short curly dark hair", "build": "thin", "clothes": "a plain rough tunic"},
-                         "source": "<the line of the research note that says so>",
-                         "side_by_side": {"critic_saw": "<its words>", "same_person": true}}}
+                         "source": {"age": "<the source's words>", "hair": "<...>", "build": "not told, searched <where>", "clothes": "<...>"},
+                         "side_by_side": {"critic_saw": "<its rows>", "same_person": true, "differences": []}}}
+"told": "<the source's words on this moment: where, who holds what, where each thing is>"
 "cast": [{"who": "<name>", "seen": ["age", "build", "clothes"]}]
 ```
 
@@ -283,4 +304,5 @@ where they failed; the build takes it as accepted.
 The build refuses a drawn picture with no accepted review, fewer than three prompt passes, a self-check question
 missing or failed, a check missing or failed, or a real person drawn with no real photo as the reference. In a video about a character
 (the design setting `drawn_cast_named`) it also refuses a drawing without its `cast`, a prompt that lacks a seen part of the written look,
-and a person in two drawings whom no critic saw side by side.
+a part of a look with no source, a moment with no `told`, a person in two drawings whom no critic saw side by side, and one whose
+`differences` are not empty.

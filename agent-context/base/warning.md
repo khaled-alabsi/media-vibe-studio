@@ -52,6 +52,10 @@ when it is relevant to your work. The constitution's opening says what this file
   a leg folded up", "short hair darker than asked" all stood in reviews marked as passed, and the owner sent back three drawings for them.
   The maker had answered "no real person" for each character of the story, so nobody compared them with the research, which held their age and
   hair. Read the critics' words, never their mark, and lay all drawings of one person side by side.
+- The research names a moment and a job ("he touches the gun", "a colonel"), and the maker fills in the rest from nothing: a gun on a rock, a
+  belted green coat. Each critic compares the drawing with the maker's own words, so all pass, and the owner, who knows the film, sees
+  another army's coat, a gun in the wrong place and a haircut that changes. It came right after his first remarks on the same drawings. Search the
+  clothes, the hair and the place of each thing before the first prompt, and give the critics the source's words, never yours alone.
 - A drawing look chosen from its name ("dramatic charcoal") and from single pictures gives a whole video a mood nobody asked for: two
   videos that inform and praise were drawn in black charcoal, and a first viewer called them dark and cynical. All of their drawings had to
   be drawn again. Before the first drawing of a new style, draw two of its moments in two or three looks, lay each beside a photo of
@@ -209,6 +213,10 @@ when it is relevant to your work. The constitution's opening says what this file
   of sentences". A Short now tells at most 12 events, no scene opens on a link that only goes on, and the voice waits for a hearing
   in which every line follows. The missing link often stands in the source and not in the note: the jailer who gave a singer his
   pills back had said why he had locked him up, and the note had dropped it.
+- A trip shortened to "He goes" to save words passed the listener, the rule checker and two rounds of the entertainment critic: a sentence of the
+  introduction had named the planet, so each reader supplied the journey. The same script answered its question with "Now, yes.", which reads
+  well and sounds broken, and the voice check compares words only. Read where the people are at each line, and listen to every question with
+  its answer.
 - A bare event slips through a script that was checked sentence by sentence: "he had dinner with twelve soldiers"
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write

@@ -232,6 +232,9 @@ CHARACTER_SCRIPT = SCRIPT.replace("PEAK: E2\n", f"PEAK: E2\n{CHARACTER_HEAD}").r
     '2. She is the only woman on the ropes. She never says that she is afraid. (E1) · goes_on: "Mara flies"\n3. But').replace(
     'contrast: "to fly"', 'contrast: "She is the only woman"').replace("\n4. \"He", "\n5. \"He").replace("\n3. So", "\n4. So").replace(
     "\n5. (after", "\n6. (after")
+CHARACTER_WHERE = 'WHERE: the circus · "a series about a flying circus"'
+CHARACTER_SCRIPT = CHARACTER_SCRIPT.replace("TURN: from a wish", f"{CHARACTER_WHERE}\nTURN: from a wish").replace(
+    "TURN: from a closed door, to", "WHERE: the circus\nTURN: from a closed door, to")
 
 
 def _find_character_faults(old: str = "",
@@ -291,6 +294,35 @@ def test_a_character_s_video_with_little_discussion_is_named_defect():
     _check_one_fault("a criticism in one line", _find_character_faults("CRITICISM LINES: none", "CRITICISM LINES: 6"), "1 line")
     fault_list = _find_character_faults("DISCUSSION LINES: 1, 6\nCRITICISM LINES: none", "DISCUSSION LINES: 6\nCRITICISM LINES: 1-4")
     harness.check("the criticism counts as discussion", fault_list == [], str(fault_list))
+
+
+def test_a_broken_piece_as_an_answer_is_named_defect():
+    # Defect: "So is he brave? Now, yes." passed every check, and the voice spoke the answer badly: "It was a question, then now".
+    # Fix: what follows a question is a whole sentence; one of two words, or one that ends on a bare yes or no, is named, also in the next line.
+    for answer in ("Now, yes.", "But by now, yes.", "Never.", "Then no."):
+        fault_list = _find_character_faults("She never says that she is afraid. (E1)", f"She never says that she is afraid. Is she brave? {answer} (E1)")
+        _check_one_fault(f"the answer {answer!r}", fault_list, "a broken piece")
+    whole_list = _find_character_faults("She never says that she is afraid. (E1)",
+                                        "She never says that she is afraid. Is she brave? We think she is. (E1)")
+    harness.check("a whole answer passes", whole_list == [], str(whole_list))
+    next_line_list = _find_character_faults("She never says that she is afraid. (E1) · goes_on: \"Mara flies\"\n3. But",
+                                            "She never says that she is afraid. Is she? (E1) · goes_on: \"Mara flies\"\n3. No. But")
+    _check_one_fault("a piece at the start of the next line", next_line_list, "a broken piece")
+
+
+def test_a_trip_nobody_tells_is_named_defect():
+    # Defect: a colonel "goes", and a later line speaks of "a boy on that planet"; no line said where he went or that he arrived: "I didn't
+    # hear that O'Neill went to a planet with a team".
+    # Fix: each scene of a character's script says on `WHERE:` lines where its people are and which of its words bring them there.
+    _check_one_fault("a scene with no place", _find_character_faults("WHERE: the circus\nTURN", "TURN"), "`WHERE:")
+    _check_one_fault("words nobody says", _find_character_faults(CHARACTER_WHERE, 'WHERE: the circus · "she arrives at the circus"'),
+                     "she arrives at the circus")
+    _check_one_fault("a new place with no words", _find_character_faults("WHERE: the circus\nTURN", "WHERE: another planet\nTURN"),
+                     "another planet")
+    nowhere_list = _find_character_faults(f"{CHARACTER_WHERE}\n", "WHERE: nowhere\n")
+    _check_one_fault("a place first reached with no words", nowhere_list, "the circus")
+    two_list = _find_character_faults("WHERE: the circus\nTURN", 'WHERE: the circus\nWHERE: the empty tent · "trained at night"\nTURN')
+    harness.check("a scene may hold two places", two_list == [], str(two_list))
 
 
 def test_a_short_that_leaves_its_time_unused_is_named_defect():

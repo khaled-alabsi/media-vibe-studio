@@ -8,7 +8,9 @@ from services import drawn_cast_service
 from services import studio_project_service
 
 BOY_LOOK = {"age": "about thirteen years old", "hair": "short curly dark hair", "build": "thin", "clothes": "a plain rough tunic"}
-BOY_HAND_PROMPT = "The hand of a boy about thirteen years old, thin, reaches from the sleeve of a plain rough tunic."
+BOY_SOURCE = {"age": "W2: \"the teenaged son of the chieftain\"", "hair": "not told, searched the transcript and two reviews",
+              "build": "not told, searched the transcript and two reviews", "clothes": "W5: \"a rough tunic\""}
+BOY_HAND_PROMPT ="The hand of a boy about thirteen years old, thin, reaches from the sleeve of a plain rough tunic."
 BOY_BACK_PROMPT = "A thin boy about thirteen years old with short curly dark hair, in a plain rough tunic, seen from behind."
 
 
@@ -18,7 +20,7 @@ def _make_picture(file_name: str,
                   person_answer: str = "the boy: his age, build and tunic are his") -> dict:
     """Give me a drawn picture as a project records it, with the boy in it."""
 
-    return {"file": file_name, "drawn": True, "prompt": prompt, "cast": [{"who": "the boy", "seen": seen_part_list}],
+    return {"file": file_name, "drawn": True, "prompt": prompt, "told": "E3: \"he reaches for it beside the man\"", "cast": [{"who": "the boy", "seen": seen_part_list}],
             "review": {"prompt_passes": ["first", "second", prompt],
                        "self_check": [{"question": "person", "answer": person_answer, "passed": True}]}}
 
@@ -27,8 +29,9 @@ def _make_project() -> dict:
     """Give me a series video that draws one boy twice, right in every part."""
 
     return {"concept": "film-and-series-character", "videoStyle": "stargate", "scenes": [],
-            "drawnCast": {"the boy": {"look": BOY_LOOK, "source": "W2: \"the teenaged son of the chieftain\"",
-                                      "side_by_side": {"critic_saw": "one thin boy of about thirteen in both", "same_person": True}}},
+            "drawnCast": {"the boy": {"look": BOY_LOOK, "source": dict(BOY_SOURCE),
+                                      "side_by_side": {"critic_saw": "one thin boy of about thirteen in both", "same_person": True,
+                                                       "differences": []}}},
             "pictures": [_make_picture("hand.png", BOY_HAND_PROMPT, ["age", "build", "clothes"]),
                          _make_picture("back.png", BOY_BACK_PROMPT, ["age", "hair", "build", "clothes"])]}
 
@@ -101,6 +104,36 @@ def test_a_look_written_with_no_source_or_a_part_left_out_is_refused():
     stranger["pictures"][0]["cast"][0]["who"] = "his sister"
     refusal_list = _list_refusals(stranger)
     harness.check("a person with no look is refused", any("'his sister', who has no look" in refusal for refusal in refusal_list), str(refusal_list))
+
+
+def test_a_soldier_dressed_from_no_source_is_refused_defect():
+    # Defect: a look had one source for all its parts, "the jacket is our own", and an American soldier was drawn in another army's coat.
+    # Fix: each part of a look names the source line that tells it, or where it was searched.
+    project = _make_project()
+    project["drawnCast"]["the boy"]["source"] = "W2: his age; hair and tunic are our own"
+    _check_one_refusal("one source for the whole look is refused", project, "source of each part")
+
+    project["drawnCast"]["the boy"]["source"] = {**BOY_SOURCE, "clothes": ""}
+    _check_one_refusal("a part with no source is refused", project, "clothes")
+
+
+def test_a_moment_drawn_from_no_source_is_refused_defect():
+    # Defect: a drawing showed a gun on a rock, and in the story the boy pulls it out beside the man: nobody had looked the moment up.
+    # Fix: a drawing with somebody of the story in it holds the source's own words on that moment.
+    project = _make_project()
+    del project["pictures"][0]["told"]
+    _check_one_refusal("a moment with no line of a source is refused", project, "`told`")
+
+
+def test_a_difference_the_critic_wrote_down_is_refused_defect():
+    # Defect: the critic wrote that the hair is "softer" in three pictures, answered that it is one person, and the build took them.
+    # Fix: every difference stands in a list of its own, and the build takes only an empty one.
+    project = _make_project()
+    project["drawnCast"]["the boy"]["side_by_side"]["differences"] = ["back.png: the hair is longer"]
+    _check_one_refusal("a written difference is refused", project, "the hair is longer")
+
+    del project["drawnCast"]["the boy"]["side_by_side"]["differences"]
+    _check_one_refusal("a missing list is refused", project, "`differences`")
 
 
 def test_the_build_asks_a_series_video_for_its_drawn_cast_and_no_other():

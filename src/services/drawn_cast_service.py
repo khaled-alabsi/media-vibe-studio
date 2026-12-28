@@ -5,7 +5,8 @@ from __future__ import annotations
 CAST_SETTING = "drawn_cast_named"                             # a concept's design setting: every drawing names the people in it
 CAST_KEY = "drawnCast"                                        # in a project: the look of each person its drawings show, by name
 SEEN_KEY = "cast"                                             # in a drawn picture: who is in it, and which parts of their look are seen
-LOOK_PARTS = ("age", "hair", "build", "clothes")
+TOLD_KEY = "told"                                             # in a drawn picture: the source's words on the moment it shows
+LOOK_PARTS =("age", "hair", "build", "clothes")
 NOBODY_ANSWERS = ("no real person", "no person")              # how a maker passed over the question whether the person is right
 
 
@@ -18,10 +19,35 @@ def _find_look_fault(name: str,
     if missing_part_list:
         return (f"the look of {name!r} in `{CAST_KEY}` says nothing of {', '.join(missing_part_list)}: write it from the research note, "
                 "in the words every prompt that draws them will use")
-    if not str(member.get("source") or "").strip():
+    source = member.get("source")
+    if not source:
         return f"the look of {name!r} in `{CAST_KEY}` has no `source`: name the line of the research note that says how they look"
+    if not isinstance(source, dict):
+        return (f"the look of {name!r} in `{CAST_KEY}` has one `source` for everything: write the source of each part "
+                f"({', '.join(LOOK_PARTS)}), the source's own words, or `not told, searched <where>`")
+    unsourced_part_list = [part for part in LOOK_PARTS if not str(source.get(part) or "").strip()]
+    if unsourced_part_list:
+        return (f"the look of {name!r} in `{CAST_KEY}` names no source for {', '.join(unsourced_part_list)}: write the source's own words, or "
+                "`not told, searched <where>`")
 
     return ""
+
+
+def _find_comparison_faults(name: str,
+                            member: dict,
+                            picture_count: int) -> list[str]:
+    """Give me why the pictures of the drawn person `name` may show somebody else in one of them, one sentence each."""
+
+    side_by_side = member.get("side_by_side") or {}
+    if side_by_side.get("same_person") is not True or not str(side_by_side.get("critic_saw") or "").strip():
+        return [f"{name!r} is drawn in {picture_count} pictures, and no fresh critic saw them side by side: write its words into "
+                "`side_by_side` (`critic_saw`, `same_person`, `differences`), and draw again each picture that shows somebody else"]
+    difference_list = side_by_side.get("differences")
+    if difference_list is None:
+        return [f"`side_by_side` of {name!r} has no `differences`: list every difference the critic wrote down between the pictures (hair, "
+                "clothes, build, age), or [] when it saw none"]
+
+    return [f"the critic saw a difference between the pictures of {name!r}: {difference}: draw that picture again" for difference in difference_list]
 
 
 def _list_picture_faults(picture: dict,
@@ -36,6 +62,9 @@ def _list_picture_faults(picture: dict,
     prompt = " ".join([str(picture.get("prompt") or ""), *[str(text) for text in (review.get("prompt_passes") or [])[-1:]]])   # what was drawn
     person_answer = next((str(line.get("answer") or "") for line in review.get("self_check") or [] if line.get("question") == "person"), "")
     fault_list = []
+    if picture[SEEN_KEY] and not str(picture.get(TOLD_KEY) or "").strip():
+        fault_list.append(f"the drawn picture {file_name!r} has no `{TOLD_KEY}`: write the source's own words on this moment (where it happens, "
+                          "who holds what, and where each thing is), or `not told, searched <where>`")
     for seen in picture[SEEN_KEY]:
         name = str(seen.get("who") or "")
         look = (cast.get(name) or {}).get("look")
@@ -73,9 +102,7 @@ def list_refusals(project: dict,
             picture_count_dict[name] = picture_count_dict.get(name, 0) + 1
 
     for name, count in picture_count_dict.items():
-        side_by_side = (cast.get(name) or {}).get("side_by_side") or {}
-        if name in cast and count > 1 and (side_by_side.get("same_person") is not True or not str(side_by_side.get("critic_saw") or "").strip()):
-            fault_list.append(f"{name!r} is drawn in {count} pictures, and no fresh critic saw them side by side: write its words into "
-                              f"`side_by_side` (`critic_saw`, `same_person`), and draw again each picture that shows somebody else")
+        if name in cast and count > 1:
+            fault_list += _find_comparison_faults(name=name, member=cast[name], picture_count=count)
 
     return [f"{fault} (picture-protocol.md, part 4)" for fault in fault_list]

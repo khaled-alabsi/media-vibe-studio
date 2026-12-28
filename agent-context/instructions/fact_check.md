@@ -116,6 +116,13 @@ tickets"). A small word of the paragraphs that the animation drops ("partly", "a
   "knew", and read the sentence alone: when a listener takes "that" for the start of what was told and it never comes
   ("She told a radio reporter that in nineteen ninety-nine."), it is an `unclear_step` and `major`, and the next sentence
   hangs on nothing. The `fix` names what was said: "She said these words to a radio reporter in nineteen ninety-nine."
+- **Check every answer to a question the voice asks.** Read the sentence after each question alone. When it is a piece ("Now, yes.",
+  "Never.", "Because of him.") and no whole sentence that says who and what, it is an `unclear_step` and `major`: the voice speaks it badly,
+  and a listener who missed the question gets nothing. The `fix` gives the whole sentence, with the reason.
+- **Follow the people from place to place.** Beside each animation write where its people are now, and the spoken words that took them
+  there. Words that only said who somebody is ("she led the first crew to the island") take nobody anywhere, and "she goes" without a
+  place does not either. When a later animation speaks of the new place ("a boy on that island") and you can quote no words that say who
+  went, where to and that they arrived, it is a `missing_step` and `major`; the `fix` gives that sentence, at the point where they leave.
 - **Check who acts in every sentence.** A thing or an animal that does what it cannot do ("a letter that had dated
   itself, by the ink in it") is an `unclear_step` and `major`: the listener asks what the thing did, and how. The `fix`
   says who or what really did it and what happened, one step per sentence, from the sources, with the "how" in a
