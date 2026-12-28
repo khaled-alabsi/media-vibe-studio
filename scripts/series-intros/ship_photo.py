@@ -46,7 +46,7 @@ KEPT_WIDTH = 2400
 
 # the flight: the ship passes close below the camera and flies away from it, towards the planet
 FROM_SECONDS, ARRIVED_SECONDS, END_SECONDS = 0.45, 1.75, 3.0
-PLACE_FROM, PLACE_TO, PLACE_END = (300, 2050), (560, 1255), (548, 1238)       # the ship's middle on the screen
+PLACE_FROM, PLACE_TO, PLACE_END = (300, 2050), (560, 1105), (548, 1088)       # the ship's middle: clear of the planet and the name
 WIDE_FROM, WIDE_TO, WIDE_END = 2500, 900, 868                                 # how wide the ship is, in px
 BANK_FROM, BANK_TO, BANK_END = -17.0, -5.0, -2.5                              # degrees, as a plane leans in a curve
 TURN_FROM, TURN_TO, TURN_END = -30.0, -9.0, 9.0                               # px the nearest part moves against the farthest

@@ -98,12 +98,13 @@
   };
 
   // ---------- the name: solid metal, rendered in 3D, written from left to right ----------
+  const NAME_SCALE = 0.84, NAME_TOP_Y = 190;                     // small enough that the ship flies free below it
   const drawName = (seconds, from, middleY, strength = 1) => {
     const share = ease((seconds - from) / 0.5);
     if (share <= 0 || strength <= 0) return;
     const edge = 40 + share * (W + 80);
     const words = makeCanvas();
-    words.context.drawImage(images.name, 0, 0, W, H);
+    drawGrown(words.context, images.name, NAME_SCALE, [W / 2, NAME_TOP_Y]);
     words.context.globalCompositeOperation = "destination-in";
     const wipe = words.context.createLinearGradient(edge - 160, 0, edge, 0);
     wipe.addColorStop(0, "#000");
@@ -185,7 +186,7 @@
     drawFlight(seconds, 1 - 0.55 * ease((seconds - 0.9) / 0.7));
     drawSaturn(seconds);
     drawShip(seconds);
-    drawName(seconds, 1.15, 520);
+    drawName(seconds, 1.15, 460);
   };
 
   // ---------- Stargate: a low flight over the sand to a door of light, and the name rises out of that light ----------
