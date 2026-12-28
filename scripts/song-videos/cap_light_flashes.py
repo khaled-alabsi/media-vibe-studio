@@ -2,6 +2,7 @@
 
 Usage: python3 cap_light_flashes.py <clip.mp4> <mended.mp4>
 In each flashing frame no spot may be brighter than the brightest spot near it in the calm frames before and after, so only the added light goes.
+A frame that is lighter as a whole gets the tones of the calm frames.
 Prints the frames it mended and the light of the mended clip. Look at the mended clip before you use it: a frame that is darker than its
 neighbours, or a street whose colours change all the time, stays as it is.
 """
@@ -63,10 +64,27 @@ def _build_cap(calm_frame: np.ndarray) -> np.ndarray:
     return np.minimum(cap, 255).astype(np.uint8)
 
 
-def cap_frame(frame: np.ndarray, neighbour_list: list[np.ndarray]) -> np.ndarray:
-    """Give me a flashing frame in which no spot is brighter than near it in each of the calm frames."""
+def _lower_tones(frame: np.ndarray, neighbour_list: list[np.ndarray]) -> np.ndarray:
+    """Give me the frame with its light, red, green and blue apart, brought down to as much light as the calm frames hold, and nothing in it made lighter."""
 
-    return np.minimum.reduce([frame, *[_build_cap(calm_frame=neighbour) for neighbour in neighbour_list]])
+    lowered = frame.copy()
+    tone_array = np.arange(256)
+    for channel in range(3):
+        share_below = np.cumsum(np.bincount(frame[..., channel].ravel(), minlength=256)) / frame[..., channel].size
+        calm_values = np.concatenate([neighbour[..., channel].ravel() for neighbour in neighbour_list])
+        calm_share_below = np.cumsum(np.bincount(calm_values, minlength=256)) / calm_values.size
+        calm_tone = np.searchsorted(calm_share_below, share_below - 1e-9)
+        lowered[..., channel] = np.minimum(calm_tone, tone_array).astype(np.uint8)[frame[..., channel]]
+
+    return lowered
+
+
+def cap_frame(frame: np.ndarray, neighbour_list: list[np.ndarray]) -> np.ndarray:
+    """Give me a flashing frame in which no spot is brighter than near it in each of the calm frames, and which holds no more light than they do."""
+
+    capped = np.minimum.reduce([frame, *[_build_cap(calm_frame=neighbour) for neighbour in neighbour_list]])
+
+    return _lower_tones(frame=capped, neighbour_list=neighbour_list)
 
 
 def _read_frames(clip_path: Path) -> np.ndarray:
