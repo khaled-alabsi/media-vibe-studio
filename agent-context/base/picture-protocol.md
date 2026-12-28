@@ -106,9 +106,11 @@ costume sale, the costume designer's interviews, reviews), and only then write `
 that says nothing false.
 
 - **Clothes say who somebody is.** Name the army, the country, the trade or the people, the year, and each piece a viewer knows them by,
-  on the head and over the chest and back too. ❌ "A green field jacket", drawn as the belted coat of another country's army. ✅ "The
-  moss green field uniform of the United States Air Force of 1994, a black beret, a black mesh vest with pouches, black boots." A
-  real army's uniform is nobody's design: draw it as that army wore it, and leave out the work's own patches and emblems.
+  on the head and over the chest and back too. ❌ "A green field jacket", drawn as the belted coat of another country's army. ✅ "An
+  American Air Force soldier: moss green field jacket and trousers, a black beret, a black mesh vest with pouches, black boots." A
+  soldier's plain clothes are nobody's design: draw the pieces the source lists, and leave out the work's own patches and emblems. Green
+  cloth, straps and boots alone say no country, so let one sign say it that shows from the side we see, such as the country's small flag on
+  the sleeve.
 - **Hair is written so that it can be drawn one way only**: the length at the neck, at the sides and on top, and the colour ("shaved at
   the neck and sides, a flat brush of light brown on top"). "Short hair" is drawn another way each time.
 
@@ -220,9 +222,10 @@ listed.
      photo's hair, head, height and build. A character is compared with their written look (part 4), part by part, the age first.
 4. **One critic sees all pictures of a person side by side**, once the last one is drawn, and is told only that they should show the same
    person. It writes one row for each picture: how old the person looks, the hair at the neck, at the sides and on top with its colour, the
-   build, and each piece of clothing with its colour and cut (collar, belt, shoulder straps, trousers, boots). Then it reads each column down
-   and lists every cell that differs from the others, the small ones too, and never says that a difference is too small to matter. Each
-   picture it lists is drawn again, until the list is empty. ❌ "All ten: yes. The hair is flat in three, but softer in the others."
+   build, and each piece of clothing with its colour. Then it reads each column down and lists every cell that differs in one of these: the
+   haircut, the hair's colour, the age, the build, which pieces are worn, and their colour. It never says that such a difference is too small
+   to matter, and it leaves out what only a magnifying glass shows (a seam, a cuff, a fold). Each picture it lists is drawn again, until the
+   list is empty. A cap, a helmet or a vest that the source gives them keeps a person the same from picture to picture: draw it. ❌ "All ten: yes. The hair is flat in three, but softer in the others."
 
 **A critic's own words decide, never its "passed".** When a critic writes that a hand is "younger than" the person, that the hair is
 "darker than asked" or that somebody sits "rather than" as the prompt says, the picture has failed, however well it carries the mood.

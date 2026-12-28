@@ -64,7 +64,8 @@ Must not have:
 - No franchise lettering or logo, no pyramid-shaped A, no poster layout.
 - No sound that imitates the series' gate, and none of its music.
 
-A person may stand before the ring as a small dark shape at a distance, with no uniform or weapon. A render of the gate
+A person may stand before the ring as a small dark shape at a distance, with no uniform or weapon. The team's arrival is shown so too: small
+shapes clear of the ring, on the sand of the other planet, never walking out of its light. A render of the gate
 goes back to the copyright review.
 
 ## Example and template
@@ -121,9 +122,10 @@ nothing else.
 - A nuclear bomb is the same bomb in each drawing, and carries the correct black and yellow warning sign: ask the model for a plain yellow
   disc and lay the sign on it yourself, since a picture model draws it wrong.
 - Jack O'Neil of the film has two looks. At home, while he mourns his son: long hair. From the base on he is a colonel of the United States
-  Air Force: neck and sides shaved, a flat-top of light brown hair; the moss green field uniform with trousers bloused into black
-  boots, a black beret, a black mesh vest with pouches, a belt with a gun holster, black fingerless gloves. His men wear the same.
-  Leave off the film's patches. The owner, of a belted green coat with shoulder straps: "It look like uh one from the Red Army", and "the
+  Air Force: neck and sides shaved, a flat-top of light brown hair; moss green field jacket and trousers, the trousers bloused into black
+  boots, a black beret, a black mesh vest with pouches, a belt with a gun holster, black fingerless gloves, and a small flag of the United
+  States on the right sleeve, our own sign, since green clothes and a beret alone were taken for a European army's. His men wear the
+  same. Leave off the film's patches. The owner, of a belted green coat with shoulder straps: "It look like uh one from the Red Army", and "the
   hair of [O'Neil], it keeps changing".
 - Skaara reaches for the gun O'Neil has on him: at night, in a room of the city, he sits beside him and pulls it out. The owner, of a pistol on
   a stone in the sun: "the gun was in the pocket of [O'Neil], not [laid] on a stone".

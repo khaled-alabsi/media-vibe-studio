@@ -408,8 +408,8 @@ Follow "Draw sketches" of the who-is concept and `agent-context/base/picture-pro
 - A character with no free picture is drawn, so they are never missing from their own video. Draw them seen from behind
   or so that no face shows, at the moment of the story, with the signs a viewer knows them by drawn in your own design
   (a captain alone at a window of stars), never a uniform the work invented, its ship, emblem, creature or make-up, and never the
-  actor's face. The uniform of a real army is drawn as that army wore it, without the work's patches: a soldier of the American Air
-  Force is one at a glance.
+  actor's face. The field clothes of a real army are drawn with the pieces the source lists, without the work's patches, and with one sign
+  of the country: an American soldier is one at a glance.
 - A thing drawn more than once (a bomb, a weapon, a ship) gets one written look, copied into every prompt that draws it,
   and its drawings are laid side by side before the critics see them (constitution rule 40).
 - Every person of the story you draw gets a written look too, as the protocol's part 4 says, before the first prompt: write it into the
