@@ -1,9 +1,11 @@
-"""A mark the video model drew on somebody's clothes is painted out while the camera moves, and a hand beside it stays."""
+"""A mark the video model drew on somebody's clothes is painted out while the camera moves, and a hand beside it stays; a dancer is cut out with clean edges."""
 
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 from support import harness
 
@@ -31,6 +33,36 @@ def test_a_mark_that_moves_with_the_camera_is_painted_out_in_every_frame():
     for number, frame in enumerate(cleaned):
         harness.check(f"frame {number} holds no mark", frame[90:110].max() < CLOTH + 10)
         harness.check(f"the hand in frame {number} is as it was filmed", np.array_equal(frame[0:40], frame_list[number][0:40]))
+
+
+def test_a_cut_out_dancer_keeps_no_grey_of_the_studio_at_the_edge():
+    # a dancer of 200 before a wall of 100: the dancer's edge is half wall, so it was filmed as 150
+    frame = np.full((40, 60, 3), 100, dtype=np.uint8)
+    frame[:, 20:40] = 200
+    frame[:, [19, 40]] = 150
+    mask = np.zeros((40, 60), dtype=np.uint8)
+    mask[:, 20:40] = 255
+    mask[:, [19, 40]] = 128
+    cut = pack_moving_scenes.cut_out_person(frame=frame, mask=mask)
+    harness.check("the mask says how solid each pixel is", np.array_equal(cut[..., 3], mask))
+    harness.check("the dancer's inside is as it was filmed", np.array_equal(cut[:, 20:40, :3], frame[:, 20:40]))
+    harness.check(f"the half solid edge has the dancer's own colour, it has {cut[20, 19, 0]}", abs(int(cut[20, 19, 0]) - 200) <= 3)
+    harness.check(f"no wall lies just outside the edge, it has {cut[20, 17, 0]}", abs(int(cut[20, 17, 0]) - 200) <= 3)
+
+
+def test_a_kept_part_of_a_clip_takes_the_masks_of_its_own_frames():
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        for number in range(6):
+            Image.fromarray(np.full((4, 4), number * 10, dtype=np.uint8)).save(folder / f"{number:04d}.png")
+        mask_list = pack_moving_scenes.read_masks(mask_folder=folder, first=2, count=3)
+        harness.check("frames 2, 3 and 4", [int(mask[0, 0]) for mask in mask_list] == [20, 30, 40])
+        try:
+            pack_moving_scenes.read_masks(mask_folder=folder, first=4, count=3)
+            message = ""
+        except SystemExit as stopped:
+            message = str(stopped)
+        harness.check(f"a missing mask is named, it says {message!r}", "0006.png" in message)
 
 
 def test_frames_before_and_after_the_path_stay_as_they_are():

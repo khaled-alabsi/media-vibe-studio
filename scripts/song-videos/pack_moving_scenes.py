@@ -13,6 +13,8 @@ half a window by its clean half. A scene's `darken` (a list of such boxes) names
 place that sink into darkness, softly at their edges: somebody the model put into an empty hall.
 `even_grass` ([top, bottom] in shares of the frame's height) gives the grass between the two heights one even colour from far to near, for a field on which
 the model left a patch with a hard edge; whoever runs before it keeps their own colours.
+`cut_out` (true) makes everything but the person see-through, by the masks in the folder `<id>-masks` beside the clip: one picture for each frame of the whole
+clip, 0000.png the first one, white where the person is. A dancer then stands on a stage the visualizer draws.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
   kit/<effect>-scenes.js               the number of frames, their speed and size, and how they lie in the sheets
@@ -43,6 +45,9 @@ GRASS_NEAR = (51, 72, 29)                                     # and of the near 
 GRASS_OVER_BLUE = 14                                          # so much more green than blue has grass (of 255): measured there, 24 to 50
 GRASS_OVER_RED = -9                                           # and so much more green than red: dull grass had -9 to 21, the red track -60 and skin less than -20
 GRASS_SMALLEST = 0.0015                                       # of the frame: a smaller green spot is no field
+SOLID_MASK = 242                                              # of 255: from here on a pixel is all person and shows no ground; to be read off Eva's first clip
+EDGE_REACHES = (2, 6, 18)                                     # pixels from which an edge pixel takes its colour, the nearest that hold some first
+EDGE_WEIGHT = 0.01                                            # so much of a solid person must lie within that reach
 GRASS_STREAK = 6                                              # how much lighter or darker (of 255) the grass's own streaks stay
 
 
@@ -201,6 +206,41 @@ def _even_grass(frame: np.ndarray,
     return np.clip(frame * (1 - cover) + (colour + streaks) * cover, 0, 255).astype(np.uint8)
 
 
+def read_masks(mask_folder: Path,
+               first: int,
+               count: int) -> list[np.ndarray]:
+    """Give me the masks of `count` frames of a clip from frame `first` on, white where the person is."""
+
+    mask_list = []
+    for number in range(first, first + count):
+        mask_path = mask_folder / f"{number:04d}.png"
+        if not mask_path.exists():
+            raise SystemExit(f"STOPPED: the mask {mask_path} is missing")
+        mask_list.append(np.asarray(Image.open(mask_path).convert("L")))
+
+    return mask_list
+
+
+def cut_out_person(frame: np.ndarray,
+                   mask: np.ndarray) -> np.ndarray:
+    """Give me the frame with everything but the person see-through, and none of the old ground's colour left at the person's edge."""
+
+    is_solid = (mask >= SOLID_MASK).astype(np.float32)
+    colour = np.zeros(frame.shape, dtype=np.float32)
+    is_found = np.zeros(mask.shape, dtype=bool)
+    # the nearest solid colours first; a strand of hair farther out takes them from farther away
+    for reach in EDGE_REACHES:
+        weight = cv2.GaussianBlur(src=is_solid, ksize=(0, 0), sigmaX=reach)
+        spread = cv2.GaussianBlur(src=frame * is_solid[..., None], ksize=(0, 0), sigmaX=reach)
+        is_new = (weight > EDGE_WEIGHT) & ~is_found
+        colour[is_new] = spread[is_new] / weight[is_new][:, None]
+        is_found |= is_new
+    colour[is_solid > 0] = frame[is_solid > 0]
+    colour = np.clip(np.rint(colour), 0, 255).astype(np.uint8)
+
+    return np.dstack([colour, mask])
+
+
 def _write_sheets(effect: str,
                   scene: dict,
                   folder: Path) -> dict:
@@ -223,14 +263,19 @@ def _write_sheets(effect: str,
     if scene.get("darken"):
         light = _build_darkness(box_list=scene["darken"], width=width, height=height)
         frame_list = [(frame * light).astype(np.uint8) for frame in frame_list]
+    if scene.get("cut_out"):
+        first = round(scene["keep"][0] * fps) if scene.get("keep") else 0
+        mask_list = read_masks(mask_folder=folder / f"{scene['id']}-masks", first=first, count=len(frame_list))
+        frame_list = [cut_out_person(frame=frame, mask=mask) for frame, mask in zip(frame_list, mask_list)]
     columns, rows = LARGEST_SHEET // width, LARGEST_SHEET // height
     sheets = -(-len(frame_list) // (columns * rows))
     for number in range(sheets):
-        sheet = np.zeros((rows * height, columns * width, 3), dtype=np.uint8)
+        sheet = np.zeros((rows * height, columns * width, frame_list[0].shape[2]), dtype=np.uint8)
         for place, frame in enumerate(frame_list[number * columns * rows:(number + 1) * columns * rows]):
             top, left = place // columns * height, place % columns * width
             sheet[top:top + height, left:left + width] = frame
-        Image.fromarray(sheet).save(VISUALIZER / f"assets/{effect}-{scene['id']}-{number}.webp", quality=QUALITY)
+        # exact: without it WebP throws away the colours under the see-through parts, and the edge gets dark
+        Image.fromarray(sheet).save(VISUALIZER / f"assets/{effect}-{scene['id']}-{number}.webp", quality=QUALITY, exact=True)
     print(f"packed {scene['id']}: {len(frame_list)} frames of {width} x {height} in {sheets} sheets", flush=True)
 
     return {"frames": len(frame_list), "fps": round(fps, 3), "columns": columns, "rows": rows, "sheets": sheets, "size": [width, height]}
