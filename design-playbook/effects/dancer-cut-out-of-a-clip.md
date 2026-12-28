@@ -29,7 +29,7 @@ A real-looking dancer stands in a 3D hall, dances on the beat of the song, and i
 A move is a part of a clip and the number of beats it lasts, here from `scenes/clapcrowd.js`:
 
 ```js
-groove: {clip: "eva-dances", from: 1.458, to: 2.125, beats: 2},
+groove: {clip: "eva-arms", from: 3.083, to: 3.875, beats: 2, foot: 0.084},
 kick: {clip: "eva-kicks", from: 3.5, to: 5.1, beats: 8, isBack: true, foot: 0.095},
 ```
 
@@ -80,7 +80,7 @@ One copy stands far behind the crowd, more than three times as tall as the other
 | --- | --- | --- |
 | `beats` of a move | 2 to 8 at 130 beats a minute | fewer beats make the same move faster |
 | `high` | 2.2 for a clip of the whole body, 1.5 for one that ends at the shins | how tall the clip's frame stands in the hall |
-| `foot` | 0.095 to 0.112, and -0.13 for the clip that ends at the shins | the share of the frame below the shoes, which puts them on the floor |
+| `foot` | 0.055 to 0.11, measured for each move, and -0.13 for the clip that ends at the shins | the share of the frame below the shoes, which puts them on the floor |
 | `late` in a trail | 0.13 to 0.35 beats from copy to copy | more of it spreads the trail wider |
 | Dancers at once | up to 46 | one picture still takes 3 to 9 thousandths of a second |
 
