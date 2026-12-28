@@ -1,0 +1,997 @@
+{
+ "name": "Helen Keller: a little island of joy",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "openingMeaning": "The opening has no design: the studio portrait of Helen Keller from about nineteen twenty, whose eyes look past us, fills the screen, and her own words on a brief love stand on the card under her face. The newspaper and the blank sheet come at the words that the newspapers were right (scene 7).",
+ "language": "en",
+ "style": "whiteboard",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "helen-keller-tender-island",
+ "thread": "A woman who thought no man could want her was asked to marry once, hid it, denied it, lost it, and kept the gladness of having been loved.",
+ "pictures": [
+  {
+   "file": "1920-portrait-tall.jpg",
+   "credit": "Helen Keller, about 1920: Los Angeles Times, photographer not named, public domain, https://commons.wikimedia.org/wiki/File:Helen_Keller_circa_1920_-_restored.jpg. Cut."
+  },
+  {
+   "file": "1929-newsreel.mp4",
+   "credit": "Helen Keller, 27 February 1929: from the newsreel \"How Helen Keller Learned To Talk\", Fox Movietone News, marked public domain, https://commons.wikimedia.org/wiki/File:How_Helen_Keller_Learned_To_Talk.webm. Shown without its sound."
+  },
+  {
+   "file": "1913-boat-clean.jpg",
+   "credit": "Helen Keller in a boat, 1913: photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Helen_Keller_in_1913. Cut."
+  },
+  {
+   "file": "1904-student-tall.jpg",
+   "credit": "Helen Keller in cap and gown, 1904: photographer not named, public domain, https://commons.wikimedia.org/wiki/Category:Helen_Keller_in_1904. Cut."
+  },
+  {
+   "file": "1903-with-bell-tall.jpg",
+   "credit": "Helen Keller and Alexander Graham Bell, printed in Popular Science Monthly, 1903: photographer not named, public domain, https://commons.wikimedia.org/wiki/File:PSM_V63_D084_Helen_keller_and_alexander_graham_bell.png. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1903-bell-alone.jpg",
+   "credit": "Alexander Graham Bell, from the photo with Helen Keller in Popular Science Monthly, 1903: photographer not named, public domain, https://commons.wikimedia.org/wiki/File:PSM_V63_D084_Helen_keller_and_alexander_graham_bell.png. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1912-statue-tall.jpg",
+   "credit": "Helen Keller touches a statue, 1912: photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Helen_Keller_in_1912. Cut."
+  },
+  {
+   "file": "1903-anne-clean.jpg",
+   "credit": "Anne Sullivan, printed in \"The Story of My Life\", 1903: photographer not named, public domain, https://commons.wikimedia.org/wiki/File:Page_13_crop_Helen_Keller_-_The_Story_of_My_Life.png. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1909-leaning-tall.jpg",
+   "credit": "Helen Keller and Anne Sullivan, 1909: photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Helen_Keller_in_1909. Cut."
+  },
+  {
+   "file": "1909-pines-right.jpg",
+   "credit": "Helen Keller under pines, about 1909: photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Helen_Keller,_1880-1968_LCCN2002706689.jpg. Cut."
+  },
+  {
+   "file": "1907-roses-clean.jpg",
+   "credit": "Helen Keller with roses at a fireplace, 1907: photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Helen_Keller_in_1907. Cut."
+  },
+  {
+   "file": "1912-flower-tall.jpg",
+   "credit": "Helen Keller with a flower, 1912: photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Helen_Keller_in_1912. Cut."
+  },
+  {
+   "file": "1913-rose-tall.jpg",
+   "credit": "Helen Keller with roses, 1913: Bain News Service, photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Mrs._Macy_%26_Helen_Keller_LCCN2014692084.jpg. Cut, lightened and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1916-to-peter-fagan-desk.jpg",
+   "credit": "Signed portrait of Helen Keller with her words to Peter Fagan, Wrentham, 6 November 1916: photographer not named, marked public domain, Internet Archive, https://archive.org/details/keller-fagan-1. Shown whole, on a drawn table."
+  },
+  {
+   "file": "1907-fence-tall.jpg",
+   "credit": "Helen Keller at a fence, 1907: photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Helen_Keller,_full-length_portrait,_standing_by_fence,_holding_palm(%3F)_leaves,_facing_right_LCCN90715107.jpg. Cut."
+  },
+  {
+   "file": "1907-tree-tall.jpg",
+   "credit": "Helen Keller at a tree, 1907: photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Helen_Keller_in_1907. Cut."
+  },
+  {
+   "file": "1914-door-reel.jpg",
+   "credit": "Helen Keller at a door, 1914: photo by the Gerhard Sisters, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Helen_Keller_in_1914. Cut."
+  },
+  {
+   "file": "1916-lowell-sun-reel.jpg",
+   "credit": "\"Report Helen Keller to wed\", The Lowell Sun, 18 November 1916, public domain, Internet Archive, https://archive.org/details/lowell-sun-1916-11-18. A part of the page on a drawn desk, its other lines dimmed."
+  },
+  {
+   "file": "1909-seated-tall.jpg",
+   "credit": "Helen Keller, seated, about 1909: photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Helen_Keller,_half-length_portrait,_seated,_right_profile_LCCN94515622.jpg. Cut."
+  },
+  {
+   "file": "1905-hat-tall.jpg",
+   "credit": "Helen Keller in a hat, about 1905: photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Helen_Keller,_bust_portrait_LCCN2016651808.jpg. Cut."
+  },
+  {
+   "file": "1914-alone-reel.jpg",
+   "credit": "Helen Keller at a table, 1914: photo by the Gerhard Sisters, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Helen_Keller_in_1914. Cut, lightened and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1913-portrait-clean.jpg",
+   "credit": "Helen Keller, about 1913: Bain News Service, photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Helen_Keller_LCCN2014692492.jpg. Cut."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "template": "transcript_quote",
+   "context": "The video's first seconds: a woman's words on a brief love come in on the card under her face, before anything is said about them.",
+   "turn": "from a love that was short, to one that stays",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:1920-portrait-tall.jpg",
+    "face": {
+     "x": 0.2679,
+     "y": 0.1798,
+     "w": 0.4037,
+     "h": 0.2748
+    },
+    "words": "The brief love will remain in my life, a little island of joy surrounded by dark waters."
+   },
+   "animations": [
+    {
+     "words": "\"The brief love will remain in my life, a little island of joy surrounded by dark waters.\"",
+     "mood": "neutral",
+     "hold": 1.2,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it",
+   "titleIsDefault": true,
+   "template": "footage_mix",
+   "context": "The words were just heard; now who wrote them, where and when, and which love they mean.",
+   "turn": "from an unknown voice, to a famous woman with a secret",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "footage": [
+     {
+      "id": "film",
+      "kind": "clip",
+      "src": "resource:1929-newsreel.mp4",
+      "as": "film_strip",
+      "clip_start": 0,
+      "clip_end": 6.2,
+      "speed": 0.8,
+      "crop": {
+       "x": 0.01,
+       "y": 0,
+       "width": 0.9,
+       "height": 1
+      }
+     },
+     {
+      "id": "boat",
+      "kind": "photo",
+      "src": "resource:1913-boat-clean.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Helen Keller",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Helen Keller, deaf and blind, published these words in her book of nineteen twenty-nine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The brief love"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "She meant her secret engagement, in the lonely autumn of nineteen sixteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boat"
+       ],
+       "at": 0.1,
+       "how": "slide"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-statue",
+   "title": "The statue",
+   "titleIsDefault": true,
+   "template": "spotlight_photo",
+   "context": "She was engaged in secret; what she had thought about marriage before that.",
+   "turn": "from a young woman who rules marriage out, to a friend who does not",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "light": "spot",
+    "photos": [
+     {
+      "src": "resource:1904-student-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1903-with-bell-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1912-statue-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1903-bell-alone.jpg",
+      "from_animation": 4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Helen had not expected to marry.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "her secret engagement"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      }
+     ]
+    },
+    {
+     "words": "About nineteen oh one, on a houseboat, she told the inventor Alexander Graham Bell why.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "had not expected to marry"
+     },
+     "events": []
+    },
+    {
+     "words": "\"I can't imagine a man wanting to marry me. I should think it would seem like marrying a statue.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she told the inventor Alexander Graham Bell why"
+     },
+     "events": []
+    },
+    {
+     "words": "Bell said she might be lonely one day. If a good man asked, nobody should stop her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "like marrying a statue"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s04-evening",
+   "title": "The evening",
+   "titleIsDefault": true,
+   "template": "footage_mix",
+   "context": "Bell had said that she might be lonely one day; now that time comes, in the autumn of her engagement.",
+   "turn": "from alone, to loved",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "footage": [
+     {
+      "id": "anne",
+      "kind": "photo",
+      "src": "resource:1903-anne-clean.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     },
+     {
+      "id": "both",
+      "kind": "photo",
+      "src": "resource:1909-leaning-tall.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.35
+     },
+     {
+      "id": "alone",
+      "kind": "photo",
+      "src": "resource:1909-pines-right.jpg",
+      "move": "push_in",
+      "x": 0.3,
+      "y": 0.75
+     },
+     {
+      "id": "reaches",
+      "kind": "photo",
+      "src": "resource:1907-roses-clean.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.3
+     },
+     {
+      "id": "flower",
+      "kind": "photo",
+      "src": "resource:1912-flower-tall.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.4
+     },
+     {
+      "id": "rose",
+      "kind": "photo",
+      "src": "resource:1913-rose-tall.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.3
+     }
+    ],
+    "texts": [
+     {
+      "id": "teacher",
+      "text": "Anne Sullivan",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That lonely time came when Anne Sullivan, her teacher of almost thirty years, fell ill. Anne's doctor advised a winter away.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she might be lonely one day"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "anne"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "teacher"
+       ],
+       "at": 0.17
+      },
+      {
+       "action": "show",
+       "targets": [
+        "both"
+       ],
+       "at": 0.74,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "One evening, Helen was alone, without hope. Her secretary, Peter Fagan, came in.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "a winter away",
+      "because": "she was about to lose the one who had always been beside her, \"Anne's doctor advised a winter away\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "alone"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "He held her hand in silence for a long time. Then he said he would always be near if Helen married him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Peter Fagan, came in"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reaches"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "flower"
+       ],
+       "at": 0.47,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "Surprised and trembling, she said yes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "if Helen married him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rose"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-secret",
+   "title": "The secret",
+   "titleIsDefault": true,
+   "template": "spotlight_photo",
+   "context": "She said yes; how happy the two were, and why nobody might know.",
+   "turn": "from happy hours, to a secret she cannot bear",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "light": "spot",
+    "photos": [
+     {
+      "src": "resource:1916-to-peter-fagan-desk.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1907-fence-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1907-tree-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "pencil",
+      "x": 0.145,
+      "y": 0.575,
+      "w": 0.75,
+      "h": 0.1,
+      "named_by": "many happy hours"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She thanked him on a photo of herself.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she said yes"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      }
+     ]
+    },
+    {
+     "words": "\"In appreciation of many happy hours we spent in woods and in books.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "She thanked him"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "pencil"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "Her mother did not like Peter. Until he won her over, he wanted their love kept secret.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "many happy hours"
+     },
+     "events": []
+    },
+    {
+     "words": "The secret made Helen suffer. One night, she decided to tell Anne the next morning.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "their love kept secret",
+      "because": "she had to hide her joy from Anne, \"wanted their love kept secret\""
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s06-morning",
+   "title": "The morning",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "context": "She wants to tell Anne the truth in the morning; the morning comes, and her mother is first.",
+   "turn": "from the wish to tell the truth, to a denial",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "door",
+      "src": "resource:1914-door-reel.jpg",
+      "keep": {
+       "x": 0.03,
+       "y": 0.05,
+       "w": 0.96,
+       "h": 0.9
+      }
+     },
+     {
+      "id": "paper",
+      "src": "resource:1916-lowell-sun-reel.jpg",
+      "keep": {
+       "x": 0.14,
+       "y": 0.2,
+       "w": 0.72,
+       "h": 0.53
+      }
+     },
+     {
+      "id": "seated",
+      "src": "resource:1909-seated-tall.jpg",
+      "keep": {
+       "x": 0.1,
+       "y": 0.05,
+       "w": 0.6,
+       "h": 0.4
+      }
+     },
+     {
+      "id": "hat",
+      "src": "resource:1905-hat-tall.jpg",
+      "keep": {
+       "x": 0.1,
+       "y": 0.02,
+       "w": 0.75,
+       "h": 0.65
+      }
+     },
+     {
+      "id": "anne",
+      "src": "resource:1903-anne-clean.jpg",
+      "keep": {
+       "x": 0.3,
+       "y": 0.1,
+       "w": 0.45,
+       "h": 0.4
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Helen was dressing when her mother came in. With a shaking hand, she asked if Helen would marry Peter, as the newspapers said.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the next morning"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "door"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "paper"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "Helen could tell the truth now.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she asked if Helen would marry Peter"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "seated"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But she felt her mother's anger at Peter, and panicked.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "could tell the truth"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hat"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "To protect him, she denied everything, even to Anne.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "her mother's anger at Peter",
+      "because": "she feared what the anger would do to him, \"her mother's anger at Peter\""
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "anne"
+       ],
+       "at": 0.62
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07-note",
+   "title": "The note",
+   "titleIsDefault": true,
+   "template": "braille_note",
+   "context": "She denied what the newspapers reported; what was true, and what it brought.",
+   "turn": "from a story everybody reads, to words for her fingers",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "set": "helen-keller",
+    "start": "day"
+   },
+   "animations": [
+    {
+     "words": "Yet the newspapers were right. Helen and Peter had asked for a marriage licence.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she denied everything"
+     },
+     "events": [
+      {
+       "action": "read",
+       "targets": [],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "Her angry mother sent Peter away, and would not let them speak.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "a marriage licence",
+      "because": "she was angry at Peter, \"Her angry mother\""
+     },
+     "events": [
+      {
+       "action": "blank",
+       "targets": [],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "So he wrote her a note in braille. It said where he would be, and begged for news.",
+     "mood": "neutral",
+     "hold": 1.0,
+     "link": {
+      "kind": "cause",
+      "picksUp": "would not let them speak",
+      "because": "he could reach her only in writing, \"would not let them speak\""
+     },
+     "events": [
+      {
+       "action": "feel",
+       "targets": [],
+       "at": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s08-end",
+   "title": "The end",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "context": "He begged for news; whether she answered, and what became of the two.",
+   "turn": "from letters, to an end",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "table",
+      "src": "resource:1914-alone-reel.jpg",
+      "keep": {
+       "x": 0.02,
+       "y": 0.25,
+       "w": 0.9,
+       "h": 0.7
+      }
+     },
+     {
+      "id": "pines",
+      "src": "resource:1909-pines-right.jpg",
+      "keep": {
+       "x": 0.02,
+       "y": 0.62,
+       "w": 0.4,
+       "h": 0.3
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Helen wrote for months, even after her mother took her to Alabama.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "begged for news"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "table"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But lies and misunderstandings came between them. Her dream of love was over.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Helen wrote for months"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "pines"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s09-island",
+   "title": "Why she wrote it",
+   "titleIsDefault": true,
+   "template": "braille_note",
+   "context": "The love was over; what she wrote of it thirteen years later, and why she spoke of joy.",
+   "turn": "from a lost love, to a gladness that stays",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "set": "helen-keller",
+    "start": "risen"
+   },
+   "animations": [
+    {
+     "words": "Still, she defended their love in her book. \"The fault was not in the loving, but in the circumstances.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Her dream of love was over"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She was glad to have been loved. That is why she wrote of joy.",
+     "mood": "neutral",
+     "hold": 1.0,
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she defended their love"
+     },
+     "events": [
+      {
+       "action": "lamp",
+       "targets": [],
+       "at": 0.05
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "template": "transcript_quote",
+   "context": "The viewer knows now what stood behind the words; they stand under her face once more, and nobody speaks.",
+   "turn": "from the words as a riddle, to the words understood",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:1920-portrait-tall.jpg",
+    "face": {
+     "x": 0.2679,
+     "y": 0.1798,
+     "w": 0.4037,
+     "h": 0.2748
+    },
+    "words": "The brief love will remain in my life, a little island of joy surrounded by dark waters.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "seconds": 5.8,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "template": "depth_photo",
+   "musicInPauses": "up",
+   "context": "Her words are understood; a pause over a last photo of her, then one question about the viewer's own life.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:1913-portrait-clean.jpg",
+    "face": {
+     "x": 0.2532,
+     "y": 0.2585,
+     "w": 0.2513,
+     "h": 0.1838
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which short, happy time are you glad you had?",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  }
+ ],
+ "taste": "braille-note",
+ "tasteReason": "Helen Keller was loved in secret: the newspapers told everybody of her engagement while the man who loved her could reach her only by a note in braille, which looks like an empty sheet beside the printed page until the light sinks."
+}
