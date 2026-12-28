@@ -22,6 +22,10 @@ REQUEST_HEADERS = {"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en", "
 UNIT_FACTORS = {"": 1, "thousand": 1_000, "k": 1_000, "million": 1_000_000, "m": 1_000_000, "billion": 1_000_000_000,
                 "b": 1_000_000_000}
 SHORTS_LABEL_PATTERN = re.compile(r"(.*), ([\d.,]+(?: (?:thousand|million|billion))?) views?\b", re.S)
+# "Live Aid" is the name of a concert people tell stories about, so "live" counts only before a place or in brackets.
+PERFORMANCE_TITLE_PATTERN = re.compile(r"\b(official|lyrics?|live (at|in|from|on)\b|remaster(ed)?|remix|cover|karaoke|full concert|"
+                                       r"interview|tutorial|reaction|reacts|trailer|instrumental|isolated|vocals only)\b|\(live|live\)",
+                                       re.I)
 ROWS_PER_KIND = 20
 SEARCHES_AT_ONCE = 6
 TRIES_PER_PAGE = 3
@@ -137,6 +141,12 @@ def find_middle_views(videos: list[VideoViews]) -> int:
     return round(statistics.median(video.views for video in videos))
 
 
+def is_story_title(title: str) -> bool:
+    """Tell me whether a title may tell a story, so it names no performance, interview, cover or song's own video."""
+
+    return PERFORMANCE_TITLE_PATTERN.search(title) is None
+
+
 def main(arguments: list[str]) -> int:
     """Print the videos of each search or channel; 1 when one could not be read, 2 when the command is not one of the two."""
 
@@ -165,7 +175,9 @@ def main(arguments: list[str]) -> int:
         shorts = [video for video in videos if video.length == "Short"]
         long_videos = [video for video in videos if video.length != "Short"]
         for kind, found in (("Shorts", shorts), ("long videos", long_videos)):
-            print(f"\n{name}: {len(found)} {kind}, middle value {find_middle_views(found):,} views")
+            stories = [video for video in found if is_story_title(video.title)]
+            print(f"\n{name}: {len(found)} {kind}, middle value {find_middle_views(found):,} views; "
+                  f"{len(stories)} stories by title, middle value {find_middle_views(stories):,} views")
             for video in found[:ROWS_PER_KIND]:
                 print(f"{video.views:>13,}  {video.length:>8}  {video.channel[:28]:<28}  {video.title}")
 

@@ -167,7 +167,9 @@ A video of one angle tells one narrow story of its subject: how one song was mad
 subject's `video-plan.md` (the entertainment protocol) except the one that tells the whole life. In such a video these parts take the place of the eight parts above, the year line, the time order, the three
 best-known works with their `WORK:` lines, the honour, the biggest wins and the `must` events:
 
-1. the opening: the subject's face, with the strongest true fact of this story;
+1. the opening: the subject's face, what they are best known for in a few words, and the strongest true fact of this story. Where the story
+   is about that very work, the fact alone does both. Word the best-known part anew in each video of the subject. ❌ "You know her from Harbour
+   Lights." in every video. ✅ "The woman who sang Harbour Lights sang her last concert with a broken rib.";
 2. who the subject is, in one sentence no other video of them used;
 3. the story of the angle, in the order that tells it best, its strongest moment told slowly;
 4. what it says about the subject, or the answer to its question;

@@ -56,6 +56,31 @@ def test_the_middle_value_is_not_pulled_up_by_one_famous_video():
     harness.check("no video gives 0", script.find_middle_views([]) == 0)
 
 
+def test_songs_and_concerts_do_not_raise_the_usual_views_of_stories_defect():
+    # Defect: the middle value of a singer's long videos was that of official songs and concerts, so no told story reached it.
+    # Fix: a second middle value leaves out the videos whose title names a performance, a clip or a song's own video.
+    script = _load_script()
+    titles_left_out = ["A Band - A Song (Official Video)", "A Song (Live at a Stadium, 1981)", "A Song - Piano Cover", "A Song (lyrics)",
+                       "A Singer interview 1984", "A Band: Full Concert"]
+    for title in titles_left_out:
+        harness.check(f"'{title}' is no story", not script.is_story_title(title))
+    titles_kept = ["The Story Of A Band At Live Aid", "Why a singer never fixed his teeth", "How they recovered a lost song"]
+    for title in titles_kept:
+        harness.check(f"'{title}' is a story", script.is_story_title(title))
+
+    page = "".join(['<script>var ytInitialData = {"items": [',
+                    '{"shortsLockupViewModel": {"accessibilityText": "A Song (Official Video), 9 million views - play Short"}},',
+                    '{"shortsLockupViewModel": {"accessibilityText": "Why he sang, 900 views - play Short"}}',
+                    ']};</script>'])
+    script._fetch_page = lambda address: page
+    printed_text = io.StringIO()
+    with contextlib.redirect_stdout(printed_text):
+        script.main(["search", "a singer"])
+    harness.check("both middle values are printed",
+                  "a singer: 2 Shorts, middle value 4,500,450 views; 1 stories by title, middle value 900 views"
+                  in printed_text.getvalue().splitlines())
+
+
 def test_one_failed_search_keeps_the_views_of_the_others_defect():
     # Defect: YouTube sent one page of 36 without its list of videos, and the views of all other searches were lost.
     # Fix: a page is asked for up to three times, and a search that still fails is named after the others are printed.
@@ -76,8 +101,8 @@ def test_one_failed_search_keeps_the_views_of_the_others_defect():
         exit_code = script.main(["search", "good", "late", "broken"])
 
     lines = printed_text.getvalue().splitlines()
-    harness.check("the good search is printed", "good: 1 Shorts, middle value 900 views" in lines)
-    harness.check("a page that comes at the second try counts", "late: 1 Shorts, middle value 900 views" in lines)
+    harness.check("the good search is printed", any(line.startswith("good: 1 Shorts, middle value 900 views") for line in lines))
+    harness.check("a page that comes at the second try counts", any(line.startswith("late: 1 Shorts, middle value 900 views") for line in lines))
     harness.check("the failed search is named", any(line.startswith("FAILED broken:") for line in lines))
     broken_requests = [address for address in asked_addresses if "broken" in address]
     harness.check("the failed search was asked for three times", len(broken_requests) == 3)
