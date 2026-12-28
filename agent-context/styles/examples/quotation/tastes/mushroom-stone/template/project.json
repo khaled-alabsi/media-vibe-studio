@@ -1,0 +1,1015 @@
+{
+  "name": "Quotation, mushroom stone: template",
+  "kind": "short",
+  "concept": "who-is",
+  "videoStyle": "quotation",
+  "openingMeaning": "",
+  "language": "en",
+  "style": "whiteboard",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "face": "young-woman",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-who-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-who-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-who-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-who-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-mushrooms-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-mushrooms-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-mushrooms-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-mushrooms-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-mushrooms-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-mushrooms-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-rabbit-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-rabbit-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-rabbit-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-rabbit-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-rabbit-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-rabbit-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-norman-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-norman-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-norman-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-norman-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-norman-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-farmer-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-farmer-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-farmer-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-farmer-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-farmer-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-farmer-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, on a card under the portrait",
+      "titleIsDefault": true,
+      "template": "transcript_quote",
+      "context": "The first seconds: the person fills the screen, and the words come up on a card under the face.",
+      "turn": "from a birthday, to a claim that goes against what one expects",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "face": {
+          "x": 0.29,
+          "y": 0.05,
+          "w": 0.45,
+          "h": 0.34
+        },
+        "words": "The quotation, word for word: what the person once wrote about growing stronger."
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: what the person once wrote about growing stronger.\"",
+          "mood": "neutral",
+          "hold": 0.6,
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02-who",
+      "title": "Full screen: who wrote it, and where",
+      "titleIsDefault": true,
+      "template": "footage_mix",
+      "context": "The words were just heard; now who wrote them, where and when, and what life had been before.",
+      "turn": "from an unknown voice, to a person with a duty at home",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s02-who-1.jpg",
+            "move": "push_in",
+            "x": 0.6,
+            "y": 0.45
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s02-who-2.jpg",
+            "move": "push_in",
+            "x": 0.55,
+            "y": 0.45
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s02-who-3.jpg",
+            "move": "push_in",
+            "x": 0.5,
+            "y": 0.5
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s02-who-4.jpg",
+            "move": "push_in",
+            "x": 0.45,
+            "y": 0.4
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "The Person",
+            "place": "bottom"
+          },
+          {
+            "id": "label-2",
+            "text": "Place, year",
+            "place": "bottom"
+          },
+          {
+            "id": "label-3",
+            "text": "Who sits beside them",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who wrote these words, where, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "That the work the person is known for was still to come. Why they were in that place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.2,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.7,
+              "how": "slide"
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-2"
+              ],
+              "at": 0.77
+            }
+          ]
+        },
+        {
+          "words": "What others had expected of the person before.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.13,
+              "how": "slide"
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-3"
+              ],
+              "at": 0.55
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03-stone",
+      "title": "The flat stone: what lies on the person",
+      "titleIsDefault": true,
+      "template": "mushroom_stone",
+      "context": "Others expected something of the person; what the person wanted, unseen.",
+      "turn": "from a duty, to a wish that does not stop",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "start": "closed"
+      },
+      "animations": [
+        {
+          "words": "What the person wrote about it where nobody read it, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "look",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "stir",
+              "targets": [],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "A small moment that shows how strong the wish was.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s04-mushrooms",
+      "title": "Full screen: the work nobody asked for",
+      "titleIsDefault": true,
+      "template": "footage_mix",
+      "context": "The wish did not stop; what the person did with it.",
+      "turn": "from a hobby, to a refusal",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s04-mushrooms-1.jpg",
+            "move": "push_in",
+            "x": 0.5,
+            "y": 0.45
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s04-mushrooms-2.jpg",
+            "move": "push_in",
+            "x": 0.5,
+            "y": 0.4
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s04-mushrooms-3.jpg",
+            "move": "push_in",
+            "x": 0.5,
+            "y": 0.6
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s04-mushrooms-4.jpg",
+            "move": "push_in",
+            "x": 0.55,
+            "y": 0.35
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s04-mushrooms-5.jpg",
+            "move": "push_in",
+            "x": 0.5,
+            "y": 0.4
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s04-mushrooms-6.jpg",
+            "move": "push_in",
+            "x": 0.5,
+            "y": 0.5
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "Who refused",
+            "place": "bottom"
+          },
+          {
+            "id": "label-2",
+            "text": "What the photo shows",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the person made most of all, and how much of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.63,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "How the person worked on it. Whom they showed it to, and who believed it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.47,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Who turned the person away, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.21
+            }
+          ]
+        },
+        {
+          "words": "How soon after that the words of the opening were written.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-2"
+              ],
+              "at": 0.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05-rabbit",
+      "title": "The film reel: the work that found its way",
+      "titleIsDefault": true,
+      "template": "film_reel",
+      "context": "One door was shut; what else the person had made.",
+      "turn": "from many refusals, to a success",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s05-rabbit-1.jpg",
+            "keep": {
+              "x": 0.02,
+              "y": 0.15,
+              "w": 0.96,
+              "h": 0.7
+            }
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s05-rabbit-2.jpg",
+            "keep": {
+              "x": 0.02,
+              "y": 0.15,
+              "w": 0.96,
+              "h": 0.7
+            }
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s05-rabbit-3.jpg",
+            "keep": {
+              "x": 0.02,
+              "y": 0.28,
+              "w": 0.9,
+              "h": 0.4
+            }
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s05-rabbit-4.jpg",
+            "keep": {
+              "x": 0.0,
+              "y": 0.2,
+              "w": 0.98,
+              "h": 0.6
+            }
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s05-rabbit-5.jpg",
+            "keep": {
+              "x": 0.04,
+              "y": 0.2,
+              "w": 0.92,
+              "h": 0.62
+            }
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s05-rabbit-6.jpg",
+            "keep": {
+              "x": 0.04,
+              "y": 0.26,
+              "w": 0.92,
+              "h": 0.48
+            }
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What else the person had made, and for whom.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "roll",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "What it became, and how often it was refused.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the person did then with their own means.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Who took it after all, and how well it went.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "roll",
+              "targets": [
+                "frame-6"
+              ],
+              "at": 0.71
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s06-norman",
+      "title": "Full screen: a joy, and a loss",
+      "titleIsDefault": true,
+      "template": "spotlight_photo",
+      "context": "The work succeeded; whom it brought into the person's life.",
+      "turn": "from a proposal, to a death",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "light": "spot",
+        "photos": [
+          {
+            "src": "resource:template-s06-norman-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s06-norman-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s06-norman-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s06-norman-4.jpg",
+            "from_animation": 4
+          },
+          {
+            "src": "resource:template-s06-norman-5.jpg",
+            "from_animation": 5
+          }
+        ],
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.44,
+            "y": 0.25,
+            "w": 0.36,
+            "h": 0.28,
+            "named_by": "Who came into the person's life",
+            "note": "Their name"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who came into the person's life, and what they asked.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0,
+              "seconds": 0.8
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.22
+            }
+          ]
+        },
+        {
+          "words": "What the person answered. Who was against it, and what came of that.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What happened soon after.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What the person wrote about the one who died, word for word.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What the person wanted to do next, word for word.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s07-lifted",
+      "title": "The stone is lifted: the person acts",
+      "titleIsDefault": true,
+      "template": "mushroom_stone",
+      "context": "The person wanted a new beginning; what it was.",
+      "turn": "from grief, to a place of their own",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "start": "stirred"
+      },
+      "animations": [
+        {
+          "words": "What the person did for that new beginning, where, and with which means of their own.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "rise",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "open",
+              "targets": [],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "What the person became there.",
+          "mood": "neutral",
+          "hold": 3.0,
+          "events": [
+            {
+              "action": "meadow",
+              "targets": [],
+              "at": 0.05
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s08-farmer",
+      "title": "The film reel: why the words were written",
+      "titleIsDefault": true,
+      "template": "film_reel",
+      "context": "The person had a place of their own; how it went, and why they had felt so.",
+      "turn": "from old age, back to the day of the words",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s08-farmer-1.jpg"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s08-farmer-2.jpg"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s08-farmer-3.jpg"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s08-farmer-4.jpg"
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s08-farmer-5.jpg"
+          },
+          {
+            "id": "frame-6",
+            "src": "resource:template-s08-farmer-6.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "How the new life went.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "roll",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.55
+            }
+          ]
+        },
+        {
+          "words": "What the person wrote many years later that sounds like the opening, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "roll",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.53
+            }
+          ]
+        },
+        {
+          "words": "That this is why they had felt so on the day of the opening's words.",
+          "mood": "neutral",
+          "hold": 0.3,
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "roll",
+              "targets": [
+                "frame-6"
+              ],
+              "at": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09-words-again",
+      "title": "The words again, still and silent",
+      "titleIsDefault": true,
+      "template": "transcript_quote",
+      "context": "The viewer knows now what stood behind the words; they stand under the face once more, and nobody speaks.",
+      "turn": "from the words as a riddle, to the words understood",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s09-words-again-1.jpg",
+        "face": {
+          "x": 0.29,
+          "y": 0.05,
+          "w": 0.45,
+          "h": 0.34
+        },
+        "words": "The quotation, word for word: what the person once wrote about growing stronger.",
+        "still": true
+      },
+      "animations": [
+        {
+          "words": "",
+          "mood": "neutral",
+          "seconds": 5,
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s10-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "template": "depth_photo",
+      "musicInPauses": "up",
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s10-question-1.jpg",
+        "face": {
+          "x": 0.33,
+          "y": 0.26,
+          "w": 0.18,
+          "h": 0.14
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "mood": "neutral",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    }
+  ],
+  "taste": "mushroom-stone",
+  "tasteReason": ""
+}
