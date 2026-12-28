@@ -127,6 +127,10 @@ aisle: {place: "aisle-dark", lit: "aisle-lights", seats: [0, 1, 1], depth: [0.85
 - **The dark picture keeps lamps or reflections burning, or a moon hangs in it:** write
   `"dark_from": {"street-dark": "street-lights"}` into `pack`, and `pack_sport_pictures.py` makes the dark picture from
   the lit one, every lamp dim and grey under the same sky. Keep the model's own dark picture where the sky is bright.
+- **Upright strips with hard edges stand in the smoke:** only the lit picture has that smoke, and each sound switches on
+  its own strip of it. Draw the place in clear air. For many small fires in a blue night, write
+  `"fires_out": {"hill-dark": "hill-lights"}` into `pack`, which makes the dark picture from the lit one by taking out the
+  fires alone.
 - **The tall video shows an empty floor:** it holds only the middle third of a wide photo. Point the camera at one row of
   lights, at about 0.21 or 0.79 of the width.
 - **Northern lights that look like a city skyline:** the wall's hard columns are right for windows, not for a sky. Give the

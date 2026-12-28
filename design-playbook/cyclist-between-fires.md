@@ -39,8 +39,9 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 
 ## Steps
 
-1. **Draw two places with fires,** the whole hill seen from its foot and the road that climbs between the vines. Draw
-   each one a second time with a black lid on every tin.
+1. **Draw two places with fires,** the whole hill seen from across the valley in clear air, covered with hundreds of small
+   points of fire, and the road that climbs between the vines. Take the fires out of the hill's picture by a script
+   (`fires_out`), and draw the road a second time with a black lid on every tin.
 2. **Let the hill climb with the song.** Its rows of fires burn upward from the deep sounds in the middle, the louder
    the higher.
 3. **Let the road run away from us.** The pairs of fires beside it burn with the deep sounds near us and the high ones
