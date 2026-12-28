@@ -69,6 +69,15 @@ def test_the_model_that_reads_a_clip_is_made_known_with_the_weights_on_the_disk(
     harness.check("its weights", model["URLs"] == [make_moving_scenes_pc.GUIDED_WEIGHTS])
 
 
+def test_the_model_that_reads_a_clip_has_the_words_its_film_is_saved_with_defect():
+    # Defect: the grandmother's film was made in 17 minutes and counted as failed, since the program wanted our model's description when it saved it.
+    # Fix: the model is made known with a description.
+    with tempfile.TemporaryDirectory() as folder_name:
+        make_moving_scenes_pc.write_guided_model(model_dir=Path(folder_name))
+        model = json.loads((Path(folder_name) / f"{make_moving_scenes_pc.GUIDED_MODEL}.json").read_text(encoding="utf-8"))["model"]
+    harness.check("a name and a description", bool(model["name"]) and bool(model.get("description")))
+
+
 def _run_with_a_program(words: str,
                         makes_clip: bool = False,
                         step_count: int = 0,

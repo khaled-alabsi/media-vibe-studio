@@ -96,7 +96,8 @@ def write_program_config(config_dir: Path) -> None:
 def write_guided_model(model_dir: Path) -> None:
     """Tell WanGP about the model that reads a guide clip, with the weights that lie on the PC's disk; WanGP itself knows only larger ones."""
 
-    model = {"name": "MiniMax H3 with a guide clip", "architecture": "minimax_h3_ref2va_pruned", "URLs": [GUIDED_WEIGHTS]}
+    model = {"name": "MiniMax H3 with a guide clip", "description": "The person of a picture does what the person of a clip does.",
+             "architecture": "minimax_h3_ref2va_pruned", "URLs": [GUIDED_WEIGHTS]}
     (model_dir / f"{GUIDED_MODEL}.json").write_text(json.dumps({"model": model}), encoding="utf-8")
 
 
