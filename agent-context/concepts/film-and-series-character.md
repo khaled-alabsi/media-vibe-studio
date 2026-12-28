@@ -90,15 +90,22 @@ industry ... their own ... intro like Marvel or another one for us but very quic
 
 Every video opens on it, before the opening, in every part of a character too: a flight through the stars to a picture
 of the series' own story, the name last and held still, 3 seconds with its own sound. The owner, of a flight whose stars
-became the name alone: "Yes, this design looks nice, it's smart, but it needs some more than text." The picture is our
-own build (a ringed planet and our own ship; a ring of stone over a desert at night), never a copy of the series' ship,
-symbols or lettering, and a thing the series is known by is recognised in it at a glance ("Design"). A new series gets
-its own picture in `scripts/series-intros/intros.html`.
+became the name alone: "Yes, this design looks nice, it's smart, but it needs some more than text." A viewer recognises the thing the
+series is known by at a glance ("Design"), and never meets an invented one in its place: a viewer of an own ship in a series' intro called
+it "not" that series' ship. The series' symbols and lettering stay out. A new series gets its own picture in
+`scripts/series-intros/intros.html`.
 
-Before you build anything of a new intro, search for the real thing the series is known by: a free 3D model, first under CC0, and a free photo
-of the filming model or prop in a museum. Write into the project's `flow/copyright-review.md` where you searched, what you found with its
-licence, and the level the copyright review gives each way of showing it (as it is, cut out, moving). A way that passes takes the place of our
-own build. Only when none passes, build our own.
+Before you build anything of a new intro, do these in order, and write each into the project's `flow/copyright-review.md`:
+
+1. Search for the real thing: a free 3D model, first under CC0, and a free photo of the filming model or prop in a museum. Write where you
+   searched and what you found, with its licence.
+2. Get the copyright review's level for each way of showing it: the photo as it is, cut out and moving, a model.
+3. Take the best way that passes. When a better one is rated above what passes, ask the owner about that one, with its level, before you
+   build. A way he takes on his own word stands in the style with its level, and nobody writes that the review passed it.
+4. Build our own (a ring of stone over a desert at night) only when no way of showing the real thing is left.
+
+A real photo cut out for the intro looks as if it were there: lit from the side the scene's light comes from, sharp at its edges, with no rest
+of the museum, and moved a little and slowly, nearer parts more than farther ones, so it reads as solid.
 
 The bar for every series' intro is what the owner accepted for Star Trek: a flight or a journey; one detailed thing of
 that world with real surfaces, large in the frame; a real photo or a 3D model behind it; the name in solid metal; 3
@@ -431,7 +438,9 @@ Follow "Scene designer" of the who-is concept.
 ## Scene review
 
 Follow "Scene review" of the who-is concept, without its checks on a death, a year line and `film_reel`. Refuse as
-`major` also: a video that ends before 2:40, a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
+`major` also: a start intro with an invented thing in the place of the real one, or a new one with no record of the search for the real thing
+("The start intro"), a cut-out that looks pasted on (a bright rim, a rest of the museum, light from another side than the scene's), a video that
+ends before 2:40, a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
 "Design" says, is none), a thing the series is known by that a viewer does not recognise, an invented ship or
 thing under the name of the real one while a free photo of the real one passed the copyright review, a drawing in another look than
 `pencil-watercolour`, a drawing that is dark all over or whose place a viewer cannot name, one thing (a bomb, a weapon, a ship) or one person drawn in two looks, a person or a hand of another age than the story's, a

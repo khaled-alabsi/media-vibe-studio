@@ -63,8 +63,7 @@ sounds like the series' themes.
   flute. Never a saucer with two engines, a delta badge, a uniform with coloured shoulders, the engineer's visor or
   ridged foreheads.
 - The Enterprise is shown by free photos of its real filming model in a museum, captioned as that ("The filming model, Henry Ford Museum,
-  2019"), at words about the ship alone. A viewer of an own ship under its name: "that's not a Star trek ship". The start intro keeps
-  its own ship.
+  2019"), at words about the ship alone. A viewer of an own ship under its name: "that's not a Star trek ship".
 - Draw every scene on board: pale curved walls and a window full of stars, in bright pencil and watercolour. ❌ Picard's card game at a
   living room table.
 - Picard keeps one look in every drawing: a slim, upright man of about fifty-five, bald with a narrow ring of short grey hair, in a plain

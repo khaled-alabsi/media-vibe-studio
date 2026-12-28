@@ -56,6 +56,9 @@ when it is relevant to your work. The constitution's opening says what this file
   belted green coat. Each critic compares the drawing with the maker's own words, so all pass, and the owner, who knows the film, sees
   another army's coat, a gun in the wrong place and a haircut that changes. It came right after his first remarks on the same drawings. Search the
   clothes, the hair and the place of each thing before the first prompt, and give the critics the source's words, never yours alone.
+- A thing a viewer sends back in the story stays in the fixed parts of the video: an own ship was taken out of the scenes for "that's not a Star
+  trek ship" and left in the start intro, since the intro was accepted before and its rule asked for an own ship. The same viewer had to say it
+  again. When a thing is sent back, look for it in the intro, the template and the example too, and in the rule that asked for it.
 - A drawing look chosen from its name ("dramatic charcoal") and from single pictures gives a whole video a mood nobody asked for: two
   videos that inform and praise were drawn in black charcoal, and a first viewer called them dark and cynical. All of their drawings had to
   be drawn again. Before the first drawing of a new style, draw two of its moments in two or three looks, lay each beside a photo of
