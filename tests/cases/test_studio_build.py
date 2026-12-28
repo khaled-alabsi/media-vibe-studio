@@ -1208,6 +1208,34 @@ def test_a_part_that_goes_on_ends_on_the_words_that_say_so_defect():
                   not any(repr(part_scene["id"]) in refusal for refusal in link_refusal_list), str(link_refusal_list))
 
 
+def test_an_arabic_part_that_goes_on_ends_on_its_question_and_says_so_defect():
+    # Defect: the Arabic version of a video told in parts was refused, since the check looked for "?" and the English word "part"
+    # only. Fix: the Arabic question mark counts, and the word for "part" is the one of the video's language, vowel marks or not.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    *story_scene_list, last_scene = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
+    animation_list = [{"words": "", "seconds": 1.5, "events": []},
+                      {"words": "هَلْ كُنْتَ سَتَتْبَعُهُ؟", "events": []},
+                      {"words": "وَتَسْتَمِرُّ الْقِصَّةُ فِي الْجُزْءِ الثَّانِي.", "events": [{"action": "continued", "targets": []}]}]
+    part_scene = {**last_scene, "data": {"continued": "يتبع في الجزء الثاني"}, "animations": animation_list}
+    part_project = {**project, "language": "ar", "concept": "film-and-series-character", "videoStyle": "star-trek", "nextPart": 2,
+                    "scenes": [*story_scene_list, part_scene]}
+    refusal_list = studio_project_service.list_closing_question_refusals(part_project)
+    harness.check("an Arabic part that goes on passes", refusal_list == [], str(refusal_list))
+
+    english_label_scene = {**part_scene, "data": {"continued": "To be continued in part 2"}}
+    english_label_project = {**part_project, "scenes": [*story_scene_list, english_label_scene]}
+    label_refusal_list = studio_project_service.list_closing_question_refusals(english_label_project)
+    harness.check("an Arabic video with the English label on its last picture is refused",
+                  len(label_refusal_list) == 1 and "continued" in label_refusal_list[0], str(label_refusal_list))
+
+    question_only_scene = {**part_scene, "animations": animation_list[:2]}
+    question_only_project = {**part_project, "scenes": [*story_scene_list, question_only_scene]}
+    question_only_refusal_list = studio_project_service.list_closing_question_refusals(question_only_project)
+    harness.check("an Arabic part that ends on its question alone is refused",
+                  len(question_only_refusal_list) == 1 and "part 2" in question_only_refusal_list[0], str(question_only_refusal_list))
+
+
 def test_a_series_video_opens_on_its_start_intro_and_a_photo_follows_it_defect():
     # Defect: a video about a film character had no start intro, and a check that looks at the first picture would have taken
     # an intro's drawing for it. The owner: "I want a start intro like two or three second max". Fix: the concept asks for the

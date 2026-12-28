@@ -53,6 +53,17 @@ def test_the_label_of_a_part_of_a_photo_is_shown_in_the_new_language_defect():
     assert [spot["note"] for spot in made["scenes"][0]["data"]["spots"]] == ["بحيرة نيوس", "1986"]
 
 
+def test_the_words_that_the_story_goes_on_are_shown_in_the_new_language_defect():
+    # Defect: the Arabic version of a video told in parts showed "To be continued in part 2" on its last picture, since the label
+    # `continued` was not among the texts that are translated. Fix: it is replaced like every other text a viewer reads.
+    content = {"name": "n", "scenes": [{"id": "s01", "data": {"continued": "To be continued in part 2"},
+                                        "animations": [{"words": "One night.", "events": []}]}]}
+
+    made = _build(content=content, line_dict={"s01": ["ليلة واحدة."]}, text_dict={"To be continued in part 2": "يتبع في الجزء الثاني"})
+
+    assert made["scenes"][0]["data"] == {"continued": "يتبع في الجزء الثاني"}
+
+
 def test_subtitle_lines_are_set_on_the_spoken_animations_while_the_spoken_words_stay():
     made = _build(subtitle_dict={"s01-hook": ["ليلة واحدة", "ثم البحيرة"], "s08-closing": ["منذ تلك الليلة"]})
 

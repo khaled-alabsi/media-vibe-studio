@@ -138,7 +138,8 @@ LINE_PAUSE_SECONDS = 0.9                                       # the pause after
 # a word, its mark and the next word with no space between: a full stop counts only before a capital letter, so a web address passes
 MISSING_SPACE_PATTERN = re.compile(pattern=r"[A-Za-zÀ-ɏ]{3,}(?:[.!?][„“\"‚‘]?[A-ZÀ-ÖØ-Þ]|[,;:][„“\"‚‘]?[A-Za-zÀ-ɏ])[A-Za-zÀ-ɏ]*")
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
-CLOSING_TOOL_SETTING = "closing_question_tool"                # a concept's design setting: the tool that shows the photo of the closing question's scene
+NEXT_PART_WORD_DICT = {"en": "part", "ar": "الجزء"}             # by language: the word that says a video's story goes on in its next part
+CLOSING_TOOL_SETTING = "closing_question_tool"               # a concept's design setting: the tool that shows the photo of the closing question's scene
 START_INTRO_SETTING = "start_intro"                           # a concept's design setting: every video opens on a short animated intro
 START_INTRO_SOURCE = "resource:series-intro"                  # the intro's film among the project's files (scripts/series-intros)
 SCRIPT_VALIDATED_SETTING = "script_validated"                # a concept's design setting: the script says its thread, each scene's turn and each line's link
@@ -1341,17 +1342,21 @@ def list_closing_question_refusals(project: dict) -> list[str]:
     said_list = [words for words in spoken_list if words]
     next_part = project.get(script_validation_service.NEXT_PART_KEY)
     if next_part:
+        language = str(project.get("language") or "en")
+        part_word = NEXT_PART_WORD_DICT.get(language, NEXT_PART_WORD_DICT["en"])
+        label_word = f"{part_word} {next_part}" if part_word == NEXT_PART_WORD_DICT["en"] else part_word   # Arabic writes the number as a word
         goes_on_words = said_list[-1] if said_list else ""
-        if goes_on_words.endswith("?") or "part" not in goes_on_words.lower():
+        if (goes_on_words.endswith(script_validation_service.QUESTION_MARKS)
+                or part_word not in script_validation_service.spell_plain(goes_on_words)):
             return [f"the last scene {last_scene.get('id')!r} says {said_list!r}: the project has a next part, so after the closing "
                     f"question the very last words say that the story goes on in part {next_part}"]
         said_list = said_list[:-1]
         closing_label = str(last_scene.get("data", {}).get("continued") or "")
         last_action_list = [event.get("action") for event in animation_list[-1].get("events", [])]
-        if f"part {next_part}" not in closing_label.lower() or "continued" not in last_action_list:
+        if label_word not in script_validation_service.spell_plain(closing_label) or "continued" not in last_action_list:
             return [f"the last scene {last_scene.get('id')!r} does not show that the story goes on: give its data `continued` "
                     f"(\"To be continued in part {next_part}\") and its last words the action `continued`"]
-    if not said_list or any(not words.endswith("?") for words in said_list):
+    if not said_list or any(not words.endswith(script_validation_service.QUESTION_MARKS) for words in said_list):
         return [f"the last scene {last_scene.get('id')!r} says {said_list!r}: the closing question gets its own last scene, "
                 f"holding only the question, never asked in the scene before it ({source} asks for this scene)"]
     if spoken_list[0]:

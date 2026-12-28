@@ -8,9 +8,10 @@ import unicodedata
 
 LINK_KINDS = ("cause", "question", "contrast", "goes_on")    # how one line leads to the next, the words of instructions/story_check.md
 NEXT_PART_KEY = "nextPart"                                   # in a project: the number of the part that follows, when the story goes on
+QUESTION_MARKS = ("?", "؟")                                  # what a question ends on: the Latin mark and the Arabic one
 
 
-def _spell_plain(text: str) -> str:
+def spell_plain(text: str) -> str:
     """Give me the words of `text` in small letters with one space between them, so case, punctuation and the marks on letters
     (the vowel marks of an Arabic line, an accent) do not matter."""
 
@@ -35,7 +36,7 @@ def _is_closing_question(scene: dict,
     spoken_list = [animation["words"].strip() for _, animation in _list_spoken_lines(scene)]
     question_list = spoken_list[:-1] if has_next_part else spoken_list
 
-    return scene is last_scene and bool(question_list) and all(words.endswith("?") for words in question_list)
+    return scene is last_scene and bool(question_list) and all(words.endswith(QUESTION_MARKS) for words in question_list)
 
 
 def _find_link_refusal(animation: dict,
@@ -47,8 +48,8 @@ def _find_link_refusal(animation: dict,
     if link.get("kind") not in LINK_KINDS:
         return (f"{label} {animation['words']!r} has no `link` of the kinds {', '.join(LINK_KINDS)}: say how it follows from "
                 f"{words_before!r}, and mend the words when it does not")
-    picked_up = _spell_plain(str(link.get("picksUp") or ""))
-    if not picked_up or f" {picked_up} " not in f" {_spell_plain(words_before)} ":
+    picked_up = spell_plain(str(link.get("picksUp") or ""))
+    if not picked_up or f" {picked_up} " not in f" {spell_plain(words_before)} ":
         return (f"{label} {animation['words']!r} picks up {link.get('picksUp')!r}, which the line before it, {words_before!r}, "
                 "does not say: copy into `picksUp` the words this line takes up")
 
