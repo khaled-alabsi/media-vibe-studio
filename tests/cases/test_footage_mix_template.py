@@ -327,6 +327,27 @@ def test_a_film_of_360_lines_is_shown_whole_on_a_strip_tall_and_wide_defect():
         harness.check(f"{frame_name}: it rests in the middle of the screen", abs(middle[0] - frame[0] / 2) < 1 and abs(middle[1] - frame[1] / 2) < 1, str(middle))
 
 
+def test_words_over_a_strip_stand_inside_its_lit_frame_defect():
+    # Defect: the name over an old film on its strip lay across the film's holes and on the forehead of the dimmed frame below.
+    # Fix: over a strip, words stand inside the lit frame, low or high as their `place` says.
+    strip_film = _with_item(0, crop=SMALL_FILM_CROP, **{"as": "film_strip"})[:1]
+    show_words = [[{"action": "show", "targets": ["clip-a"]}, {"action": "text", "targets": ["name"]}]]
+    for frame_name, frame in (("tall", page_probe.TALL), ("wide", page_probe.WIDE)):
+        for place in ("bottom", "top", "top_left"):
+            spec = _build_spec(footage=strip_film, animation_list=show_words, texts=[{"id": "name", "text": "Anna Berg", "place": place}])
+            result = _read_page(spec=spec, seconds_list=[3], frame=frame)
+            harness.check(f"{frame_name}, {place}: the page draws the words", "value" in result, str(result.get("error"))[:600])
+            if "value" not in result:
+                continue
+            last = result["value"]["states"][-1]
+            rect, box = last["layers"][0]["rect"], last["tags"][0]["box"]
+            is_inside = (rect["left"] <= box["left"] and box["left"] + box["width"] <= rect["left"] + rect["width"]
+                         and rect["top"] <= box["top"] and box["top"] + box["height"] <= rect["top"] + rect["height"])
+            harness.check(f"{frame_name}, {place}: the words stand inside the lit frame", is_inside, f"{box} in {rect}")
+            is_low = box["top"] > rect["top"] + rect["height"] / 2
+            harness.check(f"{frame_name}, {place}: they stand low only when asked to", is_low == (place == "bottom"), f"{box} in {rect}")
+
+
 def test_only_a_clip_is_shown_on_a_strip():
     code_list = _find_codes(spec=_build_spec(footage=_with_item(1, **{"as": "film_strip"}), animation_list=[[{"action": "show", "targets": ["photo-b"]}]]),
                             seconds_list=[3])

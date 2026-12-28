@@ -60,7 +60,8 @@
   const STRIP_ACROSS_SHARE = 0.72;         // in a wide frame the strip runs across, its film this share of the frame's height
   const STRIP_GAP_PX = 26;                 // the dark line between two frames of the strip
   const STRIP_REACH = 2;                   // frames drawn on each side of the lit one, so the roll never shows the strip's end
-  const STRIP_ROLL_SECONDS = 1.1;          // the strip rolls half a frame on as it comes in, then rests: the film plays on in its lit frame
+  const STRIP_WORDS_INSET_PX = 24;         // words over a strip stand this far inside its lit frame
+  const STRIP_ROLL_SECONDS = 1.1;         // the strip rolls half a frame on as it comes in, then rests: the film plays on in its lit frame
   const CLIP_END_MARGIN = 0.05;           // a clip's last usable second is this much before its file's end
   const WIDE_TAG_EDGE = {left: 96, top: 72};   // the tag's corner in a wide frame
   const TAG_GAP_PX = 14;                   // between the words that come in at one moment, one under the other
@@ -378,6 +379,13 @@
         element.style.display = "none";
       } else if (place === "top") {
         element.style.top = `${isTall ? 260 : WIDE_TAG_EDGE.top}px`;
+      }
+      const litFrame = entry.shot ? entry.shot.entry.strip : null;
+      if (litFrame) {                        // on a film strip the words stand inside the lit frame, never on the holes or on the next frame's face
+        element.style.display = "block";
+        element.style.left = `${litFrame.left + STRIP_WORDS_INSET_PX}px`;
+        element.style.top = `${place === "bottom" ? litFrame.top + litFrame.height - STRIP_WORDS_INSET_PX - element.offsetHeight : litFrame.top + STRIP_WORDS_INSET_PX}px`;
+        element.style.display = "none";
       }
       kit.registerText(`text:${entry.text.id}`, element);
       kit.markField(element, `texts.${(data.texts || []).indexOf(entry.text)}`, `texts.${(data.texts || []).indexOf(entry.text)}.text`);
