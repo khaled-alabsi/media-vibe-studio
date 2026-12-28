@@ -19,9 +19,9 @@ NOWHERE = "nowhere"                                          # a scene that show
 PEAK_LINE = re.compile(r"^PEAK:\s*(\S+)")
 NEXT_PART_LINE = re.compile(r"^NEXT PART:\s*(\d+)")           # the story goes on: the last scene's last line says so, after its question
 # a character's script: `INTRODUCTION: work: "..." · actor: "..." · who: "..." · kind: "..."`, each part as spoken, and the numbers of its lines
-# by what they do: `STORY LINES: 9, 14-18`, `DISCUSSION LINES: 7, 10-12`, `CRITICISM LINES: 21-25`
+# by what they do: `STORY LINES: 9, 14-18`, `DISCUSSION LINES: 7, 10-12`, `CRITICISM LINES: 21-25`, `ACTOR LINES: 1, 20`
 INTRODUCTION_LINE = re.compile(r"^INTRODUCTION:\s*(?P<parts>\S.*)$")
-LINE_NUMBERS_LINE = re.compile(r"^(?P<job>STORY|DISCUSSION|CRITICISM) LINES:\s*"
+LINE_NUMBERS_LINE = re.compile(r"^(?P<job>STORY|DISCUSSION|CRITICISM|ACTOR) LINES:\s*"
                                r"(?P<numbers>\d+(?:\s*-\s*\d+)?(?:\s*,\s*\d+(?:\s*-\s*\d+)?)*|none)\s*$")
 INTRODUCTION_PART = re.compile(r'(?P<part>\w+):\s*"(?P<words>[^"]+)"')
 CHOICE_LINE = re.compile(r'^CHOICE:\s*(?:["“](?P<words>.+)["”]|(?P<none>none in the note))\s*$')
@@ -67,6 +67,7 @@ INTRODUCTION_PARTS = {                                       # what a proper int
     "who": "who the character is in it",
     "kind": "what kind of person the character is",
 }
+ACTOR_NAME = re.compile(r"\b(?P<name>[A-Z][\w'-]*(?: [A-Z][\w'-]*)*) play(?:s|ed)\b")   # "Ann Example plays her"
 PART_OPENING = re.compile(r"^(?:this is |welcome to )?part (?:\d+|one|two|three|four|five)\b", re.I)   # "Part one: Colonel Jack O'Neil."
 EVENT_ID = re.compile(r"\bE\d+\b")
 CONTRAST_WORD = re.compile(r"\b(?:but|still|yet|though|although|however|instead|only|even|never|not|no|nobody|nothing|neither|without)\b|n't\b",
@@ -272,16 +273,46 @@ def _find_discussion_faults(job_number_dict: dict[str, set[int]],
     return fault_list
 
 
+def _find_actor_faults(introduction: dict[str, str] | None,
+                       actor_number_set: set[int] | None,
+                       animation_list: list[dict]) -> list[str]:
+    """Give me each line that leaves open whether it means the actor or the character: one about the actor without the actor's name, or
+    one that names the actor and is not listed as such."""
+
+    if actor_number_set is None:
+        return ["there is no `ACTOR LINES:` line under `THREAD:`: list the number of every line about the actor (`ACTOR LINES: 1, 20`), since "
+                "a photo of the actor is shown at these lines alone"]
+    actor_name = ACTOR_NAME.search((introduction or {}).get("actor", ""))
+    if not actor_name:
+        return []
+    surname = actor_name.group("name").split()[-1]
+    surname_pattern = re.compile(rf"\b{re.escape(surname)}\b")
+    fault_list = []
+    for animation in animation_list:
+        number, words = animation["number"], animation["words"]
+        is_named = bool(surname_pattern.search(words))
+        if number in actor_number_set and not is_named:
+            fault_list.append(f"line {number} is listed as one about the actor and does not say {surname!r}, so a listener takes it for the "
+                              f"character: say the name: {words!r}")
+        elif is_named and number not in actor_number_set:
+            fault_list.append(f"line {number} names the actor and `ACTOR LINES:` leaves it out: list it, or take the actor out of it: {words!r}")
+
+    return fault_list
+
+
 def _find_character_faults(introduction: dict[str, str] | None,
                            job_number_dict: dict[str, set[int]],
                            animation_list: list[dict]) -> list[str]:
     """Give me why a script about a character of a film or a series tells the story instead: no whole introduction, too many lines of
-    what happens, or too few that discuss the character. `job_number_dict` holds the line numbers by their job."""
+    what happens, too few that discuss the character, or lines that mix the character with the actor. `job_number_dict` holds the line numbers by their job."""
 
     story_number_set = job_number_dict.get("STORY")
     fault_list = _find_introduction_faults(introduction=introduction,
                                            story_number_set=story_number_set or set(),
                                            animation_list=animation_list)
+    fault_list += _find_actor_faults(introduction=introduction,
+                                     actor_number_set=job_number_dict.get("ACTOR"),
+                                     animation_list=animation_list)
     known_number_set = {animation["number"] for animation in animation_list}
     for job, number_set in job_number_dict.items():
         fault_list += [f"`{job} LINES:` names line {number}, which the script does not have" for number in sorted(number_set - known_number_set)]

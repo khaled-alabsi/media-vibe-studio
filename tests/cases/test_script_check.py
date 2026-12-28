@@ -225,7 +225,8 @@ def test_a_part_whose_story_goes_on_ends_on_its_question_and_that_line_defect():
 
 
 CHARACTER_HEAD = ('INTRODUCTION: work: "a series about a flying circus" · actor: "Ann Example plays her" · who: "the only woman on the ropes" · '
-                  'kind: "She never says that she is afraid"\nSTORY LINES: 5\nDISCUSSION LINES: 1, 6\nCRITICISM LINES: none\n')
+                  'kind: "She never says that she is afraid"\nSTORY LINES: 5\nDISCUSSION LINES: 1, 6\nCRITICISM LINES: none\n'
+                  "ACTOR LINES: 1\n")
 CHARACTER_SCRIPT = SCRIPT.replace("PEAK: E2\n", f"PEAK: E2\n{CHARACTER_HEAD}").replace(
     "1. She joined a circus to fly. (E1, E2)\n2. But",
     "1. Mara flies in a series about a flying circus. Ann Example plays her. (E1, E2)\n"
@@ -294,6 +295,20 @@ def test_a_character_s_video_with_little_discussion_is_named_defect():
     _check_one_fault("a criticism in one line", _find_character_faults("CRITICISM LINES: none", "CRITICISM LINES: 6"), "1 line")
     fault_list = _find_character_faults("DISCUSSION LINES: 1, 6\nCRITICISM LINES: none", "DISCUSSION LINES: 6\nCRITICISM LINES: 1-4")
     harness.check("the criticism counts as discussion", fault_list == [], str(fault_list))
+
+
+def test_a_line_that_leaves_open_whether_it_means_the_actor_is_named_defect():
+    # Defect: "Yet even the actor missed warmth in the early Picard" stood among lines about the captain, and photos of the actor under lines
+    # about the captain: "I'm confused are you talking about the character or the actor?"
+    # Fix: the script lists its lines about the actor; each says the actor's name, and no other line does.
+    _check_one_fault("no list of the actor's lines", _find_character_faults("ACTOR LINES: 1\n", ""), "`ACTOR LINES:")
+    _check_one_fault("a line about the actor with no name", _find_character_faults("ACTOR LINES: 1", "ACTOR LINES: 1, 2"), "line 2")
+    _check_one_fault("a line that names the actor and is not listed", _find_character_faults("ACTOR LINES: 1", "ACTOR LINES: none"), "line 1")
+    _check_one_fault("a line the script does not have", _find_character_faults("ACTOR LINES: 1", "ACTOR LINES: 1, 60"), "line 60")
+    named_line = ("2. She is the only woman on the ropes. She never says", "2. Example trained for it. She is the only woman on the ropes. She never says")
+    _check_one_fault("the surname alone is the actor too", _find_character_faults(*named_line), "line 2")
+    lookalike_list = _find_character_faults("trained at night with Paul", "trained at night with Paul, for example")
+    harness.check("a common word that is no name passes", lookalike_list == [], str(lookalike_list))
 
 
 def test_a_broken_piece_as_an_answer_is_named_defect():
