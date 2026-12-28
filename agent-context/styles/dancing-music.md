@@ -5,8 +5,9 @@ and effects that the song plays. Leave it for workout music, which `sport-film` 
 
 Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
 
-This style has no template, since each song gets a stage and effects of its own. It has no example yet: the first video the user accepts
-becomes it, with a page in `design-playbook/`.
+This style has no template, since each song gets a stage and effects of its own. Its example is the design
+`design-playbook/dancer-in-the-hall-of-light-tubes.md` with its scene `clapcrowd.js`: read the page before you plan a video, for how its parts
+grow, and never copy its hall.
 
 ## What the viewer sees
 
@@ -19,6 +20,19 @@ becomes it, with a page in `design-playbook/`.
 4. **Effects that dance too:** copies of the dancer, trails behind the arms, light that jumps with the drums.
 5. **A new move, view or number of dancers with each part of the song,** and the greatest change on the first beat of a drop.
 6. **The artist's name once,** small, in the last seconds.
+
+## What every video of this style keeps
+
+The user accepted the first video with these parts. Build each of them anew for the next song's stage:
+
+1. **The picture grows with the song:** her dark outline first, then one dancer in the light, a row, a circle, and the crowd at the last drop.
+   Between the loud parts she is alone again.
+2. **A row in which each dancer is one beat later** than the one beside her, on a drop.
+3. **Copies of light that trail behind her** when she dances alone in a loud part.
+4. **One quiet part in slow time,** in which her body is made of sparks.
+5. **One more dancer with every four beats** before the last drop.
+6. **A stage that is the equalizer,** and a floor that answers each kick and mirrors the dancers.
+7. **Shots of 8 beats, and of 4 beats for near views in the loud parts.**
 
 ## What to avoid
 
@@ -119,6 +133,8 @@ all four.
 - Lay 10 frames a second of every loop's end side by side. Send the draft back when the body jumps.
 - Look at the edge of the cut-out dancer at full size in the darkest and in the brightest part: no grey rim, no missing hand, no missing shoe.
 - Send the draft back when the same loop, view and effect stay for more than 16 beats.
+- Go through "What every video of this style keeps" and write the second of the draft beside each part. Send the draft back when one is
+  missing.
 
 ## Song video
 

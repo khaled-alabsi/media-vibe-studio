@@ -95,4 +95,5 @@ One copy stands far behind the crowd, more than three times as tall as the other
 
 ## Where it is used
 
-- The dancing hall of the song Ten Thousand Hands, `scenes/clapcrowd.js`: one dancer, then rows, circles and a crowd
+- [Dancer in the hall of light tubes](../dancer-in-the-hall-of-light-tubes.md), `scenes/clapcrowd.js`: one dancer, then
+  rows, circles and a crowd

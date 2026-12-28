@@ -51,6 +51,12 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | --- | --- | --- |
 | [Endless fractal dive](endless-fractal-dive.md) | One uncut flight into a world of folded forms in which the same world opens again and again | Endless Door |
 
+#### Dancing music
+
+| Design | What the viewer sees | First video |
+| --- | --- | --- |
+| [Dancer in the hall of light tubes](dancer-in-the-hall-of-light-tubes.md) | A young woman dances to techno in a black hall whose light tubes play the song, first alone and at the end as a whole crowd | Ten Thousand Hands |
+
 #### 3D world
 
 | Design | What the viewer sees | First video |
