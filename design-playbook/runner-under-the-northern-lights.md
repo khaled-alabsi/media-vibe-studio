@@ -64,7 +64,8 @@ Its effects have pages of their own, with their code: [snow dust and mist](effec
 - **The run away from us:** four steps from second 0.5 to 4.0.
 - **Two speeds:** `paces: [0.5, 1]`. The song has 140 beats a minute.
 - **The blow:** his fist hits the ice at second 1.75 of its clip, laid on the second beat of the shot.
-- **The camera's circle round his slow run:** second 0.1 to 4.7.
+- **The camera's flight round his slow run, from his face to his back:** second 0.1 to 4.7. A flight that started
+  behind him came round to another man in other clothes.
 - **The shout:** eight steps from second 0.54 to 4.54.
 - **The sky:** `curtain: 0.3`, so that it fades out upwards as real northern lights do.
 - **His white top:** `glowFrom: 0.92`, `lamp: 0` and `light: 0.86`, so that it stays cloth in the loud parts.
