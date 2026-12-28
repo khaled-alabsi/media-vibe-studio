@@ -1,0 +1,1099 @@
+{
+ "name": "Beatrix Potter: stronger at thirty, Atlas of Everything, German subtitles",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "openingMeaning": "The opening has no design: the studio portrait of Beatrix Potter at twenty-six, who looks at us, fills the screen, and her own words on growing older stand on the card under her face. The stone comes at the words of her diary from the years at home (scene 3).",
+ "language": "en",
+ "style": "whiteboard",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "beatrix-potter-quiet-courage",
+ "thread": "A daughter who was expected to stay at home wanted work and a life of her own, and with every year she did more of it by herself, until she felt younger at seventy than before.",
+ "pictures": [
+  {
+   "file": "1892-portrait-tall.png",
+   "credit": "Beatrix Potter, 1892: photo by A. F. Mackenzie, Birnam, public domain, Victoria and Albert Museum, London, https://collections.vam.ac.uk/item/O1487525/. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1897-writing-with-dog-tall.png",
+   "credit": "Beatrix Potter at Lingholm, 1897: photo by Rupert Potter, public domain, Victoria and Albert Museum, London. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1902-peter-page-tall.png",
+   "credit": "Picture from \"The Tale of Peter Rabbit\", Beatrix Potter, 1902, public domain, https://commons.wikimedia.org/wiki/File:PeterRabbit4.jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1896-sawrey-pines-tall.png",
+   "credit": "Near Sawrey, August 1896: photo by Rupert Potter, public domain, Victoria and Albert Museum, London, https://collections.vam.ac.uk/item/O1256048/. Cut."
+  },
+  {
+   "file": "1886-camfield-tall.png",
+   "credit": "Beatrix Potter and her father, 1886: photo by Rupert Potter, public domain, Victoria and Albert Museum, London. Cut."
+  },
+  {
+   "file": "1897-fly-agaric-tall.png",
+   "credit": "Fly agaric, watercolour by Beatrix Potter, 1897, public domain, Victoria and Albert Museum, London. Cut."
+  },
+  {
+   "file": "birch-fungus-tall.png",
+   "credit": "Bracket fungus, watercolour by Beatrix Potter, public domain, Victoria and Albert Museum, London. Cut."
+  },
+  {
+   "file": "1897-mycology-tall.png",
+   "credit": "Study of a mushroom with its spores, Beatrix Potter, public domain, Armitt Museum and Library, https://commons.wikimedia.org/wiki/File:Beatrix_Potter-_Mycology._Source-_Armitt_Museum_and_Library.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1894-seated-tall.png",
+   "credit": "Beatrix Potter, 1894: photo by Rupert Potter, public domain, https://commons.wikimedia.org/wiki/File:Rupert_Potter,_Beatrix_Potter_and_Bertram_Potter.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1899-thiselton-dyer-tall.png",
+   "credit": "William Thiselton-Dyer, director of Kew Gardens, printed 1899, public domain, https://commons.wikimedia.org/wiki/File:ThiseltonDyer.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1896-lakefield-tall.png",
+   "credit": "Lakefield, the house in Near Sawrey, August 1896: photo by Rupert Potter, public domain, Victoria and Albert Museum, London, https://collections.vam.ac.uk/item/O1256051/. Cut."
+  },
+  {
+   "file": "1893-letter-2-reel.png",
+   "credit": "Letter to Noel Moore, second page, Beatrix Potter, 1893, public domain, https://commons.wikimedia.org/wiki/File:The_Tale_of_Peter_Rabbit_-_letter_to_Noel_Moore_part_2.jpg. Cut and lightened."
+  },
+  {
+   "file": "1893-letter-1-reel.png",
+   "credit": "Letter to Noel Moore, first page, Beatrix Potter, 1893, public domain, https://commons.wikimedia.org/wiki/File:The_Tale_of_Peter_Rabbit_-_letter_to_Noel_Moore_part_1.jpg. Lightened."
+  },
+  {
+   "file": "1901-proof-reel.png",
+   "credit": "Proof of the first picture of \"The Tale of Peter Rabbit\", Beatrix Potter, 1901, public domain, Victoria and Albert Museum, London. Cut."
+  },
+  {
+   "file": "1901-proof-notes-reel.png",
+   "credit": "Proof of the first picture of \"The Tale of Peter Rabbit\" with notes for the printer, Beatrix Potter, August 1901, public domain, Victoria and Albert Museum, London. Its paper is extended above and below."
+  },
+  {
+   "file": "1902-cover-reel.png",
+   "credit": "Cover of \"The Tale of Peter Rabbit\", Beatrix Potter, Frederick Warne & Co., 1902, public domain, https://commons.wikimedia.org/wiki/File:Peter_Rabbit_first_edition_1902a.jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1902-radishes-reel.png",
+   "credit": "Peter Rabbit eats radishes, picture from \"The Tale of Peter Rabbit\", Beatrix Potter, 1902, public domain, https://commons.wikimedia.org/wiki/File:PeterRabbit8.jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1900-norman-tall.png",
+   "credit": "Norman Warne and his nephew Fred, about 1900, unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Norman_Warne_and_nephew_Fred.JPG. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1904-with-father-clean.png",
+   "credit": "Beatrix Potter and her father at Lingholm, 1904: photo by Rupert Potter, public domain, Victoria and Albert Museum, London. Cut."
+  },
+  {
+   "file": "1902-in-black-tall.png",
+   "credit": "Beatrix Potter, 1902: photo by Rupert Potter, public domain, Victoria and Albert Museum, London. Cut."
+  },
+  {
+   "file": "1896-sawrey-fields-tall.png",
+   "credit": "Fields at Near Sawrey, August 1896: photo by Rupert Potter, public domain, Victoria and Albert Museum, London, https://collections.vam.ac.uk/item/O1256053/. Cut."
+  },
+  {
+   "file": "1913-at-the-door-tall.png",
+   "credit": "Beatrix Potter at Hill Top, 1913: photo by Charles G. Y. King, public domain, https://commons.wikimedia.org/wiki/File:Beatrix_Potter_by_King.jpg. Cut."
+  },
+  {
+   "file": "2008-herdwick-reel.png",
+   "credit": "Herdwick rams, 2008: photo by Mark Fosh, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:HerdwickTups.jpg. Cut."
+  },
+  {
+   "file": "2012-hill-top-tall.png",
+   "credit": "Hill Top farm, 2012: photo by Richerman, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Hill_Top_Farm.jpg. Cut."
+  },
+  {
+   "file": "1912-portrait-tall.png",
+   "credit": "Beatrix Potter, 1912: photo by Rupert Potter, public domain, https://commons.wikimedia.org/wiki/File:Potter_1912.JPG. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1893-orange-fungus-tall.png",
+   "credit": "Orange fungus among leaves, watercolour by Beatrix Potter, 1893, public domain, Victoria and Albert Museum, London. Cut."
+  },
+  {
+   "file": "1913-with-kep-tall.png",
+   "credit": "Beatrix Potter with her dog Kep at Hill Top, 1913: photo by Charles G. Y. King, public domain, Victoria and Albert Museum, London. Cut."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "template": "transcript_quote",
+   "context": "The video's first seconds: a woman's words on growing older come in on the card under her face, before anything is said about them.",
+   "turn": "from a birthday, to a claim that goes against what one expects of age",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:1892-portrait-tall.png",
+    "face": {
+     "x": 0.29,
+     "y": 0.05,
+     "w": 0.45,
+     "h": 0.34
+    },
+    "words": "I feel much younger at thirty than I did at twenty; firmer and stronger both in mind and body."
+   },
+   "animations": [
+    {
+     "words": "\"I feel much younger at thirty than I did at twenty; firmer and stronger both in mind and body.\"",
+     "mood": "neutral",
+     "hold": 0.6,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Ich fühle mich mit dreißig viel jünger als mit zwanzig; fester und stärker an Geist und Körper.“"
+    }
+   ]
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it",
+   "titleIsDefault": true,
+   "template": "footage_mix",
+   "context": "The words were just heard; now who wrote them, when and where, and what her life had been at twenty.",
+   "turn": "from an unknown voice, to a daughter who had a house to look after",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "footage": [
+     {
+      "id": "writes",
+      "kind": "photo",
+      "src": "resource:1897-writing-with-dog-tall.png",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.45
+     },
+     {
+      "id": "rabbits",
+      "kind": "photo",
+      "src": "resource:1902-peter-page-tall.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.45
+     },
+     {
+      "id": "pines",
+      "kind": "photo",
+      "src": "resource:1896-sawrey-pines-tall.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "twenty",
+      "kind": "photo",
+      "src": "resource:1886-camfield-tall.png",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Beatrix Potter",
+      "place": "bottom"
+     },
+     {
+      "id": "place",
+      "text": "Sawrey, 1896",
+      "place": "bottom"
+     },
+     {
+      "id": "father",
+      "text": "With her father",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Beatrix Potter wrote these words on her thirtieth birthday, in Sawrey, in eighteen ninety-six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "younger at thirty"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "writes"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Beatrix Potter schrieb diese Worte 1896 in Sawrey, an ihrem dreißigsten Geburtstag."
+    },
+    {
+     "words": "Her children's book, Peter Rabbit, had not made her famous yet. She was there on holiday with her family.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "her thirtieth birthday"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rabbits"
+       ],
+       "at": 0.03,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "pines"
+       ],
+       "at": 0.7,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "place"
+       ],
+       "at": 0.77
+      }
+     ],
+     "subtitle": "Ihr Kinderbuch „Peter Hase“ hatte sie noch nicht berühmt gemacht. Sie war dort mit ihrer Familie im Urlaub."
+    },
+    {
+     "words": "But when she was twenty, her parents expected her to look after them and their house.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "on holiday with her family"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "twenty"
+       ],
+       "at": 0.13,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "father"
+       ],
+       "at": 0.35
+      }
+     ],
+     "subtitle": "Doch als sie zwanzig war, erwarteten ihre Eltern, dass die Tochter sich um sie und das Haus kümmert."
+    }
+   ]
+  },
+  {
+   "id": "s03-stone",
+   "title": "Under the stone",
+   "titleIsDefault": true,
+   "template": "mushroom_stone",
+   "context": "She was expected to look after a house; what she wrote about it where nobody could read it.",
+   "turn": "from a daughter who looks after a house, to one who cannot stop drawing",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "start": "closed"
+   },
+   "animations": [
+    {
+     "words": "In a coded diary, she wrote about drawing. \"I cannot rest, I must draw, however poor the result.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "look after them and their house"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "stir",
+       "targets": [],
+       "at": 0.65
+      }
+     ],
+     "subtitle": "In einem verschlüsselten Tagebuch schrieb sie über das Zeichnen: „Ich finde keine Ruhe, ich muss zeichnen, wie schlecht das Ergebnis auch ist.“"
+    },
+    {
+     "words": "Once she had to laugh. She had caught herself drawing a bucket of kitchen waste.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I must draw"
+     },
+     "events": [],
+     "subtitle": "Einmal musste sie lachen. Sie hatte sich dabei ertappt, wie sie einen Eimer Küchenabfälle zeichnete."
+    }
+   ]
+  },
+  {
+   "id": "s04-mushrooms",
+   "title": "The mushrooms",
+   "titleIsDefault": true,
+   "template": "footage_mix",
+   "context": "She drew whatever stood before her; what this drawing led to.",
+   "turn": "from a hobby, to a refusal that does not stop her",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "footage": [
+     {
+      "id": "agaric",
+      "kind": "photo",
+      "src": "resource:1897-fly-agaric-tall.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "bracket",
+      "kind": "photo",
+      "src": "resource:birch-fungus-tall.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "spores",
+      "kind": "photo",
+      "src": "resource:1897-mycology-tall.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "hopes",
+      "kind": "photo",
+      "src": "resource:1894-seated-tall.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.35
+     },
+     {
+      "id": "director",
+      "kind": "photo",
+      "src": "resource:1899-thiselton-dyer-tall.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "house",
+      "kind": "photo",
+      "src": "resource:1896-lakefield-tall.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "dyer",
+      "text": "William Thiselton-Dyer",
+      "place": "bottom"
+     },
+     {
+      "id": "lakefield",
+      "text": "The holiday house",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Most of all, she drew mushrooms, over two hundred and fifty.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "drawing a bucket"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "agaric"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "bracket"
+       ],
+       "at": 0.63,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Am meisten zeichnete sie Pilze, über 250."
+    },
+    {
+     "words": "She studied under a microscope how new ones grow. She took her theory to Kew Gardens, and one scientist was convinced.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she drew mushrooms"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "spores"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "hopes"
+       ],
+       "at": 0.47,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Unter dem Mikroskop untersuchte sie, wie neue Pilze wachsen. Mit ihrer Theorie ging sie nach Kew Gardens, und ein Forscher war überzeugt."
+    },
+    {
+     "words": "But William Thiselton-Dyer, Kew's director, turned her away, as an amateur and a woman.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "one scientist was convinced"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "director"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "dyer"
+       ],
+       "at": 0.06
+      }
+     ],
+     "subtitle": "Doch William Thiselton-Dyer, der Direktor von Kew, wies sie ab, als Laiin und als Frau."
+    },
+    {
+     "words": "Ten weeks later, she wrote her birthday words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "turned her away"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "house"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "lakefield"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Zehn Wochen später schrieb sie die Worte zu ihrem Geburtstag."
+    }
+   ]
+  },
+  {
+   "id": "s05-rabbit",
+   "title": "The rabbit",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "context": "She felt stronger after a refusal; what else she had.",
+   "turn": "from six refusals, to eight thousand copies",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "garden",
+      "src": "resource:1893-letter-2-reel.png",
+      "keep": {
+       "x": 0.02,
+       "y": 0.15,
+       "w": 0.96,
+       "h": 0.7
+      }
+     },
+     {
+      "id": "four",
+      "src": "resource:1893-letter-1-reel.png",
+      "keep": {
+       "x": 0.02,
+       "y": 0.15,
+       "w": 0.96,
+       "h": 0.7
+      }
+     },
+     {
+      "id": "picture",
+      "src": "resource:1901-proof-reel.png",
+      "keep": {
+       "x": 0.02,
+       "y": 0.28,
+       "w": 0.9,
+       "h": 0.4
+      }
+     },
+     {
+      "id": "order",
+      "src": "resource:1901-proof-notes-reel.png",
+      "keep": {
+       "x": 0.0,
+       "y": 0.2,
+       "w": 0.98,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "cover",
+      "src": "resource:1902-cover-reel.png",
+      "keep": {
+       "x": 0.04,
+       "y": 0.2,
+       "w": 0.92,
+       "h": 0.62
+      }
+     },
+     {
+      "id": "radishes",
+      "src": "resource:1902-radishes-reel.png",
+      "keep": {
+       "x": 0.04,
+       "y": 0.26,
+       "w": 0.92,
+       "h": 0.48
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She drew more than mushrooms. For Noel Moore, a sick boy, she had drawn four rabbits, one named Peter.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "her birthday words"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "garden"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "four"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Sie zeichnete nicht nur Pilze. Für Noel Moore, einen kranken Jungen, hatte sie vier Kaninchen gezeichnet, eines hieß Peter."
+    },
+    {
+     "words": "Later, their story became a book. But at least six publishers turned it down.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "four rabbits, one named Peter"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "picture"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Später wurde aus der Geschichte der Kaninchen ein Buch. Doch mindestens sechs Verlage lehnten es ab."
+    },
+    {
+     "words": "So she paid a printer, with her savings from the post office.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "turned it down",
+      "because": "no publisher would pay for it, they \"turned it down\""
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "order"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Also bezahlte sie eine Druckerei, mit ihrem Ersparten von der Post."
+    },
+    {
+     "words": "In nineteen oh two, Frederick Warne, one of those publishers, took it after all. Eight thousand copies sold out at once.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "paid a printer"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "cover"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "radishes"
+       ],
+       "at": 0.71
+      }
+     ],
+     "subtitle": "1902 nahm Frederick Warne, einer dieser Verlage, das Buch doch noch. 8.000 Exemplare waren sofort ausverkauft."
+    }
+   ]
+  },
+  {
+   "id": "s06-norman",
+   "title": "Norman",
+   "titleIsDefault": true,
+   "template": "spotlight_photo",
+   "context": "The book sold; what the success brought into her life.",
+   "turn": "from a proposal, to a death",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "light": "spot",
+    "photos": [
+     {
+      "src": "resource:1900-norman-tall.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1904-with-father-clean.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1900-norman-tall.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1902-in-black-tall.png",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:1896-sawrey-fields-tall.png",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "norman",
+      "x": 0.44,
+      "y": 0.25,
+      "w": 0.36,
+      "h": 0.28,
+      "named_by": "Norman Warne",
+      "note": "Norman Warne"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen oh five, her editor there, Norman Warne, asked her to marry him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Frederick Warne"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "norman"
+       ],
+       "at": 0.47
+      }
+     ],
+     "subtitle": "1905 machte ihr Lektor dort, Norman Warne, ihr einen Heiratsantrag."
+    },
+    {
+     "words": "She said yes. Her parents objected that he was a tradesman, so only the family knew of the engagement.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked her to marry him"
+     },
+     "events": [],
+     "subtitle": "Sie sagte ja. Ihre Eltern waren dagegen, weil Norman aus dem Handel kam. So wusste nur die Familie von der Verlobung."
+    },
+    {
+     "words": "Norman died one month later, of a blood disease.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the engagement"
+     },
+     "events": [],
+     "subtitle": "Einen Monat später starb Norman an einer Blutkrankheit."
+    },
+    {
+     "words": "That year, she wrote about him to his sister. \"He did not live long, but he fulfilled a useful happy life.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Norman died",
+      "because": "she had lost him, \"Norman died\""
+     },
+     "events": [],
+     "subtitle": "In diesem Jahr schrieb sie Normans Schwester über ihn: „Er lebte nicht lange, aber er hat ein nützliches, glückliches Leben geführt."
+    },
+    {
+     "words": "I must try to make a fresh beginning next year.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He did not live long"
+     },
+     "events": [],
+     "subtitle": "Ich muss versuchen, nächstes Jahr einen neuen Anfang zu machen.“"
+    }
+   ]
+  },
+  {
+   "id": "s07-lifted",
+   "title": "The stone is lifted",
+   "titleIsDefault": true,
+   "template": "mushroom_stone",
+   "context": "She wanted to make a fresh beginning; what it was.",
+   "turn": "from grief, to a place of her own",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "start": "stirred"
+   },
+   "animations": [
+    {
+     "words": "Her fresh beginning was a farm in Sawrey. She bought it the year Norman died, partly with her book money.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a fresh beginning next year"
+     },
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.58
+      }
+     ],
+     "subtitle": "Ihr neuer Anfang war ein Bauernhof in Sawrey. Sie kaufte ihn im Jahr von Normans Tod, zum Teil mit dem Geld aus ihren Büchern."
+    },
+    {
+     "words": "She became a farmer there.",
+     "mood": "neutral",
+     "hold": 3.0,
+     "link": {
+      "kind": "question",
+      "picksUp": "a farm in Sawrey"
+     },
+     "events": [
+      {
+       "action": "meadow",
+       "targets": [],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Dort wurde sie Bäuerin."
+    }
+   ]
+  },
+  {
+   "id": "s08-farmer",
+   "title": "Why she felt so",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "context": "She became a farmer in the village of her birthday; how that went, and why she felt younger.",
+   "turn": "from seventy, back to the birthday at thirty",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "door",
+      "src": "resource:1913-at-the-door-tall.png"
+     },
+     {
+      "id": "sheep",
+      "src": "resource:2008-herdwick-reel.png"
+     },
+     {
+      "id": "farm",
+      "src": "resource:2012-hill-top-tall.png"
+     },
+     {
+      "id": "hat",
+      "src": "resource:1912-portrait-tall.png"
+     },
+     {
+      "id": "holiday",
+      "src": "resource:1896-lakefield-tall.png"
+     },
+     {
+      "id": "fungus",
+      "src": "resource:1893-orange-fungus-tall.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In time she had sheep, and they won prizes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "She became a farmer"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "door"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "sheep"
+       ],
+       "at": 0.45
+      }
+     ],
+     "subtitle": "Mit der Zeit hatte sie Schafe, und die Schafe gewannen Preise."
+    },
+    {
+     "words": "Still farming near seventy, she wrote to a cousin about age. \"I have felt curiously better and younger these last twelve months.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she had sheep"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "farm"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "hat"
+       ],
+       "at": 0.53
+      }
+     ],
+     "subtitle": "Mit fast siebzig, noch immer Bäuerin, schrieb sie einer Cousine über das Alter: „Ich fühle mich in den letzten zwölf Monaten merkwürdig besser und jünger.“"
+    },
+    {
+     "words": "She had felt so at thirty, and here is why. By then, drawing mushrooms was work of her own.",
+     "mood": "neutral",
+     "hold": 0.3,
+     "link": {
+      "kind": "question",
+      "picksUp": "better and younger"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "holiday"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "fungus"
+       ],
+       "at": 0.55
+      }
+     ],
+     "subtitle": "So hatte sie sich auch mit dreißig gefühlt, und zwar deshalb: Das Zeichnen von Pilzen war damals ihre eigene Arbeit geworden."
+    }
+   ]
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "template": "transcript_quote",
+   "context": "The viewer knows now what stood behind the words; they stand under her face once more, and nobody speaks.",
+   "turn": "from the words as a riddle, to the words understood",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:1892-portrait-tall.png",
+    "face": {
+     "x": 0.29,
+     "y": 0.05,
+     "w": 0.45,
+     "h": 0.34
+    },
+    "words": "I feel much younger at thirty than I did at twenty; firmer and stronger both in mind and body.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "template": "depth_photo",
+   "musicInPauses": "up",
+   "context": "Her words are understood; a pause over a last photo of her, then one question about the viewer's own life.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:1913-with-kep-tall.png",
+    "face": {
+     "x": 0.33,
+     "y": 0.26,
+     "w": 0.18,
+     "h": 0.14
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What makes you feel stronger now than you did ten years ago?",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Was macht dich heute stärker als vor zehn Jahren?",
+     "link": {
+      "kind": "question",
+      "picksUp": "at thirty"
+     }
+    }
+   ]
+  }
+ ],
+ "taste": "mushroom-stone",
+ "tasteReason": "Beatrix Potter was kept at a house and turned away at Kew while she drew and studied mushrooms almost unseen: a mushroom nobody notices lifts the stone that lies on it, and she bought her own farm.",
+ "burnSubtitles": true
+}
