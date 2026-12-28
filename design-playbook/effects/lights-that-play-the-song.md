@@ -80,13 +80,18 @@ the near ones.
 float off = max(max(abs(p.x - vanish) * SHAPE, (p.y - horizon) * depth.z), 0.0001);
 float place_ = clamp(log(off / depth.x) / log(depth.y / depth.x), 0.0, 0.999) * 23.0;
 vec3 other = texture2D(lit, p).rgb, still_ = texture2D(place, p).rgb, gain_ = other - still_;
-float own_ = max(smoothstep(0.0, 0.05, max(gain_.r, max(gain_.g, gain_.b))), smoothstep(0.6, 0.8, max(still_.r, max(still_.g, still_.b))));
-float burning = max(mix(smoothstep(0.1, 0.5, loudness), smoothstep(0.14, 0.55, among), own_), full) * seats.z;
+float lighter_ = max(gain_.r, max(gain_.g, gain_.b)), lamp_ = max(smoothstep(0.2, 0.5, lighter_), smoothstep(0.6, 0.8, max(still_.r, max(still_.g, still_.b))));
+float mist_ = smoothstep(0.1, 0.5, mix(hills[near_], hills[near_ + 1], fract(place_)));
+float burning = max(mix(mix(smoothstep(0.1, 0.5, loudness), mist_, smoothstep(0.0, 0.05, lighter_)), smoothstep(0.14, 0.55, among), lamp_), full) * seats.z;
 colour = mix(colour, other, burning);
 ```
 
-Only what a lamp makes lighter follows its own sound (`own_`). The sky follows the whole music (`loudness`, the mean of
-the 24 sounds), since a sound of its own for each distance draws square frames into the air.
+A sound of its own for each distance would draw square frames into the air, so each point asks how much lighter the lamps
+make it (`lighter_`).
+
+- **The lamps and their streaks on the ground** follow their own sound.
+- **The mist round them** follows its sound mixed with the neighbouring ones (`hills`), and ends softly.
+- **The sky** follows the whole music (`loudness`, the mean of the 24 sounds).
 
 A shot with a wall and one with an aisle, from `scenes/anvilhall.js`:
 
