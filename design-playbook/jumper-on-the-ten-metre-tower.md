@@ -38,8 +38,7 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 
 ## Steps
 
-1. **Draw the pool straight from above** and the stone grandstand from the front, with every lamp lit, then their dark
-   twins.
+1. **Draw the pool** and the stone grandstand from the front, with every lamp lit, then their dark twins.
 2. **Let the pool glow from its middle outward,** the deep sounds in the middle.
 3. **Let the grandstand climb** from step to step, the louder the higher.
 4. **Tell the way up in pieces:** the ladder, the knees, the edge, the toes over nothing.
@@ -63,6 +62,8 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 
 - **FLUX.2 klein copies the background of the portrait into every picture,** so the pool stands behind him on the
   ladder. Give it only his head, cut out on plain grey.
+- **He stands on a low block beside the water** when the look shared by all pictures names the pool and the tower. Give
+  the pictures high in the air a look that names only the sky and the treetops far below.
 - **Feet and hands alone need no portrait.** Without it the model draws them cleaner.
 - **The dark twin of the steps gets a new handrail.** Lay both pictures side by side and paint the rail out.
 
