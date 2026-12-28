@@ -48,6 +48,22 @@ def test_a_dark_photo_made_from_the_lit_one_has_every_lamp_off_defect():
     harness.check("the rock is still black", dark[:, :40].max() <= 14, str(dark[:, :40].max()))
 
 
+def test_a_place_with_its_fires_out_differs_from_the_lit_one_in_the_fires_alone_defect():
+    # Defect: a hill's lit photo held smoke that its dark twin did not have, so in a film the equalizer switched on upright strips of smoke with hard edges.
+    # Now a list can have the fires alone taken out of the lit photo: the sky, the hill and all haze are the same pixels in both.
+    lit = np.full(shape=(200, 400, 3), fill_value=INDIGO_NIGHT, dtype=np.uint8)
+    lit[80:] = (14, 16, 22)
+    haze, fire = (90, 95, 110), (255, 170, 60)
+    lit[100:120, 50:120] = haze
+    lit[150:154, 200:204] = fire
+    lit[80:83, 300:360:6] = fire      # a row of fires along the top of the hill, right under the sky
+    dark = pack_sport_pictures.put_fires_out(lit=lit)
+    harness.check("no sky runs into the top of the hill", dark[80:86, 290:370].max() <= 25, str(dark[80:86, 290:370].max()))
+    harness.check("the fire is as dark as the hill round it", np.abs(dark[152, 202].astype(int) - (14, 16, 22)).max() <= 3, str(dark[152, 202]))
+    harness.check("the haze is the same", (dark[100:120, 50:120] == haze).all(), str(dark[110, 80]))
+    harness.check("the sky is the same", (dark[:80] == INDIGO_NIGHT).all(), str(dark[40, 40]))
+
+
 def test_two_photos_with_nothing_in_common_are_refused():
     is_refused = False
     try:

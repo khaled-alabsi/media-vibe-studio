@@ -10,6 +10,8 @@ The list is the one `mvs draw` reads. Its part `pack` says what the visualizer t
 differ in colour: a film shows parts of both beside each other.
 `dark_from`, such as {"street-dark": "street-lights"}, makes the photo with its lamps off from the one with its lamps on. Use it when the picture model's own dark
 photo keeps lamps or reflections burning, or adds things the lit one does not have.
+`fires_out`, such as {"hill-dark": "hill-lights"}, takes the fires alone out of the lit photo and leaves every other pixel. Use it for many small fires in a cold
+blue night: smoke or sky that differs between the two photos shows as upright strips when the fires play the song.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>.webp     a place whole, an athlete cut out and cropped to the body
   kit/<effect>-pictures.js      where each cut-out lies in its picture: left, bottom, width and height in shares of it
@@ -42,7 +44,10 @@ NIGHT_SHARE = 0.03                                               # less night th
 UNLIT = 0.12                                                     # darker than this share of white is lit by no lamp; tried on two streets of coloured lamps
 MOON_TINT = (0.72, 1.0, 1.35)                                    # red, green and blue of what no lamp lights any more, tried on the same two
 NIGHT_FLOOR = (3, 5, 9)                                          # added everywhere, so black walls still show in a dark room
-WAIT_S = 1800                                                  # one enlargement took over 110 s on the home server
+FIRE_WARM = 4                                                    # more red than blue by this much is fire; a hill before sunrise had 0 at most between its fires
+SKY_COLD = 60                                                    # more blue than red by this much is sky: it had 120 on that hill's photo, the hill itself 29 at most
+FIRE_HALO = 400                                                 # the glow round a fire reaches this share of the photo's width, tried on that hill
+WAIT_S = 1800                                                 # one enlargement took over 110 s on the home server
 
 
 def _ask_server(server: str,
@@ -132,6 +137,31 @@ def switch_lamps_off(lit: np.ndarray) -> np.ndarray:
     return (calm * share[..., None] + np.array(NIGHT_FLOOR)).round().clip(0, 255).astype(np.uint8)
 
 
+def put_fires_out(lit: np.ndarray) -> np.ndarray:
+    """Give me the same photo with every small fire gone, and each other pixel as it was."""
+
+    warmth = lit[..., 0].astype(int) - lit[..., 2].astype(int)
+    is_sky = warmth < -SKY_COLD                          # never a fire's glow, and never what a fire on the ridge is painted over with
+    reach = max(1, lit.shape[1] // FIRE_HALO)
+    is_near = cv2.dilate(src=(warmth > FIRE_WARM).astype(np.uint8), kernel=np.ones(shape=(2 * reach + 1, 2 * reach + 1), dtype=np.uint8)) > 0
+    is_fire = is_near & ~is_sky
+    calm = np.array(lit, dtype=np.float32)
+    share = (~is_near & ~is_sky).astype(np.float32)[..., None]
+
+    # each fire gets the colour of what lies round it, from as near as something without fire is found
+    filled = np.zeros_like(calm)
+    is_open = is_fire.copy()
+    for wide in (reach, reach * 4, reach * 16, reach * 64):
+        much = cv2.GaussianBlur(src=share, ksize=(0, 0), sigmaX=wide)[..., None]
+        near = cv2.GaussianBlur(src=calm * share, ksize=(0, 0), sigmaX=wide) / np.maximum(much, 1e-4)
+        is_found = is_open & (much[..., 0] > 0.02)
+        filled[is_found] = near[is_found]
+        is_open &= ~is_found
+    dark = np.where(is_fire[..., None], filled, calm)
+
+    return dark.round().clip(0, 255).astype(np.uint8)
+
+
 def enlarge_pictures(server: str,
                      folder: Path,
                      id_list: list[str]) -> None:
@@ -153,9 +183,12 @@ def pack_pictures(server: str,
     effect = pack["effect"]
     box_dict = {}
     for picture_id in pack["places"]:
-        picture = _load_picture(folder=folder, picture_id=pack.get("dark_from", {}).get(picture_id, picture_id))
+        source_dict = pack.get("dark_from", {}) | pack.get("fires_out", {})
+        picture = _load_picture(folder=folder, picture_id=source_dict.get(picture_id, picture_id))
         if picture_id in pack.get("dark_from", {}):
             picture = Image.fromarray(switch_lamps_off(lit=np.array(picture)))
+        if picture_id in pack.get("fires_out", {}):
+            picture = Image.fromarray(put_fires_out(lit=np.array(picture)))
         if picture_id in pack.get("same_night", {}):
             lit = _load_picture(folder=folder, picture_id=pack["same_night"][picture_id]).resize(size=picture.size, resample=Image.LANCZOS)
             picture = Image.fromarray(match_night(dark=np.array(picture), lit=np.array(lit)))
