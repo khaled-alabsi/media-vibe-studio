@@ -30,7 +30,7 @@ becomes it, with a page in `design-playbook/`.
 | A clip shown plainly, with no stage and no effect | a video model's clip may only be a part of a video, never the whole of it |
 | All effects at once | the great moments then have nothing left to add |
 | An effect over the whole face for long, or a dancer cut off at the head or the feet | one wants to see who dances and how |
-| A dance copied from somebody else's clip in a video that goes public, without that person's permission | the dance is their work |
+| The picture or the sound of a guide clip in the video | only the moves come from it; the dancer, the stage and the song are yours |
 
 ## The video's list
 
@@ -60,7 +60,8 @@ all four.
    ```
 
 2. Choose a guide clip for each dance: about five seconds of one person who dances whole in the picture, filmed by a camera that stands
-   still. For a video that goes public, take a dance you filmed yourselves, or one whose maker allows it.
+   still. Write down its page and the licence that page names. For a video that goes public, take a dance you filmed yourselves or one from
+   a free video library first; the user decides about a clip whose page names no licence.
 3. Write each dance into the list's `scenes` with its `guide`, its `picture` and `"size": "576x1024"`. The words begin with
    `motion_transfer:`, describe the dancer, and tell the moves in their order. Add one line for each to
    `internal/works/song-visualizer/scenes-to-film.txt`, and film:
