@@ -32,6 +32,7 @@ H3_LORA = ("https://huggingface.co/DeepBeepMeep/MiniMax-H3/resolve/main/loras/"
 GUIDED_MODEL = "mvs_h3_guided"                                   # our name for the H3 that also reads a clip and pictures (Ref2VA, pruned)
 GUIDED_WEIGHTS = r"D:\models\video\minimax-h3\minimax_h3_ref2va_pruned-Q4_K_M.gguf"  # leejet/MiniMax-H3-GGUF, 11.4 GB
 GUIDED_FAST_LORA = r"D:\models\video\minimax-h3\loras\minimax_h3_lightx2v_ref2v_turbo_8step_alpha8_v1.1_768p_bf16.safetensors"  # eight steps
+COMPRESSION_LORA = r"D:\models\video\minimax-h3\loras\minimax_h3_ref2va_codecopsd_lora_bf16.safetensors"  # DeepBeepMeep/MiniMax-H3, 1.3 GB
 MOTION_LORA = "minimax_h3_motion_transfer_v2.0_ref2va_fro99.safetensors"  # Alissonerdx/Minimax-H3-ComfyUI, in WanGP's folder loras/minimax_h3
 FRAMES_PER_SECOND = 24                                          # the rate H3 makes its films at
 H3_FRAME_STEP = 17                                               # H3's frame count is a multiple of 17 plus 5 (WanGP's handler)
@@ -56,7 +57,9 @@ def _build_guided_settings(scene: dict,
             "num_inference_steps": 8, "guidance_scale": 1, "flow_shift": 12, "sample_solver": "euler",  # WanGP's profile "Lightx2v Ref2V 8 Steps v1.1 768p"
             "activated_loras": [GUIDED_FAST_LORA, MOTION_LORA], "loras_multipliers": "1.0 1.0", "config": "gguf_q4_k_m", "seed": scene["seed"],
             "video_prompt_type": "V-UI", "video_guide": str(folder / f"{scene['guide']}.mp4"),          # one reference video and a reference picture
-            "image_refs": [str(folder / f"{scene['picture']}.png")], "remove_background_images_ref": 0}
+            "image_refs": [str(folder / f"{scene['picture']}.png")], "remove_background_images_ref": 0,
+            # read whole, a guide clip filled the card's 16 GB in the fifth of eight steps, so what stands still in it is left out
+            "custom_settings": {"h3_reference_compression": "on"}, "overrides": "compilation='disabled'"}
 
 
 def _build_settings(scene: dict,
@@ -120,7 +123,8 @@ def run_wangp(file_id: str,
     log_path = folder / f"{file_id}-log.txt"
     settings_path.write_text(json.dumps(settings), encoding="utf-8")
     shutil.rmtree(clip_dir, ignore_errors=True)
-    environment = {**os.environ, "HF_HUB_OFFLINE": "1", "PYTHONUNBUFFERED": "1", "CUDA_VISIBLE_DEVICES": card_number}
+    environment = {**os.environ, "HF_HUB_OFFLINE": "1", "PYTHONUNBUFFERED": "1", "CUDA_VISIBLE_DEVICES": card_number,
+                   "WGP_H3_REFERENCE_LORA_FILE": COMPRESSION_LORA}  # WanGP would load it onto C:, which has no room to spare
     command = [str(WANGP_DIR / ".venv" / "Scripts" / "python.exe"), "wgp.py", "--offline", "--process", str(settings_path),
                "--config", str(folder / "config"), "--output-dir", str(clip_dir)]
     with log_path.open("w", encoding="utf-8") as log_file:

@@ -51,6 +51,16 @@ def test_a_guided_scene_with_words_on_many_lines_is_one_film_defect():
     harness.check("one text, one film", settings.get("multi_prompts_gen_type") == "FG")
 
 
+def test_a_guided_scene_leaves_out_what_stands_still_in_its_clip_defect():
+    # Defect: a guide clip read whole filled the card's 16 GB, and the punches failed after 17 of 28 minutes with "out of memory".
+    # Fix: the still and flat parts of the clip are left out, and the mode that keeps growing on the card is off for such a scene.
+    guided = make_moving_scenes_pc._build_settings(scene={**SCENE, "guide": "punches"}, folder=Path("films"))
+    harness.check("the clip is read without its still parts", guided.get("custom_settings") == {"h3_reference_compression": "on"})
+    harness.check("the growing mode is off", guided.get("overrides") == "compilation='disabled'")
+    plain = make_moving_scenes_pc._build_settings(scene=SCENE, folder=Path("films"))
+    harness.check("a scene without a clip is filmed as before", "custom_settings" not in plain and "overrides" not in plain)
+
+
 def test_the_model_that_reads_a_clip_is_made_known_with_the_weights_on_the_disk():
     with tempfile.TemporaryDirectory() as folder_name:
         make_moving_scenes_pc.write_guided_model(model_dir=Path(folder_name))
