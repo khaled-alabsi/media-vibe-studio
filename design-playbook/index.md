@@ -138,6 +138,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Flying letter](flying-letter.md) | A goodbye letter folds itself into a paper aeroplane, takes ice over the sea, is caught, and at last flies away | Amelia Earhart |
 | [Lamplight](lamplight.md) | A poor room loses its furniture, and at night, seen from a child's bed, two dresses are sewn by one lamp | Lillian Gish |
 | [Mushroom under the stone](mushroom-under-the-stone.md) | The edge of a paving stone stirs, a mushroom lifts it and opens in the sun, and many stand in a meadow round the old stone | Beatrix Potter |
+| [Note for the fingers](note-for-the-fingers.md) | A sheet beside a newspaper looks empty until the light sinks and braille comes up on it, and at the end one lamp lights the note alone | Helen Keller |
 
 ## Add a design
 

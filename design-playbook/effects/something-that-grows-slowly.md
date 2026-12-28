@@ -52,3 +52,5 @@ yardList.forEach((picture, index) => { picture.style.opacity = index === now.pic
 ## Where it is used
 
 - [Mushroom under the stone](../mushroom-under-the-stone.md): the mushroom and the stone it lifts
+- [Note for the fingers](../note-for-the-fingers.md): the light sinks, and raised dots grow their shadows. The dots stand on the sheet in every picture: only the height of the
+  light and the depth of the dots change, so a sheet that looks empty turns out to be full.

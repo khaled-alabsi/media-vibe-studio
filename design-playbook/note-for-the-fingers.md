@@ -51,10 +51,16 @@ The light sinks and the dots come up at the words that tell of the note. The lam
 | --- | --- |
 | The newspaper cut through the sheet | The sheet lies on top of the paper and rises towards its far edge |
 | The dark red table made the whole picture gloomy | Light oak |
+| The newspaper lay there like a rigid board | Four loose pages, each a little shifted against the next |
+| The dots looked like small cones | Soft, low domes |
+| The sheet looked too clean to be old | A fold, faint stains and a gentler climb over the paper |
+| The scene ended before the last dots had come up | The page refuses a note that starts less than 4.2 seconds before the scene's end |
 
 ## Where its files are
 
 - **The scene:** [scene.py](../scripts/braille-note/scene.py)
+- **The design's rules:** [braille-note.md](../agent-context/tastes/quotation/braille-note.md)
+- **How the dots come up:** [Something that grows slowly](effects/something-that-grows-slowly.md)
 
 ## Ideas for the next video in it
 
