@@ -22,6 +22,11 @@
       "paint": "watercolour"
     },
     {
+      "name": "pencil-watercolour",
+      "sentence": "A realistic pencil drawing with watercolour washes on white paper, grown-up and precise, bright and airy, fine pencil lines, clear colours.",
+      "paint": ""
+    },
+    {
       "name": "comic",
       "sentence": "A panel of a printed comic: large simple shapes with thick black ink outlines, flat areas of warm paper, yellow, red and dark teal, and round print dots for the shadows, clearly a drawing and not a photo. The picture runs to all four edges with no border and no margin. No text, no letters, no numbers, no signature.",
       "paint": ""

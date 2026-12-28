@@ -388,9 +388,16 @@ reviewer, and so does the sketch list with each drawing's description: no drawin
 
 Follow "Draw sketches" of the who-is concept and `agent-context/base/picture-protocol.md`, with these for a character:
 
-- Every drawing is a dramatic charcoal drawing, the look `charcoal`, drawn with the image model Z-Image, unless the owner
-  names another look or model. The owner: "I would uh prefer uh pencil sketches or dramatic sketching using" charcoal.
+- Every drawing is a fine pencil drawing with light watercolour, the look `pencil-watercolour`, drawn with the image model Z-Image,
+  unless the owner names another look or model. The owner, who saw it beside two darker looks: "Yes u love them i accept them on
+  both styles, instead of the older ones". Keep it bright: name daylight, pale walls or a clear sky in the prompt, also for a sad
+  moment. ❌ Black charcoal in deep shadow, which makes a video that informs feel cynical.
   A free photo still comes first: draw only a moment no free photo holds, and only an interesting one.
+- Set each drawing in the world of the story: say in the prompt's first sentence where it is ("on board a starship"), and name one
+  thing of that place that shows. ❌ A captain's card game that a viewer takes for a flat.
+- When the words name the ship or another thing the series is known by, look first for a free photo of the real filming model or prop
+  in a museum, and send it to the copyright review ("Research enhancement"). Only when none passes, build your own ("Design"). ❌ An
+  invented ship under the real ship's name.
 - A character with no free picture is drawn, so they are never missing from their own video. Draw them seen from behind
   or so that no face shows, at the moment of the story, with the signs a viewer knows them by drawn in your own design
   (a captain alone at a window of stars), never the work's uniform, ship, emblem, creature or make-up, and never the
@@ -411,7 +418,8 @@ Follow "Scene designer" of the who-is concept.
 
 Follow "Scene review" of the who-is concept, without its checks on a death, a year line and `film_reel`. Refuse as
 `major` also: a video that ends before 2:40, a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
-"Design" says, is none), a thing the series is known by that a viewer does not recognise, a drawing in another look than
-charcoal, one thing (a bomb, a weapon, a ship) or one person drawn in two looks, a person or a hand of another age than the story's, a
+"Design" says, is none), a thing the series is known by that a viewer does not recognise, an invented ship or
+thing under the name of the real one while a free photo of the real one passed the copyright review, a drawing in another look than
+`pencil-watercolour`, a drawing that is dark all over or whose place a viewer cannot name, one thing (a bomb, a weapon, a ship) or one person drawn in two looks, a person or a hand of another age than the story's, a
 pose nobody would take there (lay all drawings of each person side by side, at full size), no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
 on screen.

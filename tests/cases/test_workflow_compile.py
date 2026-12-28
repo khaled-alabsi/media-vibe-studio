@@ -18,6 +18,7 @@ from models.attempt_request import AttemptRequest
 from models.run_paths import RunPaths
 from models.workflow_errors import WorkflowRefused
 from steps import chain_dispatch_service
+from services import drawing_look_service
 from services import workflow_compile_service
 from models.ignore_list import IgnoreList
 
@@ -453,7 +454,7 @@ def test_every_who_is_style_ranks_its_events_then_writes_the_story_with_its_imag
 
 def test_every_film_and_series_character_style_checks_the_law_before_the_voice_and_the_drawings():
     # The owner: a step "before too much done from the video that validate if it's legal", which accepts low risk and
-    # "between mid and low", and every sketch a charcoal drawing.
+    # "between mid and low". Of the light pencil and watercolour drawings: "i accept them on both styles, instead of the older ones".
     style_list = workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR,
                                                               concept="film-and-series-character")
     harness.check("the concept has the Star Trek style", "star-trek" in style_list, str(style_list))
@@ -469,8 +470,9 @@ def test_every_film_and_series_character_style_checks_the_law_before_the_voice_a
         harness.check(f"{style}: the review passes a level between low and moderate and judges the pictures",
                       "`LOW TO MODERATE` pass" in review_text and "every planned picture, film and sound" in review_text,
                       review_text[:300])
-        harness.check(f"{style}: a drawing is a charcoal drawing",
-                      workflow.design.get("drawing_looks") == ["charcoal"], str(workflow.design))
+        harness.check(f"{style}: a drawing is a light pencil and watercolour drawing",
+                      workflow.design.get("drawing_looks") == ["pencil-watercolour"], str(workflow.design))
+        harness.check(f"{style}: the program holds that look", "pencil-watercolour" in drawing_look_service.load_drawing_looks(), "")
 
 
 def test_the_quotation_style_scores_its_quotations_in_a_step_of_its_own():

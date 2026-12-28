@@ -52,6 +52,10 @@ when it is relevant to your work. The constitution's opening says what this file
   a leg folded up", "short hair darker than asked" all stood in reviews marked as passed, and the owner sent back three drawings for them.
   The maker had answered "no real person" for each character of the story, so nobody compared them with the research, which held their age and
   hair. Read the critics' words, never their mark, and lay all drawings of one person side by side.
+- A drawing look chosen from its name ("dramatic charcoal") and from single pictures gives a whole video a mood nobody asked for: two
+  videos that inform and praise were drawn in black charcoal, and a first viewer called them dark and cynical. All of their drawings had to
+  be drawn again. Before the first drawing of a new style, draw two of its moments in two or three looks, lay each beside a photo of
+  the video, and let the owner choose.
 - The good example of a rule is copied word for word into every video: the quotation style's example sentence said "the star of The
   Matrix", and seven of nine videos of that actor said it. Each script passed its own checks, since nobody laid it beside the
   others. Read the finished videos' words of the same person before you write, and take from an example its shape only.
