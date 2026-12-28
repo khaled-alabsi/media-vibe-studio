@@ -6,8 +6,8 @@ Usage, from the program folder:
   .venv/bin/python scripts/song-videos/upload_songs_to_studio.py upload [--leave-out ...] [--count 10] [--shape long]
       Uploads them in the order of accepted-songs-8k.txt, a song's long video and then its Short, each on the next free song day.
       While one goes up, the PC marks the long video that comes next. A video that fails is named and left for the next run; after
-      3 failures one after the other, or at YouTube's first refusal, the uploads end. Then the raw copies go to the home share
-      server, which takes longer than the uploads. The last line is ROW ENDED with the counts.
+      3 failures one after the other, or at YouTube's first refusal, the uploads end. Then the raw copies go to the video
+      drive; with no drive there, they stay on the list and on the PC. The last line is ROW ENDED with the counts.
       With --songs one-more-rep,nobody-claps only these songs go up, in this order. A song can carry its public time, "now" or a
       time in UTC, and then takes no free day: --shape long --songs one-more-rep@now,nobody-claps@2026-12-28T15:00:00Z.
   .venv/bin/python scripts/song-videos/upload_songs_to_studio.py copies
@@ -180,7 +180,7 @@ def upload_row(missing_list: list[dict]) -> tuple[int, int, bool]:
 
 
 def store_raw_copies() -> int:
-    """Store the raw copy of every uploaded video on the home share server, and give me how many are still left."""
+    """Store the raw copy of every uploaded video on the video drive, and give me how many are still left."""
 
     copy_list = json.loads(RAW_COPIES_PATH.read_text(encoding="utf-8")) if RAW_COPIES_PATH.is_file() else []
     left_list = list(copy_list)

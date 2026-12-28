@@ -16,8 +16,9 @@ Privacy: .venv/Scripts/python scripts/youtube_upload.py privacy <video id> publi
   With a publish time the video stays private and YouTube makes it public then: it moves a scheduled video to another day.
 Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <video.mp4>
   Every upload also copies the video, with a metadata.json (id, link, title, description, tags, privacy, publish
-  time), to the owner's home share server, one share named <date>-<title words>-<id> (scripts/home_share_upload.py;
-  login ~/.agents/skills/_secrets/pingvin-agents.env); `archive` does the same for a video already on YouTube.
+  time), to the owner's video drive, plugged in or mounted over the network, one folder named <date>-<title words>-<id>
+  (scripts/video_drive_copy.py); `archive` does the same for a video already on YouTube. With no drive there it prints a
+  WARNING, and the video must stay on this machine until `archive` has stored it.
 An upload goes only to a channel in agent-context/youtube/channels.json and is refused when the video's language
   (YT_LANGUAGE, "ar") or style (YT_STYLE, "who-is-place") is not one that channel takes: arabic-atlas takes only
   Arabic videos of the styles who-is-place, who-is-place_long_15, star-trek and stargate, each ending with the channel's end logo
@@ -67,9 +68,9 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import os  # noqa: E402
 
-import home_share_upload  # noqa: E402
 import remote_file  # noqa: E402
 import series_links  # noqa: E402
+import video_drive_copy  # noqa: E402
 from youtube_description import SPEED_TAGS, TAGS as OLD_TAGS, TWO_TAGS  # noqa: E402
 from utils import ffmpeg_path_utils  # noqa: E402
 
@@ -80,6 +81,7 @@ from utils import ffmpeg_path_utils  # noqa: E402
 _CHOSEN = os.environ.get("YT_TAGS", "")
 TAGS = ({"two": TWO_TAGS, "speed": SPEED_TAGS, "old": OLD_TAGS}.get(_CHOSEN)
         or [word.strip() for word in _CHOSEN.split(",") if word.strip()])
+ARCHIVE_WORDS_MAX = 80                                  # so much of a title goes into its folder's name on the video drive
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube"]  # the second one lets a video's title and description be edited
 CLIENT_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / "client_secret.json"
@@ -332,27 +334,26 @@ def update(video_id: str, title: str, description: str) -> None:
     print(f"updated https://www.youtube.com/watch?v={video_id}")
 
 
-def build_archive_share_id(video_id: str,
-                           title: str,
-                           published_at: str) -> str:
-    """Give me the video's own share on the home share server: its upload day, its title's words and its YouTube id,
+def build_archive_folder_name(video_id: str,
+                              title: str,
+                              published_at: str) -> str:
+    """Give me the video's own folder on the video drive: its upload day, its title's words and its YouTube id,
     since the same film can go up on two channels under one title."""
 
-    words = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
-    day_and_words = f"{published_at[:10]}-{words}"[:home_share_upload.SHARE_ID_MAX - len(video_id) - 1].strip("-")
+    words = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:ARCHIVE_WORDS_MAX].strip("-")
 
-    return home_share_upload.build_share_id(name=f"{day_and_words}-{video_id}")
+    return "-".join(part for part in (published_at[:10], words, video_id) if part)
 
 
 def archive(video_id: str, video: Path | remote_file.RemoteFile) -> None:
-    """Copy the video and its metadata (read back from YouTube) to the owner's home share server, one share per video."""
+    """Copy the video and its metadata (read back from YouTube) to the owner's video drive, one folder per video."""
 
     youtube = build("youtube", "v3", credentials=read_credentials())
     item = youtube.videos().list(part="snippet,status", id=video_id).execute()["items"][0]
     snippet, status = item["snippet"], item["status"]
-    share_id = build_archive_share_id(video_id=video_id,
-                                      title=snippet["title"],
-                                      published_at=snippet["publishedAt"])
+    folder_name = build_archive_folder_name(video_id=video_id,
+                                            title=snippet["title"],
+                                            published_at=snippet["publishedAt"])
     metadata = {"youtube_id": video_id, "link": f"https://www.youtube.com/watch?v={video_id}",
                 "title": snippet["title"], "description": snippet["description"], "tags": snippet.get("tags", []),
                 "privacy": status["privacyStatus"], "publish_at": status.get("publishAt"),
@@ -360,11 +361,10 @@ def archive(video_id: str, video: Path | remote_file.RemoteFile) -> None:
     with tempfile.TemporaryDirectory() as scratch:
         metadata_file = Path(scratch) / "metadata.json"
         metadata_file.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
-        share_link = home_share_upload.store_files(share_id=share_id,
-                                                   file_dict={video.name: video, "metadata.json": metadata_file},
-                                                   description=f"{snippet['title']}: the video as uploaded to YouTube "
-                                                               f"({metadata['link']}), with its metadata")
-    print(f"archived to the home share server: {share_link} ({video.name}, metadata.json)")
+        folder = video_drive_copy.store_files(folder_name=f"uploaded/{folder_name}",
+                                              file_dict={video.name: video, "metadata.json": metadata_file},
+                                              replaceable_name_set=frozenset({"metadata.json"}))   # its publish time can change
+    print(f"archived to the video drive: {folder} ({video.name}, metadata.json)")
 
 
 def build_privacy_status(status: dict, privacy: str, publish_at: str = "") -> dict:
@@ -751,15 +751,15 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
         except (OSError, HttpError) as error:
             print(f"uploaded, but not put into the playlist ({error}); do it later with: "
                   f'youtube_upload.py playlist {response["id"]} "{playlist_name}"')
-    # The owner's rule: every uploaded video is kept on the home share server too. The upload itself is done here, so a
-    # server that does not answer must not fail this command: a caller retrying on the failure uploaded the same video
+    # The owner's rule: every uploaded video is kept on the video drive too. The upload itself is done here, so a
+    # drive that is not there must not fail this command: a caller retrying on the failure uploaded the same video
     # twice. YT_ARCHIVE=no leaves the copy out, for a video whose same file is stored there under another channel's upload.
     if os.environ.get("YT_ARCHIVE") == "no":
         return
     try:
         archive(response["id"], video)
     except (OSError, LookupError, KeyError, ValueError) as error:  # urllib's errors are OSError too
-        print(f"uploaded, but the home share server copy failed ({error}); copy it later with: "
+        print(f"WARNING: uploaded, but not stored on the video drive ({error}). Keep {video}; store it later with: "
               f"youtube_upload.py archive {response['id']} {video}")
 
 

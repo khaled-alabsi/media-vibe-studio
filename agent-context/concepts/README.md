@@ -52,7 +52,8 @@ search after it.
 - **Settings:** keyed by step, each holding only the keys this level changes; a key set to `null` goes back to the
   step's default. The key `design` holds the look every step shares (colours, theme, voice, music), and what the
   build checks on every project of the level: `start_intro` (the first scene plays the project's short animated intro),
-  `background_music_required`, `no_sound_effects` (no sound effect is laid on what moves), `closing_question_scene` (the closing
+  `background_music_required`, `no_sound_effects` (no sound effect is laid on what moves; a scene's own `sounds` still play, each at
+  one moment, quietly under the voice, with `shows` naming what on the picture makes it), `closing_question_scene` (the closing
   question has its own last scene), `closing_question_tool` (the tool that shows that scene's photo), `no_scene_titles` (no scene prints its title), `script_validated` (the project holds the script's
   `thread`, each scene's `turn` and each spoken line's `link`), `character_told` (`mvs check-script` asks a script about a character of a film or a series for its `INTRODUCTION:`, `STORY LINES:`,
   `DISCUSSION LINES:`, `CRITICISM LINES:` and `ACTOR LINES:` lines), `shortest_video_seconds` and `longest_video_seconds` (the build refuses a narration outside them, and `mvs check-script` a

@@ -1,8 +1,7 @@
 """Stores files on the owner's home share server (Pingvin Share X), one share per thing kept, with no end date. The
 server's address and the agents login come from `~/.agents/skills/_secrets/pingvin-agents.env`.
 
-Used by `scripts/youtube_upload.py` (every uploaded video and its metadata) and by the private copy tool of the upload
-protocol (each build as it was made)."""
+Used by the private tool that stores finished runs. Finished videos go to the video drive instead (`scripts/video_drive_copy.py`)."""
 
 import json
 import re

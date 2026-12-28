@@ -1,6 +1,6 @@
 #!/bin/bash
 # Uploads a song's finished long video to Media Vibe Studios, planned for the next day that has no song yet, with its thumbnail
-# and in its two playlists, "Music videos" and the one of its music type; then stores the raw video on the home share server.
+# and in its two playlists, "Music videos" and the one of its music type; then stores the raw video on the video drive.
 # It takes the 8K file when the PC has a finished one, and the full HD file otherwise: new videos are drawn in full HD only.
 # Both videos are read from the PC over SSH while they go up: nothing is saved on this machine, and the PC keeps the raw one.
 # Look at the video's pictures before you run this. For an 8K file: fetch_8k_check_pictures.sh.

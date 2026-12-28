@@ -5,10 +5,11 @@ Usage, from the program folder:
   .venv/bin/python scripts/song-videos/delete_uploaded_songs.py list
       Prints what may go and why the rest stays; it deletes nothing.
   .venv/bin/python scripts/song-videos/delete_uploaded_songs.py delete
-      Deletes those files by their full names, and puts every uploaded video that has no raw copy on the home share server yet
+      Deletes those files by their full names, and puts every uploaded video that has no raw copy on the video drive yet
       into raw-copies-to-store.json, so that `upload_songs_to_studio.py copies` stores it and the next run deletes it.
 A copy with a watermark goes once its channel has the video. A raw video goes once every channel it goes to has it (a long one: Media
-Vibe Studios and PJ ABSI; a Short: TikTok too) and the home share server holds it in the same size. A song's full HD video goes also
+Vibe Studios and PJ ABSI; a Short: TikTok too) and the video drive holds it in the same size, or the home share server, where the
+raw copies went before. With the drive not there, only the server's copies count. A song's full HD video goes also
 when the 8K one is stored. A file whose name no list knows stays.
 """
 
@@ -31,7 +32,10 @@ import home_share_upload  # noqa: E402
 import store_run  # noqa: E402
 import upload_schedule  # noqa: E402
 import upload_songs_to_studio  # noqa: E402
+import video_drive_copy  # noqa: E402
 
+DRIVE_FOLDER = "as-built"  # the video drive's folder for raw copies, as store_copy.py names it
+DRIVE_MARK = "drive:"      # stands before the name of a copy on the drive; no share's id holds a colon
 PC_FOLDER_LIST = ["D:\\song-videos-8k", "D:\\song-visualizer-out", "D:\\song-visualizer-films"]
 FILE_PATTERN = re.compile(r"^(?P<video>.+?)(?P<large>-8k)?(?P<tall>-tall)?(?P<mark>-mvs|-tiktok)?\.mp4$")
 FILES_A_CALL = 20          # Windows takes a command of at most 8191 characters
@@ -61,20 +65,26 @@ def read_pc_files() -> dict[str, int]:
 
 
 def read_stored_sizes() -> dict[str, int]:
-    """Give me the bytes every finished share of the home share server holds, by the share's id."""
+    """Give me the bytes of every stored raw copy: the video drive's by `drive:<name>`, the home share server's by the share's id."""
 
     server_url, token = store_run._sign_in()
     share_list = home_share_upload._call(url=f"{server_url}/api/shares", body=None, token=token, method="GET")
+    stored_size_dict = {share["id"]: int(share["size"]) for share in share_list}
+    try:
+        drive_size_dict = video_drive_copy.read_stored_sizes(folder_name=DRIVE_FOLDER)
+    except OSError as error:                                  # with no drive, fewer videos count as stored, so fewer are deleted
+        print(f"WARNING: the copies on the video drive do not count now: {error}")
+        return stored_size_dict
 
-    return {share["id"]: int(share["size"]) for share in share_list}
+    return stored_size_dict | {f"{DRIVE_MARK}{Path(name).stem}": size for name, size in drive_size_dict.items()}
 
 
 def is_copy_stored(stem: str,
                    size: int,
                    stored_size_dict: dict[str, int]) -> bool:
-    """Say whether the server holds this video whole, in one share or in parts."""
+    """Say whether the video drive holds this video whole, or the server in one share or in parts."""
 
-    if stored_size_dict.get(home_share_upload.build_share_id(name=stem)) == size:
+    if size in (stored_size_dict.get(f"{DRIVE_MARK}{stem}"), stored_size_dict.get(home_share_upload.build_share_id(name=stem))):
         return True
     mark = hashlib.sha256(stem.encode()).hexdigest()[:6]
     beginning = home_share_upload.build_share_id(name=f"{stem[:store_run.SHARE_PROJECT_MAX]}-{mark}-part")

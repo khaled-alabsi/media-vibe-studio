@@ -1,4 +1,4 @@
-# Sourced by the two upload scripts: lets scripts/youtube_upload.py and the home share copy read the PC's videos over SSH, given as pc:<path>,
+# Sourced by the two upload scripts: lets scripts/youtube_upload.py and the video drive's copy tool read the PC's videos over SSH, given as pc:<path>,
 # with nothing saved on this machine. It puts the reader script on the PC, and says where the PC's Python and ffprobe are.
 export MVS_REMOTE_READER="C:/Users/Khale/song-visualizer/read_file_part.py"
 export MVS_REMOTE_PYTHON="C:/Users/Khale/AppData/Local/Programs/Python/Python312/python.exe"

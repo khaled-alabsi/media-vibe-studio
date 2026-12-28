@@ -1,6 +1,6 @@
 #!/bin/bash
 # Uploads an accepted song's short video to Media Vibe Studios, planned for the next day that has no song yet, with its
-# tall cover and in its two playlists, "Music shorts" and the one of its music type; then stores the raw video on the home share server. The long one goes up with upload_long_song.sh.
+# tall cover and in its two playlists, "Music shorts" and the one of its music type; then stores the raw video on the video drive. The long one goes up with upload_long_song.sh.
 # Usage: bash upload_loved_song.sh <song> <effect> "<song title>" short "<tags, comma>"
 #   the video is called "<song title> - PJ ABSI" on YouTube, with no words that explain it: give the song's own title alone.
 #   Start several at once if you like: each waits until the one before it has ended.
