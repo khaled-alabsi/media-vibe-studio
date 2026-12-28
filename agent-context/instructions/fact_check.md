@@ -61,7 +61,10 @@ tickets"). A small word of the paragraphs that the animation drops ("partly", "a
   no point is `other` and `major`, and the `fix` names a passage of the same recording that says something.
 - **Check each sentence against what the screen shows with it, and the step to the next.** The line under an animation
   says what is on screen. A screen that shows something else than the sentence names, or a move from one sentence and
-  picture to the next that a viewer cannot connect, is `other` and `major`.
+  picture to the next that a viewer cannot connect, is `other` and `major`. In a video that tells of a person, a place or an event, so
+  is a sentence that only describes its own picture ("A woman stands on a pier and looks at the sea."): cover the sentence, look at
+  the picture, and ask what the words add. The `fix` says what the picture cannot show (why, what it cost), from the sources. A lesson
+  that names each step as it is drawn is right.
 
 - **Check every number with its unit, its base and its comparison.** A number is a `wrong_fact` when its unit is
   wrong, when a share is said without what it is a share of and the meaning depends on it ("forty percent fail" of

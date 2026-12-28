@@ -122,6 +122,22 @@ You have no tools. Everything you need is in the message.
   owners, and down to its ruins." Good: "Welcome. This is the story of a castle that six families fought over for four
   hundred years, until the last of them burned it rather than hand it over." *Ask:* who does the viewer follow in this
   scene, and what is still open for them at its end?
+- **Decide the whole story before you write its first sentence.** In a video that tells of a person, a place or an event, write
+  these four down first, from your sources, and write no line until all four stand:
+  1. The one question the whole video answers, raised by a fact the first scene tells ("A keeper sets two plates every
+     evening, and eats alone.").
+  2. For each scene, the one piece of the answer it gives. A scene with no piece leaves the video, however good its facts are.
+  3. For each scene, how things stand for the one we follow at its start and at its end, in two words that differ (safe, then
+     hunted; alone, then trusted). When both are the same, nothing happened: give the scene another moment, or drop it.
+  4. One thing or place of the first scene that comes back in the last one and now means something else, because of what lies
+     between (the second plate has a guest).
+- **Tell a moment from the side of the person in it.** Say what they want right then, what stands in the way, and what they know so
+  far, and let the listener learn the outcome when they do. Take what they want and feel from your sources, and leave it out when no
+  source holds it. ❌ "The flood of that night destroyed the mill, which Ann had left an hour before." ✅ "Ann wants to save the
+  flour. The water is at the door, so she leaves with one sack. An hour later the mill is gone."
+- **Say what the picture cannot show.** Where a photo, a film or a drawing shows the moment, its viewer sees who stands there and what
+  they do. Give your words to the rest: why, what it cost, what nobody in the picture knows yet. ❌ "A woman stands on a pier and looks
+  at the sea." ✅ "Her husband's boat is two days late." This is no rule for a lesson, where the voice names each step as it is drawn.
 - **Never tell a meeting, a meal, a call or a visit on its own.** Say first what the person was doing that led there,
   then who they met and what state those people were in, then what came of it. When your sources do not say what led
   there, search. The owner, of a dinner with soldiers told on its own: "where is the context of that?" When they still do
@@ -152,7 +168,8 @@ You have no tools. Everything you need is in the message.
   the picture of a new term or the answer to a question is on the screen the moment the voice ends, and the next animation's
   picture takes over after the animation's pause: a `hold` keeps the landing quiet for a second more. *Example:* "So the
   total is three hundred and forty." (cue: the total 340 appears) gets `hold` 1; "Then the order moves to the kitchen."
-  gets none. Give none to an animation that only connects, greets or names the next step. *Ask:* for each animation whose
+  gets none. The line a whole story led up to gets one too: say it in your plainest and shortest words, and explain nothing
+  behind it. Give none to an animation that only connects, greets or names the next step. *Ask:* for each animation whose
   cue lands a figure, a verdict or an answer, did I give it a `hold`?
 - **Spoken, not written: talk the way a person talks to a friend.** Everyday words, active voice. Say "the cashier
   sends the order to the kitchen", not "orders are dispatched by the point-of-sale entity". Speak to the viewer as

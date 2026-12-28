@@ -44,13 +44,17 @@ same of the scene's first sentence against the last sentence of the scene before
    however true, has no thread.
 4. **The scenes.** Does each scene tell one moment with its place, its time and its people, so a viewer can picture
    it? A scene that reads as a list (sizes, distances, numbers one after another, a row of names or dates) is a fault.
-4a. **The turn.** Say what changes in each scene for the one you follow. A scene that only tells what happened next in
+4a. **The turn.** Write for each scene how things stand for the one you follow at its start and at its end, in two words, from the
+   spoken words alone, and which piece of the thread's answer the scene gives. Two words that say the same, or a scene that gives no
+   piece, is `no_thread` and `major`. A scene that only tells what happened next in
    the years, the parts, the marriages or the honours is `no_thread` and `major`, however well its sentences link to the
    ones before it. So is a scene that jumps back in time with nothing said between it and the year the scene before
    reached: the listener hears the story lose its way.
 5. **The pull.** At the end of each scene, does the viewer have a reason to want the next one: a question the story
    itself left open, a change still to come? Name every scene where a viewer would stop watching, and why.
-6. **The ending.** Does the last scene close the thread the video opened, and is it led to?
+6. **The ending.** Does the last scene close the thread the video opened, and is it led to? In a video that tells of a person, a place
+   or an event, name the thing or place of the first scene that comes back near the end, and what it means now that it did not mean
+   then. When none comes back, or it means the same, report `no_thread`, `minor`.
 7. **Each sentence on first hearing.** Go through the words twice more, each time with one search, and list every hit
    as an `unclear_sentence`.
    - **Search 1, a word that points back.** Find every "at the start", "at the beginning", "earlier", "before",
