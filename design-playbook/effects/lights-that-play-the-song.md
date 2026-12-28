@@ -79,9 +79,14 @@ the near ones.
 ```glsl
 float off = max(max(abs(p.x - vanish) * SHAPE, (p.y - horizon) * depth.z), 0.0001);
 float place_ = clamp(log(off / depth.x) / log(depth.y / depth.x), 0.0, 0.999) * 23.0;
-float burning = max(smoothstep(0.14, 0.55, among), full) * seats.z;
-colour = mix(colour, texture2D(lit, p).rgb, burning);
+vec3 other = texture2D(lit, p).rgb, still_ = texture2D(place, p).rgb, gain_ = other - still_;
+float own_ = max(smoothstep(0.0, 0.05, max(gain_.r, max(gain_.g, gain_.b))), smoothstep(0.6, 0.8, max(still_.r, max(still_.g, still_.b))));
+float burning = max(mix(smoothstep(0.1, 0.5, loudness), smoothstep(0.14, 0.55, among), own_), full) * seats.z;
+colour = mix(colour, other, burning);
 ```
+
+Only what a lamp makes lighter follows its own sound (`own_`). The sky follows the whole music (`loudness`, the mean of
+the 24 sounds), since a sound of its own for each distance draws square frames into the air.
 
 A shot with a wall and one with an aisle, from `scenes/anvilhall.js`:
 
@@ -111,6 +116,9 @@ aisle: {place: "aisle-dark", lit: "aisle-lights", seats: [0, 1, 1], depth: [0.85
 ## What to look out for
 
 - **Walls jump when a light turns on:** the two pictures do not match. Draw the dark one again from the lit one.
+- **A coloured disc stands round every lamp that is off:** the night of the dark picture has another blue than the lit
+  one's. Write `"same_night": {"road-dark": "road-lights"}` into the part `pack` of the film's list, and
+  `pack_sport_pictures.py` gives the dark picture the lit one's night colour.
 - **The tall video shows an empty floor:** it holds only the middle third of a wide photo. Point the camera at one row of
   lights, at about 0.21 or 0.79 of the width.
 - **Northern lights that look like a city skyline:** the wall's hard columns are right for windows, not for a sky. Give the

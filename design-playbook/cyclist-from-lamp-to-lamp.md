@@ -65,7 +65,12 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 - **The ride away from us:** eight strokes, a foot down at second 0.15, 1.54 and 4.63.
 - **Her legs:** three slow strokes, a foot down at second 0.2, 1.58, 2.92 and 4.17, each laid on two beats.
 - **The shout:** ten strokes from second 1.08 to 4.63.
+- **The flight round her in the dark:** the clip from her face to her back, played backwards from second 4.7 to 0.1.
+- **The summit:** she lowers her arms in the clip, and played backwards from second 2.9 to 0.1 she throws them up. A tall
+  video has a tall clip of its own there, since the middle of the wide one leaves out both fists.
 - **Two speeds:** `paces: [0.5, 1]`. The song has 138 beats a minute.
+- **One night for both roads:** `"same_night": {"road-dark": "road-lights"}`, since the dark road was teal and the lit one
+  indigo.
 
 ## What to look out for
 
