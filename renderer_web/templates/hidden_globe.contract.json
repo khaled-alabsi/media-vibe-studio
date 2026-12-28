@@ -34,9 +34,9 @@
       "does": "the door swings open and the globe with its ribbon stands there among other presents, in 2.4 seconds. Put it on the word that names the closet or the hiding place. Only in a scene that starts `closet`"
     },
     "near": {
-      "hint": "The camera goes to the globe",
+      "hint": "The camera goes to the globe, or to the fallen flags",
       "targets": "none",
-      "does": "the camera goes near until the globe with its bow fills the width, in 2.6 seconds. Put it on the word that names the globe, after `open`"
+      "does": "in a scene that starts `closet`: the camera goes near until the globe with its bow fills the width, in 2.6 seconds; put it on the word that names the globe, after `open`. In a scene that starts `flags`: the camera goes down to the table in 2 seconds and then passes slowly along the fallen flags, name after name, in 3.4 seconds; put it after the last `next`, at the sentence that speaks of the ones who are gone"
     },
     "next": {
       "hint": "The next name flag falls, or goes over the sea",
@@ -47,6 +47,7 @@
   "design_notes": [
     "The scene's first animation needs an event: `look` when nothing happens yet.",
     "Show the closet at the words that tell of the hidden present, and the flags late in the video, once every name is known.",
+    "When a second sentence follows the last flag, give it `near` within its first words: a falling flag is small, and a picture that hardly changes for 10 seconds is refused.",
     "Leave the last picture on screen for a second after the last word."
   ],
   "example": {

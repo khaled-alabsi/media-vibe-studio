@@ -40,6 +40,7 @@ window with four name flags at one home. Two of them fall, one goes over the sea
 
 The door opens at the word that names the closet, and the camera goes near at the word that names the globe. Each flag leaves its home at its own name. A fall takes 1.3 seconds
 and the way over the sea 2 seconds, so the voice needs a whole short sentence for each name.
+When the voice then speaks of all who are gone, the camera goes down to the table in 2 seconds and passes along the fallen names, from left to right, in 3.4 seconds.
 
 ## Values that worked
 
@@ -57,6 +58,7 @@ and the way over the sea 2 seconds, so the voice needs a whole short sentence fo
 | The flags were flat as stickers | Bent paper on pins, each with its own shadow |
 | Clara's flag went past the pole | A lower way over the Atlantic |
 | Nothing tied the first scene to the second | The untied ribbon lies beside the globe |
+| The table stood still for the whole sentence after the last flag | The camera passes along the fallen flags |
 
 ## Where its files are
 

@@ -60,11 +60,25 @@ def test_the_flags_leave_one_after_the_other():
     harness.check("the camera stays on the whole table", all_gone["camera"]["near"] < 1.05, str(all_gone))
 
 
+def test_the_camera_passes_along_the_fallen_flags_once_all_have_gone_defect():
+    # Defect: after the last flag nothing could move any more, and a scene of 16 seconds was refused as a picture that hardly changes.
+    # Fix: `near` on the table goes down to the fallen flags and passes along them, from the first name to the last.
+    event_list = [_event(1, "next"), _event(1, "next", 0.45), _event(1, "next", 0.9), _event(2, "next", 0.6), _event(3, "near", 0.2)]     # near at 6.6 s
+    case_list = [_make_case(FLAGS, event_list, time=time) for time in (6.5, 8.7, 12.5)]
+    for case in case_list:
+        case["timeline"]["duration"] = 14.0
+    [before, first, last] = page_probe.probe(case_list)
+    harness.check("the whole table shows until the last flag lies there", before["camera"]["near"] < 1.05 and before["done"] == 400, str(before))
+    harness.check("then the camera is near the first fallen flag", first["camera"]["near"] > 1.55 and first["camera"]["x"] < 0.35, str(first))
+    harness.check("and ends at the last one, as near, never back the other way", last["camera"]["near"] > 1.55 and last["camera"]["x"] > 0.65, str(last))
+
+
 def test_an_order_the_globe_cannot_follow_is_refused_by_name():
     refused_dict = {"a flag in the closet": (CLOSET, [_event(1, "open"), _event(3, "next")], "in the closet there is none"),
                     "a door on the table": (FLAGS, [_event(1, "open")], "belongs to the closet"),
                     "a door that opens twice": (CLOSET, [_event(1, "open"), _event(3, "open")], "comes twice"),
                     "going near a shut door": (CLOSET, [_event(1, "near")], "put `open` before it"),
+                    "going down before the last flag has gone": (FLAGS, [_event(1, "next"), _event(2, "near")], "put it after the last `next`"),
                     "a fifth flag": (FLAGS, [_event(1, "next"), _event(1, "next", 0.5), _event(2, "next"), _event(2, "next", 0.8), _event(3, "next", 0.4)], "all of them have gone"),
                     "two steps at once": (CLOSET, [_event(1, "open"), _event(1, "near", 0.3)], "is over: put it at least 2.4 seconds"),
                     "a step too late": (CLOSET, [_event(1, "look"), _event(3, "open", 0.6)], "the scene ends before")}
