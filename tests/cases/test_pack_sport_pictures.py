@@ -64,6 +64,20 @@ def test_a_place_with_its_fires_out_differs_from_the_lit_one_in_the_fires_alone_
     harness.check("the sky is the same", (dark[:80] == INDIGO_NIGHT).all(), str(dark[40, 40]))
 
 
+def test_a_house_without_its_lamplight_keeps_its_evening_light_defect():
+    # Defect: the dark photo of a lit car park had a darker sky and darker walls than the lit one, so in a film both switched on in upright strips with the lamps.
+    # Now a list can have the lamplight alone taken off: sky and walls are the same pixels in both, and a ceiling the lamps light goes dark in its own shape.
+    sky, wall, ceiling, lamp = (0, 90, 95), (60, 105, 100), (110, 95, 30), (255, 235, 120)
+    lit = np.full(shape=(200, 400, 3), fill_value=sky, dtype=np.uint8)
+    lit[60:80], lit[80:120], lit[90:94, 100:140] = wall, ceiling, lamp
+    lit[91:93, 101:139] = (255, 252, 240)      # the middle of a tube is nearly white
+    dark = pack_sport_pictures.take_lamplight_off(lit=lit).astype(int)
+    harness.check("the sky is the same", (dark[:60] == sky).all(), str(dark[30, 30]))
+    harness.check("the wall is the same", (dark[60:80] == wall).all(), str(dark[70, 30]))
+    harness.check("the ceiling is dark and no longer yellow", dark[110, 30].max() <= 35 and dark[110, 30, 0] <= dark[110, 30, 2], str(dark[110, 30]))
+    harness.check("the lamp is off", dark[90:94, 100:140].max() < 80, str(dark[92, 120]))
+
+
 def test_small_fires_get_a_larger_flame_and_light_the_ground_round_them():
     lit = np.full(shape=(400, 800, 3), fill_value=INDIGO_NIGHT, dtype=np.uint8)
     lit[160:] = (14, 16, 22)

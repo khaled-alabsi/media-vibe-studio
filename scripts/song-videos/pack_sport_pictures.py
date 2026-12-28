@@ -12,6 +12,8 @@ differ in colour: a film shows parts of both beside each other.
 photo keeps lamps or reflections burning, or adds things the lit one does not have.
 `fires_out`, such as {"hill-dark": "hill-lights"}, takes the fires alone out of the lit photo and leaves every other pixel. Use it for many small fires in a cold
 blue night: smoke or sky that differs between the two photos shows as upright strips when the fires play the song.
+`lamplight_off`, such as {"house-dark": "house-lights"}, takes the light of yellow lamps off the lit photo and leaves its blue evening light. Use it for a house or a
+hall that is seen by evening light too: with `dark_from` its walls and its sky get brighter with the lamps, which shows as upright strips.
 `fires_glow`, such as {"hill-lights": 1.0}, makes each small fire of the lit photo larger and brighter and lays its light on the ground. Use it when the fires are
 seen from so far that they are points: 1.0 is the strength tried, 0 changes nothing.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
@@ -49,7 +51,11 @@ NIGHT_FLOOR = (3, 5, 9)                                          # added everywh
 FIRE_WARM = 4                                                    # more red than blue by this much is fire; a hill before sunrise had 0 at most between its fires
 SKY_COLD = 60                                                    # more blue than red by this much is sky: it had 120 on that hill's photo, the hill itself 29 at most
 FIRE_HALO = 400                                                 # the glow round a fire reaches this share of the photo's width, tried on that hill
-WAIT_S = 1800                                                 # one enlargement took over 110 s on the home server
+EVENING_COLD = 12                                                # more blue than red by this much is evening light alone, tried on a car park of bare concrete
+LAMP_YELLOW = 60                                                 # more red than blue by this much is the yellow edge of a lamp, tried on the same car park
+LAMP_BRIGHT = 150                                                # redder than this (of 255) beside such an edge is the lamp itself, tried on the same
+DEAD_GLASS = 62                                                  # the blue of a tube that is off, a little lighter than the ceiling behind it
+WAIT_S = 1800                                               # one enlargement took over 110 s on the home server
 
 
 def _ask_server(server: str,
@@ -164,6 +170,32 @@ def put_fires_out(lit: np.ndarray) -> np.ndarray:
     return dark.round().clip(0, 255).astype(np.uint8)
 
 
+def take_lamplight_off(lit: np.ndarray) -> np.ndarray:
+    """Give me the same photo in its evening light alone, without the light of its yellow lamps, and each pixel no lamp reaches as it was."""
+
+    picture = lit.astype(np.float32)
+    red, green, blue = picture[..., 0], picture[..., 1], picture[..., 2]
+    is_evening = (red - blue < -EVENING_COLD) & (blue > NIGHT_SEEN)
+    if is_evening.mean() < NIGHT_SHARE:
+        raise SystemExit("STOPPED: too little of the photo is lit by a blue evening alone, so its lamplight cannot be told from it")
+    red_share = np.median(red[is_evening] / blue[is_evening])                                    # how much red and green the evening has beside its blue
+    green_share = np.median(green[is_evening] / blue[is_evening])
+
+    warm = np.clip((red - blue + EVENING_COLD) / (2 * EVENING_COLD), 0, 1)                       # 0 where no lamp reaches, 1 where a lamp gives the colour
+    glass = blue * (1 - 0.6 * np.clip((red - blue) / 120, 0, 1))                                 # a yellow lamp has some blue of its own; tried on a car park's tubes
+
+    # the middle of a lamp is nearly white, so it is known by the yellow right beside it
+    reach = 2 * max(1, lit.shape[1] // FIRE_HALO) + 1
+    is_by_lamp = cv2.dilate(src=(red - blue > LAMP_YELLOW).astype(np.uint8), kernel=np.ones(shape=(reach, reach), dtype=np.uint8)) > 0
+    is_lamp = is_by_lamp & (red > LAMP_BRIGHT)
+    warm = np.where(is_lamp, 1, warm)
+    glass = np.where(is_lamp, np.minimum(glass, DEAD_GLASS), glass)
+    evening = np.stack([np.minimum(red, glass * red_share), np.minimum(green, glass * green_share), glass], axis=2)
+    dark = picture * (1 - warm[..., None]) + evening * warm[..., None]
+
+    return dark.round().clip(0, 255).astype(np.uint8)
+
+
 def make_fires_glow(lit: np.ndarray,
                     strength: float) -> np.ndarray:
     """Give me the same photo with every small fire larger and brighter, and its light on the ground round it."""
@@ -202,12 +234,14 @@ def pack_pictures(server: str,
     effect = pack["effect"]
     box_dict = {}
     for picture_id in pack["places"]:
-        source_dict = pack.get("dark_from", {}) | pack.get("fires_out", {})
+        source_dict = pack.get("dark_from", {}) | pack.get("fires_out", {}) | pack.get("lamplight_off", {})
         picture = _load_picture(folder=folder, picture_id=source_dict.get(picture_id, picture_id))
         if picture_id in pack.get("dark_from", {}):
             picture = Image.fromarray(switch_lamps_off(lit=np.array(picture)))
         if picture_id in pack.get("fires_out", {}):
             picture = Image.fromarray(put_fires_out(lit=np.array(picture)))
+        if picture_id in pack.get("lamplight_off", {}):
+            picture = Image.fromarray(take_lamplight_off(lit=np.array(picture)))
         if picture_id in pack.get("fires_glow", {}):
             picture = Image.fromarray(make_fires_glow(lit=np.array(picture), strength=pack["fires_glow"][picture_id]))
         if picture_id in pack.get("same_night", {}):
