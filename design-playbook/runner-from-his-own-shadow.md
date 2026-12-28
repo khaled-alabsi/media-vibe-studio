@@ -69,12 +69,17 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 - **Two speeds:** `paces: [0.5, 1]`. The song has 143 beats a minute.
 - **The giant raises its fists:** second 1.1 to 3.6.
 - **The laces:** they are tight at second 1.25 of the clip.
+- **The shout:** fourteen steps from second 0.17 to 4.33.
+- **The flight back from the wall:** it starts near his chest and ends on the whole man, second 0.1 to 4.7.
 - **His face:** it moves only a little, so a shot plays 3 seconds or more of its clip, or it looks like a photo.
 
 ## What to look out for
 
 - **White spots on dark cloth,** here on the bed, are easy to miss in a small picture. Look at the clip in full size
   and name their place in `clean`, and the packer paints them out.
+- **A mark that moves while the camera flies,** here a small sign on his trousers, needs its place at several
+  seconds. Name them in `clean_moving`, and the packer paints it out along this path. Look at every fourth picture
+  afterwards, because a place read two pictures too early leaves the mark standing.
 - **A clip that shows a face near starts from a picture in which the face is large.** Otherwise the face becomes
   somebody else's once it comes near.
 
