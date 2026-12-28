@@ -66,20 +66,20 @@
     return Array.from({length: 1500}, () => ({x: (random() - 0.5) * 2600, y: (random() - 0.5) * 4200, z: 0.15 + random() * 1.6,
                                              bright: random() ** 7, tint: TINT_LIST[Math.floor(random() * TINT_LIST.length)]}));
   })();
-  const JUMP_ENDS = 0.85, JUMP_SPEED = 2.4, JUMP_STOPS_IN = 0.06;                         // a space jump: full speed, then a hard stop
+  const JUMP_ENDS = 0.70, JUMP_SPEED = 2.4, JUMP_STOPS_IN = 0.06;                         // a space jump: full speed, then a hard stop
   const travelAt = (time) => JUMP_SPEED * (Math.min(time, JUMP_ENDS) + JUMP_STOPS_IN * (1 - Math.exp(-Math.max(0, time - JUMP_ENDS) / JUMP_STOPS_IN)))
     + time * 0.012;
   const tailAt = (time) => 0.03 + 0.10 * clamp(time / JUMP_ENDS) ** 2 * clamp(1 - (time - JUMP_ENDS) / 0.12);   // the lines grow longer and longer
-  // the light at the end of the jump: it bursts from the point the stars come from and is gone at once
-  const drawJumpLight = (seconds) => {
-    const before = clamp((seconds - 0.35) / (JUMP_ENDS - 0.35)) ** 3;
-    const after = Math.exp(-Math.max(0, seconds - JUMP_ENDS) / 0.09);
+  // the light at the end of a jump, ours and then the ship's: it bursts from the point the stars come from and is gone at once
+  const drawJumpLight = (seconds, at, growsFor, size) => {
+    const before = clamp((seconds - at + growsFor) / growsFor) ** 3;
+    const after = Math.exp(-Math.max(0, seconds - at) / 0.09);
     const strength = before * after;
     if (strength < 0.01) return;
     context.save();
     context.globalCompositeOperation = "lighter";
-    glow(context, W / 2, 900, 260 + 1100 * strength, "110,165,255", 0.55 * strength);
-    glow(context, W / 2, 900, 60 + 330 * strength, "235,244,255", 0.95 * strength);
+    glow(context, W / 2, 900, size * (260 + 1100 * strength), "110,165,255", 0.55 * strength);
+    glow(context, W / 2, 900, size * (60 + 330 * strength), "235,244,255", 0.95 * strength);
     context.restore();
   };
   const projectStar = (star, travel) => {
@@ -152,12 +152,13 @@
     }
   };
 
-  // ---------- Star Trek: the jump ends at Saturn, and the ship comes out of it at the same moment ----------
+  // ---------- Star Trek: our jump ends at Saturn; once it stands still, the ship jumps in with a flash of its own ----------
   // in the mosaic: the ring spans 143..1438 of 1600 and the planet's middle is at (792, 398) of 1600 x 818
   // Saturn is huge: it ends at the bottom of the frame and its ring leaves both sides, which gives the scale of space
   const RING_WIDE_PX = 1900;
   const PLANET_Y = 1745, STARS_FROM_Y = 900;
-  const COMES_AT = 0.72, STANDS_AT = 1.22;                       // the ship's own times (FROM_SECONDS, ARRIVED_SECONDS in ship_photo.py)
+  const COMES_AT = 0.55, STANDS_AT = 0.92;                       // the ship comes after it: FROM_SECONDS, ARRIVED_SECONDS in ship_photo.py
+  const SHIP_JUMPS_AT = 1.16;
   const drawSaturn = (seconds) => {
     if (seconds < COMES_AT) return;
     const share = 1 - (1 - clamp((seconds - COMES_AT) / (STANDS_AT - COMES_AT))) ** 3;
@@ -201,11 +202,12 @@
   };
   const drawTrek = (seconds) => {
     drawSky(seconds, ease(seconds / 0.5));
-    drawFlight(seconds, 1 - 0.55 * ease((seconds - 0.9) / 0.7));
+    drawFlight(seconds, 1 - 0.55 * ease((seconds - 0.75) / 0.6));
     drawSaturn(seconds);
-    drawJumpLight(seconds);
+    drawJumpLight(seconds, JUMP_ENDS, 0.45, 1);
+    drawJumpLight(seconds, SHIP_JUMPS_AT, 0.12, 0.6);
     drawShip(seconds);
-    drawName(seconds, 1.15, 460);
+    drawName(seconds, 1.5, 460);
   };
 
   // ---------- Stargate: a low flight over the sand to a door of light, and the name rises out of that light ----------

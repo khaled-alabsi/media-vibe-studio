@@ -32,7 +32,7 @@ const FPS = 30;
 const SECONDS = 3.0;                     // the owner: "two or three second max" (INTRO_SECONDS in intros.html)
 const SAMPLE_RATE = 48000;
 const STILL_SECONDS = {a: 0.75, b: 1.35, c: 2.35};
-const SHIP_FROM_FRAME = 22;              // the ship snaps out of the jump from 0.72 s (FROM_SECONDS in ship_photo.py)
+const SHIP_FROM_FRAME = 33;              // the ship jumps in from 1.08 s, after the planet stands (FROM_SECONDS in ship_photo.py)
 
 // ---------- the sound, made here so that no recording of anybody's is used ----------
 const makeNoise = (seed) => () => {
@@ -45,9 +45,9 @@ const swell = (time, middle, half) => Math.max(0, 1 - Math.abs(time - middle) / 
 const soundAt = (time, noise, state) => {
   state.low += (0.02 + 0.3 * Math.min(1, time / 1.0) ** 2) * (noise() - state.low);
   const rush = Math.min(1, time / 0.9) * (time < 1.0 ? 1 : Math.exp(-(time - 1.0) / 0.25));
-  const chime = [523, 784, 1047].reduce((sum, pitch) => sum + Math.sin(2 * Math.PI * pitch * time), 0) * fadeAt(time, 1.65, 0.02, 0.9);
-  const passing = Math.sin(2 * Math.PI * (90 + 70 * time) * time) * swell(time, 1.0, 0.4);
-  const jumpEnd = Math.sin(2 * Math.PI * 52 * (time - 0.85)) * fadeAt(time, 0.85, 0.012, 0.3);     // the deep thud as the jump ends
+  const chime = [523, 784, 1047].reduce((sum, pitch) => sum + Math.sin(2 * Math.PI * pitch * time), 0) * fadeAt(time, 1.9, 0.02, 0.9);
+  const passing = Math.sin(2 * Math.PI * (90 + 70 * time) * time) * swell(time, 1.3, 0.3);
+  const jumpEnd = [0.70, 1.16].reduce((sum, at) => sum + Math.sin(2 * Math.PI * 52 * (time - at)) * fadeAt(time, at, 0.012, 0.25), 0);     // a deep thud as each jump ends
   return state.low * rush * 0.9 + chime * 0.09 + passing * 0.22 + jumpEnd * 0.45;
 };
 

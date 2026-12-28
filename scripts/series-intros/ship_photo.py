@@ -44,8 +44,8 @@ IMPULSE_LIST = [((618, 566), (36, 7)), ((1294, 599), (38, 7)), ((959, 739), (44,
 MARGIN_PX = 60
 KEPT_WIDTH = 2400
 
-# the flight: a space jump ends (JUMP_ENDS in intros.html), and the ship snaps out of the point the stars come from
-FROM_SECONDS, ARRIVED_SECONDS, END_SECONDS = 0.72, 1.22, 3.0
+# the flight: the planet stands (STANDS_AT in intros.html), then the ship jumps in out of the point the stars come from (SHIP_JUMPS_AT)
+FROM_SECONDS, ARRIVED_SECONDS, END_SECONDS = 1.08, 1.52, 3.0
 STARS_FROM = (540, 900)                                                       # where the stars of intros.html come from
 PLACE_TO = (546, 1096)                                                        # the ship's middle: clear of the planet and the name
 WIDE_FROM, WIDE_TO, WIDE_END = 26, 868, 905                                   # how wide the ship is, in px
