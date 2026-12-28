@@ -15,10 +15,20 @@ import json
 import os
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
+from typing import BinaryIO
 
 import make_moving_scenes_pc
 
+try:
+    import msvcrt  # Windows' own file locks: Windows frees them by itself when a program ends or is stopped
+except ImportError:
+    msvcrt = None  # another system reads this file only for its tests
+
+SEAT_DIR = Path(r"D:\mvs-picture-models")                       # the lock files of the cards' seats lie beside the pictures
+SEATS_PER_CARD = 2                                              # klein uses 4 GB at its peak (runs.jsonl); three filled the RTX 3060's 12 GB
+SEAT_PAUSE_SECONDS = 5                                          # a picture takes 20 to 45 seconds
 DIFFUSERS_MODEL_DICT = {                                        # builds, steps and guidance from mvs-sp's settings/image-models.json
     "klein": {"repository": "Disty0/FLUX.2-klein-4B-SDNQ-4bit-dynamic", "pipeline": "Flux2KleinPipeline", "steps": 4, "guidance": 1.0},
     "zimage": {"repository": "Disty0/Z-Image-Turbo-SDNQ-uint4-svd-r32", "pipeline": "ZImagePipeline", "steps": 9, "guidance": 0.0},
@@ -28,6 +38,37 @@ WANGP_SETTINGS_DICT = {                                         # each model's o
     "qwen": {"model_type": "qwen_image_21_turbo_7B", "num_inference_steps": 8, "sample_solver": "qwen21_turbo"},
     "h3-image": {"model_type": "minimax_h3_image_pruned", "num_inference_steps": 6, "sample_solver": "euler", "config": "gguf_q4_k_m"},
 }
+
+
+def _lock_first_byte(seat_file: BinaryIO) -> bool:
+    """Tell me whether this program holds the seat's file now."""
+
+    try:
+        msvcrt.locking(seat_file.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:  # another program holds it: the caller tries the next seat
+        return False
+
+    return True
+
+
+def take_card_seat(card_number: str,
+                   seat_folder: Path,
+                   lock_file: Callable[[BinaryIO], bool] = _lock_first_byte,
+                   pause: Callable[[float], None] = time.sleep) -> BinaryIO:
+    """Give me the open file of a free seat on the card; the seat is mine until the file is closed or the program ends."""
+
+    has_told = False
+    while True:
+        for seat_number in range(1, SEATS_PER_CARD + 1):
+            seat_file = (seat_folder / f"card-{card_number}-seat-{seat_number}.lock").open("ab")
+            seat_file.seek(0)
+            if lock_file(seat_file):
+                return seat_file
+            seat_file.close()
+        if not has_told:
+            print(f"waits: {SEATS_PER_CARD} picture programs draw on card {card_number}", flush=True)
+            has_told = True
+        pause(SEAT_PAUSE_SECONDS)
 
 
 def _build_wangp_settings(picture: dict,
@@ -109,7 +150,8 @@ def main() -> None:
     folder, model_name, card_number = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3]
     picture_list = json.loads((folder / "pictures.json").read_text(encoding="utf-8"))
     if model_name in DIFFUSERS_MODEL_DICT:
-        _draw_with_diffusers(picture_list=picture_list, model_name=model_name, folder=folder, card_number=card_number)
+        with take_card_seat(card_number=card_number, seat_folder=SEAT_DIR):
+            _draw_with_diffusers(picture_list=picture_list, model_name=model_name, folder=folder, card_number=card_number)
     else:
         _draw_with_wangp(picture_list=picture_list, model_name=model_name, folder=folder, card_number=card_number)
 
