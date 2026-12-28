@@ -2,7 +2,8 @@
 # Draws a whole video of an effect that is still in work on the PC, in the folder for studies, and brings back a copy small enough for a phone and two sheets
 # with one picture for each second. The full drawings on that card wait meanwhile and go on afterwards, also when the draft fails.
 # Usage: bash draw_draft_on_pc.sh <effect> <song> [5060|3060]
-# Ends with DRAFT HERE or STOPPED. The song must be measured (song-visualizer\input\<song>.json) and the page must name the effect.
+# Ends with DRAFT HERE or STOPPED. Before that it names every stretch of the video that is almost black ("black_start:112.6"): there the band is silent, and
+# lamps that play the song have nothing to play, so the shot has to show somebody instead. The song must be measured (song-visualizer\input\<song>.json) and the page must name the effect.
 set -u
 effect=${1:?the effect}
 song=${2:?the song}
@@ -47,4 +48,6 @@ ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d $studies\\temp\\$effect &
 for file in draft-phone.mp4 draft-sheet-1.jpg draft-sheet-2.jpg; do
   scp -q "$studies_copy/temp/$effect/$file" "temp/$effect/" || { echo "STOPPED: $file did not come back"; exit 1; }
 done
+echo "ALMOST BLACK, apart from the first and the last second:"
+ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d $studies\\temp\\$effect & $ffmpeg -nostdin -hide_banner -i draft-phone.mp4 -vf scale=320:-1,blackdetect=d=0.4:pix_th=0.1 -an -f null - 2>&1" | tr '\r' '\n' | grep -o 'black_start.*'
 echo "DRAFT HERE: ~/projects/mvs-sp/temp/$effect/draft-sheet-1.jpg, draft-sheet-2.jpg, draft-phone.mp4"
