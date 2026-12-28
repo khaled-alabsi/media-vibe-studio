@@ -19,7 +19,7 @@ grep -q "scenes/$effect.js" song_visualizer/visualizer_page.html || { echo "STOP
 on_pc=$(ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "dir /b $studies\\song_visualizer\\scenes\\*.js" | tr -d '\r')
 printf '%s\n' "$on_pc" | grep -q '\.js$' || { echo "STOPPED: the PC did not name its scenes"; exit 1; }
 files=()
-while IFS= read -r file; do files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f \( -name 'foldworld-*.js' -o -name 'sportfilm-*.js' -o -name song.js -o -name stage.js -o -name "$effect*.js" \))
+while IFS= read -r file; do files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f \( -name 'foldworld-*.js' -o -name 'sportfilm-*.js' -o -name 'dancing-*.js' -o -name song.js -o -name stage.js -o -name "$effect*.js" \))
 while IFS= read -r file; do files+=("$file"); done < <(find song_visualizer/assets -maxdepth 1 -type f -name "$effect*")
 files+=("song_visualizer/scenes/$effect.js")
 while IFS= read -r named; do
