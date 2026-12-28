@@ -60,8 +60,9 @@ across multiple videos" and "AI-generated content made with generic or unorigina
 has a distinct storyline, focus, or concept". So:
 
 - **When you write the story**, write into it what this video adds of its own: a link between two facts nobody makes, a reading with its
-  reason, a measurement, a question answered from the sources. A video that only retells a page is not made. Choose its design and its
-  opening picture beside those of the subject's other videos, so that none looks like the one before.
+  reason, a measurement, a question answered from the sources. A video that only retells a page is not made. Choose its design by
+  what this angle is about (constitution rule 44), never by the person alone: another angle then brings another design by itself. Choose an
+  opening picture that differs from those of the subject's other videos at a glance.
 - **When you improve the script** ("Script entertainment", `## Improvement 1`), lay it beside the words of the channel's last five videos.
   Where two open, turn or close the same way, change the new one: another way in (a moment, a thing, a sentence somebody said, a number, a
   false belief), another order, another kind of closing question.
@@ -101,7 +102,7 @@ Give each angle points for each line, with a few words of reason:
 
 | | 0 | 1 | 2 | 3 |
 | --- | --- | --- | --- | --- |
-| **Interest** | the best is under the usual views | `unknown`, or the best is about the usual | one is far above the usual | wanted (section 4) |
+| **Interest** | the best is under the usual views | `unknown`, or the best has one to three times the usual views | only the best has more than three times the usual views | wanted (section 4) |
 | **Pull** | only a fan asks the question | somebody who likes the subject does | somebody who knows only the name does | somebody who never heard of the subject does |
 | **Turn or surprise** | everything goes as expected | one small surprise | one thing nobody expects | the outcome hung on one moment, or it is the opposite of what one expects |
 | **Feeling or use** | it only informs | one mild feeling, or only sad | a strong feeling, or a clear answer | a strong feeling or answer the viewer will want to tell somebody |

@@ -163,8 +163,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 
 ## A video of one angle
 
-A subject with a `video-plan.md` (the entertainment protocol) gets videos that each tell one narrow story: how one song was made, one
-friendship, one night. In such a video these parts take the place of the eight parts above, the year line, the time order, the three
+A video of one angle tells one narrow story of its subject: how one song was made, one friendship, one night. It is any row of the
+subject's `video-plan.md` (the entertainment protocol) except the one that tells the whole life. In such a video these parts take the place of the eight parts above, the year line, the time order, the three
 best-known works with their `WORK:` lines, the honour, the biggest wins and the `must` events:
 
 1. the opening: the subject's face, with the strongest true fact of this story;
@@ -175,8 +175,12 @@ best-known works with their `WORK:` lines, the honour, the biggest wins and the 
 
 The research and the event ranking are done for the angle: an event is scored by what it gives this story, and one that gives it nothing
 is left out, however famous it is. A death, a child, an award or a work the story does not touch is not told, and no critic asks for it. One
-the story does touch is told by every rule of this file. A style may replace these parts with its own, as `quotation` does. Everything else of
-this concept holds.
+the story does touch is told by every rule of this file.
+
+The style keeps its look, its opening design, its voice and music, and its closing question. A part a style asks of every video to tell the
+life, the works, the honours or the death (a time rail, a strip of roles, a wall of records, a memorial) is used only where this story
+touches it, and no review refuses the video for leaving it out. A style made for one story, such as `quotation`, keeps the parts of its own.
+Everything else of this concept holds.
 
 ## Event ranking
 
@@ -1143,7 +1147,7 @@ action from the note, and takes out what bores. It keeps every rule of the scrip
 teaser and no promise of what comes (constitution rule 2), no invented thought, weather or word, and every link the gate passed.
 More words for one moment are paid for with the dullest line. Under `## Improvement 1` it lists what changes for the listener and at which
 second, and fills or cuts every stretch of more than 15 seconds with no change. It also reads the spoken words of the channel's last five
-videos (their samples in `studio/samples/`), writes one line for each on how it opens, turns and closes, and changes this script where it
+videos, whose samples in `studio/samples/` you who send it name by their paths (the five made public last), writes one line for each on how it opens, turns and closes, and changes this script where it
 does the same ("Make each video a story of its own" of the entertainment protocol). In `## Improvement 2` and `## Improvement 3` it answers every point of
 the critic: changed, or why the note does not allow it.
 
