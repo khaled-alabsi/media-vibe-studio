@@ -2412,6 +2412,29 @@ Actions:
 {"template":"motion","header":"Motion","web_data":{"look":"paper","sceneries":[{"src":"scenery:small coffee shop counter","animation":1},{"src":"scenery:city park bench","animation":3,"zoom":"out"}],"objects":[{"id":"barista","src":"photo:barista","width":300,"height":450,"x":500,"y":700,"visible":false},{"id":"cup","src":"object:hot beverage","width":160,"height":160,"x":700,"y":640,"visible":false},{"id":"guest","src":"photo:man waiting","width":300,"height":450,"x":1450,"y":700}],"moves":[{"object":"barista","animation":1,"kind":"appear"},{"object":"cup","animation":2,"kind":"appear"},{"object":"cup","animation":2,"start":0.4,"to":[1300,640],"via":[[950,420]],"trail":true},{"object":"guest","animation":2,"start":0.8,"kind":"say","text":"Thanks!"},{"object":"guest","animation":3,"kind":"pulse"},{"object":"barista","animation":3,"kind":"think","src":"object:light bulb","text":"An idea!"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["barista"]}]},{"animation":2,"events":[{"action":"show","targets":["cup"]}]},{"animation":3,"events":[{"action":"show","targets":["guest"]}]}]}
 ```
 
+## `mushroom_stone`
+
+Use for: a moment that tells of somebody who grew strong unseen while something heavy lay on them, in the mushroom look. In an old paved yard a stone lies flat; its edge stirs and something pale shows under it; a mushroom lifts the stone and opens in the sun; then a ring of mushrooms of every age stands in a wide meadow, the old stone in the grass between them. For quiet work that nobody asked for and that broke through. Tall video only. It is a drawn yard: never say that it is a real place of the person.
+
+`web_data` shape:
+
+```json
+{"required":["start"],"properties":{"start":{"type":"string","enum":["closed","stirred"],"description":"`closed`: the stone lies flat and nothing shows; `stirred`: its edge is already a little up, for the second scene of a video whose first one ended there"}}}
+```
+
+Ids:
+
+Actions:
+- `look` (targets: none): nothing new comes: the camera goes on slowly towards the stone. For the scene's first words when nothing happens yet
+- `stir` (targets: none): the front edge of the stone comes up a little and the pale top of a mushroom shows under it, in 2.6 seconds. Put it on the word that says something began unseen
+- `rise` (targets: none): the mushroom grows and lifts the stone with its cap, in 3.4 seconds. Put it on the word that says what the person did against the weight
+- `open` (targets: none): the cap opens, the stone stands up behind it, a small mushroom comes beside it and the sun is out, in 3 seconds. Put it on the word that says it worked
+- `meadow` (targets: none): the yard gives way to a wide meadow with mushrooms of every age round the old stone, in 2.2 seconds. Put it after `open`, on the word that says what grew from it
+
+```json
+{"template":"mushroom_stone","header":"Mushroom stone","web_data":{"start":"stirred"},"animations":[{"animation":1,"events":[{"action":"rise","targets":[]}]},{"animation":2,"events":[{"action":"open","targets":[]}]},{"animation":3,"events":[{"action":"meadow","targets":[]}]}]}
+```
+
 ## `musicbox_quote`
 
 Use for: the opening of a video that starts on a person's own words, in the music box look: a polished music box stands open, the person's portrait shines in its lid, the brass works turn under it, and on the strip of music paper that hangs out of the box each word is punched in the moment the voice says it. For a person who was looked at for their beauty or their fame and had a clever mind nobody asked about. No subtitles are burned over this scene. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), and the words as they are spoken. For a person whose story has nothing to do with what is hidden inside use `transcript_quote`.

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>mushroom_stone</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A mushroom nobody sees grows under a paving stone, lifts it and opens in the sun; then a ring of them stands in a meadow round the old stone.
+     The pictures are drawn by `scripts/mushroom-stone/scene.py`, one for every 5 percent of the growth. */
+  #yard { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #8f8b84; }
+  #camera { position: absolute; inset: 0; transform-origin: 50% 62%; }
+  #camera img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="yard"><div id="camera"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {start}; events: look, stir, rise, open, meadow. What happens when is worked out in `mushroom_stone_plan.mjs`.
+  import {SECONDS, YARD, planGrowth} from "../kit/mushroom_stone_plan.mjs";
+
+  function loadPicture(name) {
+    return new Promise((done, fail) => {
+      const picture = new Image();
+      picture.onload = () => done(picture);
+      picture.onerror = () => fail(new Error(`the picture ${name} of the mushroom under the stone does not load`));
+      picture.src = `../../assets/mushroom-stone/${name}.jpg`;
+      picture.alt = "";
+    });
+  }
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {data} = timeline, sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const yard = document.getElementById("yard"), camera = document.getElementById("camera");
+    const events = timeline.events.filter((event) => event.action in SECONDS)
+      .map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const plan = planGrowth({start: data.start, events, sceneEnd});
+    const yardList = await Promise.all(YARD.map(loadPicture)), meadow = await loadPicture("meadow");
+    camera.append(...yardList, meadow);
+    kit.markField(yard, "start", "start");
+
+    // The picture of this height lies whole, and the next one comes in over it, so the yard never gets darker between two pictures.
+    const drawMoment = (time) => {
+      const now = plan.find(time);
+      yardList.forEach((picture, index) => { picture.style.opacity = index === now.picture ? 1 : index === now.picture + 1 ? now.next : 0; });
+      meadow.style.opacity = now.meadow;
+      camera.style.transform = `scale(${now.near})`;
+      window.mushroomStoneState = {grown: Number(now.grown.toFixed(2)), meadow: Number(now.meadow.toFixed(3)), near: now.near,
+                                   shown: [...camera.children].filter((picture) => Number(picture.style.opacity) > 0).map((picture) => picture.src.split("/").pop())};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+
+    // The layout report looks at the yard once each thing has happened.
+    events.forEach(({event, action, start}) => kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SECONDS[action])));
+  });
+</script>
+</body>
+</html>

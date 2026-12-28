@@ -8,8 +8,9 @@ import sys
 import urllib.request
 from pathlib import Path
 
-MODEL_LIST = ["moss_01", "grass_medium_01", "celandine_01", "bark_debris_01"]
-TEXTURE_LIST = ["rock_pitted_mossy", "brown_mud_leaves_01", "leafy_grass", "forest_leaves_02"]
+MODEL_LIST = ["moss_01", "grass_medium_01", "celandine_01"]
+TEXTURE_LIST = ["rock_pitted_mossy", "brown_mud_leaves_01", "leafy_grass"]
+SKY_LIST = ["cambridge", "autumn_hilly_field"]
 SURFACE_KIND_LIST = ["Diffuse", "nor_gl", "Rough", "Displacement"]
 AGENT = {"User-Agent": "media-research/1.0 (personal video project)"}
 
@@ -38,6 +39,10 @@ def fetch_all(assets: Path) -> None:
         file_dict = json.loads(read_url(f"https://api.polyhaven.com/files/{name}"))
         for kind in SURFACE_KIND_LIST:
             save_file(url=file_dict[kind]["2k"]["jpg"]["url"], path=assets / name / f"{kind}.jpg")
+        print(name)
+    for name in SKY_LIST:
+        file_dict = json.loads(read_url(f"https://api.polyhaven.com/files/{name}"))
+        save_file(url=file_dict["hdri"]["2k"]["hdr"]["url"], path=assets / "skies" / f"{name}.hdr")
         print(name)
 
 

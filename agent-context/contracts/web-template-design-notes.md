@@ -475,6 +475,12 @@
 - Every year on the screen is a year the voice says in this scene: give `born` only when the death line says the year of birth too ("He was born in nineteen forty. He died ... in twenty twenty-six.").
 - Use it once in a video, for the death of the video's own person, and never with the brush: it is the scene's only change.
 
+## `mushroom_stone`
+
+- The scene's first animation needs an event: `look` when nothing happens yet.
+- Keep the first scene to `stir`, so the lifted stone is still to come, and start the second one `stirred`.
+- A viewer knows why it is a mushroom when the person's own link with mushrooms or the ground is told and shown right before.
+
 ## `musicbox_quote`
 
 - Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.

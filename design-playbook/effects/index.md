@@ -47,6 +47,12 @@ The song visualizer of `mvs-sp` reads the song first. It gives each effect the l
 A 3D world also has things of its own, such as a sea or a fire that stands in one design only.
 The page of that design describes them.
 
+### In videos that tell a story
+
+| Effect | What the viewer sees | Program |
+| --- | --- | --- |
+| [Something that grows slowly](something-that-grows-slowly.md) | A mushroom grows, lifts a heavy stone and opens, each step at its word | Blender and a web page |
+
 ## Add an effect
 
 1. Look through the pages above for one that is made in a similar way. When there is one, add the new effect to it as

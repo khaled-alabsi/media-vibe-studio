@@ -1,0 +1,59 @@
+{
+  "template": "mushroom_stone",
+  "hint": "A mushroom nobody sees grows under a heavy paving stone, lifts it, and opens in the sun",
+  "use_for": "a moment that tells of somebody who grew strong unseen while something heavy lay on them, in the mushroom look. In an old paved yard a stone lies flat; its edge stirs and something pale shows under it; a mushroom lifts the stone and opens in the sun; then a ring of mushrooms of every age stands in a wide meadow, the old stone in the grass between them. For quiet work that nobody asked for and that broke through. Tall video only. It is a drawn yard: never say that it is a real place of the person",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["start"],
+    "properties": {
+      "start": {
+        "title": "How the scene begins",
+        "type": "string",
+        "enum": ["closed", "stirred"],
+        "description": "`closed`: the stone lies flat and nothing shows; `stirred`: its edge is already a little up, for the second scene of a video whose first one ended there"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "look": {
+      "hint": "The camera goes slowly nearer",
+      "targets": "none",
+      "does": "nothing new comes: the camera goes on slowly towards the stone. For the scene's first words when nothing happens yet"
+    },
+    "stir": {
+      "hint": "The stone's edge stirs",
+      "targets": "none",
+      "does": "the front edge of the stone comes up a little and the pale top of a mushroom shows under it, in 2.6 seconds. Put it on the word that says something began unseen"
+    },
+    "rise": {
+      "hint": "The mushroom lifts the stone",
+      "targets": "none",
+      "does": "the mushroom grows and lifts the stone with its cap, in 3.4 seconds. Put it on the word that says what the person did against the weight"
+    },
+    "open": {
+      "hint": "The cap opens in the sun",
+      "targets": "none",
+      "does": "the cap opens, the stone stands up behind it, a small mushroom comes beside it and the sun is out, in 3 seconds. Put it on the word that says it worked"
+    },
+    "meadow": {
+      "hint": "Many mushrooms stand in a meadow",
+      "targets": "none",
+      "does": "the yard gives way to a wide meadow with mushrooms of every age round the old stone, in 2.2 seconds. Put it after `open`, on the word that says what grew from it"
+    }
+  },
+  "design_notes": [
+    "The scene's first animation needs an event: `look` when nothing happens yet.",
+    "Keep the first scene to `stir`, so the lifted stone is still to come, and start the second one `stirred`.",
+    "A viewer knows why it is a mushroom when the person's own link with mushrooms or the ground is told and shown right before."
+  ],
+  "example": {
+    "data": {"start": "stirred"},
+    "events": [
+      {"animation": 1, "action": "rise", "targets": []},
+      {"animation": 2, "action": "open", "targets": []},
+      {"animation": 3, "action": "meadow", "targets": []}
+    ]
+  }
+}

@@ -135,6 +135,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Empty light](empty-light.md) | A filmed dancer dances on a dusty stage and vanishes, her steps and the light stay, and a red curtain rises on nobody | Anna Pavlova |
 | [Flying letter](flying-letter.md) | A goodbye letter folds itself into a paper aeroplane, takes ice over the sea, is caught, and at last flies away | Amelia Earhart |
 | [Lamplight](lamplight.md) | A poor room loses its furniture, and at night, seen from a child's bed, two dresses are sewn by one lamp | Lillian Gish |
+| [Mushroom under the stone](mushroom-under-the-stone.md) | The edge of a paving stone stirs, a mushroom lifts it and opens in the sun, and many stand in a meadow round the old stone | Beatrix Potter |
 
 ## Add a design
 
