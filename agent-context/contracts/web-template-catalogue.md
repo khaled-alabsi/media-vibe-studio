@@ -1659,6 +1659,28 @@ Actions:
 {"template":"heat_map","header":"Heat map","web_data":{"rows":["North","South"],"columns":["Jan","Jul"],"values":[[2,18],[9,27]],"unit":"°"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"highlight","targets":["South|Jul"]}]}]}
 ```
 
+## `hidden_globe`
+
+Use for: a family that was together in one place and is lost or scattered over the world, in the hidden globe look. A white closet door opens on a big old globe with a red ribbon round it, a present that was hidden there; in a second scene the same globe stands on a table by a winter window, its ribbon untied, with a small paper flag for each member of the family at home: one after the other a flag falls to the table, or goes over the sea to another country. For the last present of somebody who died, a parent left alone, a family that emigrated. Tall video only. The globe is drawn: say so in the description.
+
+`web_data` shape:
+
+```json
+{"required":["set","start"],"properties":{"set":{"type":"string","enum":["mark-twain"],"description":"the folder of pictures under `assets/hidden-globe/`. `mark-twain`: Susy's flag falls, Livy's falls, Clara's goes from Connecticut to Berlin, Jean's falls. Another family draws its own set with `scripts/hidden-globe/`"},"start":{"type":"string","enum":["closet","flags"],"description":"`closet`: the closet is shut, the globe behind its door; `flags`: the globe on the table with all its flags at home, for a second scene of the same video"}}}
+```
+
+Ids:
+
+Actions:
+- `look` (targets: none): nothing new comes: the camera goes on slowly. For the scene's first words when nothing happens yet
+- `open` (targets: none): the door swings open and the globe with its ribbon stands there among other presents, in 2.4 seconds. Put it on the word that names the closet or the hiding place. Only in a scene that starts `closet`
+- `near` (targets: none): the camera goes near until the globe with its bow fills the width, in 2.6 seconds. Put it on the word that names the globe, after `open`
+- `next` (targets: none): the next flag of the set leaves its home: one that died falls to the table in about 1.3 seconds, one that moved away goes over the sea in 2 seconds. Put one on each name as it is said, in the order of the set. Only in a scene that starts `flags`
+
+```json
+{"template":"hidden_globe","header":"Hidden globe","web_data":{"set":"mark-twain","start":"closet"},"animations":[{"animation":1,"events":[{"action":"look","targets":[]}]},{"animation":2,"events":[{"action":"open","targets":[]}]},{"animation":3,"events":[{"action":"near","targets":[]}]}]}
+```
+
 ## `highway_farewell`
 
 Use for: the moment the voice tells that the person the video is about died, in the highway look: the viewer stands before a billboard with the person's photo in the last light of the evening; at the words of the death (`remember`) the name rises over it in metal letters and a brass plate with the years (born to died) turns up on its lower edge; up to two more photos (a friend, the grave) may follow on their own billboards at their `show`; in the scene's last 2.6 seconds the ride goes on, and another rider passes and leaves into the dusk. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`). Fits only the death of the video's own person, once in a video; in the jewel case look use `jewel_farewell`, in the comic look `comic_farewell`, in a light look `memorial_fade`, in a dark look `memorial_photo`.

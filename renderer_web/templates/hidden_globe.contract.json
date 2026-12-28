@@ -1,0 +1,60 @@
+{
+  "template": "hidden_globe",
+  "hint": "A globe hidden in a closet as a present; later the name flags of a family leave their home on it",
+  "use_for": "a family that was together in one place and is lost or scattered over the world, in the hidden globe look. A white closet door opens on a big old globe with a red ribbon round it, a present that was hidden there; in a second scene the same globe stands on a table by a winter window, its ribbon untied, with a small paper flag for each member of the family at home: one after the other a flag falls to the table, or goes over the sea to another country. For the last present of somebody who died, a parent left alone, a family that emigrated. Tall video only. The globe is drawn: say so in the description",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["set", "start"],
+    "properties": {
+      "set": {
+        "title": "Whose globe and flags",
+        "type": "string",
+        "enum": ["mark-twain"],
+        "description": "the folder of pictures under `assets/hidden-globe/`. `mark-twain`: Susy's flag falls, Livy's falls, Clara's goes from Connecticut to Berlin, Jean's falls. Another family draws its own set with `scripts/hidden-globe/`"
+      },
+      "start": {
+        "title": "How the scene begins",
+        "type": "string",
+        "enum": ["closet", "flags"],
+        "description": "`closet`: the closet is shut, the globe behind its door; `flags`: the globe on the table with all its flags at home, for a second scene of the same video"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "look": {
+      "hint": "The camera goes slowly nearer",
+      "targets": "none",
+      "does": "nothing new comes: the camera goes on slowly. For the scene's first words when nothing happens yet"
+    },
+    "open": {
+      "hint": "The closet's door opens on the globe",
+      "targets": "none",
+      "does": "the door swings open and the globe with its ribbon stands there among other presents, in 2.4 seconds. Put it on the word that names the closet or the hiding place. Only in a scene that starts `closet`"
+    },
+    "near": {
+      "hint": "The camera goes to the globe",
+      "targets": "none",
+      "does": "the camera goes near until the globe with its bow fills the width, in 2.6 seconds. Put it on the word that names the globe, after `open`"
+    },
+    "next": {
+      "hint": "The next name flag falls, or goes over the sea",
+      "targets": "none",
+      "does": "the next flag of the set leaves its home: one that died falls to the table in about 1.3 seconds, one that moved away goes over the sea in 2 seconds. Put one on each name as it is said, in the order of the set. Only in a scene that starts `flags`"
+    }
+  },
+  "design_notes": [
+    "The scene's first animation needs an event: `look` when nothing happens yet.",
+    "Show the closet at the words that tell of the hidden present, and the flags late in the video, once every name is known.",
+    "Leave the last picture on screen for a second after the last word."
+  ],
+  "example": {
+    "data": {"set": "mark-twain", "start": "closet"},
+    "events": [
+      {"animation": 1, "action": "look", "targets": []},
+      {"animation": 2, "action": "open", "targets": []},
+      {"animation": 3, "action": "near", "targets": []}
+    ]
+  }
+}

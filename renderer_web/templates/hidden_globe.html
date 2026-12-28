@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hidden_globe</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A big old globe stands hidden in a closet with a ribbon round it; later it stands on a table, and name flags leave their home on it one by one.
+     The pictures are drawn by `scripts/hidden-globe/scene.py`: one for every 4 percent of the opening door, and one for every 5 percent of a flag's way. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #a98660; }
+  #camera { position: absolute; inset: 0; transform-origin: 0 0; }
+  #camera img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="camera"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // data: {set, start}; events: look, open, near, next. What happens when is worked out in `hidden_globe_plan.mjs`.
+  import {DOOR, FLAGS, SECONDS, planGlobe} from "../kit/hidden_globe_plan.mjs";
+
+  function loadPicture(set, name) {
+    return new Promise((done, fail) => {
+      const picture = new Image();
+      picture.onload = () => done(picture);
+      picture.onerror = () => fail(new Error(`the picture ${name} of the hidden globe (${set}) does not load`));
+      picture.src = `../../assets/hidden-globe/${set}/${name}.webp`;
+      picture.alt = "";
+    });
+  }
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {data} = timeline, sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const room = document.getElementById("room"), camera = document.getElementById("camera");
+    const events = timeline.events.filter((event) => event.action in SECONDS || event.action === "next")
+      .map((event) => ({event, action: event.action, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const plan = planGlobe({set: data.set, start: data.start, events, sceneEnd});
+    const pictureList = await Promise.all((data.start === "closet" ? DOOR : FLAGS).pictures.map((name) => loadPicture(data.set, name)));
+    camera.append(...pictureList);
+    kit.markField(room, "start", "start");
+
+    // The picture of this moment lies whole, and the next one comes in over it.
+    const drawMoment = (time) => {
+      const now = plan.find(time), {x, y, near} = now.camera;
+      pictureList.forEach((picture, index) => { picture.style.opacity = index === now.picture ? 1 : index === now.picture + 1 ? now.next : 0; });
+      camera.style.transform = `translate(${(0.5 - x * near) * room.clientWidth}px, ${(0.5 - y * near) * room.clientHeight}px) scale(${near})`;
+      window.hiddenGlobeState = {done: Number(now.done.toFixed(1)), camera: now.camera,
+                                 shown: pictureList.filter((picture) => Number(picture.style.opacity) > 0).map((picture) => picture.src.split("/").pop())};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+
+    // The layout report looks at the globe once each thing has happened.
+    let step = 0;
+    events.forEach(({event, action, start}) => {
+      const seconds = action === "look" ? SECONDS.look : plan.seconds[step++];
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + seconds));
+    });
+  });
+</script>
+</body>
+</html>

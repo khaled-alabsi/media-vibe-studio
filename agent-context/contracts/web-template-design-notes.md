@@ -325,6 +325,12 @@
 - Set `unit_gb` so a block has between 8 and 48 cells (1 for a card of 8 to 16 GB, 2 to 4 for a main memory of 48 to 64 GB); a part smaller than one cell is drawn as a partly filled cell and its exact number stands under the block, so say the numbers, never the cells.
 - Order of the animations: `show` the blocks (what is already used comes with them), then one `fill` for the model, one for the context, so the viewer sees them take memory in turn; a `callout` on a block says what its number means. Use `parts` for every measured machine and `file` only for a plain file-fills-memory lesson.
 
+## `hidden_globe`
+
+- The scene's first animation needs an event: `look` when nothing happens yet.
+- Show the closet at the words that tell of the hidden present, and the flags late in the video, once every name is known.
+- Leave the last picture on screen for a second after the last word.
+
 ## `highway_farewell`
 
 - Choose a photo with the face in its upper two thirds: the plate stands low on the photo, right or left, and a photo with a face on both sides there is refused.
