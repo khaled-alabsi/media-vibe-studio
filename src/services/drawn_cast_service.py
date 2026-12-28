@@ -6,7 +6,9 @@ CAST_SETTING = "drawn_cast_named"                             # a concept's desi
 CAST_KEY = "drawnCast"                                        # in a project: the look of each person its drawings show, by name
 SEEN_KEY = "cast"                                             # in a drawn picture: who is in it, and which parts of their look are seen
 TOLD_KEY = "told"                                             # in a drawn picture: the source's words on the moment it shows
-LOOK_PARTS =("age", "hair", "build", "clothes")
+MARKS_PART = "marks"                                          # a special part of the body and where it sits (an open hatch in the head), or "none"
+MARKS_NOT_SEEN_KEY = "marks_not_seen"                         # in a picture's person: why that part does not show there
+LOOK_PARTS = ("age", "hair", "build", "clothes", MARKS_PART)
 NOBODY_ANSWERS = ("no real person", "no person")              # how a maker passed over the question whether the person is right
 
 
@@ -74,7 +76,11 @@ def _list_picture_faults(picture: dict,
         part_list = seen.get("seen") or []
         if "age" not in part_list:
             fault_list.append(f"the drawn picture {file_name!r} shows {name!r} without their age in `seen`: a hand has an age too")
-        compared = seen.get("critic_compared") or {}           # a picture drawn before the look was written: what a fresh critic saw of a part
+        marks = str(look.get(MARKS_PART) or "none").strip()
+        if marks.casefold() != "none" and MARKS_PART not in part_list and not str(seen.get(MARKS_NOT_SEEN_KEY) or "").strip():
+            fault_list.append(f"the drawn picture {file_name!r} shows {name!r} without what a viewer knows their body by ({marks}): draw it where the "
+                              f"look says it sits and add `{MARKS_PART}` to `seen`, or write in `{MARKS_NOT_SEEN_KEY}` why it does not show")
+        compared = seen.get("critic_compared") or {}         # a picture drawn before the look was written: what a fresh critic saw of a part
         unsaid_list = [part for part in part_list
                        if str(look.get(part) or "").casefold() not in prompt.casefold() and not str(compared.get(part) or "").strip()]
         if unsaid_list:

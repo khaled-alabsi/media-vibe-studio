@@ -245,7 +245,8 @@ picture out.
   discussions. When the sources hold no criticism of this character, say so in the note; the video then leaves part 6
   out.
 - Write for each character of an event how old they are and how they look at that time of the story, one line for each part: the hair at the
-  neck, at the sides and on top; the build; every piece of clothing, with its colour, and the army, country or trade it belongs to. Look in
+  neck, at the sides and on top; the build; every piece of clothing, with its colour, and the army, country or trade it belongs to; and
+  each special part of the body (a scar, a machine part, an opening) with the place where it sits, and the episode that shows it. Look in
   a transcript, the sale of the costume at an auction house, and the costume designer's interviews. The drawings are made from these lines.
 - For every moment that may be drawn, copy what a transcript says of it: inside or outside, day or night, who stands where, who holds or
   wears each thing. ❌ "The boy touches the gun." ✅ "At night, in a room, he sits beside the man, reaches over the cigarettes and pulls the gun out."
@@ -449,5 +450,6 @@ ends before 2:40, a character who is in no picture, a work's own design on a dra
 thing under the name of the real one while a free photo of the real one passed the copyright review, a drawing in another look than
 `pencil-watercolour`, a drawing that is dark all over or whose place a viewer cannot name, one thing (a bomb, a weapon, a ship) or one person drawn in two looks, a person or a hand of another age than the story's, a
 pose nobody would take there (lay all drawings of each person side by side, at full size), a soldier a viewer takes for another country's, a
-haircut that differs between two drawings of one time of the story, a thing in another place or hand than the transcript has it, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
+haircut that differs between two drawings of one time of the story, a thing in another place or hand than the transcript has it, a special part of a body
+(an opening, a scar, a machine part) in another place than the work has it, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
 on screen.

@@ -7,9 +7,11 @@ from support import harness
 from services import drawn_cast_service
 from services import studio_project_service
 
-BOY_LOOK = {"age": "about thirteen years old", "hair": "short curly dark hair", "build": "thin", "clothes": "a plain rough tunic"}
+BOY_LOOK = {"age": "about thirteen years old", "hair": "short curly dark hair", "build": "thin", "clothes": "a plain rough tunic",
+            "marks": "none"}
 BOY_SOURCE = {"age": "W2: \"the teenaged son of the chieftain\"", "hair": "not told, searched the transcript and two reviews",
-              "build": "not told, searched the transcript and two reviews", "clothes": "W5: \"a rough tunic\""}
+              "build": "not told, searched the transcript and two reviews", "clothes": "W5: \"a rough tunic\"",
+              "marks": "not told, searched the transcript and two reviews"}
 BOY_HAND_PROMPT ="The hand of a boy about thirteen years old, thin, reaches from the sleeve of a plain rough tunic."
 BOY_BACK_PROMPT = "A thin boy about thirteen years old with short curly dark hair, in a plain rough tunic, seen from behind."
 
@@ -134,6 +136,26 @@ def test_a_difference_the_critic_wrote_down_is_refused_defect():
 
     del project["drawnCast"]["the boy"]["side_by_side"]["differences"]
     _check_one_refusal("a missing list is refused", project, "`differences`")
+
+
+def test_a_machine_man_opened_in_the_wrong_place_is_refused_defect():
+    # Defect: an android was drawn with an open hatch in his back, and the series opens his head: no check asked for a special part of the body.
+    # Fix: a look says such a part and where it sits, and each picture of the person draws it in those words or says why it is not seen.
+    markless = _make_project()
+    markless["drawnCast"]["the boy"]["look"] = {part: words for part, words in BOY_LOOK.items() if part != "marks"}
+    _check_one_refusal("a look that says nothing of special parts is refused", markless, "says nothing of marks")
+
+    misplaced = _make_project()
+    misplaced["drawnCast"]["the boy"]["look"] = {**BOY_LOOK, "marks": "an open hatch in the right side of his head"}
+    misplaced["pictures"][0]["cast"][0]["marks_not_seen"] = "only his hand shows"
+    _check_one_refusal("a picture that does not say the part is refused", misplaced, "'back.png' shows 'the boy' without")
+
+    misplaced["pictures"][1]["cast"][0]["seen"].append("marks")
+    _check_one_refusal("a prompt that puts it elsewhere is refused", misplaced, "'the boy''s marks")
+
+    right_prompt = f"{BOY_BACK_PROMPT} There is an open hatch in the right side of his head."
+    misplaced["pictures"][1]["prompt"] = right_prompt
+    harness.check("the part drawn in its place passes", _list_refusals(misplaced) == [], str(_list_refusals(misplaced)))
 
 
 def test_the_build_asks_a_series_video_for_its_drawn_cast_and_no_other():

@@ -56,6 +56,10 @@ when it is relevant to your work. The constitution's opening says what this file
   belted green coat. Each critic compares the drawing with the maker's own words, so all pass, and the owner, who knows the film, sees
   another army's coat, a gun in the wrong place and a haircut that changes. It came right after his first remarks on the same drawings. Search the
   clothes, the hair and the place of each thing before the first prompt, and give the critics the source's words, never yours alone.
+- Two checks pull a drawing two ways, and the one that measures wins: a copyright review rated a machine man's opening lower in his back than in
+  his head, and a picture critic saw his hair better so, and the drawing went out with the hole in the wrong place although the review itself
+  had written where the true one is. The owner: "So the check point are not working well". When you move or drop a thing to please one check,
+  read the source again for that thing before you accept the picture. A lower rating is no reason when the true place passes too.
 - A thing a viewer sends back in the story stays in the fixed parts of the video: an own ship was taken out of the scenes for "that's not a Star
   trek ship" and left in the start intro, since the intro was accepted before and its rule asked for an own ship. The same viewer had to say it
   again. When a thing is sent back, look for it in the intro, the template and the example too, and in the rule that asked for it.

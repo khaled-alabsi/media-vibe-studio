@@ -32,6 +32,9 @@ names its look in its drawing part, as the exact sentence that opens every promp
 look, choose one that fits the video's look, its subject and what the video wants the viewer to feel before the first prompt, write it in
 the video's plan as that sentence, and open every prompt of the video with it (`mvs draw` puts a list's look sentence before each prompt).
 A video that informs or praises gets a bright look: ❌ black drawings in deep shadow, which make it feel cynical.
+A look is drawn from the first line: it says how the lines, shapes, colours and bodies are made (few lines, simple shapes, long figures), and
+the picture model draws the people in it too. Never lay a filter over a finished realistic picture to give it a look: its bodies, folds and
+light stay those of a photo. A viewer of three such samples: "that's a filter not a style".
 A look said after a long prompt is drawn past: klein drew a charcoal look in full colour and a pencil look like a
 photo, and drew both right once the look came first. When the look is black and grey, name no colour anywhere in
 the prompt ("dark scrubs", never "dark blue scrubs"): a colour the prompt names wins over the look, and a charcoal
@@ -101,8 +104,11 @@ their own face picture describes them, from that picture as the reference. No pr
 given to the model as a reference, and no prompt asks for a known shot of a film or a photographer's picture.
 
 **A person of the story who is no real person (a character of a film, a book or a legend) gets one written look before the first
-prompt.** Read in the research how they look and how old they are, and write four parts, a few words each: age, hair, build,
-clothes. Write beside each part the source's words that tell it. When none tells it, search for that part alone (a transcript, a
+prompt.** Read in the research how they look and how old they are, and write five parts, a few words each: age, hair, build,
+clothes, and marks. The marks are what a viewer knows their body by, each with the place where it sits (a scar over the left eye, a metal
+hand, an opening in the head of a machine), or `none`. Search for the place, and never move a mark to another part of the body, also when it is
+easier to draw there or a check likes it better: ❌ an android opened in the back, when the series opens his head. When the copyright review
+refuses a mark, leave it out or draw it our own way in its true place. Write beside each part the source's words that tell it. When none tells it, search for that part alone (a transcript, a
 costume sale, the costume designer's interviews, reviews), and only then write `not told, searched <where>` and choose something plain
 that says nothing false.
 
@@ -163,7 +169,8 @@ keep the answers as the picture's `self_check`:
    with a written look (part 4), compare each part of that look, the age of every hand too, and lay all pictures of them
    side by side. "No real person" is no answer when somebody of the story is seen. Answer "no person" when the picture has none.
 4. `look`: is it in the video's look (part 2)? A screen print that came out as a photo, or a dark picture where the look
-   is light, is no. A picture that gives another mood than its sentence (dark and cynical over praise) is no. A picture of a real person that could pass for a photo is no (part 4), whatever its look sentence
+   is light, is no. So is a realistic picture under a layer of paint or grain: look at the folds of the clothes, the hair and the hands, and
+   answer no when they have a photo's detail and the look asks for simple shapes. A picture that gives another mood than its sentence (dark and cynical over praise) is no. A picture of a real person that could pass for a photo is no (part 4), whatever its look sentence
    asked for.
 5. `body`: count each person's head, arms, hands, legs and feet, and look for a face of a real person and for letters.
    A part too many or too few, a face, or garbled letters is no. **Why:** the owner, of a sketch of a man in a
@@ -220,7 +227,9 @@ listed.
      writes one row for each thing they name: what they say of its place and its holder, and what the picture shows. One row that differs
      fails the picture, however well it carries the mood;
    - `people`: is every real person seen from behind and whole, and does the video's person match the reference
-     photo's hair, head, height and build. A character is compared with their written look (part 4), part by part, the age first.
+     photo's hair, head, height and build. A character is compared with their written look (part 4), part by part, the age first. For an
+     opening, a wound, a scar, a machine part or anything else that is not on every body, this critic writes where it sits on the picture and
+     where the source puts it. Another place, or no source for the place, fails the picture.
 4. **One critic sees all pictures of a person side by side**, once the last one is drawn, and is told only that they should show the same
    person. It writes one row for each picture: how old the person looks, the hair at the neck, at the sides and on top with its colour, the
    build, and each piece of clothing with its colour. Then it reads each column down and lists every cell that differs in one of these: the
@@ -292,12 +301,15 @@ The written look of a character stands once in the project, and each drawn pictu
 that show, or `[]` for nobody of the story:
 
 ```json
-"drawnCast": {"<name>": {"look": {"age": "about thirteen years old", "hair": "short curly dark hair", "build": "thin", "clothes": "a plain rough tunic"},
-                         "source": {"age": "<the source's words>", "hair": "<...>", "build": "not told, searched <where>", "clothes": "<...>"},
+"drawnCast": {"<name>": {"look": {"age": "about thirteen years old", "hair": "short curly dark hair", "build": "thin", "clothes": "a plain rough tunic", "marks": "none"},
+                         "source": {"age": "<the source's words>", "hair": "<...>", "build": "not told, searched <where>", "clothes": "<...>", "marks": "<...>"},
                          "side_by_side": {"critic_saw": "<its rows>", "same_person": true, "differences": []}}}
 "told": "<the source's words on this moment: where, who holds what, where each thing is>"
 "cast": [{"who": "<name>", "seen": ["age", "build", "clothes"]}]
 ```
+
+When the look names marks, each picture of the person has `marks` in `seen`, or says why they do not show there: `"marks_not_seen": "only his
+hand shows"`.
 
 For a picture drawn before the look was written, a fresh critic compares it with the look, and its words on each part the prompt does not say
 stand in the entry as `"critic_compared": {"age": "<its words>"}`.
