@@ -46,6 +46,9 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 3. **Let the road run away from us.** The pairs of fires beside it burn with the deep sounds near us and the high ones
    at the far end (`depth`).
 4. **Film the climb from the front, from behind and close at the legs,** standing on the pedals.
+   Measure one turn of the pedals in each clip and lay one stroke on each beat. The song has 103 beats a minute, and a
+   turn takes 1.46 seconds from the front, 1.88 from behind and 2.83 close at the legs, so the legs get a stroke on every
+   second beat in the quiet parts.
 5. **Film her beside the bicycle for "Push! Push!".** Her head hangs down first, then she raises it and stares at us.
 6. **Give the top to her alone:** both arms up in the first sun, over a sea of mist.
 
@@ -58,8 +61,9 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 | Beat | the pictures change |
 | "Push! Push!" | she pushes the bicycle, then stares at us |
 | Guitar solo | only the fires and the ride, no face |
+| Loud parts | she pedals twice as fast |
 | Last chorus | the fastest changes of the film |
-| End | she stands on the top in the first sun |
+| End | she stands on the top in the first sun, then the name lies on the road |
 
 ## What to look out for
 
@@ -69,6 +73,10 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
   and look at the pedals at full size.
 - **The sleeves grow from picture to picture.** Name their length each time, or give the finished picture back and ask
   for short sleeves only.
+- **A camera that comes closer cuts off the helmet** when her head is near the picture's top. Hold the top edge still
+  (`isTopHeld`) and let only the lower part leave the picture.
+- **The name on the road never shows** when the film's last scene ends with the sound. End that scene about three
+  seconds before the song is over, and paint the name no wider than the road.
 
 ## Where its files are
 
