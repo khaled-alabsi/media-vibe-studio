@@ -17,7 +17,7 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Small Steps Loud Shoes | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Small Steps Loud Shoes | long video 1920 x 1080 and a Short 1080 x 1920 | finished, not public yet |
 
 ## Inspiration
 
