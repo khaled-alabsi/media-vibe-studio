@@ -6,6 +6,8 @@ Without an id it packs every scene of the list's `scenes` part whose clip is the
 A scene's `clean` (a list of boxes, each [left, top, right, bottom] in shares of the frame) names the parts of the clothes on which the video model drew a
 mark or a label: every bright spot that lies whole inside a box is painted out in every frame. `clean_dark` does the same for a dark or coloured mark on
 light cloth, and `clean_streak` for a white streak on a coloured ground: a lightning that stands still behind a window.
+`clean_moving` follows a bright mark that moves with the camera or the body: a list of {"size": [width, height], "path": [[second, x, y], ...]}, the size of
+the box and its middle in shares of the frame, the seconds counted after `keep`. Between two places it moves evenly; before and after them it paints nothing.
 `mirror` (boxes with a fifth number, the middle of the thing) covers a part by the mirror image of its other side, for a streak whose glow is too wide to paint out:
 half a window by its clean half. A scene's `darken` (a list of such boxes) names parts of the
 place that sink into darkness, softly at their edges: somebody the model put into an empty hall.
@@ -93,6 +95,25 @@ def _paint_out_marks(frame: np.ndarray,
     mark = cv2.dilate(src=mark, kernel=np.ones((2 * MARK_EDGE + 1, 2 * MARK_EDGE + 1), dtype=np.uint8))
 
     return cv2.inpaint(frame, mark, MARK_EDGE, cv2.INPAINT_TELEA)
+
+
+def clean_moving_mark(frame_list: list[np.ndarray],
+                      fps: float,
+                      path: list[list[float]],
+                      size: list[float]) -> list[np.ndarray]:
+    """Give me the frames without a bright mark that moves; `path` says at which seconds its middle is where, and outside of them a frame stays as it is."""
+
+    second_list, x_list, y_list = zip(*path)
+    cleaned_list = []
+    for number, frame in enumerate(frame_list):
+        second = number / fps
+        if second_list[0] <= second <= second_list[-1]:
+            x, y = np.interp(second, second_list, x_list), np.interp(second, second_list, y_list)
+            box = [max(0, x - size[0] / 2), max(0, y - size[1] / 2), min(1, x + size[0] / 2), min(1, y + size[1] / 2)]
+            frame = _paint_out_marks(frame=frame, box=box, is_mark_dark=False)
+        cleaned_list.append(frame)
+
+    return cleaned_list
 
 
 def _lay_mirror(frame: np.ndarray,
@@ -189,6 +210,8 @@ def _write_sheets(effect: str,
     for field, is_mark_dark in (("clean", False), ("clean_dark", True)):
         for box in scene.get(field, []):
             frame_list = [_paint_out_marks(frame=frame, box=box, is_mark_dark=is_mark_dark) for frame in frame_list]
+    for moving in scene.get("clean_moving", []):
+        frame_list = clean_moving_mark(frame_list=frame_list, fps=fps, path=moving["path"], size=moving["size"])
     for box in scene.get("clean_streak", []):
         frame_list = [_paint_out_streak(frame=frame, box=box) for frame in frame_list]
     for *box, centre in scene.get("mirror", []):
