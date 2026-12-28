@@ -12,7 +12,7 @@ import statistics
 import sys
 import urllib.parse
 import urllib.request
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from typing import NamedTuple
 
@@ -42,6 +42,7 @@ class VideoViews(NamedTuple):
     length: str
     channel: str
     title: str
+    video_id: str = ""
 
 
 def parse_view_count(text: str) -> int:
@@ -85,14 +86,28 @@ def find_videos(node: object) -> Iterator[VideoViews]:
         yield VideoViews(views=parse_view_count(video.get("viewCountText", {}).get("simpleText", "")),
                          length=video.get("lengthText", {}).get("simpleText", ""),
                          channel=_join_runs(video.get("ownerText", {})),
-                         title=_join_runs(video.get("title", {})))
+                         title=_join_runs(video.get("title", {})),
+                         video_id=video.get("videoId", ""))
     elif isinstance(node, dict) and "shortsLockupViewModel" in node:
-        short = parse_shorts_label(node["shortsLockupViewModel"].get("accessibilityText", ""))
+        lockup = node["shortsLockupViewModel"]
+        short = parse_shorts_label(lockup.get("accessibilityText", ""))
         if short is not None:
-            yield short
+            tap_command = lockup.get("onTap", {}).get("innertubeCommand", {})
+            yield short._replace(video_id=tap_command.get("reelWatchEndpoint", {}).get("videoId", ""))
     elif isinstance(node, dict):
         for value in node.values():
             yield from find_videos(value)
+
+
+def keep_each_video_once(videos: Iterable[VideoViews]) -> list[VideoViews]:
+    """Give me each video once with its highest number of views, the most viewed first."""
+
+    # YouTube gives one video a slightly different number in each search, so its id says that it is the same one.
+    video_by_key = {}
+    for video in sorted(videos, reverse=True):
+        video_by_key.setdefault(video.video_id or video, video)
+
+    return list(video_by_key.values())
 
 
 def _fetch_page(address: str) -> str:
@@ -111,7 +126,7 @@ def _read_videos(address: str) -> list[VideoViews]:
     for _ in range(TRIES_PER_PAGE):
         match = re.search(r"var ytInitialData = (\{.*?\});</script>", _fetch_page(address), re.S)
         if match is not None:
-            return sorted(set(find_videos(json.loads(match.group(1)))), reverse=True)
+            return keep_each_video_once(find_videos(json.loads(match.group(1))))
 
     raise PageWithoutVideosError(f"YouTube sent a page without its list of videos {TRIES_PER_PAGE} times: {address}")
 
@@ -168,8 +183,8 @@ def main(arguments: list[str]) -> int:
             failure_lines.append(f"FAILED {name}: {error}")
 
     if len(named_results) > 1:
-        every_video = {video for _, videos in named_results for video in videos}
-        named_results.append(("all together", sorted(every_video, reverse=True)))
+        found_videos = [video for _, videos in named_results for video in videos]
+        named_results.append(("all together", keep_each_video_once(found_videos)))
 
     for name, videos in named_results:
         shorts = [video for video in videos if video.length == "Short"]

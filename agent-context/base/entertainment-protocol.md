@@ -78,9 +78,10 @@ the smaller the piece of the life, the closer the viewer comes to the person.
 2. Mark an angle that touches an illness, a death, sex, a crime or a living private person. It needs a source close to the event, says
    nothing about what somebody felt that no source holds, and has a calm title that names its real topic without the loud detail. Of a
    living private person you tell only what they made public themselves or what a court recorded.
-3. Count the subject's free photos and films by occasion: the whole series shares them (constitution rule 28). Reserve two
-   pictures with the subject's face for each video first, one for the opening and one for the closing question. When they run out, search
-   for more; the angles left without wait. Then write where its other pictures come from: real places, objects and documents, people beside the
+3. Count the subject's free photos and films by occasion: the whole series shares them (constitution rule 28). Once the list
+   is ranked (section 5), reserve two pictures with the subject's face for each video, one for the opening and one for the closing
+   question, the first in the ranking first. When they run out, search for more; the angles left without wait. Write where a video's other
+   pictures come from: real places, objects and documents, people beside the
    subject, crowds and rooms of that year, drawings. Give the scarce photos to the angles that cannot do without the face.
 4. An angle that must be heard or seen to work (a voice, a performance under copyright) needs words, a measurement or a free recording
    that carry it.
@@ -119,33 +120,38 @@ Then give each angle points for each line, with a few words of reason:
 
 Add them up. An angle with 0 in Pull goes to the end. One with 0 in Pictures waits (section 3). Between equal sums, the higher Pull goes
 first. A sad story gets 2 or 3 for feeling when it tells what somebody did in it. For Newness, watch the best two videos of section 4 or read
-their words: their titles do not say what they tell.
+their words: their titles do not say what they tell. When section 4 left none, give 1 and write `unknown`.
 ## 6. Order the videos
 
 - A date the public remembers (a birthday, the day of a famous concert, a film's release) comes first: put its video on that date.
 - Otherwise go down the ranking, but never put two of the same door or the same feeling one after the other.
 - Each video is whole for somebody who sees only that one.
 - Lead the viewer to the subject's next video. A link in a Short's description cannot be clicked: set the video nearest in story, the long
-  one above all, as the Short's "Related video" in YouTube Studio, by hand. In a long video, link the nearest one in the description and on
-  the end screen. A film or series follows its concept instead ("The videos of one series belong together").
+  one above all, as the Short's "Related video" in YouTube Studio, by hand, or ask the owner of the channel to when you cannot open it.
+  In a long video, link the nearest one in the description and on the end screen. For a film or series the links in the description come from
+  its concept ("The videos of one series belong together"); the related video and the end screen hold for it too.
 - Before you rank or start the next video of the subject, get the numbers of those already public (section 13), and rank the rest again
   where several videos of one door did clearly better or worse.
 
 ## 7. Keep one plan that says what is used up
 
 Keep one file for the subject, `video-plan.md`, in the folder that holds all its research (your project's rules name it), so it is saved and
-shared with it. A band and its members, or a series and its characters, share one plan, since they share facts and photos. It is a table
+shared with it. A band and its members, or a series and its characters, share one plan, since they share facts and photos: it lies in the folder of the band or
+the series, and you look there first for a member or a character. It is a table
 with one row for each angle: number, state, door, the angle, the key facts, the strongest moment, the sources, the points, the length, the
 date it is tied to, its title and thumbnail picture, and, once the script is done, the facts and quotes it tells, its pictures by file
 name, its first sentence, the sentence that says who the subject is, its closing question, and its numbers.
 
-The state is `planned`, `waits for ...`, `in progress` (who, since when), `made` or `uploaded`. Save and share the row as `in progress`
+The state is `planned`, `waits for ...`, `in progress` (who, since when), `paused` (what is made, what stopped it), `made` or
+`uploaded`. Save and share the row as `in progress`
 before you start, so that nobody else makes the same angle.
 
 - Fill it first with the subject's finished videos: read their words and their pictures from their projects or samples.
 - Read it before each new story, and fill in the row when the script is done.
 - Before the script, write the title: the angle said as a plain statement, never as its question (constitution rule 2), and name the
   thumbnail picture, where the channel's own rules do not name it. The script then tells what these two say.
+- When a long video is uploaded, start YouTube Studio's test of up to three titles and thumbnails, which keeps the one with the most watch
+  time, or ask the owner of the channel to.
 - What is used up is the angle, never the person: the same subject comes again with another angle. A fact two videos need belongs to the
   one whose strongest moment it is.
 
@@ -175,8 +181,8 @@ told and not settled yet, never on a promise of what comes, and the next chapter
 
 ## 10. Say the end at once in a Short, and a famous end in every video
 
-A Short says its result in its first 3 seconds (constitution rule 8), so what holds the viewer is how and why it came to it. In a long video,
-say an end that most viewers know first too. ❌ Hiding for two minutes that a world-famous singer died. An end they do not know may wait in a
+A Short says its result in its first 3 seconds (constitution rule 8), so what holds the viewer is how and why it came to it. In a long video too,
+when most viewers know the end, say it at the start. ❌ Hiding for two minutes that a world-famous singer died. An end they do not know may wait in a
 long video: the listener learns it when the people in the story do.
 
 ## 11. Leave the viewer with something to pass on
@@ -199,12 +205,11 @@ unless it only leads on to the next.
 ## 13. Read the numbers of every video
 
 Do this before you rank or start the next video of a subject, for each of its videos that has been public for a week or more and has no
-numbers in its row. Read them in the channel's YouTube Studio, or ask the owner of the channel for them once and go on without them until
-they come:
+numbers in its row. Read them in the channel's YouTube Studio, or ask the owner of the channel for them once, write `asked <date>` into
+the row, and go on without them until they come:
 
 - **A Short**: the share that chose to view and did not swipe on. A low one says the first picture or the first sentence failed.
-- **A long video**: how often its thumbnail was clicked when shown, and the share left after 30 seconds. YouTube Studio can test up to three
-  titles and thumbnails against each other and keeps the one with the most watch time.
+- **A long video**: how often its thumbnail was clicked when shown, the share left after 30 seconds, and which title and thumbnail won the test.
 - **Both**: the curve of viewers with the sentence and the picture at each drop, each flat part and each spike (people watched it twice,
   because it was good or because it was unclear), the average share watched, the likes, and what the comments ask for.
 

@@ -81,6 +81,30 @@ def test_songs_and_concerts_do_not_raise_the_usual_views_of_stories_defect():
                   in printed_text.getvalue().splitlines())
 
 
+def test_one_video_of_two_searches_is_counted_once_defect():
+    # Defect: YouTube gave one video 900 views in one search and 899 in the next, and it was counted as two videos.
+    # Fix: a video is known by its id, and its highest number is kept.
+    script = _load_script()
+
+    def fake_fetch_page(address: str) -> str:
+        views = "900" if "first" in address else "899"
+        short = ('{"shortsLockupViewModel": {"accessibilityText": "A Short, ' + views + ' views - play Short", "onTap": {"innertubeCommand": '
+                 '{"reelWatchEndpoint": {"videoId": "short-1"}}}}}')
+        long_video = ('{"videoRenderer": {"videoId": "long-1", "title": {"runs": [{"text": "A story"}]}, "viewCountText": '
+                      '{"simpleText": "' + views + ' views"}, "lengthText": {"simpleText": "10:39"}}}')
+
+        return '<script>var ytInitialData = {"items": [' + short + ", " + long_video + "]};</script>"
+
+    script._fetch_page = fake_fetch_page
+    printed_text = io.StringIO()
+    with contextlib.redirect_stdout(printed_text):
+        script.main(["search", "first", "second"])
+    lines = printed_text.getvalue().splitlines()
+    for kind in ("Shorts", "long videos"):
+        is_counted_once = any(line.startswith(f"all together: 1 {kind}, middle value 900 views") for line in lines)
+        harness.check(f"the {kind} found twice are one video with its highest number", is_counted_once)
+
+
 def test_one_failed_search_keeps_the_views_of_the_others_defect():
     # Defect: YouTube sent one page of 36 without its list of videos, and the views of all other searches were lost.
     # Fix: a page is asked for up to three times, and a search that still fails is named after the others are printed.
