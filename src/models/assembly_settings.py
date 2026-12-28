@@ -33,3 +33,5 @@ class AssemblySettings:
     # over them, so the same words never stand twice on the screen; a subtitle in another language is burned, and the
     # subtitle file holds both
     word_writing_slugs: list[str] = field(default_factory=list)
+    # the same for single spoken lines: each scene's slug and the numbers of its animations whose words a quote on the picture writes
+    written_animation_dict: dict[str, list[int]] = field(default_factory=dict)

@@ -380,6 +380,24 @@ def test_the_strip_holes_years_captions_and_sign_stay_where_a_phone_shows_them_d
                           f"x {left:.0f} to {right:.0f} of {width}")
 
 
+def test_a_quote_on_a_photo_stands_above_the_subtitles_defect():
+    # Defect: in a tall video the words of a `quote` stood at the photo's lower edge, where the subtitles are burned, so a subtitle covered
+    # them. Fix: they stand where a caption would, inside the frame a phone shows, above the subtitles.
+    read_quote = """
+const words = document.createRange();
+words.selectNodeContents(document.querySelector('.fr-quote'));
+const box = words.getBoundingClientRect();
+return {top: box.top, bottom: box.bottom};
+"""
+    event_list = [(1, {"action": "roll", "targets": ["g"]}), (2, {"action": "quote", "targets": ["g"], "text": "The bank is broken, my fortune is gone, I am a pauper."})]
+    data = {"frames": [{"id": "g", "src": STAND_IN_SOURCE}]}
+    case = page_probe.make_case("film_reel", data, event_list, read_quote, time=5.0, resolution=page_probe.TALL)
+    case["timeline"]["data"]["frames"][0]["src"] = _make_pictures()[PICTURE_OF_FRAME["g"]]
+    [box] = page_probe.probe([case])
+    lowest = page_probe.TALL[1] - config.VideoSettings().shorts_safe_bottom_px
+    harness.check("the quote's words end above the subtitles", box["bottom"] <= lowest + TOLERANCE_PX and box["top"] > 0, str(box))
+
+
 def test_the_year_stands_at_the_top_of_its_picture_defect():
     # Defect: the year was held below the line where a scene's words start, so on a frame that fills the screen it hung 238 px
     # down the picture, over the drawing; the owner: "The year should be to image top now its bad". Fix: the year stands at the

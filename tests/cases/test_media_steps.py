@@ -23,6 +23,7 @@ from support import model_server_fakes
 
 import config
 from cli import assets_command
+from graph.nodes import finalize_run_node
 from models import output_contract
 from models import video_format
 from models.assembly_settings import AssemblySettings
@@ -816,6 +817,45 @@ def test_a_scene_whose_picture_writes_its_words_gets_no_burned_subtitles_while_t
                   str(burned_text_list))
     srt_text = "".join(path.read_text(encoding="utf-8") for path in root.rglob("*.srt"))
     harness.check("the subtitle file still holds the written scene's words", "It's too late for me." in srt_text, srt_text[:300])
+
+
+def test_a_line_a_quote_writes_on_its_photo_gets_no_burned_subtitle_and_the_lines_beside_it_keep_theirs_defect():
+    # Defect: a film reel wrote a person's words on their photo, and the subtitle of the same words was burned over them, so nobody could
+    # read the quote. Fix: a line whose words a quote on the picture writes gets no burned subtitle, only its translation.
+    root = Path(tempfile.mkdtemp())
+    (root / "scene").mkdir()
+    clip = {"slug": "s01-a", "path": str(root / "scene" / "video.mp4")}
+    animation_list = [{"index": 1, "start": 0.0, "end": 0.6, "text": "These are his words."},
+                      {"index": 2, "start": 0.6, "end": 1.2, "text": "\"The bank is broken, I am a pauper.\""},
+                      {"index": 3, "start": 1.2, "end": 1.4, "text": "He said: \"I am sad.\""}]
+    event_list = [{"animation": 1, "action": "roll", "targets": ["step"]},
+                  {"animation": 2, "action": "quote", "targets": ["step"], "text": "The bank is broken, I am a pauper."},
+                  {"animation": 3, "action": "quote", "targets": ["step"], "text": "I am sad."}]
+    (root / "scene" / "timeline.json").write_text(json.dumps({"template": "film_reel", "events": event_list}), encoding="utf-8")
+    timing = {"language": "en", "voice": "none", "scenes": [{"slug": "s01-a", "duration": 1.5, "animations": animation_list}]}
+    written_list = finalize_run_node.find_written_animations(clip=clip, timing=timing)
+    harness.check("only the line the quote writes whole counts as written", written_list == [2], str(written_list))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=320x180:r=30:d=1.5",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", clip["path"]], check=True)
+    burned_text_list = []
+    real_overlay = subtitle_image_service.build_subtitle_overlay
+
+    def recording_overlay(cues, *args, **kwargs):
+        burned_text_list.extend(cue["text"] for cue in cues)
+        return real_overlay(cues, *args, **kwargs)
+
+    subtitle_image_service.build_subtitle_overlay = recording_overlay
+    settings = AssemblySettings(is_burning_captions=True, written_animation_dict={"s01-a": written_list})
+    try:
+        video_assembly_service.assemble_video([clip], timing, root, root / "out.mp4", settings)
+        first_text_list = list(burned_text_list)
+        burned_text_list.clear()
+        animation_list[1]["subtitle"] = "Die Bank ist pleite."
+        video_assembly_service.assemble_video([clip], timing, root, root / "out-2.mp4", settings)
+    finally:
+        subtitle_image_service.build_subtitle_overlay = real_overlay
+    harness.check("the written line alone has no burned subtitle", first_text_list == ["These are his words.", "He said: \"I am sad.\""], str(first_text_list))
+    harness.check("its translation is burned", "Die Bank ist pleite." in burned_text_list, str(burned_text_list))
 
 
 def test_an_mp4s_frames_are_read_from_its_container_and_only_a_file_that_stores_none_is_decoded_defect():

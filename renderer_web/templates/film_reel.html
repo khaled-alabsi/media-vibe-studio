@@ -587,11 +587,15 @@
       const eventPlace = kit.findEventPath(timeline, event);
       kit.markField(quote, eventPlace, `${eventPlace}.text`);
       quote.textContent = `“${event.text.replace(/^["“]|["”]$/g, "")}”`;
+      const captionBottom = parseFloat(getComputedStyle(entry.box).getPropertyValue("--caption-bottom")) || 26;
+      if (area.isTall) {
+        // its words stand where a caption would, above the subtitles and the player's bottom bar
+        quote.style.setProperty("--quote-bottom", `${captionBottom}px`);
+      }
       if (entry.firstCaption) {
         // the band lies under the frame's caption, and its words stand above it
         entry.box.insertBefore(quote, entry.firstCaption);
         if (entry.captionShown) {
-          const captionBottom = parseFloat(getComputedStyle(entry.box).getPropertyValue("--caption-bottom")) || 26;
           quote.style.setProperty("--quote-bottom", `${captionBottom + Math.max(entry.firstCaption.offsetHeight, entry.caption.offsetHeight) + QUOTE_GAP_PX}px`);
         }
       } else {

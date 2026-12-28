@@ -380,13 +380,13 @@ def assemble_video(scene_clips: list[dict],
             narration.append(_match_audio_length(output_root / scene_timing["audio"], clip_seconds, rate))
         scene_cue_list = srt_utils.build_cues(scene_timing["animations"], offset)
         cues += scene_cue_list
-        # a scene whose picture writes its spoken words itself gets no subtitles burned over it, only their translation
-        # (`subtitle`: the words of an animation read in another language than it is spoken in)
-        if clip["slug"] in settings.word_writing_slugs:
-            translated_list = [animation for animation in scene_timing["animations"] if animation.get("subtitle")]
-            burned_cue_list += srt_utils.build_cues(translated_list, offset)
-        else:
-            burned_cue_list += scene_cue_list
+        # words the picture writes itself, in a whole scene or in one quote, get no subtitles burned over them, only their
+        # translation (`subtitle`: the words of an animation read in another language than it is spoken in)
+        is_whole_scene_written = clip["slug"] in settings.word_writing_slugs
+        written_index_list = settings.written_animation_dict.get(clip["slug"], [])
+        burned_animation_list = [animation for animation in scene_timing["animations"] if animation.get("subtitle")
+                                 or not (is_whole_scene_written or animation["index"] in written_index_list)]
+        burned_cue_list += srt_utils.build_cues(burned_animation_list, offset)
         placed.append({"slug": clip["slug"], "start": round(offset, 3), "seconds": round(clip_seconds, 3),
                        "isFallback": clip.get("isFallback", False)})
         offset += clip_seconds

@@ -10,6 +10,7 @@ keeps the picture the scene phase accepted.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -71,6 +72,7 @@ PHASE_ACTIONS = {output_kind.VIDEO: "assembling the video",   # what the phase's
 # the tools that write a scene's spoken words on the picture themselves, so no subtitles are burned over them; the owner,
 # of a quote left to the subtitles: "Ah you showing it as subtitles. That is too stupid"
 WORD_WRITING_TEMPLATES = frozenset({"transcript_quote", "thread_quote", "book_quote", "book_pages", "card_quote", "gramophone_quote", "boardgame_quote", "medal_quote", "hands_quote", "workshop_quote", "verse_quote", "wardrobe_quote", "musicbox_quote"})
+QUOTE_ACTION = "quote"                                        # the event that writes one spoken line on a picture (`film_reel`)
 
 
 def _end_phase(ctx: RunContext,
@@ -201,12 +203,38 @@ def _review_and_repair(ctx: RunContext,
     return clips
 
 
-def _read_template(clip: dict) -> str:
-    """Give me the template a scene clip was drawn with, from the timeline beside it; "" when it has none."""
+def _read_timeline(clip: dict) -> dict:
+    """Give me the timeline a scene clip was drawn from, which lies beside it; {} when it has none."""
 
     timeline_file = Path(clip["path"]).parent / "timeline.json"
 
-    return json.loads(timeline_file.read_text(encoding="utf-8")).get("template") or "" if timeline_file.is_file() else ""
+    return json.loads(timeline_file.read_text(encoding="utf-8")) if timeline_file.is_file() else {}
+
+
+def _read_template(clip: dict) -> str:
+    """Give me the template a scene clip was drawn with, from the timeline beside it; "" when it has none."""
+
+    return _read_timeline(clip=clip).get("template") or ""
+
+
+def _strip_marks(text: str) -> str:
+    """Give me a text's words alone, in small letters, so a quotation mark or a full stop makes no difference."""
+
+    return " ".join(re.findall(r"[\w'’]+", text.lower()))
+
+
+def find_written_animations(clip: dict,
+                            timing: dict) -> list[int]:
+    """Give me the numbers of a scene's spoken lines whose words a quote on its picture writes, word for word."""
+
+    written_text_dict: dict[int, list[str]] = {}
+    for event in _read_timeline(clip=clip).get("events", []):
+        if event.get("action") == QUOTE_ACTION and event.get("text"):
+            written_text_dict.setdefault(event["animation"], []).append(_strip_marks(text=event["text"]))
+    animation_list = next((scene["animations"] for scene in timing["scenes"] if scene["slug"] == clip["slug"]), [])
+
+    return [animation["index"] for animation in animation_list
+            if _strip_marks(text=animation.get("text", "")) in written_text_dict.get(animation["index"], [])]
 
 
 def _read_presenter_stage(run_input: dict) -> str:
@@ -423,12 +451,13 @@ def _assemble_video(ctx: RunContext,
                                                                         cache_dir=face_cache_dir)
             presenter_clips[slug] = str(opening_clip)
     word_writing_slugs = [clip["slug"] for clip in clips if _read_template(clip) in WORD_WRITING_TEMPLATES]
+    written_animation_dict = {clip["slug"]: find_written_animations(clip=clip, timing=timing) for clip in clips}
     settings = AssemblySettings(is_burning_captions=is_burning_captions, video_format_name=video_format_name,
                                 presenter_clips=presenter_clips, presenter_opening_slugs=opening_slugs,
                                 presenter_listening_clip=presenter_listening_clip, character_clips=character_clips,
                                 avatar_looks={slug: look for slug, look in (run_input.get("studioAvatars") or {}).items()
                                               if slug in presenter_clips},
-                                word_writing_slugs=word_writing_slugs)
+                                word_writing_slugs=word_writing_slugs, written_animation_dict=written_animation_dict)
     assembled = video_assembly_service.assemble_video(clips, timing, ctx.paths.output_root, output_file, settings)
 
     # which version of her this video holds: the next `--presenter-final` and the run's last line read it
