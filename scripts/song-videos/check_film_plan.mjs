@@ -3,7 +3,7 @@
 // The song is taken as even beats at the pace the film's own text names ("It has 145 beats a minute"). A song of more than 180 is heard at half its pace, and its
 // film counts every second beat, so its text says that too ("It has 194 beats a minute, and the film counts 97"); bring_song_to_pc.sh prints the counted beats.
 // The check names a shot that comes twice in a row, a photo or a clip that stands too long, a photo of the athlete that stands for more than a second, a clip that
-// ends or starts again before its shot is over, a camera's flight round somebody ("circle" in the clip's name) pressed into too short a shot, a run or an exercise that keeps one speed in the song's quiet and fast parts, and a place that no
+// ends or starts again before its shot is over, a camera's flight round somebody ("circle" in the clip's name) pressed into too short a shot, a near face that stands too long, a sharp clip slowed until it moves in jerks, a run or an exercise that keeps one speed in the song's quiet and fast parts, and a place that no
 // shot shows. Once the film's pictures are packed, it names each picture or clip a shot asks for that is not among them. `--shots` prints every shot.
 import {existsSync, readdirSync, readFileSync} from "node:fs";
 import path from "node:path";
@@ -15,7 +15,9 @@ const LIST_FOLDER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const SAME_SPEED = "keeps one speed while the music gets faster: give its play a path and paces: [quiet, loud], the second one higher";
 const FASTEST_COUNTED = 180;  // beats a minute; of 22 songs measured on 2026-12-27, those of 188 and more were heard at half their pace, those up to 176 at their own
 const FASTEST_FLIGHT = 1.5;   // times; a camera's flight of 3.6 s round a runner, played in one second, was a blur (Too Late to Quit, draft of 2026-12-27)
-const CLIP_SECONDS = 4.83;   // what is left of a five second clip once `keep` took its first four frames away
+const LONGEST_FACE = 4;       // seconds; a portrait clip in which only the forehead sinks looked like a photo when it stood longer (Black Dog, draft of 2026-12-28)
+const SLOWEST_SHARP = 0.6;    // of the filmed pace; without blending (`isSoft`) a clip played more slowly than that moves in jerks
+const CLIP_SECONDS = 4.83;  // what is left of a five second clip once `keep` took its first four frames away
 
 const [folder, ...wordList] = process.argv.slice(2);
 const effectList = wordList.filter((word) => !word.startsWith("--")), areShotsShown = wordList.includes("--shots");
@@ -70,8 +72,10 @@ for (const effect of effectList) {
     if (shot.scene && shot.scene === next?.scene && !goesOn && cutList[number + 1].name !== name) faultList.push(`${at}: the next shot is the same clip`);
     if (long > LONGEST_SHOT) faultList.push(`${at}: stands for ${long.toFixed(1)} s`);
     // a lift or a shout may be pressed into a short shot, the camera's flight round somebody may not
-    const played = /circle/.test(shot.scene ?? "") && shot.play?.path ?shot.play.path.slice(1).reduce((sum, [, second], place) => sum + Math.abs(second - shot.play.path[place][1]), 0) : 0;
-    if (played > long * FASTEST_FLIGHT) faultList.push(`${at}: ${played.toFixed(1)} s of its clip in ${long.toFixed(1)} s, give the shot more beats`);
+    const played = shot.play?.path ? shot.play.path.slice(1).reduce((sum, [, second], place) => sum + Math.abs(second - shot.play.path[place][1]), 0) : 0;
+    if (/face$/.test(shot.scene ?? "") && long > LONGEST_FACE + 0.05) faultList.push(`${at}: a near face that hardly moves stands for ${long.toFixed(1)} s, put another shot in between`);
+    if (shot.scene && shot.play?.isWhole && !shot.play.isSoft && played < long * SLOWEST_SHARP) faultList.push(`${at}: plays at ${(played / long).toFixed(2)} of its own pace and moves in jerks, give it fewer beats`);
+    if (/circle/.test(shot.scene ?? "") && played > long * FASTEST_FLIGHT) faultList.push(`${at}: ${played.toFixed(1)} s of its clip in ${long.toFixed(1)} s, give the shot more beats`);
     // the picture changes before a clip that repeats begins again; where the song is fast it is over sooner
     const clipBeats = shot.scene && shot.play?.path && !shot.play.isWhole ? shot.play.path.at(-1)[0] / (shot.play.paces?.[1] ?? 1) : Infinity, shotBeats = Math.round((long * pace) / 60);
     if (shotBeats > clipBeats) faultList.push(`${at}: its clip starts again after ${clipBeats} of its ${shotBeats} beats, change to another shot before`);

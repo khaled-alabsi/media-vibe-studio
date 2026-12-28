@@ -26,7 +26,8 @@ export function buildCutter(beatList) {
 }
 """}
 FILM = """import {buildCutter} from "../kit/sportfilm-film.js";
-const SHOT_DICT = {lane: {place: "lane"}, circle: showOnce("h3-circle", 0.1, 4.7), run: {scene: "h3-run", play: {path: [[0, 0.3], [8, 3.1]], paces: [1, 2]}}};
+const SHOT_DICT = {lane: {place: "lane"}, circle: showOnce("h3-circle", 0.1, 4.7), run: {scene: "h3-run", play: {path: [[0, 0.3], [8, 3.1]], paces: [1, 2]}},
+  face: showOnce("h3-face", 0.1, 4.7), flight: {scene: "h3-far", play: {path: [[0, 0.1], [1, 4.7]], isWhole: true, isSoft: false}}};
 export async function buildTestfilm({song}) {
   const film = buildFilm({song, shotDict: SHOT_DICT}), cutter = buildCutter(film.beatList);
   // PACE
@@ -89,3 +90,21 @@ def test_a_clip_that_starts_again_inside_its_shot_is_named_defect():
     right = _check_film(pace="It has 120 beats a minute", shot="run", beats=4)
     harness.check("a shot of six beats over a clip of four is named", "run: its clip starts again after 4 of its 6 beats" in long, long)
     harness.check("a shot of four beats over a clip of four is not", "starts again" not in right, right)
+
+
+def test_a_near_face_that_stands_too_long_is_named_defect():
+    # Defect: a face that hardly moves stood for seven seconds in a quiet part and looked like a photo, but the check called the film right.
+    # Now it names each shot of the living portrait that stands for more than four seconds.
+    long = _check_film(pace="It has 120 beats a minute", shot="face", beats=10)
+    right = _check_film(pace="It has 120 beats a minute", shot="face", beats=8)
+    harness.check("a face of five seconds is named", "face: a near face that hardly moves stands for 5.0 s" in long, long)
+    harness.check("a face of four seconds is not", "a near face" not in right, right)
+
+
+def test_a_sharp_clip_slowed_until_it_stutters_is_named_defect():
+    # Defect: the flight round a runner lasted eight seconds over a clip of 4.6, with no blending of its pictures, so it would have moved in jerks, unnamed.
+    # Now the check names each clip without blending that plays at less than 0.6 of the pace it was filmed at.
+    slow = _check_film(pace="It has 120 beats a minute", shot="flight", beats=16)
+    right = _check_film(pace="It has 120 beats a minute", shot="flight", beats=12)
+    harness.check("4.6 seconds of film spread over 8 are named", "flight: plays at 0.58 of its own pace" in slow, slow)
+    harness.check("4.6 seconds of film spread over 6 are not", "of its own pace" not in right, right)
