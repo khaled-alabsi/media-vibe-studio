@@ -72,6 +72,43 @@ def test_lightning_that_is_meant_to_flash_is_filmed_once():
     harness.check("one take", result == ([991], "take 1"))
 
 
+def _film_dance(guide_light: find_light_jumps.LightRecord) -> tuple[bool, int]:
+    """Film a dance after a guide clip with the given light; give back whether it was filmed, and how many takes were made."""
+
+    take_list = []
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        scene = {"id": "kick", "picture": "dancer", "guide": "clay-kick", "seed": 7335, "prompt": "She kicks."}
+        (folder / "sport-style").mkdir()
+        (folder / "sport-style" / "dances.json").write_text(json.dumps({"ref_dir": folder_name, "scenes": [scene]}))
+
+        def film_take(film: str, film_plan: dict, scene: dict, card_number: str) -> bool:
+            take_list.append(scene["seed"])
+            (folder / "kick.mp4").write_text("a take")
+            return True
+
+        def measure_light(clip_path: Path) -> find_light_jumps.LightRecord:
+            return guide_light if clip_path.name == "clay-kick.mp4" else STEADY
+
+        with mock.patch.multiple(film_listed_scenes, _film_take=film_take, WORKS_FOLDER=folder), \
+                mock.patch.multiple(find_light_jumps, measure_light=measure_light, describe_light=lambda clip_path: "light"):
+            is_filmed = film_listed_scenes.film_scene(film="dances", scene_id="kick", card_number="0")
+
+    return is_filmed, len(take_list)
+
+
+def test_a_dance_after_a_flashing_guide_clip_is_not_filmed_defect():
+    # Defect: a guide clip held a camera flash, so the dancer's film flashed too, and the queue spent 17 minutes on each of its takes.
+    # Fix: the queue measures the guide clip first and leaves the scene out when its light flashes.
+    result = _film_dance(guide_light=_make_flash(largest_jump=13.7))
+    harness.check("no take is made", result == (False, 0), str(result))
+
+
+def test_a_dance_after_a_steady_guide_clip_is_filmed():
+    result = _film_dance(guide_light=STEADY)
+    harness.check("one take is made", result == (True, 1), str(result))
+
+
 def _film_list(line_list: list[str],
                failing_list: list[str]) -> tuple[list[str], list[str]]:
     """Film a list in which the named scenes fail; give back the scenes that were tried and the lines noted as filmed."""

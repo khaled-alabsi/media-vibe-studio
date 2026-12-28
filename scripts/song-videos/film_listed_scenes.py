@@ -4,7 +4,7 @@ Usage, from the program folder, in the background: .venv/bin/python -u scripts/s
 It reads internal/works/song-visualizer/scenes-to-film.txt before every scene, so lines can be added, moved or taken out while it runs. A line is
 "<film> <scene>", with a word behind it for a new take ("round-twelve h3-guard again"). What is filmed stands in
 temp/filming/filmed-scenes.txt, so a new start goes on where the last one ended. A scene whose picture is meant to flash (lightning) holds
-"light_changes": true in its film's list. Prints FILMED or FAILED for each line, and LIST ENDED at the end. A failed scene is left out until the
+"light_changes": true in its film's list. A scene with a "guide" clip whose light flashes fails at once, before a take. Prints FILMED or FAILED for each line, and LIST ENDED at the end. A failed scene is left out until the
 next start and the list goes on; two failures in a row end it.
 """
 
@@ -65,6 +65,11 @@ def film_scene(film: str,
     scene = next(entry for entry in film_plan["scenes"] if entry["id"] == scene_id)
     clip_path = Path(film_plan["ref_dir"]) / f"{scene_id}.mp4"
     best_path = clip_path.with_name(f"{scene_id}-steadiest.mp4")
+    guide_path = Path(film_plan["ref_dir"]) / f"{scene['guide']}.mp4" if "guide" in scene else None
+    if guide_path and find_light_jumps.measure_light(clip_path=guide_path).flash_frames:
+        # every take copies the guide's flash, so no other seed helps
+        print(f"  the guide clip flashes, make its light even first: {find_light_jumps.describe_light(clip_path=guide_path)}", flush=True)
+        return False
     best_jump = None
     for take in range(MAX_TAKES):
         take_scene = {**scene, "seed": scene["seed"] + take * SEED_STEP}
