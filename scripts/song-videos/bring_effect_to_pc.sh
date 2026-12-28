@@ -26,6 +26,14 @@ for name in "${effects[@]}"; do
   files+=("scenes/$name.js")
 done
 files+=(visualizer_page.html)
+# A copy of them as they are now is what is sent and compared, so that work on another film never stops this one
+snapshot=$(mktemp -d) || exit 1
+trap 'rm -r "$snapshot"' EXIT
+mkdir "$snapshot/kit" "$snapshot/assets" "$snapshot/scenes" || exit 1
+for file in "${files[@]}"; do
+  cp "$file" "$snapshot/$file" || { echo "STOPPED: $file could not be read"; exit 1; }
+done
+cd "$snapshot" || exit 1
 for file in "${files[@]}"; do
   scp -q "$file" "pc:C:/Users/Khale/song-visualizer/song_visualizer/$file" || { echo "STOPPED: $file was not copied"; exit 1; }
 done
