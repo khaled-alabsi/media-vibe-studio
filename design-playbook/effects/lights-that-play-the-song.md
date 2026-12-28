@@ -127,6 +127,7 @@ aisle: {place: "aisle-dark", lit: "aisle-lights", seats: [0, 1, 1], depth: [0.85
 - [Runner in the green wave](../runner-in-the-green-wave.md): traffic lights that turn green
 - [Runner under the northern lights](../runner-under-the-northern-lights.md): a sky
 - [Runner from his own shadow](../runner-from-his-own-shadow.md): lamps on the pillars of a bridge
+- [Cyclist from lamp to lamp](../cyclist-from-lamp-to-lamp.md): street lamps, and the lamps of a whole mountain road
 - [Last lap on the red track](../last-lap-on-the-red-track.md): lines of the lanes
 - [Runner up the moon stairs](../runner-up-the-moon-stairs.md) and
   [boxer between burning ropes](../boxer-between-burning-ropes.md): steps and ropes

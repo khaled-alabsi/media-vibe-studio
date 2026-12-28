@@ -32,6 +32,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Runner through the rain tunnel](runner-through-the-rain-tunnel.md) | The last runner of a long race runs through rain and a round tunnel, whose rings of lamps play the song | Too Late to Quit |
 | [Runner under the northern lights](runner-under-the-northern-lights.md) | A man runs at night over a frozen lake, and the northern lights burn as high as each sound is loud | Cold Lungs |
 | [Runner from his own shadow](runner-from-his-own-shadow.md) | A heavy man runs at night from his own giant shadow, under a bridge whose lamps play the song | Black Dog |
+| [Cyclist from lamp to lamp](cyclist-from-lamp-to-lamp.md) | A woman climbs a mountain pass on her bicycle at night, and the yellow lamps along the road and on the mountain play the song | Lamp to Lamp |
 | [Giant athlete before fire](giant-athlete-before-fire.md) | A giant hooded athlete who breathes before a wall of fire whose flames play the song, and whose eyes turn red on the drop | Ghost in the Gym |
 
 #### Fractal dive
