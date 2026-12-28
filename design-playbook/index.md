@@ -34,6 +34,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Runner from his own shadow](runner-from-his-own-shadow.md) | A heavy man runs at night from his own giant shadow, under a bridge whose lamps play the song | Black Dog |
 | [Cyclist from lamp to lamp](cyclist-from-lamp-to-lamp.md) | A woman climbs a mountain pass on her bicycle at night, and the yellow lamps along the road and on the mountain play the song | Lamp to Lamp |
 | [Skater in the bowl of lamps](skater-in-the-bowl-of-lamps.md) | A woman learns to ride a skateboard in a concrete bowl at night, and the rows of lamps in its floor play the song | Fall Down Better |
+| [Cyclist between fires](cyclist-between-fires.md) | A woman rides a heavy old bicycle up a vineyard hill before sunrise, and the small fires between the vines play the song | One More Stupid Hill |
 | [Giant athlete before fire](giant-athlete-before-fire.md) | A giant hooded athlete who breathes before a wall of fire whose flames play the song, and whose eyes turn red on the drop | Ghost in the Gym |
 
 #### Fractal dive
