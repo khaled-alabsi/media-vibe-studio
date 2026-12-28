@@ -1,0 +1,3236 @@
+{
+ "name": "Stargate ONeil part one Arabic version",
+ "kind": "short",
+ "concept": "film-and-series-character",
+ "videoStyle": "stargate",
+ "drawingLook": "picture-book",
+ "language": "ar",
+ "style": "black",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "nextPart": 2,
+ "music": "jack-oneill-longing-cello",
+ "thread": "أب أغلق قلبه بعد موت ابنه يذهب في مهمة ليموت: هل هذه شجاعة، وما الذي يجعله شجاعا في النهاية؟",
+ "drawnCast": {
+  "Jack O'Neil at home": {
+   "look": {
+    "age": "about forty",
+    "hair": "long light brown hair down to his collar",
+    "build": "broad-shouldered",
+    "clothes": "a plain dark blue jumper",
+    "marks": "none"
+   },
+   "source": {
+    "marks": "not told, searched the transcript, the auction page and the reviews",
+    "age": "not told, searched the transcript and the reviews in `sources/`; a colonel with a son of school age",
+    "hair": "research note W4: at home his hair is long",
+    "build": "not told, searched the transcript and the reviews",
+    "clothes": "not told, searched the transcript and the auction page; a plain jumper of our own"
+   },
+   "side_by_side": {
+    "critic_saw": "No. 3 and 20. Haircut, hair colour, age, build, pieces, colour: empty. The narrower body in 3 now matches 20.",
+    "same_person": true,
+    "differences": []
+   }
+  },
+  "Jack O'Neil on the mission": {
+   "look": {
+    "age": "about forty",
+    "hair": "neck and sides shaved",
+    "build": "broad-shouldered",
+    "clothes": "a black vest with two rows of pouches over a moss green field jacket",
+    "marks": "none"
+   },
+   "source": {
+    "marks": "not told, searched the transcript, the auction page and the reviews",
+    "age": "not told, searched the transcript and the reviews in `sources/`",
+    "hair": "research note W4: at the base he is shaved, his hair cut to a flat-top",
+    "build": "not told, searched the transcript and the reviews",
+    "clothes": "research note W12, the costume sold at auction: \"a moss-coloured military jacket ... a matching pair of trousers ... a black beret ... a mesh tactical vest ... with several pouches ... a tactical belt featuring a gun holster ... and a pair of black boots\""
+   },
+   "side_by_side": {
+    "critic_saw": "No. 4, 5, 7, 8, 9, 10, 11, 15, 16. Haircut: empty. The sides of 15 and 16 are now short and brown, as under the beret. Hair colour: empty. Age: empty. Build: empty. Pieces worn: empty. The lost beret is the story. Colour of pieces: empty.",
+    "same_person": true,
+    "differences": []
+   }
+  },
+  "Skaara": {
+   "look": {
+    "age": "about thirteen",
+    "hair": "short tight dark curls",
+    "build": "lean",
+    "clothes": "tunic of rough sackcloth",
+    "marks": "none"
+   },
+   "source": {
+    "marks": "not told, searched the transcript, the auction page and the reviews",
+    "age": "research note E3: \"the teenaged son of the chieftain\"; the owner: \"the boy i think is like 13 years old\"",
+    "hair": "not told, searched the transcript, the auction page and the reviews in `sources/`",
+    "build": "not told, searched the transcript, the auction page and the reviews",
+    "clothes": "not told, searched the transcript, the auction page and the reviews; a plain tunic of our own"
+   },
+   "side_by_side": {
+    "critic_saw": "No. 9, 10, 11, 16: empty (reads 12 to 13 in all).",
+    "same_person": true,
+    "differences": []
+   }
+  },
+  "Daniel Jackson": {
+   "look": {
+    "age": "about thirty",
+    "hair": "thick sandy blond hair that covers his ears and hangs over his collar",
+    "build": "slim",
+    "clothes": "a loose moss green jacket",
+    "marks": "none"
+   },
+   "source": {
+    "marks": "not told, searched the transcript, the auction page and the reviews; the glasses do not show from behind",
+    "age": "research note W8 and R2: the team's young scholar",
+    "hair": "research note W13: \"long hair\" that \"comes over his eyes\"",
+    "build": "not told, searched the transcript and the reviews",
+    "clothes": "research note W13: \"green fatigues\""
+   },
+   "side_by_side": {
+    "critic_saw": "No. 4 and 7: empty. Both: adult, long sandy blond hair to the collar, tall, slim, moss jacket and trousers, black boots.",
+    "same_person": true,
+    "differences": []
+   }
+  },
+  "Sara": {
+   "look": {
+    "age": "about forty",
+    "hair": "shoulder-length dark blond hair",
+    "build": "slim",
+    "clothes": "light knitted sweater",
+    "marks": "none"
+   },
+   "source": {
+    "marks": "not told, searched the transcript, the auction page and the reviews",
+    "age": "not told, searched the transcript, the auction page and the reviews; W3 and R1 name her as his wife",
+    "hair": "not told, searched the transcript, the auction page and the reviews",
+    "build": "not told, searched the transcript, the auction page and the reviews",
+    "clothes": "not told, searched the transcript, the auction page and the reviews"
+   },
+   "side_by_side": {
+    "critic_saw": "No. 2 and 20: empty. Both: adult, straight golden brown hair to the shoulders, slim, cream sweater, grey-blue long skirt, black flats.",
+    "same_person": true,
+    "differences": []
+   }
+  },
+  "Ra": {
+   "look": {
+    "age": "a young looking man",
+    "hair": "short black hair",
+    "build": "tall and slender",
+    "clothes": "long gold robe with wide sleeves",
+    "marks": "none"
+   },
+   "source": {
+    "marks": "not told, searched the research note",
+    "age": "not told, searched the research note; E3 names him as an alien who poses as the people's god",
+    "hair": "not told, searched the research note; our own",
+    "build": "not told, searched the research note; our own",
+    "clothes": "the film's mask, headdress and robes are left out on the copyright review's word; a plain gold robe is our own"
+   },
+   "side_by_side": {
+    "critic_saw": "No. 13 and 13b: young man, short black hair, tall and slim, long gold robe. Differences: empty.",
+    "same_person": true,
+    "differences": []
+   }
+  }
+ },
+ "pictures": [
+  {
+   "file": "spoiler-night-dunes-4s.mp4",
+   "law_level": "VERY LOW",
+   "credit": "Night sky over dunes: NPS / Patrick Myers, public domain, https://commons.wikimedia.org/wiki/File:Milky_Way_over_dunes_in_Great_Sand_Dunes_National_Park,_Colorado,_United_States.jpg"
+  },
+  {
+   "file": "series-intro.mp4",
+   "credit": "Start intro, own animation. Sky: ESO/S. Brunier, CC BY 4.0, https://www.eso.org/public/images/eso0932a/. Sand and stone textures: Rob Tuytel, Dario Barresi and Rico Cilliers, Poly Haven, CC0"
+  },
+  {
+   "file": "russell-gage-skidmore.jpg",
+   "credit": "Kurt Russell, Gage Skidmore, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Kurt_Russell_by_Gage_Skidmore.jpg. Cut"
+  },
+  {
+   "file": "ring-night-front.png",
+   "law_level": "LOW TO MODERATE",
+   "credit": "Our own 3D render. Sky: ESO/S. Brunier, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://www.eso.org/public/images/eso0932a/, used in a rendered scene. Sand and stone textures: Rob Tuytel, Dario Barresi, Rico Cilliers, Poly Haven, CC0"
+  },
+  {
+   "file": "ring-night-side.png",
+   "law_level": "LOW TO MODERATE",
+   "credit": "Our own 3D render. Sky: ESO/S. Brunier, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://www.eso.org/public/images/eso0932a/, used in a rendered scene. Sand and stone textures: Rob Tuytel, Dario Barresi, Rico Cilliers, Poly Haven, CC0"
+  },
+  {
+   "file": "2006-russell-london-tall.jpg",
+   "law_level": "LOW",
+   "credit": "Kurt Russell, London, 2006: photo by S Pakhrin, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:P1090663_(155460893).jpg. Cut"
+  },
+  {
+   "file": "nasa-earth-blue-marble-tall.jpg",
+   "credit": "The Earth from Apollo 17, NASA, public domain, https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg"
+  },
+  {
+   "file": "2013-russell-tiff-tall-2.png",
+   "law_level": "LOW",
+   "credit": "Kurt Russell, 2013: photo by gdcgraphics, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:KurtRussellSept2013TIFF.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "russell-28046361873.jpg",
+   "credit": "Kurt Russell, 2016, Gage Skidmore, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:Kurt_Russell_(28046361873).jpg. Cut"
+  },
+  {
+   "file": "russell-28046433153-tall.jpg",
+   "law_level": "LOW",
+   "credit": "Kurt Russell, 2016, Gage Skidmore, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:Kurt_Russell_(28046433153).jpg. Cut"
+  },
+  {
+   "file": "so3-bed-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [],
+   "told": "E1: his son shot himself by accident with O'Neil's pistol; W2 names the son's bedroom. The place of the shot is not told, searched the research note",
+   "prompt": "A small neatly made empty child's bed in a quiet bedroom, a wooden toy aeroplane lies on its white pillow. The bed with a blue and white striped cover stands large in the middle, a pair of small sneakers stands on the floor before it. A kite hangs on the pale blue wall. One beam of cold morning light falls through the window on the empty bed, the rest of the room lies in blue shadow.",
+   "review": {
+    "critic_saw": "\"A child's empty room\". Faces, letters: none. (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "so-ball, flow/oneil-style-1.json, the moment told by a ball first: One white baseball with red stitches lies alone in the grass of an empty back yard at sunset, before an empty child's swing.",
+     "wc-bed, flow/oneil-watercolour-1.json, in the look before: A man sits on the edge of his child's bed, seen from straight behind across the bed.",
+     "so3-bed, flow/oneil-style-3.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an empty child's bed with a toy aeroplane on the pillow",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the room is bright, not in blue shadow",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no body, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough, in the look. Room bright, not in blue shadow.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Sound.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "An empty child's bed; no gun.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Nobody.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "so3-bed-zimage-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. More wall added above by hand",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [],
+   "told": "E1: his son shot himself by accident with O'Neil's pistol; W2 names the son's bedroom. The place of the shot is not told, searched the research note",
+   "prompt": "A small neatly made empty child's bed in a quiet bedroom, a wooden toy aeroplane lies on its white pillow. The bed with a blue and white striped cover stands large in the middle, a pair of small sneakers stands on the floor before it. A kite hangs on the pale blue wall. One beam of cold morning light falls through the window on the empty bed, the rest of the room lies in blue shadow.",
+   "review": {
+    "critic_saw": "\"A child's empty room\". Faces, letters: none. (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "so-ball, flow/oneil-style-1.json, the moment told by a ball first: One white baseball with red stitches lies alone in the grass of an empty back yard at sunset, before an empty child's swing.",
+     "wc-bed, flow/oneil-watercolour-1.json, in the look before: A man sits on the edge of his child's bed, seen from straight behind across the bed.",
+     "so3-bed, flow/oneil-style-3.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an empty child's bed with a toy aeroplane on the pillow",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the room is bright, not in blue shadow; the wall goes on upwards for the film frame",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no body, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough, in the look. Room bright, not in blue shadow.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Sound.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "An empty child's bed; no gun.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Nobody.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "so3-door-zimage-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. More wall added above by hand",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Sara",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "W3: he keeps to himself, even from his wife",
+   "prompt": "The back of a woman who stands close before a white bedroom door that is shut, and lays both her open hands flat on it. The shut door fills the middle of the picture in its white frame. Her back is square to us, whole from head to feet, she looks straight ahead at the door; of her head only the back shows, shoulder-length dark blond hair that hangs down straight and hides her ears. She is about forty, slim, in a light knitted sweater and a long skirt. A thin line of warm light shines under the shut door. Pale yellow hallway, wooden floor. She is the only person.",
+   "review": {
+    "critic_saw": "\"Locked in, she listens at the door\". Faces, letters: none. (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "so-door, flow/oneil-style-1.json: In a quiet hallway with pale yellow walls a woman stands close before a closed white bedroom door and lays her open right hand flat on it.",
+     "so2-door, flow/oneil-style-2.json: A woman stands close before a closed white bedroom door and lays her open right hand flat on it, seen from exactly behind her back.",
+     "so3-door, flow/oneil-style-3.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a woman with both hands on a shut door",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: no line of light under the door; the wall goes on upwards for the film frame",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Sara: age, dark blond hair to the shoulders, slim, light sweater as in her written look",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one woman, two arms, two hands, two feet, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough, in the look. No line of light under the door.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Both hands and arms sound.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A woman shut outside a door.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Sara fits.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "so3-bedroom-r14.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand",
+   "drawn": true,
+   "law_level": "LOW TO MODERATE",
+   "cast": [
+    {
+     "who": "Jack O'Neil at home",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ],
+     "critic_compared": {
+      "clothes": "Light brown hair to the collar, dark blue jumper, shoulders still broad."
+     }
+    }
+   ],
+   "told": "W2: two officers come to call him back; he sits in his dead son's bedroom and does not say one word",
+   "prompt": "The back of a man with long light brown hair who sits alone on a small wooden chair before the window of an empty child's bedroom. His back is square to us in the middle of the picture, he looks straight ahead at the bright window; of his head only the back shows, a smooth curtain of long light brown hair down to his collar that hides his neck and his ears. He is about forty, broad-shouldered, in a plain dark blue shirt and grey trousers, his shoulders sunk, both feet flat on the floor. A small wooden toy aeroplane stands on the window sill. A kite hangs on the left wall, a small bed with a striped cover stands on the right. Soft morning light, pale wooden floor. He is the only person.",
+   "review": {
+    "critic_saw": "A person sits on a chair in a child's bedroom, facing a bright window: \"sitting alone, waiting\". The build reads as a grown-up in a child's room. (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "so-bedroom, flow/oneil-style-1.json: In an empty child's bedroom a grown man sits on a small wooden chair at a low child's desk under the window, seen from straight behind him.",
+     "so2-bedroom, flow/oneil-style-2.json: A lonely man sits at a low desk under the window of an empty bedroom, seen from exactly behind his back.",
+     "so3-bedroom, flow/oneil-style-3.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a grown man sits silent in a child's bedroom",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: a curtain and a small framed picture are added, one ear shows; his head was drawn anew from behind, his body made as broad as in the other home picture",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil at home: age, long light brown hair to the collar, broad; a jumper where the prompt said shirt, as his written look says now",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one man on a chair, both feet on the floor, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough and in the look. The man, chair, toy plane, kite and bed are there. One ear still shows, and a curtain and a framed picture are added.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "A man sits on a chair at a window. The narrower body left no old outline, and the chair legs are sound.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A long-haired man sits quietly facing the window in a child's bedroom. The source also names a handgun, and none is seen because his hands are hidden.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Light brown hair to the collar, dark blue jumper, shoulders still broad.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so3-bedroom-r14-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand, more wall added above",
+   "drawn": true,
+   "law_level": "LOW TO MODERATE",
+   "cast": [
+    {
+     "who": "Jack O'Neil at home",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ],
+     "critic_compared": {
+      "clothes": "Light brown hair to the collar, dark blue jumper, shoulders still broad."
+     }
+    }
+   ],
+   "told": "W2: two officers come to call him back; he sits in his dead son's bedroom and does not say one word",
+   "prompt": "The back of a man with long light brown hair who sits alone on a small wooden chair before the window of an empty child's bedroom. His back is square to us in the middle of the picture, he looks straight ahead at the bright window; of his head only the back shows, a smooth curtain of long light brown hair down to his collar that hides his neck and his ears. He is about forty, broad-shouldered, in a plain dark blue shirt and grey trousers, his shoulders sunk, both feet flat on the floor. A small wooden toy aeroplane stands on the window sill. A kite hangs on the left wall, a small bed with a striped cover stands on the right. Soft morning light, pale wooden floor. He is the only person.",
+   "review": {
+    "critic_saw": "A person sits on a chair in a child's bedroom, facing a bright window: \"sitting alone, waiting\". The build reads as a grown-up in a child's room. (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "so-bedroom, flow/oneil-style-1.json: In an empty child's bedroom a grown man sits on a small wooden chair at a low child's desk under the window, seen from straight behind him.",
+     "so2-bedroom, flow/oneil-style-2.json: A lonely man sits at a low desk under the window of an empty bedroom, seen from exactly behind his back.",
+     "so3-bedroom, flow/oneil-style-3.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a grown man sits silent in a child's bedroom",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: a curtain and a small framed picture are added, one ear shows; the wall goes on upwards for the film frame",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil at home: age, long light brown hair to the collar, broad; a jumper where the prompt said shirt, as his written look says now",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one man on a chair, both feet on the floor, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough and in the look. The man, chair, toy plane, kite and bed are there. One ear still shows, and a curtain and a framed picture are added.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "A man sits on a chair at a window. The narrower body left no old outline, and the chair legs are sound.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A long-haired man sits quietly facing the window in a child's bedroom. The source also names a handgun, and none is seen because his hands are hidden.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Light brown hair to the collar, dark blue jumper, shoulders still broad.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so10-arrive-r13-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand, more wall added above",
+   "drawn": true,
+   "law_level": "LOW TO MODERATE",
+   "cast": [
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "Daniel Jackson",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "W14: he \"steps inside a dark building; ... go out through a bright entrance onto a sandy desert, and see three moons\"",
+   "prompt": "The backs of three grown men of the same height who walk out through a high dark stone doorway into a bright sandy desert. All three backs are square to us, whole from head to feet, with gaps between them, all look straight ahead; of all heads only the back shows. In the middle walks an American soldier, about forty, broad-shouldered, neck and sides shaved, light brown hair, a soft black beret, a black vest with two rows of pouches over a moss green field jacket with a small American flag on the right sleeve, moss green trousers, black boots. Left of him a second soldier in the same beret, vest, jacket and boots. Right of him a tall slim man of about thirty, bare-headed, with thick sandy blond hair that covers his ears and hangs over his collar, in a loose moss green jacket and moss green trousers, with no vest. Golden dunes, pale blue sky with two pale moons, one large and one small.",
+   "review": {
+    "critic_saw": "Three people walk through a stone doorway into a desert with two moons: \"stepping into another world\". US Army. (blind look, score 7; the left soldier, small then, was made as tall as O'Neil afterwards)",
+    "accepted": true,
+    "prompt_passes": [
+     "so4-arrive, flow/oneil-style-4.json: The backs of an American colonel and a young scholar with two more soldiers who walk out of a dark stone doorway into a bright golden desert.",
+     "so8-arrive, flow/oneil-style-8.json: The backs of three men who walk out through a high dark stone doorway into a bright sandy desert.",
+     "so10-arrive, flow/oneil-style-10.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "two soldiers and a long-haired man walk out into a desert with two moons",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: Jackson stands a head taller, the left vest has one row of pouches; two moons in place of three on purpose",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil: beret, two rows of pouches, moss green, flag, broad; Jackson: long sandy blond hair, slim, moss green jacket",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "three men, own arms and legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough and in the look. The left soldier is now as tall as O'Neil, and the sand beside his legs is clean. The left vest has one row of pouches instead of two. Jackson still stands about a head above both soldiers.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The left soldier is a grown man as tall as O'Neil, and the sand beside his legs is clean.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "The three men walk out of the dark stone building into the desert, and Jackson is in green with long hair.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "O'Neil has two rows and the flag. Jackson has long sandy blond hair.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so10-order-r13-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand, more sky added above",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "W5: he gives short orders and no explanations. The place is the desert planet",
+   "prompt": "The back of an American soldier who stands on a golden dune and points far away with his outstretched right arm, giving an order, and two soldiers before him march off to where he points. He stands large in the middle, his back square to us, whole from head to boots, he looks straight ahead; of his head only the back shows. He is about forty, broad-shouldered, neck and sides shaved, light brown hair, a soft black beret, a black vest with two rows of pouches over a moss green field jacket, moss green trousers, black boots. The two other soldiers are half as tall, seen from the back, in the same beret, vest and jacket. Golden desert, clear blue sky with two pale moons, one large and one small.",
+   "review": {
+    "critic_saw": "Three soldiers on dunes; the far one points toward the small moon: \"look, up there\". US Army. (blind look, score 7)",
+    "accepted": true,
+    "prompt_passes": [
+     "so6-order, flow/oneil-style-6.json: The back of an American soldier who points with one finger of his right hand out to the side, to a small stone pyramid far away on the right.",
+     "so8-order, flow/oneil-style-8.json: The back of an American soldier who stands on a golden dune with both fists on his hips and his legs wide apart, like a man in command.",
+     "so10-order, flow/oneil-style-10.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a soldier on a dune points, two soldiers look where he points",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the two soldiers stand in front and do not march yet",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil: beret, two rows of pouches, moss green, flag, broad",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "three men, own arms and legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough and in the look. Every vest now has black pouches, and the left soldier's surroundings are clean. The two front vests have one pouch row instead of two.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The patch beside the left soldier is gone.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "O'Neil points, and the two soldiers stand and look where he points. He reads as the one giving the order.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Black pouches on every vest. O'Neil stands farther back with beret and flag.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so5-bomb-hidden-r12-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand, more wall added above",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "clothes"
+     ],
+     "critic_compared": {
+      "age": "Hand only; whole skin-coloured hand, moss green sleeve.",
+      "clothes": "Whole hand, moss green sleeve."
+     }
+    }
+   ],
+   "told": "E2: standing order to detonate a nuclear bomb at any sign of danger; he brought it secretly. Who covers it with what is not told, searched the research note",
+   "prompt": "A tall grey steel capsule stands upright in the middle of a dim stone chamber, and a big brown blanket is thrown over its top and covers its whole upper half. The capsule is one smooth pill shape with a rounded bottom and a vertical row of rivets at each side; one round yellow disc is painted on its front below the hem of the blanket. From the right edge of the picture one hand in a moss green sleeve pulls the hem of the blanket down. Blue-grey walls of large stone blocks, one beam of light from above.",
+   "review": {
+    "critic_saw": "A hand pulls an olive cloth off a bomb with a radiation sign: \"uncovering the bomb\". (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "so3-bomb-hidden, flow/oneil-style-3.json: A brown blanket hangs over a tall grey steel drum and hides its upper half in a dim stone chamber.",
+     "so4-bomb-hidden, flow/oneil-style-4.json: A brown blanket hangs over a tall grey steel capsule and hides its upper half in a dim stone chamber.",
+     "so5-bomb-hidden, flow/oneil-style-5.json: the text in `prompt`; the radiation sign was painted on the disc by hand and the blanket made an olive tarpaulin"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a hand draws a cloth over a nuclear bomb",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close; the cloth is olive in place of brown",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil's hand: a grown man's, in the sleeve of his moss green jacket",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one hand on its arm, no face, no letters; the sign is the true radiation sign, one blade down",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Very close, in the look. The sign is whole and wholly below the hem.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The sign sits whole on bare metal, so the thing now reads as a bomb under a tarpaulin, not a hooded head.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "His hand covers the nuclear bomb in a stone room.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Whole hand, moss green sleeve.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so10-jackson-r12.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Daniel Jackson",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ],
+     "critic_compared": {
+      "age": "About 40.",
+      "hair": "Short red-brown under beret."
+     }
+    }
+   ],
+   "told": "W8: Jackson tells him that nobody else wants to die. The place of this look is not told, searched the research note",
+   "prompt": "The back of a tall slim man with thick sandy blond hair that covers his ears and hangs over his collar, who stands on the sand with an old brown book under his arm, and far before him on a dune one lonely soldier sits with his back to us. The man stands large on the left, his back square to us, whole from head to feet, he looks straight ahead; of his head only the long blond hair shows, bare-headed. He is about thirty, a grown man, in a loose moss green jacket and moss green trousers, black boots. The soldier is small in the distance on the right: broad-shouldered, a soft black beret, a black vest with two rows of pouches over a moss green field jacket. Warm orange evening sky with two pale moons, one large and one small.",
+   "review": {
+    "critic_saw": "A blond person with a book stands, and a soldier sits, under an orange sky with two moons: \"watching the sunset\"; quiet, distant. US Army on the seated one. (blind look, score 6)",
+    "accepted": true,
+    "prompt_passes": [
+     "so6-jackson, flow/oneil-style-6.json: The back of a young man, a scholar, who holds an old book and looks over the sand at a soldier who sits far away all alone on a dune.",
+     "so8-jackson, flow/oneil-style-8.json: The back of a young scholar with an old brown book under his arm, who stands on the sand, and far before him on a dune one lonely soldier sits.",
+     "so10-jackson, flow/oneil-style-10.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a man with a book watches a soldier who sits alone",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the soldier sits nearer than the prompt says, so that he reads as a grown man",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Jackson: long sandy blond hair, slim, moss green jacket; O'Neil: beret, two rows of pouches, flag, broad",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two men from behind, own arms and legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough, in the look. The flag is now high on his sleeve. The visible ear and the hair ending at the collar stay.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "A grown man sits, and another stands with a book.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Jackson watches O'Neil sit alone.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "The low flag is gone. It is now high on the sleeve.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so3-alone-r14.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "W8: he wants to die on the mission. A place for it is not told, searched the research note",
+   "prompt": "The back of an American soldier who walks away all alone into an endless empty desert towards a low red sun. He is the only person in the picture, in the lower middle, his back square to us, whole from head to boots, of his head only the back shows: about forty, broad-shouldered, neck and sides shaved, light brown hair, a soft black beret, a black vest with two rows of pouches over a moss green field jacket with a small American flag on the right sleeve, moss green trousers, black boots, both hands empty. His very long dark shadow and one line of tracks lie behind him on the sand. Nothing but flat sand before him, a huge orange and violet evening sky with two pale moons, one large and one small.",
+   "review": {
+    "critic_saw": "One soldier walks away across a desert toward a huge red setting sun, with two moons: \"alone on another world\". US Army. (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-alone, flow/oneil-watercolour-3.json, in the look before: One man walks all alone into a huge approaching sandstorm, seen from straight behind.",
+     "so-alone, flow/oneil-style-1.json: An American soldier walks all alone towards a huge wall of sand, an approaching sandstorm, seen from straight behind.",
+     "so3-alone, flow/oneil-style-3.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a soldier walks alone into the desert at sunset",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the line of tracks is missing",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil: beret, two rows of pouches, moss green, flag, broad",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one man, two arms, two legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough and in the look. The line of tracks is still missing, and a sliver of ear and cheek shows.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "One man walking in the desert, hands and boots sound.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "One man walks alone into a low red sun, which carries the sentence.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "An adult with short brown hair under the beret, two rows of pouches, moss green jacket, flag.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so3-wall-r12-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand, more sky added above",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "Skaara",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "E3: O'Neil befriends Skaara, the teenaged son of the chieftain, on the desert planet. A wall is not told, searched the research note",
+   "prompt": "The backs of an American soldier and a teenage boy who sit side by side on a low plain stone wall and look straight ahead at the sunset over golden dunes. Both backs are square to us, of both heads only the back shows. On the left sits the man, about forty, broad-shouldered, neck and sides shaved, light brown hair, a soft black beret, a black vest with two rows of pouches over a moss green field jacket with a small American flag on the right sleeve. On the right, a gap away, sits the boy, about thirteen, lean, a head shorter, with brown skin and short tight dark curls, in a cream tunic of rough sackcloth with a thin cord round the waist. Low sun and two pale moons, one large and one small, in a tall violet sky. The wall is smooth and bare.",
+   "review": {
+    "critic_saw": "A soldier and a child sit on a wall watching the sun go down: \"friends at sunset\"; peaceful, close. US Army. (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-wall, flow/oneil-watercolour-1.json, in the look before: Seen from straight behind, a man and a teenage boy sit side by side on the edge of a low stone wall and look out over wide golden sand dunes in the evening.",
+     "so-wall, flow/oneil-style-1.json: the same moment in the picture book look, with O'Neil's beret, vest and flag.",
+     "so3-wall, flow/oneil-style-3.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a soldier and a boy sit on a wall at sunset",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the boy is nearly as tall as the man, so that he reads thirteen",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil: beret, two rows of pouches, moss green, flag; Skaara: about thirteen, short dark curls, lean, sackcloth",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two people, a gap between them, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough. The tunic is now in the look and reads as rough cloth. The boy is nearly as tall as the man, and his curls are loose.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The brown dry strokes read as coarse cloth.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "O'Neil sits beside the boy.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Boy of 11 to 13 in sackcloth.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so3-copies-r12.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "Skaara",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "E3: O'Neil befriends Skaara, who copies him and salutes him, on the desert planet",
+   "prompt": "The backs of an American soldier and a boy who both salute at the same time: each has the right elbow lifted to the side and the right hand at the side of the head. They stand side by side with a wide gap between them, backs square to us, whole from head to feet, and look straight ahead over golden dunes; of both heads only the back shows. On the left the soldier, about forty, broad-shouldered, neck and sides shaved, light brown hair, a soft black beret, a black vest with two rows of pouches over a moss green field jacket with a small American flag on the right sleeve, moss green trousers, black boots. On the right the boy, about thirteen, lean, a head shorter, with brown skin and short tight dark curls, in a knee-long cream tunic of rough sackcloth with a thin cord, barefoot. Pale blue sky with two pale moons.",
+   "review": {
+    "critic_saw": "A barefoot child and a soldier salute in the desert: \"the child salutes like the soldier\"; respect. US Army. (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "so-copies, flow/oneil-style-1.json: A teenage boy copies the pose of the soldier beside him: both stand with their hands clasped behind their backs and their feet wide apart.",
+     "so2-copies, flow/oneil-style-2.json: The backs of a soldier and a boy who stand side by side in the very same pose: both have their two hands folded behind their backs.",
+     "so3-copies, flow/oneil-style-3.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a boy salutes exactly like the soldier beside him",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: mirrored, so that both salute with the right hand; one moon",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil: beret, two rows of pouches, moss green, flag; Skaara: about thirteen, short dark curls, lean, sackcloth, barefoot",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two people, own arms and legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough, in the look. The boy is nearly as tall as the man, and there is one moon.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The grid and the pale rims are gone.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "The boy copies his salute.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Boy about 13, short curls, lean, sackcloth to the knee, barefoot; the soldier with beret, two rows and flag.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so3-copies-r12-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand, more sky added above",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "Skaara",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "E3: O'Neil befriends Skaara, who copies him and salutes him, on the desert planet",
+   "prompt": "The backs of an American soldier and a boy who both salute at the same time: each has the right elbow lifted to the side and the right hand at the side of the head. They stand side by side with a wide gap between them, backs square to us, whole from head to feet, and look straight ahead over golden dunes; of both heads only the back shows. On the left the soldier, about forty, broad-shouldered, neck and sides shaved, light brown hair, a soft black beret, a black vest with two rows of pouches over a moss green field jacket with a small American flag on the right sleeve, moss green trousers, black boots. On the right the boy, about thirteen, lean, a head shorter, with brown skin and short tight dark curls, in a knee-long cream tunic of rough sackcloth with a thin cord, barefoot. Pale blue sky with two pale moons.",
+   "review": {
+    "critic_saw": "A barefoot child and a soldier salute in the desert: \"the child salutes like the soldier\"; respect. US Army. (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "so-copies, flow/oneil-style-1.json: A teenage boy copies the pose of the soldier beside him: both stand with their hands clasped behind their backs and their feet wide apart.",
+     "so2-copies, flow/oneil-style-2.json: The backs of a soldier and a boy who stand side by side in the very same pose: both have their two hands folded behind their backs.",
+     "so3-copies, flow/oneil-style-3.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a boy salutes exactly like the soldier beside him",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: mirrored, so that both salute with the right hand; one moon; the sky goes on upwards for the film frame",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil: beret, two rows of pouches, moss green, flag; Skaara: about thirteen, short dark curls, lean, sackcloth, barefoot",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two people, own arms and legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough, in the look. The boy is nearly as tall as the man, and there is one moon.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The grid and the pale rims are gone.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "The boy copies his salute.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Boy about 13, short curls, lean, sackcloth to the knee, barefoot; the soldier with beret, two rows and flag.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so10-gun-r13.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ],
+     "critic_compared": {
+      "clothes": "Black vest, 2 rows; dark moss clothes; boots; flag."
+     }
+    },
+    {
+     "who": "Skaara",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "W15: at night in a room he sits with the boy. \"Curious, he reaches over the cigarettes to O'Neil's rifle. O'Neil glances over just as Skaara is pulling the gun out and slaps Skaara away.\" The owner: the gun is in the pocket of O'Neil",
+   "prompt": "The backs of an American soldier and a teenage boy who sit side by side on a low clay bench at night, and the boy secretly pulls a black pistol out of the open pocket at the side of the soldier's jacket. The big square side pocket with its open flap hangs low at the soldier's right hip, next to the boy; the pistol is half inside the pocket, and the boy's brown fingers close round its grip. Both backs are square to us, both look straight ahead at a plain clay wall; of both heads only the back shows. On the left the soldier, about forty, broad-shouldered, neck and sides shaved, light brown hair, a soft black beret, a black vest with two rows of pouches over a long moss green field jacket, no belt. On the right the boy, about thirteen, lean, with brown skin and short tight dark curls, in a cream tunic of rough sackcloth with a thin cord, barefoot. One small oil lamp on the wall, warm orange light.",
+   "review": {
+    "critic_saw": "On a bench under a lamp, the child's hand holds a pistol at the soldier's back: \"the child takes the gun\"; danger. US Army. (blind look, score 8. The critic said not to show a child with a gun; here that reading is the sentence itself, he shouts at the boy to stop)",
+    "accepted": true,
+    "prompt_passes": [
+     "so6-gun, flow/oneil-style-6.json: The backs of an American soldier and a teenage boy who sit side by side on one long low clay bench at night, and the boy's left hand touches the black pistol.",
+     "so8-gun, flow/oneil-style-8.json: The backs of an American soldier and a teenage boy who sit close side by side on one low clay bench at night, and the boy's left hand pulls a black pistol out.",
+     "so10-gun, flow/oneil-style-10.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a boy secretly takes the pistol of the soldier beside him",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: a lantern in place of the oil lamp, the pistol lies above the pocket's flap",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil: beret, two rows of pouches, moss green, flag; Skaara: about thirteen, short dark curls, lean, sackcloth; his head was made smaller by hand",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two people, the hand on the pistol follows to the boy's arm, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough and in the look. A lantern replaces the small oil lamp, and the pocket flap is flat. The gun lies across O'Neil's lower back above the flap instead of coming out of an open pocket.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The smaller head sits well on the collar, and the hand and pistol are sound.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "The boy's hand takes the pistol while O'Neil looks away. The lit lantern on a plain wall is enough for a room in the evening.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Skaara reads about 12, in sackcloth.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so10-gun-r13-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand, more wall added above",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ],
+     "critic_compared": {
+      "clothes": "Black vest, 2 rows; dark moss clothes; boots; flag."
+     }
+    },
+    {
+     "who": "Skaara",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "W15: at night in a room he sits with the boy. \"Curious, he reaches over the cigarettes to O'Neil's rifle. O'Neil glances over just as Skaara is pulling the gun out and slaps Skaara away.\" The owner: the gun is in the pocket of O'Neil",
+   "prompt": "The backs of an American soldier and a teenage boy who sit side by side on a low clay bench at night, and the boy secretly pulls a black pistol out of the open pocket at the side of the soldier's jacket. The big square side pocket with its open flap hangs low at the soldier's right hip, next to the boy; the pistol is half inside the pocket, and the boy's brown fingers close round its grip. Both backs are square to us, both look straight ahead at a plain clay wall; of both heads only the back shows. On the left the soldier, about forty, broad-shouldered, neck and sides shaved, light brown hair, a soft black beret, a black vest with two rows of pouches over a long moss green field jacket, no belt. On the right the boy, about thirteen, lean, with brown skin and short tight dark curls, in a cream tunic of rough sackcloth with a thin cord, barefoot. One small oil lamp on the wall, warm orange light.",
+   "review": {
+    "critic_saw": "On a bench under a lamp, the child's hand holds a pistol at the soldier's back: \"the child takes the gun\"; danger. US Army. (blind look, score 8. The critic said not to show a child with a gun; here that reading is the sentence itself, he shouts at the boy to stop)",
+    "accepted": true,
+    "prompt_passes": [
+     "so6-gun, flow/oneil-style-6.json: The backs of an American soldier and a teenage boy who sit side by side on one long low clay bench at night, and the boy's left hand touches the black pistol.",
+     "so8-gun, flow/oneil-style-8.json: The backs of an American soldier and a teenage boy who sit close side by side on one low clay bench at night, and the boy's left hand pulls a black pistol out.",
+     "so10-gun, flow/oneil-style-10.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a boy secretly takes the pistol of the soldier beside him",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: a lantern in place of the oil lamp, the pistol lies above the pocket's flap; the wall goes on upwards for the film frame",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil: beret, two rows of pouches, moss green, flag; Skaara: about thirteen, short dark curls, lean, sackcloth; his head was made smaller by hand",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two people, the hand on the pistol follows to the boy's arm, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough and in the look. A lantern replaces the small oil lamp, and the pocket flap is flat. The gun lies across O'Neil's lower back above the flap instead of coming out of an open pocket.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The smaller head sits well on the collar, and the hand and pistol are sound.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "The boy's hand takes the pistol while O'Neil looks away. The lit lantern on a plain wall is enough for a room in the evening.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Skaara reads about 12, in sackcloth.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so2-slaves-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [],
+   "told": "E3: Skaara's people are Ra's slaves. What they carry is not told, searched the research note",
+   "prompt": "A long line of tired grown men and women walks away from us up a golden dune, all seen from exactly behind their backs. Each one carries a heavy sack of stones on the back, held with both hands over the shoulders, and above each sack we see the back of a head with dark hair. Brown skin, bent backs, long plain tunics of rough sackcloth, bare feet, wide gaps between them. The nearest walker is large at the lower right, the line grows small towards the top of the dune on the left. Hot pale blue sky with two faint moons, one large and one small.",
+   "review": {
+    "critic_saw": "\"Slaves hauling stones\". Porters, by the sacks. (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-slaves-3, flow/oneil-watercolour-5.json, in the look before: A long line of tired men and women walks away from us up a golden sand dune, seen from straight behind, each with a heavy basket of grey stones.",
+     "so-slaves, flow/oneil-style-1.json: the same moment in the picture book look; the baskets hid the heads, so sacks were asked for next.",
+     "so2-slaves, flow/oneil-style-2.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "tired people carry sacks up a dune",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: one hand on each sack, the backs are nearly upright",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no named person of the story: Skaara's people from behind",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "each walker with own arms and legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough, in the look. One hand on each sack; backs upright; tunics not all sackcloth; far walkers merge.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Far carriers run together.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A file of people under loads.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Nobody of the written looks.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "so7-ra-r3.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Ra",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "E3: Ra, an alien who poses as the people's god; they are his slaves",
+   "prompt": "A man in a shining long gold robe with wide sleeves stands high on a round stone platform with both hands on his hips, and below him five tired slaves in long brown tunics kneel in the sand, everybody seen from behind. He stands far back in the middle, his back square to us, a young looking man, tall and slender, with short black hair; of his head only the back shows. In front of the platform the five grown slaves kneel in one row with gaps between them, their backs square to us, all look straight ahead at him, of all heads only the back shows, bare heads with short dark hair. Each wears one loose long tunic of rough brown sackcloth with long sleeves that covers the shoulders, the whole back and the arms, simple and plain. A basket of grey stones stands beside each. Yellow desert, pale blue sky with two pale moons.",
+   "review": {
+    "critic_saw": "A man in a gold robe stands on a stone while six people in brown kneel, with baskets of stones: \"slaves kneel to their ruler\". (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "so3-ra, flow/oneil-style-3.json: A man in a shining gold robe stands high above a crowd of poor grown slaves who kneel before him in the sand like before a god.",
+     "so6-ra, flow/oneil-style-6.json: A man in a shining long gold robe with wide sleeves stands high on a round stone platform with both hands on his hips, and below him tired slaves.",
+     "so7-ra, flow/oneil-style-7.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "slaves kneel before a man in gold",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: six kneel in two rows, four baskets; dark hair painted on the bare heads",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Ra: young looking, short black hair, tall and slender, long gold robe with wide sleeves",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "seven people from behind, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough, in the look. Six kneel in two rows, not five in one, and there are four baskets.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Passed with no fault named.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Ra poses as their god: a gold-robed man above kneeling people. The people are slaves: kneeling beside baskets of stone.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Ra: young man, short black hair, tall and slim, long gold robe.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so7-ra-bomb-r8.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand",
+   "drawn": true,
+   "law_level": "LOW TO MODERATE",
+   "cast": [
+    {
+     "who": "Ra",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "E5: Ra has O'Neil's bomb and means to send it to Earth a hundred times stronger. Where it stands then is not told, searched the research note",
+   "prompt": "A man in a shining long gold robe with wide sleeves stands high on a round stone platform with both hands on his hips, and below him five tired slaves in long brown tunics kneel in the sand, everybody seen from behind; beside the platform stands the tall grey steel bomb with its round yellow radiation sign. He stands far back in the middle, his back square to us, a young looking man, tall and slender, with short black hair; of his head only the back shows. In front of the platform the five grown slaves kneel in one row with gaps between them, their backs square to us, all look straight ahead at him, of all heads only the back shows, bare heads with short dark hair. Each wears one loose long tunic of rough brown sackcloth with long sleeves, simple and plain. A basket of grey stones stands beside each. Yellow desert, pale blue sky with two pale moons.",
+   "review": {
+    "critic_saw": "A man in a gold robe on a stone stand, six people in brown kneeling in rows, baskets of rocks, a nuclear bomb: \"slaves worship their god-king\". (blind look, score 7)",
+    "accepted": true,
+    "prompt_passes": [
+     "so6-ra, flow/oneil-style-6.json: A man in a shining long gold robe with wide sleeves stands high on a round stone platform with both hands on his hips, and below him tired slaves.",
+     "so7-ra, flow/oneil-style-7.json: the drawing this picture is made from, without the bomb.",
+     "so7-ra with the bomb of so4-bomb-sent set beside the platform by hand, since a critic found no bomb under this line: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a ruler in gold with a nuclear bomb beside him",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: six kneel in two rows, four baskets",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Ra: young looking, short black hair, tall and slender, long gold robe with wide sleeves",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "seven people from behind, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough, in the look. Six kneel in two rows, not five in one, with four baskets. The added bomb is smoother than the paint around it and balances on its round end.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Passed with no fault named.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Ra has O'Neil's bomb: it stands beside him. Make it a hundred times stronger, send it to Earth: neither is shown.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Ra: young man, short black hair, tall and slim, long gold robe.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so7-ship-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [],
+   "told": "Ra's ship lands on the desert planet; the pyramid it lands on is left out on the copyright review's word",
+   "prompt": "A gigantic dark bronze spaceship, round and flat like a plate, has just landed on the open sand of an empty desert, it stands low on four short thick legs and blows up big rolling clouds of yellow dust to the left and to the right. The ship fills the picture from the left edge to the right edge, with a circle of round golden lamps along its rim and a wide ramp that opens down to the sand. Golden dunes in front. Pale evening sky with two pale moons, one large and one small.",
+   "review": {
+    "critic_saw": "\"A flying saucer has landed\". Faces, letters: none. (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "so2-ship, flow/oneil-style-2.json: A gigantic dark metal spaceship, round and flat like a plate, comes down over empty desert dunes and throws a huge dark shadow on the sand.",
+     "so3-ship, flow/oneil-style-3.json: A gigantic dark metal spaceship, round and flat like a plate, comes down on the top of a tall pyramid of yellow stone blocks in an empty desert.",
+     "so7-ship, flow/oneil-style-7.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a huge round ship has landed in a desert",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: two legs show, the dust hangs behind",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no body, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough. Two thin legs, not four thick ones; dust hangs as clouds behind; ship stops short of both edges.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Sound.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A landed ship; no pyramid, as the copyright review asks.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Nobody.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "so10-prisoner-b-r14.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand",
+   "drawn": true,
+   "law_level": "LOW TO MODERATE",
+   "cast": [
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ],
+     "critic_compared": {
+      "hair": "Sides shaved close and brown, flat top, two rows, moss green, no beret."
+     }
+    }
+   ],
+   "told": "E4: \"Captured by Ra\". How his soldiers look and hold him is not told, searched the research note",
+   "prompt": "The back of a captured American soldier who walks up wide stone steps with both hands folded on the back of his head, led away between two tall guards with spears. All three backs are square to us, whole from head to feet, with wide space at both sides. In the middle the soldier: about forty, broad-shouldered, a bare head, light brown hair, his elbows stick out to both sides, a black vest with two rows of pouches over a moss green field jacket, no belt, moss green trousers, black boots. The two guards wear plain round bronze helmets that cover the whole head and plain bronze back plates over long dark brown tunics, bare legs and sandals; each holds one long thin plain spear upright in his outer hand. High plain walls of yellow stone.",
+   "review": {
+    "critic_saw": "A bound soldier walks up steps between two guards with spears: \"the prisoner is brought before the ruler\". US Army on the prisoner; the guards read as palace or temple guards. (blind look, score 8)",
+    "accepted": true,
+    "best_of_tries": 7,
+    "rule_42": "The best of seven tries by its lowest score, chosen by its maker: its story, real and people checks passed, and the prompt critic missed only how the guards hold their spears and that their helmets are more antique.",
+    "try_scores": [
+     {
+      "file": "so-prisoner-zimage.png",
+      "refused_by_maker": "a rope round his waist and none on his hands, he wears a brown cap, and the guards are in hooded coats"
+     },
+     {
+      "file": "so2-prisoner-zimage.png",
+      "refused_by_maker": "the guards wear tall pointed hoods, which a viewer reads as another thing"
+     },
+     {
+      "file": "so3-prisoner-back.png",
+      "score": 6,
+      "prompt": 6,
+      "real": 8,
+      "story": 7,
+      "people": 7,
+      "blind": 6
+     },
+     {
+      "file": "so6-prisoner-r5.png",
+      "score": 4,
+      "prompt": 4,
+      "real": 7,
+      "story": 7,
+      "people": 7,
+      "blind": 8
+     },
+     {
+      "file": "so9-prisoner-zimage.png",
+      "refused_by_maker": "the guards wear a modern army's helmets and tunics, and the rope is a yellow ring"
+     },
+     {
+      "file": "so10-prisoner-zimage.png",
+      "refused_by_maker": "his hands are free, so nobody sees that he is caught"
+     },
+     {
+      "file": "so10-prisoner-b-r14.png",
+      "score": 6,
+      "prompt": 6,
+      "real": 8,
+      "story": 7,
+      "people": 8,
+      "blind": 8
+     }
+    ],
+    "prompt_passes": [
+     "so6-prisoner, flow/oneil-style-6.json: The back of a captured American soldier whose wrists are tied together behind his back with a thick brown rope, led up wide stone steps by two tall guards.",
+     "so9-prisoner, flow/oneil-style-9.json: The back of a captured American soldier with his wrists tied together behind his back, a thick yellow rope wound many times round both wrists.",
+     "so10-prisoner-b, flow/oneil-style-10.json: the text in `prompt`; the model put his hands behind his back, and one knotted rope was painted round both wrists"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a soldier with tied hands between two guards",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: his hands are tied behind his back in place of on his head, the spears are in the inner hands",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil: sides and neck shaved close, flat top, two rows of pouches, moss green, flag, broad",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "three men, own arms and legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The shaved sides and flat top now read well. The guards' helmets still have the shape of army helmets, and their bronze plates still read as backpacks. Both spears are in the inner hands, and the guards stand still instead of leading him.",
+      "passed": false,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "One knotted rope ties both wrists. The repainted sides of the head sit cleanly.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "His wrists are tied and he walks up between two armed guards, so he reads as caught.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Sides shaved close and brown, flat top, two rows, moss green, no beret.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so8-escape-b-r14.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jack O'Neil on the mission",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "Skaara",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ],
+     "critic_compared": {
+      "clothes": "Skaara is told by his sackcloth."
+     }
+    }
+   ],
+   "told": "E4: \"Captured by Ra, he is saved when Skaara and his friends make a diversion\"",
+   "prompt": "The backs of three teenage boys and one American soldier who run away together over golden sand towards far dunes. All four backs are square to us, whole from head to feet, with gaps between them, of all heads only the back shows, elbows bent, arms swinging, hands away from the body. The soldier runs in the middle, a head taller than the boys: about forty, broad-shouldered, a bare head, neck and sides shaved, light brown hair, a black vest with two rows of pouches over a moss green field jacket with a small American flag on the right sleeve, no belt, moss green trousers, black boots. All three boys are about thirteen, lean, with dark brown skin and short tight dark curls, in cream tunics of rough sackcloth with a thin cord, barefoot: one boy left of him, two boys right of him. Pale blue sky with two pale moons.",
+   "review": {
+    "critic_saw": "A soldier and three barefoot children run across the desert under two moons: \"running away together\"; it can also read as a soldier chasing children. US Army. (blind look, score 6)",
+    "accepted": true,
+    "best_of_tries": 7,
+    "rule_42": "The best of seven tries by its lowest score, chosen by its maker: its prompt, real and people checks passed. The story critic misses a sign that he was held; the picture stands right after his tied hands, and the voice says that the boys free him.",
+    "try_scores": [
+     {
+      "file": "so-escape-zimage.png",
+      "refused_by_maker": "he wears a brown cap and runs ahead of the boys, as if they chased him"
+     },
+     {
+      "file": "so2-escape-zimage.png",
+      "score": 3,
+      "blind": 3
+     },
+     {
+      "file": "so3-escape-zimage.png",
+      "score": 4,
+      "prompt": 7,
+      "real": 8,
+      "story": 6,
+      "people": 4,
+      "blind": 8
+     },
+     {
+      "file": "so6-escape-zimage.png",
+      "score": 5,
+      "prompt": 5,
+      "real": 6,
+      "story": 6,
+      "people": 5,
+      "blind": 7
+     },
+     {
+      "file": "so6-escape-b-zimage.png",
+      "refused_by_maker": "two boys in socks and shoes, one of them with light skin and straight hair"
+     },
+     {
+      "file": "so8-escape-zimage.png",
+      "refused_by_maker": "two boys only, with bare arms in smooth tunics"
+     },
+     {
+      "file": "so8-escape-b-r14.png",
+      "score": 6,
+      "prompt": 7,
+      "real": 8,
+      "story": 6,
+      "people": 8,
+      "blind": 6
+     }
+    ],
+    "prompt_passes": [
+     "so3-escape, flow/oneil-style-3.json: The backs of a teenage boy and an American soldier who run away hand in hand out of a dark stone archway into bright desert light.",
+     "so6-escape, flow/oneil-style-6.json: The backs of three teenage boys and one American soldier who run away together over golden sand towards far dunes, the boy in front waves the others on.",
+     "so8-escape-b, flow/oneil-style-8.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a soldier and three boys run away over the sand",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: two boys run left of him and one right",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil: sides and neck shaved close, flat top, two rows of pouches, moss green, flag; Skaara: about thirteen, short dark curls, lean, sackcloth",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "four people, own arms and legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough and in the look. Two boys run on the left and one on the right, the reverse of the prompt. A faint flat strip still shows under the vest.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The band under the vest now has the jacket's colour and reads as its waistband, though it is smoother than the cloth round it.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A soldier runs over sand with boys. Nothing shows that he was a prisoner or that they free him, and there is no diversion and no cave.",
+      "passed": false,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "The same head as No. 15. Skaara is told by his sackcloth.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "so4-bomb-sent-mend.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. The radiation sign painted by hand",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [],
+   "told": "E5 and W11: O'Neil and Jackson send the bomb aboard Ra's ship by a machine",
+   "prompt": "A tall grey steel capsule stands upright in the middle of an empty stone hall in a round beam of blinding white light that falls on it from above. The capsule is tall and slim like a big thermos flask with a rounded top, smooth sides and one row of rivets; one round yellow disc is painted on its front. The hall is empty: only the capsule, the light, smooth pale blue stone walls and a bare stone floor.",
+   "review": {
+    "critic_saw": "\"A nuclear bomb beamed up\". Faces, letters: none. (blind look, score 7)",
+    "accepted": true,
+    "prompt_passes": [
+     "so2-bomb-sent, flow/oneil-style-2.json: A big grey bomb stands upright in the middle of an empty stone hall in a round beam of blinding white light that falls on it from above.",
+     "so3-bomb-sent, flow/oneil-style-3.json: A tall grey steel drum stands upright in the middle of an empty stone hall in a round beam of blinding white light that falls on it from above.",
+     "so4-bomb-sent, flow/oneil-style-4.json: the text in `prompt`; the radiation sign was painted on the disc by hand"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a nuclear bomb in a beam of light",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no body, no letters; the sign is the true radiation sign, one blade down",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Very close, in the look. Sign crisper than the paint; capsule balances on its round end.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Sound.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A bomb in a beam of light.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Nobody.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "so6-burst-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [],
+   "told": "E5: the bomb destroys Ra's ship and kills Ra",
+   "prompt": "A round dark bronze spaceship broken into two halves in the black night sky, with a huge white and orange fireball between the halves. The left half tips down to the left, the right half tips down to the right, each half is a piece of a big round plate with a jagged broken edge and a few golden lamps. Many dark pieces fly out of the fireball in all directions. Far below a small stone pyramid and dark dunes, lit orange. Small white stars.",
+   "review": {
+    "critic_saw": "\"A spaceship blows up\". Faces, letters: none. (blind look, score 7)",
+    "accepted": true,
+    "prompt_passes": [
+     "so2-burst, flow/oneil-style-2.json: A huge round explosion lights up the night sky high above an empty desert: one white and orange fireball with a wide thin ring of light round it.",
+     "so3-burst, flow/oneil-style-3.json: A gigantic round dark metal spaceship breaks apart in a huge white and orange explosion high in the night sky above an empty desert.",
+     "so6-burst, flow/oneil-style-6.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a round spaceship breaks in two in a fireball",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close; the flying pieces are small",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no body, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Very close, in the look. Flying pieces are small.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The ship reads as a disc cracked in two.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A ship broken in two by a fireball; the halves can read as shields.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Nobody.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "so-free-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [],
+   "told": "The people overthrow the guards and are free",
+   "prompt": "Freed people leap for joy on a dune, and their heavy baskets lie thrown down in the sand. The baskets lie large in front, spilling grey stones. Behind them people with brown skin and dark hair, in plain tunics of rough sackcloth, run up the dune towards the bright morning sun, arms raised high, small, all seen from behind, with gaps between them. A huge bright yellow and blue morning sky.",
+   "review": {
+    "critic_saw": "\"Free at last\". Faces, letters: none. (blind look, score 7)",
+    "accepted": true,
+    "prompt_passes": [
+     "n5, flow/oneil-new-drawings.json, in the first look: Heavy woven baskets lie thrown down in the sand, spilling dark stones, and behind them a crowd of people runs away up a dune towards bright morning light.",
+     "wc-free, flow/oneil-watercolour-1.json, in the look before: Heavy woven baskets lie thrown down in the golden sand, and behind them freed people leap for joy.",
+     "so-free, flow/oneil-style-1.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "freed people leap for joy beside thrown down baskets",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close; four people",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no named person of the story: Skaara's people from behind",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "four people, eight arms, eight legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Very close, in the look. Only four people; a yellow streak crosses the sun.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Limbs sound.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Dropped baskets and people leaping.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Nobody of the written looks.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "so6-silent-r11.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0. Changed by hand",
+   "drawn": true,
+   "law_level": "LOW TO MODERATE",
+   "cast": [
+    {
+     "who": "Jack O'Neil at home",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ],
+     "critic_compared": {
+      "clothes": "Dark blue jumper, grey trousers, black shoes."
+     }
+    },
+    {
+     "who": "Sara",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "told": "W3 and W2: he keeps to himself, even from his wife, and sits in his dead son's bedroom without one word",
+   "prompt": "The back of a woman who stands in the open door of a child's bedroom and looks at a man far away from her who sits by the window with his back to her and says nothing. Both backs are square to us, of both heads only the back shows. In front on the right, large, the woman, about forty, slim, with shoulder-length dark blond hair, in a light knitted sweater and a long skirt, one hand on the white door frame. Far back on the left, small, the man on a wooden chair before the bright window: about forty, broad-shouldered, a man's shaggy long light brown hair down to his collar, in a plain dark blue shirt and grey trousers. Between them an empty wooden floor. Pale blue wall, a kite on the wall.",
+   "review": {
+    "critic_saw": "A woman at an open door looks at a person sitting with their back to her: \"a mother looks in on her child\"; worry, distance. No face or fault seen. (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-bicycle-3, flow/oneil-watercolour-7.json, the moment told by a bicycle first, in the look before: A father sits alone in a quiet garage at evening and looks at his dead son's small red bicycle.",
+     "so3-bicycle, flow/oneil-style-3.json: The back of a man with long light brown hair who sits alone on a low wooden stool before a small red child's bicycle; no source names one, so the bedroom took its place.",
+     "so6-silent, flow/oneil-style-6.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a wife looks at her husband, who sits with his back to her and says nothing",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: her hand lies on the door in place of the frame",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "O'Neil at home: long light brown hair to the collar, broad, dark blue jumper; Sara: dark blond hair to the shoulders, slim, light sweater",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "gouache picture book, simple shapes, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two people from behind, own arms and legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough, in the look. Her hand holds the door, not the frame.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The patch and the square are gone. A person does rest a hand there.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "He keeps his back to his wife in the son's room, which only the kite marks.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Both O'Neil and Sara match.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-intro",
+   "title": "Intro",
+   "titleIsDefault": true,
+   "context": "The video starts",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:series-intro.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "film_sound": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 3,
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s01-man",
+   "title": "The man",
+   "titleIsDefault": true,
+   "context": "The viewer may know no Stargate at all: who the colonel is, from which film, who plays him, what kind of man he is and what he lost.",
+   "turn": "من اسم إلى رجل فقد ابنه",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "russell",
+      "kind": "photo",
+      "src": "resource:russell-gage-skidmore.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "ring",
+      "kind": "photo",
+      "src": "resource:ring-night-front.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "ring2",
+      "kind": "photo",
+      "src": "resource:ring-night-side.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "toronto",
+      "kind": "photo",
+      "src": "resource:2013-russell-tiff-tall-2.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "bed",
+      "kind": "photo",
+      "src": "resource:so3-bed-zimage.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     }
+    ],
+    "texts": [
+     {
+      "id": "part",
+      "text": "الجزء الأول · كيرت راسل",
+      "place": "top_left"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "يَقُودُ الْعَقِيدُ جَاك أُونِيل أَوَّلَ فَرِيقٍ إِلَى كَوْكَبٍ آخَرَ عَبْرَ حَلْقَةٍ عِمْلَاقَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "russell"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "part"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ring"
+       ],
+       "at": 0.72
+      }
+     ],
+     "subtitle": "يقود العقيد جاك أونيل أول فريق إلى كوكب آخر عبر حلقة عملاقة."
+    },
+    {
+     "words": "هَذِهِ قِصَّةُ فِيلْمِ الْخَيَالِ الْعِلْمِيِّ سْتَارْغِيت، وَيُؤَدِّي كِيرْت رَاسِل دَوْرَ أُونِيل.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "عبر حلقة عملاقة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ring2"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "هذه قصة فيلم الخيال العلمي ستارغيت، ويؤدي كيرت راسل دور أونيل."
+    },
+    {
+     "words": "أُونِيل رَجُلٌ حَازِمٌ قَلِيلُ الْكَلَامِ، وَيُخْفِي أَسْرَارَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "دور أونيل"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "toronto"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "أونيل رجل حازم قليل الكلام، ويخفي أسرارا."
+    },
+    {
+     "words": "لَقَدْ مَاتَ ابْنُهْ. أَطْلَقَ الصَّبِيُّ النَّارَ عَلَى نَفْسِهِ خَطَأً بِمُسَدَّسِ أُونِيل.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ويخفي أسرارا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bed"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "لقد مات ابنه. أطلق الصبي النار على نفسه خطأ بمسدس أونيل."
+    }
+   ]
+  },
+  {
+   "id": "s02-closed",
+   "title": "Closed off",
+   "titleIsDefault": true,
+   "context": "His son died by his gun; what that did to him, and what he does when he is called to duty.",
+   "turn": "من أب حزين إلى رجل يخفي ما ينويه",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "door",
+      "src": "resource:so3-door-zimage-tall.png"
+     },
+     {
+      "id": "ring",
+      "src": "resource:ring-night-front.png"
+     },
+     {
+      "id": "arrive",
+      "src": "resource:so10-arrive-r13-tall.png"
+     },
+     {
+      "id": "order",
+      "src": "resource:so10-order-r13-tall.png"
+     },
+     {
+      "id": "bomb",
+      "src": "resource:so5-bomb-hidden-r12-tall.png"
+     },
+     {
+      "id": "bed",
+      "src": "resource:so3-bed-zimage-tall.png"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "وَمُنْذُ ذَلِكَ الْيَوْمِ، لَا يَقْتَرِبُ مِنْهُ أَحَدٌ، وَلَا حَتَّى زَوْجَتُهُ سَارَة.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "لقد مات ابنه"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "door"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "ومنذ ذلك اليوم، لا يقترب منه أحد، ولا حتى زوجته سارة."
+    },
+    {
+     "words": "لَكِنَّهُ يَقُودُ فَرِيقَهُ عَبْرَ الْحَلْقَةِ إِلَى كَوْكَبٍ صَحْرَاوِيّْ. وَهُنَاكَ يُعْطِي الْأَوَامِرَ وَلَا يَذْكُرُ الْأَسْبَابْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "لا يقترب منه أحد"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "ring"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "arrive"
+       ],
+       "at": 0.37
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "order"
+       ],
+       "at": 0.58
+      }
+     ],
+     "subtitle": "لكنه يقود فريقه عبر الحلقة إلى كوكب صحراوي. وهناك يعطي الأوامر ولا يذكر الأسباب."
+    },
+    {
+     "words": "وَهُوَ أَيْضًا تَلَقَّى أَمْرًا سِرِّيَّا. فَعِنْدَ أَيِّ خَطَرٍ، عَلَيْهِ أَنْ يُفَجِّرَ قُنْبُلَةً نَوَوِيَّةْ. وَبَعْدَ مَوْتِ ابْنِهِ، لَا يَنْوِي أَنْ يَعُودْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "يعطي الأوامر"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "bomb"
+       ],
+       "at": 0.277
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "bed"
+       ],
+       "at": 0.715
+      }
+     ],
+     "subtitle": "وهو أيضا تلقى أمرا سريا. فعند أي خطر، عليه أن يفجر قنبلة نووية. وبعد موت ابنه، لا ينوي أن يعود."
+    }
+   ]
+  },
+  {
+   "id": "s03-brave",
+   "title": "Is that brave?",
+   "titleIsDefault": true,
+   "context": "He goes with a bomb and doesn't mean to come back; whether that is courage.",
+   "turn": "من بطل في مهمة إلى رجل يريد أن يموت",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "spot",
+    "photos": [
+     {
+      "src": "resource:2006-russell-london-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:so10-jackson-r12.png",
+      "from_animation": 2
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "فَهَلْ هَذِهِ شَجَاعَةٌ، أَمْ أَنَّهُ لَمْ يَعُدْ يُبَالِي؟",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "لا ينوي أن يعود"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      }
+     ],
+     "subtitle": "فهل هذه شجاعة، أم أنه لم يعد يبالي؟"
+    },
+    {
+     "words": "يَرَى دَانْيَال جَاكْسُون، عَالِمُ الْفَرِيقِ، أَنَّ أُونِيل وَحْدَهُ يُرِيدُ الْمَوْتْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "لم يعد يبالي"
+     },
+     "events": [],
+     "subtitle": "يرى دانيال جاكسون، عالم الفريق، أن أونيل وحده يريد الموت."
+    }
+   ]
+  },
+  {
+   "id": "s04-boy",
+   "title": "The boy",
+   "titleIsDefault": true,
+   "context": "He seems to have nothing left to lose; who reaches him all the same.",
+   "turn": "من رجل لا يصل إليه أحد إلى رجل يحمي صبيا",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "boy",
+      "src": "resource:so3-wall-r12-tall.png"
+     },
+     {
+      "id": "same",
+      "src": "resource:so3-copies-r12-tall.png"
+     },
+     {
+      "id": "gun",
+      "src": "resource:so10-gun-r13-tall.png"
+     },
+     {
+      "id": "both",
+      "src": "resource:so3-wall-r12-tall.png"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "لَكِنَّ صَبِيًّا مِنْ ذَلِكَ الْكَوْكَبِ يَصِلُ إِلَى قَلْبِهِ، اسْمُهُ سْكَارَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "يريد الموت"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "لكن صبيا من ذلك الكوكب يصل إلى قلبه، اسمه سكارا."
+    },
+    {
+     "words": "سْكَارَا مُعْجَبٌ بِأُونِيل وَيُقَلِّدُهُ، وَأُونِيل يَرَى فِيهِ ابْنَهْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "يصل إلى قلبه"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "same"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "سكارا معجب بأونيل ويقلده، وأونيل يرى فيه ابنه."
+    },
+    {
+     "words": "ثُمَّ يَمُدُّ سْكَارَا يَدَهُ إِلَى مُسَدَّسِ أُونِيل، فَيَصْرُخُ أُونِيل لِيُوقِفَهْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "يرى فيه ابنه"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "gun"
+       ],
+       "at": 0.15
+      }
+     ],
+     "subtitle": "ثم يمد سكارا يده إلى مسدس أونيل، فيصرخ أونيل ليوقفه."
+    },
+    {
+     "words": "وَنَظُنُّ أَنَّ هَذَا لَيْسَ غَضَبًا، بَلْ خَوْفٌ عَلَى الصَّبِيّْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "فيصرخ أونيل"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "both"
+       ],
+       "at": 0.54
+      }
+     ],
+     "subtitle": "ونظن أن هذا ليس غضبا، بل خوف على الصبي."
+    }
+   ]
+  },
+  {
+   "id": "s05-spoiler",
+   "title": "Spoiler alert",
+   "titleIsDefault": true,
+   "context": "The next words tell how the film turns out.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:spoiler-night-dunes-4s.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "texts": [
+     {
+      "id": "spoiler",
+      "text": "تنبيه: حرق للأحداث",
+      "place": "middle",
+      "look": "film_title"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 2.5,
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "spoiler"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-moment",
+   "title": "The moment",
+   "titleIsDefault": true,
+   "context": "He has somebody to lose again; who threatens the boy, and what O'Neil does now.",
+   "turn": "من رجل جاء ليموت إلى رجل يقاتل من أجل غيره",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "slaves",
+      "kind": "photo",
+      "src": "resource:so2-slaves-zimage.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.55
+     },
+     {
+      "id": "ra",
+      "kind": "photo",
+      "src": "resource:so7-ra-r3.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "ship",
+      "kind": "photo",
+      "src": "resource:so7-ship-zimage.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "prisoner",
+      "kind": "photo",
+      "src": "resource:so10-prisoner-b-r14.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "bomb",
+      "kind": "photo",
+      "src": "resource:so7-ra-bomb-r8.png",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.45
+     },
+     {
+      "id": "earth",
+      "kind": "photo",
+      "src": "resource:nasa-earth-blue-marble-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "free",
+      "kind": "photo",
+      "src": "resource:so8-escape-b-r14.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "send",
+      "kind": "photo",
+      "src": "resource:so4-bomb-sent-mend.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.55
+     },
+     {
+      "id": "burst",
+      "kind": "photo",
+      "src": "resource:so6-burst-zimage.png",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "baskets",
+      "kind": "photo",
+      "src": "resource:so-free-zimage.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "pair",
+      "kind": "photo",
+      "src": "resource:so3-copies-r12.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "وَقَوْمُ سْكَارَا عَبِيدٌ لِرَعْ، وَهُوَ كَائِنٌ فَضَائِيٌّ يَدَّعِي أَنَّهُ إِلَهُهُمْ. وَتَهْبِطُ سَفِينَةُ رَعْ، فَيَأْسِرُ جُنُودُهُ أُونِيل.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "خوف على الصبي"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "slaves"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ra"
+       ],
+       "at": 0.21
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.633
+      },
+      {
+       "action": "show",
+       "targets": [
+        "prisoner"
+       ],
+       "at": 0.82
+      }
+     ],
+     "subtitle": "وقوم سكارا عبيد لرع، وهو كائن فضائي يدعي أنه إلههم. وتهبط سفينة رع، فيأسر جنوده أونيل."
+    },
+    {
+     "words": "وَيُرِيدُ رَعْ أَنْ يَجْعَلَ قُنْبُلَةَ أُونِيل أَقْوَى مِئَةَ مَرَّةٍ وَيُرْسِلَهَا إِلَى الْأَرْضْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "فيأسر جنوده أونيل"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bomb"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "earth"
+       ],
+       "at": 0.75
+      }
+     ],
+     "subtitle": "ويريد رع أن يجعل قنبلة أونيل أقوى مئة مرة ويرسلها إلى الأرض."
+    },
+    {
+     "words": "لَكِنَّ سْكَارَا وَأَصْدِقَاءَهُ يُحَرِّرُونَ أُونِيل، فَيُقَاتِلُ الْآنَ مِنْ أَجْلِ الْأَرْضْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ويرسلها إلى الأرض"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "free"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "لكن سكارا وأصدقاءه يحررون أونيل، فيقاتل الآن من أجل الأرض."
+    },
+    {
+     "words": "وَيُرْسِلُ أُونِيل وَجَاكْسُون الْقُنْبُلَةَ إِلَى سَفِينَةِ رَعْ. فَيَمُوتُ رَعْ، وَيَتَحَرَّرُ قَوْمُ سْكَارَا، وَيَعُودُ أُونِيل إِلَى بَيْتِهْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "فيقاتل الآن من أجل الأرض"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "send"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "burst"
+       ],
+       "at": 0.453
+      },
+      {
+       "action": "show",
+       "targets": [
+        "baskets"
+       ],
+       "at": 0.59
+      }
+     ],
+     "subtitle": "ويرسل أونيل وجاكسون القنبلة إلى سفينة رع. فيموت رع، ويتحرر قوم سكارا، ويعود أونيل إلى بيته."
+    },
+    {
+     "words": "فَهَلْ هُوَ شُجَاعْ؟ نَظُنُّ أَنَّهُ شُجَاعٌ الْآنَ، لِأَنَّ صَبِيًّا أَعَادَ إِلَيْهِ حُبَّ الْحَيَاةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ويعود أونيل إلى بيته"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pair"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "فهل هو شجاع؟ نظن أنه شجاع الآن، لأن صبيا أعاد إليه حب الحياة."
+    }
+   ]
+  },
+  {
+   "id": "s07-critic",
+   "title": "Is he dull?",
+   "titleIsDefault": true,
+   "context": "He is brave now; what one critic held against him, and what we answer.",
+   "turn": "من رجل قيل إنه ممل إلى أب نفهمه",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "spot",
+    "photos": [
+     {
+      "src": "resource:russell-28046433153-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:so3-bedroom-r14.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:so6-silent-r11.png",
+      "from_animation": 3
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "وَمَعَ ذَلِكَ، وَجَدَ أَحَدُ النُّقَّادِ أُونِيل مُمِلَّا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "أنه شجاع الآن"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      }
+     ],
+     "subtitle": "ومع ذلك، وجد أحد النقاد أونيل مملا."
+    },
+    {
+     "words": "وَهُوَ مُحِقٌّ قَلِيلًا، فَأُونِيل يَجْلِسُ فِي غُرْفَةِ ابْنِهِ وَلَا يَفْعَلُ شَيْئَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "مملا"
+     },
+     "events": [],
+     "subtitle": "وهو محق قليلا، فأونيل يجلس في غرفة ابنه ولا يفعل شيئا."
+    },
+    {
+     "words": "لَكِنَّنَا نَظُنُّ أَنَّهُ لَيْسَ مُمِلًّا، بَلْ لَا يَسْتَطِيعُ أَنْ يَتَكَلَّمَ عَنِ ابْنِهْ. وَسْكَارَا غَيَّرَهْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ولا يفعل شيئا"
+     },
+     "events": [],
+     "subtitle": "لكننا نظن أنه ليس مملا، بل لا يستطيع أن يتكلم عن ابنه. وسكارا غيره."
+    }
+   ]
+  },
+  {
+   "id": "s08-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "He can't talk about his son, and another boy made him want to live; the viewer is asked who saved whom.",
+   "turn": "من رأينا إلى رأي المشاهد",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:russell-28046361873.jpg",
+    "face": {
+     "x": 0.37,
+     "y": 0.09,
+     "w": 0.2,
+     "h": 0.36
+    },
+    "continued": "يتبع في الجزء الثاني"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "فَهَلْ أَنْقَذَ أُونِيل سْكَارَا، أَمْ أَنْقَذَ سْكَارَا أُونِيل؟",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "وسكارا غيره"
+     },
+     "events": [],
+     "subtitle": "فهل أنقذ أونيل سكارا، أم أنقذ سكارا أونيل؟"
+    },
+    {
+     "words": "وَتَسْتَمِرُّ قِصَّةُ أُونِيل فِي الْجُزْءِ الثَّانِي.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "أونيل"
+     },
+     "events": [
+      {
+       "action": "continued",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 0.9,
+     "subtitle": "وتستمر قصة أونيل في الجزء الثاني."
+    }
+   ]
+  }
+ ],
+ "burnSubtitles": true
+}
