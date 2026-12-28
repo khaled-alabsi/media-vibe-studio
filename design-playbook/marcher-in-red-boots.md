@@ -1,7 +1,7 @@
 # Marcher in red boots
 
-A big, heavy woman of about sixty-two marches in loud red boots down the street of a fishing village,
-a little farther each day, until she reaches the sea. The lamps over the doors and the buoys on the bay play the song.
+A trained man of twenty-eight marches in loud red boots down the street of a fishing village,
+a little farther each day, until he reaches the sea. The lamps over the doors and the buoys on the bay play the song.
 
 It is built as the [sport film of photos](sport-film-of-photos.md), with filmed scenes as in the
 [cyclist from lamp to lamp](cyclist-from-lamp-to-lamp.md). This page holds what is new in it:
@@ -23,15 +23,15 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 
 - **The words of the song:** "On Monday morning I reached the gate, on Tuesday morning I reached house eight!" and
   "Stomp! Stomp! Hear me come!"
-- **A real thing of the place:** in a village street each house has its lamp, so the lamps count how far she has come.
-- **The colours:** white walls, a violet sky before sunrise, a violet jacket and the red of the boots.
+- **A real thing of the place:** in a village street each house has its lamp, so the lamps count how far he has come.
+- **The colours:** white walls, a violet sky before sunrise, a violet running top and the red of the boots.
 
 ## What it needs
 
 | Tool or model | What it does here | Licence |
 | --- | --- | --- |
-| MiniMax H3-Image | draws the woman's portrait | MiniMax H3-Image Community License |
-| FLUX.2 klein 4B | draws the street, the bay and her other pictures from the portrait | Apache 2.0 |
+| MiniMax H3-Image | draws the man's portrait and every other picture of him from it | MiniMax H3-Image Community License |
+| FLUX.2 klein 4B | draws the street and the bay | Apache 2.0 |
 | MiniMax H3 with the 8-step add-on by LightX2V | makes the moving scenes from these pictures | MiniMax H3 Community License |
 | 4xNomos8kDAT | enlarges the pictures for full HD | CC BY 4.0, credit "Photos enlarged with 4xNomos8kDAT by Philip Hofmann" |
 | three.js and shaders of our own | moves pictures, light and mist | MIT |
@@ -43,8 +43,8 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 2. **Let the lamps over the doors run away from us,** with the deep sounds near us and the high ones far off (`depth`).
 3. **Let the buoys climb over the bay** from the deep sounds in the middle, the louder the farther out.
 4. **Film the boots close.** Their steps open the song and come back at each "Stomp!".
-5. **Let her stop once.** She hangs over her knees and breathes, then she pushes herself up.
-6. **Give the beach to the end alone,** with the sun behind her and both her arms up.
+5. **Let him stop once.** He hangs over his knees and breathes, then he pushes himself up.
+6. **Give the beach to the end alone,** with the sun behind him and both his arms up.
 
 ## How it follows the sound
 
@@ -56,7 +56,7 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 | "To the gate! To the tree! To the sea?" | the boots, without the band |
 | Guitar solo | the lamps and the march, no face |
 | Last chorus | the fastest changes of the film |
-| End | she stands at the sea at sunrise |
+| End | he stands at the sea at sunrise |
 
 ## What to look out for
 
@@ -64,8 +64,10 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
   piece of the street over it.
 - **A small maker's mark appears on trousers and shirts.** Look at the clothes at full size, and paint out only the
   mark's own pixels, since a box that reaches past the cloth spoils its edge.
-- **A camera that circles her smears the houses into streaks** in every take, since straight walls close to her have to
-  turn. Show her from the front and from behind instead.
+- **The athlete does not make one want to train.** The first draft had a heavy woman of about sixty-two here, after five
+  films with broad women. Lay the portrait beside those of the films before and after it before you draw anything else.
+- **A camera that circles the marcher smears the houses into streaks** in every take, since the straight walls close by
+  have to turn. Show the march from the front and from behind instead.
 - **The beach shows the village street** when both share one look. Give the beach words of its own.
 
 ## Where its files are
@@ -77,4 +79,4 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 
 ## Ideas for the next video in it
 
-- A neighbour joins her at each house, until the whole street marches.
+- A neighbour joins him at each house, until the whole street marches.
