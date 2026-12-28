@@ -266,7 +266,9 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     **One thing of the story has one look in the whole video.** When the story is about one coat, one house or one car, every
     picture of it shows the same one, from the first picture to the last: copies, film costumes and others of its kind are other
     things. The owner, of one coat shown as three different ones: "Multiple images look different for same coat?" A place the
-    words call the person's own ("her school") is shown by that very place or not at all. A drawing made for the
+    words call the person's own ("her school") is shown by that very place or not at all. A thing people know by its name (a ship,
+    a car, a building) is shown as the real one: search for a free photo or model of it first, and never put its name to an invented one,
+    in the words, a caption or an intro. A drawing made for the
     video shows an interesting moment, never an everyday one (someone walking, two people talking); the concept's
     drawing step gives the details.
 42. **A drawn picture goes into a video only after a fresh critic accepts it.** The owner's words: "generated photos

@@ -99,6 +99,10 @@ guesses: an id you name must exist, an action must belong to the template.
   side, their own width or their name's width apart, whichever is wider (a name of 16 letters is about 300 px wide),
   never on one point (three alerts sent to one point became one blob); a thing
   that lands on a person lands beside them, never on their head or face. A person never `spin`s or `shake`s.
+- **Things come into a scene one after the other, the place first.** The place stops and stands still, then the thing that comes to it
+  moves in and stops, then the title. All of them move by one logic: the same direction, or out of the same point. ❌ The background still
+  moves while the main thing already stands. ❌ Place and main thing come in at the same moment. When they stand, free space lies between
+  each two of them, and a title is made smaller before it touches anything.
 - **Give each animation one thing to look at.** The thing the animation's words name is the biggest or the one that moves, and
   stands near the middle or a third of the way across, never squeezed against an edge; the rest is smaller and toward
   the sides. A frame of many things the same size gives the eye nowhere to land.

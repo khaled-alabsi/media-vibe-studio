@@ -107,11 +107,8 @@ Before you build anything of a new intro, do these in order, and write each into
 A real photo cut out for the intro looks as if it were there: lit from the side the scene's light comes from, sharp at its edges, with no rest
 of the museum, and moved a little and slowly, nearer parts more than farther ones, so it reads as solid.
 
-Everything in the intro comes from the point the stars come from and grows as they do, one thing after the other: first the place, which stops
-and stands still, then the thing that arrives there, then the name. In the last picture nothing touches: free space lies between the ship, the
-planet and the name, and the name is made smaller when it needs the room. ❌ The ship stands, and the planet still rises from below. ❌ Ship and
-planet come out of one flash at the same time. ✅ The jump ends at the planet, the planet stands, then the ship jumps in with a flash of its own
-and stops in front of it. Look at every frame of the arrivals in one sheet before you send the clip.
+The parts of the intro come in as `agent-context/instructions/visualize.md` says ("Things come into a scene one after the other, the place
+first").
 
 The bar for every series' intro is what the owner accepted for Star Trek: a flight or a journey; one detailed thing of
 that world with real surfaces, large in the frame; a real photo or a 3D model behind it; the name in solid metal; 3
@@ -446,7 +443,7 @@ Follow "Scene designer" of the who-is concept.
 Follow "Scene review" of the who-is concept, without its checks on a death, a year line and `film_reel`. Refuse as
 `major` also: a start intro with an invented thing in the place of the real one, or a new one with no record of the search for the real thing
 ("The start intro"), a cut-out that looks pasted on (a bright rim, a rest of the museum, light from another side than the scene's), a new intro
-whose place still moves when the next thing arrives, whose things arrive at the same time or touch each other in its last picture, a video that
+whose parts come in at the same time or touch when they stand ("The start intro"), a video that
 ends before 2:40, a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
 "Design" says, is none), a thing the series is known by that a viewer does not recognise, an invented ship or
 thing under the name of the real one while a free photo of the real one passed the copyright review, a drawing in another look than

@@ -139,7 +139,9 @@ nothing for a still under an animation a face fills:
 2. **A middle still shows one place for the eye to follow.** *Example:* a still taken during a travel shows one ticket
    half-way along its arrow with everything else still; an issue is three tokens at three places along three arrows, or
    several parts all offset from their resting places at once. *Ask:* in this still, is there one thing in the middle of a
-   move, or several? *Fix:* name the things and say the second moves after the first has arrived.
+   move, or several? *Fix:* name the things and say the second moves after the first has arrived, the place before the thing that
+   comes to it. In the still where they all stand, look at each two neighbours: two that touch, or a title that touches a thing, are an
+   issue too; the fix makes the title smaller or moves one of them away.
 3. **A scene opens calm.** *Example:* the first still of the scene on the right shows its first one or two parts standing
    in place; an issue is a first still with many parts already in flight. *Ask:* does the first still show a settled
    start? *Fix:* say which parts arrive one at a time.

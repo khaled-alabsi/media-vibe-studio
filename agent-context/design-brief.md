@@ -64,6 +64,9 @@ right. He should never have to repeat himself.
 - A scene that fills the whole frame with its own design prints no headline of its own and has no empty slide before its
   first picture.
 - A number says what it counts. A label never overlaps another or runs off the frame.
+- Things come into a scene, a start intro too, one after the other and leave space between them, as `instructions/visualize.md` says
+  ("Things come into a scene one after the other, the place first"). Look at every frame of the arrivals in one sheet before the draft goes
+  out.
 - A design set in a real place or built round a real thing (a road, a mountain, a motorcycle, a train) shows it as solid as a
   film does: photographed surfaces, one sun, shadows, haze with distance, 3D or real photos. A thing that lies or stands on
   another shows depth on every frame: it is bent or uneven as a used one is, its edge has a thickness, it throws a long soft

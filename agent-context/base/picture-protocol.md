@@ -29,8 +29,9 @@ effect, so you don't need a critic").
 Every picture of one video has one look, and the prompt says it in words: a frame of old colour negative film, a flat
 screen print in three colours, an ordinary unedited phone photo, a pencil sketch, a 3D cartoon. The style or the taste
 names its look in its drawing part, as the exact sentence that opens every prompt. When the style and the taste name no
-look, choose one that fits the video's look and its subject before the first prompt, write it in the video's plan as
-that sentence, and open every prompt of the video with it (`mvs draw` puts a list's look sentence before each prompt).
+look, choose one that fits the video's look, its subject and what the video wants the viewer to feel before the first prompt, write it in
+the video's plan as that sentence, and open every prompt of the video with it (`mvs draw` puts a list's look sentence before each prompt).
+A video that informs or praises gets a bright look: ❌ black drawings in deep shadow, which make it feel cynical.
 A look said after a long prompt is drawn past: klein drew a charcoal look in full colour and a pencil look like a
 photo, and drew both right once the look came first. When the look is black and grey, name no colour anywhere in
 the prompt ("dark scrubs", never "dark blue scrubs"): a colour the prompt names wins over the look, and a charcoal
@@ -162,7 +163,7 @@ keep the answers as the picture's `self_check`:
    with a written look (part 4), compare each part of that look, the age of every hand too, and lay all pictures of them
    side by side. "No real person" is no answer when somebody of the story is seen. Answer "no person" when the picture has none.
 4. `look`: is it in the video's look (part 2)? A screen print that came out as a photo, or a dark picture where the look
-   is light, is no. A picture of a real person that could pass for a photo is no (part 4), whatever its look sentence
+   is light, is no. A picture that gives another mood than its sentence (dark and cynical over praise) is no. A picture of a real person that could pass for a photo is no (part 4), whatever its look sentence
    asked for.
 5. `body`: count each person's head, arms, hands, legs and feet, and look for a face of a real person and for letters.
    A part too many or too few, a face, or garbled letters is no. **Why:** the owner, of a sketch of a man in a
