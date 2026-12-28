@@ -5,204 +5,208 @@ before you choose what one video is about, and before you write its story or jud
 research protocol says how you find facts and the picture protocol how a picture is drawn. This file says which stories you
 take from the facts, how each video of one subject gets an angle of its own, and what makes a viewer stay.
 
-A video entertains with what is true and in its sources, never with a teaser (constitution rule 2), an invented thought
-(rule 1) or a fact said twice (rule 35). Where a concept or a style says what its opening or its parts hold, that stands, and
-this file helps you fill it.
-
-These files already say how a story is built and told, and this file does not repeat them. Read each to its last line when you
-do its work:
+The constitution stands above this file. Where a concept or a style says what its opening holds or in which order its parts
+come, that stands too, and this file helps you fill it. How a story is built and told is said in these places, and not again
+here. Read each to its last line when you do its work:
 
 | Work | Where |
 | --- | --- |
-| join events by "but" and "so", give each scene a turn, tell the best moment slowly | `concepts/who-is.md`, "Story technique" |
 | the one question, the piece of the answer in each scene, the thing that comes back | `instructions/script.md`, "Decide the whole story before you write its first sentence" |
+| join events by "but" and "so", give each scene a turn, tell the best moment slowly | `concepts/who-is.md`, "Story technique" |
 | the eight things that make a script a pleasure to hear, and the critic who scores them | `concepts/who-is.md`, "Script entertainment" |
-| read the words as a viewer who could leave | `instructions/story_check.md` |
 
 # Part 1: many videos about one subject
 
-## 1. Collect stories, never topics
+## 1. Collect everything, then turn it into angles
 
-A topic is a field ("her childhood", "the third album"). A story has somebody who wants something, a thing in the way, and an
-end that differs from the start. Only stories go on the list.
+1. Write down every work, event, tour, year, place, home, object, habit, person beside the subject, quarrel, honour, rumour and
+   famous sentence your sources hold. Go through the lists others keep (the works, the time line, the concerts), not only one
+   biography. Mark each moment in which something was refused, hidden, risked, lost, made by accident, made against advice or done
+   for the last time.
+2. Hold every entry against every door of this table and write the angle where one opens. Do not judge yet. Stop when a whole pass
+   through all doors adds nothing.
+3. An **angle** is one line that ends in a question a viewer can answer after the video. Each kind of door has its form:
 
-1. Read the subject's whole life or history once, and write down every moment in which something was refused, hidden, risked,
-   lost, made by accident, made against advice, or done for the last time.
-2. Write down what people argue about, which false thing they believe, how the famous things were made, and which objects,
-   places and people the subject could not be without.
-3. Turn each into its **angle**, one line: `<who> wants <what>, but <what is in the way>. The video answers: <one question that
-   asks how or why>`. What cannot be written so becomes a fact inside another video, or nothing.
-
-❌ "The band's stadium tours." ✅ "A singer whose voice is failing has one concert left to sing. How does she get through it?"
-
-## 2. Give every video an angle of its own
-
-Go through every door of this table, since a list made through one door repeats itself:
-
-| Door | What the video follows |
+| Door | The angle |
 | --- | --- |
-| One day or one hour | a single event, from its morning to its end |
-| One work | how one song, film or invention came to be, and what nearly stopped it |
-| One bond | the subject and one other person: what each gave, and what it cost |
-| One object or place | a thing the subject wore, built or lived in, and what happened around it |
-| One decision | a yes or a no that changed everything after it |
-| One conflict | two sides that were both right in part |
-| One secret | what was hidden, from whom and why, once the subject, the family or a court made it public |
-| One skill | what the subject could do that others cannot, and how it works |
-| One failure | what went wrong, and what it led to |
-| One false belief | what everybody tells, and what the sources say |
-| One last time | the last show, the last recording, the last letter |
-| What came after | what others did with what the subject left |
+| One day or one hour, one last time | who wants to get through it, what stands in the way: how does it end? |
+| One work | who wants to make it, what nearly stops it: how did it come to be? |
+| One bond | two people, what each needs from the other: what did it cost them? |
+| One decision, one failure | what could be won and lost: why did they choose so, and what came of it? |
+| One conflict | two sides that are both right in part: who was right? |
+| One secret | what was hidden and from whom: why, and how did it come out? |
+| One skill | what nobody else can do: how does it work? |
+| One object, place or habit | a small thing the subject cared for: what does it tell about them? |
+| One false belief | what everybody tells: what do the sources show? |
+| What came after | who wants what with the things, the works or the name the subject left: what became of them? |
+| The crowd | what the people in front of the subject did: why did they? |
+| Somebody beside the subject | what one person near the subject did for them: what would the story be without them? The subject stays in the centre, unless the request says otherwise |
 
-Then lay every two angles side by side and compare: the question, the peak, the side of the subject it shows (the shy one, the
-stubborn one), the feeling it leaves, and the people in it. Two angles with the same peak, or with three of the five the same, are
-one video: merge them or drop the weaker one.
+❌ "The band's stadium tours." ✅ "A singer whose voice is failing has one concert left to sing. How does she get through it?" ✅ "A singer
+does with her throat what opera singers cannot. How does it work?"
 
-The whole life from birth to death is told in one video, once. Every other video is narrow: the smaller the piece of the life, the
-closer the viewer comes to the person.
+A fact with no question becomes a part of another video.
 
-## 3. Check what the pictures and the sources can carry
+## 2. Make each video a story of its own, never a copy of the last with other names
 
-Do this before you rank the list, since it removes more videos than anything else.
+Merge two angles only when they have the same question, the same strongest moment, or most of their facts in common. Compare them by
+the facts in the plan (section 7), never by who is in them: two videos about the same shy man at home are two videos when they tell two
+stories.
 
-1. Count the free photos and films of the subject by occasion. A picture that stands in one finished video does not stand in the
-   next one of the same subject (constitution rule 28), so the whole list shares this count. Reserve for each video its opening
-   picture first.
-2. Write for each angle where its other pictures come from: real places, objects and documents, people beside the subject, crowds
-   and rooms of that year, drawings. The angle that needs the subject's face least leaves the scarce photos to the others.
-3. Write for each angle its two best sources. An angle that rests on one gossip page is not on the list. What only one side tells
-   is told as theirs.
-4. Mark an angle that touches an illness, a death, sex, a crime, or a living person who never chose to be public. It tells only what
-   the subject, the family or a court made public, and its title names something else.
-5. Mark an angle that needs to be heard or seen to work (a voice, a performance under copyright). It is made only when the words, a
-   measurement or a free recording can carry it.
+A series that looks made from a template can cost the channel its income. YouTube pays for no "content that looks like it's made with a
+template, or that may feel repetitive to viewers after watching several videos in a row", names "a highly similar storyline template
+across multiple videos" and "AI-generated content made with generic or unoriginal templates", and allows a series in which "each video
+has a distinct storyline, focus, or concept". So, before a script goes to the voice:
+
+- Lay it beside the last five scripts of the channel. Where two open, turn or close the same way, change the new one: another way in
+  (a moment, a thing, a sentence somebody said, a number, a false belief), another order, another kind of closing question.
+- Lay its opening picture and its design beside theirs in the same way.
+- Say what this video adds of its own: a link between two facts nobody makes, a reading with its reason, a measurement, a question
+  answered from the sources. A video that only retells a page is not made.
+
+The whole life from birth to death is told in one video of each length. When such a video is finished already, every new one is narrow:
+the smaller the piece of the life, the closer the viewer comes to the person.
+
+## 3. Check what the sources and the pictures can carry
+
+1. Write for each angle its two best sources. When the best is a book, an interview or a letter of somebody who was there, tell it as
+   theirs ("his assistant remembered"). What only gossip pages tell is not told, or it is the subject of a false belief video.
+2. Mark an angle that touches an illness, a death, sex, a crime or a living private person. It needs a source close to the event, says
+   nothing about what somebody felt that no source holds, and has a calm title that names its real topic without the loud detail.
+3. Count the subject's free photos and films by occasion: the whole series shares them (constitution rule 28). Reserve the opening
+   picture of each video first. Then write where its other pictures come from: real places, objects and documents, people beside the
+   subject, crowds and rooms of that year, drawings. Give the scarce photos to the angles that cannot do without the face.
+4. An angle that must be heard or seen to work (a voice, a performance under copyright) needs words, a measurement or a free recording
+   that carry it.
+5. An angle whose pictures or sources are missing waits, marked with what it needs. It is not deleted.
 
 ## 4. Measure what people want to see, and read the numbers with care
 
-1. Search the platform in at least ten wordings, and write down the views of each video that comes up, Shorts and long videos
-   apart, with the story it tells.
-2. Group them by story, never by their words. A story that several channels each brought far above their other videos is wanted.
-3. Set aside the videos that live from a clip we cannot show, such as the subject's own performance or interview: they measure
-   the clip.
-4. A search shows the winners and hides the many that failed with the same story. Take the numbers as a sign of interest, never
-   as a promise, and never as a reason to copy a video.
-5. Read our own finished videos on the subject and its neighbours too (part 3).
+1. Run `.venv/bin/python scripts/youtube_topic_views.py search "<wording>" ...` with at least ten wordings for the subject, then one for
+   each angle. It prints the views of the Shorts and the long videos YouTube shows.
+2. Group the results by the story they tell. A story is **wanted** when at least two channels told it in words of their own and reached more
+   than 100,000 views, or ten times what most results of that search have.
+3. Set aside a video that lives from a clip we cannot show (the subject's own performance or interview): it measures the clip. When
+   nothing else is left, write `unknown`, never 0.
+4. A search shows the winners and hides the many that failed with the same story, and a Short's public views count every start, also of
+   people who swiped on at once. Take the numbers as a sign of interest, never as a promise, and never copy a video for them.
 
-## 5. Rank the list by what a viewer gets
+## 5. Rank the list
 
-Give each angle 0 to 3 points for each of these, with one line of reason beside each number:
+Give each angle points for each line, with a few words of reason:
 
-- **Interest**: do people already watch this story (section 4)?
-- **Pull**: does somebody who does not know the subject want the answer?
-- **Turn**: is there a moment that could have gone the other way, or that goes against what one expects?
-- **Feeling**: does it leave awe, laughter, tension or anger at an injustice? A story that is only sad gets at most 1.
-- **Pictures**: can it be shown (section 3)?
-- **Newness**: does a fan hear something the usual videos leave out?
+| | 0 | 1 or 2 | 3 |
+| --- | --- | --- | --- |
+| **Interest** | many results, hardly any views | one channel reached many, or `unknown` (1) | wanted (section 4) |
+| **Pull** | only a fan would ask the question | somebody who knows the name would | somebody who never heard of the subject would |
+| **Turn** | nothing could have gone another way | something surprises | the outcome hung on one moment, or it is the opposite of what one expects |
+| **Feeling or use** | it only informs | one mild feeling | awe, laughter, tension or anger at an injustice, or something the viewer can use or explain to others |
+| **Pictures** | none of the moment, the place or the things | places and things, few faces | the moment itself |
+| **Newness** | everybody tells it the same way | one detail the others leave out | a story or an answer the others do not have |
 
-An angle with 0 in Pull or Pictures is not made, whatever its sum. Between equal sums, the higher Turn goes first.
+Add them up. An angle with 0 in Pull goes to the end. One with 0 in Pictures waits (section 3). Between equal sums, the higher Turn goes
+first. A story that is only sad gets at most 1 for feeling: tell what somebody did in it, and it may get more.
 
-## 6. Order the videos so that each one stands alone and the series stays fresh
+Decide the length with it: an angle with one turn is a Short, one with three turns or more, each with its own question, can carry a long
+video.
 
-- Start with three strong ones that differ most from each other in door and feeling, never with the earliest years. They tell which
-  side of the subject our viewers want.
-- Never put two of the same door or the same feeling one after the other.
-- Each video is whole for somebody who sees only that one: it says in one sentence, in words no other video used, who the subject is.
-- After every third video, read the numbers and order the rest again (part 3).
+## 6. Order the videos
 
-## 7. Keep one store of what is used up
+- A date the public remembers (a birthday, the day of a famous concert, a film's release) comes first: put its video on that date.
+- Otherwise go down the ranking, but never put two of the same door or the same feeling one after the other.
+- Each video is whole for somebody who sees only that one.
+- Give the subject a playlist, and let each description link the video nearest to it in story, a Short its long one above all.
+- Read the numbers after every fifth video (section 13), and rank the rest again where several videos of one door did clearly better or worse.
 
-Keep one file for the subject with a row for each video, planned or made: its angle, its peak, the facts and quotes it tells, its
-pictures, its first sentence, the sentence that says who the subject is, its closing question, and later its numbers. Read it
-before you write the next video, and fill in the row when the script is done. A fact that two videos need belongs to the one whose
-peak it is.
+## 7. Keep one plan that says what is used up
+
+Keep one file for the subject beside its research, `video-plan.md`, a table with one row for each angle: number, state (`planned`, `waits
+for ...`, `made`), door, the angle, the strongest moment, the points, the length, the date it is tied to, and, once the script is done, the facts and
+quotes it tells, its pictures by file name, its first sentence, the sentence that says who the subject is, its closing question, and its
+numbers.
+
+- Fill it first with the subject's finished videos: read their words and their pictures from their projects or samples.
+- Read it before each new story, and fill in the row when the script is done.
+- What is used up is the angle, never the person: the same subject comes again with another angle. A fact two videos need belongs to the
+  one whose strongest moment it is.
 
 # Part 2: keep the viewer watching
 
-## 8. Win the first three seconds with this video's own story
+## 8. Win the first seconds with this video's own story
 
-In a feed, the viewer decides before the second sentence whether to stay.
-
-- The first picture shows the subject at the most telling moment you have a free picture of, among those the style allows.
 - The first sentence names the subject and says the strongest true thing of this story that needs no explanation. ❌ "Ada Lund was
-  born in 1931 in a small town." ❌ "You will not believe what she did." ✅ "Ada Lund sang her last concert with a broken rib, and
-  told nobody."
-- It gives the known part first and leaves one thing missing (why, how, what then). Somebody who was told nothing wonders about
-  nothing.
-- The title, the first picture and the first sentence speak of the same story, and the video tells that story.
+  born in 1931 in a small town." ✅ "Ada Lund sang her last concert with a broken rib, and told nobody."
+- It says a whole fact whose reason the story then tells. Somebody who was told nothing wonders about nothing, and a promise in the place
+  of the fact is the teaser constitution rule 2 forbids. ❌ "What she did next changed everything." ❌ "Why did she do it?" as the first words.
+- **A Short** is met in a feed: the viewer decides before the second sentence. Its first picture shows the subject at the most telling
+  moment the style allows.
+- **A long video** is chosen by its title and thumbnail: its first 30 seconds show and say what these two named. YouTube reports how
+  many viewers are left after them.
 
-## 9. Give the viewer something for every ten seconds
+## 9. Leave no dead stretch
 
-- By second 30 the viewer knows the question, who is in it, and what can be lost.
-- About every 10 seconds something changes: a fact that turns the matter, a person who comes in, a place, a price, a word somebody
-  said. Write the changes beside the script with their seconds, and fill a gap of more than 15 seconds or cut it.
-- An answer raises the next question. Only the main one stays open until near the end.
-- When the best detail stands late, look whether it can come earlier: fewer people see the end than the start.
-- Change the kind of moment: after a tense one a warm or a funny one, after a crowd one small thing.
+Something changes for the listener at least every 15 seconds: a fact that turns the matter, a person who comes in, a place, a price, a
+word somebody said. "Script entertainment" says where these changes are written down. Fewer people see the end than the start, so a strong detail that can stand earlier without breaking the
+order stands earlier.
 
-## 10. Choose for each turn whether the viewer knows the end
+A long video holds a question and a small peak of its own in each chapter. The question of the next chapter comes up before this one
+closes. One of its strongest moments stands in the first third.
 
-- **The viewer knows what can happen, and waits.** Take this when something can be lost.
-- **The viewer knows how it ended, and wants to know how it came to it.** Take this when the end is famous: say it at once and ask
-  how. ❌ Hiding for two minutes that a world-famous singer died.
-- **The viewer expects one thing and hears another.** Take this once or twice, and say the expected thing first.
+## 10. Say a famous end at once
 
-## 11. Leave a feeling that makes people want to tell somebody
+When most viewers know how it ended, say the end first and tell how it came to it. ❌ Hiding for two minutes that a world-famous singer
+died. When the end is not known, let the listener learn it when the people in the story do.
 
-- Look for awe first: a person who does what seems impossible, a crowd that sings as one, a great thing made from cheap ones.
-- Tell a sad story through what somebody did in it. ❌ "It was a tragic time for everybody." ✅ "He could no longer stand. So he had
-  a chair carried in, and sang the whole song."
-- Let the subject be funny in their own words, where a source has them.
-- An injustice makes people take sides. Give each side its best argument.
+## 11. Leave the viewer with something to pass on
+
+- Stories that wake people up are passed on more than stories that make them sad: awe, laughter, tension, anger at an injustice.
+  Useful and interesting ones are passed on as much, so a clear answer to "how does it work" is as good as a great moment.
+- Look for awe where a person does what seems impossible, a crowd acts as one, or a great thing is made from cheap ones.
+- Give each side of a quarrel its best argument, and let the viewer take a side.
 - Show what does not fit together in the person: loud on the stage, shy at the door.
-- Never call the subject a legend, an icon or a genius. Tell what they did, and let the viewer say it.
+- Tell what the subject did, and let the viewer say "legend", "icon" or "genius".
 
-## 12. Put the peak late, and stop soon after it
+## 12. Compare what a listener got with what you planned
 
-People remember the strongest moment and the end, and little of the length. The peak lies in the last third. What does not make it
-stronger goes out. After the peak come its meaning, the answer and the closing question, and no new story.
+The critic of "Script entertainment" hears only the words. It writes down the question the video answers, the line it would tell a friend,
+what it felt there, and the sentences that could stand in a video about any other famous person. Never tell it the plan.
 
-## 13. Test the bare words on somebody who does not know the plan
-
-The critic of "Script entertainment" answers these too. Each "no" goes back to the story step:
-
-1. Can the reader say the video's question after 30 seconds?
-2. Is the moment they would tell a friend tomorrow the peak you planned?
-3. Is what they felt there the feeling the angle was chosen for?
-4. Would every sentence be wrong in a video about another famous person? One that fits anybody goes out.
-5. Is everything in it new to somebody who saw our earlier videos of the subject? Check it against the store of section 7.
+You compare: the question with the angle, the line with the planned strongest moment, the feeling with the one the angle was ranked for,
+and every fact with the rows of `video-plan.md`. Mend in the story what differs. Write each sentence that fits anybody anew or take it out,
+unless it only leads on to the next.
 
 # Part 3: learn from each video
 
-## 14. Read the numbers of every video, and change this file
+## 13. Read the numbers of every video
 
-Three days or more after a video is public, open its report in YouTube Studio and write into the store:
+Whoever can open the channel's YouTube Studio does this, a week or more after a video is public, and writes the numbers into the video's row:
 
-- **How many chose to view** instead of swiping on. A low share says the first picture or the first sentence failed.
-- **The curve**: the seconds at which it drops, with the sentence and the picture that stood there, and the flat parts, which are
-  the ones to do again. A spike is a moment people watched twice, because it was good or because it was unclear.
-- **Average percentage viewed, likes and comments**, and what the comments ask for.
+- **A Short**: the share that chose to view and did not swipe on. A low one says the first picture or the first sentence failed.
+- **A long video**: how often its thumbnail was clicked when shown, and the share left after 30 seconds.
+- **Both**: the curve of viewers with the sentence and the picture at each drop, each flat part and each spike (people watched it twice,
+  because it was good or because it was unclear), the average share watched, the likes, and what the comments ask for.
 
-Compare a video only with our own of about the same length and age. One video proves nothing: change a rule here when three videos
-show the same, and write beside the rule what was measured.
+Compare a video only with our own of about the same length and age. One video proves nothing. When three videos of the same length show the
+same, propose the change of the rule to the owner of the channel with these numbers, and write the numbers beside the rule once it is
+accepted.
 
-When the owner says that a video entertains or bores, or speaks of the choice of its story, the feedback protocol brings it here:
-write it into the section whose decision it was, in general words, and change or take out what it proves wrong.
+When the owner says that a video entertains or bores, or speaks of the choice of its story, write it into the section whose decision it
+was, in general words, and change or take out what it proves wrong.
 
 # Where the rules come from
 
-- **Feeling and sharing** (section 11): of the New York Times articles of three months, those one step higher in awe had a 30%
-  higher chance to be among the most e-mailed, anger 34%, anxiety 21%, surprise 14%; sadness lowered it by 16%. Berger and Milkman,
-  https://faculty.wharton.upenn.edu/wp-content/uploads/2011/11/Virality.pdf. It measured e-mailed articles, never videos.
-- **The missing thing in the first sentence** (section 8): curiosity is the wish to fill a gap one is aware of. Golman and
-  Loewenstein, https://www.cmu.edu/dietrich/sds/docs/golman/golman_loewenstein_curiosity.pdf.
-- **Telling a known end** (section 10): readers liked nearly every story better when they knew its twist (Leavitt and Christenfeld,
-  2011), and several later studies found the opposite, so hide an end only where it is not widely known.
-  https://en.wikipedia.org/wiki/Spoiler_(media)
-- **The peak and the end** (section 12): Kahneman and Fredrickson, https://en.wikipedia.org/wiki/Peak%E2%80%93end_rule. It was
-  measured on experiences such as pain, never on videos.
-- **The first 30 seconds, the curve and the better moment moved forward** (sections 8, 9 and 14): YouTube's own help,
-  https://support.google.com/youtube/answer/9314415. How it recommends videos: https://support.google.com/youtube/answer/11914225.
+- **The template rule** (section 2): YouTube's monetization policies, "Generic or Repetitive Content",
+  https://support.google.com/youtube/answer/1311392.
+- **What a Short's views count** (section 4): "the number of times a Short starts to play or replay, with no minimum watch time",
+  https://support.google.com/youtube/answer/10059070.
+- **The start, the curve, the strong moment moved forward** (sections 8, 9 and 13): https://support.google.com/youtube/answer/9314415.
+- **What is passed on** (section 11): New York Times articles one standard deviation higher in a quality were more likely to be among the
+  most e-mailed: anger by 34%, awe 30%, practical value 30%, interest 25%, anxiety 21%, surprise 14%; sadness made it 16% less likely.
+  Berger and Milkman, https://faculty.wharton.upenn.edu/wp-content/uploads/2011/11/Virality.pdf. It measured e-mailed articles, never videos.
+- **The known part before the missing one** (section 8): curiosity is the wish to fill a gap one is aware of. Golman and Loewenstein,
+  https://www.cmu.edu/dietrich/sds/docs/golman/golman_loewenstein_curiosity.pdf.
 - **A narrow piece of a life** (section 2): "the smaller the narrative scope of the profile, the more focused our 'viewing' of the
   subject is", https://oer.pressbooks.pub/narrativejournalism/chapter/chapter-5-character/.
-- **Our own starting values, not measured yet**: the ten seconds of section 9, the last third of section 12, the points of section 5
-  and the order of section 6. Section 14 corrects them.
+- **Our own choices, not measured yet**: a famous end said at once (studies on known endings disagree,
+  https://en.wikipedia.org/wiki/Spoiler_(media)), the 15 seconds and the chapters of section 9, the limits of section 4, the points of
+  section 5 and the order of section 6. Section 13 corrects them.

@@ -274,6 +274,8 @@ a model of a ship in a museum, a fan in costume) with `work's design`, so the co
 
 ## Story
 
+- Read the entertainment protocol, `agent-context/base/entertainment-protocol.md`, to its last line before you choose what the video or
+  its parts tell.
 - Before the outline, write the portrait: six to ten sentences on who the character is, as you would describe a friend to somebody who
   never met them, from `## Who the character is` alone, with no event in it. The outline is built from its sentences. Beside each stands
   the one short moment that shows it best.

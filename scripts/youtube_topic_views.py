@@ -1,0 +1,146 @@
+"""Prints how often the videos YouTube shows for a search were viewed, Shorts and long videos apart, from its public pages.
+
+Usage: .venv/bin/python scripts/youtube_topic_views.py search "<wording>" ["<wording>" ...]
+       .venv/bin/python scripts/youtube_topic_views.py channel <a video's id> [...]     the Shorts of that video's channel
+`agent-context/base/entertainment-protocol.md` says how the numbers are read when a list of videos is planned.
+"""
+
+import json
+import re
+import ssl
+import sys
+import urllib.parse
+import urllib.request
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from typing import NamedTuple
+
+import certifi
+
+REQUEST_HEADERS = {"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en", "Cookie": "SOCS=CAI"}
+UNIT_FACTORS = {"": 1, "thousand": 1_000, "k": 1_000, "million": 1_000_000, "m": 1_000_000, "billion": 1_000_000_000,
+                "b": 1_000_000_000}
+SHORTS_LABEL_PATTERN = re.compile(r"(.*), ([\d.,]+(?: (?:thousand|million|billion))?) views?\b", re.S)
+ROWS_PER_KIND = 20
+SEARCHES_AT_ONCE = 6
+
+
+class VideoViews(NamedTuple):
+    """One video of a YouTube page with its number of views."""
+
+    views: int
+    length: str
+    channel: str
+    title: str
+
+
+def parse_view_count(text: str) -> int:
+    """Give me the number in a text such as `5.9 million` or `1,294 views`, 0 when it holds none."""
+
+    match = re.match(r"\s*([\d.,]+)\s*(thousand|million|billion|[KMB]\b)?", text, re.I)
+    if match is None:
+        return 0
+
+    unit = (match.group(2) or "").lower()
+
+    return round(float(match.group(1).replace(",", "")) * UNIT_FACTORS[unit])
+
+
+def parse_shorts_label(label: str) -> VideoViews | None:
+    """Give me a Short from the label YouTube reads aloud for it, `None` when the label names no views."""
+
+    # The label goes on after the views ("5.9 million views, 5 months ago - play Short"), so only the number before
+    # "views" is read: "5 months" was once read as 5 million.
+    match = SHORTS_LABEL_PATTERN.match(label)
+    if match is None:
+        return None
+
+    return VideoViews(views=parse_view_count(match.group(2)), length="Short", channel="", title=match.group(1))
+
+
+def _join_runs(field: dict) -> str:
+    """Give me the text YouTube keeps in pieces."""
+
+    return "".join(run["text"] for run in field.get("runs", []))
+
+
+def find_videos(node: object) -> Iterator[VideoViews]:
+    """Give me every video in the data of a YouTube page."""
+
+    if isinstance(node, list):
+        for value in node:
+            yield from find_videos(value)
+    elif isinstance(node, dict) and "videoRenderer" in node:
+        video = node["videoRenderer"]
+        yield VideoViews(views=parse_view_count(video.get("viewCountText", {}).get("simpleText", "")),
+                         length=video.get("lengthText", {}).get("simpleText", ""),
+                         channel=_join_runs(video.get("ownerText", {})),
+                         title=_join_runs(video.get("title", {})))
+    elif isinstance(node, dict) and "shortsLockupViewModel" in node:
+        short = parse_shorts_label(node["shortsLockupViewModel"].get("accessibilityText", ""))
+        if short is not None:
+            yield short
+    elif isinstance(node, dict):
+        for value in node.values():
+            yield from find_videos(value)
+
+
+def _fetch_page(address: str) -> str:
+    """Give me the text of a page."""
+
+    request = urllib.request.Request(address, headers=REQUEST_HEADERS)
+    certificates = ssl.create_default_context(cafile=certifi.where())
+    with urllib.request.urlopen(request, timeout=30, context=certificates) as response:
+        return response.read().decode("utf-8", "ignore")
+
+
+def _read_videos(address: str) -> list[VideoViews]:
+    """Give me the videos of a YouTube page, the most viewed first."""
+
+    match = re.search(r"var ytInitialData = (\{.*?\});</script>", _fetch_page(address), re.S)
+    if match is None:
+        raise RuntimeError(f"YouTube sent a page without its list of videos: {address}")
+
+    return sorted(set(find_videos(json.loads(match.group(1)))), reverse=True)
+
+
+def search_videos(wording: str) -> list[VideoViews]:
+    """Give me the videos YouTube shows for a search, the most viewed first."""
+
+    return _read_videos("https://www.youtube.com/results?search_query=" + urllib.parse.quote(wording))
+
+
+def list_channel_shorts(video_id: str) -> list[VideoViews]:
+    """Give me the Shorts of the channel a video stands on, the most viewed first."""
+
+    match = re.search(r'"channelId":"(UC[\w-]+)"', _fetch_page(f"https://www.youtube.com/watch?v={video_id}"))
+    if match is None:
+        raise RuntimeError(f"YouTube names no channel for the video {video_id}")
+
+    return _read_videos(f"https://www.youtube.com/channel/{match.group(1)}/shorts")
+
+
+def main(arguments: list[str]) -> int:
+    """Print the videos of each search or channel; 2 when the command is not one of the two."""
+
+    readers = {"search": search_videos, "channel": list_channel_shorts}
+    if len(arguments) < 2 or arguments[0] not in readers:
+        print(__doc__)
+        return 2
+
+    with ThreadPoolExecutor(max_workers=SEARCHES_AT_ONCE) as pool:
+        results = list(pool.map(readers[arguments[0]], arguments[1:]))
+
+    for name, videos in zip(arguments[1:], results, strict=True):
+        shorts = [video for video in videos if video.length == "Short"]
+        long_videos = [video for video in videos if video.length != "Short"]
+        for kind, found in (("Shorts", shorts), ("long videos", long_videos)):
+            print(f"\n{name}: {len(found)} {kind}")
+            for video in found[:ROWS_PER_KIND]:
+                print(f"{video.views:>13,}  {video.length:>8}  {video.channel[:28]:<28}  {video.title}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

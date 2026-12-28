@@ -256,6 +256,8 @@ Then, one evening, he did not catch her. The facts are the same, and each one no
 
 ## Story
 
+- Read the entertainment protocol, `agent-context/base/entertainment-protocol.md`, to its last line before you choose what the video
+  tells. When the subject has other videos, made or planned, read its `video-plan.md` too, and tell this video's angle alone.
 - There is no separate content step: you read the ranked events, the research note, the usable media and the gap list
   yourself and write the story from them. Give the story: where and when it started, the turning point and how it happened, how the person grew
   (character, habits, a failure and what came next), and the most surprising facts. Every fact is from the note.
@@ -1121,12 +1123,16 @@ each from the words alone and quotes the words that do it:
 which of the eight it serves, and the event of the note it comes from. It reorders, tells a moment slower, brings a detail or a small
 action from the note, and takes out what bores. It keeps every rule of the script: the length, every fact as the note holds it, no
 teaser and no promise of what comes (constitution rule 2), no invented thought, weather or word, and every link the gate passed.
-More words for one moment are paid for with the dullest line. In `## Improvement 2` and `## Improvement 3` it answers every point of
+More words for one moment are paid for with the dullest line. Under `## Improvement 1` it lists what changes for the listener and at which
+second, and fills or cuts every stretch of more than 15 seconds with no change. In `## Improvement 2` and `## Improvement 3` it answers every point of
 the critic: changed, or why the note does not allow it.
 
 **The critic** reads the words once, aloud, as somebody who came home tired and may swipe away at any second. It writes the
 line where it would have left and why, the line it would tell a friend tomorrow (none is a fault), a score from 0 to 10 for each of
-the eight with the words that earn it, and for each score under 7 what it wants to feel there and at which line. It judges the second
+the eight with the words that earn it, and for each score under 7 what it wants to feel there and at which line. It writes three answers
+more, without being told the plan: the question the video answers, with the line at which it was clear; what it felt at the line it would
+tell a friend, in one word; and each sentence that could stand in a video about any other famous person. You who send it compare these with
+the plan ("Compare what a listener got with what you planned" of the entertainment protocol). It judges the second
 time from the first word again, and says of each earlier point whether it is better now. It never asks for a fact the note does
 not hold, and never praises to be kind. When a score is still under 5 in `## Critic 2`, `## Improvement 3` writes that scene anew.
 

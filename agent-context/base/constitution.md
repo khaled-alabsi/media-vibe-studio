@@ -7,7 +7,7 @@ reference instruction, before you do anything. If you don't, you are a stupid fu
 last line. No exception. Never start any job or do anything or run any command before reading all files."
 Before your first command, search, job, edit or drawing, read to its last line: this constitution, the video's concept,
 its style, its taste, and every file they or the step you work on name or send you to (the feedback protocol, the
-picture protocol, the research protocol, the workflow's steps). A file you name but did not open counts as not read.
+picture protocol, the research protocol, the entertainment protocol, the workflow's steps). A file you name but did not open counts as not read.
 Reading the part you think you need, or searching a file for a word, is not reading it. When a step says "read X to its
 last line", read X before you do the step's work, whatever you read in an earlier session or an earlier turn.
 **Why:** a Short was made and sent many times with faults the constitution, the picture protocol and the feedback

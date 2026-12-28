@@ -1,0 +1,52 @@
+"""The views of the videos YouTube shows for a search are read as YouTube writes them, for a Short and a long video."""
+
+import importlib.util
+from pathlib import Path
+
+from support import harness
+
+SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "youtube_topic_views.py"
+
+
+def _load_script():
+    """Give me the script loaded as a module."""
+
+    spec = importlib.util.spec_from_file_location("youtube_topic_views_under_test", SCRIPT_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    return module
+
+
+def test_the_age_of_a_short_is_not_read_as_its_views_defect():
+    # Defect: a Short with 461 views that was "5 months ago" old was listed with 5 million views, "m" read as million.
+    # Fix: only the number before the word "views" is read.
+    script = _load_script()
+    short = script.parse_shorts_label("The DJ Who Promised, 461 views, 5 months ago - play Short")
+    harness.check("the views are the number before 'views'", short.views == 461)
+    harness.check("the title keeps its own comma-free words", short.title == "The DJ Who Promised")
+
+    popular = script.parse_shorts_label("Mary, the friend, 5.9 million views, 2 years ago - play Short")
+    harness.check("a number in millions is written out", popular.views == 5_900_000)
+    harness.check("a comma inside the title stays in the title", popular.title == "Mary, the friend")
+
+
+def test_a_page_gives_its_shorts_and_its_long_videos():
+    script = _load_script()
+    page_data = {"contents": [
+        {"videoRenderer": {"title": {"runs": [{"text": "The story of "}, {"text": "a song"}]},
+                           "viewCountText": {"simpleText": "6,219,428 views"}, "lengthText": {"simpleText": "10:39"},
+                           "ownerText": {"runs": [{"text": "A channel"}]}}},
+        {"shelf": {"items": [{"shortsLockupViewModel": {"accessibilityText": "A Short, 1.2 thousand views - play Short"}}]}},
+        {"shelf": {"items": [{"shortsLockupViewModel": {"accessibilityText": "A label with no number"}}]}},
+    ]}
+    videos = list(script.find_videos(page_data))
+    harness.check("both videos are found and the label without views is left out", videos == [
+        script.VideoViews(views=6_219_428, length="10:39", channel="A channel", title="The story of a song"),
+        script.VideoViews(views=1_200, length="Short", channel="", title="A Short"),
+    ])
+
+
+def test_a_command_it_does_not_know_prints_its_usage():
+    script = _load_script()
+    harness.check("an unknown command ends with 2", script.main(["views", "a song"]) == 2)
