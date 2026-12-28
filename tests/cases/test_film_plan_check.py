@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import shutil
+import struct
 import subprocess
 import tempfile
+import wave
 from pathlib import Path
 
 from support import harness
@@ -39,9 +41,26 @@ export async function buildTestfilm({song}) {
 """
 
 
+def _write_song(silent_from: int,
+                silent_to: int) -> Path:
+    """Give me a song of 20 seconds, one even tone that falls silent between these two seconds."""
+
+    rate = 8000
+    sample_list = [0 if silent_from <= place / rate < silent_to else (8000 if place % 20 < 10 else -8000) for place in range(20 * rate)]
+    song_file = Path(tempfile.mkdtemp()) / "song.wav"
+    with wave.open(str(song_file), "wb") as song:
+        song.setnchannels(1)
+        song.setsampwidth(2)
+        song.setframerate(rate)
+        song.writeframes(struct.pack(f"<{len(sample_list)}h", *sample_list))
+
+    return song_file
+
+
 def _check_film(pace: str,
                 shot: str = "circle",
-                beats: int = 8) -> str:
+                beats: int = 8,
+                song_file: Path | None = None) -> str:
     """Give me what the check says about a film whose text names this pace and that shows this shot, so many beats long, in turn with the lane."""
 
     root = Path(tempfile.mkdtemp())
@@ -55,7 +74,8 @@ def _check_film(pace: str,
     film_text = FILM.replace("PACE", pace).replace("BEATS", str(beats)).replace('"SHOT"', f'"{shot}"')
     film_file.write_text(film_text, encoding="utf-8")
     node = shutil.which("node") or str(max(Path.home().glob(".nvm/versions/node/*/bin/node")))
-    result = subprocess.run([node, str(SCRIPT), str(root), "testfilm", "--shots"], capture_output=True, text=True, check=False)
+    song_words = [f"--song={song_file}"] if song_file else []
+    result = subprocess.run([node, str(SCRIPT), str(root), "testfilm", "--shots", *song_words], capture_output=True, text=True, check=False)
 
     return result.stdout + result.stderr
 
@@ -99,6 +119,15 @@ def test_a_near_face_that_stands_too_long_is_named_defect():
     right = _check_film(pace="It has 120 beats a minute", shot="face", beats=8)
     harness.check("a face of five seconds is named", "face: a near face that hardly moves stands for 5.0 s" in long, long)
     harness.check("a face of four seconds is not", "a near face" not in right, right)
+
+
+def test_an_empty_place_over_a_silent_part_is_named_defect():
+    # Defect: a hall whose lamps play the song stood alone while the band was silent, so the video was almost black for two seconds, but the check called it right.
+    # Now the check reads the song's sound and names each shot of a place alone that lies over a silent part for a second or longer.
+    dark = _check_film(pace="It has 120 beats a minute", song_file=_write_song(silent_from=9, silent_to=11))
+    right = _check_film(pace="It has 120 beats a minute", song_file=_write_song(silent_from=5, silent_to=7))
+    harness.check("the lane from 8 to 12 over silence from 9 to 11 is named", "8.0 s, lane: the song is silent here for 2.0 s" in dark, dark)
+    harness.check("somebody in the picture over silence from 5 to 7 is not", "silent" not in right, right)
 
 
 def test_a_sharp_clip_slowed_until_it_stutters_is_named_defect():

@@ -1,10 +1,12 @@
 // Tests the plan of a sport film before any picture of it exists: which shot stands from when to when, and what would look wrong.
-// node scripts/song-videos/check_film_plan.mjs <mvs-sp folder> <effect> [<effect> ...] [--shots]
+// node scripts/song-videos/check_film_plan.mjs <mvs-sp folder> <effect> [<effect> ...] [--shots] [--song=<sound file>]
+// It reads the song's sound (with ffmpeg, from the song library or `--song=`) and names each shot of a place alone over a part in which the band is silent.
 // The song is taken as even beats at the pace the film's own text names ("It has 145 beats a minute"). A song of more than 180 is heard at half its pace, and its
 // film counts every second beat, so its text says that too ("It has 194 beats a minute, and the film counts 97"); bring_song_to_pc.sh prints the counted beats.
 // The check names a shot that comes twice in a row, a photo or a clip that stands too long, a photo of the athlete that stands for more than a second, a clip that
 // ends or starts again before its shot is over, a camera's flight round somebody ("circle" in the clip's name) pressed into too short a shot, a near face that stands too long, a sharp clip slowed until it moves in jerks, a run or an exercise that keeps one speed in the song's quiet and fast parts, and a place that no
 // shot shows. Once the film's pictures are packed, it names each picture or clip a shot asks for that is not among them. `--shots` prints every shot.
+import {spawnSync} from "node:child_process";
 import {existsSync, readdirSync, readFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
@@ -18,9 +20,15 @@ const FASTEST_FLIGHT = 1.5;   // times; a camera's flight of 3.6 s round a runne
 const LONGEST_FACE = 4;       // seconds; a portrait clip in which only the forehead sinks looked like a photo when it stood longer (Black Dog, draft of 2026-12-28)
 const SLOWEST_SHARP = 0.6;    // of the filmed pace; without blending (`isSoft`) a clip played more slowly than that moves in jerks
 const CLIP_SECONDS = 4.83;  // what is left of a five second clip once `keep` took its first four frames away
+const SONG_FOLDER = path.resolve(LIST_FOLDER, "../../song-library");
+const SOUND_RATE = 8000;      // samples a second the song is read with, enough to tell how loud it is
+const SILENT_SHARE = 0.35;    // of the song's usual loudness, 9 dB below it; Bad Day Good Legs was 14 dB below where its hall went black (draft of 2026-12-28)
+const LONGEST_SILENCE = 1;    // second; that hall was almost black for two
+const WAKING = 1;             // second; every film fades in from black, and the owner accepted Fall Down Better so
 
 const [folder, ...wordList] = process.argv.slice(2);
 const effectList = wordList.filter((word) => !word.startsWith("--")), areShotsShown = wordList.includes("--shots");
+const givenSong = wordList.find((word) => word.startsWith("--song="))?.slice("--song=".length);
 const root = path.resolve(folder, "song_visualizer");
 const load = (name) => import(pathToFileURL(path.join(root, "kit", name)).href);
 const {buildCutter, findMissingPictures} = await load("sportfilm-film.js"), shotKit = await load("sportfilm-shots.js"), songKit = await load("song.js");
@@ -51,6 +59,32 @@ async function findUnpacked(effect, shotDict) {
   return findMissingPictures(shotDict, {placeDict: Object.fromEntries(PLACE_LIST.map((name) => [name, true])), bodyDict: ATHLETE_DICT, movingDict: SCENE_DICT});
 }
 
+// The song of a film: the file given with `--song=`, or the one in the library under the name of the film's list; undefined when there is none
+function findSong(effect) {
+  if (givenSong) return givenSong;
+  if (!existsSync(LIST_FOLDER)) return undefined;
+  const listName = readdirSync(LIST_FOLDER).filter((name) => name.endsWith(".json")).find((name) => JSON.parse(readFileSync(path.join(LIST_FOLDER, name), "utf8")).pack?.effect === effect);
+  const songName = path.basename(listName ?? "", ".json"), file = path.join(SONG_FOLDER, songName, `${songName}.flac`);
+
+  return listName && existsSync(file) ? file : undefined;
+}
+
+// The parts of a song in which the band is silent, half second by half second: [[from, to]]
+function findSilentParts(file) {
+  const {stdout, status, stderr} = spawnSync("ffmpeg", ["-nostdin", "-v", "error", "-i", file, "-ac", "1", "-ar", String(SOUND_RATE), "-f", "s16le", "-"], {maxBuffer: 2 ** 28});
+  if (status !== 0) throw new Error(`ffmpeg did not read ${file}: ${stderr}`);
+  const step = SOUND_RATE / 2, soundList = new Int16Array(stdout.buffer.slice(stdout.byteOffset, stdout.byteOffset + (stdout.length & ~1)));
+  const loudList = Array.from({length: Math.floor(soundList.length / step)}, (_, place) => Math.sqrt(soundList.subarray(place * step, (place + 1) * step).reduce((sum, value) => sum + value * value, 0) / step));
+  const usual = [...loudList].sort((one, two) => one - two)[Math.floor(loudList.length / 2)], partList = [];
+  loudList.forEach((loud, place) => {
+    if (loud >= usual * SILENT_SHARE) return;
+    if (partList.at(-1)?.[1] === place / 2) partList.at(-1)[1] = (place + 1) / 2;
+    else partList.push([place / 2, (place + 1) / 2]);
+  });
+
+  return partList;
+}
+
 // The photos of a film that show its athlete: its list draws them after the portrait, "hero.png"
 function findAthletePhotos(effect) {
   if (!existsSync(LIST_FOLDER)) return [];
@@ -62,6 +96,7 @@ function findAthletePhotos(effect) {
 let faults = 0;
 for (const effect of effectList) {
   const {shotDict, seconds, pace, isPaceOpen, cutList} = await layOut(effect), faultList = [], athletePhotoList = findAthletePhotos(effect);
+  const songFile = findSong(effect), silentList = songFile ? findSilentParts(songFile) : [];
   if (isPaceOpen) faultList.push(`its text does not say how many beats the film counts: a song this fast is heard at half its pace, write "and the film counts <number>"`);
   cutList.forEach(({from, name}, number) => {
     const long = (cutList[number + 1]?.from ?? seconds) - from, shot = shotDict[name], at = `${from.toFixed(1)} s, ${name}`;
@@ -70,6 +105,9 @@ for (const effect of effectList) {
     // a clip may go on in the next shot, from a nearer view, where this one left it
     const next = shotDict[cutList[number + 1]?.name], goesOn = shot.play?.path && shot.play.path.at(-1)[1] === next?.play?.path?.[0][1];
     if (shot.scene && shot.scene === next?.scene && !goesOn && cutList[number + 1].name !== name) faultList.push(`${at}: the next shot is the same clip`);
+    // the lamps of a place play the song: where the band is silent, a place alone is almost black. The last shot has the name under all lamps
+    const silence = Math.max(0, ...silentList.map(([start, stop]) => Math.min(stop, from + long) - Math.max(start, from, WAKING)));
+    if (!shot.scene && cutList[number + 1] && silence >= LONGEST_SILENCE) faultList.push(`${at}: the song is silent here for ${silence.toFixed(1)} s and its lamps have nothing to play, show the athlete`);
     if (long > LONGEST_SHOT) faultList.push(`${at}: stands for ${long.toFixed(1)} s`);
     // a lift or a shout may be pressed into a short shot, the camera's flight round somebody may not
     const played = shot.play?.path ? shot.play.path.slice(1).reduce((sum, [, second], place) => sum + Math.abs(second - shot.play.path[place][1]), 0) : 0;
