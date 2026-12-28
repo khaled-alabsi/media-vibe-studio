@@ -54,3 +54,6 @@ yardList.forEach((picture, index) => { picture.style.opacity = index === now.pic
 - [Mushroom under the stone](../mushroom-under-the-stone.md): the mushroom and the stone it lifts
 - [Note for the fingers](../note-for-the-fingers.md): the light sinks, and raised dots grow their shadows. The dots stand on the sheet in every picture: only the height of the
   light and the depth of the dots change, so a sheet that looks empty turns out to be full.
+- [Hidden globe](../hidden-globe.md): a door swings open, and name flags leave their home one after the other. One number says how many flags have gone: 1.5 means
+  that the second flag is half way down. A flag that falls tips over, slides off in front of the ball and comes to rest on the table; it never passes through the
+  ball. A flag that goes over the sea stays upright and flies low above the water.
