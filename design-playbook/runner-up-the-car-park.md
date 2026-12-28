@@ -39,11 +39,11 @@ Its effects have pages of their own, with their code: [dust, mist and rain](effe
 ## Steps
 
 1. **Draw the car park twice,** one deck from inside and the whole building with its ten decks from outside.
-2. **Make the dark twin of each by a script from the lit one** (`dark_from`), so that every tube is out and nothing else
-   changes.
+2. **Make the dark twin of each by a script from the lit one.** Inside, every tube goes dim and grey (`dark_from`).
+   Outside, only the light of the tubes goes and the evening light stays on the concrete and in the sky (`lamplight_off`).
 3. **Let the building climb with the song.** Its tubes light up from the deep sounds in the middle, the louder the higher.
 4. **Let the deck run away from us,** with the deep sounds near us and the high ones far off (`depth`).
-5. **Start with the shoe.** She squats, pulls the laces tight and stands up with closed fists, and the same scene comes
+5. **Start with the shoe.** She squats, pulls the laces tight and gets up with her hands on her knees, and the same scene comes
    back after the quiet part, before "Run!".
 6. **Give the roof its own light.** The rain is over, the sun comes out under the clouds, and she lifts both arms.
 
@@ -65,6 +65,10 @@ Its effects have pages of their own, with their code: [dust, mist and rain](effe
   place where it ends ("to the middle of her thighs").
 - **Lamps hang in the open sky of the roof** when the words for the look of the film name the tubes. Give the roof words
   of its own for its look, without them.
+- **Her face gets younger and thinner in the pictures of her whole body.** Describe the face in every prompt, and lay all
+  faces side by side before the first scene is filmed.
+- **The building's walls switch on in upright strips** when its dark picture is darker all over. Take only the lamplight
+  off.
 - **A woman who kneels to tie a shoe gets a third leg.** Let her squat with both feet side by side.
 
 ## Where its files are
