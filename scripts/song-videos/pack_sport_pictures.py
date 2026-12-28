@@ -6,6 +6,8 @@ Usage, from the program folder:
 The list is the one `mvs draw` reads. Its part `pack` says what the visualizer takes:
   {"effect": "nightsprint", "places": ["front-place"], "athletes": ["front-stride"], "with_thing": []}
 `with_thing` names the athletes beside whom a thing of theirs lies apart from the body, such as a ball on the floor: it stays in the cut-out.
+`same_night`, such as {"road-dark": "road-lights"}, gives the photo with its lamps off the night colour of the one with its lamps on. Use it when the two skies
+differ in colour: a film shows parts of both beside each other.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>.webp     a place whole, an athlete cut out and cropped to the body
   kit/<effect>-pictures.js      where each cut-out lies in its picture: left, bottom, width and height in shares of it
@@ -32,7 +34,10 @@ SEEN = 24                                                        # a cover under
 PART_SHARE = 0.3                                                 # a part of the cut-out at least this large beside the largest one belongs to the athlete
 THING_SHARE = 0.02                                               # a thing apart from the body: a ball has about 0.07 of the area of a whole player
 QUALITY = 90                                                    # WebP: no blocks seen at full size
-WAIT_S = 1800                                                    # one enlargement took over 110 s on the home server
+NIGHT_SEEN = 30                                                  # darker than this (of 255) is black and has no colour of its own to compare
+NIGHT_GAIN = 25                                                  # what gets lighter by more than this when the lamps are on is lit by them
+NIGHT_SHARE = 0.03                                               # less night than this share of the photo says nothing
+WAIT_S = 1800                                                   # one enlargement took over 110 s on the home server
 
 
 def _ask_server(server: str,
@@ -96,6 +101,19 @@ def _spread_colour(colour: np.ndarray,
     return np.where(share > 0, colour, np.where(much > 1e-3, outside, 0)).clip(0, 255).astype(np.uint8)
 
 
+def match_night(dark: np.ndarray,
+                lit: np.ndarray) -> np.ndarray:
+    """Give me the photo with its lamps off in the night colour of the same photo with its lamps on."""
+
+    dark_bright, lit_bright = dark.max(axis=2).astype(int), lit.max(axis=2).astype(int)
+    is_night = (dark_bright > NIGHT_SEEN) & (lit_bright > NIGHT_SEEN) & (lit_bright < dark_bright + NIGHT_GAIN)
+    if is_night.mean() < NIGHT_SHARE:
+        raise SystemExit("STOPPED: the two photos share no night to compare: too little of them stays as dark when the lamps are on")
+    share_array = np.median(lit[is_night], axis=0) / np.maximum(np.median(dark[is_night], axis=0), 1)
+
+    return (dark * share_array).round().clip(0, 255).astype(np.uint8)
+
+
 def enlarge_pictures(server: str,
                      folder: Path,
                      id_list: list[str]) -> None:
@@ -117,7 +135,11 @@ def pack_pictures(server: str,
     effect = pack["effect"]
     box_dict = {}
     for picture_id in pack["places"]:
-        _load_picture(folder=folder, picture_id=picture_id).save(VISUALIZER / f"assets/{effect}-{picture_id}.webp", quality=QUALITY)
+        picture = _load_picture(folder=folder, picture_id=picture_id)
+        if picture_id in pack.get("same_night", {}):
+            lit = _load_picture(folder=folder, picture_id=pack["same_night"][picture_id]).resize(size=picture.size, resample=Image.LANCZOS)
+            picture = Image.fromarray(match_night(dark=np.array(picture), lit=np.array(lit)))
+        picture.save(VISUALIZER / f"assets/{effect}-{picture_id}.webp", quality=QUALITY)
     for picture_id in pack["athletes"]:
         picture = _load_picture(folder=folder, picture_id=picture_id)
         width, height = picture.size

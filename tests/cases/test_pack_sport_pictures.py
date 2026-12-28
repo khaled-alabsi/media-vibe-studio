@@ -1,0 +1,44 @@
+"""The photo of a place with its lamps off gets the night colour of the same photo with its lamps on."""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from support import harness
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "song-videos"))
+
+import pack_sport_pictures
+
+TEAL_NIGHT, INDIGO_NIGHT, LAMP = (10, 60, 90), (12, 18, 85), (255, 230, 150)
+
+
+def _draw_place(night: tuple[int, int, int],
+                has_light: bool) -> np.ndarray:
+    """Give me a night sky with a black rock on the left and a lamp on the right."""
+
+    place = np.full(shape=(90, 160, 3), fill_value=night, dtype=np.uint8)
+    place[:, :50] = 2
+    place[20:40, 120:140] = LAMP if has_light else (40, 70, 80)
+
+    return place
+
+
+def test_the_dark_photo_has_the_same_night_as_the_lit_one_defect():
+    # Defect: the dark photo's night was teal and the lit one's indigo, so in a film a teal disc stood in the sky round every lamp that was off.
+    # Now the dark photo is packed with the lit photo's night colour, and its lamps stay off.
+    dark, lit = _draw_place(night=TEAL_NIGHT, has_light=False), _draw_place(night=INDIGO_NIGHT, has_light=True)
+    matched = pack_sport_pictures.match_night(dark=dark, lit=lit)
+    harness.check("the sky is within two steps of the lit photo's sky", np.abs(matched[60, 100].astype(int) - INDIGO_NIGHT).max() <= 2, str(matched[60, 100]))
+    harness.check("the lamp is still off", matched[30, 130].max() < 90, str(matched[30, 130]))
+    harness.check("the rock is still black", matched[:, :50].max() <= 4, str(matched[:, :50].max()))
+
+
+def test_two_photos_with_nothing_in_common_are_refused():
+    is_refused = False
+    try:
+        pack_sport_pictures.match_night(dark=np.zeros(shape=(40, 40, 3), dtype=np.uint8), lit=np.full(shape=(40, 40, 3), fill_value=250, dtype=np.uint8))
+    except SystemExit as stopped:
+        is_refused = "night" in str(stopped)
+    harness.check("the packer says that it found no night to compare", is_refused)
