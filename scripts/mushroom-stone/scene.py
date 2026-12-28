@@ -3,9 +3,9 @@
     python scripts/mushroom-stone/fetch_assets.py <models folder>
     blender -b -P scripts/mushroom-stone/scene.py -- <models folder> <out folder> <samples> <picture> [<picture> ...]
 
-Pictures: closed (the stone lies flat, only a crack of dark along one edge), bump (its front edge stands a little up, something pale is
-under it), lifted (the mushroom stands in the gap and holds the stone up), open (the stone lies aside, the mushroom is open in the sun),
-meadow (a ring of open mushrooms in the grass before hills). One unit is ten centimetres.
+Pictures: yard-000 to yard-100 (how far the mushroom has grown, in percent: at 0 the stone lies flat on it, at 100 the cap is open in the sun
+and holds the stone up like a lid), meadow (a ring of mushrooms of every age in the grass before hills, the paving stone among them).
+The stone always rests on the cap: its slope is worked out from the grown mushroom. One unit is ten centimetres.
 Stone, soil, moss, grass and skies: Poly Haven, CC0. The mushroom is this file's own.
 """
 
@@ -21,8 +21,9 @@ ASSETS, OUT, SAMPLES, *PICTURE_LIST = sys.argv[sys.argv.index("--") + 1:]
 ASSETS, OUT = Path(ASSETS).resolve(), Path(OUT).resolve()
 WIDTH, HEIGHT = 1206, 2144                                   # larger than the frame, since the tool's camera goes nearer
 SLAB_WIDE, SLAB_DEEP, SLAB_HIGH, JOINT = 4.2, 3.6, 0.55, 0.28
-# how far the slab's front edge is turned up in degrees, how tall the mushroom is, how far its cap has opened (0 a button, 1 flat)
-STATES = {"closed": (0.6, 0.0, 0.0), "bump": (9.0, 0.44, 0.0), "lifted": (31.0, 1.62, 0.12), "open": (None, 2.7, 0.85)}
+# grown: how tall the mushroom is, how far its cap has opened (0 a button, 1 flat), its size, how far it leans back under the stone in degrees
+GROWTH = [(0.0, (0.02, 0.0, 0.55, 0.0)), (0.2, (0.45, 0.0, 0.75, 0.0)), (0.6, (1.30, 0.05, 0.90, -8.0)), (1.0, (1.95, 0.45, 0.90, -24.0))]
+FOOT = Vector((0.0, 0.70, 0.0))                            # where the mushroom stands under the stone
 SKIES = {"town": ("cambridge", 0.9, 205), "meadow": ("autumn_hilly_field", 1.0, 120)}
 
 
@@ -70,32 +71,47 @@ def make_surface(name, folder, tile, tint=(1, 1, 1), depth=0.0):
     return material
 
 
-def make_mushroom_skin(name, low, high, fibre, dark_from, dark_to, bump_depth):
-    """Give me the skin of a mushroom: a dark and a pale colour mixed by the fine structure named in `fibre`.
+def make_mushroom_skin(name, low, high, threads, scales, darker_middle, dark_from, dark_to, bump_depth):
+    """Give me the skin of a mushroom: a dark and a pale colour mixed by fine threads that run from the middle to the edge, and by small scales.
 
-    `fibre` is how often the structure repeats across, round and up the thing: (9, 9, 9) gives scales, (14, 14, 1.2) gives upright threads."""
+    `threads` and `scales` are how much of each it has, `darker_middle` how much darker the middle of the cap is. Both follow the places
+    `turn_profile` writes on the thing, so the skin grows with it."""
     material = bpy.data.materials.new(name)
     material.use_nodes = True
     nodes, links = material.node_tree.nodes, material.node_tree.links
     shader = find_shader(material)
-    place, scale = nodes.new("ShaderNodeTexCoord"), nodes.new("ShaderNodeMapping")
-    scale.inputs["Scale"].default_value = fibre
-    links.new(place.outputs["Object"], scale.inputs["Vector"])
-    fine, wide = nodes.new("ShaderNodeTexNoise"), nodes.new("ShaderNodeTexNoise")
-    fine.inputs["Scale"].default_value, fine.inputs["Detail"].default_value, fine.inputs["Roughness"].default_value = 1.0, 12, 0.68
-    fine.inputs["Distortion"].default_value = 0.0
-    wide.inputs["Scale"].default_value, wide.inputs["Detail"].default_value = 1.1, 3
-    links.new(scale.outputs["Vector"], fine.inputs["Vector"])
-    links.new(place.outputs["Object"], wide.inputs["Vector"])
+
+    def add_noise(place_name, repeat, detail):
+        place, scale, noise_node = nodes.new("ShaderNodeAttribute"), nodes.new("ShaderNodeMapping"), nodes.new("ShaderNodeTexNoise")
+        place.attribute_name = place_name
+        scale.inputs["Scale"].default_value = repeat
+        noise_node.inputs["Scale"].default_value, noise_node.inputs["Detail"].default_value, noise_node.inputs["Roughness"].default_value = 1.0, detail, 0.62
+        links.new(place.outputs["Vector"], scale.inputs["Vector"])
+        links.new(scale.outputs["Vector"], noise_node.inputs["Vector"])
+        return noise_node.outputs["Fac"]
+
+    def add_weighted(before, value, weight):
+        step = nodes.new("ShaderNodeMath")
+        step.operation = "MULTIPLY_ADD"
+        links.new(value, step.inputs[0])
+        step.inputs[1].default_value = weight
+        if before is not None:
+            links.new(before, step.inputs[2])
+        else:
+            step.inputs[2].default_value = 0.0
+        return step.outputs["Value"]
+
+    away = nodes.new("ShaderNodeAttribute")
+    away.attribute_name = "away"
+    thread_noise = add_noise(place_name="round", repeat=(26, 26, 3.0), detail=8)
+    fine = nodes.new("ShaderNodeMath")                        # what both the colour and the relief follow
+    fine.operation = "ADD"
+    links.new(add_weighted(before=None, value=thread_noise, weight=threads), fine.inputs[0])
+    links.new(add_weighted(before=None, value=add_noise(place_name="across", repeat=(17, 17, 5), detail=10), weight=scales), fine.inputs[1])
     together = nodes.new("ShaderNodeMath")
-    together.operation = "MULTIPLY_ADD"
-    together.inputs[1].default_value = 0.2                   # little of the wide cloud: more of it reads as marble
-    links.new(wide.outputs["Fac"], together.inputs[0])
-    weaker = nodes.new("ShaderNodeMath")
-    weaker.operation = "MULTIPLY"
-    weaker.inputs[1].default_value = 0.8
-    links.new(fine.outputs["Fac"], weaker.inputs[0])
-    links.new(weaker.outputs["Value"], together.inputs[2])
+    together.operation = "SUBTRACT"
+    links.new(add_weighted(before=fine.outputs["Value"], value=away.outputs["Fac"], weight=darker_middle), together.inputs[0])
+    together.inputs[1].default_value = darker_middle * 0.6
     ramp = nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = dark_from, dark_to
     ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = (*low, 1), (*high, 1)
@@ -103,7 +119,7 @@ def make_mushroom_skin(name, low, high, fibre, dark_from, dark_to, bump_depth):
     links.new(ramp.outputs["Color"], shader.inputs["Base Color"])
     bump = nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.8, bump_depth
-    links.new(fine.outputs["Fac"], bump.inputs["Height"])
+    links.new(fine.outputs["Value"], bump.inputs["Height"])
     links.new(bump.outputs["Normal"], shader.inputs["Normal"])
     shader.inputs["Roughness"].default_value = 0.7
     shader.inputs["Subsurface Weight"].default_value = 0.25
@@ -125,18 +141,28 @@ def add_mesh(name, point_list, face_list, material):
 def turn_profile(name, profile, material, wobble, seed, ring_count=96):
     """Turn a line of (radius, height) points round the upright axis, a little uneven as a grown thing is."""
     point_list, face_list = [], []
-    for radius, high in profile:
+    round_list, across_list, away_list = [], [], []          # where each point lies on the skin, the same however far the thing has grown
+    widest = max(radius for radius, _ in profile)
+    for row, (radius, high) in enumerate(profile):
+        along, share = row / (len(profile) - 1), radius / widest
         for step in range(ring_count):
             angle = 2 * math.pi * step / ring_count
-            sway = 1 + wobble * noise.noise(Vector((math.cos(angle) * 1.3 + seed, math.sin(angle) * 1.3, high * 1.2)))
+            sway = 1 + wobble * noise.noise(Vector((math.cos(angle) * 1.3 + seed, math.sin(angle) * 1.3, along * 2.4)))
             lift = wobble * 0.55 * radius * noise.noise(Vector((math.cos(angle) * 1.7, math.sin(angle) * 1.7 + seed, 3.0)))
             point_list.append((radius * sway * math.cos(angle), radius * sway * math.sin(angle), high + lift))
+            round_list += [math.cos(angle), math.sin(angle), along + seed]
+            across_list += [share * math.cos(angle), share * math.sin(angle), along + seed]
+            away_list.append(share)
     for row in range(len(profile) - 1):
         for step in range(ring_count):
             after = (step + 1) % ring_count
             face_list.append((row * ring_count + step, row * ring_count + after,
                               (row + 1) * ring_count + after, (row + 1) * ring_count + step))
-    return add_mesh(name=name, point_list=point_list, face_list=face_list, material=material)
+    thing = add_mesh(name=name, point_list=point_list, face_list=face_list, material=material)
+    thing.data.attributes.new("round", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", round_list)
+    thing.data.attributes.new("across", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", across_list)
+    thing.data.attributes.new("away", "FLOAT", "POINT").data.foreach_set("value", away_list)
+    return thing
 
 
 def add_mushroom(place, high, opened, skins, seed, lean=0.0, size=1.0):
@@ -183,8 +209,24 @@ def add_mushroom(place, high, opened, skins, seed, lean=0.0, size=1.0):
         part_list.append(turn_profile(name="ring", profile=ring_line, material=stem_skin, wobble=0.25, seed=seed + 9))
     for part in part_list:
         part.parent = holder
-    holder.location, holder.rotation_euler = place, Euler((math.radians(lean), math.radians(lean * 0.6), seed))
-    return holder, stem_top + cap_high
+    holder.location, holder.rotation_euler = place, Euler((math.radians(lean), 0, 0))
+    return [holder.matrix_basis @ corner.co for corner in part_list[0].data.vertices]
+
+
+def find_slope(cap_point_list):
+    """Give me how far the stone is turned up when it lies on the cap, in radians: the steepest line from its far edge over any point of the cap."""
+    steepest = max(math.atan2(point.z, SLAB_DEEP - point.y) for point in cap_point_list)
+
+    return max(steepest, math.radians(0.5))
+
+
+def find_growth(grown):
+    """Give me the mushroom's height, opening, size and lean at `grown`, from 0 to 1."""
+    for (before, low), (after, high) in zip(GROWTH, GROWTH[1:]):
+        if grown <= after:
+            share = (grown - before) / (after - before)
+            return [start + (end - start) * share for start, end in zip(low, high)]
+    return GROWTH[-1][1]
 
 
 def add_crumbs(centre, spread, count, material, seed, big=0.09, lowest=0.0):
@@ -216,7 +258,7 @@ def make_slab_shape(material, seed, fineness):
     worn = bpy.data.textures.new(f"worn{seed}", "CLOUDS")
     worn.noise_scale, worn.noise_depth = 0.8, 4
     wear = slab.modifiers.new("wear", "DISPLACE")
-    wear.texture, wear.strength, wear.mid_level = worn, 0.13, 0.5
+    wear.texture, wear.strength, wear.mid_level = worn, 0.08, 0.5
     offset = bpy.data.objects.new(f"offset{seed}", None)       # another piece of the same cloud wears each shape
     bpy.context.collection.objects.link(offset)
     offset.location = (seed * 7.3, seed * 3.1, 0)
@@ -333,16 +375,21 @@ def set_camera(place, target, lens, sharp_at, opening):
 
 
 def make_skins():
-    cap = make_mushroom_skin(name="cap skin", low=(0.17, 0.085, 0.04), high=(0.62, 0.47, 0.31), fibre=(13, 13, 9), dark_from=0.41, dark_to=0.56, bump_depth=0.06)
-    stem = make_mushroom_skin(name="stem skin", low=(0.36, 0.26, 0.17), high=(0.72, 0.62, 0.48), fibre=(11, 11, 1.1), dark_from=0.38, dark_to=0.56, bump_depth=0.05)
-    gills = make_mushroom_skin(name="gill skin", low=(0.20, 0.10, 0.07), high=(0.42, 0.25, 0.18), fibre=(3, 3, 3), dark_from=0.4, dark_to=0.6, bump_depth=0.01)
+    cap = make_mushroom_skin(name="cap skin", low=(0.20, 0.105, 0.05), high=(0.66, 0.53, 0.37), threads=0.55, scales=0.45, darker_middle=0.16,
+                             dark_from=0.38, dark_to=0.61, bump_depth=0.035)
+    stem = make_mushroom_skin(name="stem skin", low=(0.50, 0.40, 0.28), high=(0.76, 0.68, 0.55), threads=0.6, scales=0.4, darker_middle=0.0,
+                              dark_from=0.36, dark_to=0.56, bump_depth=0.02)
+    gills = bpy.data.materials.new("gill skin")
+    gills.use_nodes = True
+    find_shader(gills).inputs["Base Color"].default_value = (0.30, 0.165, 0.12, 1)
+    find_shader(gills).inputs["Roughness"].default_value = 0.8
 
     return cap, stem, gills
 
 
-def build_yard(picture):
-    """The paving of a town yard; the stone in the middle is the one that is lifted."""
-    turned_up, high, opened = STATES[picture]
+def build_yard(grown):
+    """The paving of a town yard; the stone in the middle is the one the mushroom lifts, `grown` from 0 to 1."""
+    high, opened, size, lean = find_growth(grown=grown)
     stone = make_surface(name="stone", folder="rock_pitted_mossy", tile=5.0, tint=(0.52, 0.64, 0.76))
     soil = make_surface(name="soil", folder="brown_mud_leaves_01", tile=6.0, tint=(0.62, 0.55, 0.50), depth=0.25)
     crumb = make_surface(name="crumb", folder="brown_mud_leaves_01", tile=2.0, tint=(0.42, 0.35, 0.30))
@@ -361,35 +408,30 @@ def build_yard(picture):
             slab = add_slab(low=low, shape=(near_shape_list if row < 2 else far_shape_list)[(row * 2 + column) % 3])
             slab.rotation_euler = Euler((chance.uniform(-0.012, 0.012), chance.uniform(-0.012, 0.012), chance.uniform(-0.01, 0.01)))
 
-    # 2. the stone itself: turned up at its far edge, or thrown aside on its neighbour
-    slab = add_slab(low=(-SLAB_WIDE / 2, 0.0, 0.0), shape=make_slab_shape(material=stone, seed=9, fineness=6))
-    if turned_up is None:
-        slab.location = (2.35, 5.1, 0.95)
-        slab.rotation_euler = Euler((math.radians(-13), math.radians(17), math.radians(-22)))
-    else:
-        slab.rotation_euler = Euler((math.radians(-turned_up), 0, 0))
-
-    # 3. the mushroom under it, with a second small one beside it once there is room
+    # 2. the mushroom, a second small one beside it once there is room, and the soil they broke
     skins = make_skins()
-    if high:
-        foot = Vector((0.0, 0.85, 0.0))
-        add_mushroom(place=foot, high=high, opened=opened, skins=skins, seed=3, lean=0 if turned_up else 2)
-        if picture in ("lifted", "open"):
-            add_mushroom(place=foot + Vector((-1.05, 0.25, 0)), high=high * 0.42, opened=0.0, skins=skins, seed=8, lean=-4, size=0.62)
-        add_crumbs(centre=(foot.x, foot.y - 0.5, -0.05), spread=1.0, count=170, material=crumb, seed=2)
-    if picture == "lifted":
-        add_crumbs(centre=(0.2, -0.5, 0.0), spread=0.9, count=60, material=crumb, seed=6, big=0.06, lowest=0.02)
+    cap_point_list = add_mushroom(place=FOOT, high=high, opened=opened, skins=skins, seed=3, lean=lean, size=size)
+    late = max(0.0, grown - 0.4) / 0.6
+    if late:
+        add_mushroom(place=FOOT + Vector((-1.0, -0.1, 0)), high=0.1 + 0.75 * late, opened=0.0, skins=skins, seed=8, lean=-3, size=0.35 + 0.2 * late)
+    add_crumbs(centre=(FOOT.x, FOOT.y - 0.35, -0.10), spread=0.42, count=230, material=crumb, seed=2, big=0.12)
+    add_crumbs(centre=(FOOT.x - 0.4, FOOT.y - 0.7, -0.10), spread=1.0, count=150, material=crumb, seed=4)
+
+    # 3. the stone, lying on the cap
+    slab = add_slab(low=(-SLAB_WIDE / 2, 0.0, 0.0), shape=make_slab_shape(material=stone, seed=9, fineness=6))
+    slope = find_slope(cap_point_list=cap_point_list)
+    slab.rotation_euler = Euler((-slope, 0, 0))
+    print("the stone stands at", round(math.degrees(slope), 1), "degrees", flush=True)
 
     # 4. moss and small green in the joints
     moss, weed = import_model("moss_01"), import_model("celandine_01")
     joint_list = [(chance.uniform(-7, 7), -JOINT / 2 + chance.uniform(-0.06, 0.06), 0.10) for _ in range(46)]
     joint_list += [(side * (SLAB_WIDE + JOINT) / 2, chance.uniform(-0.2, 9), 0.10) for side in (-1, 1) for _ in range(26)]
-    joint_list = [place for place in joint_list if not (high and abs(place[0]) < 1.5 and place[1] < 0.6)]
+    joint_list = [place for place in joint_list if not (abs(place[0]) < 1.5 and place[1] < 0.6)]
     scatter(part_list=moss, place_list=[(across, deep, 0.34) for across, deep, _ in joint_list], size=0.75, seed=5)
     scatter(part_list=weed, place_list=[(-3.1, -0.15, 0.3), (3.3, -0.1, 0.3), (-2.3, 3.7, 0.3), (4.6, 3.7, 0.3)], size=1.3, seed=7)
 
-    is_open = picture == "open"
-    light_scene(kind="town", sun_turn=-58 if not is_open else -42, sun_high=20 if not is_open else 27, sun_power=3.2 if not is_open else 4.4)
+    light_scene(kind="town", sun_turn=-58 + 16 * grown, sun_high=20 + 8 * grown, sun_power=1.2 + 4.0 * grown)     # the sun comes out as it grows
     set_camera(place=(-1.0, -8.6, 2.1), target=(0.05, 1.0, 1.75), lens=43, sharp_at=(0, 0.3, 1.0), opening=0.9)
 
 
@@ -398,18 +440,37 @@ def build_meadow():
     grass_ground = make_surface(name="meadow", folder="leafy_grass", tile=7.0, tint=(0.75, 0.85, 0.6), depth=0.2)
     add_ground(name="meadow", material=grass_ground, wide=120, high=0.0, uneven=0.5)
     skins, chance = make_skins(), random.Random(12)
-    ring_wide = 5.2
-    for step in range(15):
-        angle = 2 * math.pi * step / 15 + chance.uniform(-0.09, 0.09)
-        away = ring_wide * chance.uniform(0.94, 1.06)
-        size = chance.uniform(0.72, 1.12)
-        add_mushroom(place=(away * math.cos(angle), 4.4 + away * math.sin(angle), 0.0), high=2.3 * size, opened=chance.uniform(0.55, 1.0), skins=skins,
-                     seed=step + 20, lean=chance.uniform(-7, 7), size=size)
+
+    # 1. the ring, buttons and open caps side by side, none touching another
+    standing_list = []
+    while len(standing_list) < 21:
+        angle, away = chance.uniform(0, 2 * math.pi), 6.0 * chance.uniform(0.90, 1.12)
+        age = chance.random()
+        size = 0.35 + 0.65 * age + chance.uniform(-0.08, 0.08)
+        place = Vector((away * math.cos(angle), 5.6 + away * math.sin(angle), 0.0))
+        reach = (0.78 + 0.72 * age) * size
+        if abs(place.x) < 2.0 and place.y < 3.0:             # the stone is seen between them
+            continue
+        if any((place - other).length < (reach + other_reach) * 1.12 for other, other_reach in standing_list):
+            continue
+        standing_list.append((place, reach))
+        add_mushroom(place=place, high=(1.0 + 1.35 * age) * size + 0.25, opened=max(0.0, age * 1.25 - 0.25), skins=skins, seed=len(standing_list) + 20,
+                     lean=chance.uniform(-9, 9), size=size)
+
+    # 2. the paving stone, sunk into the grass in the middle of them
+    stone = make_surface(name="stone", folder="rock_pitted_mossy", tile=5.0, tint=(0.52, 0.64, 0.76))
+    slab = add_slab(low=(-SLAB_WIDE / 2, 1.9, -0.02), shape=make_slab_shape(material=stone, seed=9, fineness=6))
+    slab.rotation_euler = Euler((math.radians(-4), math.radians(5), math.radians(17)))
+
+    # 3. grass, thicker round each stem, and none on the stone
     grass = import_model("grass_medium_01")
-    place_list = [(chance.uniform(-16, 16), chance.uniform(-5, 34), 0.0) for _ in range(5200)]
-    scatter(part_list=grass, place_list=place_list, size=1.5, seed=9)
+    place_list = [(chance.uniform(-16, 16), chance.uniform(-6, 34), 0.0) for _ in range(5200)]
+    for place, reach in standing_list:
+        place_list += [(place.x + chance.gauss(0, 0.45), place.y + chance.gauss(0, 0.45), 0.0) for _ in range(16)]
+    place_list = [place for place in place_list if not (abs(place[0]) < 2.7 and 1.2 < place[1] < 6.4)]
+    scatter(part_list=grass, place_list=place_list, size=1.35, seed=9)
     light_scene(kind="meadow", sun_turn=-50, sun_high=24, sun_power=4.2)
-    set_camera(place=(-0.6, -8.2, 3.3), target=(0.1, 4.0, 2.7), lens=36, sharp_at=(0, 0.2, 1.8), opening=1.6)
+    set_camera(place=(-0.6, -9.6, 5.0), target=(0.0, 4.6, 2.4), lens=38, sharp_at=(0, 1.5, 1.0), opening=1.8)
 
 
 def draw_picture(picture):
@@ -417,7 +478,7 @@ def draw_picture(picture):
     if picture == "meadow":
         build_meadow()
     else:
-        build_yard(picture=picture)
+        build_yard(grown=int(picture.removeprefix("yard-")) / 100)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples, scene.cycles.use_denoising = int(SAMPLES), True
