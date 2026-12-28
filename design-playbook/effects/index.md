@@ -37,6 +37,12 @@ The song visualizer of `mvs-sp` reads the song first. It gives each effect the l
 | --- | --- | --- |
 | [Endless dive into a folded world](endless-dive-into-a-folded-world.md) | One flight that goes deeper and deeper, and the same world opens again and again | Shader |
 
+### In the dancing videos
+
+| Effect | What the viewer sees | Program |
+| --- | --- | --- |
+| [Dancer cut out of a clip](dancer-cut-out-of-a-clip.md) | A real-looking dancer dances on the beat in a 3D hall, alone, as a crowd, or as a giant of light | Video model and shader |
+
 ### In the 3D worlds, and in every other style
 
 | Effect | What the viewer sees | Program |
