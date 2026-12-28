@@ -1,0 +1,9 @@
+{
+  "short": "the dancer cut out, with each move looped on the beats of the song",
+  "does": "Cuts the dancer out of the clips, lays each move on 2, 4 or 8 beats with its strongest point on a kick, and closes each loop so that nobody sees where it starts again.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["measured-song", "song-plan", "filmed-scenes"],
+  "writes": ["song-scene"],
+  "parts": ["Loops"]
+}

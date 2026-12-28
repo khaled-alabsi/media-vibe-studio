@@ -179,7 +179,7 @@ designs so far; it is read first and kept up to date.
 - `conversation`: real people talking with each other in one real place; style `podcast`, paused by the owner (its
   avatars failed).
 - `music-video`: a video for a song a music model made, carried by design the program renders, with only short video model
-  scenes cut in. Three styles are drawn by the song visualizer, each with a workflow of its own from the song to the upload:
-  `sport-film` (nine steps), `fractal-dive` (eight steps) and `3d-world` (nine steps). Their first two and last two steps are the same:
+  scenes cut in. Four styles are drawn by the song visualizer, each with a workflow of its own from the song to the upload:
+  `sport-film` (nine steps), `fractal-dive` (eight steps), `dancing-music` (eight steps) and `3d-world` (nine steps). Their first two and last two steps are the same:
   measure the song, find its idea, draw the draft, finish the video. Four styles show a singer:
   `avatar-singer`, `video-model-clip` (the short video model scenes), `techno` and `avatar-design-video-mix` (to be done).

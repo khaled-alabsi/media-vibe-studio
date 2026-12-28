@@ -1,0 +1,133 @@
+# Style: dancing music
+
+Fits: techno and other music one dances to, as a long video and a Short: one dancer whose moves are looped on the beat, on a stage of light
+and effects that the song plays. Leave it for workout music, which `sport-film` carries, and for a song whose words tell a story.
+
+Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+
+This style has no template, since each song gets a stage and effects of its own. It has no example yet: the first video the user accepts
+becomes it, with a page in `design-playbook/`.
+
+## What the viewer sees
+
+1. **One dancer, the same from the first to the last second,** whole from the hair to the shoes. It is the project's own singer and never an
+   athlete of a sport film: `assets/presenters/young-woman-nova.png`, a grown woman with straight platinum blond hair, a full fringe and a
+   black turtleneck.
+2. **Moves that repeat with the music:** a move of 2, 4 or 8 beats comes back as a techno pattern does, and its strongest point lands on
+   the kick.
+3. **A stage made of light,** built by the program for this song. The dancer is cut out of the clip and stands in it.
+4. **Effects that dance too:** copies of the dancer, trails behind the arms, light that jumps with the drums.
+5. **A new move, view or number of dancers with each part of the song,** and the greatest change on the first beat of a drop.
+6. **The artist's name once,** small, in the last seconds.
+
+## What to avoid
+
+| Never | Because |
+| --- | --- |
+| A move that runs beside the beat | the dance and the song then have nothing to do with each other |
+| A loop with a jump where it starts again | the viewer sees a clip that begins again, not a dance that goes on |
+| The same loop with the same view and the same effect for more than 16 beats | it becomes a picture that hangs |
+| A clip shown plainly, with no stage and no effect | a video model's clip may only be a part of a video, never the whole of it |
+| All effects at once | the great moments then have nothing left to add |
+| An effect over the whole face for long, or a dancer cut off at the head or the feet | one wants to see who dances and how |
+| A dance copied from somebody else's clip in a video that goes public, without that person's permission | the dance is their work |
+
+## The video's list
+
+`internal/works/song-visualizer/sport-style/<song>.json`, below called `<list>`, holds the dancer's standing picture (`jobs`) and every
+dance (`scenes`) with its words. Copy `motion-transfer.json` in the same folder, whose scenes show the form.
+
+## Song idea
+
+1. Take the stage from the words and the sound of the song: what is it made of, where does its light come from, which part of it is the
+   equalizer.
+2. Listen for the patterns. Write down for each part of the song how strong it is, and which dance fits: a sway in the intro, small steps in
+   the groove, wide arms and kicks after the drop, slow motion in the break.
+3. Choose two to four dances of about five seconds, each with moves that differ at first sight.
+4. Choose one effect for each part of the song and two or three great moments, each with a reason in the song.
+5. Compare the stage with the designs in `design-playbook/index.md`, and change what a viewer has seen in another one.
+
+**Go on when** each part of the song has its dance, its number of dancers, its view and its effect, and no two parts next to each other share
+all four.
+
+## Dances
+
+1. Draw the dancer standing, seen from the front, arms hanging, whole from the hair to the shoes, on a plain light grey ground with free
+   space on every side. Draw two and keep the better one:
+
+   ```bash
+   bash scripts/song-videos/try_picture_models.sh <list> h3-image 1 768x1344 <folder> <picture ids>
+   ```
+
+2. Choose a guide clip for each dance: about five seconds of one person who dances whole in the picture, filmed by a camera that stands
+   still. For a video that goes public, take a dance you filmed yourselves, or one whose maker allows it.
+3. Write each dance into the list's `scenes` with its `guide`, its `picture` and `"size": "576x1024"`. The words begin with
+   `motion_transfer:`, describe the dancer, and tell the moves in their order. Add one line for each to
+   `internal/works/song-visualizer/scenes-to-film.txt`, and film:
+
+   ```bash
+   .venv/bin/python -u scripts/song-videos/film_listed_scenes.py --card 0
+   ```
+
+4. Lay every third frame of the clip under the same frame of its guide. Look at six frames at full size: the same face, two arms, two legs,
+   whole hands where they are slow, the feet on the floor.
+5. Write down the moves of each clip that can be looped: the second where a move starts, the second where the body is back in the same pose,
+   and the second of its strongest point.
+
+**Go on when** each dance has at least one move that ends in the pose it began with, and no fault in it that a viewer would see.
+
+## Loops
+
+1. Cut the dancer out of every clip, so that the stage shows behind the body, between the arms and between the legs.
+2. Lay each move on 2, 4 or 8 beats of the song, with its strongest point on a kick. Play it faster or slower for this, between 0.7 and 1.4
+   times its own speed. Never change the song.
+3. Close each loop. When the last pose is not the first one, play the move forward and then backward, or turn the dancer round (left becomes
+   right) at the pose in the middle.
+4. Change something at the end of every 8 or 16 beats: the move, the view, the side, or how many dancers there are.
+5. Let the dancer move faster when the song does, and slowly where it calms down.
+6. In the wide video, fill the width with the stage and with a row of dancers. In the tall video, one dancer fills the height.
+
+**Go on when** 10 frames a second across each end of a loop show one movement that goes on, and each strongest point lies on a kick.
+
+## Sound and light
+
+1. Let a part of the stage play the song: each light or bar goes as high as its own sound is loud.
+2. Give the kick, the hi-hat and the bass a thing each that one sees: the floor jumps, thin beams flicker, the dark breathes.
+3. Let light of the stage fall on the edges of the dancer's body, and put a shadow or a reflection under the shoes. Otherwise the dancer
+   looks pasted on.
+4. Draw stills of every part, wide and tall:
+
+   ```bash
+   bash scripts/song-videos/draw_stills_on_pc.sh <effect> <song> stills.mjs --features <song> --stills 5,20,40 --size 1920x1080 --card 3060
+   ```
+
+**Go on when** no still cuts off the dancer's head or shoes by accident, and a still on a kick differs at first sight from one just before it.
+
+## Great moments
+
+1. Start each one on the first beat of a drop. `song.findLiftBeats()` names the drops.
+2. Change how one sees the dancer: a crowd of copies that dance in a wave, a body made of light or sparks, time that nearly stands still while
+   the camera flies on, a ring of dancers seen from above.
+3. Take two or three for the whole song, each one only once, and go back to one dancer after it.
+
+**Go on when** each great moment stands out beside five calm stills at the size of a thumbnail.
+
+## Song draft
+
+- Listen with the picture and count: the strongest points of the dance lie on the kicks from the first to the last loop.
+- Lay 10 frames a second of every loop's end side by side. Send the draft back when the body jumps.
+- Look at the edge of the cut-out dancer at full size in the darkest and in the brightest part: no grey rim, no missing hand, no missing shoe.
+- Send the draft back when the same loop, view and effect stay for more than 16 beats.
+
+## Song video
+
+- **Texts:** write the three upload texts by hand, in the shape of another song's. Name the maker of the dance when the guide clip is
+  somebody else's and its use is allowed. The credits say "an AI picture model" and "an AI video model".
+- **Label:** the video goes up with the label for AI-generated content on every channel, since the dancer looks real.
+- **Playbook:** give the stage a page in `design-playbook/`, and each new effect a page or a section in `design-playbook/effects/`.
+
+## How long it takes
+
+| Work | Time |
+| --- | --- |
+| One dance of five seconds with a guide clip, 576 x 1024 | about 17 minutes on the RTX 5060 Ti |

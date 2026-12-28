@@ -1,0 +1,9 @@
+{
+  "short": "clips in which the dancer copies the moves of a guide clip, each looked at frame by frame",
+  "does": "Draws the dancer standing, has the video model give the dancer the moves of each guide clip, and writes down the moves that can be looped.",
+  "runner": "tools",
+  "tools": ["picture-model", "read-file", "write-file"],
+  "reads": ["song-plan"],
+  "writes": ["filmed-scenes"],
+  "parts": ["Dances"]
+}

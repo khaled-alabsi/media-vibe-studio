@@ -14,6 +14,7 @@ made from it, both in this folder, in the same change that keeps the video.
 | avatar-design-video-mix | none | none | none |
 | avatar-singer | `avatar-singer/` | the bottles clip, as inspiration | none, by the owner's word: each clip has its own design |
 | chalkboard-lesson | none | none | none |
+| dancing-music | none | none yet: the first accepted video becomes it | none: each song has a stage of its own |
 | fractal-dive | none | the design `design-playbook/endless-fractal-dive.md` | none: each song has a fractal of its own |
 | game-build | none | none | none |
 | hardware-speed-research | `hardware-speed-research/` | the Qwen Flash speed lab draft: its project and a picture of each kind of scene | none |

@@ -9,10 +9,10 @@ How a single effect is made, such as flying embers or lights that play the song,
 
 ### Music videos
 
-Every song's video drawn by the song visualizer belongs to one of three styles of the concept
+Every song's video drawn by the song visualizer belongs to one of four styles of the concept
 [music video](../agent-context/concepts/music-video.md), whose table says which one fits the song. Each style has its own page and its own
-workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](../agent-context/styles/fractal-dive.md) and
-[3D world](../agent-context/styles/3d-world.md). A design below is one picture inside a style.
+workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](../agent-context/styles/fractal-dive.md),
+[dancing music](../agent-context/styles/dancing-music.md) and [3D world](../agent-context/styles/3d-world.md). A design below is one picture inside a style.
 
 #### Sport film
 
