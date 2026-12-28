@@ -8,6 +8,7 @@ Usage: .venv/bin/python scripts/youtube_topic_views.py search "<wording>" ["<wor
 import json
 import re
 import ssl
+import statistics
 import sys
 import urllib.parse
 import urllib.request
@@ -120,6 +121,15 @@ def list_channel_shorts(video_id: str) -> list[VideoViews]:
     return _read_videos(f"https://www.youtube.com/channel/{match.group(1)}/shorts")
 
 
+def find_middle_views(videos: list[VideoViews]) -> int:
+    """Give me the views half of the videos lie above and half below, 0 when there are none."""
+
+    if not videos:
+        return 0
+
+    return round(statistics.median(video.views for video in videos))
+
+
 def main(arguments: list[str]) -> int:
     """Print the videos of each search or channel; 2 when the command is not one of the two."""
 
@@ -131,11 +141,16 @@ def main(arguments: list[str]) -> int:
     with ThreadPoolExecutor(max_workers=SEARCHES_AT_ONCE) as pool:
         results = list(pool.map(readers[arguments[0]], arguments[1:]))
 
-    for name, videos in zip(arguments[1:], results, strict=True):
+    named_results = list(zip(arguments[1:], results, strict=True))
+    if len(named_results) > 1:
+        every_video = {video for videos in results for video in videos}
+        named_results.append(("all together", sorted(every_video, reverse=True)))
+
+    for name, videos in named_results:
         shorts = [video for video in videos if video.length == "Short"]
         long_videos = [video for video in videos if video.length != "Short"]
         for kind, found in (("Shorts", shorts), ("long videos", long_videos)):
-            print(f"\n{name}: {len(found)} {kind}")
+            print(f"\n{name}: {len(found)} {kind}, middle value {find_middle_views(found):,} views")
             for video in found[:ROWS_PER_KIND]:
                 print(f"{video.views:>13,}  {video.length:>8}  {video.channel[:28]:<28}  {video.title}")
 

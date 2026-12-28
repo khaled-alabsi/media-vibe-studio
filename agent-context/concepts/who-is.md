@@ -161,6 +161,23 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
      ending it has. The owner: "I like this effect on the last image. Somehow the background is blurred", "I want the depth
      photo to be always used at the last scene", and, of an actor's video that ended on a plain photo, "make it the default".
 
+## A video of one angle
+
+A subject with a `video-plan.md` (the entertainment protocol) gets videos that each tell one narrow story: how one song was made, one
+friendship, one night. In such a video these parts take the place of the eight parts above, the year line, the time order, the three
+best-known works with their `WORK:` lines, the honour, the biggest wins and the `must` events:
+
+1. the opening: the subject's face, with the strongest true fact of this story;
+2. who the subject is, in one sentence no other video of them used;
+3. the story of the angle, in the order that tells it best, its strongest moment told slowly;
+4. what it says about the subject, or the answer to its question;
+5. the closing question, in its own scene.
+
+The research and the event ranking are done for the angle: an event is scored by what it gives this story, and one that gives it nothing
+is left out, however famous it is. A death, a child, an award or a work the story does not touch is not told, and no critic asks for it. One
+the story does touch is told by every rule of this file. A style may replace these parts with its own, as `quotation` does. Everything else of
+this concept holds.
+
 ## Event ranking
 
 - Give every event of the research note a score from 0 to 10 for how interesting it is to a viewer who knows the
@@ -257,7 +274,8 @@ Then, one evening, he did not catch her. The facts are the same, and each one no
 ## Story
 
 - Read the entertainment protocol, `agent-context/base/entertainment-protocol.md`, to its last line before you choose what the video
-  tells. When the subject has other videos, made or planned, read its `video-plan.md` too, and tell this video's angle alone.
+  tells. When the subject has other videos, made or planned, read its `video-plan.md` too, and tell this video's angle alone, by the parts
+  of "A video of one angle". What this part says below of the eight parts, the works, the years and the `agenda` then does not hold.
 - There is no separate content step: you read the ranked events, the research note, the usable media and the gap list
   yourself and write the story from them. Give the story: where and when it started, the turning point and how it happened, how the person grew
   (character, habits, a failure and what came next), and the most surprising facts. Every fact is from the note.
@@ -1124,7 +1142,9 @@ which of the eight it serves, and the event of the note it comes from. It reorde
 action from the note, and takes out what bores. It keeps every rule of the script: the length, every fact as the note holds it, no
 teaser and no promise of what comes (constitution rule 2), no invented thought, weather or word, and every link the gate passed.
 More words for one moment are paid for with the dullest line. Under `## Improvement 1` it lists what changes for the listener and at which
-second, and fills or cuts every stretch of more than 15 seconds with no change. In `## Improvement 2` and `## Improvement 3` it answers every point of
+second, and fills or cuts every stretch of more than 15 seconds with no change. It also reads the spoken words of the channel's last five
+videos (their samples in `studio/samples/`), writes one line for each on how it opens, turns and closes, and changes this script where it
+does the same ("Make each video a story of its own" of the entertainment protocol). In `## Improvement 2` and `## Improvement 3` it answers every point of
 the critic: changed, or why the note does not allow it.
 
 **The critic** reads the words once, aloud, as somebody who came home tired and may swipe away at any second. It writes the
@@ -1171,7 +1191,8 @@ in the gentlest true story (the Royal Television Society on factual television).
   scene's first and last sentence. It refuses as `major` a story of someone saving or helping others that does not say
   who was in danger, from whom, what the person did and what came of it, and a death the script leaves after one sentence:
   it looks in the note for what the death did to the subject and for the subject's own words on it, and names them in the fix.
-  Where the "Scriptwriter" part asks for `WORK:` lines (not in the style `quotation`, which tells the story of one saying), it
+  Where the "Scriptwriter" part asks for `WORK:` lines (not in the style `quotation`, which tells the story of one saying, nor in a video
+  of one angle), it
   refuses as `major` a script with fewer than three of them, or with a part of one that is empty, is not
   in the spoken words, or does not do its job: it reads only the spoken words and says in its own words what each work is
   about, what the person did in it and one detail of it. A work it cannot tell this of is only named.

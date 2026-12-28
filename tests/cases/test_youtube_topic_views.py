@@ -47,6 +47,13 @@ def test_a_page_gives_its_shorts_and_its_long_videos():
     ])
 
 
+def test_the_middle_value_is_not_pulled_up_by_one_famous_video():
+    script = _load_script()
+    videos = [script.VideoViews(views=views, length="Short", channel="", title=str(views)) for views in (34_000_000, 900, 500)]
+    harness.check("the middle of three is the second", script.find_middle_views(videos) == 900)
+    harness.check("no video gives 0", script.find_middle_views([]) == 0)
+
+
 def test_a_command_it_does_not_know_prints_its_usage():
     script = _load_script()
     harness.check("an unknown command ends with 2", script.main(["views", "a song"]) == 2)

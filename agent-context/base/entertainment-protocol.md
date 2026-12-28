@@ -6,7 +6,8 @@ research protocol says how you find facts and the picture protocol how a picture
 take from the facts, how each video of one subject gets an angle of its own, and what makes a viewer stay.
 
 The constitution stands above this file. Where a concept or a style says what its opening holds or in which order its parts
-come, that stands too, and this file helps you fill it. How a story is built and told is said in these places, and not again
+come, that stands too, and this file helps you fill it. A concept made for whole lives says which of its parts hold for a video
+of one angle (`concepts/who-is.md`, "A video of one angle"). How a story is built and told is said in these places, and not again
 here. Read each to its last line when you do its work:
 
 | Work | Where |
@@ -29,7 +30,7 @@ here. Read each to its last line when you do its work:
 
 | Door | The angle |
 | --- | --- |
-| One day or one hour, one last time | who wants to get through it, what stands in the way: how does it end? |
+| One day or one hour, one last time | who wants to get through it, what stands in the way: how does it end, or, when the end is famous, how did they do it? |
 | One work | who wants to make it, what nearly stops it: how did it come to be? |
 | One bond | two people, what each needs from the other: what did it cost them? |
 | One decision, one failure | what could be won and lost: why did they choose so, and what came of it? |
@@ -56,13 +57,14 @@ stories.
 A series that looks made from a template can cost the channel its income. YouTube pays for no "content that looks like it's made with a
 template, or that may feel repetitive to viewers after watching several videos in a row", names "a highly similar storyline template
 across multiple videos" and "AI-generated content made with generic or unoriginal templates", and allows a series in which "each video
-has a distinct storyline, focus, or concept". So, before a script goes to the voice:
+has a distinct storyline, focus, or concept". So:
 
-- Lay it beside the last five scripts of the channel. Where two open, turn or close the same way, change the new one: another way in
-  (a moment, a thing, a sentence somebody said, a number, a false belief), another order, another kind of closing question.
-- Lay its opening picture and its design beside theirs in the same way.
-- Say what this video adds of its own: a link between two facts nobody makes, a reading with its reason, a measurement, a question
-  answered from the sources. A video that only retells a page is not made.
+- **When you write the story**, write into it what this video adds of its own: a link between two facts nobody makes, a reading with its
+  reason, a measurement, a question answered from the sources. A video that only retells a page is not made. Choose its design and its
+  opening picture beside those of the subject's other videos, so that none looks like the one before.
+- **When you improve the script** ("Script entertainment", `## Improvement 1`), lay it beside the words of the channel's last five videos.
+  Where two open, turn or close the same way, change the new one: another way in (a moment, a thing, a sentence somebody said, a number, a
+  false belief), another order, another kind of closing question.
 
 The whole life from birth to death is told in one video of each length. When such a video is finished already, every new one is narrow:
 the smaller the piece of the life, the closer the viewer comes to the person.
@@ -72,7 +74,8 @@ the smaller the piece of the life, the closer the viewer comes to the person.
 1. Write for each angle its two best sources. When the best is a book, an interview or a letter of somebody who was there, tell it as
    theirs ("his assistant remembered"). What only gossip pages tell is not told, or it is the subject of a false belief video.
 2. Mark an angle that touches an illness, a death, sex, a crime or a living private person. It needs a source close to the event, says
-   nothing about what somebody felt that no source holds, and has a calm title that names its real topic without the loud detail.
+   nothing about what somebody felt that no source holds, and has a calm title that names its real topic without the loud detail. Of a
+   living private person you tell only what they made public themselves or what a court recorded.
 3. Count the subject's free photos and films by occasion: the whole series shares them (constitution rule 28). Reserve the opening
    picture of each video first. Then write where its other pictures come from: real places, objects and documents, people beside the
    subject, crowds and rooms of that year, drawings. Give the scarce photos to the angles that cannot do without the face.
@@ -82,12 +85,13 @@ the smaller the piece of the life, the closer the viewer comes to the person.
 
 ## 4. Measure what people want to see, and read the numbers with care
 
-1. Run `.venv/bin/python scripts/youtube_topic_views.py search "<wording>" ...` with at least ten wordings for the subject, then one for
-   each angle. It prints the views of the Shorts and the long videos YouTube shows.
-2. Group the results by the story they tell. A story is **wanted** when at least two channels told it in words of their own and reached more
-   than 100,000 views, or ten times what most results of that search have.
-3. Set aside a video that lives from a clip we cannot show (the subject's own performance or interview): it measures the clip. When
-   nothing else is left, write `unknown`, never 0.
+1. Run `.venv/bin/python scripts/youtube_topic_views.py search "<wording>" ...` with ten wordings for the subject. It prints the views of the
+   Shorts and the long videos YouTube shows, and the middle value of each group. The middle value of all Shorts together is the subject's
+   **usual views**; take the long videos apart in the same way. Then search each angle with a wording of its own.
+2. Read the titles and keep only the videos that tell the angle's story in words of their own. Set aside a performance, an interview clip,
+   a cover, a parody, a scene of a film, and a video about something else: they measure the clip or another thing.
+3. Write the views of the best two that are left beside the angle. A story is **wanted** when both have more than three times the subject's
+   usual views. When none is left, write `unknown`.
 4. A search shows the winners and hides the many that failed with the same story, and a Short's public views count every start, also of
    people who swiped on at once. Take the numbers as a sign of interest, never as a promise, and never copy a video for them.
 
@@ -95,20 +99,20 @@ the smaller the piece of the life, the closer the viewer comes to the person.
 
 Give each angle points for each line, with a few words of reason:
 
-| | 0 | 1 or 2 | 3 |
-| --- | --- | --- | --- |
-| **Interest** | many results, hardly any views | one channel reached many, or `unknown` (1) | wanted (section 4) |
-| **Pull** | only a fan would ask the question | somebody who knows the name would | somebody who never heard of the subject would |
-| **Turn** | nothing could have gone another way | something surprises | the outcome hung on one moment, or it is the opposite of what one expects |
-| **Feeling or use** | it only informs | one mild feeling | awe, laughter, tension or anger at an injustice, or something the viewer can use or explain to others |
-| **Pictures** | none of the moment, the place or the things | places and things, few faces | the moment itself |
-| **Newness** | everybody tells it the same way | one detail the others leave out | a story or an answer the others do not have |
+| | 0 | 1 | 2 | 3 |
+| --- | --- | --- | --- | --- |
+| **Interest** | the best is under the usual views | `unknown`, or the best is about the usual | one is far above the usual | wanted (section 4) |
+| **Pull** | only a fan asks the question | somebody who likes the subject does | somebody who knows only the name does | somebody who never heard of the subject does |
+| **Turn or surprise** | everything goes as expected | one small surprise | one thing nobody expects | the outcome hung on one moment, or it is the opposite of what one expects |
+| **Feeling or use** | it only informs | one mild feeling, or only sad | a strong feeling, or a clear answer | a strong feeling or answer the viewer will want to tell somebody |
+| **Pictures** | none | places and things alone | things and places, and the subject near that time | the moment itself |
+| **Newness** | everybody tells it the same way | one detail the others leave out | a side the others leave out | an answer or a link the others do not have |
 
-Add them up. An angle with 0 in Pull goes to the end. One with 0 in Pictures waits (section 3). Between equal sums, the higher Turn goes
-first. A story that is only sad gets at most 1 for feeling: tell what somebody did in it, and it may get more.
+Add them up. An angle with 0 in Pull goes to the end. One with 0 in Pictures waits (section 3). Between equal sums, the higher Pull goes
+first. A sad story gets more than 1 for feeling when it tells what somebody did in it.
 
-Decide the length with it: an angle with one turn is a Short, one with three turns or more, each with its own question, can carry a long
-video.
+Decide the length by the questions the angle holds, each with an answer of its own: one or two are a Short, four or more can carry a long
+video, and three are a Short unless the owner wants it long.
 
 ## 6. Order the videos
 
@@ -120,8 +124,8 @@ video.
 
 ## 7. Keep one plan that says what is used up
 
-Keep one file for the subject beside its research, `video-plan.md`, a table with one row for each angle: number, state (`planned`, `waits
-for ...`, `made`), door, the angle, the strongest moment, the points, the length, the date it is tied to, and, once the script is done, the facts and
+Keep one file for the subject, `video-plan.md`, in the folder that holds all its research (your project's rules name it), so it is saved and
+shared with it. It is a table with one row for each angle: number, state (`planned`, `waits for ...`, `made`), door, the angle, the strongest moment, the points, the length, the date it is tied to, and, once the script is done, the facts and
 quotes it tells, its pictures by file name, its first sentence, the sentence that says who the subject is, its closing question, and its
 numbers.
 
@@ -146,8 +150,8 @@ numbers.
 ## 9. Leave no dead stretch
 
 Something changes for the listener at least every 15 seconds: a fact that turns the matter, a person who comes in, a place, a price, a
-word somebody said. "Script entertainment" says where these changes are written down. Fewer people see the end than the start, so a strong detail that can stand earlier without breaking the
-order stands earlier.
+word somebody said. "Script entertainment" says where these changes are written down. Fewer people see the end than the start, so a strong
+detail that can stand earlier without breaking the order stands earlier.
 
 A long video holds a question and a small peak of its own in each chapter. The question of the next chapter comes up before this one
 closes. One of its strongest moments stands in the first third.
