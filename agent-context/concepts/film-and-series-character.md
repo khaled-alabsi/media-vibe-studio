@@ -95,6 +95,11 @@ own build (a ringed planet and our own ship; a ring of stone over a desert at ni
 symbols or lettering, and a thing the series is known by is recognised in it at a glance ("Design"). A new series gets
 its own picture in `scripts/series-intros/intros.html`.
 
+Before you build anything of a new intro, search for the real thing the series is known by: a free 3D model, first under CC0, and a free photo
+of the filming model or prop in a museum. Write into the project's `flow/copyright-review.md` where you searched, what you found with its
+licence, and the level the copyright review gives each way of showing it (as it is, cut out, moving). A way that passes takes the place of our
+own build. Only when none passes, build our own.
+
 The bar for every series' intro is what the owner accepted for Star Trek: a flight or a journey; one detailed thing of
 that world with real surfaces, large in the frame; a real photo or a 3D model behind it; the name in solid metal; 3
 seconds. Once a series' intro is accepted it is fixed: its style names the clip, and every video of the style opens on
