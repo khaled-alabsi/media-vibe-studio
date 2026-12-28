@@ -103,6 +103,8 @@ def test_one_video_of_two_searches_is_counted_once_defect():
     for kind in ("Shorts", "long videos"):
         is_counted_once = any(line.startswith(f"all together: 1 {kind}, middle value 900 views") for line in lines)
         harness.check(f"the {kind} found twice are one video with its highest number", is_counted_once)
+    is_link_printed = any("https://youtu.be/long-1" in line and line.endswith("A story") for line in lines)
+    harness.check("a video is printed with its link", is_link_printed)
 
 
 def test_one_failed_search_keeps_the_views_of_the_others_defect():

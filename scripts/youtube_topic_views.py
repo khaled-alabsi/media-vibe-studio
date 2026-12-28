@@ -194,7 +194,8 @@ def main(arguments: list[str]) -> int:
             print(f"\n{name}: {len(found)} {kind}, middle value {find_middle_views(found):,} views; "
                   f"{len(stories)} stories by title, middle value {find_middle_views(stories):,} views")
             for video in found[:ROWS_PER_KIND]:
-                print(f"{video.views:>13,}  {video.length:>8}  {video.channel[:28]:<28}  {video.title}")
+                print(f"{video.views:>13,}  {video.length:>8}  {video.channel[:28]:<28}  "
+                      f"{f'https://youtu.be/{video.video_id}' if video.video_id else '':<28}  {video.title}")
 
     for line in failure_lines:
         print(f"\n{line}")

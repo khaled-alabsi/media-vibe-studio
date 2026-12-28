@@ -49,6 +49,13 @@ does with her throat what opera singers cannot. How does it work?"
 When an angle fits two doors, it belongs to the one whose question the video answers. A fact with no question becomes a part of another
 video.
 
+Decide the length of each angle now. Write down the smaller questions whose answers its one question needs: one or two make a Short, four or
+more can carry a long video, and three make a Short unless the owner wants it long.
+
+**Work in two passes, so that a long list costs little.** First give every angle its line, its door, its length, one source, its views
+(section 4) and the points for Interest, Pull, Turn and Feeling (section 5). Then only the twenty with the most points get section 3 and the
+points for Pictures and Newness. Do the next twenty when fewer than five of these are left to make. The whole list stays in the plan.
+
 ## 2. Make each video a story of its own, never a copy of the last with other names
 
 Merge two angles only when they have the same question, the same strongest moment, or most of their facts in common. Compare them by
@@ -73,45 +80,41 @@ the smaller the piece of the life, the closer the viewer comes to the person.
 
 ## 3. Check what the sources and the pictures can carry
 
-1. Write for each angle three to five key facts, its strongest moment and its two best sources. When the best is a book, an interview or a letter of somebody who was there, tell it as
-   theirs ("his assistant remembered"). What only gossip pages tell is not told, or it is the subject of a false belief video.
+1. Write for each of the twenty angles three to five key facts, its strongest moment and its two best sources. When the best is a book, an
+   interview or a letter of somebody who was there, tell it as theirs ("his assistant remembered"). What only gossip pages tell is not told, or it is the subject of a false belief video.
 2. Mark an angle that touches an illness, a death, sex, a crime or a living private person. It needs a source close to the event, says
    nothing about what somebody felt that no source holds, and has a calm title that names its real topic without the loud detail. Of a
    living private person you tell only what they made public themselves or what a court recorded.
-3. Count the subject's free photos and films by occasion: the whole series shares them (constitution rule 28). Once the list
-   is ranked (section 5), reserve two pictures with the subject's face for each video, one for the opening and one for the closing
-   question, the first in the ranking first. When they run out, search for more; the angles left without wait. Write where a video's other
-   pictures come from: real places, objects and documents, people beside the
-   subject, crowds and rooms of that year, drawings. Give the scarce photos to the angles that cannot do without the face.
-4. An angle that must be heard or seen to work (a voice, a performance under copyright) needs words, a measurement or a free recording
-   that carry it.
+3. Count the subject's free photos and films by occasion: the whole series shares them (constitution rule 28). Write where a video's
+   pictures come from: the subject, real places, objects and documents, people beside the subject, crowds and rooms of that year, drawings.
+4. An angle that must be heard or seen to work (a voice, a performance under copyright) needs words or a measurement that carry it, or a clip
+   that passes constitution rule 29. A free licence on a recording does not free the song in it.
 5. An angle whose pictures or sources are missing waits, marked with what it needs, and so does one whose length has no style yet. It is
-   not deleted.
+   not deleted. Tell the owner once which angles wait for a style, and for which one.
 
 ## 4. Measure what people want to see, and read the numbers with care
 
-1. Run `.venv/bin/python scripts/youtube_topic_views.py search "<wording>" ...` with ten wordings for the subject. It prints the views of the
-   Shorts and the long videos YouTube shows, and for each group the middle value of the stories, with songs, concerts and interviews left
-   out by their titles. The middle value of the stories under "all together" is the subject's **usual views**, one number for Shorts and
-   one for long videos. Read the titles: change a wording that brings another subject (a queen bee for the band Queen). Write both numbers
-   and the date at the top of the plan. Then search each angle with a wording of its own.
+1. Run `.venv/bin/python scripts/youtube_topic_views.py search "<wording>" ...` with a wording for each angle, about thirty in one command. It
+   prints the views, the title and the link of the Shorts and the long videos YouTube shows. Change a wording that brings another subject
+   (a queen bee for the band Queen).
 2. Read the titles and keep only the videos that tell the angle's story in words of their own. Set aside a performance, an interview clip,
    a cover, a parody, a scene of a film, and a video about something else: they measure the clip or another thing.
-3. Write the views of the best two that are left beside the angle, of the length the angle has (section 5). A story is **wanted** when both
-   have more than three times the usual views of that length. When none is left, write `unknown`.
+3. Write the views and links of the best two that are left beside the angle, of the length the angle has, and the date. When none is left,
+   write `unknown`.
 4. A search shows the winners and hides the many that failed with the same story, and a Short's public views count every start, also of
    people who swiped on at once. Take the numbers as a sign of interest, never as a promise, and never copy a video for them.
 
 ## 5. Rank the list
 
-Decide the length first, by the questions the angle holds, each with an answer of its own: one or two are a Short, four or more can carry
-a long video, and three are a Short unless the owner wants it long.
+For Interest, compare the angles with each other, Shorts and long videos apart: order those that have views by their second best video, since
+one video alone can be luck, and divide the row into four equal parts. An angle that only one video tells stands one part lower than that
+video would put it.
 
-Then give each angle points for each line, with a few words of reason:
+Give each angle points for each line, with a few words of reason:
 
 | | 0 | 1 | 2 | 3 |
 | --- | --- | --- | --- | --- |
-| **Interest** | the best is under the usual views | `unknown`, or the best has one to three times the usual views | only the best has more than three times the usual views | wanted (section 4) |
+| **Interest** | the last part | the third part, or `unknown` | the second part | the first part |
 | **Pull** | only a fan asks the question | somebody who likes the subject does | somebody who knows only the name does | say the angle without any name: a stranger still asks the question |
 | **Turn or surprise** | everything goes as expected | one small surprise | one thing nobody expects, and the outcome would have been the same without it | one unexpected moment decided the outcome, or the answer is the opposite of what one expects |
 | **Feeling or use** | it only informs | one mild feeling, or only sad | a strong feeling, or a clear answer | a strong feeling or answer the viewer will want to tell somebody |
@@ -119,8 +122,14 @@ Then give each angle points for each line, with a few words of reason:
 | **Newness** | everybody tells it the same way | one detail the others leave out | a side the others leave out | an answer or a link the others do not have |
 
 Add them up. An angle with 0 in Pull goes to the end. One with 0 in Pictures waits (section 3). Between equal sums, the higher Pull goes
-first. A sad story gets 2 or 3 for feeling when it tells what somebody did in it. For Newness, watch the best two videos of section 4 or read
-their words: their titles do not say what they tell. When section 4 left none, give 1 and write `unknown`.
+first. A sad story gets 2 or 3 for feeling when it tells what somebody did in it. For Newness, watch the best two videos of
+section 4 or read the transcript YouTube shows under them: their titles do not say what they tell. A story nobody tells there gets 3 when
+the sources carry it.
+
+Once the twenty are ranked, reserve two pictures with the subject's face for each video, one for the opening and one for the closing question,
+the first in the ranking first. For a band, take the face of the member the story is about, or the whole band. When the pictures run out,
+search for more; the angles left without wait.
+
 ## 6. Order the videos
 
 - A date the public remembers (a birthday, the day of a famous concert, a film's release) comes first: put its video on that date.
@@ -128,7 +137,8 @@ their words: their titles do not say what they tell. When section 4 left none, g
 - Each video is whole for somebody who sees only that one.
 - Lead the viewer to the subject's next video. A link in a Short's description cannot be clicked: set the video nearest in story, the long
   one above all, as the Short's "Related video" in YouTube Studio, by hand, or ask the owner of the channel to when you cannot open it.
-  In a long video, link the nearest one in the description and on the end screen. For a film or series the links in the description come from
+  In a long video, link the nearest one in the description and on the end screen, which covers its last 5 to 20 seconds: plan the closing scene
+  so long, with a free place beside the face and the words. For a film or series the links in the description come from
   its concept ("The videos of one series belong together"); the related video and the end screen hold for it too.
 - Before you rank or start the next video of the subject, get the numbers of those already public (section 13), and rank the rest again
   where several videos of one door did clearly better or worse.
@@ -136,15 +146,17 @@ their words: their titles do not say what they tell. When section 4 left none, g
 ## 7. Keep one plan that says what is used up
 
 Keep one file for the subject, `video-plan.md`, in the folder that holds all its research (your project's rules name it), so it is saved and
-shared with it. A band and its members, or a series and its characters, share one plan, since they share facts and photos: it lies in the folder of the band or
-the series, and you look there first for a member or a character. It is a table
-with one row for each angle: number, state, door, the angle, the key facts, the strongest moment, the sources, the points, the length, the
-date it is tied to, its title and thumbnail picture, and, once the script is done, the facts and quotes it tells, its pictures by file
-name, its first sentence, the sentence that says who the subject is, its closing question, and its numbers.
+shared with it. A band and its members, or a series and its characters, share one plan, since they share facts and photos: it lies in the
+folder of the band or the series, and you look there first for a member or a character. It holds for each angle:
 
-The state is `planned`, `waits for ...`, `in progress` (who, since when), `paused` (what is made, what stopped it), `made` or
-`uploaded`. Save and share the row as `in progress`
-before you start, so that nobody else makes the same angle.
+- from the first pass: number, state, door, the angle, its length, the source, the best two views with their links, the feeling it should
+  leave in one word, and the points, each of the six apart;
+- from the second pass: the key facts, the strongest moment, the two best sources, the date it is tied to, the title and the thumbnail picture;
+- once the script is done: the facts and quotes it tells, its pictures by file name, its first sentence, the sentence that says who the
+  subject is, its closing question, and later its numbers.
+
+The state is `planned`, `waits for ...`, `in progress` (who, since when), `paused` (what is made, what stopped it), `made` or `uploaded`.
+Save and share the row as `in progress` before you start, so that nobody else makes the same angle.
 
 - Fill it first with the subject's finished videos: read their words and their pictures from their projects or samples.
 - Read it before each new story, and fill in the row when the script is done.
@@ -152,8 +164,8 @@ before you start, so that nobody else makes the same angle.
   thumbnail picture, where the channel's own rules do not name it. The script then tells what these two say.
 - When a long video is uploaded, start YouTube Studio's test of up to three titles and thumbnails, which keeps the one with the most watch
   time, or ask the owner of the channel to.
-- What is used up is the angle, never the person: the same subject comes again with another angle. A fact two videos need belongs to the
-  one whose strongest moment it is.
+- What is used up is the angle, never the person: the same subject comes again with another angle. A strongest moment is
+  told in one video alone. Another video that needs the same fact as background says it in one short sentence, in other words.
 
 # Part 2: keep the viewer watching
 
@@ -181,9 +193,13 @@ told and not settled yet, never on a promise of what comes, and the next chapter
 
 ## 10. Say the end at once in a Short, and a famous end in every video
 
-A Short says its result in its first 3 seconds (constitution rule 8), so what holds the viewer is how and why it came to it. In a long video too,
-when most viewers know the end, say it at the start. ❌ Hiding for two minutes that a world-famous singer died. An end they do not know may wait in a
-long video: the listener learns it when the people in the story do.
+A Short says its result in its first 3 seconds, except a `what-if` video (constitution rule 8). In a long video too, when most viewers know
+the end, say it at the start. ❌ Hiding for two minutes that a world-famous singer died. An end they do not know may wait in a long video: the
+listener learns it when the people in the story do.
+
+Where the end is said at once, the question that "Script entertainment" asks for is how or why it came to it, and the outcome it wants held
+back is that of a step on the way: does the bus come in time, does she find the letter? The opening says the fact, and the slow telling later
+adds only the steps the opening did not say.
 
 ## 11. Leave the viewer with something to pass on
 
@@ -196,8 +212,9 @@ long video: the listener learns it when the people in the story do.
 
 ## 12. Compare what a listener got with what you planned
 
-The critic of "Script entertainment" hears only the words and is never told the plan. Compare its answers with the plan: the question with the angle, the line with the planned strongest moment, the feeling with the one the angle was ranked for,
-and every fact with the rows of `video-plan.md`. Mend in the story what differs. Write each sentence that fits anybody anew or take it out,
+The critic of "Script entertainment" hears only the words and is never told the plan. Compare its answers with the plan: the
+question with the angle, the line it would tell a friend with the planned strongest moment, the feeling with the one in the plan, and every
+fact with the rows of `video-plan.md`. Mend in the story what differs. Write each sentence that fits anybody anew or take it out,
 unless it only leads on to the next.
 
 # Part 3: learn from each video
@@ -231,9 +248,9 @@ accepted.
   of. Golman and Loewenstein, https://www.cmu.edu/dietrich/sds/docs/golman/golman_loewenstein_curiosity.pdf.
 - **A narrow piece of a life** (section 2), one teacher's advice on written portraits: "the smaller the narrative scope of the profile, the
   more focused our 'viewing' of the subject is", https://oer.pressbooks.pub/narrativejournalism/chapter/chapter-5-character/.
-- **Links, related videos and tests** (sections 6 and 13): https://support.google.com/youtube/answer/13748639,
+- **Links, related videos, end screens and tests** (sections 6 and 7): https://support.google.com/youtube/answer/6388789, https://support.google.com/youtube/answer/13748639,
   https://support.google.com/youtube/answer/14075157 and https://support.google.com/youtube/answer/16391400.
-- **Our own choices, not measured yet**: the doors of section 1, one whole life for each length (section 2), the limits of section 4, the
-  points and the lengths of section 5, the order of section 6, the 15 seconds and the chapters of section 9, a famous end said at once
+- **Our own choices, not measured yet**: the doors of section 1, the lengths and the twenty of section 1, one whole life for each length
+  (section 2), the points of section 5, the order of section 6, the week and the three videos of section 13, the 15 seconds and the chapters of section 9, a famous end said at once
   (studies on known endings disagree, https://en.wikipedia.org/wiki/Spoiler_(media)), and in section 11 where to look for awe and what does
   not fit together in a person. Section 13 corrects them.
