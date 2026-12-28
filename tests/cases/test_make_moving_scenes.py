@@ -61,11 +61,13 @@ def test_the_model_that_reads_a_clip_is_made_known_with_the_weights_on_the_disk(
 
 def _run_with_a_program(words: str,
                         makes_clip: bool = False,
+                        step_count: int = 0,
                         **changed_settings) -> tuple[bool, str, str]:
-    """Let run_wangp start a program that says the words and then never ends by itself, unless it makes its clip.
-    Give me whether the film is there, what was printed, and the program's log."""
+    """Let run_wangp start a program that says its steps, a fifth of a second each, then the words, and then never ends by itself, unless it
+    makes its clip. Give me whether the film is there, what was printed, and the program's log."""
 
-    program = (f"import pathlib, sys, time\nprint({words!r}, flush=True)\n"
+    program = (f"import pathlib, sys, time\nfor step in range({step_count}):\n    print('step', step, flush=True)\n    time.sleep(0.2)\n"
+               f"print({words!r}, flush=True)\n"
                f"if {makes_clip}:\n    folder = pathlib.Path(sys.argv[-1]); folder.mkdir(); (folder / 'clip.mp4').write_bytes(b'film')\n"
                "else:\n    time.sleep(60)\n")
     real_popen, spoken_words = subprocess.Popen, io.StringIO()
@@ -89,7 +91,7 @@ def _run_with_a_program(words: str,
 def test_a_film_program_that_stands_still_is_stopped_and_shows_its_last_words_defect():
     # Defect: with one add-on the program stood still, the card idle, for as long as nobody looked, and its words were lost.
     # Fix: a film gets a time limit, and the program's words stand in <id>-log.txt while it runs.
-    is_made, spoken_words, log_text = _run_with_a_program(words="Loading the add-on", FILM_TIME_LIMIT=1)
+    is_made, spoken_words, log_text = _run_with_a_program(words="Loading the add-on", SILENCE_LIMIT=1)
     harness.check("the film is not there", is_made is False)
     harness.check("the log holds its words", log_text == "Loading the add-on\n")
     harness.check("its last words are shown", "Loading the add-on" in spoken_words)
@@ -100,12 +102,19 @@ def test_a_film_program_that_says_it_failed_and_never_ends_is_stopped_at_once_de
     # Defect: the card's memory ran short, the program wrote "Queue completed: 0/1 tasks" after 26 s and then stood there for its 30 minutes.
     # Fix: that line ends the program, and the scene counts as failed.
     started = time.time()
-    is_made, spoken_words, _ = _run_with_a_program(words="CUDA error: out of memory\nQueue completed: 0/1 tasks in 26.2s", FILM_TIME_LIMIT=50)
+    is_made, spoken_words, _ = _run_with_a_program(words="CUDA error: out of memory\nQueue completed: 0/1 tasks in 26.2s", SILENCE_LIMIT=50)
     harness.check("the film is not there", is_made is False)
     harness.check("it did not wait for the time limit", time.time() - started < 20)
     harness.check("the cause is shown", "out of memory" in spoken_words and "STOOD STILL" not in spoken_words, spoken_words)
 
 
+def test_a_slow_film_program_that_still_says_its_steps_is_left_alone_defect():
+    # Defect: a scene that copies a clip's movement takes about 30 minutes, and the program was stopped after 30 though it went on step by step.
+    # Fix: only a program that says nothing new for a time is stopped, however long its film takes.
+    is_made, spoken_words, _ = _run_with_a_program(words="Queue completed: 1/1 tasks in 1800.0s", makes_clip=True, step_count=8, SILENCE_LIMIT=1)
+    harness.check("the film is there", is_made is True, spoken_words)
+
+
 def test_a_film_program_that_ends_well_gives_its_film():
-    is_made, spoken_words, _ = _run_with_a_program(words="Queue completed: 1/1 tasks in 420.0s", makes_clip=True, FILM_TIME_LIMIT=50)
+    is_made, spoken_words, _ = _run_with_a_program(words="Queue completed: 1/1 tasks in 420.0s", makes_clip=True, SILENCE_LIMIT=50)
     harness.check("the film is there", is_made is True, spoken_words)
