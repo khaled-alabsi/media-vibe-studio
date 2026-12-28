@@ -12,7 +12,8 @@ This style has no template, since each song gets an athlete and a place of its o
 
 ## What the viewer sees
 
-1. **One athlete, the same from the first to the last second.** Each song gets an athlete of its own: women and men, young and old.
+1. **One athlete, the same from the first to the last second.** Each song gets an athlete of its own, a woman or a man from eighteen to
+   about fifty. The films together show a balanced mix: trained, strong people one looks up to, and somebody else in between.
 2. **One place at one time of day,** taken from the words of the song: a night road, an empty arena, a factory hall in a storm.
 3. **Movement on the beat:** a step, a ball or a barbell lands on the kick.
 4. **An equalizer that is a thing of the place:** lamps on the seats, the lines of the lanes, the windows of the city. Never bars laid over
@@ -54,7 +55,10 @@ anybody can make them again. Copy the list of a finished film and change it.
 
 1. Take the place, the hour and the story from the words of the song. Four turns are enough: alone at the start, the pain, the moment where
    it nearly ends, the win.
-2. Choose an athlete no other film has: another age, face, hair, build and clothes. Dress the athlete in what one trains in for this sport and
+2. Choose an athlete no other film has: another age from eighteen to about fifty, another face, hair, build and clothes. Read the athletes of
+   the two films before this one and the two after it first. When a film right beside it has a heavy, a very thin or an untrained person,
+   take a trained, strong one here, whose look alone makes one want to train. When the song tells of somebody older than fifty, show another
+   person of the song: for "Grandma Beat Me" the runner she beat. Dress the athlete in what one trains in for this sport and
    this weather: a running top with shorts or tights and running shoes, a light running jacket in the cold, a boxer's shorts. This holds also
    when the words of the song tell of a job, a journey or a night out. The clothes are plain, with nothing printed on them.
 3. Choose the thing of the place that plays the song: lamps, windows, lines on the ground.
@@ -76,7 +80,12 @@ somebody who reads only the words about the clothes can name the sport.
 3. Save it as `hero.png` in the list's `ref_dir`. Every other picture of the athlete gets it as `ref`, and its words begin with
    "The woman in <Picture 1> is <Subject 1>".
 
-**Go on when** the portrait resembles no known person, shows sport clothes, and shows no letters, no brand mark and no jewellery.
+4. Lay the portrait beside the `hero.png` of the two films before it and the two after it. Draw another athlete when the person looks younger
+   than eighteen or much older than fifty, when a heavy, a very thin or an untrained person stands in two films in a row, or when three
+   films in a row show people of the same age.
+
+**Go on when** the portrait resembles no known person, shows sport clothes, shows no letters, no brand mark and no jewellery, and passes
+point 4.
 
 ## Key pictures
 
