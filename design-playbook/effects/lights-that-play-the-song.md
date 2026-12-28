@@ -131,6 +131,8 @@ aisle: {place: "aisle-dark", lit: "aisle-lights", seats: [0, 1, 1], depth: [0.85
   its own strip of it. Draw the place in clear air. For many small fires in a blue night, write
   `"fires_out": {"hill-dark": "hill-lights"}` into `pack`, which makes the dark picture from the lit one by taking out the
   fires alone.
+- **Fires seen from far off are too dim to play a song:** write `"fires_glow": {"hill-lights": 0.8}` into `pack`. Each
+  fire gets a larger flame and lights the ground round it.
 - **The tall video shows an empty floor:** it holds only the middle third of a wide photo. Point the camera at one row of
   lights, at about 0.21 or 0.79 of the width.
 - **Northern lights that look like a city skyline:** the wall's hard columns are right for windows, not for a sky. Give the

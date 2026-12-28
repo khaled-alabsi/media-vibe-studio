@@ -64,6 +64,17 @@ def test_a_place_with_its_fires_out_differs_from_the_lit_one_in_the_fires_alone_
     harness.check("the sky is the same", (dark[:80] == INDIGO_NIGHT).all(), str(dark[40, 40]))
 
 
+def test_small_fires_get_a_larger_flame_and_light_the_ground_round_them():
+    lit = np.full(shape=(400, 800, 3), fill_value=INDIGO_NIGHT, dtype=np.uint8)
+    lit[160:] = (14, 16, 22)
+    lit[300:302, 400:402] = (200, 90, 30)
+    glowing = pack_sport_pictures.make_fires_glow(lit=lit, strength=1.0).astype(int)
+    harness.check("the flame is brighter", glowing[300, 400].sum() > 320, str(glowing[300, 400]))
+    harness.check("the flame is larger", glowing[300, 403, 0] > 60, str(glowing[300, 403]))
+    harness.check("the ground beside it is warm", glowing[300, 412, 0] > 16, str(glowing[300, 412]))
+    harness.check("the ground far from it stays", np.abs(glowing[380, 700] - (14, 16, 22)).max() <= 1, str(glowing[380, 700]))
+
+
 def test_two_photos_with_nothing_in_common_are_refused():
     is_refused = False
     try:

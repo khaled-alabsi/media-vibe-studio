@@ -12,6 +12,8 @@ differ in colour: a film shows parts of both beside each other.
 photo keeps lamps or reflections burning, or adds things the lit one does not have.
 `fires_out`, such as {"hill-dark": "hill-lights"}, takes the fires alone out of the lit photo and leaves every other pixel. Use it for many small fires in a cold
 blue night: smoke or sky that differs between the two photos shows as upright strips when the fires play the song.
+`fires_glow`, such as {"hill-lights": 1.0}, makes each small fire of the lit photo larger and brighter and lays its light on the ground. Use it when the fires are
+seen from so far that they are points: 1.0 is the strength tried, 0 changes nothing.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>.webp     a place whole, an athlete cut out and cropped to the body
   kit/<effect>-pictures.js      where each cut-out lies in its picture: left, bottom, width and height in shares of it
@@ -162,6 +164,21 @@ def put_fires_out(lit: np.ndarray) -> np.ndarray:
     return dark.round().clip(0, 255).astype(np.uint8)
 
 
+def make_fires_glow(lit: np.ndarray,
+                    strength: float) -> np.ndarray:
+    """Give me the same photo with every small fire larger and brighter, and its light on the ground round it."""
+
+    unit = lit.shape[1] / FIRE_HALO                                                              # the glow's reach, so a large and a small copy look alike
+    fire = np.clip(lit.astype(np.float32) - put_fires_out(lit=lit), 0, None)
+    wide = 2 * max(1, round(unit / 3)) + 1
+    flame = cv2.GaussianBlur(src=cv2.dilate(src=fire, kernel=cv2.getStructuringElement(shape=cv2.MORPH_ELLIPSE, ksize=(wide, wide))), ksize=(0, 0), sigmaX=unit / 4)
+    halo = cv2.GaussianBlur(src=flame, ksize=(0, 0), sigmaX=unit * 1.2)
+    ground = cv2.GaussianBlur(src=flame, ksize=(0, 0), sigmaX=unit * 5)
+    light = flame * 1.4 + halo * 1.6 + ground * 2.0                                              # tried on the hill of One More Stupid Hill
+
+    return (lit + light * strength).round().clip(0, 255).astype(np.uint8)
+
+
 def enlarge_pictures(server: str,
                      folder: Path,
                      id_list: list[str]) -> None:
@@ -189,6 +206,8 @@ def pack_pictures(server: str,
             picture = Image.fromarray(switch_lamps_off(lit=np.array(picture)))
         if picture_id in pack.get("fires_out", {}):
             picture = Image.fromarray(put_fires_out(lit=np.array(picture)))
+        if picture_id in pack.get("fires_glow", {}):
+            picture = Image.fromarray(make_fires_glow(lit=np.array(picture), strength=pack["fires_glow"][picture_id]))
         if picture_id in pack.get("same_night", {}):
             lit = _load_picture(folder=folder, picture_id=pack["same_night"][picture_id]).resize(size=picture.size, resample=Image.LANCZOS)
             picture = Image.fromarray(match_night(dark=np.array(picture), lit=np.array(lit)))
