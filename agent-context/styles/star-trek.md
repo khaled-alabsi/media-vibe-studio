@@ -37,7 +37,8 @@ Start a video from `agent-context/styles/examples/star-trek/template/project.jso
 Every video of this style, and every part of a character, opens on one fixed clip, which the owner accepted:
 `agent-context/styles/examples/star-trek/template/media/series-intro.mp4`. Copy it into the video's media as it is,
 never render another, and take its credits from `agent-context/styles/examples/star-trek/README.md`. It shows a space jump: the
-stars become long lines, a flash, and the Enterprise and Saturn come out of it together, then the name in solid metal.
+stars become long lines, a flash, Saturn comes out of it and stands still, then the Enterprise jumps in with a flash of its own and stops
+in front of it, then the name in solid metal.
 
 The ship is the series' real filming model, cut out of a free museum photo (`scripts/series-intros/ship_photo.py`). This is the owner's
 decision, knowing the risk: the copyright review rates the cut-out in motion `MODERATE`, above what passes, and it is used on his word.
