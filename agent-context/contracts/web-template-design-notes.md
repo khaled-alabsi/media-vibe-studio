@@ -45,6 +45,12 @@
 - Never write where or when the words were said here: the next page says it, at the sentence that names it.
 - Use it for the opening, and once more at the end with `still` true: the same `src`, `words`, `title` and `marked_words`, one animation with `words` "", `seconds` 5 (7 for 80 characters or more) and `mark` at 0.
 
+## `braille_note`
+
+- The scene's first animation needs an event: `look` when nothing happens yet.
+- Keep `lamp` for a second scene that starts `risen`, late in the video.
+- Tell in words who may not speak to whom before the dots come up.
+
 ## `brush_photo`
 
 - Use this when the voice says more than the photo shows and you would otherwise hold one still for many seconds: put a mark on each thing the words point at, so something is drawn in the photo about every 3 to 4 seconds. Never mark for the sake of it: a mark that points at nothing the voice says is noise.

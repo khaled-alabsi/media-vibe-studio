@@ -1,0 +1,65 @@
+{
+  "template": "braille_note",
+  "hint": "A sheet beside a newspaper looks empty, until the light sinks and a note in braille comes up on it",
+  "use_for": "a moment that sets what everybody could read against what was meant for one person alone, in the braille look. On an oak table lies a real old newspaper, and over its lower edge a white sheet that looks empty; the camera reads the news item, comes down to the blank sheet, and as the light sinks low raised dots come up on it; later one lamp lights the note alone. For a secret message, a forbidden love, words for a blind reader. Tall video only. The note is drawn: say so in the description, and never say that its dots are the message's true text",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["set", "start"],
+    "properties": {
+      "set": {
+        "title": "Which newspaper and note",
+        "type": "string",
+        "enum": ["helen-keller"],
+        "description": "the folder of pictures under `assets/braille-note/`. `helen-keller`: the Lowell Sun of 18 November 1916, and `a little island of joy` in braille. Another story draws its own set with `scripts/braille-note/scene.py`"
+      },
+      "start": {
+        "title": "How the scene begins",
+        "type": "string",
+        "enum": ["day", "risen"],
+        "description": "`day`: daylight, and the sheet looks empty; `risen`: the light is low and the dots stand, for a second scene of the same video"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "look": {
+      "hint": "The camera goes slowly nearer",
+      "targets": "none",
+      "does": "nothing new comes: the camera goes on slowly towards the table. For the scene's first words when nothing happens yet"
+    },
+    "read": {
+      "hint": "The camera reads the news item",
+      "targets": "none",
+      "does": "the camera goes to the news item, which stays in full light while the rest gets darker, in 1.8 seconds. Put it on the word that names the newspapers"
+    },
+    "blank": {
+      "hint": "The camera comes down to the empty sheet",
+      "targets": "none",
+      "does": "the camera leaves the news item and comes down to the white sheet, which looks empty, in 2 seconds. Put it on the word that says somebody could not speak, was sent away or said nothing"
+    },
+    "feel": {
+      "hint": "The light sinks, and the braille comes up",
+      "targets": "none",
+      "does": "the light sinks low across the table and the raised dots come up on the sheet, line after line, in 4.2 seconds. Put it on the word that names the note"
+    },
+    "lamp": {
+      "hint": "One lamp lights the note alone",
+      "targets": "none",
+      "does": "the table goes dark and one warm pool of lamp light stays on the note, in 2.8 seconds. Put it on the word that says what stayed when all was over"
+    }
+  },
+  "design_notes": [
+    "The scene's first animation needs an event: `look` when nothing happens yet.",
+    "Keep `lamp` for a second scene that starts `risen`, late in the video.",
+    "Tell in words who may not speak to whom before the dots come up."
+  ],
+  "example": {
+    "data": {"set": "helen-keller", "start": "day"},
+    "events": [
+      {"animation": 1, "action": "read", "targets": []},
+      {"animation": 2, "action": "blank", "targets": []},
+      {"animation": 3, "action": "feel", "targets": []}
+    ]
+  }
+}

@@ -284,6 +284,29 @@ Actions:
 {"template":"book_quote","header":"Book quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great.","title":"Ada Example","marked_words":["great"]},"animations":[{"animation":1,"events":[{"action":"mark","targets":[]}]}]}
 ```
 
+## `braille_note`
+
+Use for: a moment that sets what everybody could read against what was meant for one person alone, in the braille look. On an oak table lies a real old newspaper, and over its lower edge a white sheet that looks empty; the camera reads the news item, comes down to the blank sheet, and as the light sinks low raised dots come up on it; later one lamp lights the note alone. For a secret message, a forbidden love, words for a blind reader. Tall video only. The note is drawn: say so in the description, and never say that its dots are the message's true text.
+
+`web_data` shape:
+
+```json
+{"required":["set","start"],"properties":{"set":{"type":"string","enum":["helen-keller"],"description":"the folder of pictures under `assets/braille-note/`. `helen-keller`: the Lowell Sun of 18 November 1916, and `a little island of joy` in braille. Another story draws its own set with `scripts/braille-note/scene.py`"},"start":{"type":"string","enum":["day","risen"],"description":"`day`: daylight, and the sheet looks empty; `risen`: the light is low and the dots stand, for a second scene of the same video"}}}
+```
+
+Ids:
+
+Actions:
+- `look` (targets: none): nothing new comes: the camera goes on slowly towards the table. For the scene's first words when nothing happens yet
+- `read` (targets: none): the camera goes to the news item, which stays in full light while the rest gets darker, in 1.8 seconds. Put it on the word that names the newspapers
+- `blank` (targets: none): the camera leaves the news item and comes down to the white sheet, which looks empty, in 2 seconds. Put it on the word that says somebody could not speak, was sent away or said nothing
+- `feel` (targets: none): the light sinks low across the table and the raised dots come up on the sheet, line after line, in 4.2 seconds. Put it on the word that names the note
+- `lamp` (targets: none): the table goes dark and one warm pool of lamp light stays on the note, in 2.8 seconds. Put it on the word that says what stayed when all was over
+
+```json
+{"template":"braille_note","header":"Braille note","web_data":{"set":"helen-keller","start":"day"},"animations":[{"animation":1,"events":[{"action":"read","targets":[]}]},{"animation":2,"events":[{"action":"blank","targets":[]}]},{"animation":3,"events":[{"action":"feel","targets":[]}]}]}
+```
+
 ## `breakdown`
 
 Use for: one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top, a line runs down to each part, and each part is a card with a name, a short note and up to three small points. Leave the icons out: a video shows none. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only.
