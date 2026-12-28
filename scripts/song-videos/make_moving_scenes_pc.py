@@ -51,7 +51,8 @@ def _build_guided_settings(scene: dict,
                            frames: int) -> dict:
     """Give me WanGP's settings for a scene in which the person of the picture does what the person of the guide clip does."""
 
-    return {"model_type": GUIDED_MODEL, "prompt": scene["prompt"], "resolution": scene.get("size", DEFAULT_SIZE), "video_length": frames,
+    return {"model_type": GUIDED_MODEL, "prompt": scene["prompt"], "multi_prompts_gen_type": "FG",  # one film, whatever line breaks the words hold
+            "resolution": scene.get("size", DEFAULT_SIZE), "video_length": frames,
             "num_inference_steps": 8, "guidance_scale": 1, "flow_shift": 12, "sample_solver": "euler",  # WanGP's profile "Lightx2v Ref2V 8 Steps v1.1 768p"
             "activated_loras": [GUIDED_FAST_LORA, MOTION_LORA], "loras_multipliers": "1.0 1.0", "config": "gguf_q4_k_m", "seed": scene["seed"],
             "video_prompt_type": "V-UI", "video_guide": str(folder / f"{scene['guide']}.mp4"),          # one reference video and a reference picture

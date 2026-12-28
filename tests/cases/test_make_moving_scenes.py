@@ -43,6 +43,14 @@ def test_a_scene_with_a_guide_lets_its_picture_do_what_the_guide_clip_shows():
     harness.check("its words are left as they are", settings["prompt"] == scene["prompt"])
 
 
+def test_a_guided_scene_with_words_on_many_lines_is_one_film_defect():
+    # Defect: the film program took each block of the words for a film of its own, wanted six films, and refused the scene after 6 s.
+    # Fix: the settings say that the line breaks belong to one text ("FG" in WanGP's own refusal).
+    scene = {**SCENE, "guide": "punches", "prompt": "motion_transfer:\n\nShe punches.\n\nHer coat swings."}
+    settings = make_moving_scenes_pc._build_settings(scene=scene, folder=Path("films"))
+    harness.check("one text, one film", settings.get("multi_prompts_gen_type") == "FG")
+
+
 def test_the_model_that_reads_a_clip_is_made_known_with_the_weights_on_the_disk():
     with tempfile.TemporaryDirectory() as folder_name:
         make_moving_scenes_pc.write_guided_model(model_dir=Path(folder_name))

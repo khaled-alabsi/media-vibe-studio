@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 from support import harness
 
@@ -69,6 +70,48 @@ def test_the_steadiest_of_three_flashing_takes_is_kept():
 def test_lightning_that_is_meant_to_flash_is_filmed_once():
     result = _film_with(light_list=[_make_flash(largest_jump=6.5)], scene_extras={"light_changes": True})
     harness.check("one take", result == ([991], "take 1"))
+
+
+def _film_list(line_list: list[str],
+               failing_list: list[str]) -> tuple[list[str], list[str]]:
+    """Film a list in which the named scenes fail; give back the scenes that were tried and the lines noted as filmed."""
+
+    tried_list = []
+
+    def film_scene(film: str, scene_id: str, card_number: str) -> bool:
+        tried_list.append(scene_id)
+        if len(tried_list) > 20:
+            raise AssertionError("the list never ends")
+
+        return scene_id not in failing_list
+
+    with tempfile.TemporaryDirectory() as folder_name:
+        list_path, filmed_path = Path(folder_name) / "list.txt", Path(folder_name) / "filming" / "filmed.txt"
+        list_path.write_text("\n".join(line_list), encoding="utf-8")
+        with mock.patch.multiple(film_listed_scenes, LIST_PATH=list_path, FILMED_PATH=filmed_path, film_scene=film_scene), \
+                mock.patch.object(sys, "argv", ["film_listed_scenes.py"]):
+            film_listed_scenes.main()
+        filmed_list = filmed_path.read_text(encoding="utf-8").splitlines() if filmed_path.exists() else []
+
+    return tried_list, filmed_list
+
+
+def test_a_failed_scene_is_left_out_and_the_next_one_is_filmed_defect():
+    # Defect: one scene with a wrong setting ended the whole list, and the card stood idle with dozens of scenes waiting.
+    # Fix: a failed scene is left out until the next start, and the list goes on.
+    tried_list, filmed_list = _film_list(line_list=["hill one", "hill two", "hill three"], failing_list=["one"])
+    harness.check("each scene is tried once", tried_list == ["one", "two", "three"], str(tried_list))
+    harness.check("the failed one is not noted as filmed", filmed_list == ["hill two", "hill three"], str(filmed_list))
+
+
+def test_two_failures_in_a_row_end_the_list():
+    tried_list, _ = _film_list(line_list=["hill one", "hill two", "hill three"], failing_list=["one", "two"])
+    harness.check("the third scene is not tried on a PC that films nothing", tried_list == ["one", "two"], str(tried_list))
+
+
+def test_failures_with_a_filmed_scene_between_them_do_not_end_the_list():
+    tried_list, _ = _film_list(line_list=["hill one", "hill two", "hill three", "hill four"], failing_list=["one", "three"])
+    harness.check("all four are tried", tried_list == ["one", "two", "three", "four"], str(tried_list))
 
 
 def test_a_single_bright_frame_is_found_and_a_slow_change_is_not():

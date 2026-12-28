@@ -4,7 +4,8 @@ Usage, from the program folder, in the background: .venv/bin/python -u scripts/s
 It reads internal/works/song-visualizer/scenes-to-film.txt before every scene, so lines can be added, moved or taken out while it runs. A line is
 "<film> <scene>", with a word behind it for a new take ("round-twelve h3-guard again"). What is filmed stands in
 temp/filming/filmed-scenes.txt, so a new start goes on where the last one ended. A scene whose picture is meant to flash (lightning) holds
-"light_changes": true in its film's list. Prints FILMED or FAILED for each line, and LIST ENDED at the end.
+"light_changes": true in its film's list. Prints FILMED or FAILED for each line, and LIST ENDED at the end. A failed scene is left out until the
+next start and the list goes on; two failures in a row end it.
 """
 
 from __future__ import annotations
@@ -25,15 +26,16 @@ LIST_PATH = WORKS_FOLDER / "scenes-to-film.txt"                          # the s
 FILMED_PATH = PROGRAM_FOLDER / "temp" / "filming" / "filmed-scenes.txt"  # the lines of the list that are filmed
 MAX_TAKES = 3                                                            # a take is about 7 minutes; the steadiest of three is kept
 SEED_STEP = 10000                                                        # moves a new take away from the seeds of all other scenes
+MAX_FAILURES_IN_A_ROW = 2                                                # one failure is the scene's; two in a row mean the PC films nothing
 
 
-def _find_next_line() -> str | None:
-    """Give me the first line of the list that is not filmed yet."""
+def _find_next_line(failed_list: list[str]) -> str | None:
+    """Give me the first line of the list that is not filmed yet and did not fail since this program started."""
 
     filmed_list = FILMED_PATH.read_text(encoding="utf-8").splitlines() if FILMED_PATH.exists() else []
     line_list = [line.strip() for line in LIST_PATH.read_text(encoding="utf-8").splitlines()]
 
-    return next((line for line in line_list if line and line not in filmed_list), None)
+    return next((line for line in line_list if line and line not in filmed_list and line not in failed_list), None)
 
 
 def _film_take(film: str,
@@ -83,21 +85,28 @@ def film_scene(film: str,
 
 
 def main() -> None:
-    """Film the list until every line of it is filmed."""
+    """Film the list until every line of it was tried, or until the PC films nothing any more."""
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--card", default="0", help="the PC's card: 0 = RTX 5060 Ti, 1 = RTX 3060")
     card_number = parser.parse_args().card
     FILMED_PATH.parent.mkdir(parents=True, exist_ok=True)
-    while (line := _find_next_line()) is not None:
+    failed_list = []
+    failures_in_a_row = 0
+    while failures_in_a_row < MAX_FAILURES_IN_A_ROW and (line := _find_next_line(failed_list)) is not None:
         film, scene_id = line.split()[:2]
         print(f"{time.strftime('%H:%M')} starts {line}", flush=True)
         is_filmed = film_scene(film=film, scene_id=scene_id, card_number=card_number)
         print(f"{time.strftime('%H:%M')} {'FILMED' if is_filmed else 'FAILED'} {line}", flush=True)
         if not is_filmed:
-            break
+            failed_list.append(line)
+            failures_in_a_row += 1
+            continue
+        failures_in_a_row = 0
         with FILMED_PATH.open("a", encoding="utf-8") as filmed_file:
             filmed_file.write(f"{line}\n")
+    if failed_list:
+        print(f"FAILED AND LEFT OUT: {', '.join(failed_list)}", flush=True)
     print("LIST ENDED", flush=True)
 
 
