@@ -1,0 +1,1108 @@
+{
+ "name": "Mark Twain: how poor I am, Atlas of Everything, German subtitles",
+ "kind": "short",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "openingMeaning": "The opening has no design: a portrait of Mark Twain from the winter after his daughter's death fills the screen, his eyes look past us, and his words stand on the card under his face. A fresh reader of the finished picture saw an old man in a white suit who mourns, felt it as sober and gloomy, and asked: \"What did he lose: money, or someone he loved?\", the question the video answers. The hidden globe comes only at the words that tell of the closet (scene 9).",
+ "language": "en",
+ "style": "whiteboard",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceSpeed": 1.1,
+ "voiceTake": 42,
+ "music": "mark-twain-winter-grief",
+ "thread": "A man who had lost a fortune and paid back every dollar found out that his riches were four people, and lost them one after the other.",
+ "pictures": [
+  {
+   "file": "1909-twain-december-tall.jpg",
+   "credit": "Mark Twain, 20 December 1909: Bain News Service, photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Photographs_of_Mark_Twain. Cut."
+  },
+  {
+   "file": "1909-film.mp4",
+   "credit": "Mark Twain at Stormfield, 1909: from the film \"Mark Twain at Stormfield\", Thomas A. Edison Manufacturing Company, public domain, https://commons.wikimedia.org/wiki/File:Mark_Twain_at_Stormfield_(1909).webm. Shown without sound."
+  },
+  {
+   "file": "1910-chair-tall.jpg",
+   "credit": "Mark Twain in a wicker chair, 1910: Bain News Service, photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Mark_Twain_in_1910. Cut."
+  },
+  {
+   "file": "1894-machine-tall.jpg",
+   "credit": "The Paige typesetting machine, printed in Scientific American, 1901: photographer not named, public domain, https://commons.wikimedia.org/wiki/File:Paige_Compositor.jpg. Cut, the floor below it extended."
+  },
+  {
+   "file": "1894-tesla-tall.jpg",
+   "credit": "Mark Twain in Nikola Tesla's laboratory, 1894: printed in The Century Magazine, April 1895, public domain, https://commons.wikimedia.org/wiki/File:Twain_in_Tesla_Lab.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1895-sarony-tall.jpg",
+   "credit": "Mark Twain, 1895: photo by Napoleon Sarony, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Mark_Twain_Sarony.jpg. Cut."
+  },
+  {
+   "file": "1895-portland-tall.jpg",
+   "credit": "Mark Twain at the station in Portland on his lecture tour, 9 August 1895: photo by James B. Pond, public domain, https://commons.wikimedia.org/wiki/File:Mark_Twain_interview_Portland_Oregon_1895-08-09.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1897-ellis-reel.jpg",
+   "credit": "Mark Twain, London, before August 1897: photo by Alfred Ellis, public domain, https://commons.wikimedia.org/wiki/File:Mark_Twain_-_McClure%27s_Magazine_1893.jpg. Cut."
+  },
+  {
+   "file": "1890-susy-reel.jpg",
+   "credit": "Susy Clemens at Bryn Mawr, 1890 to 1891: photographer not named, public domain, https://commons.wikimedia.org/wiki/File:Susy_Clemens_at_Byrn_Mawr_In_1890-91.png. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1880s-susy-child-reel.jpg",
+   "credit": "Susy Clemens, from the family's porch photo of 1884, printed in \"The Boys' Life of Mark Twain\", 1916: photographer not named, public domain, https://commons.wikimedia.org/wiki/File:The_Boys%27_Life_of_Mark_Twain_024.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1903-step-reel.jpg",
+   "credit": "Mark Twain on a step, 1903: photo by Thomas E. Marr, public domain, https://commons.wikimedia.org/wiki/Category:Mark_Twain_in_1903. Cut."
+  },
+  {
+   "file": "1904-livy-tall.jpg",
+   "credit": "Olivia Langdon Clemens: newspaper picture, photographer not named, public domain, https://commons.wikimedia.org/wiki/File:Olivia_Langdon_Clemens_(profile).jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1900s-clara-tall.jpg",
+   "credit": "Clara Clemens, seated: Bain News Service, photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Clara_Clemens,_seated_LCCN2014683743.jpg. Cut."
+  },
+  {
+   "file": "1909-jean-tall.jpg",
+   "credit": "Jean Clemens, from the group at her sister's wedding, Stormfield, 6 October 1909: photo by Frank J. Sprague, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Clara_Clemens_wedding_party_1909.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1900s-jean-tall.jpg",
+   "credit": "Jean Clemens at eighteen, printed in \"The Boys' Life of Mark Twain\", 1916: photographer not named, public domain, https://commons.wikimedia.org/wiki/File:The_Boys%27_Life_of_Mark_Twain_033.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1916-stormfield-tall.jpg",
+   "credit": "Stormfield, Mark Twain's house in Redding, printed in \"The Boys' Life of Mark Twain\", 1916: photographer not named, public domain, https://commons.wikimedia.org/wiki/File:The_Boys%27_Life_of_Mark_Twain_033.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1907-window-reel.jpg",
+   "credit": "Mark Twain at a window, 1907: photo by Underwood and Underwood, half of a stereo pair, public domain, Library of Congress, LCCN00652751. Cut."
+  },
+  {
+   "file": "1906-bed-reel.jpg",
+   "credit": "Mark Twain in bed, 1906: photo by Underwood and Underwood, public domain, Library of Congress, https://commons.wikimedia.org/wiki/File:Mark_Twain_in_bed_cph.3b11796.jpg. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1908-billiards-reel.jpg",
+   "credit": "Mark Twain at the billiard table: photo by Underwood and Underwood, printed in Physical Culture, July 1908, public domain, https://commons.wikimedia.org/wiki/File:Mark_Twain_-_Jul_1908_PC.jpg. Cut."
+  },
+  {
+   "file": "1907-pipe-reel.jpg",
+   "credit": "Mark Twain with a pipe, 1907: photo by Underwood and Underwood, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Mark_Twain_in_1907. Cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1906-pach-reel.jpg",
+   "credit": "Mark Twain, 1906: photo by Pach Brothers, public domain, https://commons.wikimedia.org/wiki/Category:Mark_Twain_in_1906. Cut."
+  },
+  {
+   "file": "1903-writing-tall.jpg",
+   "credit": "Mark Twain writing on his lap: photo by Thomas E. Marr, public domain, https://commons.wikimedia.org/wiki/File:Mark_Twain_seated.jpg. Cut."
+  },
+  {
+   "file": "1910-seated-tall.jpg",
+   "credit": "Mark Twain, 1910: Bain News Service, photographer not named, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Photographs_of_Mark_Twain. Cut, dust specks of the scan removed."
+  },
+  {
+   "file": "1906-johnston-tall.jpg",
+   "credit": "Mark Twain, about 1906: photo by Frances Benjamin Johnston, public domain, Library of Congress, https://commons.wikimedia.org/wiki/Category:Mark_Twain_in_1906. Cut."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "template": "transcript_quote",
+   "context": "The video's first seconds: a man's words on being poor come in on the card under his face, before anything is said about them.",
+   "turn": "from rich, to poor",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:1910-seated-tall.jpg",
+    "face": {
+     "x": 0.2744,
+     "y": 0.1486,
+     "w": 0.4233,
+     "h": 0.2802
+    },
+    "words": "How poor I am, who was once so rich!"
+   },
+   "animations": [
+    {
+     "words": "\"How poor I am, who was once so rich!\"",
+     "mood": "neutral",
+     "hold": 1.2,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Wie arm bin ich, der einst so reich war!“"
+    }
+   ]
+  },
+  {
+   "id": "s02-who",
+   "title": "Who wrote it",
+   "titleIsDefault": true,
+   "template": "footage_mix",
+   "context": "The words were just heard; now who wrote them, where and when, and that they are not about money.",
+   "turn": "from an unknown voice, to a man who does not speak of money",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "footage": [
+     {
+      "id": "film",
+      "kind": "clip",
+      "src": "resource:1909-film.mp4",
+      "as": "film_strip",
+      "clip_start": 0,
+      "clip_end": 5.9,
+      "speed": 0.8
+     },
+     {
+      "id": "stern",
+      "kind": "photo",
+      "src": "resource:1909-twain-december-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.37
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Mark Twain",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In Connecticut, on Christmas Eve, nineteen oh nine, the writer Mark Twain wrote these words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "How poor I am"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "Am Heiligabend 1909 schrieb der Schriftsteller Mark Twain diese Worte in Connecticut nieder."
+    },
+    {
+     "words": "But it was not money he meant.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stern"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Doch Geld meinte er nicht."
+    }
+   ]
+  },
+  {
+   "id": "s03-money",
+   "title": "The money",
+   "titleIsDefault": true,
+   "template": "spotlight_photo",
+   "context": "He did not mean money, though he knew what losing it is: the machine, the debts, the tour.",
+   "turn": "from a lost fortune, to a man who pays",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "light": "spot",
+    "photos": [
+     {
+      "src": "resource:1894-machine-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1894-tesla-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1895-sarony-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1895-portland-tall.jpg",
+      "from_animation": 4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Once, he had put money into a printing machine, and lost it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "it was not money he meant"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      }
+     ],
+     "subtitle": "Einmal hatte er Geld in eine Druckmaschine gesteckt und es verloren."
+    },
+    {
+     "words": "He went bankrupt in eighteen ninety-four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "and lost it",
+      "because": "his money had gone into the machine, \"and lost it\""
+     },
+     "events": [],
+     "subtitle": "1894 ging er bankrott."
+    },
+    {
+     "words": "By law, he could have left his debts unpaid.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He went bankrupt"
+     },
+     "events": [],
+     "subtitle": "Nach dem Gesetz hätte er seine Schulden nicht bezahlen müssen."
+    },
+    {
+     "words": "But he lectured all round the world, to pay back every one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "left his debts unpaid"
+     },
+     "events": [],
+     "subtitle": "Doch er hielt Vorträge rund um die Welt, um jede Schuld zurückzuzahlen."
+    }
+   ]
+  },
+  {
+   "id": "s04-susy",
+   "title": "Susy",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "context": "He has lectured round the world for his debts; what reaches him at the end of that journey.",
+   "turn": "from a man who can pay, to a loss he cannot pay back",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "london",
+      "src": "resource:1897-ellis-reel.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.08,
+       "w": 0.8,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "susy",
+      "src": "resource:1890-susy-reel.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.02,
+       "w": 0.75,
+       "h": 0.55
+      },
+      "caption": "Susy"
+     },
+     {
+      "id": "child",
+      "src": "resource:1880s-susy-child-reel.jpg",
+      "keep": {
+       "x": 0.1,
+       "y": 0.26,
+       "w": 0.5,
+       "h": 0.35
+      }
+     },
+     {
+      "id": "step",
+      "src": "resource:1903-step-reel.jpg",
+      "keep": {
+       "x": 0.28,
+       "y": 0.45,
+       "w": 0.45,
+       "h": 0.32
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "A telegram found him in England, in eighteen ninety-six. Susy, his eldest daughter, had died of a fever. She was twenty-four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "lectured all round the world"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "london"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "susy"
+       ],
+       "at": 0.48
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "susy"
+       ],
+       "at": 0.63
+      }
+     ],
+     "subtitle": "Ein Telegramm erreichte ihn 1896 in England. Susy, seine älteste Tochter, war an einem Fieber gestorben. Susy war 24."
+    },
+    {
+     "words": "Later, he called Susy his treasure in the bank, in a letter to a friend. He wrote these words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "had died of a fever"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "child"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Später nannte er Susy in einem Brief an einen Freund seinen Schatz auf der Bank. Er schrieb diese Worte."
+    },
+    {
+     "words": "\"The bank is broken, my fortune is gone, I am a pauper.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He wrote these words"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "step"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "quote",
+       "targets": [
+        "step"
+       ],
+       "at": 0.04,
+       "text": "The bank is broken, my fortune is gone, I am a pauper."
+      }
+     ],
+     "subtitle": "„Die Bank ist zusammengebrochen, mein Vermögen ist fort, ich bin ein Bettler.“"
+    }
+   ]
+  },
+  {
+   "id": "s05-livy-clara",
+   "title": "Livy and Clara",
+   "titleIsDefault": true,
+   "template": "year_ruler",
+   "context": "Susy is dead; who is still beside him, and how the house grows empty over the years.",
+   "turn": "from three beside him, to one",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "livy",
+      "src": "resource:1904-livy-tall.jpg",
+      "year": 1904,
+      "caption": "Livy"
+     },
+     {
+      "id": "clara",
+      "src": "resource:1900s-clara-tall.jpg",
+      "year": 1909,
+      "caption": "Clara"
+     },
+     {
+      "id": "jean",
+      "src": "resource:1909-jean-tall.jpg",
+      "year": 1909,
+      "caption": "Jean"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The heart of his wife Livy was weak, and they moved to warmer Italy. She too died there, in nineteen oh four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "my fortune is gone"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "livy"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "livy"
+       ],
+       "at": 0.08
+      }
+     ],
+     "subtitle": "Das Herz seiner Frau Livy war schwach, und die beiden zogen ins wärmere Italien. Auch Livy starb dort, 1904."
+    },
+    {
+     "words": "His daughter Clara went to live in Europe five years later. He had only Jean left, his youngest.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "She too died there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "clara"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "clara"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "show",
+       "targets": [
+        "jean"
+       ],
+       "at": 0.62
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "jean"
+       ],
+       "at": 0.67
+      }
+     ],
+     "subtitle": "Fünf Jahre später zog seine Tochter Clara nach Europa. Ihm blieb nur Jean, seine Jüngste."
+    }
+   ]
+  },
+  {
+   "id": "s06-jean",
+   "title": "Jean comes home",
+   "titleIsDefault": true,
+   "template": "spotlight_photo",
+   "context": "Only Jean is left; who she is, why she was away, and that she is home now.",
+   "turn": "from a daughter far away, to one in the house",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "light": "spot",
+    "photos": [
+     {
+      "src": "resource:1900s-jean-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1916-stormfield-tall.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "doors",
+      "x": 0.38,
+      "y": 0.37,
+      "w": 0.36,
+      "h": 0.12,
+      "named_by": "she was home now"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Jean suffered from epilepsy, an illness of sudden seizures. She had lived in clinics for years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He had only Jean left"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      }
+     ],
+     "subtitle": "Jean litt an Epilepsie, einer Krankheit mit plötzlichen Anfällen. Jahrelang hatte Jean in Kliniken gelebt."
+    },
+    {
+     "words": "But she was home now, and she was proud to be her father's secretary.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "She had lived in clinics"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "doors"
+       ],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "Doch jetzt war Jean zu Hause, und sie war stolz, die Sekretärin ihres Vaters zu sein."
+    }
+   ]
+  },
+  {
+   "id": "s07-evening",
+   "title": "The last evening",
+   "titleIsDefault": true,
+   "template": "film_reel",
+   "context": "Jean is his secretary; what she does for him the day before Christmas Eve, and how the two say good night.",
+   "turn": "from a joke about dying, to a good night",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "frames": [
+     {
+      "id": "window",
+      "src": "resource:1907-window-reel.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.27,
+       "w": 0.75,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "bed",
+      "src": "resource:1906-bed-reel.jpg",
+      "keep": {
+       "x": 0.2,
+       "y": 0.27,
+       "w": 0.6,
+       "h": 0.4
+      }
+     },
+     {
+      "id": "billiards",
+      "src": "resource:1908-billiards-reel.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.08,
+       "w": 0.8,
+       "h": 0.55
+      }
+     },
+     {
+      "id": "pipe",
+      "src": "resource:1907-pipe-reel.jpg",
+      "keep": {
+       "x": 0.02,
+       "y": 0.26,
+       "w": 0.9,
+       "h": 0.55
+      }
+     },
+     {
+      "id": "pach",
+      "src": "resource:1906-pach-reel.jpg",
+      "keep": {
+       "x": 0.03,
+       "y": 0.06,
+       "w": 0.94,
+       "h": 0.6
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She spoke for him, too. Twain was dying, the newspapers wrote. The day before Christmas Eve, she gave them his answer by telephone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "proud to be her father's secretary"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "window"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "bed"
+       ],
+       "at": 0.24
+      }
+     ],
+     "subtitle": "Jean sprach auch für ihn. Twain liege im Sterben, schrieben die Zeitungen. Am Tag vor Heiligabend gab Jean ihnen am Telefon seine Antwort durch."
+    },
+    {
+     "words": "\"The charge is not true. I would not do such a thing at my time of life.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his answer by telephone"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "billiards"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "quote",
+       "targets": [
+        "billiards"
+       ],
+       "at": 0.04,
+       "text": "The charge is not true. I would not do such a thing at my time of life."
+      }
+     ],
+     "subtitle": "„Der Vorwurf ist nicht wahr. So etwas würde ich in meinem Alter nicht tun.“"
+    },
+    {
+     "words": "After that, father and daughter walked hand in hand from dinner. Because of a cold, Jean did not kiss him good night at his door. He kissed her hand, and then she kissed his.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The charge is not true"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "pipe"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "pach"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "Danach gingen Vater und Tochter Hand in Hand vom Abendessen fort. Wegen einer Erkältung gab Jean ihm an seiner Tür keinen Gutenachtkuss. Er küsste ihre Hand, und dann küsste Jean seine."
+    }
+   ]
+  },
+  {
+   "id": "s08-morning",
+   "title": "The morning",
+   "titleIsDefault": true,
+   "template": "footage_mix",
+   "context": "They have said good night; the morning of Christmas Eve comes.",
+   "turn": "from two in the house, to one",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "footage": [
+     {
+      "id": "jean",
+      "kind": "photo",
+      "src": "resource:1900s-jean-tall.jpg",
+      "move": "pull_out",
+      "x": 0.46,
+      "y": 0.42
+     },
+     {
+      "id": "writing",
+      "kind": "photo",
+      "src": "resource:1903-writing-tall.jpg",
+      "move": "push_in",
+      "x": 0.46,
+      "y": 0.45
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But Jean was dead in the morning. She had had a seizure in her bath, and her heart had stopped.",
+     "mood": "neutral",
+     "hold": 0.6,
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she kissed his"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "jean"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch am Morgen war Jean tot. Sie hatte in der Badewanne einen Anfall gehabt, und ihr Herz war stehen geblieben."
+    },
+    {
+     "words": "To keep his heart from breaking, Twain sat down and wrote about her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Jean was dead",
+      "because": "he feared his own heart would break, \"Jean was dead\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "writing"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "Damit ihm nicht das Herz brach, setzte Twain sich hin und schrieb über Jean."
+    }
+   ]
+  },
+  {
+   "id": "s09-closet",
+   "title": "The closet",
+   "titleIsDefault": true,
+   "template": "hidden_globe",
+   "context": "He writes about her; what he found in the house she had made ready for Christmas.",
+   "turn": "from a house full of presents, to the one meant for him",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "set": "mark-twain",
+    "start": "closet"
+   },
+   "animations": [
+    {
+     "words": "Everywhere, he wrote, lay her presents for servants and friends. And she had hidden one for him in a closet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "wrote about her"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.65
+      }
+     ],
+     "subtitle": "Überall, schrieb er, lagen Jeans Geschenke für Bedienstete und Freunde. Und eines für ihn hatte Jean in einem Schrank versteckt."
+    },
+    {
+     "words": "It was a globe, a big one. He had wished for one many times.",
+     "mood": "neutral",
+     "hold": 0.8,
+     "link": {
+      "kind": "question",
+      "picksUp": "hidden one for him"
+     },
+     "events": [
+      {
+       "action": "near",
+       "targets": [],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "Es war ein Globus, ein großer. Einen solchen hatte er sich oft gewünscht."
+    }
+   ]
+  },
+  {
+   "id": "s10-tears",
+   "title": "The tears",
+   "titleIsDefault": true,
+   "template": "depth_photo",
+   "context": "The present he had wished for stands there; what he does with it.",
+   "turn": "from a wish come true, to a count",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:1910-chair-tall.jpg",
+    "face": {
+     "x": 0.5544,
+     "y": 0.0994,
+     "w": 0.2015,
+     "h": 0.1543
+    }
+   },
+   "animations": [
+    {
+     "words": "Through his tears, he could not see it. On the pages he wrote, he counted whom he had lost.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He had wished for one"
+     },
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Vor Tränen konnte er den Globus nicht sehen. Auf den Seiten, die er schrieb, zählte er, wen er verloren hatte."
+    }
+   ]
+  },
+  {
+   "id": "s11-four",
+   "title": "Why he wrote the words",
+   "titleIsDefault": true,
+   "template": "hidden_globe",
+   "context": "He counts his losses; the four names, one after the other, and why he called himself poor.",
+   "turn": "from rich in people, to poor",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "set": "mark-twain",
+    "start": "flags"
+   },
+   "animations": [
+    {
+     "words": "Susy was gone. Livy was gone. Clara lived across the sea. And now, Jean was gone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he counted whom he had lost"
+     },
+     "events": [
+      {
+       "action": "next",
+       "targets": [],
+       "at": 0.09
+      },
+      {
+       "action": "next",
+       "targets": [],
+       "at": 0.33
+      },
+      {
+       "action": "next",
+       "targets": [],
+       "at": 0.57
+      },
+      {
+       "action": "next",
+       "targets": [],
+       "at": 0.92
+      }
+     ],
+     "subtitle": "Susy war fort. Livy war fort. Clara lebte jenseits des Meeres. Und jetzt war auch Jean fort."
+    },
+    {
+     "words": "His money he could earn back, but not these four. So he called himself poor.",
+     "mood": "neutral",
+     "hold": 1.0,
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Jean was gone"
+     },
+     "events": [
+      {
+       "action": "near",
+       "targets": [],
+       "at": 0.06
+      }
+     ],
+     "subtitle": "Sein Geld konnte er zurückverdienen, aber nicht diese vier Menschen. Darum nannte er sich arm."
+    }
+   ]
+  },
+  {
+   "id": "s12-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "template": "transcript_quote",
+   "context": "The viewer knows now what he had been rich in; the words stand under his face once more, and nobody speaks.",
+   "turn": "from the words as a riddle, to the words understood",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:1910-seated-tall.jpg",
+    "face": {
+     "x": 0.2744,
+     "y": 0.1486,
+     "w": 0.4233,
+     "h": 0.2802
+    },
+    "words": "How poor I am, who was once so rich!",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "seconds": 4.5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s13-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "template": "depth_photo",
+   "musicInPauses": "up",
+   "context": "His words are understood; a pause over a last photo of him, then one question about the viewer's own life.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "data": {
+    "src": "resource:1906-johnston-tall.jpg",
+    "face": {
+     "x": 0.3308,
+     "y": 0.1809,
+     "w": 0.3424,
+     "h": 0.2571
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "mood": "neutral",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Whose names would you write, if you counted your riches in people?",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Wessen Namen würdest du aufschreiben, wenn du deinen Reichtum in Menschen zählst?",
+     "link": {
+      "kind": "question",
+      "picksUp": "he called himself poor"
+     }
+    }
+   ]
+  }
+ ],
+ "taste": "hidden-globe",
+ "tasteReason": "Mark Twain's daughter Jean had hidden a globe for him in a closet and died before she could give it; the names of his family leave that globe one by one, two dead, one across the sea, then Jean, as he counted them himself that day.",
+ "burnSubtitles": true
+}
