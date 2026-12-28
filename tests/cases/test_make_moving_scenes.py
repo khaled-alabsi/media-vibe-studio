@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,24 @@ def test_the_add_ons_of_a_scene_stand_behind_the_fast_one_with_their_strengths()
     harness.check("the files in their order",
                   settings["activated_loras"] == [make_moving_scenes_pc.H3_LORA, "skin.safetensors", "weight.safetensors"])
     harness.check("one strength for each", settings["loras_multipliers"] == "1.0 1.0 0.4")
+
+
+def test_a_scene_with_a_guide_lets_its_picture_do_what_the_guide_clip_shows():
+    scene = {**SCENE, "guide": "punches", "prompt": "motion_transfer:\nShe punches."}
+    settings = make_moving_scenes_pc._build_settings(scene=scene, folder=Path("films"))
+    harness.check("the model that reads a clip", settings["model_type"] == make_moving_scenes_pc.GUIDED_MODEL)
+    harness.check("the clip", settings["video_guide"] == str(Path("films") / "punches.mp4"))
+    harness.check("the person", settings["image_refs"] == [str(Path("films") / "run.png")] and "image_start" not in settings)
+    harness.check("its own two add-ons", settings["activated_loras"] == [make_moving_scenes_pc.GUIDED_FAST_LORA, make_moving_scenes_pc.MOTION_LORA])
+    harness.check("its words are left as they are", settings["prompt"] == scene["prompt"])
+
+
+def test_the_model_that_reads_a_clip_is_made_known_with_the_weights_on_the_disk():
+    with tempfile.TemporaryDirectory() as folder_name:
+        make_moving_scenes_pc.write_guided_model(model_dir=Path(folder_name))
+        model = json.loads((Path(folder_name) / f"{make_moving_scenes_pc.GUIDED_MODEL}.json").read_text(encoding="utf-8"))["model"]
+    harness.check("its kind", model["architecture"] == "minimax_h3_ref2va_pruned")
+    harness.check("its weights", model["URLs"] == [make_moving_scenes_pc.GUIDED_WEIGHTS])
 
 
 def _run_with_a_program(words: str,

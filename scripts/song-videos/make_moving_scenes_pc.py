@@ -6,7 +6,9 @@ smaller 20B build with the eight steps of LightX2V, films every scene; there is 
 Usage: python make_moving_scenes_pc.py <folder with scenes.json and the pictures> <number of the card as PyTorch counts>
 scenes.json is a list of {"id", "picture", "prompt", "seconds", "seed"}, "picture_end" for a scene that ends exactly on a second picture, and
 "size": "704x1280" for a scene of a tall picture. "add_ons": [{"file", "strength"}] lays further add-ons of WanGP's folder loras/minimax_h3 on the
-model for that scene. Every scene is told to keep its light steady, unless its words name a steady light
+model for that scene. "guide": the name of a clip in the folder, without .mp4, makes the person of "picture" (cut out on a plain background) do what the
+person of the clip does; its words are sent as they are, laid out as the page docs/motion-transfer-v2.md of Alissonerdx/Minimax-H3-ComfyUI says.
+Every scene without a guide is told to keep its light steady, unless its words name a steady light
 themselves or it holds "light_changes": true (lightning, a lamp that goes on). It writes <id>.mp4 beside each picture and leaves out a scene that has one newer than its
 picture and its words.
 """
@@ -27,7 +29,11 @@ WEIGHT_DIR_LIST = [r"C:\models\video\wan2gp\ckpts",              # WanGP's own f
                    r"D:\models\image\wan2gp"]                    # the picture models try_picture_models_pc.py draws with
 H3_LORA = ("https://huggingface.co/DeepBeepMeep/MiniMax-H3/resolve/main/loras/"
            "minimax_h3_lightx2v_fl2v_turbo_8step_alpha8_v1.1_768p_bf16.safetensors")  # WanGP's profile "Lightx2v FL2V 8 Steps v1.1 768p"
-FRAMES_PER_SECOND = 24                                           # the rate H3 makes its films at
+GUIDED_MODEL = "mvs_h3_guided"                                   # our name for the H3 that also reads a clip and pictures (Ref2VA, pruned)
+GUIDED_WEIGHTS = r"D:\models\video\minimax-h3\minimax_h3_ref2va_pruned-Q4_K_M.gguf"  # leejet/MiniMax-H3-GGUF, 11.4 GB
+GUIDED_FAST_LORA = r"D:\models\video\minimax-h3\loras\minimax_h3_lightx2v_ref2v_turbo_8step_alpha8_v1.1_768p_bf16.safetensors"  # eight steps
+MOTION_LORA = "minimax_h3_motion_transfer_v2.0_ref2va_fro99.safetensors"  # Alissonerdx/Minimax-H3-ComfyUI, in WanGP's folder loras/minimax_h3
+FRAMES_PER_SECOND = 24                                          # the rate H3 makes its films at
 H3_FRAME_STEP = 17                                               # H3's frame count is a multiple of 17 plus 5 (WanGP's handler)
 H3_MIN_FRAMES = 107                                              # the shortest film H3 makes (WanGP's handler)
 H3_MAX_FRAMES = 362                                              # what H3 was trained on: 15 seconds (WanGP's handler)
@@ -40,18 +46,32 @@ FAILED_WORDS = "Queue completed: 0/"                             # what WanGP wr
 LOOK_SECONDS = 3                                                 # how often its words are read while it works
 
 
+def _build_guided_settings(scene: dict,
+                           folder: Path,
+                           frames: int) -> dict:
+    """Give me WanGP's settings for a scene in which the person of the picture does what the person of the guide clip does."""
+
+    return {"model_type": GUIDED_MODEL, "prompt": scene["prompt"], "resolution": scene.get("size", DEFAULT_SIZE), "video_length": frames,
+            "num_inference_steps": 8, "guidance_scale": 1, "flow_shift": 12, "sample_solver": "euler",  # WanGP's profile "Lightx2v Ref2V 8 Steps v1.1 768p"
+            "activated_loras": [GUIDED_FAST_LORA, MOTION_LORA], "loras_multipliers": "1.0 1.0", "config": "gguf_q4_k_m", "seed": scene["seed"],
+            "video_prompt_type": "V-UI", "video_guide": str(folder / f"{scene['guide']}.mp4"),          # one reference video and a reference picture
+            "image_refs": [str(folder / f"{scene['picture']}.png")], "remove_background_images_ref": 0}
+
+
 def _build_settings(scene: dict,
                     folder: Path) -> dict:
     """Give me WanGP's settings for one scene filmed by MiniMax H3, its words laid out the way its maker describes a shot."""
 
-    frames = round((scene["seconds"] * FRAMES_PER_SECOND - 5) / H3_FRAME_STEP) * H3_FRAME_STEP + 5
+    frames = max(H3_MIN_FRAMES, min(H3_MAX_FRAMES, round((scene["seconds"] * FRAMES_PER_SECOND - 5) / H3_FRAME_STEP) * H3_FRAME_STEP + 5))
+    if "guide" in scene:
+        return _build_guided_settings(scene=scene, folder=folder, frames=frames)
     has_own_light = scene.get("light_changes", False) or "light stays" in scene["prompt"]
     light = "" if has_own_light else f" {STEADY_LIGHT}"
     prompt = (f"integrated_multimodal_description: [Shot 1] {scene['prompt']}{light}\n"
               "overall_soundscape: Quiet wind.\nnon_diegetic_music: N/A")
     add_on_list = [{"file": H3_LORA, "strength": 1.0}, *scene.get("add_ons", [])]
     settings = {"model_type": "minimax_h3_fl2va_pruned", "prompt": prompt, "resolution": scene.get("size", DEFAULT_SIZE),
-                "video_length": max(H3_MIN_FRAMES, min(H3_MAX_FRAMES, frames)), "num_inference_steps": 8, "guidance_scale": 1, "flow_shift": 6,
+                "video_length": frames, "num_inference_steps": 8, "guidance_scale": 1, "flow_shift": 6,
                 "sample_solver": "euler", "activated_loras": [add_on["file"] for add_on in add_on_list],
                 "loras_multipliers": " ".join(str(add_on["strength"]) for add_on in add_on_list), "config": "gguf_q4_k_m",
                 "seed": scene["seed"], "image_prompt_type": "S", "image_start": str(folder / f"{scene['picture']}.png")}
@@ -68,6 +88,13 @@ def write_program_config(config_dir: Path) -> None:
     program_config = json.loads((WANGP_DIR / "wgp_config.json").read_text(encoding="utf-8-sig"))
     program_config.update({"checkpoints_paths": WEIGHT_DIR_LIST, "image_output_codec": "png"})
     (config_dir / "wgp_config.json").write_text(json.dumps(program_config), encoding="utf-8")
+
+
+def write_guided_model(model_dir: Path) -> None:
+    """Tell WanGP about the model that reads a guide clip, with the weights that lie on the PC's disk; WanGP itself knows only larger ones."""
+
+    model = {"name": "MiniMax H3 with a guide clip", "architecture": "minimax_h3_ref2va_pruned", "URLs": [GUIDED_WEIGHTS]}
+    (model_dir / f"{GUIDED_MODEL}.json").write_text(json.dumps({"model": model}), encoding="utf-8")
 
 
 def _stop_program(process: subprocess.Popen) -> None:
@@ -123,6 +150,7 @@ def main() -> None:
     folder, card_number = Path(sys.argv[1]).resolve(), sys.argv[2]
     scenes_path = folder / "scenes.json"
     write_program_config(config_dir=folder / "config")
+    write_guided_model(model_dir=WANGP_DIR / "finetunes")
     for scene in json.loads(scenes_path.read_text(encoding="utf-8")):
         settings = _build_settings(scene=scene, folder=folder)
         clip_path, settings_path = folder / f"{scene['id']}.mp4", folder / f"{scene['id']}-settings.json"
