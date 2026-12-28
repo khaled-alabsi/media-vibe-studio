@@ -69,7 +69,7 @@ sounds like the series' themes.
   ridged foreheads.
 - The Enterprise is shown by free photos of its real filming model in a museum, captioned as that ("The filming model, Henry Ford Museum,
   2019"), at words about the ship alone. A viewer of an own ship under its name: "that's not a Star trek ship".
-- Draw every scene on board: pale curved walls and a window full of stars, in bright pencil and watercolour. ❌ Picard's card game at a
+- Draw every scene on board: pale curved walls and a window full of stars, in the bright flat colours of the picture book. ❌ Picard's card game at a
   living room table.
 - Picard keeps one look in every drawing: a slim, upright man of about fifty-five, bald with a narrow ring of short grey hair, in a plain
   dark blue jacket. The jacket is our own, since the series' uniform is an invented one: keep its colour, collar and cut the same in every

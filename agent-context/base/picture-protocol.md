@@ -35,7 +35,8 @@ A video that informs or praises gets a bright look: ❌ black drawings in deep s
 A look is drawn from the first line: it says how the lines, shapes, colours and bodies are made (few lines, simple shapes, long figures), and
 the picture model draws the people in it too. Never lay a filter over a finished realistic picture to give it a look: its bodies, folds and
 light stay those of a photo. A viewer of three such samples: "that's a filter not a style".
-A look said after a long prompt is drawn past: klein drew a charcoal look in full colour and a pencil look like a
+A look sentence that names people draws people into a picture that shall hold none: open such a prompt with the same sentence without its words
+on people. A look said after a long prompt is drawn past: klein drew a charcoal look in full colour and a pencil look like a
 photo, and drew both right once the look came first. When the look is black and grey, name no colour anywhere in
 the prompt ("dark scrubs", never "dark blue scrubs"): a colour the prompt names wins over the look, and a charcoal
 drawing came out with green walls and navy scrubs. Two drawings of one video in two looks read as pictures from

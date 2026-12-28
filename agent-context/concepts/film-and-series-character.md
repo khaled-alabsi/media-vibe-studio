@@ -411,10 +411,11 @@ reviewer, and so does the sketch list with each drawing's description: no drawin
 
 Follow "Draw sketches" of the who-is concept and `agent-context/base/picture-protocol.md`, with these for a character:
 
-- Every drawing is a fine pencil drawing with light watercolour, the look `pencil-watercolour`, drawn with the image model Z-Image,
-  unless the owner names another look or model. The owner, who saw it beside two darker looks: "Yes u love them i accept them on
-  both styles, instead of the older ones". Keep it bright: name daylight, pale walls or a clear sky in the prompt, also for a sad
-  moment. ❌ Black charcoal in deep shadow, which makes a video that informs feel cynical.
+- Every drawing is a page of a 1950s picture book in flat gouache, the look `picture-book`, drawn with the image model Z-Image,
+  unless the owner names another look or model. It takes the place of realistic pencil and watercolour, of which a viewer said: "stylize
+  them more, less fidelity more style". Simple shapes, few details, flat bright colours: ❌ folds, fabric and hair as in a photo. Keep it
+  bright: name daylight, pale walls or a clear sky in the prompt, also for a sad moment. ❌ Black charcoal in deep shadow, which makes a
+  video that informs feel cynical.
   A free photo still comes first: draw only a moment no free photo holds, and only an interesting one.
 - Set each drawing in the world of the story: say in the prompt's first sentence where it is ("on board a starship"), and name one
   thing of that place that shows. ❌ A captain's card game that a viewer takes for a flat.
@@ -448,7 +449,7 @@ whose parts come in at the same time or touch when they stand ("The start intro"
 ends before 2:40, a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
 "Design" says, is none), a thing the series is known by that a viewer does not recognise, an invented ship or
 thing under the name of the real one while a free photo of the real one passed the copyright review, a drawing in another look than
-`pencil-watercolour`, a drawing that is dark all over or whose place a viewer cannot name, one thing (a bomb, a weapon, a ship) or one person drawn in two looks, a person or a hand of another age than the story's, a
+`picture-book` or with a photo's detail in clothes and hair, a drawing that is dark all over or whose place a viewer cannot name, one thing (a bomb, a weapon, a ship) or one person drawn in two looks, a person or a hand of another age than the story's, a
 pose nobody would take there (lay all drawings of each person side by side, at full size), a soldier a viewer takes for another country's, a
 haircut that differs between two drawings of one time of the story, a thing in another place or hand than the transcript has it, a special part of a body
 (an opening, a scar, a machine part) in another place than the work has it, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named

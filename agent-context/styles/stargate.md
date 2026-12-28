@@ -117,8 +117,8 @@ nothing else.
   sky, a man seen from behind at a distance before the gate, an old ship's window full of stars. Wherever a drawing
   holds a door to another planet, draw the gate as a ring. Never its symbols or chevrons, a snake helmet, a forehead
   mark, a staff weapon or a ship of the series.
-- Draw the desert planet in clear daylight or a violet evening with its pale moons, golden sand and much sky, in bright pencil and
-  watercolour. ❌ Black dunes under a black sky.
+- Draw the desert planet in clear daylight or a violet evening with its pale moons, golden sand and much sky, in the bright flat
+  colours of the picture book. ❌ Black dunes under a black sky.
 - A nuclear bomb is the same bomb in each drawing, and carries the correct black and yellow warning sign: ask the model for a plain yellow
   disc and lay the sign on it yourself, since a picture model draws it wrong.
 - Jack O'Neil of the film has two looks. At home, while he mourns his son: long hair. From the base on he is a colonel of the United States
