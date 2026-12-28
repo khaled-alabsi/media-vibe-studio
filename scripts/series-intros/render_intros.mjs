@@ -20,6 +20,7 @@ import {parseArgs} from "node:util";
 const FOLDER = path.dirname(fileURLToPath(import.meta.url));
 const {chromium} = createRequire(path.join(FOLDER, "../../package.json"))("playwright");
 const PARTS_SCRIPT = path.join(FOLDER, "parts.py");
+const SHIP_SCRIPT = path.join(FOLDER, "ship_photo.py");      // Star Trek's ship: the real filming model, cut out of a photo
 const DESERT_SCRIPT = path.join(FOLDER, "desert.py");
 // the sand and the rock are CC0 (Poly Haven), the sky that lights the stones CC BY 4.0 (ESO/S. Brunier)
 const TEXTURE_DICT = {
@@ -132,8 +133,12 @@ async function makeParts(name, folder, frameList) {
     if (!isFresh(path.join(folder, "name.png"), PARTS_SCRIPT)) renderPart(PARTS_SCRIPT, "name", name, path.join(folder, "name.png"));
     imageDict.name = part("name.png");
     const shipList = frameList.filter((frame) => frame >= SHIP_FROM_FRAME);
-    const missing = shipList.filter((frame) => !isFresh(path.join(folder, `${numbered("ship", frame)}.png`), PARTS_SCRIPT));
-    if (missing.length) renderPart(PARTS_SCRIPT, "ship", folder, missing.join(","));
+    const missing = shipList.filter((frame) => !isFresh(path.join(folder, `${numbered("ship", frame)}.png`), SHIP_SCRIPT));
+    if (missing.length) {
+      execFileSync(path.join(FOLDER, "../../.venv/bin/python"),
+                   [SHIP_SCRIPT, "fly", path.join(FOLDER, "assets", "enterprise-model.png"), folder, missing.join(",")],
+                   {stdio: "inherit"});
+    }
     for (const frame of shipList) {
       imageDict[`ship${frame}`] = part(`${numbered("ship", frame)}.png`);
       glows[frame] = JSON.parse(await readFile(path.join(folder, `${numbered("ship", frame)}.json`), "utf-8"));
