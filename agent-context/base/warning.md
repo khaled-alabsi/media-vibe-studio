@@ -48,6 +48,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - Several videos of one person planned one after the other all take the best photos, and look like one video: of 96 pictures in
   nine videos of one actor, 42 stood in more than one. Each video passes its own checks, so nobody sees it. Before the plan of
   the second video, compare its pictures with the first one's.
+- A picture critic names the very fault and passes the picture: "the hand is a small child's, younger than the boy", "he sits on the bed with
+  a leg folded up", "short hair darker than asked" all stood in reviews marked as passed, and the owner sent back three drawings for them.
+  The maker had answered "no real person" for each character of the story, so nobody compared them with the research, which held their age and
+  hair. Read the critics' words, never their mark, and lay all drawings of one person side by side.
 - The good example of a rule is copied word for word into every video: the quotation style's example sentence said "the star of The
   Matrix", and seven of nine videos of that actor said it. Each script passed its own checks, since nobody laid it beside the
   others. Read the finished videos' words of the same person before you write, and take from an example its shape only.

@@ -119,7 +119,8 @@ tickets"). A small word of the paragraphs that the animation drops ("partly", "a
 - **Check who acts in every sentence.** A thing or an animal that does what it cannot do ("a letter that had dated
   itself, by the ink in it") is an `unclear_step` and `major`: the listener asks what the thing did, and how. The `fix`
   says who or what really did it and what happened, one step per sentence, from the sources, with the "how" in a
-  sentence of its own.
+  sentence of its own. An act the sources say was ordered or asked for, told as the person's own idea, is a `wrong_fact` and
+  `major`: the `fix` names who gave the order.
 - **Read every animation once, as a listener who cannot go back.** A phrase tacked onto a sentence after a comma, such
   as "her question came out wrong, the silliest ever, she said later", is an `unclear_step` and `major`: the listener
   asks "what?". The `fix` gives it a sentence of its own with its subject and verb.

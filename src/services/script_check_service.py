@@ -62,6 +62,7 @@ INTRODUCTION_PARTS = {                                       # what a proper int
     "who": "who the character is in it",
     "kind": "what kind of person the character is",
 }
+PART_OPENING = re.compile(r"^(?:this is |welcome to )?part (?:\d+|one|two|three|four|five)\b", re.I)   # "Part one: Colonel Jack O'Neil."
 EVENT_ID = re.compile(r"\bE\d+\b")
 CONTRAST_WORD = re.compile(r"\b(?:but|still|yet|though|although|however|instead|only|even|never|not|no|nobody|nothing|neither|without)\b|n't\b",
                            re.I)
@@ -218,6 +219,8 @@ def _find_introduction_faults(introduction: dict[str, str] | None,
                 "`INTRODUCTION: work: \"...\" · actor: \"...\" · who: \"...\" · kind: \"...\"`"]
     fault_list = []
     late_part_list = []
+    if animation_list and PART_OPENING.match(animation_list[0]["words"]):
+        fault_list.append("the first words are the part's number: begin with the character, and let the label on the picture say `Part 1`")
     for part, meaning in INTRODUCTION_PARTS.items():
         words = introduction.get(part, "")
         said_number = next((animation["number"] for animation in animation_list if words.casefold() in animation["words"].casefold()), None)

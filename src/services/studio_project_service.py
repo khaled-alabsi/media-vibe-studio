@@ -34,6 +34,7 @@ from services import avatar_look_service
 from services import award_wall_service
 from services import clip_band_service
 from services import drawing_look_service
+from services import drawn_cast_service
 from services import music_bed_service
 from services import named_award_service
 from services import named_people_service
@@ -544,6 +545,7 @@ def check_project(project: dict) -> None:
         + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
         + list_camera_move_refusals(project) + list_camera_swing_refusals(project) \
         + list_start_intro_refusals(project) + list_drawn_opening_refusals(project) + list_drawing_look_refusals(project) \
+        + list_drawn_cast_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
         + list_missing_credit_refusals(project) + list_music_refusals(project) \
         + recording_music_service.list_refusals(project) + record_player_sound_service.list_refusals(project) + list_scene_data_refusals(project) \
@@ -1251,6 +1253,20 @@ def list_drawing_look_refusals(project: dict) -> list[str]:
         return []
 
     return drawing_look_service.list_refusals(project=project, name_list=look_name_list)
+
+
+def list_drawn_cast_refusals(project: dict) -> list[str]:
+    """Give me why the people in the video's drawings may not look like themselves, or the same in each picture, when its concept
+    asks every drawing to name them (`drawn_cast_named` in its workflow's design settings), one sentence each."""
+
+    if not project.get("concept"):
+        return []
+    workflow, _, _ = _compile_project_workflow(project)
+    if workflow is None or not workflow.design.get(drawn_cast_service.CAST_SETTING):
+        return []
+    drawn_picture_list = [picture for picture in project.get("pictures") or [] if _is_drawn(picture)]
+
+    return drawn_cast_service.list_refusals(project=project, drawn_picture_list=drawn_picture_list)
 
 
 def _asks_start_intro(project: dict) -> bool:

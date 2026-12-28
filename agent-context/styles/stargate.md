@@ -101,6 +101,9 @@ nothing else.
 - A viewer may know no Stargate at all: say in a few words what the gate, a Goa'uld, a Jaffa, a Wraith or the Destiny
   is, the first time each is named.
 - Name a bond the way the story shows it ("the man who taught him to fight"), never as a label alone.
+- The people of this franchise act under orders: say which acts are ordered. ❌ "Without telling his team, he takes a nuclear bomb through
+  the ring." ✅ "He has an order his team does not know: at any sign of danger, set off a nuclear bomb at the ring." The owner: "the bomb
+  was not [O'Neil's] [decision], he [has] been asked to."
 
 ## Draw sketches
 
@@ -108,6 +111,9 @@ nothing else.
   sky, a man seen from behind at a distance before the gate, an old ship's window full of stars. Wherever a drawing
   holds a door to another planet, draw the gate as a ring. Never its symbols or chevrons, a snake helmet, a forehead
   mark, a staff weapon or a ship of the series.
+- Jack O'Neil of the film has two looks: long hair at home, while he mourns his son, and a flat-top, shaved, from the base on. Skaara is a
+  teenager of about thirteen, in one tunic and with one head of hair in every drawing. The owner: "the boy i think is like 13 years old, he
+  look different in each image", and of the hand that reaches for the gun: "show baby hand".
 
 ## Scene review
 

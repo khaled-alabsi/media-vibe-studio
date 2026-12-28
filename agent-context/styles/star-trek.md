@@ -50,12 +50,16 @@ sounds like the series' themes.
 - A viewer may know only the films, or no Star Trek at all: say what a Klingon, the Borg, an android or the holodeck is
   in a few words the first time.
 - Name a bond the way the story shows it ("the man he trusts with his ship"), never as a label alone.
+- Say which acts are ordered by Starfleet, an admiral or a judge, and which are the character's own. ❌ "Picard's
+  first officer speaks against Data in court." ✅ "The judge makes Picard's first officer speak against Data in court."
 
 ## Draw sketches
 
 - Signs of your own for this world: a tall window full of stars, an empty command chair, a cup of tea on a desk, a
   flute. Never a saucer with two engines, a delta badge, a uniform with coloured shoulders, the engineer's visor or
   ridged foreheads.
+- Picard keeps one look in every drawing: a slim, upright man past middle age, bald with a rim of short hair. The children in the lift keep
+  their number, ages, hair and clothes from one drawing to the next.
 
 ## Scene review
 

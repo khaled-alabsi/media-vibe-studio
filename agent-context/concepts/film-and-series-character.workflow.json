@@ -29,6 +29,6 @@
                "start_intro": true, "closing_question_scene": true, "closing_question_tool": "depth_photo", "video_style_named": true,
                "no_scene_titles": true, "script_validated": true, "step_files_kept": true,
                "character_told": true, "shortest_video_seconds": 160,
-               "drawing_looks": ["charcoal"]}
+               "drawing_looks": ["charcoal"], "drawn_cast_named": true}
   }
 }

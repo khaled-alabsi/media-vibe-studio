@@ -256,6 +256,17 @@ def test_a_character_with_no_proper_introduction_is_named_defect():
     harness.check("a script about a real person needs none", other_list == [], str(other_list))
 
 
+def test_a_character_s_video_that_opens_on_its_part_number_is_named_defect():
+    # Defect: a video began with "Part one: Colonel Jack O'Neil.", since its concept asked for it: "starts with "part one" is not smooth start".
+    # Fix: the first spoken words are about the character, and a script that opens on its part's number is refused.
+    for opening in ("Part one: Mara flies", "This is part two. Mara flies", "Part 1, Mara flies"):
+        script_text = CHARACTER_SCRIPT.replace("1. Mara flies", f"1. {opening}")
+        fault_list = script_check_service.find_script_faults(script_text=script_text, is_character_told=True)
+        _check_one_fault(f"{opening!r} is refused", fault_list, "Part 1")
+    part_list = _find_character_faults("1. Mara flies", "1. Part of a circus, Mara flies")
+    harness.check("a sentence that only holds the word `part` passes", part_list == [], str(part_list))
+
+
 def test_a_character_s_video_that_retells_the_story_is_named_defect():
     # Defect: two videos about a character told an episode and a film from beginning to end: "It focuses more on the story then the
     # characters".

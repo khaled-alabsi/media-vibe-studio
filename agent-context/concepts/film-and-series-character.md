@@ -169,8 +169,9 @@ two".
   `continued`, and the action `continued` on the last line. The last part ends on its question alone.
 - The script file of each part but the last says `NEXT PART: <that part's number>` on a line under `THREAD:`, so
   `mvs check-script` reads its last scene as the closing one.
-- The first words say which part it is, and the label "Part 1" comes on screen at those words. The thumbnail is a frame
-  that shows the label, and the title ends with "(part 1 of 2)".
+- The label "Part 1" on the first picture says which part it is, and the title ends with "(part 1 of 2)". The voice never says it at the
+  start: the first words are about the character. ❌ "Part one: Captain Mara Voss." ✅ "Captain Mara Voss never leaves anybody behind." The
+  owner: "starts with "part one" is not smooth start". The thumbnail is a frame that shows the label.
 - Make part two only after the owner's feedback on part one.
 
 ## The videos of one series belong together
@@ -228,6 +229,9 @@ picture out.
   criticism as hard as for praise: critics' episode reviews, interviews with writers and actors, long reader
   discussions. When the sources hold no criticism of this character, say so in the note; the video then leaves part 6
   out.
+- Write for each character of an event how old they are and how they look at that time of the story (hair, build, clothes), each with its
+  source: the drawings are made from these lines.
+- Write for each act of the character who decided it: the character, or somebody who gave the order, and what the character knew of it.
 - Take what happens in an episode from a source that tells it, never from memory.
 - A character of several versions has one research note, with the events under each version's own heading.
 - The media are free photos and films of the actor in their own clothes and of the real places and things the story
@@ -278,6 +282,9 @@ take the place of its rules on the person's life and works:
     all lines together with the next ones, and none of them a story line;
   - `CRITICISM LINES: 21-25`, the lines that give the criticism and our answer to it, or `none` when the note holds no criticism.
 - Before each story line, say or make clear which side of the character it shows. After it, say what it tells us about them.
+- Say whose decision an act was, above all one people could hold against the character. What the character was ordered to do is told as an
+  order, with who gave it; then say what the character made of it. ❌ "He takes a bomb along." ✅ "The general orders him to take a bomb
+  along. He tells his team nothing of it."
 - Say each name of the work in full the first time, with a word on who or what it is: a viewer may never have seen it.
 - Say the praise and the readings as your own view, and the criticism as other people's.
 
@@ -287,6 +294,8 @@ take the place of its rules on the person's life and works:
   note behind it; criticism of the actor as a person; a video with praise alone while the note holds criticism; a line
   of the work's dialogue; and a sentence that gives away a turn before the spoiler screen. Judge praise and criticism
   over all planned parts of a character together, and refuse as `major` a fact two parts say, their introductions left out.
+- Go through every act of the character in the script and write beside it who decided it, from the note. Refuse as `major` an ordered act a
+  listener takes for the character's own idea, and first words that say the part's number.
 
 ## Script validation
 
@@ -388,6 +397,8 @@ Follow "Draw sketches" of the who-is concept and `agent-context/base/picture-pro
   actor's face.
 - A thing drawn more than once (a bomb, a weapon, a ship) gets one written look, copied into every prompt that draws it,
   and its drawings are laid side by side before the critics see them (constitution rule 40).
+- Every person of the story you draw gets a written look too, as the protocol's part 4 says, before the first prompt: write it into the
+  project's `drawnCast` from the note's lines, and `cast` into every drawing. The build refuses a drawing without them.
 - A drawing never follows a shot of the work.
 - Ask its picture critic the protocol's third question too: does it show a design a viewer would know as the work's
   own? When yes, draw again.
@@ -401,5 +412,6 @@ Follow "Scene designer" of the who-is concept.
 Follow "Scene review" of the who-is concept, without its checks on a death, a year line and `film_reel`. Refuse as
 `major` also: a video that ends before 2:40, a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
 "Design" says, is none), a thing the series is known by that a viewer does not recognise, a drawing in another look than
-charcoal, one thing (a bomb, a weapon, a ship) drawn in two looks, no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
+charcoal, one thing (a bomb, a weapon, a ship) or one person drawn in two looks, a person or a hand of another age than the story's, a
+pose nobody would take there (lay all drawings of each person side by side, at full size), no spoiler screen before the first turn told, and a bond told while only one of the two is shown or named
 on screen.

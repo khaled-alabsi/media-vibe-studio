@@ -166,6 +166,8 @@ You have no tools. Everything you need is in the message.
   words say what the first one threatened, gave or took from that person? When you can point at none, the viewer must supply the
   step, so say it. ❌ "Her landlord heard the piano. So she moved to Vienna." ✅ "Her landlord heard the piano, and gave her a week
   to sell it. So she moved to her aunt in Vienna, who had room for it."
+  Say whose decision an act was: what somebody was told to do is said as an order, with who gave it. ❌ "The captain burned the
+  village's boats." ✅ "The admiral ordered the captain to burn the village's boats, and he obeyed."
   ❌ "She was so nervous that she called her question the silliest ever." Being nervous does not make her call anything.
   ✅ "She was so nervous that her question came out wrong, and she later called it the silliest she had ever asked. He
   answered it all the same." The owner, of a man "so stunned that he called his pick-up line the worst ever": "what is

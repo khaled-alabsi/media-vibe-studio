@@ -95,6 +95,13 @@ real photo of them: it reads at once as a drawing. An invented person (a present
 their own face picture describes them, from that picture as the reference. No protected photo or film frame is ever
 given to the model as a reference, and no prompt asks for a known shot of a film or a photographer's picture.
 
+**A person of the story who is no real person (a character of a film, a book or a legend) gets one written look before the first
+prompt.** Read in the research how they look and how old they are, and write four parts, a few words each: age, hair, build,
+clothes. When the story changes them (long hair at home, cut short in the army), write one look for each time. Copy each part a picture shows into its prompt,
+word for word, the age always, also when only a hand or an arm is seen: a boy of about thirteen has a boy's hand, never a small
+child's. ❌ "A small child's hand" for a thirteen-year-old, and a boy with other hair, another build and another tunic in each
+picture. The owner: "he look different in each image", and of a man on a bed: "dont look like [him], no one sit like this".
+
 A picture with no real person of the video in it (a thing, a place, a moment told by its things, a role's sign with
 nobody in it) may be drawn by code instead, when you play the worker and have the Code2Image Master skill
 (https://github.com/Correr-Zhou/code2image-master): you write code that draws it in one of the skill's named styles,
@@ -134,8 +141,9 @@ keep the answers as the picture's `self_check`:
    prompt puts it, in its colour and number. Answer "very close", "close enough" or "not close", and name every thing
    that is missing or different.
 3. `person`: could this person be the one we want to draw? Put the reference photo beside it, and compare the hair
-   style, the hair colour, the head shape, the height and the body shape and width. Name each one that differs. Answer
-   "no person" when the picture has none.
+   style, the hair colour, the head shape, the height and the body shape and width. Name each one that differs. For a character
+   with a written look (part 4), compare each part of that look, the age of every hand too, and lay all pictures of them
+   side by side. "No real person" is no answer when somebody of the story is seen. Answer "no person" when the picture has none.
 4. `look`: is it in the video's look (part 2)? A screen print that came out as a photo, or a dark picture where the look
    is light, is no. A picture of a real person that could pass for a photo is no (part 4), whatever its look sentence
    asked for.
@@ -152,7 +160,10 @@ keep the answers as the picture's `self_check`:
      are one shape there, so that one arm seems to run from one person into the other, the answer is no;
    - the clothes and things of the role, piece by piece against the prompt: a costume cut short or swapped (a jersey that
      stops at the ribs, suit trousers for a sports uniform) is "not close";
-   - each person whole from head to feet when the prompt asks for it.
+   - each person whole from head to feet when the prompt asks for it;
+   - the pose: take it yourself, in that place. Say where the weight rests and where both feet are. When you would never sit,
+     stand, kneel or hold the thing like that there, the answer is no. ❌ A grown man cross-legged on a child's bed in grief. ✅ He sits on
+     its edge, both feet on the floor, bent over the toy in his hands.
    ❌ A maker passed eight drawings whose fresh critics then failed six: side profiles, print on pinned pages and neon
    signs, a jersey cut at the ribs over suit trousers, a gloved hand that belonged to no arm.
 
@@ -183,11 +194,19 @@ listed.
 3. **Three more checks**, each by a fresh critic that sees the picture and answers one question:
    - `real`: does it look right, with no bent hands, extra fingers, melted faces or broken letters, and no two people
      grown together: where they touch, follow each arm from its shoulder to its own hand, and fail the picture when the
-     two arms run into each other as one shape;
+     two arms run into each other as one shape. Say how old each person and each hand looks, and whether a person would sit, stand or
+     hold the thing like that in that place: a pose nobody takes fails;
    - `story`: does it show the very thing the sentence names, judged against the whole story (a sentence on plastic
      surgery shows a surgeon marking a face, never a man beside an empty bed);
    - `people`: is every real person seen from behind and whole, and does the video's person match the reference
-     photo's hair, head, height and build.
+     photo's hair, head, height and build. A character is compared with their written look (part 4), part by part, the age first.
+4. **One critic sees all pictures of a person side by side**, once the last one is drawn, and is told only that they should show the same
+   person. It says of each picture how old the person looks, their hair, build and clothes, and whether a stranger would take them all for
+   one. Each picture that shows somebody else is drawn again.
+
+**A critic's own words decide, never its "passed".** When a critic writes that a hand is "younger than" the person, that the hair is
+"darker than asked" or that somebody sits "rather than" as the prompt says, the picture has failed, however well it carries the mood.
+❌ "The hand is a small child's, younger than the boy. Passed." Read each critic's words for such a doubt before you accept the picture.
 
 Send each picture to all its critics at the same time, the moment it passes your own check, while the picture model
 draws the next one. Draw a picture again at the first check that fails it, with every fault that check named fixed in
@@ -245,8 +264,20 @@ that drew it), `person` and `reference` when it shows a real person, and its `re
             {"pass": "people", "critic_saw": "<its words>", "passed": true, "score": 7}]}
 ```
 
+The written look of a character stands once in the project, and each drawn picture names who is seen in it, with the parts of the look
+that show, or `[]` for nobody of the story:
+
+```json
+"drawnCast": {"<name>": {"look": {"age": "about thirteen years old", "hair": "short curly dark hair", "build": "thin", "clothes": "a plain rough tunic"},
+                         "source": "<the line of the research note that says so>",
+                         "side_by_side": {"critic_saw": "<its words>", "same_person": true}}}
+"cast": [{"who": "<name>", "seen": ["age", "build", "clothes"]}]
+```
+
 A picture kept as the best of six failed tries carries the fields of part 7 and its own checks with `"passed": false`
 where they failed; the build takes it as accepted.
 
 The build refuses a drawn picture with no accepted review, fewer than three prompt passes, a self-check question
-missing or failed, a check missing or failed, or a real person drawn with no real photo as the reference.
+missing or failed, a check missing or failed, or a real person drawn with no real photo as the reference. In a video about a character
+(the design setting `drawn_cast_named`) it also refuses a drawing without its `cast`, a prompt that lacks a seen part of the written look,
+and a person in two drawings whom no critic saw side by side.

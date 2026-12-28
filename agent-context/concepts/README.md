@@ -67,7 +67,8 @@ search after it.
   that award in one of its pictures, whose credit names it), `photo_sweeps_kept` (the life scene of the
   style may sweep to every photo, which constitution rule 37 allows once elsewhere), `drawing_looks` (the looks of
   `agent-context/base/drawing-looks.json` a video of the level draws one from at random with `mvs pick-drawing-look`; the project
-  names it in `drawingLook`), `video_designs` (the tastes of the style that are a design of the whole video, of which the worker
+  names it in `drawingLook`), `drawn_cast_named` (the project's `drawnCast` holds one written look for each person its drawings show, and
+  each drawing names in `cast` who is seen, as `base/picture-protocol.md`, part 8, shows), `video_designs` (the tastes of the style that are a design of the whole video, of which the worker
   of a new video chooses one as constitution rule 44 says; the project names it in `taste`, the reason in `tasteReason` and what a fresh reader said of the opening's picture in `openingMeaning`), `tools_left_out` (the tools no scene is made with) and
   `opening_film_strip` (the first scene is a `sketch_strip`).
 - **Reads:** `"reads": {"<step>": ["<run file>", ...]}` adds run files to what a step reads, for a level whose earlier
