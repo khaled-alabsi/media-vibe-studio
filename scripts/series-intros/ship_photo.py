@@ -44,11 +44,12 @@ IMPULSE_LIST = [((618, 566), (36, 7)), ((1294, 599), (38, 7)), ((959, 739), (44,
 MARGIN_PX = 60
 KEPT_WIDTH = 2400
 
-# the flight: the ship passes close below the camera and flies away from it, towards the planet
-FROM_SECONDS, ARRIVED_SECONDS, END_SECONDS = 0.45, 1.75, 3.0
-PLACE_FROM, PLACE_TO, PLACE_END = (300, 2050), (560, 1105), (548, 1088)       # the ship's middle: clear of the planet and the name
-WIDE_FROM, WIDE_TO, WIDE_END = 2500, 900, 868                                 # how wide the ship is, in px
-BANK_FROM, BANK_TO, BANK_END = -17.0, -5.0, -2.5                              # degrees, as a plane leans in a curve
+# the flight: a space jump ends (JUMP_ENDS in intros.html), and the ship snaps out of the point the stars come from
+FROM_SECONDS, ARRIVED_SECONDS, END_SECONDS = 0.72, 1.22, 3.0
+STARS_FROM = (540, 900)                                                       # where the stars of intros.html come from
+PLACE_TO = (546, 1096)                                                        # the ship's middle: clear of the planet and the name
+WIDE_FROM, WIDE_TO, WIDE_END = 26, 868, 905                                   # how wide the ship is, in px
+BANK_FROM, BANK_TO, BANK_END = -14.0, -4.0, -2.0                              # degrees, as a plane leans in a curve
 TURN_FROM, TURN_TO, TURN_END = -30.0, -9.0, 9.0                               # px the nearest part moves against the farthest
 
 
@@ -158,10 +159,10 @@ def find_flight(seconds):
     """Give me where the ship is, how wide, how far it leans and how far it has turned at this second."""
     share = ease_out(value=(seconds - FROM_SECONDS) / (ARRIVED_SECONDS - FROM_SECONDS))
     drift = min(1.0, max(0.0, (seconds - FROM_SECONDS) / (END_SECONDS - FROM_SECONDS)))
-    # it is far away sooner than it is small: the width follows 1 / distance
+    # the width follows 1 / distance, and so does the way from the point the stars come from
     distance = find_between(first=1 / WIDE_FROM, last=1 / WIDE_TO, share=share)
-    wide = 1 / distance + (WIDE_END - WIDE_TO) * drift
-    place = [find_between(first=PLACE_FROM[axis], last=PLACE_TO[axis], share=share) + (PLACE_END[axis] - PLACE_TO[axis]) * drift for axis in (0, 1)]
+    wide = 1 / distance * find_between(first=1, last=WIDE_END / WIDE_TO, share=drift)
+    place = [STARS_FROM[axis] + (PLACE_TO[axis] - STARS_FROM[axis]) * wide / WIDE_TO for axis in (0, 1)]
     bank = find_between(first=BANK_FROM, last=BANK_TO, share=share) + (BANK_END - BANK_TO) * drift
     turn = find_between(first=TURN_FROM, last=TURN_TO, share=share) + (TURN_END - TURN_TO) * drift
 
@@ -206,9 +207,9 @@ def fly_ship(cut_path, folder, frame_list):
 
     for frame in frame_list:
         seconds = frame / FPS
-        speed = abs(find_flight(seconds=seconds + 0.5 / FPS)[0][1] - find_flight(seconds=seconds)[0][1])
-        step_count = max(1, min(12, round(speed / 3)))
-        drawn = sum(draw_ship(colour=colour, alpha=alpha, depth=depth, seconds=seconds + 0.5 * step / step_count / FPS) for step in range(step_count))
+        speed = abs(find_flight(seconds=seconds + 0.5 / FPS)[1] - find_flight(seconds=seconds)[1]) / 2
+        step_count = max(1, min(24, round(speed / 3)))
+        drawn = sum(draw_ship(colour=colour, alpha=alpha, depth=depth, seconds=seconds + 0.8 * step / step_count / FPS) for step in range(step_count))
         drawn = drawn / step_count
         solid = drawn[..., 3:]
         clear = np.where(solid > 0.001, drawn[..., :3] / np.maximum(solid, 0.001), 0)
