@@ -123,9 +123,10 @@ nothing else.
   disc and lay the sign on it yourself, since a picture model draws it wrong.
 - Jack O'Neil of the film has two looks. At home, while he mourns his son: long hair. From the base on he is a colonel of the United States
   Air Force: neck and sides shaved, a flat-top of light brown hair; moss green field jacket and trousers, the trousers bloused into black
-  boots, a black beret, a black mesh vest with pouches, a belt with a gun holster, black fingerless gloves, and a small flag of the United
-  States on the right sleeve, our own sign, since green clothes and a beret alone were taken for a European army's. His men wear the
-  same. Leave off the film's patches. The owner, of a belted green coat with shoulder straps: "It look like uh one from the Red Army", and "the
+  boots, a plain black beret, a black mesh vest with two rows of pouches over his whole back, a belt with one gun holster, black fingerless
+  gloves, and a small flag of the United States on the right sleeve, our own sign, since green clothes and a beret alone were taken for a
+  European army's. The flag of a right sleeve has its blue field to the front, at the right edge seen from behind: a picture model draws it
+  the other way, so paint it over. His men wear the same. Leave off the film's patches. The owner, of a belted green coat with shoulder straps: "It look like uh one from the Red Army", and "the
   hair of [O'Neil], it keeps changing".
 - Skaara reaches for the gun O'Neil has on him: at night, in a room of the city, he sits beside him and pulls it out. The owner, of a pistol on
   a stone in the sun: "the gun was in the pocket of [O'Neil], not [laid] on a stone".

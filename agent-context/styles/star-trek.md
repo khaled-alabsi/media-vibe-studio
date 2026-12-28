@@ -22,8 +22,8 @@ unless the request names a character.
   why his crew respects him." ✅ Is his distance a strength or a weakness? The video says what it gives him (he decides calmly), what it costs
   him (he is alone, and stiff with children), what viewers hold against it, and what it thinks.
 - The world of the series is space: a ship among the stars, one bridge, one captain's chair. Show it with real pictures
-  of space from space agencies and your own drawings. In your drawings and your design, never copy the series' ship,
-  uniform, badge, fonts or the colours of its logo. The series' own adverts, posters and DVD covers may be shown, as the
+  of space from space agencies and your own drawings. In your drawings and your design, the start intro's ship excepted, never copy the
+  series' ship, uniform, badge, fonts or the colours of its logo. The series' own adverts, posters and DVD covers may be shown, as the
   concept says.
 - The look is `black`, the colour of the night sky, on every scene.
 
@@ -36,8 +36,12 @@ Start a video from `agent-context/styles/examples/star-trek/template/project.jso
 
 Every video of this style, and every part of a character, opens on one fixed clip, which the owner accepted:
 `agent-context/styles/examples/star-trek/template/media/series-intro.mp4`. Copy it into the video's media as it is,
-never render another, and take its credits from `agent-context/styles/examples/star-trek/README.md`. It shows the flight
-through the stars, then Saturn rising huge from below with our own ship in front of it, and the name in solid metal.
+never render another, and take its credits from `agent-context/styles/examples/star-trek/README.md`. It shows a space jump: the
+stars become long lines, a flash, and the Enterprise and Saturn come out of it together, then the name in solid metal.
+
+The ship is the series' real filming model, cut out of a free museum photo (`scripts/series-intros/ship_photo.py`). This is the owner's
+decision, knowing the risk: the copyright review rates the cut-out in motion `MODERATE`, above what passes, and it is used on his word.
+Never write that the review passed it. It holds for the start intro alone and widens the limit for nothing else.
 
 ## Music
 
@@ -73,5 +77,5 @@ sounds like the series' themes.
 
 ## Scene review
 
-- Refuse as `major` the series' ship, badge, uniform or logo on a drawing or in the design, and an own ship at words that name the
-  Enterprise.
+- Refuse as `major` the series' ship, badge, uniform or logo on a drawing or in the design (the start intro's ship excepted, as "The start
+  intro" says), and an own ship at words that name the Enterprise.

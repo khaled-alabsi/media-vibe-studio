@@ -152,20 +152,23 @@
     }
   };
 
-  // ---------- Star Trek: the flight reaches Saturn, and a ship of our own design passes toward it ----------
+  // ---------- Star Trek: the jump ends at Saturn, and the ship comes out of it at the same moment ----------
   // in the mosaic: the ring spans 143..1438 of 1600 and the planet's middle is at (792, 398) of 1600 x 818
-  // Saturn is huge: it rises from the bottom of the frame and its ring leaves both sides, which gives the scale of space
+  // Saturn is huge: it ends at the bottom of the frame and its ring leaves both sides, which gives the scale of space
   const RING_WIDE_PX = 1900;
-  const PLANET_FROM_Y = 2500, PLANET_Y = 1700;
+  const PLANET_Y = 1745, STARS_FROM_Y = 900;
+  const COMES_AT = 0.72, STANDS_AT = 1.22;                       // the ship's own times (FROM_SECONDS, ARRIVED_SECONDS in ship_photo.py)
   const drawSaturn = (seconds) => {
-    const near = ease((seconds - 0.15) / 1.8);
-    const grown = 0.6 + 0.4 * near + 0.02 * ease((seconds - 1.9) / 1.1);
-    const unit = RING_WIDE_PX / (1438 - 143) * grown;          // one pixel of the 1600 wide picture, on the screen
-    const height = PLANET_FROM_Y + (PLANET_Y - PLANET_FROM_Y) * near - 24 * ease((seconds - 1.9) / 1.1);
+    if (seconds < COMES_AT) return;
+    const share = 1 - (1 - clamp((seconds - COMES_AT) / (STANDS_AT - COMES_AT))) ** 3;
+    const near = 1 / (33 + (1 - 33) * share);                    // the size follows 1 / distance, as the ship's does
+    const drift = clamp((seconds - COMES_AT) / (INTRO_SECONDS - COMES_AT));
+    const unit = RING_WIDE_PX / (1438 - 143) * near * (1 + 0.02 * drift);   // one pixel of the 1600 wide picture, on the screen
+    const height = STARS_FROM_Y + (PLANET_Y - STARS_FROM_Y) * near - 24 * drift;
     const [left, top] = [W / 2 - (143 + 1438) / 2 * unit, height - 398 * unit];
     const [middleX, middleY] = [left + 792 * unit, height];
     context.save();
-    context.globalAlpha = ease((seconds - 0.15) / 0.5);
+    context.globalAlpha = ease((seconds - COMES_AT) / 0.12);
     context.save();                                            // the planet itself hides the stars behind it
     context.beginPath();
     context.ellipse(middleX, middleY, 282 * unit, 266 * unit, 0, 0, Math.PI * 2);
