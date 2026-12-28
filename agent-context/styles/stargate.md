@@ -101,6 +101,9 @@ nothing else.
 
 - A viewer may know no Stargate at all: say in a few words what the gate, a Goa'uld, a Jaffa, a Wraith or the Destiny
   is, the first time each is named.
+- Keep Kurt Russell and O'Neil apart, in the words and on screen. ❌ "O'Neil is a no-nonsense man of few words, and he keeps secrets." over a
+  photo of Russell at a festival. ✅ "Kurt Russell plays Colonel Jack O'Neil." over Russell, then the same words about O'Neil over a drawing
+  of the colonel before his men.
 - Name a bond the way the story shows it ("the man who taught him to fight"), never as a label alone.
 - Tell the first trip through the gate as a step of the story: the team steps into the ring on Earth and comes out on another planet. ❌ "He
   goes, and gives orders, never reasons.", with "that planet" four lines later. ✅ "He leads his team through the ring. They come out on a

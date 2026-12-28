@@ -63,6 +63,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - A thing a viewer sends back in the story stays in the fixed parts of the video: an own ship was taken out of the scenes for "that's not a Star
   trek ship" and left in the start intro, since the intro was accepted before and its rule asked for an own ship. The same viewer had to say it
   again. When a thing is sent back, look for it in the intro, the template and the example too, and in the rule that asked for it.
+- Free photos of an actor are easy to find and drawings of the character cost an hour, so the actor's photos fill the lines about the
+  character. Each check of one sentence passes, since the face belongs to the part, and a viewer no longer knows of whom the video speaks:
+  "I'm confused are you talking about the character or the actor?" Before the first drawing, count the lines about the character that have no
+  picture of the character yet.
 - A lesson on a thing that is made once (a start intro) is written as a rule about that very thing, with its ship and its planet, and helps
   no later video. The viewer who gave it had to ask for "general instructions". Before you write it, name the choice behind the fault (what
   moves first, what touches), and put it where every scene's maker and checker reads it.

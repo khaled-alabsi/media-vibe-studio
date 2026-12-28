@@ -138,8 +138,9 @@ A style keeps these parts, in this order, and gives each its length.
    - what kind of person they are: two or three traits a friend would name ("calm, strict, and shy with children").
 
    No event of the story stands before all of this is said. A second or later part says it again, shorter and in new words. The first
-   picture is a real free photo (constitution rule 27), which for a character is a photo of the actor in their own clothes; the narrator
-   names the actor and the part as it shows.
+   picture is a real free photo (constitution rule 27), which for a character is a photo of the actor in their own clothes. So the first
+   sentence is about the actor and names the part ("Ada Lund plays Captain Mara Voss, who never leaves anybody behind."), and the picture
+   goes over to the character as soon as the words do ("Scene plan").
 2. **How they are**: how they act and speak, what they want, what they believe, what they fear or carry with them, and a habit or a small
    thing a viewer remembers them by. Give each a line of its own with what shows it. Where the versions of a work differ about them, tell
    the difference from the sources, never from a guess. When several
@@ -292,14 +293,22 @@ Follow "Scriptwriter" and "Script technique" of the who-is concept for the ear, 
 take the place of its rules on the person's life and works:
 
 - The first words name the character and what they are known for. The rest of "The introduction" follows before any event.
-- Write four lines under `THREAD:`, and name the style in the script's title (``# Script: <character>, part 1 of 2 (style `<style>`), draft
+- **Every line is about the actor or about the character, never about both, and a listener hears which.** One line may join them: the one
+  that says who plays whom. After it, call the actor by their own name in every line about them, and open the first line that goes back to
+  the character with the character's name. Never let "he" or "she" cross from one to the other, and never argue about the character with
+  something the actor is. A viewer, of a video that mixed them: "I'm confused are you talking about the character or the actor? ... when you
+  show the actor photo talk about the actor, and don't mix both". ❌ "Yet even the actor missed warmth in the captain. He never plays
+  cards." ✅ "Ada Lund missed warmth in her own part, and told the writers so. Captain Voss never even sits down with her crew."
+- Write five lines under `THREAD:`, and name the style in the script's title (``# Script: <character>, part 1 of 2 (style `<style>`), draft
   1``), so `mvs check-script` reads them:
   - `INTRODUCTION: work: "<words>" · actor: "<words>" · who: "<words>" · kind: "<words>"`, each part copied word for word from the script;
   - `STORY LINES: 11, 16-20`, the number of every line that tells what happens in the work. A line that says what the character is like,
     wants or means to somebody is none, also when it names an event in passing;
   - `DISCUSSION LINES: 7, 10-12`, the number of every line that analyses or weighs ("The video discusses the character"), at least a third of
     all lines together with the next ones, and none of them a story line;
-  - `CRITICISM LINES: 21-25`, the lines that give the criticism and our answer to it, or `none` when the note holds no criticism.
+  - `CRITICISM LINES: 21-25`, the lines that give the criticism and our answer to it, or `none` when the note holds no criticism;
+  - `ACTOR LINES: 1, 20`, the number of every line about the actor, the one that says who plays whom included. Every other line is about the
+    character, the others in the story or the work. The scene plan shows photos of the actor at these lines alone.
 - Under each scene but the last write where its people are, one line for each place: `WHERE: <the place> · "<words>"`, the words copied from
   this scene that say who goes there and that they arrive. A scene that stays where the one before ended needs the place alone, and one
   that shows nobody in a place says `WHERE: nowhere`. When you cannot copy such words, the trip is missing from the script: write it as a
@@ -353,9 +362,12 @@ A word, a picture, a film or a sound added or changed after `Passed` comes back 
 Follow "Script quality gate" of the who-is concept. The listener has never seen the work: every name, place and thing of it is
 explained at its first word, and a line that only a fan understands is `hidden context`.
 
-After part 2 of that step, and before you open the research note, do these four from the spoken words alone, and write each into the file.
+After part 2 of that step, and before you open the research note, do these five from the spoken words alone, and write each into the file.
 Each failure is one fault, counted with the others:
 
+- **Say of whom each line speaks**, reading one line at a time with the later ones covered: `actor`, `character`, `other` or `both`. Write the
+  row. A line that is `both` and is not the one that says who plays whom, a line you had to guess, and a "he" or "she" that could be either
+  is a fault of the kind `actor or character`: name the word that leaves it open.
 - **Say what the introduction told you**, before the first line of the story: which work it is and what it is about, who plays the
   character, who the character is in it, and what kind of person. Quote the words for each. One you cannot quote is a fault of the kind
   `no introduction`. A name with a job ("plays Colonel Hale") says nothing of what kind of person that is.
@@ -380,8 +392,9 @@ as far as the copyright review allows: give it the words you changed about the w
 ## Words rule check
 
 Follow "Words rule check" of the who-is concept, without its parts on marriages, deaths and `WORK:` lines. Refuse also
-what "Fact critic" above refuses. Test the script's `INTRODUCTION:`, `STORY LINES:`, `DISCUSSION LINES:` and `CRITICISM LINES:` lines against the
-words, never trust them: list each kind yourself, and refuse as `major` a script that tells the story in more than a third of its lines, one that
+what "Fact critic" above refuses. Test the script's `INTRODUCTION:`, `STORY LINES:`, `DISCUSSION LINES:`, `CRITICISM LINES:` and `ACTOR LINES:`
+lines against the words, never trust them: list each kind yourself, and refuse as `major` a line that mixes the actor and the character or
+leaves open which one it means, a script that tells the story in more than a third of its lines, one that
 discusses the character in fewer than a third ("The video discusses the character"), a criticism that is only named, an introduction that leaves out the work, the actor,
 who the character is or what kind of person, a side of the character the note calls their main one that no part tells, and a script that
 `mvs check-script` calls too short. A fix never makes the video shorter than 160 seconds: what goes out makes room for something else about the
@@ -395,6 +408,12 @@ video in the feeling of the story and never copies or quotes the work's music.
 ## Scene plan
 
 - Follow "Scene plan" of the who-is concept, with its ways to choose a tool, a move and a caption.
+- **Show a photo of the actor only while the voice speaks of the actor**, at the script's `ACTOR LINES:`, and take it off at the first word
+  about the character. At every line about the character show the character: a drawing of the moment or of the trait the line names, or a
+  real thing of their world. Write `actor`, `character` or `other` beside each line, and the same word beside its picture: the two agree. Never
+  fill a line about the character with a photo of the actor because no drawing is there: order the drawing. When good photos of the actor are
+  left over, leave them out, or send the script back for a true line about the actor. The closing question's photo is no exception: a
+  question about the character stands over the character. ❌ "Why does she keep her distance?" over the actress at a festival.
 - The actor's photo is never captioned with the character's name as if it showed the role: the caption names the actor,
   or the voice says who played the part.
 - A fan photo of the actor is used only when nobody else in it is cut in half and no stranger's hand or arm lies on the
@@ -403,7 +422,9 @@ video in the feeling of the story and never copies or quotes the work's music.
 
 ## Words against plan
 
-Follow "Words against plan" of the who-is concept. A picture or a film you add here goes back to the copyright
+Follow "Words against plan" of the who-is concept. Read each line's words before you look at its picture, and write of whom the words speak;
+then write whom the picture shows. Send back as `major` every line about the character with a photo of the actor on screen, also one left over
+from the line before, and every line about the actor over a drawing of the character. A picture or a film you add here goes back to the copyright
 reviewer, and so does the sketch list with each drawing's description: no drawing is made before the reviewer wrote
 `Passed` under them.
 
@@ -446,7 +467,8 @@ Follow "Scene review" of the who-is concept, without its checks on a death, a ye
 `major` also: a start intro with an invented thing in the place of the real one, or a new one with no record of the search for the real thing
 ("The start intro"), a cut-out that looks pasted on (a bright rim, a rest of the museum, light from another side than the scene's), a new intro
 whose parts come in at the same time or touch when they stand ("The start intro"), a video that
-ends before 2:40, a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
+ends before 2:40, a photo of the actor on screen while the voice speaks of the character, or words that leave open which of the two they mean (go
+through the stills one by one, and write beside each whom the picture shows and whom the words speak of), a character who is in no picture, a work's own design on a drawing (a thing the series is known by, built as
 "Design" says, is none), a thing the series is known by that a viewer does not recognise, an invented ship or
 thing under the name of the real one while a free photo of the real one passed the copyright review, a drawing in another look than
 `picture-book` or with a photo's detail in clothes and hair, a drawing that is dark all over or whose place a viewer cannot name, one thing (a bomb, a weapon, a ship) or one person drawn in two looks, a person or a hand of another age than the story's, a

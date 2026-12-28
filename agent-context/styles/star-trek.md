@@ -54,6 +54,9 @@ sounds like the series' themes.
 
 - A viewer may know only the films, or no Star Trek at all: say what a Klingon, the Borg, an android or the holodeck is
   in a few words the first time.
+- Keep Patrick Stewart and Picard apart, in the words and on screen. ❌ "But why does he keep his distance, even from friends?" over a photo of
+  Stewart at a convention. ✅ "Patrick Stewart plays Captain Jean-Luc Picard." over Stewart, then "Picard keeps his distance, even from
+  friends." over a drawing of the captain alone at his window.
 - Name a bond the way the story shows it ("the man he trusts with his ship"), never as a label alone.
 - Say each time the captain leaves the ship: who goes along, to which planet or station, and that they are there. ❌ "On the planet, he
   refuses." ✅ "Picard and two officers beam down to a planet at war. There he refuses."

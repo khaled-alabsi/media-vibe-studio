@@ -1,7 +1,9 @@
 # Example and template of the Star Trek style
 
 **The example** is the Studio sample "Star Trek: Jean-Luc Picard (part 1 of 2)"
-(`studio/samples/star-trek-jean-luc-picard-part-1/`). Open its `project.json` before you plan a video of this style.
+(`studio/samples/star-trek-jean-luc-picard-part-1-new/`). The owner, of this version: "That is the best version / Save it". Open its
+`project.json` before you plan a video of this style: take its introduction, its discussion, its picture book drawings and its pace. Do not
+take over where it shows photos of the actor at words about the character ("Scene plan" of the concept).
 
 | What | Where |
 | --- | --- |
