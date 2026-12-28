@@ -594,6 +594,8 @@ you found: the scene, the old words, what was wrong, the new words.
 - You plan one scene at a time, after the voice is made. For every sentence of the scene write one line: the second
   it starts (from the narration's timing), the picture on screen while it is spoken, what moves or changes in that
   picture, and the tool that shows it. A scene has one tool unless its words need a second.
+- In a long video, plan the closing question's scene at least 5 seconds long and keep a free place beside the face and the words:
+  YouTube lays an end screen, which leads to the next video, over the last 5 to 20 seconds.
 - Name a picture only from the usable media, by its file and its line on what it really shows, or as "new sketch:"
   with the moment to draw. A picture that is not on the usable list, or that shows another person, place or year than
   the sentence names, is never planned as if it were the right one. **Why:** a line about 1966 was planned over a

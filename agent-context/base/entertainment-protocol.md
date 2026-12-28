@@ -137,8 +137,8 @@ search for more; the angles left without wait.
 - Each video is whole for somebody who sees only that one.
 - Lead the viewer to the subject's next video. A link in a Short's description cannot be clicked: set the video nearest in story, the long
   one above all, as the Short's "Related video" in YouTube Studio, by hand, or ask the owner of the channel to when you cannot open it.
-  In a long video, link the nearest one in the description and on the end screen, which covers its last 5 to 20 seconds: plan the closing scene
-  so long, with a free place beside the face and the words. For a film or series the links in the description come from
+  In a long video, link the nearest one in the description and on the end screen, for which the closing
+  scene keeps room (`concepts/who-is.md`, "Scene plan"). For a film or series the links in the description come from
   its concept ("The videos of one series belong together"); the related video and the end screen hold for it too.
 - Before you rank or start the next video of the subject, get the numbers of those already public (section 13), and rank the rest again
   where several videos of one door did clearly better or worse.
