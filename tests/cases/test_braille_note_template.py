@@ -57,8 +57,8 @@ def test_the_dots_spell_the_words_in_the_braille_alphabet():
 
 
 def test_the_camera_reads_the_news_then_the_dots_come_up_on_the_empty_sheet():
-    event_list = [_event(1, "read"), _event(2, "blank"), _event(3, "feel")]
-    [whole, reading, empty, rising, risen] = page_probe.probe([_make_case(DAY, event_list, time=time) for time in (0.0, 2.8, 5.9, 8.0, 10.9)])
+    event_list = [_event(1, "read"), _event(1, "blank", 0.65), _event(2, "feel", 0.35)]          # they begin at 0, 1.95 and 4.05 seconds of a scene of 9.6
+    [whole, reading, empty, rising, risen] = page_probe.probe([_make_case(DAY, event_list, time=time) for time in (0.0, 1.9, 4.0, 6.0, 9.4)])
     harness.check("the scene starts on the whole table, with an empty sheet", whole["risen"] == 0 and whole["camera"]["near"] == 1, str(whole))
     harness.check("the camera stands near the lit news item", reading["lit"] == 1 and reading["camera"]["near"] > 1.55 and reading["camera"]["y"] < 0.4, str(reading))
     harness.check("then the sheet is still empty and nothing is lit apart", empty["risen"] == 0 and empty["lit"] == 0 and empty["camera"]["y"] > 0.5, str(empty))
