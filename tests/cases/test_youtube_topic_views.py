@@ -1,6 +1,8 @@
 """The views of the videos YouTube shows for a search are read as YouTube writes them, for a Short and a long video."""
 
+import contextlib
 import importlib.util
+import io
 from pathlib import Path
 
 from support import harness
@@ -52,6 +54,34 @@ def test_the_middle_value_is_not_pulled_up_by_one_famous_video():
     videos = [script.VideoViews(views=views, length="Short", channel="", title=str(views)) for views in (34_000_000, 900, 500)]
     harness.check("the middle of three is the second", script.find_middle_views(videos) == 900)
     harness.check("no video gives 0", script.find_middle_views([]) == 0)
+
+
+def test_one_failed_search_keeps_the_views_of_the_others_defect():
+    # Defect: YouTube sent one page of 36 without its list of videos, and the views of all other searches were lost.
+    # Fix: a page is asked for up to three times, and a search that still fails is named after the others are printed.
+    script = _load_script()
+    page = ('<script>var ytInitialData = {"shortsLockupViewModel": {"accessibilityText": "A Short, 900 views - play Short"}};'
+            '</script>')
+    asked_addresses = []
+
+    def fake_fetch_page(address: str) -> str:
+        asked_addresses.append(address)
+        is_late_page = "late" in address and asked_addresses.count(address) == 2
+
+        return page if "good" in address or is_late_page else "<html></html>"
+
+    script._fetch_page = fake_fetch_page
+    printed_text = io.StringIO()
+    with contextlib.redirect_stdout(printed_text):
+        exit_code = script.main(["search", "good", "late", "broken"])
+
+    lines = printed_text.getvalue().splitlines()
+    harness.check("the good search is printed", "good: 1 Shorts, middle value 900 views" in lines)
+    harness.check("a page that comes at the second try counts", "late: 1 Shorts, middle value 900 views" in lines)
+    harness.check("the failed search is named", any(line.startswith("FAILED broken:") for line in lines))
+    broken_requests = [address for address in asked_addresses if "broken" in address]
+    harness.check("the failed search was asked for three times", len(broken_requests) == 3)
+    harness.check("the command ends with 1", exit_code == 1)
 
 
 def test_a_command_it_does_not_know_prints_its_usage():

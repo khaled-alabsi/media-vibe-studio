@@ -1147,7 +1147,7 @@ action from the note, and takes out what bores. It keeps every rule of the scrip
 teaser and no promise of what comes (constitution rule 2), no invented thought, weather or word, and every link the gate passed.
 More words for one moment are paid for with the dullest line. Under `## Improvement 1` it lists what changes for the listener and at which
 second, and fills or cuts every stretch of more than 15 seconds with no change. It also reads the spoken words of the channel's last five
-videos, whose samples in `studio/samples/` you who send it name by their paths (the five made public last), writes one line for each on how it opens, turns and closes, and changes this script where it
+videos, whose samples in `studio/samples/` you who send it name by their paths (the five with the latest public times, scheduled ones included), writes one line for each on how it opens, turns and closes, and changes this script where it
 does the same ("Make each video a story of its own" of the entertainment protocol). In `## Improvement 2` and `## Improvement 3` it answers every point of
 the critic: changed, or why the note does not allow it.
 

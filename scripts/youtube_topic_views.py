@@ -24,6 +24,11 @@ UNIT_FACTORS = {"": 1, "thousand": 1_000, "k": 1_000, "million": 1_000_000, "m":
 SHORTS_LABEL_PATTERN = re.compile(r"(.*), ([\d.,]+(?: (?:thousand|million|billion))?) views?\b", re.S)
 ROWS_PER_KIND = 20
 SEARCHES_AT_ONCE = 6
+TRIES_PER_PAGE = 3
+
+
+class PageWithoutVideosError(RuntimeError):
+    """YouTube answered with a page that names no list of videos or no channel."""
 
 
 class VideoViews(NamedTuple):
@@ -98,11 +103,13 @@ def _fetch_page(address: str) -> str:
 def _read_videos(address: str) -> list[VideoViews]:
     """Give me the videos of a YouTube page, the most viewed first."""
 
-    match = re.search(r"var ytInitialData = (\{.*?\});</script>", _fetch_page(address), re.S)
-    if match is None:
-        raise RuntimeError(f"YouTube sent a page without its list of videos: {address}")
+    # YouTube now and then sends a page without its list, and sends it whole when asked again.
+    for _ in range(TRIES_PER_PAGE):
+        match = re.search(r"var ytInitialData = (\{.*?\});</script>", _fetch_page(address), re.S)
+        if match is not None:
+            return sorted(set(find_videos(json.loads(match.group(1)))), reverse=True)
 
-    return sorted(set(find_videos(json.loads(match.group(1)))), reverse=True)
+    raise PageWithoutVideosError(f"YouTube sent a page without its list of videos {TRIES_PER_PAGE} times: {address}")
 
 
 def search_videos(wording: str) -> list[VideoViews]:
@@ -116,7 +123,7 @@ def list_channel_shorts(video_id: str) -> list[VideoViews]:
 
     match = re.search(r'"channelId":"(UC[\w-]+)"', _fetch_page(f"https://www.youtube.com/watch?v={video_id}"))
     if match is None:
-        raise RuntimeError(f"YouTube names no channel for the video {video_id}")
+        raise PageWithoutVideosError(f"YouTube names no channel for the video {video_id}")
 
     return _read_videos(f"https://www.youtube.com/channel/{match.group(1)}/shorts")
 
@@ -131,7 +138,7 @@ def find_middle_views(videos: list[VideoViews]) -> int:
 
 
 def main(arguments: list[str]) -> int:
-    """Print the videos of each search or channel; 2 when the command is not one of the two."""
+    """Print the videos of each search or channel; 1 when one could not be read, 2 when the command is not one of the two."""
 
     readers = {"search": search_videos, "channel": list_channel_shorts}
     if len(arguments) < 2 or arguments[0] not in readers:
@@ -139,11 +146,19 @@ def main(arguments: list[str]) -> int:
         return 2
 
     with ThreadPoolExecutor(max_workers=SEARCHES_AT_ONCE) as pool:
-        results = list(pool.map(readers[arguments[0]], arguments[1:]))
+        waiting_results = {name: pool.submit(readers[arguments[0]], name) for name in arguments[1:]}
 
-    named_results = list(zip(arguments[1:], results, strict=True))
+    named_results = []
+    failure_lines = []
+    for name, waiting_result in waiting_results.items():
+        try:
+            named_results.append((name, waiting_result.result()))
+        except PageWithoutVideosError as error:
+            # The other searches are still right, so only this one is named as failed.
+            failure_lines.append(f"FAILED {name}: {error}")
+
     if len(named_results) > 1:
-        every_video = {video for videos in results for video in videos}
+        every_video = {video for _, videos in named_results for video in videos}
         named_results.append(("all together", sorted(every_video, reverse=True)))
 
     for name, videos in named_results:
@@ -154,7 +169,10 @@ def main(arguments: list[str]) -> int:
             for video in found[:ROWS_PER_KIND]:
                 print(f"{video.views:>13,}  {video.length:>8}  {video.channel[:28]:<28}  {video.title}")
 
-    return 0
+    for line in failure_lines:
+        print(f"\n{line}")
+
+    return 1 if failure_lines else 0
 
 
 if __name__ == "__main__":
