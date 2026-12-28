@@ -76,7 +76,7 @@ sounds like the series' themes.
   drawing, and look up where each moment happens and who holds what before you draw it. The children in the lift keep
   their number, ages, hair and clothes from one drawing to the next.
 
-- Data is opened at the head, most often at its right side, never in his back. The owner, of a hatch in his back: "Is data look like this?"
+- Data is opened at the head, at its right side or at the back of it, never in his back. The owner, of a hatch in his back: "Is data look like this?"
   His hair stays brown and his skin an ordinary skin: the golden skin and the flat black hair are the series' make-up, which the copyright
   review refuses.
 
