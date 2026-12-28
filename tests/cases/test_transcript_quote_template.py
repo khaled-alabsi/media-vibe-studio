@@ -166,6 +166,17 @@ def test_no_word_comes_in_before_the_voice_says_it_nor_in_the_pause_between_two_
                   "exactly as the voice says it" in wrong.get("error", ""), str(wrong)[:400])
 
 
+def test_the_card_comes_up_right_before_its_first_word_and_never_stands_empty_defect():
+    # Defect: a video's first line starts two seconds into its opening, and the card came up with the scene, so an empty box stood under
+    # the face for almost two seconds. Fix: the card comes up just in time to stand when the first word is spoken.
+    animation_list = [{"index": 1, "start": 2.0, "end": 6.0, "speechStart": 2.1, "speechEnd": 4.8, "words": 12}]
+    waiting, standing, done = _read_pages(face=FACE, words=WORDS, time_list=[1.4, 2.35, 5.0], animation_list=animation_list)
+    harness.check("while nobody speaks yet, no card stands on the photo", not waiting["value"]["isCardShown"], str(waiting["value"])[:300])
+    harness.check("as the first word is spoken, the card stands with that word on it", standing["value"]["isCardShown"]
+                  and standing["value"]["isWordsShown"] and standing["value"]["state"]["shownCount"] >= 1, str(standing["value"])[:300])
+    harness.check("every word is in once the line is spoken", done["value"]["state"]["shownCount"] == 12, str(done["value"])[:300])
+
+
 def test_the_still_card_of_the_ending_stands_whole_from_the_first_moment_and_the_photo_does_not_move_defect():
     # Defect: the owner asked for the quotation to come back at the end as a very short card with no animation on the
     # opening's photo, and the card could only rise and write its words one by one. Fix: `still` shows the card and

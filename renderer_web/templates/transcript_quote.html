@@ -158,6 +158,8 @@
     const wordStartList = isStill ? wordList.map(() => 0)
       : kit.findSpokenWordMoments(timeline, wordList.map((word) => word.textContent), wordsStart).map((moment) => moment.from);
     const wordsEnd = wordStartList[wordStartList.length - 1];
+    // a line that starts late (the silence before a video's first words) holds the card back, so it never stands empty
+    const riseStart = rise ? Math.max(rise.start, wordStartList[0] - RISE_SECONDS) : 0;
 
     // 5. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
     const drawMoment = (time) => {
@@ -165,12 +167,12 @@
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, FRAME_W, FRAME_H);
       drawPhoto(place);
-      const riseShare = isStill ? 1 : rise ? settleBack((time - rise.start) / RISE_SECONDS) : 0;
-      const isRisen = isStill || (Boolean(rise) && time >= rise.start);
+      const riseShare = isStill ? 1 : rise ? settleBack((time - riseStart) / RISE_SECONDS) : 0;
+      const isRisen = isStill || (Boolean(rise) && time >= riseStart);
       card.style.visibility = isRisen ? "visible" : "hidden";
       card.style.transform = `translateY(${(1 - riseShare) * (SAFE.bottom + card.offsetHeight)}px)`;
       // the scene check reads the words' block itself: it is hidden while the card is still on its way up
-      wordsBlock.style.visibility = isRisen && time >= wordsStart ? "visible" : "hidden";
+      wordsBlock.style.visibility = isRisen && time >= (isStill ? 0 : riseStart + RISE_SECONDS) ? "visible" : "hidden";
       let shownCount = 0;
       wordList.forEach((word, index) => {
         const share = isStill ? 1 : isRisen ? clamp((time - wordStartList[index]) / WORD_FADE_SECONDS, 0, 1) : 0;
@@ -185,8 +187,8 @@
     console.log(`transcript_quote: ${photoW}x${photoH} at ${baseScale.toFixed(3)} screen px per photo px, ${face ? `chin at row ${Math.round(chinY)}` : "no face"}, card rows ${cardTop} to ${cardBottom}, words at ${size} px`);
 
     // 6. The layout report looks at the picture once the card has risen, and once every word is in.
-    for (const {event, start} of eventList) {
-      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SECONDS[event.action] + 0.1));
+    for (const {event} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, riseStart + SECONDS[event.action] + 0.1));
     }
     const lastAnimation = timeline.animations.reduce((last, one) => (one.end > last.end ? one : last));
     kit.addLayoutMoment(lastAnimation.index, Math.min(sceneEnd - 0.1, wordsEnd + WORD_FADE_SECONDS));
