@@ -43,6 +43,7 @@ from services import photo_repeat_service
 from services import photo_side_service
 from services import picture_hold_service
 from services import picture_share_service
+from services import placed_sound_service
 from services import quote_face_service
 from services import narration_service
 from services import record_player_sound_service
@@ -448,6 +449,8 @@ def _build_direction(project: dict,
             direction["screen_filter"] = scene["screenFilter"]      # this scene's own filter, such as "old_screen"
         if scene.get("musicInPauses") == "up":
             direction["music_in_pauses"] = "up"                     # the music rises where nobody speaks in this scene
+        if scene.get("sounds"):
+            direction["sounds"] = scene["sounds"]                   # the sounds this scene's picture makes, each at its moment
         scene_list.append(direction)
 
     direction = {"schemaVersion": 1, "style": project.get("style") or "dark", "music": project.get("music") or "",
@@ -547,7 +550,7 @@ def check_project(project: dict) -> None:
         + list_start_intro_refusals(project) + list_drawn_opening_refusals(project) + list_drawing_look_refusals(project) \
         + list_drawn_cast_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
-        + list_missing_credit_refusals(project) + list_music_refusals(project) \
+        + list_missing_credit_refusals(project) + list_music_refusals(project) + placed_sound_service.list_refusals(project) \
         + recording_music_service.list_refusals(project) + record_player_sound_service.list_refusals(project) + list_scene_data_refusals(project) \
         + list_repeated_quotation_refusals(project) + list_script_validation_refusals(project) \
         + award_wall_service.list_refusals(project["scenes"])

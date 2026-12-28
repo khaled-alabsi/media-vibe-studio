@@ -26,6 +26,7 @@ from services import live_layout_service
 from services import loudness_service
 from services import media_probe_service
 from services import music_bed_service
+from services import placed_sound_service
 from services import presenter_place_service
 from services import record_player_sound_service
 from services import recording_music_service
@@ -445,6 +446,10 @@ def assemble_video(scene_clips: list[dict],
             voice_track = sound_effect_service.add_brush_sounds(
                 narration=voice_track, rate=rate, strokes=sound_effect_service.build_brush_plan(brush_scenes),
                 seed=output_root.name)
+            # the sounds the scenes name for themselves, such as cards put on a table
+            sound_plan = placed_sound_service.build_sound_plan(placed=placed, timing_by_slug=timing_by_slug, direction=direction)
+            voice_track = placed_sound_service.add_placed_sounds(narration=voice_track, rate=rate, planned=sound_plan,
+                                                                 media_dir=output_root / request_sections.RUN_RESOURCES_DIR)
         soundfile.write(narration_file, voice_track, rate, subtype="PCM_16")
         # a plan made before the director chose music falls back to the setting
         music_track = direction["music"] if "music" in direction else video.music_track
