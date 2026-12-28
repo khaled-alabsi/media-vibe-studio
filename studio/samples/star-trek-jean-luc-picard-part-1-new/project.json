@@ -1,0 +1,2465 @@
+{
+ "name": "Star Trek: Jean-Luc Picard (part 1 of 2)",
+ "kind": "short",
+ "concept": "film-and-series-character",
+ "videoStyle": "star-trek",
+ "drawingLook": "pencil-watercolour",
+ "language": "en",
+ "style": "black",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "face": "young-woman",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "nextPart": 2,
+ "music": "star-trek-picard-wonder",
+ "thread": "A captain keeps his distance from everybody; is that his strength or his weakness, and does he ever sit down with them?",
+ "drawnCast": {
+  "Jean-Luc Picard": {
+   "look": {
+    "age": "about fifty-five",
+    "hair": "bald with a narrow ring of short grey hair",
+    "build": "slim",
+    "clothes": "in a plain dark blue jacket"
+   },
+   "source": "research note, the captain of the series of 1987 to 1994, and the note on the actor search: the series' creator had wanted a man with a lot of hair; the clothes are our own and plain, never the uniform",
+   "side_by_side": {
+    "critic_saw": "All 11 pictures: yes. The bald crown, grey ring and dark blue jacket carry it. He looks broader in closer-2 and joins, and the jacket's cut varies.",
+    "same_person": true
+   }
+  },
+  "Picard when young": {
+   "look": {
+    "age": "about twenty",
+    "hair": "short thick dark hair",
+    "build": "slim",
+    "clothes": "in a plain blue jacket"
+   },
+   "source": "research note W10: the bar fight of his youth, before he was a captain; he is drawn in one picture"
+  },
+  "Data": {
+   "look": {
+    "age": "about twenty-five",
+    "hair": "short wavy brown hair",
+    "build": "slim",
+    "clothes": "a plain grey shirt"
+   },
+   "source": "research note E1 and B4: an android, an officer of the Enterprise; hair, skin and clothes are our own on the copyright review's word, never the make-up of the series",
+   "side_by_side": {
+    "critic_saw": "stop-4, data-4, pleads-4, aware-2: yes. Brown hair and grey top link all four. The top changes between T-shirt and collared shirt, the hair is wavier in some, and the beads appear only in stop-4.",
+    "same_person": true
+   }
+  },
+  "Beverly Crusher": {
+   "look": {
+    "age": "about forty",
+    "hair": "shoulder-length light brown hair",
+    "build": "slim",
+    "clothes": "in a plain dark green cardigan"
+   },
+   "source": "research note B2: the ship's doctor, widow of his best friend; hair and clothes are our own on the copyright review's word",
+   "side_by_side": {
+    "critic_saw": "widow-2-short, closer-2: yes. Light brown shoulder-length hair and green knitwear match. She wears a skirt in one and jeans in the other.",
+    "same_person": true
+   }
+  },
+  "the girl": {
+   "look": {
+    "age": "about twelve",
+    "hair": "one long brown braid",
+    "build": "slim, a schoolgirl",
+    "clothes": "in a green jumper and grey trousers"
+   },
+   "source": "research note E7: three children, winners of a science fair; one girl and two boys",
+   "side_by_side": {
+    "critic_saw": "lift-4, ladder-4: yes. Same braid, green jumper and grey trousers.",
+    "same_person": true
+   }
+  },
+  "the older boy": {
+   "look": {
+    "age": "about ten",
+    "hair": "short dark hair",
+    "build": "slim, a schoolboy",
+    "clothes": "in an orange jumper and grey trousers"
+   },
+   "source": "research note E7: three children, winners of a science fair; one girl and two boys",
+   "side_by_side": {
+    "critic_saw": "lift-4, ladder-4: yes. Same short dark hair and orange jumper.",
+    "same_person": true
+   }
+  },
+  "the small boy": {
+   "look": {
+    "age": "about eight",
+    "hair": "short pale blond hair",
+    "build": "small",
+    "clothes": "in a yellow jumper and grey trousers"
+   },
+   "source": "research note E7: three children, winners of a science fair; one girl and two boys",
+   "side_by_side": {
+    "critic_saw": "lift-4, ladder-4: yes. Same fair hair and yellow jumper.",
+    "same_person": true
+   }
+  }
+ },
+ "pictures": [
+  {
+   "file": "series-intro.mp4",
+   "credit": "Start intro: Saturn, NASA/JPL/Space Science Institute (public domain). Stars, NASA/Goddard Space Flight Center Scientific Visualization Studio, Deep Star Maps 2020; Gaia DR2: ESA/Gaia/DPAC. Ship, letters and sound: our own."
+  },
+  {
+   "file": "spoiler-stars-4s.mp4",
+   "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio, Deep Star Maps 2020; Gaia DR2: ESA/Gaia/DPAC, https://svs.gsfc.nasa.gov/4851"
+  },
+  {
+   "file": "2019-stewart-b-tall.jpg",
+   "credit": "Patrick Stewart, 2019: photo by Gage Skidmore, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(48445083306).jpg. Cut."
+  },
+  {
+   "file": "2019-stewart-a-tall.jpg",
+   "credit": "Patrick Stewart, 2019: photo by Gage Skidmore, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(48445279067).jpg. Cut."
+  },
+  {
+   "file": "1999-stewart-tall.png",
+   "credit": "Patrick Stewart, 1999: photo by Kingkongphoto & www.celebrity-photos.com, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:Patrick_Stewart_1999.jpg. Cut, enlarged, plain background added above. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "1990-stewart-tall.png",
+   "credit": "Patrick Stewart, 1990: photo by Alan Light, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:Alan_Light_with_Patrick_Stewart_(2081407633).jpg. Cut, enlarged, flash marks in the eyes softened."
+  },
+  {
+   "file": "2012-stewart-listens-tall.png",
+   "credit": "Patrick Stewart, 2012: photo by Anders Krusberg / Peabody Awards, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(7268392112).jpg. Cut and enlarged. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "2010-stewart-tall.jpg",
+   "credit": "Patrick Stewart, 2010: photo by Beth Madison, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:Brent_Spiner_and_Patrick_Stewart.jpg. Cut and enlarged."
+  },
+  {
+   "file": "2013-stewart-alone-tall.png",
+   "credit": "Patrick Stewart, 2013: photo by Ian Brown (igb), CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://www.flickr.com/photos/20721230@N00/9563390779. Cut and enlarged. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0."
+  },
+  {
+   "file": "2012-stewart-tall.jpg",
+   "credit": "Patrick Stewart, 2012: photo by the Peabody Awards, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:Patrick_Stewart_(7268731692).jpg. Cut to Stewart alone."
+  },
+  {
+   "file": "2011-stewart-tall.jpg",
+   "credit": "Patrick Stewart, 2011: photo by the Peabody Awards, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:Patrick_Stewart,_David_Horn,_and_John_Wyver,_May_2011_(9).jpg. Cut to Stewart alone."
+  },
+  {
+   "file": "2019-enterprise-model-tall.png",
+   "law_level": "LOW TO MODERATE",
+   "credit": "Photos of the USS Enterprise filming model, Star Trek: Exploring New Worlds, Henry Ford Museum, by Joe Ross (Joetography LLC), CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/): https://commons.wikimedia.org/wiki/File:USS_Enterprise_star_ship_filming_model_-Star_Trek_-_The_Next_Generation_-_Star_Trek-_Exploring_New_Worlds_Exhibit_at_the_Henry_Ford_Museum,_Dearborn,_Michigan_-_49785945062.jpg , https://commons.wikimedia.org/wiki/File:USS_Enterprise_star_ship_filming_model_-Star_Trek_-_The_Next_Generation_-_Star_Trek-_Exploring_New_Worlds_Exhibit_at_the_Henry_Ford_Museum,_Dearborn,_Michigan_-_49785942217.jpg , https://commons.wikimedia.org/wiki/File:USS_Enterprise_star_ship_filming_model_-Star_Trek_-_The_Next_Generation_-_Star_Trek-_Exploring_New_Worlds_Exhibit_at_the_Henry_Ford_Museum,_Dearborn,_Michigan_-_49785050153.jpg . Cropped and set one above the other; this combined picture is under CC BY-SA 2.0."
+  },
+  {
+   "file": "wc-planet-2-clean.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [],
+   "prompt": "A huge ringed planet in warm orange, cream and brown bands of cloud, like a real giant planet in a space photo, rises over the coast of an unknown world, painted in full rich colour. Its wide golden rings cross the sky, its lower edge fades into the bright turquoise haze above the horizon. Below lie high red and orange cliffs, a deep blue sea with white surf, and strange tall violet plants. On a cliff in front, small, three explorers in white space suits stand in a row and look at the planet, seen from straight behind. Deep blue sky with stars at the top, colour fills the whole picture to all four edges.",
+   "review": {
+    "critic_saw": "Three astronauts on a red cliff look at a ringed planet over a sea: \"arriving on a new world\". (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-planet, flow/picard-watercolour-2.json: Three small explorers stand on a cliff of an unknown planet and look out over a strange bright land, seen from straight behind.",
+     "Only two versions of this prompt were written. What the second changed: the planet leads the picture and looks like a real giant planet, and colour fills the picture to its edges.",
+     "wc-planet-2, flow/picard-watercolour-4.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "three explorers before a ringed planet over a strange coast",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "nobody of the story: three small suited figures, the crew",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "three figures from behind, two arms and two legs each, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "All is there; only the planet's lower edge is sharp instead of fading into the haze.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Three suited backs, no face or letters.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Three explorers looking at a strange world reads at once as exploring unknown planets.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Too small for a look.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-tea-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [],
+   "prompt": "On board a starship, a steaming glass cup of tea stands beside a thick old leather book on a smooth white desk, before a huge curved window full of stars. The cup is clear glass with a handle and golden brown tea, large in front on the right, thin steam rising. The closed book lies on the left, its cover plain, a white feather pen on top of it. Outside the window shine many stars in deep blue space and the curved blue edge of a planet.",
+   "review": {
+    "critic_saw": "A book, a feather pen and hot tea by a star window: \"a quiet night writing\". (blind look, score 7)",
+    "accepted": true,
+    "prompt_passes": [
+     "p1, flow/picard-new-drawings.json: A steaming cup of tea stands on a dark desk beside a thick old closed leather book and a small cracked ancient clay jar, in front of a tall window full of stars.",
+     "c3, flow/picard-look-samples-2.json: On board a starship, a steaming glass cup of tea stands beside a thick old leather book on a smooth desk, before a huge curved window full of stars.",
+     "wc-tea, flow/picard-watercolour-1.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a glass of tea beside an old book with a feather pen, stars outside",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the planet's edge is missing",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no body, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Cup, book, feather pen, window and stars are there; only the planet's edge is missing.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "No body parts or letters.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Tea beside an old book and a quill reads as a well-read man's desk.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Nobody.",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-leaves-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jean-Luc Picard",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "prompt": "On board a starship, a bald man walks away through an open sliding door and leaves his friends alone at a card table, seen from straight behind. Far back in the bright doorway, whole and small, the man walks away from us: slim, upright, about fifty-five, bald with a narrow ring of short grey hair, in a plain dark blue jacket and dark trousers. In front of us stands a round white table with playing cards and round chips; at its left and its right side sit two grown-up friends, seen from behind, a woman with dark hair pinned up in a grey jacket and a broad man with short brown hair in a brown jacket. One chair at the table stands empty. Pale curved walls, a window with stars.",
+   "review": {
+    "critic_saw": "A man walks out while two sit at a card table: \"leaving the game\". (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "p2, flow/picard-new-drawings.json: An empty wooden chair stands pushed back from a card table under one hanging lamp, seen from the side at the height of the seat.",
+     "p2 as it was drawn in the first look: A bald man walks away through a lit doorway and leaves two friends alone at a card table; a man with black curly hair on the left, a woman with long dark hair on the right, one empty chair between them.",
+     "wc-leaves, flow/picard-watercolour-1.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a bald man leaves two card players",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: two empty chairs in place of one",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard: age, ring of grey hair, slim, dark blue jacket as in his written look",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "three people from behind, own arms and legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "All three people and the table are there, with two empty chairs instead of one.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Picard 55 to 65, the others 35 to 55; walking and sitting are natural.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "He walks away from a poker table where the others stay.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Picard fits; no faces.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-danger-clean.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jean-Luc Picard",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "prompt": "On board a starship, a bald captain stays behind at a round open airlock and watches three of his friends walk out into a red dust storm on a strange planet, seen from straight behind him. He stands in front on the left, whole from head to feet, slim, upright, about fifty-five, bald with a narrow ring of short grey hair, in a plain dark blue jacket and dark trousers, his arms hanging at his sides, his head facing straight ahead, away from us. Through the big round opening three people in plain light grey space suits with round helmets walk away into swirling red and orange dust with lightning, small and whole, gaps between them. Pale curved walls round the opening.",
+   "review": {
+    "critic_saw": "A man watches three astronauts walk into a red storm: \"watching his crew go\". (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "This prompt was written once and drawn at the first try; no earlier version of it exists.",
+     "Read again beside the finished picture, for the people and the time: every part of Picard's written look stands in it.",
+     "wc-danger, flow/picard-watercolour-2.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a man stays behind and watches three suited people walk into a red storm",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close; the dark visors at the backs of the helmets were painted white",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard: age, ring of grey hair, slim, dark blue jacket as in his written look",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "four people from behind, two arms and two legs each, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The captain, the round airlock, the three suited people and the storm are all there.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Yes, the three walk away from us: we see their backpacks and the raised boot sole. The white helmet backs look speckled and flat, a doubt a viewer would not have.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "He stays behind while his people walk into danger.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Picard fits; no faces.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-friend-3-cut.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "VERY LOW",
+   "cast": [
+    {
+     "who": "Jean-Luc Picard",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ],
+     "critic_compared": {
+      "age": "Man 55 to 65; Picard fits."
+     }
+    }
+   ],
+   "prompt": "A man mourns alone at a closed wooden coffin with white flowers on its lid, on board a starship. He stands in the middle, seen from straight behind, whole from head to feet: slim, upright, about fifty, bald with a narrow ring of short grey hair, in a plain dark blue jacket and dark trousers, both arms hanging at his sides. Only the back of his head can be seen, facing straight ahead, away from us. The long brown coffin stands crosswise before him, wider than he is on both sides, closed, a wreath of white flowers on it. Behind it one very large window full of stars and deep blue space reaches up to the top edge. A pale blue floor with the man's long shadow fills the bottom.",
+   "review": {
+    "critic_saw": "A man stands before a coffin with white flowers, stars in the window: \"saying goodbye\". (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-friend, flow/picard-watercolour-1.json: On board a starship, a bald man stands alone with bowed head before a dead friend who lies under a white sheet.",
+     "wc-friend-2, flow/picard-watercolour-3.json: A dead man lies on his back on a high narrow table, wholly covered by one thin white sheet, and his friend stands behind the table's near side and mourns him.",
+     "wc-friend-3, flow/picard-watercolour-5.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a man mourns at a coffin",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: two bunches of flowers in place of a wreath",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard: ring of grey hair, slim, dark blue jacket as in his written look",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one man, two arms, two legs, an ear, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The man, closed coffin, stars and shadow are there; the flowers are two bunches rather than a wreath, and the window stops short of the top edge.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Man 55 to 65, two arms down to two hands, ear only.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "One man at a coffin reads as mourning; command and guilt come from the words.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Picard fits.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-widow-2-short.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jean-Luc Picard",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "Beverly Crusher",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "prompt": "A man hides one red rose behind his back from a woman who stands far apart from him, on board a starship. Both are seen from straight behind, whole from head to feet, before one long window full of stars. On the left stands a slim, upright man of about fifty-five, bald with a narrow ring of short grey hair, in a plain dark blue jacket and dark trousers; his right hand behind his back holds one single red rose with a green stem, large and clear, the other arm hangs at his side. On the right, a wide empty space away from him, stands a slim woman of about forty with shoulder-length light brown hair, in a plain dark green cardigan and a long grey skirt. Both heads face the window, away from us. Pale blue walls, deep blue sky with stars; colour to all four edges.",
+   "review": {
+    "critic_saw": "An older man hides a rose behind his back beside a woman at a starry window: \"a shy late love\". (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "p4 as it was drawn in the first look: Across a wide dark table, a woman's slender hand reaches out towards a man's hand, and he keeps his closed.",
+     "wc-widow, flow/picard-watercolour-1.json: On board a starship, a man and a woman stand far apart at one long curved window full of stars, both seen from straight behind, whole from head to feet.",
+     "wc-widow-2, flow/picard-watercolour-6.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a man hides a rose from a woman",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the rose is in his left hand; her hair was shortened to her shoulders and made lighter",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard and Beverly: each part as in their written looks",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two people from behind, own arms and legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "All is there; her light brown hair ends a little below the shoulders, and he holds the rose in his left hand instead of his right.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The rose hand is believable; the hair's lower edge is straight but not a clear mend.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A rose hidden behind his back from a woman standing apart reads as hidden love.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Picard fits; Beverly's hair is now light brown and about shoulder length.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-lift-4-cut.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW TO MODERATE",
+   "cast": [
+    {
+     "who": "Jean-Luc Picard",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "the girl",
+     "seen": [
+      "age",
+      "hair",
+      "clothes"
+     ]
+    },
+    {
+     "who": "the small boy",
+     "seen": [
+      "age",
+      "hair",
+      "clothes"
+     ]
+    },
+    {
+     "who": "the older boy",
+     "seen": [
+      "age",
+      "hair",
+      "clothes"
+     ]
+    }
+   ],
+   "prompt": "Three children stand in a row inside a small lift cabin that is stuck, and a hurt man sits on the floor in front of them, all four seen from straight behind, all facing the two closed sliding steel lift doors at the back. Only the backs of their heads can be seen, facing straight ahead, away from us. The three children stand side by side with gaps between them: on the left a girl of about twelve with one long brown braid, in a green jumper and grey trousers; in the middle a small boy of about eight with short pale blond hair, in a yellow jumper and grey trousers; on the right a boy of about ten with short dark hair, in an orange jumper and grey trousers. On the floor at the right wall sits a slim man of about fifty-five, bald with a narrow ring of short grey hair, in a plain dark blue jacket and dark trousers, his back to us, both legs stretched out towards the doors. Pale blue metal walls, a cracked ceiling with one weak yellow lamp, a small panel of lift buttons.",
+   "review": {
+    "critic_saw": "Three children stand and a bald man sits, facing closed lift doors: \"a family stuck in a lift\". (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-lift-2, flow/picard-watercolour-3.json: Inside a small lift cabin that is stuck, three children stand before the two closed sliding metal lift doors, and a hurt man sits on the floor beside them.",
+     "wc-lift-3, flow/picard-watercolour-5.json: Inside a small lift cabin that is stuck, three children stand and a hurt man sits on the floor, all four seen from straight behind, all looking at two closed sliding steel lift doors that meet in the middle, without any handle.",
+     "wc-lift-4, flow/picard-watercolour-8.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "three children and a man on the floor in a closed lift",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: his legs are folded in place of stretched out",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard and the three children: age, hair and clothes as in their written looks",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "four people, no limb too many, ears only, blobs on the panel over the door are no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The lift, doors, three children, cracks, lamp and buttons are there; his legs are folded instead of stretched out, and two handrails were added.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Picard's shoe now belongs to his folded leg.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A man sitting on a lift floor with three waiting children reads as stuck; the disaster shows only as thin cracks.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "All four fit.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-ladder-4-cut.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW TO MODERATE",
+   "cast": [
+    {
+     "who": "Jean-Luc Picard",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "the girl",
+     "seen": [
+      "age",
+      "hair",
+      "clothes"
+     ]
+    },
+    {
+     "who": "the older boy",
+     "seen": [
+      "age",
+      "hair",
+      "clothes"
+     ]
+    },
+    {
+     "who": "the small boy",
+     "seen": [
+      "age",
+      "hair",
+      "clothes"
+     ]
+    }
+   ],
+   "prompt": "Four people climb one single narrow metal ladder up a tall metal shaft, one directly under the other in one straight line, all seen from straight behind and from below. One unbroken blue-grey metal wall of smooth plates with heavy ribbed rings fills the whole picture behind and beside the ladder, up to the round bright opening at the top. At the very top climbs a slim man of about fifty-five, bald with a narrow ring of short grey hair, in a plain dark blue jacket and dark trousers. Directly under his shoes climbs a girl of about twelve with one long brown braid, in a green jumper and grey trousers. Directly under her shoes climbs a boy of about ten with short dark hair, in an orange jumper and grey trousers. Directly under his shoes, lowest and nearest to us, climbs a small boy of about eight with short pale blond hair, in a yellow jumper and grey trousers. Each one holds the ladder with both hands and stands on its rungs with both feet.",
+   "review": {
+    "critic_saw": "An old man and three children climb a ladder up a round metal wall: \"escaping a silo\". (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-ladder-2, flow/picard-watercolour-3.json: Four people climb one single narrow metal ladder up a tall blue-grey shaft, one directly under the other in one straight line, all seen from straight behind and from below.",
+     "wc-ladder-3, flow/picard-watercolour-6.json: the same four, with dark blue-grey curved metal walls with heavy ribbed rings that cover the whole picture up to the round bright opening.",
+     "wc-ladder-4, flow/picard-watercolour-9.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a man and three children climb out of a shaft",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard and the three children: age, hair and clothes as in their written looks",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "four people, two arms and two legs each, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The unbroken ringed wall, the opening and all four climbers are as described.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Clean walls; hands follow to arms.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A man and three children climbing to the bright opening reads at once as getting out together.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "All fit.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-stop-4-clean.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jean-Luc Picard",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "Data",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ],
+     "critic_compared": {
+      "age": "He looks about 20 to 30.",
+      "build": "His build is slim to medium."
+     }
+    }
+   ],
+   "prompt": "A slim bald man stands squarely in the way with both arms spread wide and protects his friend from a dark stranger in a bright corridor, everybody seen from straight behind. Nearest to us at the lower left stands the friend, large, from the waist up: a young man with short wavy brown hair, one narrow silver metal ring with small blue lights round his neck, in a plain grey shirt. In front of him, a few steps further on, in the middle of the corridor, stands the man, whole from head to feet: about fifty-five, bald with a narrow ring of short grey hair, in a plain dark blue jacket and dark trousers, both arms stretched out to the sides, blocking the way. Beyond him comes one tall dark shape of a man without any features, a case of tools in his hand. Only the backs of both heads can be seen, facing straight ahead, away from us. Pale blue walls with lamps fill the picture to all four edges.",
+   "review": {
+    "critic_saw": "A man spreads his arms across a corridor between a young man and a man with a case: \"he protects the boy\". (blind look, score 7)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-stop-2, flow/picard-watercolour-4.json: A captain steps in front of his friend and raises his open hand: stop. Both are seen from straight behind.",
+     "wc-stop-3, flow/picard-watercolour-9.json: A man holds one arm straight out to the side at shoulder height across his friend's chest, barring the way to protect him.",
+     "wc-stop-4, flow/picard-watercolour-11.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a man bars the way between his friend and a stranger with a case",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the stranger is an ordinary man with his back to us; blue streaks under his hands were wiped",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard and Data as in their written looks; Data's neck ring came out as a string of beads",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "three people, own arms and hands, ears only, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Friend, spread arms and case are there; the stranger is an ordinary man walking away, not a dark shape coming closer, the neck ring looks like a bead necklace, and blue streaks hang under both hands. (The streaks were wiped after this look.)",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The blue streaks are gone and I see no patch. Both hands and arms are sound.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A man spreading his arms between his friend and a man with a case reads as protecting him; the stranger's back weakens the threat, and nothing shows that the friend is a machine.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Picard 55 to 65, Data 20 to 30, grey T-shirt. Data's string of blue beads is visible, and a viewer may notice it without minding.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-data-4-mend.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Data",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "prompt": "A machine that looks like a young man is opened for repair: a square flap stands open between his shoulder blades, and a hand with a thin silver tool reaches into the wires. Close view from straight behind of his head and back. He is about twenty-five years old, slim, with short wavy brown hair that covers the whole back of his head, only the back of his head seen, facing straight ahead, away from us. He wears a plain grey shirt with a square hole cut out in the middle of the back; in the hole one sees a hollow of shining metal full of fine silver wires, small round circuit plates and tiny blue lights. From the right edge comes one man's hand in a white sleeve, its thin silver tool between the wires. A pale blue laboratory wall with shelves of tools fills the picture to all four edges.",
+   "review": {
+    "critic_saw": "A young man from behind with a square opening of wires in his back, a hand with a probe: \"a robot being repaired\". It now reads as inside his body, though the rim is the weak spot. (blind look, score 7)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-data-2, flow/picard-watercolour-4.json: Close view from straight behind of the head and shoulders of a machine that looks like a young man. The upper part is a human head with short wavy brown hair, seen only from the back.",
+     "wc-data-3, flow/picard-watercolour-9.json: Close view from straight behind of the head and shoulders of a robot that looks like a young man, opened for repair.",
+     "wc-data-4, flow/picard-watercolour-13.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a young man with an open back full of wires, a hand with a tool",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: no flap; screws in the shirt were painted out and the opening got a rim of skin",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Data as in his written look, the same hair as in his other three pictures",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright; a scribble like a signature was cut off",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one man from behind, one hand of another with five fingers, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The open back, wires, lights, hand and tool are there; no flap stands open, and the tool trails a cable into the hole instead of reaching into the wires.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The screws are gone and it reads as an opening in his back. One technician's hand, 30 to 50, sound. The skin rim is flat and even, a bit like a frame, a doubt a viewer is unlikely to have.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "It reads as a machine man being worked on, but the screws sit on the shirt, so it can look like a device fixed to a T-shirt; building more like him is not shown. (The screws were painted out after this look.)",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Data 20 to 30, short brown hair, slim to medium, plain grey T-shirt.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-judge-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [],
+   "prompt": "A woman's hand brings a wooden judge's gavel down on its round block, close side view. The gavel has a barrel-shaped head of warm brown wood with one thin brass ring. The slim hand of a woman of about forty holds the handle, in the sleeve of a plain dark red jacket. The block stands on a smooth white desk. Behind it, soft and pale, a round window with stars and a blue planet.",
+   "review": {
+    "critic_saw": "A hand strikes a gavel, a planet in the window: \"a verdict in space\". (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "charcoal-d4 of the first version, its second pass: Close view of a judge's bench: a woman's hand brings a wooden gavel down onto it, her robe cut off at the shoulders by the top of the picture.",
+     "charcoal-d4 of the first version, its third pass: Very close side view of a woman's right hand gripping the handle of a wooden judge's mallet, whose barrel-shaped head strikes a round wooden block on a dark polished desk.",
+     "wc-judge, flow/picard-watercolour-1.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a woman's hand brings a judge's gavel down",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "the judge's hand alone, about forty; she is not named and has no written look",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one hand on its arm, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Gavel, brass ring, block, red sleeve, desk and window are all there.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Hand 30 to 50; sound grip.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A judge's ruling reads at once, for both lines.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "No face; no written look applies.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-pleads-4-clean.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jean-Luc Picard",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "Data",
+     "seen": [
+      "age",
+      "hair",
+      "build"
+     ]
+    }
+   ],
+   "prompt": "In a courtroom a man stands up for his friend, both seen from straight behind, before a high wide wooden judge's desk with a wooden gavel on it. In the middle stands the man, whole from head to feet: slim, upright, about fifty-five, bald with a narrow ring of short grey hair, in a plain dark blue jacket and dark trousers, one hand laid on the shoulder of his friend, the other open hand held out to the side, palm up. Only the back of his head can be seen, facing straight ahead, away from us. On the left, on a wooden chair, sits his friend, about twenty-five, slim, with short wavy brown hair, in a plain grey shirt, only the back of his head seen, facing straight ahead, away from us. Behind the desk only a tall bright window and the top of one tall dark leather chair with its back to us. Nobody else is in the picture. Pale blue walls, a polished wooden floor; colour to all four edges.",
+   "review": {
+    "critic_saw": "An older man stands before an empty judge's chair with his hand on a seated young man: \"standing by him in court\". (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-pleads-2, flow/picard-watercolour-6.json: In a courtroom a captain pleads for his friend before a judge, seen from straight behind him.",
+     "wc-pleads-3b, flow/picard-watercolour-10.json: In a courtroom a man pleads for his friend before a judge, seen from straight behind him, one hand laid on the shoulder of his friend, the other open hand held out before him.",
+     "wc-pleads-4, flow/picard-watercolour-12.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a man stands by his seated friend before a judge's bench",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: his free hand hangs at his side; scratches on the chair were wiped",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard and Data as in their written looks",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two people, his hand on the shoulder ends clearly, ears only, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The man, friend, desk, gavel, empty chair and window are there; the open hand held out is missing, as his free hand hangs at his side.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Picard 55 to 65, Data 20 to 30. Picard's one hand rests on Data's shoulder with four fingers showing, and the other hangs naturally. No face, letters or mend patch.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "It reads as standing by a friend in court, but he makes no gesture of arguing, and with the chair empty a viewer may think the hearing has not started.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Both fit and the chair is empty. Data's hair is only slightly wavy.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-aware-2-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Data",
+     "seen": [
+      "age",
+      "hair",
+      "clothes"
+     ],
+     "critic_compared": {
+      "age": "Data 25 to 35.",
+      "clothes": "Short wavy brown hair, slim, grey shirt."
+     }
+    }
+   ],
+   "prompt": "A machine that looks like a young man holds both his open hands low before him and looks down at them in wonder, seen over his shoulder from straight behind and a little above. Large in the middle his two hands with the palms up, five fingers each; under the skin of both palms glow fine silver wires and many tiny blue lights, like stars. At the lower edge one sees only the short wavy brown hair on the back of his bowed head and the shoulders of his plain grey shirt. A plain pale blue floor and wall fill the picture to all four edges. Nobody else is in the picture.",
+   "review": {
+    "critic_saw": "A man looks at his own two raised palms with blue dots and fine lines: \"he finds he is a machine\". (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-aware, flow/picard-watercolour-11.json: A machine that looks like a young man holds his own open hand up before him and looks at it in wonder, seen from straight behind over his shoulder.",
+     "The story critic's rewrite: Seen from straight behind and above, a young man holds both his open hands low before his chest, palms up, his head bowed over them. Fine silver wires and tiny blue lights glow inside the palms.",
+     "wc-aware-2, flow/oneil-watercolour-15.json of the Stargate project, drawn in the same round: the text in `prompt`, his hair short wavy brown hair, his plain grey shirt"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a young man looks at his own two hands with lights in them",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the wires are faint",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Data: hair and grey shirt as in his written look",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two hands, five fingers each, thumbs on the outer sides as with palms up, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Both open hands, five fingers each, and the bowed head are there; the wires and lights are very faint, the background is mostly white, and the shadows make the hands look laid on a white surface.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Two arms to two hands, each with four fingers and a thumb on the correct side. Data 25 to 35. No face or letters.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A man studying his own hands with lights in them reads as noticing what he is; on a phone the lights may hardly show.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Short wavy brown hair, slim, grey shirt; the palms carry faint blue dots.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-closer-2-tall.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jean-Luc Picard",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    },
+    {
+     "who": "Beverly Crusher",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "prompt": "Four friends stand close together with their arms round each other's shoulders at one large window and look out at a bright blue planet, all four seen from straight behind, all heads facing the window, away from us. Only the backs of their heads can be seen. From left to right: a woman with dark brown hair in a bun, in a plain grey jacket; a slim, upright man of about fifty-five, bald with a narrow ring of short grey hair, in a plain dark blue jacket and dark trousers; a broad man with short dark hair, in a plain brown jacket; a slim woman of about forty with shoulder-length light brown hair, in a plain dark green cardigan. The planet and the dark blue sky full of stars fill the window. Pale blue walls round the window, warm light on the four; colour to all four edges.",
+   "review": {
+    "critic_saw": "Four people with arms round each other look at the Earth from a window: \"a family seeing home\". (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-closer, flow/picard-watercolour-2.json: On board a starship, a bald man and three friends stand close together at a huge curved window and raise their glasses to a bright blue planet.",
+     "Only two versions of this prompt were written. What the second changed: arms round each other in place of glasses, and only the backs of the heads.",
+     "wc-closer-2, flow/picard-watercolour-7.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "four friends arm in arm before a planet",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the arms go round waists more than shoulders; the critics saw it as wc-closer-2-clean.png, and this file only has more bare paper above and below, so the strip shows all four",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard and Beverly as in their written looks; the other two are the friends of the card table",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "each visible hand follows to its own arm, ears and a thin edge of cheek, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "All four are as described; their arms go round waists and backs more than shoulders.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Arms trace to their owners. At the head edges I see an ear and a thin strip of cheek or jaw on each woman, with no eye, nose or mouth. That is no face, so I withdraw my earlier fail.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Four people holding each other reads as closeness at once, and I can trace each visible hand to an arm.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Picard and Beverly fit; Picard looks a little broad.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-joins-zimage.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW TO MODERATE",
+   "cast": [
+    {
+     "who": "Jean-Luc Picard",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "prompt": "On board a starship, a bald man sits down at a round white card table with his friends, seen from straight behind him. He sits in the middle in front on a smooth white chair, a slim, upright man of about fifty-five, bald with a narrow ring of short grey hair, in a plain dark blue jacket, his head facing straight ahead, away from us. On the table lie playing cards and small stacks of round chips. From the left edge and from the right edge only the forearms and hands of his friends reach in and hold cards; no other person can be seen. Behind the table a wide curved window shows deep blue space, many stars and a glowing blue planet. Pale curved walls, one warm lamp over the table.",
+   "review": {
+    "critic_saw": "A man plays cards with two others by a planet window: \"poker night in space\". (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "w1, flow/picard-look-samples.json: A bald man sits down to a friendly card game with four friends, seen from straight behind him.",
+     "c1, flow/picard-look-samples-2.json: On board a starship, a bald man sits at a round card table, seen from straight behind him.",
+     "wc-joins, flow/picard-watercolour-1.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a bald man plays cards with two others",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the friends' legs show too, the lamp is on the wall",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard as in his written look",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one man, two arms for each friend, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The man, table, cards and chips are there; the friends' legs show too, and the lamp is on the wall.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Picard 55 to 65; card players' hands follow to their arms.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "He sits at the card table with others who hold cards.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Picard fits, though his grey ring is fuller than \"narrow\".",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-fight-3-mend.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Picard when young",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "prompt": "In a bar at night a proud young man stands with raised fists before the giant shadow of a man who swings a long curved knife. The shadow falls large and dark blue on the warm orange wall in front of him: a huge broad man, one arm raised high with the knife. The young man stands before it, seen from straight behind, whole from head to feet: about twenty, slim, with short thick dark hair, in a plain blue jacket and grey trousers, legs apart, both fists up. Only the back of his head can be seen. Nobody else is in the picture. A knocked over chair and broken glass lie on the wooden floor, on the left a long wooden bar with coloured bottles, a round window with stars above it. Warm lamp light, colour to all four edges.",
+   "review": {
+    "critic_saw": "A man raises both fists before a huge blue shadow with a knife, in a bar with stars outside: \"he fights his dark side\". The threat reads at once. (blind look, score 8)",
+    "accepted": true,
+    "prompt_passes": [
+     "wc-fight, flow/picard-watercolour-1.json: A fight in a bar on a space station: a slim young man with raised fists faces two much bigger men, and one of them holds out a long knife.",
+     "wc-fight-2, flow/picard-watercolour-4.json: A bar fight on a space station: a proud young man throws a punch at a much bigger man, chairs and glasses fly.",
+     "wc-fight-3, flow/picard-watercolour-7.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a young man with raised fists before a shadow with a knife",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: a stool lies over in place of a chair; the knife was painted anew in the shadow's colour, a muddled glass was painted out",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard when young as in his written look",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour, bright",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one man, two arms, two legs, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The knife now belongs to the shadow; it is a flat broad blade with a slightly rough edge at the fist, and a stool lies over instead of a chair. (The blade was painted anew after this look.)",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The glass is gone and the fallen stool reads as a stool. His two fists and arms are sound. The new blade is flatter and harder-edged than the shadow, a doubt a viewer would not have.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Raised fists under a huge shadow with a knife read as pride before a fight; the stabbing is not shown.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Man 18 to 30, slim, dark hair, no face.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "wc-lonely-cut.png",
+   "credit": "Picture made by Z-Image Turbo (Tongyi), Apache 2.0",
+   "drawn": true,
+   "law_level": "LOW",
+   "cast": [
+    {
+     "who": "Jean-Luc Picard",
+     "seen": [
+      "age",
+      "hair",
+      "build",
+      "clothes"
+     ]
+    }
+   ],
+   "prompt": "On board a starship, a bald man sits alone at the end of a very long empty white table before a giant window full of stars, seen from straight behind him. He sits small and whole in the middle on a smooth white chair, slim, upright, about fifty-five, bald with a narrow ring of short grey hair, in a plain dark blue jacket, his head facing straight ahead, away from us. The long table runs away from him towards the window, with ten empty white chairs along its sides. One glass cup of tea stands before him. Outside a bright violet and blue star cloud. Pale curved walls.",
+   "review": {
+    "critic_saw": "A man alone at a long table with a drink, a nebula outside: \"lonely after the meeting\". (blind look, score 9)",
+    "accepted": true,
+    "prompt_passes": [
+     "This prompt was written once and drawn at the first try; no earlier version of it exists.",
+     "Read again beside the finished picture, for the people and the time: every part of Picard's written look stands in it.",
+     "wc-lonely, flow/picard-watercolour-2.json: the text in `prompt`"
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a man alone at a long empty table",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Picard as in his written look",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil and watercolour",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one man from behind, two arms, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The man, long table, empty chairs, tea and star cloud are all there.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Picard sits naturally.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "One man among empty chairs reads as lonely at once.",
+      "passed": true,
+      "score": 10
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Picard fits.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-intro",
+   "title": "Intro",
+   "titleIsDefault": true,
+   "context": "The video starts",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:series-intro.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "film_sound": true
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 3,
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s01-who",
+   "title": "Who he is",
+   "titleIsDefault": true,
+   "context": "The viewer may know no Star Trek at all: who the captain is, from which series, who plays him and what kind of man he is.",
+   "turn": "from a name to a man one can't get close to",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stewart-2019",
+      "kind": "photo",
+      "src": "resource:2019-stewart-b-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "ship",
+      "kind": "photo",
+      "src": "resource:2019-enterprise-model-tall.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "planet",
+      "kind": "photo",
+      "src": "resource:wc-planet-2-clean.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "stewart-1999",
+      "kind": "photo",
+      "src": "resource:1999-stewart-tall.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "tea",
+      "kind": "photo",
+      "src": "resource:wc-tea-zimage.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "stewart-2012",
+      "kind": "photo",
+      "src": "resource:2012-stewart-tall.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.3
+     }
+    ],
+    "texts": [
+     {
+      "id": "part",
+      "text": "Part 1 · Patrick Stewart",
+      "place": "bottom"
+     },
+     {
+      "id": "model",
+      "text": "Filming model, Henry Ford Museum",
+      "place": "bottom"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Captain Jean-Luc Picard commands the starship Enterprise.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stewart-2019"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "part"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.79
+      },
+      {
+       "action": "text",
+       "targets": [
+        "model"
+       ],
+       "at": 0.81
+      }
+     ]
+    },
+    {
+     "words": "\"Star Trek: The Next Generation\" is a television series from nineteen eighty-seven. Its crew explores unknown planets.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the starship Enterprise"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "planet"
+       ],
+       "at": 0.71
+      }
+     ]
+    },
+    {
+     "words": "Patrick Stewart plays Picard, a Frenchman in the future. Picard is strict, fair and well-read. He loves Shakespeare and Earl Grey tea.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Its crew"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stewart-1999"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "tea"
+       ],
+       "at": 0.39
+      }
+     ]
+    },
+    {
+     "words": "But why does he keep his distance, even from friends?",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He loves Shakespeare"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stewart-2012"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-distance",
+   "title": "His distance",
+   "titleIsDefault": true,
+   "context": "He keeps his distance even from friends; how that shows, why, and whether it is good.",
+   "turn": "from a stern captain to a man with a reason",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "chair",
+      "src": "resource:wc-leaves-zimage.png"
+     },
+     {
+      "id": "danger",
+      "src": "resource:wc-danger-clean.png"
+     },
+     {
+      "id": "friend",
+      "src": "resource:wc-friend-3-cut.png"
+     },
+     {
+      "id": "widow",
+      "src": "resource:wc-widow-2-short.png"
+     },
+     {
+      "id": "stewart-2011",
+      "src": "resource:2011-stewart-tall.jpg"
+     },
+     {
+      "id": "professor",
+      "src": "resource:2013-stewart-alone-tall.png"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "His officers play poker. For years, he never joins them. We think that's on purpose. Friends are harder to send into danger.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "keep his distance"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "chair"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "danger"
+       ],
+       "at": 0.73
+      }
+     ]
+    },
+    {
+     "words": "His best friend died under his command, and Picard still feels guilty. So he hides his love for that friend's widow, Beverly Crusher.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "send into danger"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "friend"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "widow"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "Is that distance a strength or a weakness? We think it helps him lead. One critic calls him a professor nobody wants to disappoint.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he hides his love"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stewart-2011"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "professor"
+       ],
+       "at": 0.57
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-spoiler",
+   "title": "Spoiler alert",
+   "titleIsDefault": true,
+   "context": "The next words tell what happens in the series.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:spoiler-stars-4s.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "texts": [
+     {
+      "id": "spoiler",
+      "text": "SPOILER ALERT",
+      "place": "middle",
+      "look": "film_title"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 2.5,
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "spoiler"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-children",
+   "title": "The children",
+   "titleIsDefault": true,
+   "context": "His distance helps him lead; where it does not help him.",
+   "turn": "from a man who is lost with children to one who helps them his own way",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "spot",
+    "photos": [
+     {
+      "src": "resource:wc-lift-4-cut.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:wc-ladder-4-cut.png",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "children",
+      "x": 0.09,
+      "y": 0.375,
+      "w": 0.66,
+      "h": 0.36,
+      "named_by": "calm them"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "But with children, he is lost. A disaster traps him in a lift with three of them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "it helps him lead"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      }
+     ]
+    },
+    {
+     "words": "To calm them, he gives each a rank.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "traps him in a lift with three of them"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "children"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "Together, they climb out through the shaft.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "gives each a rank"
+     },
+     "events": []
+    },
+    {
+     "words": "Not knowing how to be warm, he helps like a captain.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Together, they climb out"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s05-moment",
+   "title": "The moment",
+   "titleIsDefault": true,
+   "context": "He can't be warm with children; whether he is cold, then.",
+   "turn": "from a man who keeps away to a man who stands up for one of his own",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stewart-2010",
+      "kind": "photo",
+      "src": "resource:2010-stewart-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "defends",
+      "kind": "photo",
+      "src": "resource:wc-stop-4-clean.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "machine",
+      "kind": "photo",
+      "src": "resource:wc-data-4-mend.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.55
+     },
+     {
+      "id": "judge",
+      "kind": "photo",
+      "src": "resource:wc-judge-zimage.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "plea",
+      "kind": "photo",
+      "src": "resource:wc-pleads-4-clean.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "aware",
+      "kind": "photo",
+      "src": "resource:wc-aware-2-zimage.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "ruling",
+      "kind": "photo",
+      "src": "resource:wc-judge-zimage.png",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "stewart-2011",
+      "kind": "photo",
+      "src": "resource:2011-stewart-tall.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.25
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Yet distant isn't cold. He defends his friend Data, an officer who is a machine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Not knowing how to be warm"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stewart-2010"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "defends"
+       ],
+       "at": 0.39
+      }
+     ]
+    },
+    {
+     "words": "A commander wants to dismantle him to build more like him. Data refuses. A judge must decide and rules him property.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He defends his friend Data"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "machine"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "judge"
+       ],
+       "at": 0.68
+      }
+     ]
+    },
+    {
+     "words": "Picard asks for a hearing. He argues that owning copies of Data comes close to slavery. And Data is aware of himself.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "A judge must decide and rules him property"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "plea"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "aware"
+       ],
+       "at": 0.79
+      }
+     ]
+    },
+    {
+     "words": "The judge can't rule that out. So Data may choose. He stays whole. That is Picard. He respects everyone, even a machine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Data is aware of himself"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ruling"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "stewart-2011"
+       ],
+       "at": 0.57
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-warmth",
+   "title": "Too distant?",
+   "titleIsDefault": true,
+   "context": "He respects everyone; what even the actor held against him.",
+   "turn": "from a captain without warmth to a man who sits down with his friends",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "stewart-1990",
+      "src": "resource:1990-stewart-tall.png"
+     },
+     {
+      "id": "chair",
+      "src": "resource:wc-leaves-zimage.png"
+     },
+     {
+      "id": "years",
+      "src": "resource:wc-closer-2-tall.png"
+     },
+     {
+      "id": "plays",
+      "src": "resource:wc-joins-zimage.png"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Yet even the actor missed warmth in the early Picard. We agree. Picard wouldn't even play cards.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He respects everyone"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stewart-1990"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "chair"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "But over seven years, he grows closer to his crew. In the last scene, he finally sits down to play.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "wouldn't even play cards"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "years"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "plays"
+       ],
+       "at": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07-arrogant",
+   "title": "Arrogant?",
+   "titleIsDefault": true,
+   "context": "He sits down with his friends at last; the second thing people hold against him, and where we stand.",
+   "turn": "from a proud young man to a captain who can learn",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "spot",
+    "photos": [
+     {
+      "src": "resource:2019-stewart-a-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:wc-fight-3-mend.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2012-stewart-listens-tall.png",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:1990-stewart-tall.png",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:wc-lonely-cut.png",
+      "from_animation": 6
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Still, one critic calls him arrogant. She says he thinks he knows best.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "finally sits down"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      }
+     ]
+    },
+    {
+     "words": "She points to his youth. Pride got him stabbed in a bar fight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "arrogant"
+     },
+     "events": []
+    },
+    {
+     "words": "Maybe he was proud when young.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his youth"
+     },
+     "events": []
+    },
+    {
+     "words": "But the captain listens, and sometimes changes his mind.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "proud when young"
+     },
+     "events": []
+    },
+    {
+     "words": "To us, he is great: proud, but willing to learn.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "changes his mind"
+     },
+     "events": []
+    },
+    {
+     "words": "Distance makes him fair, and lonely.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he is great"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s08-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "We think he is great, fair and lonely; the viewer is asked what they would have done.",
+   "turn": "from our view to the viewer's",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1999-stewart-tall.png",
+    "face": {
+     "x": 0.29,
+     "y": 0.3526,
+     "w": 0.5244,
+     "h": 0.4464
+    },
+    "continued": "To be continued in part 2"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Would you have saved him a seat at poker?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "lonely"
+     },
+     "events": []
+    },
+    {
+     "words": "We continue with Picard in part two.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "him"
+     },
+     "events": [
+      {
+       "action": "continued",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 2.2
+    }
+   ]
+  }
+ ]
+}
