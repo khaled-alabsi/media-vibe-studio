@@ -64,6 +64,8 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
   piece of the street over it.
 - **A small maker's mark appears on trousers and shirts.** Look at the clothes at full size, and paint out only the
   mark's own pixels, since a box that reaches past the cloth spoils its edge.
+- **A camera that circles her smears the houses into streaks** in every take, since straight walls close to her have to
+  turn. Show her from the front and from behind instead.
 - **The beach shows the village street** when both share one look. Give the beach words of its own.
 
 ## Where its files are

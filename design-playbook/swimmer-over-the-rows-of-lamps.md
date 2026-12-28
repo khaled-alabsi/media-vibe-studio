@@ -66,6 +66,13 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 - **Lines appear on a bare cap,** where the model wants to print something. Ask for bare, shiny rubber.
 - **The words of the filmed scene must name the stroke of its start picture.** A butterfly picture with words for the
   front crawl gives a stroke that is neither.
+- **The close view cuts a swimmer off at the lower edge,** because she lies low in the picture. Give her strokes views
+  of their own that look lower (`viewList`), and look at each one in both shapes.
+- **Her breath stands on her cap like two ears** in the scene under water. Use only the seconds before the bubbles
+  reach her head, here the first 1.2.
+- **The lamps cut the walls of the hall into blocks.** Let the light of neighbouring lamps flow into one another
+  (`curtain`), and start it at the foot of the lit wall (`seats`).
+- **A camera that circles her tears the hall apart** and puts letters on her cap. Leave that scene out.
 
 ## Where its files are
 
