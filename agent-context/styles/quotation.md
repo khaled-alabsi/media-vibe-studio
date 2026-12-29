@@ -305,6 +305,10 @@ like. ✅ "She was a warm woman who wrapped a stranger in her own coat, and the 
   Net, a girl takes her dead father's boat out alone. Half of Norway read it, and strangers stopped her in the street."
   Write the words that do it into the script file, under `THREAD:`: `INTRODUCTION: did: "<spoken words>" · work: "<spoken words>" · known:
   "<spoken words>"`, each copied from one spoken line. `mvs check-script` refuses a script without it, or with a part after its first third.
+- **The introduction says why what the card's words aim at is special** (`script.md`, "Say why it is special"): a viewer
+  weighs the words only when they know how much they ask. ❌ For "I will be first contralto ... in all the world!": "She sang
+  contralto, the lowest voice a woman has." ✅ "She sang contralto, the lowest voice a woman has. Few women have it, and
+  operas give it few leading parts. Mostly it gets the villains and the young men's roles."
 - **After the introduction, write a bridge before the story starts**: one or two sentences that answer what the opening
   words leave open in the listener's head (which door, which room, who "the one with the problem" is) and say where
   the words come from, so the first sentence of the story continues from them. The opening words raise questions on

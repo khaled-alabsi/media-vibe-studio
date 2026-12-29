@@ -1084,7 +1084,9 @@ arrived, that is a `jump`, and the fault stands at the line where they should ha
   thing and what the first one threatened, gave or took from them. When you had to think of a step yourself, it is missing.
   ❌ "Her landlord heard the piano. So she moved to Vienna."
 - `not explained`: could you tell a friend who each person is, what each place, thing and hard word is, and why it is in the
-  story? A name with no job, an effect with no picture of it and a feeling with no reason are not explained.
+  story? A name with no job, an effect with no picture of it and a feeling with no reason are not explained. Nor is a thing
+  the person is or wants (a voice, a skill, a title, a record) when the words say what it is and not why it is rare, hard or
+  worth wanting: say from the spoken words what stands in the way; when you cannot, it is this fault.
 - `hidden context`: did you understand it from the words heard so far alone? It fails when you needed a later sentence, the
   title, a fact you happen to know, or a guess at what "it", "this" or "they" means, and when it says what a story meant before
   that story was told ("had to learn to laugh").

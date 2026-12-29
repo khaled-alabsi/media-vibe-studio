@@ -361,6 +361,14 @@ You have no tools. Everything you need is in the message.
   scenes". A name with no explanation ("Here are the workers.") or one that only says it is a part ("each worker does
   one job") leaves the viewer holding a word they cannot use. Explain it once; later animations use it as it is. A word
   everyone already knows ("file", "screen") needs no explanation.
+- **Say why it is special.** When the story turns on something a person is, does or wants (a voice, a skill, a title, a
+  record, a post, a prize), saying what it is does not yet say why anybody would care. Right where it is first named, say in
+  everyday words what makes it rare, hard or worth wanting and what stands in the way, from your sources; search for that
+  when they lack it. *Ask:* could somebody who knows nothing of the field say why this is hard or why it matters? ❌ "He
+  wanted to be a harbour pilot, a man who steers ships in." ✅ "He wanted to be a harbour pilot, the man who steers other
+  people's ships past the rocks. The port took one new pilot every few years, and only a captain could ask." The owner, of a
+  singer "trying to do the lowest musical note": "for me, a normal person I don't understand what is special about it ...
+  why it's special, what maybe why it's hard to do or whatever reason behind it."
 - **Tell a death, an illness or an accident in everyone's words, and why it happened** (or how, when no source says why),
   never in a word of medicine or a softer word. ❌ "The twins were stillborn at seven months." ✅ "The twins died in her womb,
   two months before they were due."
