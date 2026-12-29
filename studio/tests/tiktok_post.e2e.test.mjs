@@ -197,6 +197,18 @@ test("a minute TikTok's list does not hold is refused before the post", async ()
   assert.equal(await page.evaluate(() => window.sent), undefined);
 });
 
+test("a time more than 30 days ahead is refused before the film goes up defect", async () => {
+  // Defect: a try for a day TikTok does not take yet said "everything is filled in", while the page showed TikTok's refusal in red.
+  // Fix: a time past TikTok's limit is refused at once, with the time from which it can be planned.
+  const page = await openPage(SCHEDULE_PAGE);
+  const publishTime = new Date();
+  publishTime.setDate(publishTime.getDate() + 31);
+  publishTime.setMinutes(0, 0, 0);
+  await assert.rejects(fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false, publishTime }),
+                       (error) => error instanceof TikTokPostError && error.message.includes("30 days ahead"));
+  assert.equal(await page.locator("#state").innerText(), "");
+});
+
 test("the AI label is switched on when asked for", async () => {
   const page = await openPage();
   await fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: true });

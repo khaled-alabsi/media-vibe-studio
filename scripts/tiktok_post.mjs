@@ -40,7 +40,8 @@ const COVER_COLUMNS = 12;                                          // our choice
 const COVER_ROWS = 16;                                             // our choice, as above
 const COVER_DIFFERENCE_LIMIT = 10;                                 // our choice, of 255: TikTok's saved copy is packed smaller
 const MINUTE_STEP = 5;                                            // TikTok's list of minutes: 00, 05, 10, ...
-const MONTH_STEPS = 2;                                             // TikTok plans at most 30 days ahead, at most two months on
+const LONGEST_PLAN_MS = 30 * 24 * 60 * 60 * 1000;                  // TikTok's page: "Beiträge können bis zu 30 Tage im Voraus geplant werden"
+const MONTH_STEPS = 2;                                            // TikTok plans at most 30 days ahead, at most two months on
 
 // The words on TikTok's page. The browser asks for the page in German, so they are the same on every computer.
 const LOCALE = "de-DE";
@@ -216,6 +217,10 @@ async function setPublishTime(page, publishTime) {
 export async function fillUploadPage(page, { video, caption, cover, hasAiLabel, publishTime }) {
   if (publishTime && publishTime.getMinutes() % MINUTE_STEP !== 0) {
     throw new TikTokPostError(`TikTok plans a post in steps of ${MINUTE_STEP} minutes only`);
+  }
+  const firstPlanTime = publishTime && new Date(publishTime.getTime() - LONGEST_PLAN_MS);
+  if (firstPlanTime && firstPlanTime > new Date()) {
+    throw new TikTokPostError(`TikTok plans a post at most 30 days ahead: this time can be planned from ${firstPlanTime.toISOString()} on`);
   }
   await refuseCookiesWhenAsked(page);
   const input = page.locator('input[type="file"]').first();
