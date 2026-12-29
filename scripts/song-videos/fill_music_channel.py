@@ -17,6 +17,8 @@ Usage, from the program folder:
       Uploads the next videos of the list, those of the song named with --first before all others, each pair planned 6 hours after the last planned one, and writes each link into
       the list the moment YouTube gives it. It stops at YouTube's first refusal. A song whose file the PC still draws waits
       with both its videos, and the next song goes up.
+  .venv/bin/python scripts/song-videos/fill_music_channel.py upload --now "<song>"
+      Uploads only the waiting videos of this song and makes each public at once, when the owner asks for that very song now.
   .venv/bin/python scripts/song-videos/fill_music_channel.py finish
       Gives every uploaded video its thumbnail and its two playlists, only what is still missing. Uploads are counted apart
       from everything else at YouTube, so a day can allow the uploads and refuse this: run it again the next day.
@@ -64,7 +66,8 @@ PC_FOLDER_LIST = ["E:/media-vibe-studio/waiting-for-upload/song-videos-8k", "D:/
 PC_FFPROBE = "C:/Users/Khale/AppData/Local/Microsoft/WinGet/Links/ffprobe.exe"
 SSH_FAILED_CODE = 255                                        # what ssh itself answers when it did not reach the machine
 DROPPED_SONG_LIST =["break-the-cage"]                       # the owner does not like the song and deleted its videos
-PAIR_GAP = timedelta(hours=6)                                # the owner's choice for this channel: one pair every 6 hours
+AT_ONCE = "now"                                              # stands in place of a time for a video that goes public with its upload
+PAIR_GAP = timedelta(hours=6)                               # the owner's choice for this channel: one pair every 6 hours
 THUMBNAIL_BYTES = 2_000_000                                  # YouTube refuses a larger thumbnail
 LETTER_DICT = {"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}
 VIDEO_ID_PATTERN = re.compile(r"watch\?v=([A-Za-z0-9_-]{11})")
@@ -388,6 +391,12 @@ def save_progress(row_list: list[dict]) -> None:
     PROGRESS_PATH.write_text(build_progress_text(row_list=row_list, now=datetime.now(tz=timezone.utc)), encoding="utf-8")
 
 
+def build_publish_arguments(public_at: str) -> list[str]:
+    """What youtube_upload.py is told about the time: public at once, or private until the planned time."""
+
+    return ["public"] if public_at == AT_ONCE else ["private", public_at]
+
+
 def upload_row(row: dict,
                public_at: str,
                song_type_dict: dict[str, str]) -> str:
@@ -395,7 +404,7 @@ def upload_row(row: dict,
 
     setting_list = [f"YT_CHANNEL={CHANNEL_NAME}", "YT_STYLE=song", "YT_CHECKED=yes", "YT_ARCHIVE=no",
                     f"YT_TAGS={build_tag_text(row=row, song_type_dict=song_type_dict)}"]
-    argument_list = [f"pc:{row['file']}", build_title(row=row), build_description(row=row), "private", public_at]
+    argument_list = [f"pc:{row['file']}", build_title(row=row), build_description(row=row), *build_publish_arguments(public_at=public_at)]
     answer = subprocess.run(["env", *setting_list, "bash", "-c", UPLOAD_SHELL_LINE, "upload", *argument_list],
                             cwd=PROGRAM_FOLDER,
                             capture_output=True,
@@ -446,6 +455,22 @@ def upload_next(video_count: int,
         uploaded_count += 1
     row_list = [row for row in load_rows() if is_for_this_channel(row=row)]
     print(f"UPLOADS ENDED: {sum(row['video_id'] is not None for row in row_list)} of {len(row_list)} videos are up")
+
+
+def upload_song_now(song_title: str) -> None:
+    """Upload the waiting videos of one song and make each public at once, whatever the list has planned."""
+
+    song_row_list = [row for row in load_rows() if row["song"] == song_title and row["video_id"] is None and is_for_this_channel(row=row)]
+    if not song_row_list:
+        raise SystemExit(f"STOPPED: no video of {song_title!r} waits in the list")
+    song_type_dict = song_playlists.load_song_types()
+    for row in song_row_list:
+        if not is_file_whole(path=row["file"]):
+            raise SystemExit(f"STOPPED: the PC cannot read {row['file']} yet")
+        video_id = upload_row(row=row, public_at=AT_ONCE, song_type_dict=song_type_dict)
+        now_text = upload_schedule.format_utc(moment=datetime.now(tz=timezone.utc))
+        update_row(row=row, change_dict={"video_id": video_id, "public_at": now_text})  # at once: a stop later must not upload it twice
+        print(f"{row['song']} ({row['shape']}) https://www.youtube.com/watch?v={video_id} public now", flush=True)
 
 
 def shrink_picture(picture_path: Path,
@@ -536,6 +561,7 @@ def main() -> None:
     upload_parser = command_parsers.add_parser("upload")
     upload_parser.add_argument("--count", type=int, default=10)
     upload_parser.add_argument("--first", default="", help="the title of the song whose videos go up before all others")
+    upload_parser.add_argument("--now", default="", metavar="SONG", help="the title of a song: only its waiting videos go up, public at once")
     command_parsers.add_parser("finish")
     command_parsers.add_parser("advertise")
     command_parsers.add_parser("list")
@@ -553,7 +579,10 @@ def main() -> None:
     elif arguments.command == "order":
         sort_list(new_row_list=[])
     elif arguments.command == "upload":
-        upload_next(video_count=arguments.count, first_song=arguments.first)
+        if arguments.now:
+            upload_song_now(song_title=arguments.now)
+        else:
+            upload_next(video_count=arguments.count, first_song=arguments.first)
         return
     elif arguments.command == "finish":
         finish_rows()

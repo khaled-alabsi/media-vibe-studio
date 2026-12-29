@@ -349,6 +349,35 @@ def test_a_song_whose_file_is_still_drawn_waits_and_the_next_song_goes_up_defect
                   str(found_dict))
 
 
+def test_a_song_named_with_now_goes_public_at_once_and_no_other():
+    script = _load_script()
+    if script is None:
+        return
+    saved_row_list = [{"video": "venom-serpent", "song": "Venom", "shape": "short", "file": "a", "public_at": "2026-12-29T17:40:22Z", "video_id": "up"},
+                      {"video": "venom-serpent", "song": "Venom", "shape": "long", "file": "b", "public_at": None, "video_id": None},
+                      {"video": "freedom-city", "song": "Freedom", "shape": "long", "file": "c", "public_at": None, "video_id": None}]
+    script.LIST_PATH = Path(tempfile.mkdtemp()) / "list.json"
+    script.LIST_PATH.write_text(json.dumps(saved_row_list), encoding="utf-8")
+    script.save_progress = lambda row_list: None
+    script.is_file_whole = lambda path: True
+    script.song_playlists.load_song_types = lambda: SONG_TYPE_DICT
+    asked_list = []
+    script.upload_row = lambda row, public_at, song_type_dict: asked_list.append((row["song"], row["shape"], public_at)) or "new-id"
+
+    script.upload_song_now(song_title="Venom")
+
+    row_list = script.load_rows()
+    harness.check("only the named song's waiting video goes up, public at once", asked_list == [("Venom", "long", script.AT_ONCE)], str(asked_list))
+    harness.check("its link stands in the list, and the other song still waits",
+                  [row["video_id"] for row in row_list] == ["up", "new-id", None],
+                  str(row_list))
+    script.upload_schedule.parse_utc(text=row_list[1]["public_at"])      # the row holds a real time, which later pairs are planned from
+    harness.check("YouTube is told public with no time", script.build_publish_arguments(public_at=script.AT_ONCE) == ["public"], "")
+    harness.check("a planned video stays private until its time",
+                  script.build_publish_arguments(public_at="2027-01-01T05:00:00Z") == ["private", "2027-01-01T05:00:00Z"],
+                  "")
+
+
 def test_a_refused_thumbnail_keeps_no_video_out_of_its_playlists_defect():
     # Defect: YouTube refused the first thumbnail of the unverified channel, and no video got its playlists.
     # Fix: every video gets its playlists before the first thumbnail is sent.
