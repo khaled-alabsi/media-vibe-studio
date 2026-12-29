@@ -7,7 +7,7 @@ import {ARM, buildMachine, buildRoom, FONT, PIVOT} from "./gramophone_machine.mj
 import {buildSleeve, buildTelegram, COME_SECONDS, LAY_SECONDS} from "./gramophone_sleeve.mjs";
 import {clamp, ease, lightRoom, makeGatherer, mix, noise, openRenderer, share, smoothNoise} from "./daylight_room.mjs";
 
-const FONT_FILE = "../../assets/downloaded/fonts/PlayfairDisplay-Variable.ttf", SUN = {place: [-3.4, -3.2, 4.3], target: [0.1, 0.4, 0.7], power: 330, angle: 0.5}, SHADOWS = {near: 1, far: 14}, ROOM_LIGHT = 0.62;
+const FONT_FILE = "../../assets/downloaded/fonts/PlayfairDisplay-Variable.ttf", SUN = {place: [-3.4, -3.2, 4.3], target: [0.1, 0.4, 0.7], power: 330, angle: 0.5}, SHADOWS = {near: 1, far: 14}, ROOM_LIGHT = 0.46;
 const FULL_SAMPLES = 16, QUICK_SAMPLES = 3, SHUTTER = 1 / 60, LENS = 0.012, GOLDEN = Math.PI * (3 - Math.sqrt(5));   // the pictures of one frame: how far apart in seconds, and how wide the lens is open
 const TURNS_A_SECOND = 78 / 60, STEPS_A_SECOND = 60, SPEED_UP = 1 / 55, RUN_OUT = 1 / 110;                 // a record of 78 turns a minute comes to speed in a second and runs out in two
 const NEEDLE_SECONDS = 0.55, SIDE_SECONDS = 180, VIEW_SECONDS = 1.6, VIEW_FIELDS = ["x", "y", "z", "far", "low", "side"];

@@ -1,6 +1,7 @@
 // The gramophone of the gramophone look and the room it stands in: a table in the sun before a plain wall, a box of wood, a record with its label,
 // a brass horn, and the arm with the needle. x to the right, y away from the viewer, z up from the table.
 import * as THREE from "three";
+import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
 
 import {makeCanvas, noise, toTexture} from "./daylight_room.mjs";
 
@@ -45,13 +46,45 @@ export async function buildRoom(scene) {
   return map;
 }
 
+// The soft dark where a thing rests on what is under it: light from the room does not get in there, which the sun's shadow alone does not show.
+function buildContactShadow(wide, deep, strength) {
+  const canvas = makeCanvas(512, 512), pen = canvas.getContext("2d");
+  pen.shadowColor = `rgba(0,0,0,${strength})`;
+  pen.shadowBlur = 56;
+  pen.shadowOffsetX = 1024;                                                          // only the blurred shadow of the shape lands on the canvas
+  pen.fillStyle = "#000000";
+  pen.fillRect(96 - 1024, 96, 320, 320);
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(wide * 1.6, deep * 1.6), new THREE.MeshBasicMaterial({map: toTexture(canvas, true), transparent: true, depthWrite: false}));
+  shade.position.z = 0.003;
+
+  return shade;
+}
+
+// The wooden box: rounded and moulded steps, a brass plate on the front, brass screws at the lid's corners and the crank at its side.
 function buildBox(grain) {
-  const box = new THREE.Group(), wood = standard({map: grain, color: "#b98a5e", roughness: 0.38, envMapIntensity: 1.1});
+  const box = new THREE.Group(), wood = new THREE.MeshPhysicalMaterial({map: grain, color: "#a8744a", roughness: 0.34, clearcoat: 0.6, clearcoatRoughness: 0.22, envMapIntensity: 1.1});
+  const brass = standard({color: "#c8964a", metalness: 1, roughness: 0.3, envMapIntensity: 1.6}), front = -BOX.wide / 2, side = BOX.wide / 2;
+  const add = (mesh, x, y, z) => { mesh.position.set(x, y, z); box.add(cast(mesh)); return mesh; };
   BOX.stepList.forEach(([part, z, high]) => {
-    const step = cast(new THREE.Mesh(new THREE.BoxGeometry(BOX.wide * part, BOX.wide * part, high), wood));
-    step.position.z = z + high / 2;
-    box.add(step);
+    add(new THREE.Mesh(new RoundedBoxGeometry(BOX.wide * part, BOX.wide * part, high, 5, Math.min(0.03, high * 0.45)), wood), 0, 0, z + high / 2);
   });
+  [0.175, 0.385].forEach((z) => {                                                    // a moulding all round the body
+    add(new THREE.Mesh(new RoundedBoxGeometry(BOX.wide * 1.015, BOX.wide * 1.015, 0.022, 3, 0.01), wood), 0, 0, z);
+  });
+  add(new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.014, 0.11, 3, 0.005), brass), 0, front - 0.004, 0.28);
+  [-1, 1].forEach((across) => {
+    const plateScrew = add(new THREE.Mesh(new THREE.SphereGeometry(0.014, 20, 12), brass), across * 0.175, front - 0.012, 0.28);
+    plateScrew.scale.y = 0.5;
+    [-1, 1].forEach((deep) => {
+      const screw = add(new THREE.Mesh(new THREE.SphereGeometry(0.024, 24, 14), brass), across * (side - 0.07) * 1.02, deep * (side - 0.07) * 1.02, BOX.high + 0.002);
+      screw.scale.z = 0.45;
+    });
+  });
+  const escutcheon = add(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.025, 40), brass), side + 0.008, -0.22, 0.27);
+  escutcheon.rotation.z = Math.PI / 2;
+  box.add(buildPipe([[side, -0.22, 0.27], [side + 0.16, -0.22, 0.27], [side + 0.19, -0.26, 0.24], [side + 0.19, -0.44, 0.16], [side + 0.23, -0.47, 0.15]], 0.022, brass));
+  const knob = add(new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.09, 8, 24), wood), side + 0.3, -0.47, 0.15);
+  knob.rotation.z = Math.PI / 2;
 
   return box;
 }
@@ -126,7 +159,14 @@ function buildHorn(brass, inside) {
   sheet.setIndex(faces);
   sheet.computeVertexNormals();
   const horn = new THREE.Group();
-  horn.add(cast(new THREE.Mesh(sheet, brass)), new THREE.Mesh(sheet, inside));
+  horn.add(cast(new THREE.Mesh(sheet, brass)), cast(new THREE.Mesh(sheet, inside)));
+  const at = (row, column) => new THREE.Vector3().fromArray(points, (row * (columns + 1) + column) * 3);
+  const rim = new THREE.CatmullRomCurve3(Array.from({length: columns}, (_, column) => at(rows, column)), true);
+  horn.add(cast(new THREE.Mesh(new THREE.TubeGeometry(rim, columns * 2, 0.014, 12, true), brass)));    // the rolled edge of the mouth
+  for (let k = 0; k < petals; k += 1) {                                              // the seams where the petals are joined
+    const column = Math.round((k + 0.5) * columns / petals) % columns, seam = new THREE.CatmullRomCurve3(Array.from({length: 16}, (_, step) => at(Math.round(step * rows / 15), column)));
+    horn.add(cast(new THREE.Mesh(new THREE.TubeGeometry(seam, 60, 0.0055, 8), brass)));
+  }
 
   return horn;
 }
@@ -141,7 +181,9 @@ function buildPipe(pointList, wide, material) {
 export function buildMachine(scene, grain, label) {
   const brass = standard({color: "#d3a04c", metalness: 1, roughness: 0.27, envMapIntensity: 1.7}), inside = Object.assign(brass.clone(), {side: THREE.BackSide});
   const steel = standard({color: "#cfc9bd", metalness: 1, roughness: 0.28, envMapIntensity: 1.4}), record = buildRecord(label), horn = buildHorn(brass, inside), {x, y, z} = PIVOT;
-  scene.add(buildBox(grain), record);
+  const underPlate = buildContactShadow(DISC.radius * 2, DISC.radius * 2, 0.55);
+  underPlate.position.z = BOX.high + 0.004;
+  scene.add(buildContactShadow(BOX.wide, BOX.wide, 0.85), underPlate, buildBox(grain), record);
 
   // 1. the holder behind the record carries the pipe up into the horn
   scene.add(buildPipe([[x, y, BOX.high], [x, y, z - 0.12], [x, y, z + 0.02]], 0.06, brass),
