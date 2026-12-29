@@ -32,8 +32,12 @@ while IFS= read -r named; do
   while IFS= read -r file; do files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f -name "$named*.js")
 done < <(grep -oE 'scenes/[A-Za-z0-9_-]+\.js' song_visualizer/visualizer_page.html | sed 's|scenes/||; s|\.js$||' | sort -u)
 files+=(song_visualizer/held_pictures.mjs song_visualizer/render_visualizer.mjs song_visualizer/visualizer_page.html)
-for file in "${files[@]}"; do
-  again_on_pc scp -q "$file" "$studies_copy/$file" || { echo "STOPPED: $file was not copied"; exit 1; }
+# One login for each folder: a login for each of eighty files took two minutes, and the PC refuses new logins after too many
+for folder in song_visualizer song_visualizer/scenes song_visualizer/kit song_visualizer/assets; do
+  in_folder=()
+  for file in "${files[@]}"; do [ "${file%/*}" = "$folder" ] && in_folder+=("$file"); done
+  [ ${#in_folder[@]} -eq 0 ] && continue
+  again_on_pc scp -q "${in_folder[@]}" "$studies_copy/$folder/" || { echo "STOPPED: the files of $folder were not copied"; exit 1; }
 done
 ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist $studies\\temp\\$effect mkdir $studies\\temp\\$effect" > /dev/null
 mkdir -p "temp/$effect"
