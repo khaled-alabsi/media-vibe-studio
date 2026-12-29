@@ -47,6 +47,7 @@ The song visualizer of `mvs-sp` reads the song first. It gives each effect the l
 | [Glowing rock and falling sand](glowing-rock-and-falling-sand.md) | The grooves of a canyon glow and play the song, sand falls in curtains, and a dancer is made of it | Picture model and shader |
 | [Standing grooves and a body of mirrors](standing-grooves-and-a-body-of-mirrors.md) | The grooves of a record rise as rings that play the song, and a dancer turns into small mirrors that come off | Shader |
 | [World inside a mirror ball](world-inside-a-mirror-ball.md) | The camera flies into the mirror ball over the dancer, through an endless world, and out onto the stage on the drop | Shader |
+| [World inside a soap bubble](world-inside-a-soap-bubble.md) | The dancer breathes out a bubble that takes the camera in, one flies through bubbles without end, and it bursts on the beat | Shader |
 | [Silk that leans with the sound](silk-that-leans-with-the-sound.md) | Long hanging lengths of silk lean like flags as far as their sounds are loud, and a dancer is made of silk threads | Shader |
 
 ### In the 3D worlds, and in every other style
