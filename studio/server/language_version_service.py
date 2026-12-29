@@ -6,7 +6,7 @@ from __future__ import annotations
 import copy
 import unicodedata
 
-NAME_KEY_SET = frozenset({"text", "name", "country", "label", "caption", "quote", "note", "continued"})  # the fields of a scene's data that hold words a viewer reads
+FIXED_KEY_SET = frozenset({"id", "src", "kind"})                     # fields of a scene's data that name a thing and are never words a viewer reads
 VOWELLED_LANGUAGE_SET = frozenset({"ar"})                                        # the languages whose spoken words carry vowel marks the subtitles leave out
 PLAIN_MOOD = "neutral"                                                               # the mood that asks the voice for none, which a who-is video wants in every line
 NONSPACING_MARK_CATEGORY = "Mn"                                                     # the category of an Arabic vowel mark (fatha, damma, kasra, sukun, shadda)
@@ -76,17 +76,23 @@ def _set_validation(scene: dict,
 
 def _translate_texts(node: object,
                      text_dict: dict[str, str]) -> None:
-    """Replace in place every on-screen text of `node` that is exactly a key of `text_dict` with its value."""
+    """Replace in place every on-screen text of `node` that is exactly a key of `text_dict` with its value, in whatever field
+    or list of the data it stands (a quote card's words, a record's label, the lines written on a sheet)."""
 
     if isinstance(node, dict):
         for key, value in node.items():
-            if key in NAME_KEY_SET and isinstance(value, str) and value in text_dict:
-                node[key] = text_dict[value]
+            if key in FIXED_KEY_SET:
+                continue
+            if isinstance(value, str):
+                node[key] = text_dict.get(value, value)
             else:
                 _translate_texts(node=value, text_dict=text_dict)
     elif isinstance(node, list):
-        for item in node:
-            _translate_texts(node=item, text_dict=text_dict)
+        for number, item in enumerate(node):
+            if isinstance(item, str):
+                node[number] = text_dict.get(item, item)
+            else:
+                _translate_texts(node=item, text_dict=text_dict)
 
 
 def build_language_content(content: dict,

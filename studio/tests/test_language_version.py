@@ -64,6 +64,19 @@ def test_the_words_that_the_story_goes_on_are_shown_in_the_new_language_defect()
     assert made["scenes"][0]["data"] == {"continued": "يتبع في الجزء الثاني"}
 
 
+def test_the_words_of_a_quote_card_and_the_lines_of_a_list_are_shown_in_the_new_language_defect():
+    # Defect: the Arabic version of a quotation Short kept the card's words, the quote's author and the handwritten lines in
+    # English, since only a few field names were translated, and its opening card was refused. Fix: a listed text is
+    # translated in whatever field or list it stands.
+    content = {"name": "n", "scenes": [{"id": "s01", "data": {"words": "Never again!", "author": "Ada Lund",
+                                                              "lines": ["At last"], "src": "Ada Lund"}, "animations": []}]}
+    made = language_version_service.build_language_content(content=content, language="ar", voice="v", line_dict={},
+                                                           text_dict={"Never again!": "أبدا!", "Ada Lund": "آدا", "At last": "أخيرا"},
+                                                           name="m")
+
+    assert made["scenes"][0]["data"] == {"words": "أبدا!", "author": "آدا", "lines": ["أخيرا"], "src": "Ada Lund"}
+
+
 def test_subtitle_lines_are_set_on_the_spoken_animations_while_the_spoken_words_stay():
     made = _build(subtitle_dict={"s01-hook": ["ليلة واحدة", "ثم البحيرة"], "s08-closing": ["منذ تلك الليلة"]})
 
