@@ -45,6 +45,8 @@ This style has no template, since each song gets an athlete and a place of its o
 | A coat, a suit, street clothes or a thick knitted sweater on the athlete | the film is about sport, so the clothes are too |
 | A shout as a scene of its own in every film | it repeats from film to film and stands apart from the training |
 | Letters, brand marks or numbers on clothes | the picture models like to add them |
+| A close picture of feet, hands or legs that do not stand as in life | two big feet that point at each other look like a mistake, also when each one is drawn well |
+| A lamp that is half lit and half dark | the light then lies over the picture instead of coming from the lamp |
 
 ## The film's list
 
@@ -107,7 +109,8 @@ point 4.
    lower, and that the walls and lamps sink with them. When you see the front sides of the steps behind the person, draw the picture again.
 5. Look at every picture at full size: the same person, two arms, two legs, five fingers on each hand, nothing that passes through the body,
    no letters, no stranger in the background. Follow the way of each runner with the eye: where would the next twenty steps lead? Compare
-   each exercise with how a coach shows it, at its lowest and its highest point.
+   each exercise with how a coach shows it, at its lowest and its highest point. In a close picture of feet, hands or legs, stand the same way
+   yourself and compare: both feet point forward, side by side, seen from where a person could stand. Leave the picture out when it differs.
 6. Choose the pictures yourself, and film as soon as they pass point 5: the user sees the whole draft, never the pictures before it. Draw a
    picture with a fault again before you film from it: that takes about a minute, and a filmed scene costs about seven.
 
@@ -167,6 +170,13 @@ seconds steady.
 ## Sound and light
 
 1. Let the thing you chose for the equalizer play the song: each lamp or window lights up as far as its own sound is loud.
+   Where one sees single lamps, each one burns whole with one sound of its own, or stays dark. This finds them, and draws a ring round each
+   on `<lit>-lamps.jpg`: look whether every lamp has one ring. Give the list to the shot as `lamps`:
+
+   ```bash
+   .venv/bin/python scripts/song-videos/find_lamps.py <folder> <kit file> <dark picture>:<lit picture>
+   ```
+
 2. Lay dust, sweat, smoke, rain or sparks over the picture, stronger in the loud parts. Let the light flare on the kick.
 3. Keep the two or three biggest moments (a storm, a wall of light) for the loudest parts.
 4. Show the artist's name once, in the last seconds, on a thing of the place.
@@ -187,6 +197,10 @@ seconds steady.
 - Go to each moment where the music turns from slow to fast, and count the steps or lifts in the 4 seconds before and after it. Send the
   draft back when the athlete does not get faster there.
 - Look at the clothes in every shot. Send the draft back when they are not what one trains in.
+- Look at one full-size frame of every place with lamps, in a loud and in a quiet part. Send the draft back when a lamp is cut into a lit and
+  a dark half, or when light lies where no lamp shines.
+- Look at one full-size frame of every close picture of feet, hands or legs, wide and tall. Send the draft back when a person cannot stand or
+  hold that way.
 - Look at the highest and the lowest point of each exercise at full size.
 - Look at one full-size frame of every shot with a runner. Send the draft back when the way they run ends in grass, at a wall or at a line
   across it, when they run across the lanes, or when somebody who shall climb goes down.

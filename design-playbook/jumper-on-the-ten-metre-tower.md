@@ -39,9 +39,10 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 ## Steps
 
 1. **Draw the pool** and the stone grandstand from the front, with every lamp lit, then their dark twins.
-2. **Let the pool glow from its middle outward,** the deep sounds in the middle.
+2. **Find the lamps:** `find_lamps.py` counts 93 in the pool and 34 on the grandstand. Each one burns whole with its own
+   sound, the deep sounds in the middle, and the water and the stone round it glow with it.
 3. **Let the grandstand climb** from step to step, the louder the higher.
-4. **Tell the way up in pieces:** the ladder, the knees, the edge, the toes over nothing.
+4. **Tell the way up in pieces:** the ladder, the knees, the edge.
 5. **Put the jump on the word "Jump!".** He swings his arms and is gone behind the edge, and the water answers.
 6. **Fly the camera from his back to his face** while he stands at the edge, so the depth in front of him is seen.
 7. **End in the pool,** where he stands with both arms up.
@@ -53,7 +54,7 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 | Low to high sounds | in the pool and on the grandstand from the middle outward |
 | Loudness | how far the light spreads |
 | Beat | the pictures change |
-| "One toe over, two toes over" | his toes at the edge, with one guitar and the voice |
+| "One toe over, two toes over" | the camera round him at the edge, his shaking knees and his shout, with one guitar and the voice |
 | "Jump!" | he is gone, and the whole band comes in |
 | Guitar solo | the lamps, no face |
 | End | he stands in the pool with both arms up |
@@ -64,7 +65,9 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
   ladder. Give it only his head, cut out on plain grey.
 - **He stands on a low block beside the water** when the look shared by all pictures names the pool and the tower. Give
   the pictures high in the air a look that names only the sky and the treetops far below.
-- **Feet and hands alone need no portrait.** Without it the model draws them cleaner.
+- **His toes from straight above fill the picture as two giant feet that point at each other.** Leave such a shot out. The
+  film shows him whole at the edge instead.
+- **Straight stripes of light cut the lamps in the water in half.** Give the pool and the grandstand their `lamps`.
 - **The dark twin of the steps gets a new handrail.** Lay both pictures side by side and paint the rail out.
 
 ## Where its files are

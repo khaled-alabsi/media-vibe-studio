@@ -76,7 +76,8 @@ all four.
    ```
 
 2. Find the dancer of a longer clip with `scripts/song-videos/cut_out_dancer.sh`, and lay that dancer alone on plain grey with
-   `scripts/song-videos/lay_guide_on_grey.py`; `--near` gives the view for her face. Neighbours who touch the dancer come along: take another
+   `scripts/song-videos/lay_guide_on_grey.py`; `--near` gives the view for her face. When your dancer wears
+   light clothes and the guide's dancer dark ones, add `--light`, or she comes back in the guide's dark clothes. Neighbours who touch the dancer come along: take another
    part of the clip then. Choose a guide clip for each dance: about five seconds of one person who dances whole in the picture, filmed by a camera that stands
    still. Write down its page and the licence that page names. For a video that goes public, take a dance you filmed yourselves or one from
    a free video library first; the user decides about a clip whose page names no licence.

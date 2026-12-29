@@ -579,6 +579,11 @@ when it is relevant to your work. The constitution's opening says what this file
   clip every 2 seconds for a room behind her, and show those seconds only through a tinted screen, a mask or an effect.
   It also changes her clothes (a beige top, a brown outfit), mostly in parts with no words; there `mouth --score` lays
   her listening clip over it, so look at the mouth-closed clip at those seconds, not only the raw one.
+- Light that a program lays over a photo in straight parts moves with the music, so its maker checks the movement and passes it, while a
+  viewer sees lamps cut in half and light where no lamp shines. Look at one still frame at full size and follow each patch of light to the
+  thing it comes from.
+- A close shot of a body part is checked for its number of toes or fingers and passes, although nobody can stand or hold that way. Take the
+  pose yourself before you accept it.
 - A model chosen because its output looked best can have a licence that forbids the video's use: Vidu S3 Avatar made
   the singer the owner liked best, and its licence bans any use in the European Union, the United Kingdom, the United
   States and South Korea without its maker's written permission, which surfaced only when the clip was about to be

@@ -20,17 +20,18 @@ Only these two pictures exist. Every mixture of lit and dark lights is made by t
    belongs to, and how high that sound reaches now.
 6. **Show the lit picture below that height** and the dark one above it, with a soft edge between them.
 
-There are five ways to share the sounds out over a place.
+There are six ways to share the sounds out over a place.
 
 | Kind of place | Where a sound lies | Setting |
 | --- | --- | --- |
+| Single lamps one can count, such as those in a swimming pool | on a lamp, which burns whole, with its glow round it | `lamps` with `seats` |
 | A wall of windows, seats or furnaces | in a column, the deep sounds in the middle, and its light climbs | `seats` |
 | Lamps or furnaces along a way | at a distance, the deep sounds near the viewer | `depth` |
 | Lanes of a track | in a lane, and its light shoots towards the viewer | `isLanes` |
 | Stairs or ropes | on a step, and its light runs out to both sides | `stairs` |
 | A sky of northern lights | in a soft hanging curtain that flows into its neighbours and fades out upwards | `seats` with `curtain` |
 
-A sixth kind needs no second picture. `beams` draws rays of light that stand on the horizon like the glow of a far city.
+A seventh kind needs no second picture. `beams` draws rays of light that stand on the horizon like the glow of a far city.
 
 ## The code
 
@@ -93,6 +94,16 @@ make it (`lighter_`).
 - **The mist round them** follows its sound mixed with the neighbouring ones (`hills`), and ends softly.
 - **The sky** follows the whole music (`loudness`, the mean of the 24 sounds).
 
+Single lamps, from `kit/sportfilm-lamps.js`. `scripts/song-videos/find_lamps.py` compares the two pictures and writes each lamp
+as its middle and half its size. A small picture of 224 x 128 points then says how much light lies on each point. A point on
+a lamp takes all its light from that lamp. A point between lamps takes it from the nearest four, more from the nearer ones.
+
+```js
+const near = lampList.map(([lampX, lampY, halfWide, halfHigh], number) => ({number, far: Math.max(1, Math.hypot((x - lampX) / halfWide, (y - lampY) / halfHigh))}))
+  .sort((one, other) => one.far - other.far).slice(0, NEAREST);
+const shareList = near.map(({far}) => (near[0].far / far) ** (near[0].far < 1.6 ? 12 : 3));
+```
+
 A shot with a wall and one with an aisle, from `scenes/anvilhall.js`:
 
 ```js
@@ -121,6 +132,8 @@ aisle: {place: "aisle-dark", lit: "aisle-lights", seats: [0, 1, 1], depth: [0.85
 
 ## What to look out for
 
+- **A lamp is cut into a lit and a dark half, or green bars stand in the water:** the parts of `seats` are straight, and the
+  lamps are not. Give the shot its `lamps`.
 - **Walls jump when a light turns on:** the two pictures do not match. Draw the dark one again from the lit one.
 - **A coloured disc stands round every lamp that is off:** the night of the dark picture has another blue than the lit
   one's. Write `"same_night": {"road-dark": "road-lights"}` into the part `pack` of the film's list, and
@@ -154,6 +167,7 @@ aisle: {place: "aisle-dark", lit: "aisle-lights", seats: [0, 1, 1], depth: [0.85
 - [Runner under the northern lights](../runner-under-the-northern-lights.md): a sky
 - [Runner from his own shadow](../runner-from-his-own-shadow.md): lamps on the pillars of a bridge
 - [Cyclist from lamp to lamp](../cyclist-from-lamp-to-lamp.md): street lamps, and the lamps of a whole mountain road
+- [Jumper on the ten metre tower](../jumper-on-the-ten-metre-tower.md): single lamps under water and on a grandstand
 - [Last lap on the red track](../last-lap-on-the-red-track.md): lines of the lanes
 - [Runner up the moon stairs](../runner-up-the-moon-stairs.md) and
   [boxer between burning ropes](../boxer-between-burning-ropes.md): steps and ropes
