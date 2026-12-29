@@ -28,7 +28,7 @@ export function buildCutter(beatList) {
 }
 """}
 FILM = """import {buildCutter} from "../kit/sportfilm-film.js";
-const SHOT_DICT = {lane: {place: "lane"}, circle: showOnce("h3-circle", 0.1, 4.7), run: {scene: "h3-run", play: {path: [[0, 0.3], [8, 3.1]], paces: [1, 2]}},
+const SHOT_DICT = {lane: LANE, circle: showOnce("h3-circle", 0.1, 4.7), run: {scene: "h3-run", play: {path: [[0, 0.3], [8, 3.1]], paces: [1, 2]}},
   face: showOnce("h3-face", 0.1, 4.7), flight: {scene: "h3-far", play: {path: [[0, 0.1], [1, 4.7]], isWhole: true, isSoft: false}}};
 export async function buildTestfilm({song}) {
   const film = buildFilm({song, shotDict: SHOT_DICT}), cutter = buildCutter(film.beatList);
@@ -60,7 +60,8 @@ def _write_song(silent_from: int,
 def _check_film(pace: str,
                 shot: str = "circle",
                 beats: int = 8,
-                song_file: Path | None = None) -> str:
+                song_file: Path | None = None,
+                lane: str = '{place: "lane"}') -> str:
     """Give me what the check says about a film whose text names this pace and that shows this shot, so many beats long, in turn with the lane."""
 
     root = Path(tempfile.mkdtemp())
@@ -71,7 +72,7 @@ def _check_film(pace: str,
     (root / "package.json").write_text('{"type": "module"}', encoding="utf-8")
     film_file = root / "song_visualizer" / "scenes" / "testfilm.js"
     film_file.parent.mkdir()
-    film_text = FILM.replace("PACE", pace).replace("BEATS", str(beats)).replace('"SHOT"', f'"{shot}"')
+    film_text = FILM.replace("PACE", pace).replace("BEATS", str(beats)).replace('"SHOT"', f'"{shot}"').replace("LANE", lane)
     film_file.write_text(film_text, encoding="utf-8")
     node = shutil.which("node") or str(max(Path.home().glob(".nvm/versions/node/*/bin/node")))
     song_words = [f"--song={song_file}"] if song_file else []
@@ -92,6 +93,13 @@ def test_a_shot_lasts_as_many_beats_as_the_film_counts_defect():
 def test_a_fast_song_must_say_how_many_beats_the_film_counts():
     said = _check_film(pace="It has 194 beats a minute")
     harness.check("a pace over 180 without the counted beats is named", "how many beats the film counts" in said, said)
+
+
+def test_a_film_that_lights_each_lamp_of_a_place_is_read_defect():
+    # Defect: a film that names the lamps of its place was not read at all, the check ended with "LAMP_DICT is not defined".
+    # Now the check knows that word, as it knows the film's pictures and scenes.
+    said = _check_film(pace="It has 120 beats a minute", lane='{place: "lane", lamps: LAMP_DICT["lane-lights"]}')
+    harness.check("the film's shots are laid out", said.startswith("0 lane, 4 circle"), said)
 
 
 def test_a_camera_flight_pressed_into_a_short_shot_is_named_defect():

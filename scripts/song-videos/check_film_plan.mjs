@@ -42,7 +42,7 @@ async function layOut(effect) {
   const seconds = Math.max(...secondList) + 5, beatList = Array.from({length: Math.ceil((seconds * pace) / 60) + 1}, (_, number) => (number * 60) / pace);
 
   const body = text.replace(/^import .*$/gm, "").replace(/export async function \w+/, "return async function build");
-  const kit = {...shotKit, ...songKit, buildCutter, ATHLETE_DICT: {}, PLACE_LIST: [], SCENE_DICT: {}, loadPictures: async () => ({}), loadScenes: async () => ({})};
+  const kit = {...shotKit, ...songKit, buildCutter, ATHLETE_DICT: {}, PLACE_LIST: [], SCENE_DICT: {}, LAMP_DICT: {}, loadPictures: async () => ({}), loadScenes: async () => ({})};
   let shotDict;
   kit.buildFilm = (asked) => { ({shotDict} = asked); return {beatList, show() {}}; };
   const show = await new Function(...Object.keys(kit), body)(...Object.values(kit))({renderer: null, song: {seconds}});
