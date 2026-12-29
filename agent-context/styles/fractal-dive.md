@@ -77,7 +77,12 @@ the dive, and your file brings the matter, the light and the great moments.
 A song that needs a formula of its own gets `kit/<effect>-forms.js` and `kit/<effect>-render.js`, built as `kit/fractal-forms.js` and
 `kit/fractal-render.js` are, by the steps in `design-playbook/endless-fractal-dive.md`.
 
-**Go on when** the way is free from the first to the last second, and two stills 0.04 seconds apart look the same at three places where the
+5. Fill the picture with the world from edge to edge. When the form you fly to hangs in the mist like a ball, or a third of the picture is empty,
+   bring the eye closer (`lens` smaller) and turn it into the form (`lift`, `sideways`), in both shapes.
+6. Let the flight move from the first second, in a quiet intro too (`pace`): draw a still every 2 seconds of the first 20, and make it faster until
+   the form ahead has grown to twice its size within 10 seconds.
+
+**Go on when** the way is free from the first to the last second, no still leaves a third of the picture empty, and two stills 0.04 seconds apart look the same at three places where the
 world begins again.
 
 ## Fractal matter
@@ -110,6 +115,8 @@ world begins again.
 ## Song draft
 
 - Before the draft, measure one picture with the stills' `--time`: under 90 milliseconds at 1920 x 1080 on the RTX 3060.
+- Lay two frames a second of the whole draft on sheets, about 240 pixels wide each. Send the draft back when a third of the picture stays empty for more
+  than 5 seconds, or when ten frames beside each other look the same.
 - Look at 10 frames a second of every change. Look for a cut, a jump, an empty picture, and a view that stays the same for longer than half a
   minute.
 
