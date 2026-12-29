@@ -1,5 +1,5 @@
 #!/bin/bash
-# Brings a finished effect to the PC's drawing folder (its kit files, its own pictures `assets/<effect>*`, the shared kits of folded worlds, sport films and dancing videos, its scene, and last the page that names it), compares each
+# Brings a finished effect to the PC's drawing folder (its kit files, its own pictures `assets/<effect>*`, the shared kits of folded worlds, sport films and dancing videos, its scene, the program that draws, and the page that names it), compares each
 # file on both sides, and then brings the list of videos to draw.
 # The page names every effect, and no video starts while one named scene is missing: a scene the PC lacks, of an effect still in work too, is brought with its files.
 # Usage: bash bring_effect_to_pc.sh <effect>
@@ -25,7 +25,7 @@ for name in "${effects[@]}"; do
   while IFS= read -r file; do files+=("$file"); done < <(find kit -maxdepth 1 -type f -name "$name*.js"; find assets -maxdepth 1 -type f -name "$name*")
   files+=("scenes/$name.js")
 done
-files+=(visualizer_page.html)
+files+=(held_pictures.mjs render_visualizer.mjs visualizer_page.html)
 # A copy of them as they are now is what is sent and compared, so that work on another film never stops this one
 snapshot=$(mktemp -d) || exit 1
 trap 'rm -r "$snapshot"' EXIT
@@ -34,6 +34,9 @@ for file in "${files[@]}"; do
   cp "$file" "$snapshot/$file" || { echo "STOPPED: $file could not be read"; exit 1; }
 done
 cd "$snapshot" || exit 1
+# The PC's queues (render_loved_queue_pc.cmd, render_8k_queue_pc.cmd) start the drawing program under a second name
+cp render_visualizer.mjs render_visualizer_8k.mjs || exit 1
+files+=(render_visualizer_8k.mjs)
 for file in "${files[@]}"; do
   scp -q "$file" "pc:C:/Users/Khale/song-visualizer/song_visualizer/$file" || { echo "STOPPED: $file was not copied"; exit 1; }
 done

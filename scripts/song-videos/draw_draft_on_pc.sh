@@ -28,7 +28,7 @@ while IFS= read -r named; do
   files+=("song_visualizer/scenes/$named.js")
   while IFS= read -r file; do files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f -name "$named*.js")
 done < <(grep -oE 'scenes/[A-Za-z0-9_-]+\.js' song_visualizer/visualizer_page.html | sed 's|scenes/||; s|\.js$||' | sort -u)
-files+=(song_visualizer/visualizer_page.html)
+files+=(song_visualizer/held_pictures.mjs song_visualizer/render_visualizer.mjs song_visualizer/visualizer_page.html)
 for file in "${files[@]}"; do
   scp -q "$file" "$studies_copy/$file" || { echo "STOPPED: $file was not copied"; exit 1; }
 done
