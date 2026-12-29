@@ -78,7 +78,7 @@ them has. The last column names the scene in `mvs-sp`, `song_visualizer/scenes/<
 | Catch Me Glowing | rings of thick glass with a string of glowing beads in each | `glassrings` |
 | Quick Ghosts | phantoms of thin shells of light, one seen through the other | `ghostshells` |
 | Born in Fire | rings of black glass that was fire a moment ago, folded into ropes | `ropelava` |
-| Perfume of Fire | burning bowls inside burning bowls of black coal | `emberbowls` |
+| Coal Heart Dancer | burning bowls inside burning bowls of black coal | `emberbowls` |
 | Slow Skin | moons of dark wax with fire in their cracks | `waxmoons` |
 | Undertow | rings of black water whose swells break to foam like lace | `tiderings` |
 
