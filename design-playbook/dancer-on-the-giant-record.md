@@ -56,7 +56,8 @@ mirrors in [standing grooves and a body of mirrors](effects/standing-grooves-and
 | **1:32** | gold | the second chorus: the camera rides over the grooves to her |
 | 1:50 | pink | strings and bass |
 | **2:10** | night blue | the arm goes up, the record stops, and she is made of small mirrors that come off |
-| **2:21** | gold | the mirrors fly back, the needle comes down, and the whole record is full of dancers |
+| **2:13** | raspberry, then green | the camera flies up into the mirror ball and through [the world in it](effects/world-inside-a-mirror-ball.md) |
+| **2:29** | gold | on the drop one is out of it again, and the whole record is full of dancers |
 | 2:37 | pink | trails, a circle and a row |
 | 2:53 | orange | the arm goes up, the rings sink, and the name lies small on the label |
 
