@@ -36,6 +36,34 @@ The user accepted the first video with these parts. Build each of them anew for 
 8. **At least one long solo:** she alone dances one filmed dance of 12 seconds or more from its first to its last second. It has no loop, no cut
    and no other view in between. Only the camera moves round her, slowly, and the stage plays on.
 
+## An idea for some videos: a fractal dive inside the dance
+
+The dancer holds a small thing with a fractal world inside, such as a glass ball. The camera flies into it, stays in the dive for a while, and
+comes out in another way. Use the idea in several videos, each time with another thing, another way in and another way out. Leave it out of a
+video whose song has no part for it.
+
+1. **Choose one way in and one way out,** and never the same pair in two videos:
+
+   | Way in | Way out |
+   | --- | --- |
+   | She holds a glass ball in which the dive already moves, and the camera flies through the glass | The dive ends in a round light, which is the glass ball in her hand again, with her in other clothes |
+   | She throws the ball at the camera on the kick | The deepest opening of the dive shows the stage, with her on it, small, and the camera flies out to her |
+   | The ball falls and breaks on the drop, and each piece holds the same world | The walls of the dive break into pieces that fly together and form her body |
+   | The camera flies into her pupil | A ring of dancers opens in the dive like a flower, and the camera rises out of it |
+   | Her dark outline fills with the dive, and the camera flies into her chest | The dive shrinks until it is the pattern of her clothes |
+
+2. **Show the thing early.** She dances with it before the camera flies in, and one sees the dive move in it, so that the viewer wants to go there.
+3. **Fly in and out without a cut:** the dive seen in the thing is the very dive the camera then reaches, in the same colours and at the same
+   moment.
+4. **Stay for 16 to 32 beats,** in a part without her long solo. Start the way in on the last beats before a drop or a break, and come out on
+   the first beat of the next part.
+5. **Build the dive by the style** `fractal-dive`: one flight that never turns back, with something half seen ahead.
+
+Example, for a song with a quiet part in the middle: she turns a glass ball in her raised hand while a dark world with small lights falls inward
+inside it. On the last four beats before the quiet part the camera comes closer, and the glass bends her fingers at the edge of the picture. For
+24 beats one flies through the world. Far ahead stands a tiny stage in a round opening, and she dances on it. It grows with each kick,
+and on the drop the camera is back in front of her, and the ball is gone from her hand.
+
 ## What to avoid
 
 | Never | Because |

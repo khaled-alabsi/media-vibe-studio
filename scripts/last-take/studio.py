@@ -477,5 +477,6 @@ def draw(picture):
     write_picture(picture)
 
 
-for picture_name in PICTURE_LIST:
-    draw(picture_name)
+if __name__ == "__main__":                                  # another scene's script takes this file's parts without drawing the room
+    for picture_name in PICTURE_LIST:
+        draw(picture_name)
