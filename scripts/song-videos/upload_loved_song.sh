@@ -54,8 +54,9 @@ until mkdir "$lock" 2>/dev/null; do
   sleep 5
 done
 echo "$$" > "$lock/pid"
-text_file="$(mktemp "${TMPDIR:-/tmp}/song-text.XXXXXX")"
-trap 'rm -f "$lock/pid" "$text_file"; rmdir "$lock"' EXIT
+text_folder="$(mktemp -d "${TMPDIR:-/tmp}/song-text.XXXXXX")" || { rm -f "$lock/pid"; rmdir "$lock"; stop "no folder for the text"; }
+text_file="$text_folder/$name-short.txt"      # youtube_upload.py opens only a name that ends in .txt, and takes any other as the description itself
+trap 'rm -f "$lock/pid" "$text_file"; rmdir "$lock" "$text_folder"' EXIT
 .venv/bin/python scripts/song-videos/song_watermark.py text "$2" "$texts/$name-short.txt" > "$text_file" || stop "the text of $name was not read"
 bash "$folder/wait_for_other_videos.sh" || stop "another video still goes up first"
 prepare_pc_reader || stop "the PC does not answer"

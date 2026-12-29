@@ -63,8 +63,9 @@ else
 fi
 is_on_pc "$upload_video" || stop "$upload_video is not on the PC"
 [ "$1" = mark ] && { echo "MARKED $name"; exit 0; }
-text_file="$(mktemp "${TMPDIR:-/tmp}/song-text.XXXXXX")"
-trap 'rm -f "$text_file"' EXIT
+text_folder="$(mktemp -d "${TMPDIR:-/tmp}/song-text.XXXXXX")" || stop "no folder for the text"
+text_file="$text_folder/$name.txt"      # youtube_upload.py opens only a name that ends in .txt, and takes any other as the description itself
+trap 'rm -f "$text_file"; rmdir "$text_folder"' EXIT
 .venv/bin/python scripts/song-videos/song_watermark.py text "$3" "$texts/$name.txt" > "$text_file" || stop "the text of $name was not read"
 
 # 2. The video, at the time it was given, else on the next free day for a long song video
