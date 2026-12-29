@@ -1,0 +1,157 @@
+"""Makes a guide clip out of any dance: one dancer, whole, on plain light grey, in the tall size the video model reads.
+
+Everybody else and the place disappear, the dancer keeps one size and stays in the middle also when the dance wanders sideways.
+
+Usage: .venv/bin/python scripts/song-videos/lay_guide_on_grey.py <folder> <raw clip> <guide> [--near] [--keep-from 0.0] [--keep-to 1.0]
+It reads <folder>/<raw clip>.mp4 and its masks from cut_out_dancer.sh in <folder>/<raw clip>-masks/, and writes <folder>/<guide>.mp4.
+--near shows the dancer from the hair to the shins. --keep-from and --keep-to are shares of the width: a neighbour beyond them is left out.
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+from pathlib import Path
+from typing import NamedTuple
+
+import cv2
+import numpy as np
+
+GUIDE_SIZE = (576, 1024)                                       # width and height the video model films a dance in
+FRAMES_PER_SECOND = 24
+GREY = 205                                                     # the light grey of the dancer's own standing photo
+WHOLE_HEIGHT, WHOLE_FOOT = 0.72, 0.93                          # share of the picture the dancer fills, and where the shoes stand
+NEAR_HEIGHT, NEAR_FOOT = 1.05, 1.17                            # the same for a near view, whose shoes lie below the picture
+SMOOTH_FRAMES = 25                                             # how slowly the picture follows a dancer who wanders: about a second
+FFMPEG = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"  # Homebrew's folder is not on the path of a background shell
+
+
+class DancerBox(NamedTuple):
+    """Where the dancer is in one frame, in pixels of the raw clip."""
+
+    middle: float
+    top: int
+    bottom: int
+
+
+def keep_one_dancer(mask: np.ndarray, keep_from: float, keep_to: float) -> np.ndarray:
+    """Give me the mask with only the largest person between two shares of the width."""
+
+    width = mask.shape[1]
+    kept_mask = mask.copy()
+    kept_mask[:, :int(width * keep_from)] = 0
+    kept_mask[:, int(np.ceil(width * keep_to)):] = 0
+    count, label_array, stat_array, _ = cv2.connectedComponentsWithStats((kept_mask > 40).astype(np.uint8))
+    if count < 2:
+        return np.zeros_like(mask)
+    largest = 1 + int(np.argmax(stat_array[1:, cv2.CC_STAT_AREA]))
+
+    return np.where(label_array == largest, kept_mask, 0).astype(np.uint8)
+
+
+def find_dancer(mask: np.ndarray) -> DancerBox | None:
+    """Tell me where the dancer is, or None when the mask is empty."""
+
+    row_list, column_list = np.nonzero(mask > 127)
+    if not len(row_list):
+        return None
+
+    return DancerBox(middle=float(np.median(column_list)), top=int(row_list.min()), bottom=int(row_list.max()))
+
+
+def smooth_middles(middle_list: list[float]) -> np.ndarray:
+    """Give me the dancer's place in every frame, without the quick moves of the dance itself."""
+
+    half = SMOOTH_FRAMES // 2
+    padded = np.pad(np.asarray(middle_list), half, mode="edge")
+
+    return np.convolve(padded, np.ones(SMOOTH_FRAMES) / SMOOTH_FRAMES, mode="valid")
+
+
+def lay_on_grey(frame: np.ndarray,
+                mask: np.ndarray,
+                scale: float,
+                middle: float,
+                ground: float,
+                foot: float) -> np.ndarray:
+    """Give me one picture of the guide: the dancer on plain grey, `ground` being the raw clip's row the shoes stand on."""
+
+    width, height = GUIDE_SIZE
+    placement = np.float32([[scale, 0, width / 2 - scale * middle], [0, scale, height * foot - scale * ground]])
+    cover = cv2.warpAffine(mask, placement, GUIDE_SIZE, flags=cv2.INTER_CUBIC, borderValue=0)[:, :, None] / 255.0
+    dancer = cv2.warpAffine(frame, placement, GUIDE_SIZE, flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+
+    return np.clip(dancer * cover + GREY * (1 - cover), 0, 255).astype(np.uint8)
+
+
+def _read_frames(clip_path: Path) -> list[np.ndarray]:
+    """Give me every frame of a clip."""
+
+    clip, frame_list = cv2.VideoCapture(str(clip_path)), []
+    while True:
+        is_read, frame = clip.read()
+        if not is_read:
+            break
+        frame_list.append(frame)
+    clip.release()
+
+    return frame_list
+
+
+def make_guide(folder: Path,
+               raw_name: str,
+               guide_name: str,
+               is_near: bool,
+               keep_from: float,
+               keep_to: float) -> str:
+    """Write the guide clip, and tell me in one line what it holds."""
+
+    # 1. the frames, and the one dancer in each
+    frame_list = _read_frames(clip_path=folder / f"{raw_name}.mp4")
+    mask_paths = sorted((folder / f"{raw_name}-masks").glob("*.png"))
+    if not frame_list or len(frame_list) != len(mask_paths):
+        raise SystemExit(f"STOPPED: {raw_name} has {len(frame_list)} frames and {len(mask_paths)} masks")
+    mask_list = [keep_one_dancer(mask=cv2.imread(str(path), cv2.IMREAD_GRAYSCALE), keep_from=keep_from, keep_to=keep_to) for path in mask_paths]
+    box_list = [find_dancer(mask=mask) for mask in mask_list]
+    if None in box_list:
+        raise SystemExit(f"STOPPED: nobody is in frame {box_list.index(None)} of {raw_name}")
+
+    # 2. one size and one ground for the whole clip, so that a jump stays a jump
+    height_share, foot = (NEAR_HEIGHT, NEAR_FOOT) if is_near else (WHOLE_HEIGHT, WHOLE_FOOT)
+    standing_high = float(np.percentile([box.bottom - box.top for box in box_list], 90))
+    ground = float(np.percentile([box.bottom for box in box_list], 90))
+    scale = height_share * GUIDE_SIZE[1] / standing_high
+    middle_array = smooth_middles(middle_list=[box.middle for box in box_list])
+
+    # 3. the pictures, joined into a clip without sound
+    command = [FFMPEG, "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "{}x{}".format(*GUIDE_SIZE),
+               "-r", str(FRAMES_PER_SECOND), "-i", "-", "-an", "-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv420p", str(folder / f"{guide_name}.mp4")]
+    picture_list = [lay_on_grey(frame=frame, mask=mask, scale=scale, middle=middle, ground=ground, foot=foot)
+                    for frame, mask, middle in zip(frame_list, mask_list, middle_array)]
+    subprocess.run(command, input=b"".join(picture.tobytes() for picture in picture_list), check=True)
+
+    return f"GUIDE {guide_name}: {len(frame_list)} frames, the dancer enlarged {scale:.2f} times"
+
+
+def main() -> None:
+    """Read the command line and make the guide."""
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("raw_name")
+    parser.add_argument("guide_name")
+    parser.add_argument("--near", action="store_true")
+    parser.add_argument("--keep-from", type=float, default=0.0)
+    parser.add_argument("--keep-to", type=float, default=1.0)
+    asked = parser.parse_args()
+    print(make_guide(folder=asked.folder,
+                     raw_name=asked.raw_name,
+                     guide_name=asked.guide_name,
+                     is_near=asked.near,
+                     keep_from=asked.keep_from,
+                     keep_to=asked.keep_to))
+
+
+if __name__ == "__main__":
+    main()
