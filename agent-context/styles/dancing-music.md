@@ -88,7 +88,8 @@ all four.
    .venv/bin/python -u scripts/song-videos/film_listed_scenes.py --card 0
    ```
 
-4. Lay every third frame of the clip under the same frame of its guide. Look at six frames at full size: the same face, two arms, two legs,
+4. Lay every third frame of the clip under the same frame of its guide. The dancer wears the clothes of the standing picture in all of them:
+   film the dance again when the clothes of the guide's dancer come through. Look at six frames at full size: the same face, two arms, two legs,
    whole hands where they are slow, the feet on the floor. Then cut the face out of every frame of each move you want to play, and lay them
    side by side: a fast turn of the head can break the face for three to twelve frames, which six frames do not show. Let the move begin
    or end beside those frames.

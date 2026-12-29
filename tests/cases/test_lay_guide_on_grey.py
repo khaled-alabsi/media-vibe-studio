@@ -75,6 +75,20 @@ def test_a_long_reach_to_one_side_moves_the_dancer_and_keeps_the_size():
     harness.check("both hands are in the picture", left_hand >= margin - 0.01 and right_hand <= width - margin + 0.01, f"{left_hand} {right_hand}")
 
 
+def test_black_clothes_become_light_for_a_dancer_in_white_defect():
+    # a dancer in a white dress came back in the black dress of the guide's dancer
+    # the guide can now show dark clothes light, their folds kept, on a darker wall
+    frame = np.full((200, 400, 3), 30, dtype=np.uint8)
+    frame[:, 300:] = 60
+    light = lay_guide_on_grey.lay_on_grey(frame=frame, mask=_draw_mask(person_list=[(280, 40)]), scale=5.0, middle=300.0, ground=180.0, foot=0.93, is_light=True)
+    width, height = lay_guide_on_grey.GUIDE_SIZE
+    row, wall = int(height * 0.6), lay_guide_on_grey.DARK_GREY
+    dark_fold, light_fold = int(light[row, width // 2 - 60, 0]), int(light[row, width // 2 + 60, 0])
+    harness.check("the clothes are lighter than the wall", dark_fold > wall + 40, f"{dark_fold} {wall}")
+    harness.check("the folds stay", light_fold > dark_fold + 10, f"{dark_fold} {light_fold}")
+    harness.check("the wall is the darker grey", light[row, 20].tolist() == [wall] * 3)
+
+
 def test_the_dancer_stands_in_the_middle_on_grey_and_a_jump_lifts_the_shoes():
     frame = np.full((200, 400, 3), 30, dtype=np.uint8)
     standing = lay_guide_on_grey.lay_on_grey(frame=frame, mask=_draw_mask(person_list=[(280, 40)]), scale=5.0, middle=300.0, ground=180.0, foot=0.93)

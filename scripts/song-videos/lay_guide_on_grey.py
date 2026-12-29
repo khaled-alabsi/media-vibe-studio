@@ -2,9 +2,10 @@
 
 Everybody else and the place disappear, the dancer keeps one size and stays in the middle also when the dance wanders sideways.
 
-Usage: .venv/bin/python scripts/song-videos/lay_guide_on_grey.py <folder> <raw clip> <guide> [--near] [--keep-from 0.0] [--keep-to 1.0]
+Usage: .venv/bin/python scripts/song-videos/lay_guide_on_grey.py <folder> <raw clip> <guide> [--near] [--light] [--keep-from 0.0] [--keep-to 1.0]
 It reads <folder>/<raw clip>.mp4 and its masks from cut_out_dancer.sh in <folder>/<raw clip>-masks/, and writes <folder>/<guide>.mp4.
---near shows the dancer from the hair to the shins. --keep-from and --keep-to are shares of the width: a neighbour beyond them is left out.
+--near shows the dancer from the hair to the shins. --light shows dark clothes and hair light on a darker wall: for a dancer in white, who else
+comes back in the guide's black clothes. --keep-from and --keep-to are shares of the width: a neighbour beyond them is left out.
 """
 
 from __future__ import annotations
@@ -21,6 +22,8 @@ import numpy as np
 GUIDE_SIZE = (576, 1024)                                       # width and height the video model films a dance in
 FRAMES_PER_SECOND = 24
 GREY = 205                                                     # the light grey of the dancer's own standing photo
+DARK_GREY = 120                                                # the wall behind a dancer whose dark clothes are shown light
+LIGHTEST_BLACK = 165                                          # what black becomes then
 WHOLE_HEIGHT, WHOLE_FOOT = 0.72, 0.93                          # share of the picture the dancer fills, and where the shoes stand
 NEAR_HEIGHT, NEAR_FOOT = 1.05, 1.17                            # the same for a near view, whose shoes lie below the picture
 SIDE_MARGIN = 0.03                                             # share of the width that stays free beside the widest pose
@@ -97,15 +100,20 @@ def lay_on_grey(frame: np.ndarray,
                 scale: float,
                 middle: float,
                 ground: float,
-                foot: float) -> np.ndarray:
-    """Give me one picture of the guide: the dancer on plain grey, `ground` being the raw clip's row the shoes stand on."""
+                foot: float,
+                is_light: bool = False) -> np.ndarray:
+    """Give me one picture of the guide: the dancer on plain grey, `ground` being the raw clip's row the shoes stand on; `is_light` shows dark clothes light."""
 
     width, height = GUIDE_SIZE
     placement = np.float32([[scale, 0, width / 2 - scale * middle], [0, scale, height * foot - scale * ground]])
     cover = cv2.warpAffine(mask, placement, GUIDE_SIZE, flags=cv2.INTER_CUBIC, borderValue=0)[:, :, None] / 255.0
     dancer = cv2.warpAffine(frame, placement, GUIDE_SIZE, flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    wall = GREY
+    if is_light:
+        dancer = LIGHTEST_BLACK + (255 - LIGHTEST_BLACK) * np.sqrt(dancer / 255.0)      # the root keeps the folds of dark cloth apart
+        wall = DARK_GREY
 
-    return np.clip(dancer * cover + GREY * (1 - cover), 0, 255).astype(np.uint8)
+    return np.clip(dancer * cover + wall * (1 - cover), 0, 255).astype(np.uint8)
 
 
 def _read_frames(clip_path: Path) -> list[np.ndarray]:
@@ -127,7 +135,8 @@ def make_guide(folder: Path,
                guide_name: str,
                is_near: bool,
                keep_from: float,
-               keep_to: float) -> str:
+               keep_to: float,
+               is_light: bool = False) -> str:
     """Write the guide clip, and tell me in one line what it holds."""
 
     # 1. the frames, and the one dancer in each
@@ -154,7 +163,7 @@ def make_guide(folder: Path,
     # 3. the pictures, joined into a clip without sound
     command = [FFMPEG, "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "{}x{}".format(*GUIDE_SIZE),
                "-r", str(FRAMES_PER_SECOND), "-i", "-", "-an", "-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv420p", str(folder / f"{guide_name}.mp4")]
-    picture_list = [lay_on_grey(frame=frame, mask=mask, scale=scale, middle=middle, ground=ground, foot=foot)
+    picture_list = [lay_on_grey(frame=frame, mask=mask, scale=scale, middle=middle, ground=ground, foot=foot, is_light=is_light)
                     for frame, mask, middle in zip(frame_list, mask_list, middle_array)]
     subprocess.run(command, input=b"".join(picture.tobytes() for picture in picture_list), check=True)
 
@@ -172,13 +181,15 @@ def main() -> None:
     parser.add_argument("--near", action="store_true")
     parser.add_argument("--keep-from", type=float, default=0.0)
     parser.add_argument("--keep-to", type=float, default=1.0)
+    parser.add_argument("--light", action="store_true")
     asked = parser.parse_args()
     print(make_guide(folder=asked.folder,
                      raw_name=asked.raw_name,
                      guide_name=asked.guide_name,
                      is_near=asked.near,
                      keep_from=asked.keep_from,
-                     keep_to=asked.keep_to))
+                     keep_to=asked.keep_to,
+                     is_light=asked.light))
 
 
 if __name__ == "__main__":
