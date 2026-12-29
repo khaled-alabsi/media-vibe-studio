@@ -56,6 +56,8 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | Design | What the viewer sees | First video |
 | --- | --- | --- |
 | [Dancer in the hall of light tubes](dancer-in-the-hall-of-light-tubes.md) | A young woman dances to techno in a black hall whose light tubes play the song, first alone and at the end as a whole crowd | Ten Thousand Hands |
+| [Dancer in the laser basement](dancer-in-the-laser-basement.md) | She dances in a flooded concrete basement in which two banks of lasers play the song, and changes her clothes on the beat | Acid Basement |
+| [Dancer in the ring of fire](dancer-in-the-ring-of-fire.md) | She dances at night between old stones, in a ring of coloured flames that stand as high as their sounds are loud | Perfume of Fire |
 
 #### 3D world
 
