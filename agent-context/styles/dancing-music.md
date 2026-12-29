@@ -33,6 +33,8 @@ The user accepted the first video with these parts. Build each of them anew for 
 5. **One more dancer with every four beats** before the last drop.
 6. **A stage that is the equalizer,** and a floor that answers each kick and mirrors the dancers.
 7. **Shots of 8 beats, and of 4 beats for near views in the loud parts.**
+8. **At least one long solo:** she alone dances one filmed dance of 12 seconds or more from its first to its last second. It has no loop, no cut
+   and no other view in between. Only the camera moves round her, slowly, and the stage plays on.
 
 ## What to avoid
 
@@ -60,6 +62,7 @@ dance (`scenes`) with its words. Copy `motion-transfer.json` in the same folder,
    the groove, wide arms and kicks after the drop, slow motion in the break.
 3. Choose at least eight dances of about five seconds for a song of three minutes, each with moves that differ at first sight. Write down
    which move comes in which part: a move loops inside its part, and comes back in two other parts at most.
+   Give the long solo a part of the song that lasts long enough and has room for her alone, such as an instrumental solo or the time after a drop.
 4. Choose one effect for each part of the song and two or three great moments, each with a reason in the song.
 5. Compare the stage with the designs in `design-playbook/index.md`, and change what a viewer has seen in another one.
 
@@ -91,6 +94,9 @@ all four.
    .venv/bin/python -u scripts/song-videos/film_listed_scenes.py --card 0
    ```
 
+   Film the long solo in one take: a guide of 12 to 14 seconds without a cut, in which one person dances whole in the picture and faces the
+   camera most of the time, and `"seconds"` as long as the guide. The video model films 15 seconds at most. Never join the solo from shorter
+   clips. Parts of it may be looped elsewhere in the video.
 4. Lay every third frame of the clip under the same frame of its guide. The dancer wears the clothes of the standing picture in all of them:
    film the dance again when the clothes of the guide's dancer come through. Look at six frames at full size: the same face, two arms, two legs,
    whole hands where they are slow, the feet on the floor. Then cut the face out of every frame of each move you want to play, and lay them
@@ -156,6 +162,8 @@ all four.
 - Look at the edge of the cut-out dancer at full size in the darkest and in the brightest part: no grey rim, no missing hand, no missing shoe.
 - Send the draft back when the same loop, view and effect stay for more than 16 beats, or when one move comes in more than three parts of the
   song: film new dances for the others.
+- Time the long solo on the draft. Send the draft back when she dances less than 12 seconds without a loop, a cut or another view, or when a
+  second dancer stands in it.
 - Go through "What every video of this style keeps" and write the second of the draft beside each part. Send the draft back when one is
   missing.
 
