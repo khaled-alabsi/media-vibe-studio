@@ -4,7 +4,8 @@
 # Usage: bash upload_loved_song.sh <song> <effect> "<song title>" short "<tags, comma>"
 #   the video is called "<song title> - PJ ABSI" on YouTube, with no words that explain it: give the song's own title alone.
 #   Start several at once if you like: each waits until the one before it has ended.
-# The copy with the text MVS is made on the PC right before the upload when it is not there yet, and deleted there once the video is up.
+# A video whose picture shows PJ ABSI goes up as it is, with no watermark (song_watermark.py says which). Only for a video that shows the name nowhere, a
+# copy with the text MVS is made on the PC right before the upload when it is not there yet, and deleted there once the video is up.
 # RAW_COPY=later leaves the raw copy out: upload_songs_to_studio.py stores those after its uploads.
 # PUBLIC_AT=now makes the video public at once, PUBLIC_AT=2026-12-28T15:00:00Z at that time; without it the video takes the next free day.
 # It needs in youtube/ the texts <song>-<effect>.txt and -short.txt, read by you
@@ -42,6 +43,8 @@ for file in "$name.txt" "$name-short.txt" "$name-thumbnail.jpg" "$name-tall-cove
   [ -s "$texts/$file" ] || stop "youtube/$file is missing"
 done
 grep -qF "\"$song_title\":" internal/works/song-library/song-types.json || stop "$song_title has no music type: add its line to internal/works/song-library/song-types.json"
+watermark="$(.venv/bin/python scripts/song-videos/song_watermark.py needed "$2")" || stop "it is not clear whether $2 needs a watermark"
+echo "WATERMARK: $watermark"
 # Only one upload runs at a time, or two short videos could take the same free day. The folder names the upload that runs by its process number;
 # one left by an upload that died is taken over.
 until mkdir "$lock" 2>/dev/null; do
@@ -51,12 +54,16 @@ until mkdir "$lock" 2>/dev/null; do
   sleep 5
 done
 echo "$$" > "$lock/pid"
-trap 'rm -f "$lock/pid"; rmdir "$lock"' EXIT
+text_file="$(mktemp "${TMPDIR:-/tmp}/song-text.XXXXXX")"
+trap 'rm -f "$lock/pid" "$text_file"; rmdir "$lock"' EXIT
+.venv/bin/python scripts/song-videos/song_watermark.py text "$2" "$texts/$name-short.txt" > "$text_file" || stop "the text of $name was not read"
 bash "$folder/wait_for_other_videos.sh" || stop "another video still goes up first"
 prepare_pc_reader || stop "the PC does not answer"
 is_on_pc "$videos/$name-tall.mp4" || stop "$name-tall.mp4 is not on the PC"
 tall_video="D:\\song-visualizer-out\\$name-tall"      # the folder `out` leads there
-if ! is_on_pc "$videos/$name-tall-mvs.mp4"; then
+upload_video="$videos/$name-tall.mp4"
+[ "$watermark" = no ] || upload_video="$videos/$name-tall-mvs.mp4"
+if ! is_on_pc "$upload_video"; then
   scp -q -o BatchMode=yes -o ConnectTimeout=15 "$folder/mark_long_video_pc.cmd" "pc:C:/Users/Khale/song-visualizer/" || stop "the marking script did not reach the PC"
   marking="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "C:\\Users\\Khale\\song-visualizer\\mark_long_video_pc.cmd $tall_video" 2>&1 | tr -d '\r')"
   printf '%s\n' "$marking" | grep -qxF "MARKED $tall_video" || { printf '%s\n' "$marking" | tail -5; stop "the PC did not mark $name-tall"; }
@@ -71,9 +78,9 @@ if [ -z "$public_at" ]; then
   [ -n "$public_at" ] || stop "no free day for the short video"
 fi
 if [ "$public_at" = now ]; then when=(public); else when=(private "$public_at"); fi
-upload "pc:$videos/$name-tall-mvs.mp4" "$title" "$texts/$name-short.txt" "${when[@]}"
+upload "pc:$upload_video" "$title" "$text_file" "${when[@]}"
 echo "SHORT https://www.youtube.com/watch?v=$video_id at $public_at $title"
-ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $tall_video-mvs.mp4 & if exist $tall_video-mvs.txt del $tall_video-mvs.txt" || echo "WARNING: $name-tall-mvs.mp4 is still on the PC"
+[ "$watermark" = no ] || ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $tall_video-mvs.mp4 & if exist $tall_video-mvs.txt del $tall_video-mvs.txt" || echo "WARNING: $name-tall-mvs.mp4 is still on the PC"
 .venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$texts/$name-tall-cover.png"
 .venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" short
 

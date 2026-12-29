@@ -18,8 +18,10 @@
    `internal/works/song-visualizer/youtube/` as `<song>-<effect>-thumbnail.jpg` and `<song>-<effect>-tall-cover.png`.
 5. Write the three upload texts into the same folder: `<song>-<effect>.txt`, `-short.txt` and `-tiktok.txt`. Compare every sentence and
    chapter with the finished video. Each chapter lasts at least 10 seconds, and the credits name every model that made a part.
-6. Add `<song> <effect>` to `accepted-songs-8k.txt` and `songs-to-watermark.txt` in `internal/works/song-visualizer/`, copy the second one
-   to the PC beside the list of step 2, and start the watermarks there: `ssh pc "schtasks /run /tn watermark-row"`.
+6. Add `<song> <effect>` to `accepted-songs-8k.txt` in `internal/works/song-visualizer/`, and look at the frame that shows the artist's
+   name. A video that shows it goes up with no watermark. Only when `.venv/bin/python scripts/song-videos/song_watermark.py needed <effect>`
+   answers `yes`, add the same line to `songs-to-watermark.txt` there, copy that file to the PC beside the list of step 2, and start the
+   watermarks: `ssh pc "schtasks /run /tn watermark-row"`.
 7. Upload both:
 
    ```bash

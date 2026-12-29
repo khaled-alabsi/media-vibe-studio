@@ -8,7 +8,8 @@
 #   the video is called "<song title> - PJ ABSI" on YouTube, with no words that explain it: give the song's own title alone.
 #   An 8K file gets "(8K)" behind the title and the tag 8K by itself.
 # It needs in youtube/ <song>-<effect>.txt and -thumbnail.jpg, and for a full HD file the line "<song> <effect>" in accepted-songs-8k.txt, the list of finished songs.
-# The copy with the text MVS is made on the PC right before the upload and deleted there once the video is up (8K: about 3 GB, 5 to 10 minutes).
+# A video whose picture shows PJ ABSI goes up as it is, with no watermark (song_watermark.py says which). Only for a video that shows the name nowhere, a
+# copy with the text MVS is made on the PC right before the upload and deleted there once the video is up (8K: about 3 GB, 5 to 10 minutes).
 #   `mark` in place of `upload` only makes that copy, so that the next video of a row is ready when its turn comes; it ends with MARKED.
 # RAW_COPY=later leaves the raw copy out, which takes longer than the upload: upload_songs_to_studio.py stores those after its uploads.
 # PUBLIC_AT=now makes the video public at once, PUBLIC_AT=2026-12-28T15:00:00Z at that time; without it the video takes the next free day.
@@ -33,6 +34,9 @@ cd "$HOME/projects/media-vibe-studio" || exit 1
 title="$(bash "$folder/build_song_video_title.sh" "$song" "$song_title")" || stop "$title"
 for file in "$texts/$name.txt" "$texts/$name-thumbnail.jpg"; do [ -s "$file" ] || stop "$file is missing"; done
 grep -qF "\"$song_title\":" internal/works/song-library/song-types.json || stop "$song_title has no music type: add its line to internal/works/song-library/song-types.json"
+watermark="$(.venv/bin/python scripts/song-videos/song_watermark.py needed "$3")" || stop "it is not clear whether $3 needs a watermark"
+echo "WATERMARK: $watermark"
+[ "$1" = mark ] && [ "$watermark" = no ] && { echo "MARKED $name (it needs no watermark)"; exit 0; }
 prepare_pc_reader || stop "the PC does not answer"
 
 # The best finished file of the video, its path without .mp4. ASKED says that the PC answered: a login that broke off must never read as "no 8K file".
@@ -49,11 +53,19 @@ esac
 echo "FILE $raw_video"
 
 [ "$1" = mark ] || bash "$folder/wait_for_other_videos.sh" || stop "another video still goes up first"
-scp -q -o BatchMode=yes -o ConnectTimeout=15 "$folder/mark_long_video_pc.cmd" "pc:C:/Users/Khale/song-visualizer/" || stop "the marking script did not reach the PC"
-marking="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "C:\\Users\\Khale\\song-visualizer\\mark_long_video_pc.cmd $video" 2>&1 | tr -d '\r')"
-printf '%s\n' "$marking" | grep -qxF "MARKED $video" || { printf '%s\n' "$marking" | tail -5; stop "the PC did not mark $name"; }
-is_on_pc "$marked_video" || stop "$marked_video is not on the PC"
+if [ "$watermark" = yes ]; then
+  scp -q -o BatchMode=yes -o ConnectTimeout=15 "$folder/mark_long_video_pc.cmd" "pc:C:/Users/Khale/song-visualizer/" || stop "the marking script did not reach the PC"
+  marking="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "C:\\Users\\Khale\\song-visualizer\\mark_long_video_pc.cmd $video" 2>&1 | tr -d '\r')"
+  printf '%s\n' "$marking" | grep -qxF "MARKED $video" || { printf '%s\n' "$marking" | tail -5; stop "the PC did not mark $name"; }
+  upload_video="$marked_video"
+else
+  upload_video="$raw_video"
+fi
+is_on_pc "$upload_video" || stop "$upload_video is not on the PC"
 [ "$1" = mark ] && { echo "MARKED $name"; exit 0; }
+text_file="$(mktemp "${TMPDIR:-/tmp}/song-text.XXXXXX")"
+trap 'rm -f "$text_file"' EXIT
+.venv/bin/python scripts/song-videos/song_watermark.py text "$3" "$texts/$name.txt" > "$text_file" || stop "the text of $name was not read"
 
 # 2. The video, at the time it was given, else on the next free day for a long song video
 public_at="${PUBLIC_AT:-}"
@@ -64,11 +76,11 @@ if [ -z "$public_at" ]; then
   [ -n "$public_at" ] || stop "no free day for the long video"
 fi
 if [ "$public_at" = now ]; then when=(public); else when=(private "$public_at"); fi
-answer="$(.venv/bin/python scripts/youtube_upload.py upload "pc:$marked_video" "$title" "$texts/$name.txt" "${when[@]}" 2>&1)"
+answer="$(.venv/bin/python scripts/youtube_upload.py upload "pc:$upload_video" "$title" "$text_file" "${when[@]}" 2>&1)"
 video_id="$(printf '%s\n' "$answer" | grep -oE '(watch\?v=|youtu\.be/|shorts/)[A-Za-z0-9_-]{11}' | tail -1 | tail -c 12)"
 [ -n "$video_id" ] || { printf '%s\n' "$answer" | tail -15; stop "no video id for $name"; }
 echo "LONG https://www.youtube.com/watch?v=$video_id at $public_at $title"
-ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $video-mvs.mp4 $video-mvs.txt" || echo "WARNING: $marked_video is still on the PC"
+[ "$watermark" = no ] || ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $video-mvs.mp4 $video-mvs.txt" || echo "WARNING: $marked_video is still on the PC"
 .venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$texts/$name-thumbnail.jpg"
 .venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" long
 

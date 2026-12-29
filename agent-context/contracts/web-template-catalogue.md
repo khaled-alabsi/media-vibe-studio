@@ -3079,6 +3079,27 @@ Actions:
 {"template":"process_path","header":"Process path","web_data":{"steps":[{"id":"ask","title":"Request","note":"a person asks to buy"},{"id":"approve","title":"Approval","note":"by amount"},{"id":"order","title":"Order"},{"id":"paid","title":"Paid"}],"branches":[{"id":"reject","from":"approve","title":"Rejected","label":"no","kind":"bad"},{"id":"back","from":"approve","title":"Sent back","label":"changes","kind":"warning"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["ask","approve","order","paid"]}]},{"animation":2,"events":[{"action":"show","targets":["reject","back"]}]}]}
 ```
 
+## `pub_counter`
+
+Use for: a moment that tells of somebody famous who was in a bar in disguise, and of whom nothing is left but what one person tells. View `hiding`: a black leather cap and mirrored sunglasses lie on the counter of a pub at night, and at `served` a beer and a white wine stand beside them. View `leaving`: the same counter seen from the side, and at `gone` both glasses are empty and the cap and the sunglasses are not there any more. Nobody is drawn. Tall video only. It is a drawn pub: never say that it is the real one.
+
+`web_data` shape:
+
+```json
+{"required":["view"],"properties":{"view":{"type":"string","enum":["hiding","leaving"],"description":"`hiding`: the disguise lies on the counter, and the drinks come; `leaving`: the glasses are full, then empty, and the disguise is gone"}}}
+```
+
+Ids:
+
+Actions:
+- `look` (targets: none): nothing new comes: the camera goes on slowly towards the things on the counter. For the scene's first words when nothing happens yet
+- `served` (targets: none): view `hiding`: a beer and a white wine stand beside the cap, in 1 second. Put it on the word that says what is ordered
+- `gone` (targets: none): view `leaving`: both glasses are empty and the cap and the sunglasses are gone, in 1.6 seconds. Put it on the word that says they left
+
+```json
+{"template":"pub_counter","header":"Pub counter","web_data":{"view":"hiding"},"animations":[{"animation":1,"events":[{"action":"look","targets":[]}]},{"animation":2,"events":[{"action":"served","targets":[]}]}]}
+```
+
 ## `racing_bars`
 
 Use for: a ranking that changes over time (racing bars): one bar per item, largest first; the periods (years) run by, bars grow and shrink and overtake one another, the period's name large in the corner; all periods share one bar scale, and a value that falls is seen falling, and values keep the decimals the data gives (at most two).

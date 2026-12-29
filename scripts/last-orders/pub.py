@@ -4,8 +4,9 @@
     .venv/bin/python scripts/last-take/fetch_assets.py <models folder> pub
     blender -b -P scripts/last-orders/pub.py -- <models folder> <out folder> <samples> <picture> [<picture> ...]
 
-Pictures: there (a leather cap and mirrored sunglasses lie between a white wine and a beer), gone (both glasses are empty and the disguise is
-not there any more).
+Pictures: hiding (a leather cap and mirrored sunglasses lie alone on the counter), there (they lie between a white wine and a beer), gone (both
+glasses are empty and the disguise is not there any more), side-there and side-gone (the last two seen from the left, closer).
+The tool `pub_counter` shows four of them from `assets/pub-counter/`.
 Models and surfaces: Poly Haven, CC0. The counter, the lamps, the cap, the sunglasses and the glasses are this file's own.
 """
 
@@ -28,6 +29,14 @@ SHELF_HIGH_LIST = [1.02, 1.42, 1.80]
 LAMP_LIST = [MIDDLE - 0.24, MIDDLE + 0.24]
 LAMP_DEEP, LAMP_HIGH = 0.80, 1.66
 BOTTLE_KIND_LIST = ["alsace", "bordeaux", "burgundy", "champagne"]
+# For each picture: what the two glasses hold (None: no glasses yet), whether the cap and the sunglasses lie there, and where the camera stands.
+STATE_DICT = {"hiding": {"drinks": None, "is_hidden": True, "camera": "front"},
+              "there": {"drinks": "full", "is_hidden": True, "camera": "front"},
+              "gone": {"drinks": "empty", "is_hidden": False, "camera": "front"},
+              "side-there": {"drinks": "full", "is_hidden": True, "camera": "side"},
+              "side-gone": {"drinks": "empty", "is_hidden": False, "camera": "side"}}
+CAMERA_DICT = {"front": {"place": (MIDDLE + 0.02, -1.10, 1.56), "towards": (MIDDLE, 0.55, 1.22), "lens": 46, "sharp_at": (MIDDLE, 0.12, COUNTER_HIGH + 0.04)},
+               "side": {"place": (MIDDLE - 0.86, -0.52, 1.34), "towards": (MIDDLE + 0.17, 0.42, 1.13), "lens": 38, "sharp_at": (MIDDLE - 0.02, 0.20, COUNTER_HIGH + 0.06)}}
 
 
 def make_materials():
@@ -286,7 +295,9 @@ def set_light(is_there):
 
 
 def draw(picture):
-    is_there = picture == "there"
+    state = STATE_DICT[picture]
+    is_there = state["is_hidden"]
+    studio.WIDTH, studio.HEIGHT = 1206, 2144                                    # room for the tool's slow camera
     random.seed(11)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     surface = make_materials()
@@ -294,13 +305,15 @@ def draw(picture):
     add_bottles()
     for x in LAMP_LIST:
         add_lamp(x=x, surface=surface)
-    add_wine_glass(place=(MIDDLE + 0.205, 0.24, COUNTER_HIGH - 0.0004), is_full=is_there, surface=surface)
-    add_beer_glass(place=(MIDDLE - 0.205, 0.24, add_mat(x=MIDDLE - 0.205, y=0.24, surface=surface)), is_full=is_there, surface=surface)
+    if state["drinks"]:
+        is_full = state["drinks"] == "full"
+        add_wine_glass(place=(MIDDLE + 0.205, 0.24, COUNTER_HIGH - 0.0004), is_full=is_full, surface=surface)
+        add_beer_glass(place=(MIDDLE - 0.205, 0.24, add_mat(x=MIDDLE - 0.205, y=0.24, surface=surface)), is_full=is_full, surface=surface)
     if is_there:
         add_cap(place=(MIDDLE - 0.01, 0.38, COUNTER_HIGH + 0.006), turn=(0, 0, 14), surface=surface)
         add_sunglasses(place=(MIDDLE + 0.01, 0.045, COUNTER_HIGH + 0.0006), turn=(0, 0, -24), surface=surface)
     set_light(is_there=is_there)
-    studio.aim_camera(place=(MIDDLE + 0.02, -1.10, 1.56), towards=(MIDDLE, 0.55, 1.22), lens=46, sharp_at=(MIDDLE, 0.12, COUNTER_HIGH + 0.04))
+    studio.aim_camera(**CAMERA_DICT[state["camera"]])
     bpy.context.scene.camera.data.dof.aperture_fstop = 1.8                      # the shelves melt into lights and colours
     studio.write_picture(picture)
 

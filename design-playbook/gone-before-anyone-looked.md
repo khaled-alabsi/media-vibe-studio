@@ -3,13 +3,13 @@
 A pub counter at night. A leather cap and mirrored sunglasses lie between a beer and a white wine; then both glasses are empty, and the cap
 and the sunglasses are gone.
 
-This design is a draft: two still pictures exist, and no video.
+The owner accepted the design on its two still pictures. It is the taste `pub-counter` of the singer style.
 
 ## Videos in this design
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| none yet | | |
+| The night with the princess (Freddie Mercury) | Short, in work | |
 
 ## Inspiration
 
@@ -28,17 +28,20 @@ This design is a draft: two still pictures exist, and no video.
 | Poly Haven's wine bottles, dark wood, rosewood and leather | the shelves, the counter and the cap | CC0, no credit needed |
 | `scripts/last-orders/pub.py` | builds the counter, the lamps, the cap, the sunglasses and the glasses, and draws each picture | part of the program |
 | `scripts/last-take/studio.py` | its shapes, surfaces and camera are used here too | part of the program |
+| `pub_counter` | shows the counter in a video: the disguise and the two drinks, then the empty glasses | part of the program |
 
 ## Steps
 
 1. **Check that the story fits.** Somebody was somewhere unseen, and one witness or none tells of it.
 2. **Fetch the models:** `SSL_CERT_FILE=$(.venv/bin/python -m certifi) .venv/bin/python scripts/last-take/fetch_assets.py <models folder> pub`.
-3. **Draw a picture:** `blender -b -P scripts/last-orders/pub.py -- <models folder> <out folder> 128 there gone`, about 43 seconds each on the Mac.
+3. **Draw the pictures:** `blender -b -P scripts/last-orders/pub.py -- <models folder> assets/pub-counter 160 hiding there side-there side-gone`, about 45 seconds
+   each on the Mac. They lie finished in `assets/pub-counter/`, so a video needs no drawing.
 4. **Compare the two pictures side by side.** One must see at once what is missing in the second.
+5. **Use `pub_counter` in two scenes of the video,** first with `view` `hiding`, later with `view` `leaving`, and full screen photos everywhere else.
 
 ## How it follows the sound
 
-Not decided yet: no video exists.
+The drinks come at the word that orders them, and the glasses are empty at the word that says they left. The camera goes slowly nearer all the time.
 
 ## Values that worked
 
@@ -60,6 +63,8 @@ Not decided yet: no video exists.
 ## Where its files are
 
 - **The scene:** `scripts/last-orders/`, with the shared parts in `scripts/last-take/`
+- **The tool:** `renderer_web/templates/pub_counter.html`, its timing in `renderer_web/kit/pub_counter_plan.mjs`
+- **The design's rules:** [pub-counter.md](../agent-context/tastes/who-is-singer/pub-counter.md)
 
 ## Ideas for the next video in it
 

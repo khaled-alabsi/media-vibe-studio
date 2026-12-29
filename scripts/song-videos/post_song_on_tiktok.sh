@@ -5,7 +5,8 @@
 # Usage: bash post_song_on_tiktok.sh try|post <song> <effect>
 #   try   fills in TikTok's page and posts nothing; look at the picture of the page it names
 #   post  plans the Short; TikTok makes it public by itself
-# It needs <song>-<effect>-tall-tiktok.mp4 on the PC, and in youtube/ the caption <song>-<effect>-tiktok.txt and the cover <song>-<effect>-tall-cover.png.
+# It posts <song>-<effect>-tall.mp4 from the PC as it is when its picture shows PJ ABSI (song_watermark.py says which), and else the copy with the text MVS,
+# <song>-<effect>-tall-tiktok.mp4, which watermark_loved_song_pc.cmd makes. It needs in youtube/ the caption <song>-<effect>-tiktok.txt and the cover <song>-<effect>-tall-cover.png.
 # The caption sends the viewer to the description on YouTube for the credits: plan a song only for a day on which its YouTube video is public.
 # It ends with PLANNED or TRIED, or with STOPPED and the reason. The video's copy on this machine is deleted at the end.
 set -u
@@ -28,9 +29,13 @@ if grep -q "dancing-dancer.js" "$scene"; then
   kind=--dancing
   grep -q "PJ ABSI: a young woman dances" "$texts/$name-tiktok.txt" || stop "the caption of a dancing video opens with '<Song> by PJ ABSI: a young woman dances'"
 fi
+watermark="$(.venv/bin/python scripts/song-videos/song_watermark.py needed "$3")" || stop "it is not clear whether $3 needs a watermark"
+echo "WATERMARK: $watermark"
+video="$name-tall.mp4"
+[ "$watermark" = no ] || video="$name-tall-tiktok.mp4"
 mkdir -p temp/tiktok-songs
 trap 'rm -f "$copy"' EXIT
-scp -q -o BatchMode=yes -o ConnectTimeout=20 "pc:C:/Users/Khale/song-visualizer/out/$name-tall-tiktok.mp4" "$copy" || stop "$name-tall-tiktok.mp4 did not come from the PC"
+scp -q -o BatchMode=yes -o ConnectTimeout=20 "pc:C:/Users/Khale/song-visualizer/out/$video" "$copy" || stop "$video did not come from the PC"
 
 day="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind short "$kind" --plan tiktok:0 --tiktok-only | grep '^tiktok:')"
 echo "$day"

@@ -162,6 +162,7 @@ const TOOL_ACTION_WORDS = {
                rise: "Raise the curtain", near: "Go close to the light"},
   letter_desk: {write: "Write the letter", fold: "Fold it into an aeroplane", fly: "Let it fly off", near: "Go close to the letter"},
   letter_flight: {glide: "Let it fly on", ice: "Let ice grow on it", fall: "Let it spin down", catch: "Catch it over the waves", leave: "Let it fly away"},
+  pub_counter: {look: "Go slowly nearer", served: "Serve the two drinks", gone: "Empty the glasses and take the disguise away"},
   lamp_room: {look: "Go slowly nearer", taken: "Take the furniture away", wake: "Open the child's eyes", first: "Hang up the first dress", morning: "Let the day begin"},
   workshop_quote: {write: "Bring the words up on the print"},
   workshop_motorcycle: {stand: "Show the motorcycle", crash: "Let it fall into pieces", helmet: "Go close to the helmet", crush: "Let a truck crush the helmet", pieces: "Show all the pieces",

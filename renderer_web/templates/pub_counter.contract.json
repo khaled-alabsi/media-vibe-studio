@@ -1,0 +1,48 @@
+{
+  "template": "pub_counter",
+  "hint": "A disguise lies on a pub counter beside two drinks; then only the empty glasses are left",
+  "use_for": "a moment that tells of somebody famous who was in a bar in disguise, and of whom nothing is left but what one person tells. View `hiding`: a black leather cap and mirrored sunglasses lie on the counter of a pub at night, and at `served` a beer and a white wine stand beside them. View `leaving`: the same counter seen from the side, and at `gone` both glasses are empty and the cap and the sunglasses are not there any more. Nobody is drawn. Tall video only. It is a drawn pub: never say that it is the real one",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["view"],
+    "properties": {
+      "view": {
+        "title": "Which moment at the counter",
+        "type": "string",
+        "enum": ["hiding", "leaving"],
+        "description": "`hiding`: the disguise lies on the counter, and the drinks come; `leaving`: the glasses are full, then empty, and the disguise is gone"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "look": {
+      "hint": "The camera goes slowly nearer",
+      "targets": "none",
+      "does": "nothing new comes: the camera goes on slowly towards the things on the counter. For the scene's first words when nothing happens yet"
+    },
+    "served": {
+      "hint": "Two drinks are served",
+      "targets": "none",
+      "does": "view `hiding`: a beer and a white wine stand beside the cap, in 1 second. Put it on the word that says what is ordered"
+    },
+    "gone": {
+      "hint": "The glasses are empty, the disguise is gone",
+      "targets": "none",
+      "does": "view `leaving`: both glasses are empty and the cap and the sunglasses are gone, in 1.6 seconds. Put it on the word that says they left"
+    }
+  },
+  "design_notes": [
+    "The scene's first animation needs an event: `look` when nothing happens yet.",
+    "Keep each scene under about 10 seconds before its change comes, since only the slow camera moves until then.",
+    "The two views are two scenes, with full screen photos between them."
+  ],
+  "example": {
+    "data": {"view": "hiding"},
+    "events": [
+      {"animation": 1, "action": "look", "targets": []},
+      {"animation": 2, "action": "served", "targets": []}
+    ]
+  }
+}
