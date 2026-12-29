@@ -48,6 +48,8 @@ Each of these draws one kind of picture well. Choose one when the scene is exact
   or `null` where the entry says so.
 - **No cast members**: leave `on_screen` empty in the shots, and say in `action` what appears.
 - **The data's own words are what the viewer reads**: keep labels short, as the limits in the shape say.
+- **A caption or label on a picture, in any tool, tells who, where or when** that the picture does not show: never the
+  spoken words again, a summary or a mood, and a name only on a picture of that person. Most pictures need none.
 """
 
 

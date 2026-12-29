@@ -30,7 +30,7 @@
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
               "description": "`resource:<file>`: one of the request's pictures, large enough to fill the tall frame (at least 540 x 960); a wide photo is cut tall around its subject first"
             },
-            "caption": {"title": "Name or place", "type": "string", "maxLength": 22, "hint": "For example Ada Example", "description": "a name or a place for the photo's station sign, as the voice says it; it shows only at its own `caption` event"}
+            "caption": {"title": "Name or place", "type": "string", "maxLength": 22, "hint": "For example Ada Example", "description": "a name or a place for the photo's station sign, as the voice says it; it shows only at its own `caption` event. Never another phrase of the sentence, a summary or a mood (`A contract`), and a name only on a photo of that person; most photos need none"}
           }
         }
       }

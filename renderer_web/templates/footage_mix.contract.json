@@ -91,7 +91,8 @@
           "required": ["id", "text"],
           "properties": {
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
-            "text": {"title": "The words", "type": "string", "minLength": 1, "maxLength": 32, "hint": "For example 1956"},
+            "text": {"title": "The words", "type": "string", "minLength": 1, "maxLength": 32, "hint": "For example 1956",
+                     "description": "who, where or when the picture does not show (a person's name, a place, a year); never the spoken words again, a summary or a mood, and a name only on a picture of that person"},
             "place": {"title": "Where", "enum": ["top_left", "bottom", "top"], "default": "top_left",
                       "enum_titles": {"top_left": "Top left corner", "bottom": "Low, above the subtitles", "top": "High, under the top"},
                       "hint": "Later words at the same place take the place of the earlier ones",
