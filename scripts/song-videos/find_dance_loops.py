@@ -25,6 +25,7 @@ EDGE_SHARE = 0.012       # of the picture's height must touch its left or right 
 SAME_LOOP_FRAMES = 4     # two loops whose ends lie this close are one loop
 REST_SHARE = 0.75        # of the clip's usual movement: a frame that moves less is a rest
 OTHER_POSE_FRAMES = 12   # frames so far apart, half a second, show another pose
+FEET_SECONDS = 0.5       # between two measurements of the shoes' height; the same in the visualizer's dancing-dancer.js
 
 
 class LoopRecord(NamedTuple):
@@ -126,6 +127,16 @@ def measure_foot(mask_array: np.ndarray) -> float:
     lowest_list = [int(np.flatnonzero((mask > 0.5).any(axis=1))[-1]) + 1 for mask in mask_array if (mask > 0.5).any()]
 
     return 1 - float(np.percentile(lowest_list, 75)) / height
+
+
+def measure_feet(mask_array: np.ndarray, fps: float) -> list[float]:
+    """Give me the share of the picture's height below the shoes at every `FEET_SECONDS` of the clip, since a dancer who steps to the camera stands lower in it."""
+
+    # the second round each moment is measured together, so that a hop stays a hop
+    reach = round(FEET_SECONDS * fps)
+    middle_list = [round(number * FEET_SECONDS * fps) for number in range(int((len(mask_array) - 1) / fps / FEET_SECONDS) + 1)]
+
+    return [measure_foot(mask_array=mask_array[max(0, middle - reach):middle + reach + 1]) for middle in middle_list]
 
 
 def measure_height(mask_array: np.ndarray) -> float:
