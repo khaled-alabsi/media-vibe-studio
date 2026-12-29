@@ -39,7 +39,13 @@ for file in "${files[@]}"; do
 done
 for file in "${files[@]}"; do
   here=$(shasum "$file" | cut -d' ' -f1)
-  there=$(ssh -n pc "certutil -hashfile C:\\Users\\Khale\\song-visualizer\\song_visualizer\\${file//\//\\} SHA1" | tr -d '\r ' | grep -iE '^[0-9a-f]{40}$')
+  # a busy PC now and then refuses one of these many calls, and no answer says nothing about the file: ask again
+  for _ in 1 2 3; do
+    there=$(ssh -n pc "certutil -hashfile C:\\Users\\Khale\\song-visualizer\\song_visualizer\\${file//\//\\} SHA1" | tr -d '\r ' | grep -iE '^[0-9a-f]{40}$')
+    [ -n "$there" ] && break
+    sleep 2
+  done
+  [ -n "$there" ] || { echo "STOPPED: the PC did not answer for $file"; exit 1; }
   [ "$here" = "$there" ] || { echo "STOPPED: $file differs on the PC"; exit 1; }
 done
 echo "EFFECT ON THE PC: ${effects[*]}, ${#files[@]} files equal"
