@@ -139,8 +139,10 @@ class SongStudio:
         own_name_set = {wish.get("fromName"), wish.get("title")}
         other_list = [song for song in older_list if (song.get("title") or song.get("name")) not in own_name_set]
 
-        return {"prompt": prompt_service.build_prompt(layer_list=layer_list),
-                "lyrics": prompt_service.build_lyrics(section_list=section_list, layer_list=layer_list, is_instrumental=bool(wish.get("isInstrumental"))),
+        is_instrumental = bool(wish.get("isInstrumental"))
+
+        return {"prompt": prompt_service.build_prompt(layer_list=layer_list, is_instrumental=is_instrumental),
+                "lyrics": prompt_service.build_lyrics(section_list=section_list, layer_list=layer_list, is_instrumental=is_instrumental),
                 "warnings": song_warning_service.list_warnings(wish=wish, older_song_list=other_list)}
 
     def make_song(self,

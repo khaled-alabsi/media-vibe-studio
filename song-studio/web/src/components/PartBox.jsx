@@ -19,15 +19,16 @@ const DeleteButton = ({name, onDelete}) => (
   <ActionIcon color="red" variant="filled" onClick={onDelete} title={`Delete ${name}`} aria-label={`Delete ${name}`}><IconTrash size={18} /></ActionIcon>
 );
 
-export function LayerBox({layer, place, count, onChange, onMove, onDelete}) {
+export function LayerBox({layer, isInstrumental, place, count, onChange, onMove, onDelete}) {
   const isOn = layer.isOn !== false;
+  const isSilent = isInstrumental && layer.id === "voice";
   const [before, after] = (layer.pattern ?? "{}").split("{}");
   const choiceList = (layer.choices ?? []).filter((choice) => choice !== layer.text);
   return (
-    <Accordion.Item value={layer.id} data-off={!isOn || undefined}>
+    <Accordion.Item value={layer.id} data-off={!isOn || isSilent || undefined}>
       <Accordion.Control>
         <span className="box-title">{layer.title}</span>
-        <span className="box-text">{isOn ? (layer.text && `${layer.text}${layer.id === "speed" ? after : ""}`) || "empty" : "left out"}</span>
+        <span className="box-text">{isSilent ? "left out: only music" : isOn ?(layer.text && `${layer.text}${layer.id === "speed" ? after : ""}`) || "empty" : "left out"}</span>
       </Accordion.Control>
       <Accordion.Panel>
         <Textarea name={`layer-${layer.id}`} aria-label={layer.title} autosize minRows={2} size="md" value={layer.text}

@@ -158,6 +158,24 @@ def test_a_song_without_words_sends_only_its_section_tags(page: _Page):
     assert "last bus" not in lyrics
 
 
+def test_a_song_with_only_music_asks_for_no_voice_defect(page: _Page):
+    # Defect: with "only music" on, the prompt still asked for the singer of the box "Voice", and the section tags for a verse, a chorus and
+    # a "voice alone with echo". Fix: what speaks of a voice is left out, and a sung section becomes an instrumental one.
+    layer_list = [{"id": "genre", "text": "slow techno"}, {"id": "voice", "text": "one airy woman, few words"},
+                  {"id": "build", "text": "the voice goes from a whisper to a scream", "pattern": "{} until one big climax"},
+                  {"id": "solo", "text": "screaming psychedelic", "pattern": "long {} guitar solo"}]
+    section_list = [{"tag": "Verse 1 - she sings", "words": "Hello"}, {"tag": "Breakdown - voice alone with echo"}, {"tag": "Final Chorus - growls, heavy hard rock"},
+                    {"tag": "Drop - stomping kick, distorted bass"}, {"tag": "Vocalise"}]
+    _, described = page.send("POST", "/api/describe", {"layers": layer_list, "sections": section_list, "isInstrumental": True})
+    assert described["prompt"] == "slow techno, long screaming psychedelic guitar solo"
+    assert described["lyrics"].split("\n\n") == ["[Instrumental]", "[Instrumental]", "[Breakdown]", "[Instrumental - heavy hard rock]",
+                                                 "[Drop - stomping kick, distorted bass]", "[Instrumental]"]
+    whole_prompt = [{"id": "prompt", "text": "dub techno, no vocals, deep sub bass"}]                 # a song of the library stands in one box
+    assert page.send("POST", "/api/describe", {"layers": whole_prompt, "isInstrumental": True})[1]["prompt"] == "dub techno, deep sub bass"
+    _, sung = page.send("POST", "/api/describe", {"layers": layer_list, "sections": section_list})
+    assert "one airy woman, few words" in sung["prompt"] and "[Verse 1 - she sings]\nHello" in sung["lyrics"]
+
+
 def test_a_box_that_is_switched_off_is_left_out_and_its_first_sound_too(page: _Page):
     style = page.get("/api/library")["styles"][0]
     style["layers"][2]["isOn"] = False

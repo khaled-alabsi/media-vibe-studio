@@ -11,6 +11,10 @@ FIRST_SOUND_MARK = "{first sound}"                            # in a section's t
 FIRST_SOUND_ID = "first-sound"
 SPEED_ID = "speed"
 INSTRUMENTAL_TAG = "[Instrumental]"                           # on top of the words it tells ACE Music to leave the voice out
+VOICE_ID = "voice"
+# what speaks of a person's voice; "screaming" and "whispering" are left alone, since guitars do that too
+VOICE_PATTERN = re.compile(r"\b(voices?|vocals?|sings|singers?|singing|growls|choirs?)\b", flags=re.IGNORECASE)
+SUNG_SECTION_PATTERN = re.compile(r"\b(verse|chorus|bridge|vocalise|hook)\b", flags=re.IGNORECASE)
 SECONDS_RANGE = (30, 600)                                     # the model makes up to 600 seconds
 
 
@@ -25,12 +29,22 @@ def find_layer_text(layer_list: list[dict],
     return ""
 
 
-def build_prompt(layer_list: list[dict]) -> str:
-    """Give me the prompt: the text of every box that is on, each in its own pattern, with commas between them."""
+def _list_voiceless_parts(text: str) -> list[str]:
+    """Give me the parts of a text, split at its commas, that do not speak of a voice."""
+
+    return [part.strip() for part in text.split(",") if part.strip() and not VOICE_PATTERN.search(part)]
+
+
+def build_prompt(layer_list: list[dict],
+                 is_instrumental: bool) -> str:
+    """Give me the prompt: the text of every box that is on, each in its own pattern, with commas between them. A song with only music leaves
+    out the box "Voice" and, in the others, what speaks of a voice."""
 
     part_list = []
     for layer in layer_list:
         text = str(layer.get("text") or "").strip().strip(",")
+        if is_instrumental:
+            text = "" if layer.get("id") == VOICE_ID else ", ".join(_list_voiceless_parts(text=text))
         if not text or not layer.get("isOn", True):
             continue
         pattern = str(layer.get("pattern") or TEXT_MARK)
@@ -49,6 +63,16 @@ def build_tag(tag: str,
     return re.sub(rf"\s*-?\s*{re.escape(FIRST_SOUND_MARK)}", "", tag).strip()
 
 
+def build_voiceless_tag(tag: str) -> str:
+    """Give me a section's tag for a song with only music: a sung section becomes an instrumental one, and no note speaks of a voice."""
+
+    name, _, note = tag.partition(" - ")
+    kept_note_list = _list_voiceless_parts(text=note)
+    plain_name = "Instrumental" if SUNG_SECTION_PATTERN.search(name) or VOICE_PATTERN.search(name) else name
+
+    return f"{plain_name} - {', '.join(kept_note_list)}" if kept_note_list else plain_name
+
+
 def build_lyrics(section_list: list[dict],
                  layer_list: list[dict],
                  is_instrumental: bool) -> str:
@@ -58,6 +82,7 @@ def build_lyrics(section_list: list[dict],
     block_list = [INSTRUMENTAL_TAG] if is_instrumental else []
     for section in section_list:
         tag = build_tag(tag=str(section.get("tag") or ""), first_sound=first_sound).strip("[]")
+        tag = build_voiceless_tag(tag=tag) if is_instrumental else tag
         words = "" if is_instrumental else str(section.get("words") or "").strip()
         line_list = [f"[{tag}]"] if tag else []
         block_list.append("\n".join([*line_list, *([words] if words else [])]))
@@ -95,7 +120,7 @@ def check_song_wish(wish: dict) -> dict:
     lowest, highest = SECONDS_RANGE
     if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or not lowest <= seconds <= highest:
         raise WrongRequestError(f"The length must be from {lowest} to {highest} seconds.")
-    if not build_prompt(layer_list=layer_list):
+    if not build_prompt(layer_list=layer_list, is_instrumental=bool(wish.get("isInstrumental"))):
         raise WrongRequestError("Every box is empty or switched off: the model needs at least one.")
 
     return {"layers": layer_list, "sections": section_list, "seconds": int(seconds), "isInstrumental": bool(wish.get("isInstrumental")),

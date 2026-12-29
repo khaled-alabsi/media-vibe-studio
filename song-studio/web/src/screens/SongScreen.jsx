@@ -75,7 +75,7 @@ function SongForm({source, kind, onMade}) {
       <h2 className="part-title">The sound</h2>
       <Accordion multiple variant="separated" chevronPosition="right" keepMounted={false}>
         {wish.layers.map((layer, place) => (
-          <LayerBox key={layer.id} layer={layer} place={place} count={wish.layers.length} onChange={(changeDict) => changeEntry("layers", layer.id, changeDict)}
+          <LayerBox key={layer.id} layer={layer} isInstrumental={wish.isInstrumental} place={place} count={wish.layers.length} onChange={(changeDict) => changeEntry("layers", layer.id, changeDict)}
                     onMove={(step) => change({layers: moveItem(wish.layers, place, step)})}
                     onDelete={() => change({layers: wish.layers.filter((entry) => entry.id !== layer.id)})} />
         ))}

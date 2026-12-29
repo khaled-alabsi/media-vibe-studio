@@ -22,7 +22,8 @@ def _build_record(song: dict) -> song_styles.SongRecord:
                                   title=str(song.get("title") or song.get("name") or ""),
                                   genre="",
                                   seed="",
-                                  prompt=prompt_service.build_prompt(layer_list=song.get("layers") or []),
+                                  prompt=prompt_service.build_prompt(layer_list=song.get("layers") or [],
+                                                                      is_instrumental=bool(song.get("isInstrumental"))),
                                   words=prompt_service.build_lyrics(section_list=song.get("sections") or [],
                                                                     layer_list=song.get("layers") or [],
                                                                     is_instrumental=False))
