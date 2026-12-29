@@ -109,6 +109,8 @@ world begins again.
 2. Change the whole world for 8 seconds or longer while the dive goes on: no cut, no stop, no look back.
 3. Close it as softly as it opens.
 4. Show the artist's name once, small, in the last seconds.
+5. When the draft shows one same form in the middle for longer than half a minute, lead the dive through gates into other worlds:
+   `design-playbook/endless-fractal-dive.md`, "Gates into other worlds", says how.
 
 **Go on when** a still from the middle of each moment stands out beside five calm stills at the size of a thumbnail.
 

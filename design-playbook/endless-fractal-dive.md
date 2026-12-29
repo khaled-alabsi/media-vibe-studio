@@ -122,6 +122,21 @@ No picture model and no video model takes part.
 7. **Add two or three great moments** that happen on the way, while the flight goes on.
 8. **Check** single stills at full size for sand and flicker, then three stills 0.2 seconds apart at every change.
 
+## Gates into other worlds
+
+A dive that goes round one world shows the same body in the middle for three minutes. With gates, something round opens far ahead, grows, and one flies through it
+into a world of another build. The flight has no cut: the next world is seen through the gate long before one is in it. Give each dive a gate of its own that comes
+from its song: in Nobody Behind the Eyes it is a great eye, one flies through its pupil, and its iris is the equalizer.
+
+1. Draw one sheet of stills for each world you think of (`--study <circle>`), and take five or six that a stranger tells apart at the size of a thumbnail: a ball, a
+   swarm of rings, the inside of a hollow, a tower of blocks, a chain of balls. Leave out a world that looks torn or leaves half of the picture empty.
+2. Give `buildGatedDive(parts, lookList)` of `kit/foldworld-gates.js` one look for each world. All looks share the same GLSL and the same names of numbers.
+3. Draw the edge of the gate in `over`, from `gate`: its middle, its radius, and the side that is drawn. Let the world behind it darken towards the edge.
+4. The kit opens a gate on the first beat of each louder part, at least 23 seconds after the last one. It is a point for 11 seconds before that beat and grows as a
+   thing does that one flies to at an even speed.
+5. Look at nine stills of one gate, from the first point to two seconds after it, in both shapes. A gate costs no more time than one world, since each pixel is
+   drawn once, on one side of the edge.
+
 ## How it follows the sound
 
 | Sound | What moves |
@@ -146,12 +161,14 @@ No picture model and no video model takes part.
 | The artist's name came several times and distracted | it comes once, at the end |
 | Fine sand that flickers | the detail ends at the size of a pixel |
 | Far forms became brown mud | glowing veins on forms too small for their pattern |
+| The same ball stood at the same place for three minutes | gates into other worlds, about every 28 seconds |
 | Two forms read as a cross | no fourfold symmetry seen straight from the front |
 
 ## Where its files are
 
 - **Endless Door:** `mvs-sp`, `song_visualizer/scenes/fractal.js`, `kit/fractal-forms.js`, `kit/fractal-render.js`
 - **Velvet Breath:** `mvs-sp`, `song_visualizer/scenes/velvetrose.js`, `kit/velvetrose-render.js`
+- **Nobody Behind the Eyes:** `mvs-sp`, `song_visualizer/scenes/hollowgaze.js`, `kit/foldworld-gates.js`
 
 ## Ideas for the next video in it
 
