@@ -3,7 +3,8 @@
 Usage: .venv/bin/python scripts/song-videos/find_dance_loops.py <folder> <clip id> [<clip id> ...] [--best 8] [--shortest 0.5] [--longest 2.6]
 It reads <folder>/<id>.mp4 and the masks cut_out_dancer.sh made in <folder>/<id>-masks, and prints for each clip:
   foot      the share of the picture's height below the shoes, for the scene's `foot`
-  tall      the share of the picture's height the upright dancer fills: clips of different sizes are made equal by it
+  tall      the share of the picture's height the upright dancer fills: clips of different sizes are made equal by it.
+            Both stand behind each loop too: where they differ from the clip's own, the dancer came nearer or went away, and the move needs its own `high` and `foot`
   cut       the seconds in which the picture's edge cuts the dancer off; the stage lets a hand or a shoe fade out there, so a loop may hold a few
   loop      from second to second, and the jump at its seam: 0% is the same pose, 100% as far away as any other pose of the clip. In a fast dance 40% passes
             unseen; at 60% and more the legs or the head jump (looked at on three seams of a running dance)
@@ -170,7 +171,9 @@ def describe_clip(folder: Path,
     line_list = [f"{clip_id}: {len(dancer_array)} frames, foot {measure_foot(mask_array=mask_array):.3f}, tall {measure_height(mask_array=mask_array):.3f}",
                  f"  cut   {_describe_spans(frame_list=cut_frames, fps=fps)}"]
     line_list += [f"  loop  {loop.first_frame / fps:.2f} to {loop.last_frame / fps:.2f} ({(loop.last_frame - loop.first_frame) / fps:.2f} s), "
-                  f"seam {loop.seam:.0%}, {loop.cut_count} frames cut"
+                  f"seam {loop.seam:.0%}, {loop.cut_count} frames cut, "
+                  f"foot {measure_foot(mask_array=mask_array[loop.first_frame:loop.last_frame]):.3f}, "
+                  f"tall {measure_height(mask_array=mask_array[loop.first_frame:loop.last_frame]):.3f}"
                   for loop in loop_list]
     rest_text = ", ".join(f"{frame / fps:.2f}" for frame in find_rests(difference_array=difference_array)) or "none"
     line_list.append(f"  rest  {rest_text}")
