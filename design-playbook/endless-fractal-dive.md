@@ -163,6 +163,7 @@ from its song: in Nobody Behind the Eyes it is a great eye, one flies through it
 | Fine sand that flickers | the detail ends at the size of a pixel |
 | Far forms became brown mud | glowing veins on forms too small for their pattern |
 | The same ball stood at the same place for three minutes | gates into other worlds, about every 28 seconds |
+| Half of the picture was empty mist beside the bodies | the mist became a wall of the same material: a square shaft without end that runs past towards the goal (`sky` draws it, `hasWallBehind: true` keeps it from showing through far bodies) |
 | Two forms read as a cross | no fourfold symmetry seen straight from the front |
 
 ## Where its files are
