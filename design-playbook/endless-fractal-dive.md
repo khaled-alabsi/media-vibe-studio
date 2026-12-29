@@ -56,6 +56,7 @@ them has. The last column names the scene in `mvs-sp`, `song_visualizer/scenes/<
 | Last Stand | rings in hammered armour, struck and glowing | `shieldplates` |
 | Breath Machine | turbines of dark steel whose fins breathe like gills | `steelgills` |
 | Spiral Machine | a rifled barrel full of turned steel screws with light in their threads; coils of wire are the gates into the next world | `screwsteel` |
+| Black Honey | a cave of amber under slow black honey, which draws back where a sound is loud; great drops are the gates into the next world | `darkamber` |
 | Again, Again, Awake | turning wheels in a curved space, with eleven more behind each | `gearwheel` |
 | Echo Eats Echo | rings of metal with eight smaller rings on each | `drumrings` |
 | Skin Electric | rings of black magnetic liquid that stands up in spikes | `ferroskin` |
@@ -176,6 +177,7 @@ from its song: in Nobody Behind the Eyes it is a great eye, one flies through it
 - **Velvet Breath:** `mvs-sp`, `song_visualizer/scenes/velvetrose.js`, `kit/velvetrose-render.js`
 - **Nobody Behind the Eyes:** `mvs-sp`, `song_visualizer/scenes/hollowgaze.js`, `kit/foldworld-gates.js`
 - **Spiral Machine:** `mvs-sp`, `song_visualizer/scenes/screwsteel.js`, `kit/foldworld-gates.js`
+- **Black Honey:** `mvs-sp`, `song_visualizer/scenes/darkamber.js`, `kit/foldworld-gates.js`
 
 ## Ideas for the next video in it
 
