@@ -72,6 +72,8 @@ then make your own.
   agent skill in [`skill/media-vibe-studio/SKILL.md`](skill/media-vibe-studio/SKILL.md) while the program still speaks, draws and joins.
 - **A web studio.** A page for building a video scene by scene, with the scenes on the left, a live view in the
   middle and the scene's details on the right (`studio/`).
+- **Songs and music videos from a phone.** A second page picks a music style, sings a song from its boxes and
+  words, and draws its video ([`song-studio/`](song-studio/README.md)).
 
 ## Requirements
 
