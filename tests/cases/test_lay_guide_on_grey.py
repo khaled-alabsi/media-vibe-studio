@@ -48,6 +48,33 @@ def test_the_picture_follows_a_slow_walk_and_not_a_quick_move():
     harness.check("a walk is followed", abs(walked[50] - 50) < 0.01)
 
 
+def _fit(left_reach: int, right_reach: int, scale: float) -> tuple[float, float, float]:
+    """Fit two frames, one with an arm to each side; give back the size and where the outermost hands land in the guide."""
+
+    box_list = [lay_guide_on_grey.DancerBox(middle=300.0, top=0, bottom=100, left=300 - left_reach, right=320),
+                lay_guide_on_grey.DancerBox(middle=300.0, top=0, bottom=100, left=280, right=300 + right_reach)]
+    middle_array, chosen_scale = lay_guide_on_grey.fit_widest_pose(box_list=box_list, middle_array=np.array([300.0, 300.0]), scale=scale)
+    centre = lay_guide_on_grey.GUIDE_SIZE[0] / 2
+
+    return chosen_scale, centre + chosen_scale * (300 - left_reach - middle_array[0]), centre + chosen_scale * (300 + right_reach - middle_array[1])
+
+
+def test_a_hand_that_reaches_too_far_makes_the_dancer_smaller_defect():
+    # the picture's edge cut the arms off in up to 50 frames of a guide, and the filmed dancer lost them too
+    # the widest pose now sets the size of the dancer
+    width, margin = lay_guide_on_grey.GUIDE_SIZE[0], lay_guide_on_grey.SIDE_MARGIN * lay_guide_on_grey.GUIDE_SIZE[0]
+    scale, left_hand, right_hand = _fit(left_reach=150, right_reach=150, scale=3.0)
+    harness.check("the dancer is smaller", scale < 3.0, str(scale))
+    harness.check("both hands are in the picture", left_hand >= margin - 0.01 and right_hand <= width - margin + 0.01, f"{left_hand} {right_hand}")
+
+
+def test_a_long_reach_to_one_side_moves_the_dancer_and_keeps_the_size():
+    width, margin = lay_guide_on_grey.GUIDE_SIZE[0], lay_guide_on_grey.SIDE_MARGIN * lay_guide_on_grey.GUIDE_SIZE[0]
+    scale, left_hand, right_hand = _fit(left_reach=60, right_reach=110, scale=3.0)
+    harness.check("the size stays", scale == 3.0, str(scale))
+    harness.check("both hands are in the picture", left_hand >= margin - 0.01 and right_hand <= width - margin + 0.01, f"{left_hand} {right_hand}")
+
+
 def test_the_dancer_stands_in_the_middle_on_grey_and_a_jump_lifts_the_shoes():
     frame = np.full((200, 400, 3), 30, dtype=np.uint8)
     standing = lay_guide_on_grey.lay_on_grey(frame=frame, mask=_draw_mask(person_list=[(280, 40)]), scale=5.0, middle=300.0, ground=180.0, foot=0.93)

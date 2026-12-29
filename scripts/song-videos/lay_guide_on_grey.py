@@ -23,7 +23,8 @@ FRAMES_PER_SECOND = 24
 GREY = 205                                                     # the light grey of the dancer's own standing photo
 WHOLE_HEIGHT, WHOLE_FOOT = 0.72, 0.93                          # share of the picture the dancer fills, and where the shoes stand
 NEAR_HEIGHT, NEAR_FOOT = 1.05, 1.17                            # the same for a near view, whose shoes lie below the picture
-SMOOTH_FRAMES = 25                                             # how slowly the picture follows a dancer who wanders: about a second
+SIDE_MARGIN = 0.03                                             # share of the width that stays free beside the widest pose
+SMOOTH_FRAMES = 25                                           # how slowly the picture follows a dancer who wanders: about a second
 FFMPEG = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"  # Homebrew's folder is not on the path of a background shell
 
 
@@ -33,6 +34,8 @@ class DancerBox(NamedTuple):
     middle: float
     top: int
     bottom: int
+    left: int
+    right: int
 
 
 def keep_one_dancer(mask: np.ndarray, keep_from: float, keep_to: float) -> np.ndarray:
@@ -57,7 +60,11 @@ def find_dancer(mask: np.ndarray) -> DancerBox | None:
     if not len(row_list):
         return None
 
-    return DancerBox(middle=float(np.median(column_list)), top=int(row_list.min()), bottom=int(row_list.max()))
+    return DancerBox(middle=float(np.median(column_list)),
+                     top=int(row_list.min()),
+                     bottom=int(row_list.max()),
+                     left=int(column_list.min()),
+                     right=int(column_list.max()))
 
 
 def smooth_middles(middle_list: list[float]) -> np.ndarray:
@@ -67,6 +74,22 @@ def smooth_middles(middle_list: list[float]) -> np.ndarray:
     padded = np.pad(np.asarray(middle_list), half, mode="edge")
 
     return np.convolve(padded, np.ones(SMOOTH_FRAMES) / SMOOTH_FRAMES, mode="valid")
+
+
+def fit_widest_pose(box_list: list[DancerBox],
+                    middle_array: np.ndarray,
+                    scale: float) -> tuple[np.ndarray, float]:
+    """Give me the places and the size at which no hand and no shoe leaves the picture: moved sideways first, then smaller where that is not enough."""
+
+    left_reach = max(middle - box.left for box, middle in zip(box_list, middle_array))
+    right_reach = max(box.right - middle for box, middle in zip(box_list, middle_array))
+    fitting_scale = GUIDE_SIZE[0] * (1 - 2 * SIDE_MARGIN) / (left_reach + right_reach)
+    chosen_scale = min(scale, fitting_scale)
+    # only so far to the side as the longer reach needs, so that a dancer who fits stays in the middle
+    half_width = GUIDE_SIZE[0] * (0.5 - SIDE_MARGIN) / chosen_scale
+    shift = max(0.0, right_reach - half_width) - max(0.0, left_reach - half_width)
+
+    return middle_array + shift, chosen_scale
 
 
 def lay_on_grey(frame: np.ndarray,
@@ -121,8 +144,10 @@ def make_guide(folder: Path,
     height_share, foot = (NEAR_HEIGHT, NEAR_FOOT) if is_near else (WHOLE_HEIGHT, WHOLE_FOOT)
     standing_high = float(np.percentile([box.bottom - box.top for box in box_list], 90))
     ground = float(np.percentile([box.bottom for box in box_list], 90))
-    scale = height_share * GUIDE_SIZE[1] / standing_high
-    middle_array = smooth_middles(middle_list=[box.middle for box in box_list])
+    wanted_scale = height_share * GUIDE_SIZE[1] / standing_high
+    middle_array, scale = fit_widest_pose(box_list=box_list,
+                                          middle_array=smooth_middles(middle_list=[box.middle for box in box_list]),
+                                          scale=wanted_scale)
 
     # 3. the pictures, joined into a clip without sound
     command = [FFMPEG, "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "{}x{}".format(*GUIDE_SIZE),
@@ -131,7 +156,8 @@ def make_guide(folder: Path,
                     for frame, mask, middle in zip(frame_list, mask_list, middle_array)]
     subprocess.run(command, input=b"".join(picture.tobytes() for picture in picture_list), check=True)
 
-    return f"GUIDE {guide_name}: {len(frame_list)} frames, the dancer enlarged {scale:.2f} times"
+    return (f"GUIDE {guide_name}: {len(frame_list)} frames, the dancer enlarged {scale:.2f} times, "
+            f"{scale / wanted_scale:.0%} of the usual size so that the widest pose fits")
 
 
 def main() -> None:
