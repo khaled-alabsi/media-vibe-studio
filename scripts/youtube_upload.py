@@ -153,7 +153,8 @@ def require_no_unwanted_credit(text: str) -> None:
     found_list = [name for name in name_list if name.lower() in credit_text.lower()]
     if found_list:
         raise SystemExit(f"refused: the credits name {', '.join(found_list)}, which stands in no credits ({NEVER_CREDITED_FILE.name}). "
-                         'Write "an AI picture model" or "an AI video model" instead, with no maker, licence or "Powered by" line.')
+                         'Write "an AI picture model" or "an AI video model" instead, with no maker, licence or "Powered by" line, '
+                         "and leave a line on the cut-out of a background out.")
 
 
 CHECK_LIST = """Before it goes out, read the title and the whole description above and check:

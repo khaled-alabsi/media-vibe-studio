@@ -213,7 +213,8 @@ all four.
 
 - **Texts:** write the three upload texts by hand, in the shape of another song's. Each chapter lasts at least 10 seconds, or the upload is
   refused: join a shorter one with the next. Name the maker of the dance when the guide clip is
-  somebody else's and its use is allowed. The credits say "an AI picture model" and "an AI video model".
+  somebody else's and its use is allowed. The credits say "an AI picture model" and "an AI video model", and hold no line on how the dancer was
+  cut out of her clips.
 - **Label:** the video goes up with the label for AI-generated content on every channel, since the dancer looks real.
 - **Playbook:** give the stage a page in `design-playbook/`, and each new effect a page or a section in `design-playbook/effects/`.
 
