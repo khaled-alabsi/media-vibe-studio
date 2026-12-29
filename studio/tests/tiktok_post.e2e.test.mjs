@@ -154,6 +154,27 @@ test("a film given a time is planned for that day, hour and minute, and sent onc
   assert.equal(await page.evaluate(() => window.sent), 1);
 });
 
+// TikTok's page that puts 22:15 in the time box a moment after 22:00 was chosen, the first changeCount times
+const buildChangingTimePage = (changeCount) => SCHEDULE_PAGE.replace("time.textContent=time.textContent.slice(0,3)+'00'",
+  `time.textContent=time.textContent.slice(0,3)+'00';window.pickCount=(window.pickCount||0)+1;
+   if(window.pickCount<=${changeCount})setTimeout(()=>{time.textContent='22:15'},300)`);
+
+test("a time TikTok changes after it was chosen is chosen again defect", async () => {
+  // Defect: the page showed 13:15 though 13:00 was chosen and read back, since TikTok changed it a moment later.
+  // Fix: the chosen time must stay, and is chosen again when it does not.
+  const page = await openPage(buildChangingTimePage(1));
+  await fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false, publishTime: new Date(2026, 11, 15, 22, 0) });
+  assert.equal(await page.locator("#time").innerText(), "22:00");
+  assert.equal(await page.evaluate(() => window.pickCount), 2);
+});
+
+test("a time TikTok changes every time stops the post", async () => {
+  const page = await openPage(buildChangingTimePage(99));
+  await assert.rejects(fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false, publishTime: new Date(2026, 11, 15, 22, 0) }),
+                       (error) => error instanceof TikTokPostError && error.message.includes("22:15 instead of"));
+  assert.equal(await page.evaluate(() => window.sent), undefined);
+});
+
 test("a planned post whose list page never goes quiet still ends as planned defect", async () => {
   // Defect: after "Planen" the script waited for TikTok's list page to stop loading, which it never did, so a post that
   // was planned ended as a failure and invited a second one. Now it looks for the planned time in the list and goes on.

@@ -41,6 +41,8 @@ const COVER_COLUMNS = 12;                                          // our choice
 const COVER_ROWS = 16;                                             // our choice, as above
 const COVER_DIFFERENCE_LIMIT = 10;                                 // our choice, of 255: TikTok's saved copy is packed smaller
 const MINUTE_STEP = 5;                                            // TikTok's list of minutes: 00, 05, 10, ...
+const TIME_TRIES = 3;                                             // our choice: TikTok changed a chosen time once
+const TIME_SETTLE_MS = 2000;                                      // our choice: how long a chosen time must stay
 const LONGEST_PLAN_MS = 30 * 24 * 60 * 60 * 1000;                  // TikTok's page: "Beiträge können bis zu 30 Tage im Voraus geplant werden"
 const MONTH_STEPS = 2;                                            // TikTok plans at most 30 days ahead, at most two months on
 
@@ -179,39 +181,61 @@ async function switchOnAiLabel(page) {
   if (!(await toggle.evaluate((element) => element.checked))) throw new TikTokPostError("the AI label did not switch on");
 }
 
-/** Choose the day and the time at which TikTok makes the post public, in this computer's own time zone. */
-async function setPublishTime(page, publishTime) {
-  const formatDay = (options) => new Intl.DateTimeFormat(LOCALE, options).format(publishTime);
-  const hour = String(publishTime.getHours()).padStart(2, "0");
-  const minute = String(publishTime.getMinutes()).padStart(2, "0");
+const findDateBox = (page) => page.getByRole("combobox", { name: "Select date" });
+const findTimeBox = (page) => page.getByRole("combobox", { name: "Select time" });
+const formatDay = (publishTime, options) => new Intl.DateTimeFormat(LOCALE, options).format(publishTime);
+const formatTwoDigits = (value) => String(value).padStart(2, "0");
 
-  // 1. choose "schedule"; the first time, TikTok asks whether it may keep the film
-  await page.getByText(WORDS.schedule, { exact: true }).first().click();
-  const allow = page.getByRole("button", { name: WORDS.allow, exact: true });
-  const isAsked = await allow.waitFor({ timeout: 4000 }).then(() => true, () => false);
-  if (isAsked) await allow.click();
+/** The day and time TikTok shows, and the ones we want, written the same way. */
+async function readPublishTime(page, publishTime) {
+  const shown = `${(await findDateBox(page).innerText()).trim()} ${(await findTimeBox(page).innerText()).trim()}`;
+  const wantedDay = formatDay(publishTime, { day: "numeric", month: "short", year: "numeric" });
+  const wanted = `${wantedDay} ${formatTwoDigits(publishTime.getHours())}:${formatTwoDigits(publishTime.getMinutes())}`;
 
-  // 2. the day, a month or two on when the calendar shows an earlier one
-  const dateBox = page.getByRole("combobox", { name: "Select date" });
-  await dateBox.click();
-  const dayName = formatDay({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return { shown, wanted };
+}
+
+/** Refuse the page when it shows another time than ours, since a post cannot be taken back once it is public. */
+async function requirePublishTime(page, publishTime) {
+  const { shown, wanted } = await readPublishTime(page, publishTime);
+  if (shown !== wanted) throw new TikTokPostError(`TikTok shows ${shown} instead of ${wanted}`);
+}
+
+/** Pick the day and the time in TikTok's two boxes. */
+async function choosePublishTime(page, publishTime) {
+  // 1. the day, a month or two on when the calendar shows an earlier one
+  await findDateBox(page).click();
+  const dayName = formatDay(publishTime, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const day = page.getByRole("button", { name: dayName, exact: true });
   for (let step = 0; step < MONTH_STEPS && !(await day.isVisible()); step += 1) {
     await page.getByRole("button", { name: "Next month" }).click();
   }
   await day.click();
 
-  // 3. the hour and the minute
-  const timeBox = page.getByRole("combobox", { name: "Select time" });
-  await timeBox.click();
-  await page.getByRole("option", { name: `Hours ${hour}`, exact: true }).click();
-  await page.getByRole("option", { name: `Minutes ${minute}`, exact: true }).click();
+  // 2. the hour and the minute
+  await findTimeBox(page).click();
+  await page.getByRole("option", { name: `Hours ${formatTwoDigits(publishTime.getHours())}`, exact: true }).click();
+  await page.getByRole("option", { name: `Minutes ${formatTwoDigits(publishTime.getMinutes())}`, exact: true }).click();
   await page.keyboard.press("Escape");
+}
 
-  // 4. read both back, since a post planned for another time cannot be taken back once it is public
-  const shown = `${(await dateBox.innerText()).trim()} ${(await timeBox.innerText()).trim()}`;
-  const wanted = `${formatDay({ day: "numeric", month: "short", year: "numeric" })} ${hour}:${minute}`;
-  if (shown !== wanted) throw new TikTokPostError(`TikTok shows ${shown} instead of ${wanted}`);
+/** Choose the day and the time at which TikTok makes the post public, in this computer's own time zone. TikTok once
+ *  changed 13:00 to 13:15 a moment after it was chosen, so the time must stay, and is chosen again when it does not. */
+async function setPublishTime(page, publishTime) {
+  // 1. choose "schedule"; the first time, TikTok asks whether it may keep the film
+  await page.getByText(WORDS.schedule, { exact: true }).first().click();
+  const allow = page.getByRole("button", { name: WORDS.allow, exact: true });
+  const isAsked = await allow.waitFor({ timeout: 4000 }).then(() => true, () => false);
+  if (isAsked) await allow.click();
+
+  // 2. choose the time until it stays
+  for (let attempt = 1; attempt <= TIME_TRIES; attempt += 1) {
+    await choosePublishTime(page, publishTime);
+    await page.waitForTimeout(TIME_SETTLE_MS);
+    const { shown, wanted } = await readPublishTime(page, publishTime);
+    if (shown === wanted) return;
+  }
+  await requirePublishTime(page, publishTime);
 }
 
 /** Fill in TikTok's upload page: the film, its caption, its cover, the label and the time it goes public. */
@@ -234,7 +258,9 @@ export async function fillUploadPage(page, { video, caption, cover, hasAiLabel, 
   if (cover) await setCover(page, cover);
   if (hasAiLabel) await switchOnAiLabel(page);
   if (publishTime) await setPublishTime(page, publishTime);
-  if (cover) await requireCover(page, cover); // last, since TikTok can still change the cover after it was saved
+  // last, since TikTok can still change the cover and the time after they were set
+  if (cover) await requireCover(page, cover);
+  if (publishTime) await requirePublishTime(page, publishTime);
 }
 
 /** Open TikTok's upload page, fill it in, and give me the page. A wrong cover starts a fresh page, since TikTok's cover
