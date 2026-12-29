@@ -48,7 +48,7 @@ function TemplateEditor({template, onClose}) {
                         autoPlay muted loop playsInline aria-label={`${template.name}, moving`} />}
       {!loopId && <Text className="note">This one has no moving picture yet.</Text>}
       <div className="editor-parts">
-        <Text>{effectDict[wish.effects[0]]?.description}</Text>
+        <Text className="sentence">{effectDict[wish.effects[0]]?.description}</Text>
         {wish.effects.length > 1 && (
           <>
             <h3 className="field-title">Effects, taking turns</h3>
@@ -128,7 +128,7 @@ function TemplateWall({title, templateList, chosenId, onOpen}) {
           const poster = findPoster(template, effectDict);
           return (
             <UnstyledButton key={template.id} className="tile" data-chosen={template.id === chosenId || undefined} onClick={() => onOpen(template.id)}>
-              {poster ? <img src={poster} alt="" loading="lazy" /> : <span className="tile-empty" />}
+              {poster ? <img src={poster} alt="" loading="lazy" /> : <span className="tile-empty">No picture yet</span>}
               <span className="tile-name">{template.name}</span>
             </UnstyledButton>
           );

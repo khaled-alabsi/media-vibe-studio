@@ -91,6 +91,8 @@ h1, h2, h3, p { margin: 0; }
 .tile { display: flex; flex-direction: column; background: var(--studio-surface); border: 1px solid var(--studio-rule); border-radius: 4px; overflow: hidden; }
 .tile[data-chosen] { outline: 3px solid var(--mantine-primary-color-filled); }
 .tile img, .tile-empty { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: var(--studio-stage); }
+.tile-empty { display: grid; place-items: center; color: #aeb8bd; font-size: 0.9rem; }    /* the stage is dark in the light look too */
+.sentence::first-letter { text-transform: uppercase; }    /* the provider's descriptions begin with a small letter */
 .tile-name { padding: 8px 10px; font-weight: 600; line-height: 1.25; }
 .editor-body { padding-bottom: 0; }
 .editor-parts > * { margin-bottom: 14px; }
