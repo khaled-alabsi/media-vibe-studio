@@ -56,6 +56,15 @@ def test_a_description_that_credits_minimax_is_refused_before_it_is_sent_defect(
     harness.check("a video about the model may say its name before the credits", subject == "", subject)
 
 
+def test_credits_that_name_the_model_which_cuts_out_the_background_are_refused_defect():
+    # The defect: the credits of the dancing videos named the model that cuts the dancer out of her clips, which the owner keeps to himself.
+    # The fix: its name and its maker's stand among the names no credits hold.
+    upload_script = _load_script("youtube_upload")
+    for credit in ("The dancer cut out of her clips with BEN3 (MIT).", "Backgrounds removed with a model of Prama LLC."):
+        refusal = _find_refusal(upload_script.require_no_unwanted_credit, text=f"A dance.\n\nCREDITS\n{credit}\nNarrator voice: none.\n")
+        harness.check(f"refused: {credit}", "refused" in refusal, refusal)
+
+
 def test_a_tiktok_caption_that_credits_minimax_is_refused_before_the_page_opens_defect():
     # The defect: TikTok's captions listed MiniMax H3 among the models.
     # The fix: the post script stops before it opens a browser, for a try as for a post.
