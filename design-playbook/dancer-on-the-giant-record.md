@@ -11,7 +11,7 @@ mirrors in [standing grooves and a body of mirrors](effects/standing-grooves-and
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Mirror Ball Heart | 2:55, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Mirror Ball Heart | 2:55, 1920 x 1080, and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=c0_MWkISPes), [Short](https://www.youtube.com/shorts/d1i5twhdyk4) |
 
 ## Inspiration
 
