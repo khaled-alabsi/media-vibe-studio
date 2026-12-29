@@ -83,8 +83,11 @@ export async function openGramophone({canvas, width, height, label, thingList, p
       setStill(time);
       const {thing} = shownList.find((one) => one.id === id), rowList = [];
       for (let row = 0; thing.wordList.some((word) => word.row === row); row += 1) {
-        const words = thing.wordList.filter((word) => word.row === row), last = words.at(-1), from = findOnScreen(thing.corners, words[0].left, words[0].base), to = findOnScreen(thing.corners, last.left + last.roomWidth, last.base);
-        rowList.push({text: words.map((word) => word.text).join(" "), x: from.x, y: from.y, width: to.x - from.x, size: last.size * (to.x - from.x) / (last.x + last.width - words[0].x)});
+        // of Arabic words the first stands at the right: the row's ends are its leftmost and rightmost words
+        const words = thing.wordList.filter((word) => word.row === row), sortedList = [...words].sort((one, other) => one.x - other.x);
+        const first = sortedList[0], rightmost = sortedList.at(-1);
+        const from = findOnScreen(thing.corners, first.left, first.base), to = findOnScreen(thing.corners, rightmost.left + rightmost.roomWidth, rightmost.base);
+        rowList.push({text: words.map((word) => word.text).join(" "), x: from.x, y: from.y, width: to.x - from.x, size: rightmost.size * (to.x - from.x) / (rightmost.x + rightmost.width - first.x)});
       }
 
       return {rowList};

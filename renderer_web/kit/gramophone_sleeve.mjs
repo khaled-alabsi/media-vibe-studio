@@ -4,6 +4,7 @@ import * as THREE from "three";
 
 import {cast, DISC, FONT, standard} from "./gramophone_machine.mjs";
 import {ease, inPrint, loadImage, makeCanvas, mix, noise, placePhoto, share, toTexture} from "./daylight_room.mjs";
+import {inGuillemets, isRightToLeft, mirrorRow, setPenDirection} from "./right_to_left.mjs";
 
 export const COME_SECONDS = 0.7, LAY_SECONDS = 1, GO_SECONDS = 0.6;                  // a sleeve is set down, a telegram laid down, and both are taken away in this long
 const SLEEVE = {wide: 1.15, high: 1.62, lean: 0.13, thick: 0.022, x: -0.42, y: -1.5, turn: 0.1}, WIRE = {wide: 1.25, high: 0.79};
@@ -23,13 +24,18 @@ function layWords(pen, textList, box, tool) {
       rowList.at(-1).push(text);
     });
     if (rowList.length * size * LETTERS.gap <= box.height && rowList.every((row) => pen.measureText(row.join(" ")).width <= box.width)) {
+      const isMirrored = isRightToLeft(textList.join(" "));
       return rowList.flatMap((row, k) => {
         let x = box.left + (box.width - pen.measureText(row.join(" ")).width) / 2;
-        return row.map((text) => {
+        const placedList = row.map((text) => {
           const word = {text, row: k, x, y: box.top + size * (1 + k * LETTERS.gap), size, width: pen.measureText(text).width};
           x += pen.measureText(`${text} `).width;
           return word;
         });
+        if (isMirrored) {
+          mirrorRow(placedList);
+        }
+        return placedList;
       });
     }
   }
@@ -66,6 +72,7 @@ export async function buildSleeve(scene, {src, faceList, name = "", textList = [
   const wordList = textList.length ? layWords(pen, textList, {left: edge, top: below, width: box.width, height: PIXELS.high - below - edge}, tool) : [];
   const still = makeCanvas(PIXELS.wide, PIXELS.high);
   still.getContext("2d").drawImage(canvas, 0, 0);
+  setPenDirection(pen, textList.join(" "));
 
   // 2. the sleeve leans back a little, as against a stand
   const map = toTexture(canvas, true), side = standard({color: paper, roughness: 0.9}), group = new THREE.Group();
@@ -103,7 +110,7 @@ export async function buildSleeve(scene, {src, faceList, name = "", textList = [
   };
 }
 
-export const inQuotationMarks = (words) => inPrint(`"${String(words).trim().replaceAll('"', "")}"`).split(/\s+/);
+export const inQuotationMarks = (words) => (isRightToLeft(words) ? inGuillemets(words) : inPrint(`"${String(words).trim().replaceAll('"', "")}"`)).split(/\s+/);
 
 // A telegram that was folded and lies uneven on the record. {lines}. Gives the same parts as a sleeve.
 export function buildTelegram(scene, {lines}) {
