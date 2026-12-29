@@ -1,5 +1,7 @@
 #!/bin/bash
-# Plans a song's Short on TikTok for the first day that has no song yet: TikTok gets two videos a day, one of them a song.
+# Plans a song's Short on TikTok for the first day that has no song yet: TikTok gets two videos a day, one of them a song, and one dancing video on top.
+# A dancing video, whose scene uses the dancer's kit, takes the first day that has no dancing video yet. Its caption opens "<Song> by PJ ABSI: a young woman dances",
+# by which the calendar knows it again.
 # Usage: bash post_song_on_tiktok.sh try|post <song> <effect>
 #   try   fills in TikTok's page and posts nothing; look at the picture of the page it names
 #   post  plans the Short; TikTok makes it public by itself
@@ -19,11 +21,18 @@ stop() { echo "STOPPED: $1"; exit 1; }
 
 [ "$mode" = try ] || [ "$mode" = post ] || stop "say try or post first"
 for file in "$name-tiktok.txt" "$name-tall-cover.png"; do [ -s "$texts/$file" ] || stop "youtube/$file is missing"; done
+scene="$HOME/projects/mvs-sp/song_visualizer/scenes/${3:-}.js"
+[ -s "$scene" ] || stop "the scene $scene is missing"
+kind=--song
+if grep -q "dancing-dancer.js" "$scene"; then
+  kind=--dancing
+  grep -q "PJ ABSI: a young woman dances" "$texts/$name-tiktok.txt" || stop "the caption of a dancing video opens with '<Song> by PJ ABSI: a young woman dances'"
+fi
 mkdir -p temp/tiktok-songs
 trap 'rm -f "$copy"' EXIT
 scp -q -o BatchMode=yes -o ConnectTimeout=20 "pc:C:/Users/Khale/song-visualizer/out/$name-tall-tiktok.mp4" "$copy" || stop "$name-tall-tiktok.mp4 did not come from the PC"
 
-day="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind short --song --plan tiktok:0 --tiktok-only | grep '^tiktok:')"
+day="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind short "$kind" --plan tiktok:0 --tiktok-only | grep '^tiktok:')"
 echo "$day"
 case "$day" in *WARNING*) stop "the first day with no song is more than 30 days ahead" ;; esac
 public_at="$(printf '%s\n' "$day" | grep -oE '20[0-9-]+T[0-9:]+Z')"
