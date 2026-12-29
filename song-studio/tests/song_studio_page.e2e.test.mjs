@@ -205,5 +205,26 @@ for (const {name, engine, options} of BROWSER_LIST) {
       await page.getByRole("article", {name: "Rain on tin"}).locator("audio").waitFor();
       assert.deepEqual(problemList, []);
     });
+
+    // A tap in the first half second was lost: the page went back to the screen before, and forgot the picked style
+    test("a tap while the page still loads counts, and the picked style stays_defect", async () => {
+      if (isPhone) await press(page.getByText("Make a song", {exact: true}));
+      const pickedStyle = await page.locator(".choice-name").first().textContent();
+      const isPlaceKept = (request) => request.method() === "PUT" && request.url().endsWith("/api/drafts/place");
+      await Promise.all([page.waitForResponse((response) => isPlaceKept(response.request())), openScreen("Video")]);
+
+      let letDraftsThrough;
+      const isTapped = new Promise((resolve) => { letDraftsThrough = resolve; });
+      await page.route("**/api/drafts", async (route) => { await isTapped; await route.continue(); });
+      await page.reload({waitUntil: "commit"});
+      await openScreen("Song");
+      const [keptPlace] = await Promise.all([page.waitForRequest(isPlaceKept), letDraftsThrough()]);
+      await page.unroute("**/api/drafts");
+
+      assert.equal(await page.locator(".choice-name").first().textContent(), pickedStyle);
+      assert.match(await page.title(), /^Song/);
+      assert.ok(keptPlace.postDataJSON().sourceId, "the picked style was forgotten on the server");
+      assert.deepEqual(problemList, []);
+    });
   });
 }

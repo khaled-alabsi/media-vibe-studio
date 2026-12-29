@@ -82,8 +82,18 @@ export function StudioProvider({children}) {
     return () => document.removeEventListener("visibilitychange", flushAll);
   }, [flushDraft]);
 
-  const place = useMemo(() => ({...FIRST_PLACE, ...draftDict?.[PLACE_DRAFT]}), [draftDict]);
-  const go = useCallback((change) => changeDraft(PLACE_DRAFT, {...place, ...change}), [changeDraft, place]);
+  // A tap while the page still loads waits here, and is laid over the kept place once that is read: neither the tap nor what was picked before is lost
+  const [earlyChange, setEarlyChange] = useState(null);
+  const place = useMemo(() => ({...FIRST_PLACE, ...draftDict?.[PLACE_DRAFT], ...earlyChange}), [draftDict, earlyChange]);
+  const go = useCallback((change) => {
+    if (draftDict) changeDraft(PLACE_DRAFT, {...place, ...change});
+    else setEarlyChange((before) => ({...before, ...change}));
+  }, [changeDraft, draftDict, place]);
+  useEffect(() => {
+    if (!draftDict || !earlyChange) return;
+    changeDraft(PLACE_DRAFT, place);
+    setEarlyChange(null);
+  }, [changeDraft, draftDict, earlyChange, place]);
 
   const value = {library, work, draftDict, place, go, problem, setProblem, attempt, refreshLibrary, refreshWork, changeDraft, dropDraft};
   return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;
