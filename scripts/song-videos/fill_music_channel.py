@@ -53,7 +53,8 @@ import upload_schedule  # noqa: E402
 CHANNEL_NAME = "pj-absi"
 TEXT_FOLDER = WORKS_FOLDER / "song-visualizer" / "youtube"
 LIST_PATH = WORKS_FOLDER / "song-visualizer" / "music-channel-uploads.json"
-OTHER_SONGS_PATH = WORKS_FOLDER / "song-visualizer" / "songs-for-media-vibe-studios.json"  # the new songs that channel gets
+FINISHED_SONGS_PATH = WORKS_FOLDER / "song-visualizer" / "accepted-songs-8k.txt"           # each song with the picture of its finished video
+OTHER_SONGS_PATH =WORKS_FOLDER / "song-visualizer" / "songs-for-media-vibe-studios.json"  # the new songs that channel gets
 CHANNELS_PATH = PROGRAM_FOLDER / "agent-context" / "youtube" / "channels.json"
 PROGRESS_PATH =PROGRAM_FOLDER / "output" / "ready-to-upload" / "pj-absi-music-channel" / "TASK.md"
 OWNER_ZONE = upload_schedule.ZoneInfo("Europe/Berlin")
@@ -160,6 +161,16 @@ def keep_checked_songs(new_row_list: list[dict],
     known_song_list = [row["song"] for row in old_row_list] + checked_song_list
 
     return [row for row in new_row_list if row["song"] in known_song_list]
+
+
+def drop_replaced_videos(row_list: list[dict],
+                         finished_text: str) -> list[dict]:
+    """The rows without the videos another video of the same song has replaced: the PC keeps both, the list of finished songs one."""
+
+    finished_video_list = [line.replace(" ", "-") for line in finished_text.splitlines()]
+    finished_song_list = [row["song"] for row in row_list if row["video"] in finished_video_list]
+
+    return [row for row in row_list if row["video"] in finished_video_list or row["song"] not in finished_song_list]
 
 
 def merge_rows(old_row_list: list[dict],
@@ -532,8 +543,9 @@ def main() -> None:
 
     if arguments.command == "plan":
         other_song_list = json.loads(OTHER_SONGS_PATH.read_text(encoding="utf-8"))
-        new_row_list = [row for row in build_row_list(path_list=read_pc_paths(), song_type_dict=song_playlists.load_song_types())
-                        if row["song"] not in other_song_list]
+        found_row_list = build_row_list(path_list=read_pc_paths(), song_type_dict=song_playlists.load_song_types())
+        current_row_list = drop_replaced_videos(row_list=found_row_list, finished_text=FINISHED_SONGS_PATH.read_text(encoding="utf-8"))
+        new_row_list = [row for row in current_row_list if row["song"] not in other_song_list]
         checked_row_list = keep_checked_songs(new_row_list=new_row_list, old_row_list=load_rows(), checked_song_list=arguments.song)
         sort_list(new_row_list=checked_row_list)
         for song in sorted({row["song"] for row in new_row_list if row not in checked_row_list}):

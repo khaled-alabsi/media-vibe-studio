@@ -296,6 +296,21 @@ def test_a_new_song_nobody_looked_at_stays_out_of_the_list_defect():
     harness.check("the song of the list and the named one", [row["song"] for row in kept_list] == ["Venom", "Scream"], str(kept_list))
 
 
+def test_a_song_s_replaced_video_stays_out_of_the_list_defect():
+    # Defect: a song got a second video in place of its first one, and planning it put both into the list, so the channel would have got it twice.
+    # Fix: of a song with several videos on the PC only the one in the list of finished songs comes in.
+    script = _load_script()
+    if script is None:
+        return
+    row_list = [{"song": song, "video": video} for song, video in (("Acid Basement", "acid-basement-laserflood"), ("Acid Basement", "acid-basement-speakerwalls"),
+                                                                    ("Venom", "venom-snakepit"))]
+
+    kept_list = script.drop_replaced_videos(row_list=row_list, finished_text="freedom marbles\nacid-basement laserflood\n")
+
+    kept_video_list = [row["video"] for row in kept_list]
+    harness.check("the finished video, and the song that is in no list yet", kept_video_list == ["acid-basement-laserflood", "venom-snakepit"], str(kept_video_list))
+
+
 def test_the_song_named_first_goes_up_before_the_others():
     script = _load_script()
     if script is None:
