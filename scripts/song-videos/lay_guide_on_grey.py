@@ -148,6 +148,8 @@ def make_guide(folder: Path,
     middle_array, scale = fit_widest_pose(box_list=box_list,
                                           middle_array=smooth_middles(middle_list=[box.middle for box in box_list]),
                                           scale=wanted_scale)
+    if is_near:
+        foot -= NEAR_HEIGHT * (1 - scale / wanted_scale)      # a smaller dancer keeps the head where it is, and shows more of the legs
 
     # 3. the pictures, joined into a clip without sound
     command = [FFMPEG, "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "{}x{}".format(*GUIDE_SIZE),
