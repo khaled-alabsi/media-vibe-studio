@@ -41,11 +41,20 @@ def test_a_loop_lasts_as_long_as_the_swing_and_not_half_of_it():
     harness.check("every loop is one whole swing", length_list == [FRAMES_OF_A_SWING] * 3, str(length_list))
 
 
-def test_no_loop_plays_a_frame_in_which_the_edge_cuts_the_dancer():
+def test_a_loop_says_how_many_of_its_frames_the_edge_cuts():
     dancer_array, _ = _draw_swing(frame_count=60)
-    loop_list = _find(dancer_array=dancer_array, cut_frames=[25])
-    harness.check("loops are found beside the cut frame", len(loop_list) == 3, str(loop_list))
-    harness.check("none plays the cut frame", all(not loop.first_frame <= 25 < loop.last_frame for loop in loop_list), str(loop_list))
+    loop_list = _find(dancer_array=dancer_array, cut_frames=[25, 26])
+    wanted_list = [sum(loop.first_frame <= frame < loop.last_frame for frame in (25, 26)) for loop in loop_list]
+    harness.check("the cut frames inside each loop are counted", [loop.cut_count for loop in loop_list] == wanted_list, str(loop_list))
+
+
+def test_the_seam_is_nothing_for_the_same_pose_and_whole_for_another_one():
+    dancer_array, _ = _draw_swing(frame_count=60)
+    difference_array = find_dance_loops.measure_differences(dancer_array=dancer_array)
+    whole = find_dance_loops.find_loops(difference_array=difference_array, cut_frames=[], shortest=20, longest=20, best=1)[0]
+    half = find_dance_loops.find_loops(difference_array=difference_array, cut_frames=[], shortest=10, longest=10, best=1)[0]
+    harness.check("a whole swing closes", whole.seam < 0.01, str(whole))
+    harness.check("half a swing jumps", half.seam > 0.6, str(half))
 
 
 def test_a_shoe_that_leaves_the_picture_counts_as_cut():

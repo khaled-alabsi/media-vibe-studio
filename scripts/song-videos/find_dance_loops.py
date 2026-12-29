@@ -1,12 +1,13 @@
 """Finds the moves of a dance clip that can be looped: where the dancer comes back to the pose she had before, moving the same way.
 
-Usage: .venv/bin/python scripts/song-videos/find_dance_loops.py <folder> <clip id> [<clip id> ...] [--best 8] [--shortest 0.6] [--longest 2.6]
+Usage: .venv/bin/python scripts/song-videos/find_dance_loops.py <folder> <clip id> [<clip id> ...] [--best 8] [--shortest 0.5] [--longest 2.6]
 It reads <folder>/<id>.mp4 and the masks cut_out_dancer.sh made in <folder>/<id>-masks, and prints for each clip:
   foot      the share of the picture's height below the shoes, for the scene's `foot`
   tall      the share of the picture's height the upright dancer fills: clips of different sizes are made equal by it
-  cut       the seconds in which the picture's edge cuts the dancer off; a loop never plays them
-  loop      from second to second, and the jump at its seam: 1.0 is as much as the dancer moves between two frames of this clip, under 2 is not seen
-  rest      the seconds in which she nearly stands still; a move played forward and then backward turns round there
+  cut       the seconds in which the picture's edge cuts the dancer off; the stage lets a hand or a shoe fade out there, so a loop may hold a few
+  loop      from second to second, and the jump at its seam: 0% is the same pose, 100% as far away as any other pose of the clip. In a fast dance 40% passes
+            unseen; at 60% and more the legs or the head jump (looked at on three seams of a running dance)
+  rest      the seconds in which the dancer moves least; a move played forward and then backward turns round there
 """
 
 from __future__ import annotations
@@ -21,7 +22,8 @@ import numpy as np
 COMPARED_WIDTH = 144     # pixels: small enough to be fast, large enough to tell an arm from the body
 EDGE_SHARE = 0.012       # of the picture's height must touch its left or right edge before the dancer counts as cut off
 SAME_LOOP_FRAMES = 4     # two loops whose ends lie this close are one loop
-REST_SHARE = 0.55        # of the clip's usual movement: a frame that moves less is a rest
+REST_SHARE = 0.75        # of the clip's usual movement: a frame that moves less is a rest
+OTHER_POSE_FRAMES = 12   # frames so far apart, half a second, show another pose
 
 
 class LoopRecord(NamedTuple):
@@ -30,6 +32,7 @@ class LoopRecord(NamedTuple):
     first_frame: int
     last_frame: int
     seam: float
+    cut_count: int
 
 
 def _read_dancer(folder: Path, clip_id: str) -> tuple[np.ndarray, np.ndarray, float]:
@@ -80,18 +83,17 @@ def find_loops(difference_array: np.ndarray,
                shortest: int,
                longest: int,
                best: int) -> list[LoopRecord]:
-    """Give me the best moves that end in the pose and the direction they began with, and that no picture edge cuts."""
+    """Give me the best moves that end in the pose and the direction they began with, each with the number of its frames that the edge cuts."""
 
     frame_count = len(difference_array)
-    usual_step = float(np.median([difference_array[i, i + 1] for i in range(frame_count - 1)])) or 1.0
+    other_pose = float(np.mean(difference_array[np.triu_indices(frame_count, OTHER_POSE_FRAMES)])) or 1.0
     candidate_list = []
     for first in range(1, frame_count - shortest - 1):
         for last in range(first + shortest, min(first + longest, frame_count - 2) + 1):
-            if any(first <= frame < last for frame in cut_frames):
-                continue
             # the frame before and the frame after must fit too: the same pose on the way up and on the way down is no loop
-            seam = np.mean([difference_array[first + step, last + step] for step in (-1, 0, 1)]) / usual_step
-            candidate_list.append(LoopRecord(first_frame=first, last_frame=last, seam=float(seam)))
+            seam = np.mean([difference_array[first + step, last + step] for step in (-1, 0, 1)]) / other_pose
+            cut_count = sum(first <= frame < last for frame in cut_frames)
+            candidate_list.append(LoopRecord(first_frame=first, last_frame=last, seam=float(seam), cut_count=cut_count))
 
     chosen_list: list[LoopRecord] = []
     for loop in sorted(candidate_list, key=lambda record: record.seam):
@@ -167,7 +169,8 @@ def describe_clip(folder: Path,
                            best=best)
     line_list = [f"{clip_id}: {len(dancer_array)} frames, foot {measure_foot(mask_array=mask_array):.3f}, tall {measure_height(mask_array=mask_array):.3f}",
                  f"  cut   {_describe_spans(frame_list=cut_frames, fps=fps)}"]
-    line_list += [f"  loop  {loop.first_frame / fps:.2f} to {loop.last_frame / fps:.2f} ({(loop.last_frame - loop.first_frame) / fps:.2f} s), seam {loop.seam:.1f}"
+    line_list += [f"  loop  {loop.first_frame / fps:.2f} to {loop.last_frame / fps:.2f} ({(loop.last_frame - loop.first_frame) / fps:.2f} s), "
+                  f"seam {loop.seam:.0%}, {loop.cut_count} frames cut"
                   for loop in loop_list]
     rest_text = ", ".join(f"{frame / fps:.2f}" for frame in find_rests(difference_array=difference_array)) or "none"
     line_list.append(f"  rest  {rest_text}")
@@ -182,7 +185,7 @@ def main() -> None:
     parser.add_argument("folder", type=Path)
     parser.add_argument("clip_ids", nargs="+")
     parser.add_argument("--best", type=int, default=8)
-    parser.add_argument("--shortest", type=float, default=0.6)
+    parser.add_argument("--shortest", type=float, default=0.5)
     parser.add_argument("--longest", type=float, default=2.6)
     given = parser.parse_args()
     for clip_id in given.clip_ids:
