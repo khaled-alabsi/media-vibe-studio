@@ -91,7 +91,12 @@ all four.
 4. Lay every third frame of the clip under the same frame of its guide. Look at six frames at full size: the same face, two arms, two legs,
    whole hands where they are slow, the feet on the floor.
 5. Write down the moves of each clip that can be looped: the second where a move starts, the second where the body is back in the same pose,
-   and the second of its strongest point.
+   and the second of its strongest point. After you cut the dancer out, this prints the loops, the seconds in which the picture's edge cuts
+   a hand or a shoe off, and the height of the floor. Never play a second it names as cut:
+
+   ```bash
+   .venv/bin/python scripts/song-videos/find_dance_loops.py <folder> <clip ids>
+   ```
 
 **Go on when** each dance has at least one move that ends in the pose it began with, and no fault in it that a viewer would see.
 
