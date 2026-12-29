@@ -45,7 +45,7 @@ def make_materials():
             "wine": studio.make_plain(name="wine", colour=(0.96, 0.80, 0.30), rough=0.0, clear=1.0),
             "beer": studio.make_plain(name="beer", colour=(0.86, 0.40, 0.06), rough=0.0, clear=1.0),
             "foam": studio.make_plain(name="foam", colour=(0.92, 0.86, 0.74), rough=0.9),
-            "mat": studio.make_plain(name="mat", colour=(0.55, 0.47, 0.36), rough=0.95)}
+            "mat": studio.make_plain(name="mat", colour=(0.34, 0.23, 0.13), rough=0.95)}
 
 
 def build_counter(surface):
@@ -86,14 +86,14 @@ def add_bottles():
                 bpy.context.collection.objects.link(bottle)
                 bottle.location = (left, SHELF_WALL - 0.10 + random.uniform(-0.02, 0.02), high)
                 bottle.rotation_mode = "XYZ"
-                bottle.rotation_euler = (0, 0, random.uniform(-0.5, 0.5))
+                bottle.rotation_euler = (0, 0, random.uniform(-math.pi, math.pi))      # labels look every way, as in a bar in use
             left += random.uniform(0.088, 0.115)
     for bottle in bottle_list:
         bottle.hide_render = True
 
 
-def add_lamp(x, is_lit, surface):
-    """A green dome on a brass rod over the counter, lit or switched off."""
+def add_lamp(x, surface):
+    """A green dome on a brass rod over the counter."""
     place = (x, LAMP_DEEP, LAMP_HIGH)
     dome = studio.turn_profile(name="dome", profile=[(0.150, 0), (0.146, 0.030), (0.122, 0.080), (0.075, 0.118), (0.030, 0.134), (0.030, 0.160)],
                                material=surface["green"], place=place)
@@ -101,22 +101,21 @@ def add_lamp(x, is_lit, surface):
     studio.turn_profile(name="dome-ring", profile=[(0.148, -0.004), (0.154, -0.004), (0.154, 0.006), (0.148, 0.006)], material=surface["brass"], place=place)
     studio.add_rod(name="lamp-rod", start=(x, LAMP_DEEP, LAMP_HIGH + 0.15), end=(x, LAMP_DEEP, 3.2), radius=0.007, material=surface["brass"])
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.040, location=(x, LAMP_DEEP, LAMP_HIGH + 0.018))
-    bpy.context.object.data.materials.append(surface["bulb"] if is_lit else surface["foam"])
-    if is_lit:
-        studio.add_light(kind="AREA", place=(x, LAMP_DEEP, LAMP_HIGH - 0.03), watts=9, colour=(1.0, 0.72, 0.42), size=0.20, towards=(x, LAMP_DEEP, 0))
+    bpy.context.object.data.materials.append(surface["bulb"])
+    studio.add_light(kind="AREA", place=(x, LAMP_DEEP, LAMP_HIGH - 0.03), watts=9, colour=(1.0, 0.72, 0.42), size=0.20, towards=(x, LAMP_DEEP, 0))
 
 
 def add_cap(place, turn, surface):
     """A soft leather cap with a stiff peak, as bikers and soldiers wear it: the front of the crown stands up, the back falls."""
     count = 128
-    profile = [(0.088, 0.004), (0.093, 0.0), (0.094, 0.036), (0.099, 0.042), (0.118, 0.060), (0.129, 0.076), (0.128, 0.086), (0.112, 0.094), (0.070, 0.097), (0.030, 0.094), (0.0005, 0.093)]
+    profile = [(0.088, 0.004), (0.093, 0.0), (0.094, 0.036), (0.099, 0.042), (0.118, 0.060), (0.129, 0.076), (0.128, 0.086), (0.112, 0.094), (0.070, 0.0985), (0.030, 0.100), (0.0005, 0.1002)]
     point_list, face_list = [], []
     for radius, height in profile:
         for step in range(count):
             angle = 2 * math.pi * step / count
             x, y = radius * math.cos(angle), radius * 1.10 * math.sin(angle)
             lift = max(0.0, (height - 0.040) / 0.055)
-            crease = 0.0035 * lift * (math.sin(5 * angle + 0.6) + 0.6 * math.sin(11 * angle + 2.0))
+            crease = 0.0032 * lift * min(1.0, (radius / 0.115) ** 3) * (math.sin(5 * angle + 0.6) + 0.6 * math.sin(11 * angle + 2.0))
             point_list.append((x, y, height + lift * (-0.20 * y - 0.35 * max(0.0, abs(x) - 0.06)) + crease))
     for row in range(len(profile) - 1):
         for step in range(count):
@@ -207,6 +206,56 @@ def add_wine_glass(place, is_full, surface):
         studio.turn_profile(name="wine", profile=[(0, 0.0864), (0.0248, 0.0989), (0.0346, 0.1212), (0.0354, 0.136), (0, 0.136)], material=surface["wine"], place=(x, y, z))
 
 
+def add_foam_head(place, radius, surface):
+    """The top of the foam: a low dome, uneven with bubbles of several sizes."""
+    rings, count = 40, 160
+    spot_list = [(random.uniform(-1, 1) * radius, random.uniform(-1, 1) * radius, random.uniform(0.0015, 0.0055)) for _ in range(260)]
+    point_list = []
+    for ring in range(rings + 1):
+        out = radius * ring / rings
+        for step in range(count):
+            angle = 2 * math.pi * step / count
+            x, y = out * math.cos(angle), out * math.sin(angle)
+            bubble = max((math.sqrt(size ** 2 - (x - left) ** 2 - (y - deep) ** 2) for left, deep, size in spot_list
+                          if (x - left) ** 2 + (y - deep) ** 2 < size ** 2), default=0.0)
+            point_list.append((x, y, 0.0085 * math.sqrt(max(0.0, 1 - (ring / rings) ** 3)) + 0.45 * bubble * (1 - (ring / rings) ** 6)))
+    face_list = [(ring * count + step, ring * count + (step + 1) % count, (ring + 1) * count + (step + 1) % count, (ring + 1) * count + step)
+                 for ring in range(rings) for step in range(count)]
+    mesh = bpy.data.meshes.new("foam-head")
+    mesh.from_pydata(point_list, [], face_list)
+    mesh.materials.append(surface["foam"])
+    mesh.shade_smooth()
+    head = bpy.data.objects.new("foam-head", mesh)
+    bpy.context.collection.objects.link(head)
+    head.location = place
+
+
+def add_foam_trace(place, surface):
+    """What dries on the inside of an empty beer glass: torn lace under the rim and a little foam at the foot."""
+    x, y, z = place
+    patch_list = []
+    for middle, spread, amount in ((0.118, 0.010, 420), (0.088, 0.008, 200), (0.018, 0.004, 260)):
+        for _ in range(amount):
+            angle = random.uniform(0, 2 * math.pi)
+            if math.sin(3 * angle + 40 * middle) + 0.5 * math.sin(7 * angle) < -0.15:      # torn: whole parts of the ring have run down
+                continue
+            patch_list.append((angle, random.gauss(middle, spread / 2), random.uniform(0.0004, 0.0017)))
+    point_list, face_list = [], []
+    for angle, height, size in patch_list:
+        height = min(max(height, 0.0135), 0.146)
+        radius = 0.0381 + (height - 0.113) * 0.032 if height > 0.113 else 0.0334 + (height - 0.093) * 0.24 if height > 0.093 else 0.0282 + (height - 0.012) * 0.0642
+        first = len(point_list)
+        for corner in range(8):
+            turn = 2 * math.pi * corner / 8
+            here = angle + size * math.cos(turn) / radius
+            point_list.append((x + (radius - 0.0003) * math.cos(here), y + (radius - 0.0003) * math.sin(here), z + height + size * math.sin(turn)))
+        face_list.append(tuple(range(first, first + 8)))
+    mesh = bpy.data.meshes.new("foam-trace")
+    mesh.from_pydata(point_list, [], face_list)
+    mesh.materials.append(surface["foam"])
+    bpy.context.collection.objects.link(bpy.data.objects.new("foam-trace", mesh))
+
+
 def add_beer_glass(place, is_full, surface):
     x, y, z = place
     studio.turn_profile(name="beer-glass", material=surface["glass"], place=(x, y, z),
@@ -214,11 +263,10 @@ def add_beer_glass(place, is_full, surface):
                                  (0.0282, 0.012), (0, 0.010)])
     if is_full:
         studio.turn_profile(name="beer", profile=[(0, 0.0102), (0.0280, 0.0122), (0.0332, 0.093), (0.0381, 0.113), (0.0386, 0.128), (0, 0.128)], material=surface["beer"], place=(x, y, z))
-        studio.turn_profile(name="foam", profile=[(0, 0.1282), (0.0386, 0.1282), (0.0392, 0.148), (0.036, 0.154), (0.020, 0.157), (0, 0.158)], material=surface["foam"], place=(x, y, z))
+        studio.turn_profile(name="foam", profile=[(0, 0.1282), (0.0386, 0.1282), (0.0390, 0.148)], material=surface["foam"], place=(x, y, z))
+        add_foam_head(place=(x, y, z + 0.148), radius=0.0390, surface=surface)
     else:
-        for height, wide in ((0.100, 0.0030), (0.066, 0.0018)):                       # the foam that dries on the glass, sip by sip
-            radius = 0.0334 + (height - 0.093) * 0.24 if height > 0.093 else 0.0282 + (height - 0.012) * 0.0642
-            studio.turn_profile(name="foam-line", profile=[(radius - 0.0004, height), (radius - 0.0008, height + wide)], material=surface["foam"], place=(x, y, z))
+        add_foam_trace(place=(x, y, z), surface=surface)
 
 
 def set_light(is_there):
@@ -244,13 +292,13 @@ def draw(picture):
     surface = make_materials()
     build_counter(surface)
     add_bottles()
-    for index, x in enumerate(LAMP_LIST):
-        add_lamp(x=x, is_lit=is_there or index == 0, surface=surface)
-    add_wine_glass(place=(MIDDLE + 0.205, 0.24, add_mat(x=MIDDLE + 0.205, y=0.24, surface=surface)), is_full=is_there, surface=surface)
+    for x in LAMP_LIST:
+        add_lamp(x=x, surface=surface)
+    add_wine_glass(place=(MIDDLE + 0.205, 0.24, COUNTER_HIGH - 0.0004), is_full=is_there, surface=surface)
     add_beer_glass(place=(MIDDLE - 0.205, 0.24, add_mat(x=MIDDLE - 0.205, y=0.24, surface=surface)), is_full=is_there, surface=surface)
     if is_there:
         add_cap(place=(MIDDLE - 0.01, 0.38, COUNTER_HIGH + 0.006), turn=(0, 0, 14), surface=surface)
-        add_sunglasses(place=(MIDDLE + 0.01, 0.045, COUNTER_HIGH + 0.0012), turn=(0, 0, -10), surface=surface)
+        add_sunglasses(place=(MIDDLE + 0.01, 0.045, COUNTER_HIGH + 0.0006), turn=(0, 0, -24), surface=surface)
     set_light(is_there=is_there)
     studio.aim_camera(place=(MIDDLE + 0.02, -1.10, 1.56), towards=(MIDDLE, 0.55, 1.22), lens=46, sharp_at=(MIDDLE, 0.12, COUNTER_HIGH + 0.04))
     bpy.context.scene.camera.data.dof.aperture_fstop = 1.8                      # the shelves melt into lights and colours
