@@ -102,6 +102,8 @@ point 4.
    to the far end of the picture. No edge, grass, wall or line lies across that way. Write it into the words of the picture and of its
    scene. When the model still draws a way that ends, cut the person out, lay them over the empty place with its straight lanes, one person
    in the middle of each lane, and give that picture as `ref`.
+   Show somebody who goes up stairs or a slope from behind or from the side. Seen from the front, the models build the stairs up behind the
+   person, who then comes down. A quick test: when you see the front sides of the steps behind the person, the person faces downward.
 5. Look at every picture at full size: the same person, two arms, two legs, five fingers on each hand, nothing that passes through the body,
    no letters, no stranger in the background. Follow the way of each runner with the eye: where would the next twenty steps lead? Compare
    each exercise with how a coach shows it, at its lowest and its highest point.
@@ -186,7 +188,7 @@ seconds steady.
 - Look at the clothes in every shot. Send the draft back when they are not what one trains in.
 - Look at the highest and the lowest point of each exercise at full size.
 - Look at one full-size frame of every shot with a runner. Send the draft back when the way they run ends in grass, at a wall or at a line
-  across it, or when they run across the lanes.
+  across it, when they run across the lanes, or when somebody who shall climb goes down.
 
 ## Song video
 
