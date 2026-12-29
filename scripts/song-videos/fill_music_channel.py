@@ -177,6 +177,23 @@ def drop_replaced_videos(row_list: list[dict],
     return [row for row in row_list if row["video"] in finished_video_list or row["song"] not in finished_song_list]
 
 
+def drop_replaced_waiting_rows(row_list: list[dict],
+                               finished_text: str) -> list[dict]:
+    """The rows without each waiting video whose song has another picture in the list of finished songs, drawn already or not."""
+
+    finished_video_dict = {}
+    for line in finished_text.splitlines():
+        song_slug, _, effect = line.partition(" ")
+        finished_video_dict.setdefault(song_slug, []).append(f"{song_slug}-{effect}")
+    kept_row_list = []
+    for row in row_list:
+        finished_video_list = finished_video_dict.get(build_song_slug(song_title=row["song"]), [row["video"]])
+        if row["video_id"] or row.get("elsewhere") or row["video"] in finished_video_list:
+            kept_row_list.append(row)
+
+    return kept_row_list
+
+
 def merge_rows(old_row_list: list[dict],
                new_row_list: list[dict]) -> list[dict]:
     """The list with the videos it did not have yet at its end; a video not uploaded yet takes its newest file."""
@@ -322,6 +339,8 @@ def sort_list(new_row_list: list[dict]) -> None:
     """Add the new videos, mark each one that is on another YouTube channel now, and put the list in its order. While
     `is_videos_only_here_on` of the channel file is false, no video gets a new mark: it may stand on both channels."""
 
+    finished_text = FINISHED_SONGS_PATH.read_text(encoding="utf-8")
+    change_list(change=lambda row_list: drop_replaced_waiting_rows(row_list=row_list, finished_text=finished_text))
     channel_dict = json.loads(CHANNELS_PATH.read_text(encoding="utf-8"))[CHANNEL_NAME]
     if not channel_dict.get("is_videos_only_here_on", True):
         change_list(change=lambda row_list: order_rows(row_list=merge_rows(old_row_list=row_list, new_row_list=new_row_list)))
@@ -436,7 +455,7 @@ def upload_next(video_count: int,
     unfinished_video_list = []
     uploaded_count = 0
     while uploaded_count < video_count:
-        row_list = load_rows()
+        row_list = drop_replaced_waiting_rows(row_list=load_rows(), finished_text=FINISHED_SONGS_PATH.read_text(encoding="utf-8"))
         ready_row_list = [row for row in row_list if row["video"] not in unfinished_video_list]
         row = find_next_row(row_list=ready_row_list, first_song=first_song)
         if row is None:
@@ -460,7 +479,8 @@ def upload_next(video_count: int,
 def upload_song_now(song_title: str) -> None:
     """Upload the waiting videos of one song and make each public at once, whatever the list has planned."""
 
-    song_row_list = [row for row in load_rows() if row["song"] == song_title and row["video_id"] is None and is_for_this_channel(row=row)]
+    current_row_list = drop_replaced_waiting_rows(row_list=load_rows(), finished_text=FINISHED_SONGS_PATH.read_text(encoding="utf-8"))
+    song_row_list = [row for row in current_row_list if row["song"] == song_title and row["video_id"] is None and is_for_this_channel(row=row)]
     if not song_row_list:
         raise SystemExit(f"STOPPED: no video of {song_title!r} waits in the list")
     song_type_dict = song_playlists.load_song_types()

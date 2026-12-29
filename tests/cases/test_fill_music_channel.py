@@ -28,6 +28,8 @@ def _load_script():
     module.TEXT_FOLDER = Path(tempfile.mkdtemp())
     for video_name in ("venom-serpent", "ueber-den-zaun-sheep", "freedom-forged-city", "break-the-cage-hero"):
         (module.TEXT_FOLDER / f"{video_name}.txt").write_text("Fonts: Inter, in the watermark.", encoding="utf-8")
+    module.FINISHED_SONGS_PATH = module.TEXT_FOLDER / "finished-songs.txt"       # empty, so that no test reads the real list
+    module.FINISHED_SONGS_PATH.write_text("", encoding="utf-8")
 
     return module
 
@@ -309,6 +311,36 @@ def test_a_song_s_replaced_video_stays_out_of_the_list_defect():
 
     kept_video_list = [row["video"] for row in kept_list]
     harness.check("the finished video, and the song that is in no list yet", kept_video_list == ["acid-basement-laserflood", "venom-snakepit"], str(kept_video_list))
+
+
+def test_a_waiting_video_with_a_replaced_picture_never_goes_up_defect():
+    # Defect: a song in the list got a new picture, and its old video went on waiting beside the new one: the channel would have got the old one first.
+    # Fix: a waiting video leaves once the list of finished songs names another picture for its song, also while the new one is not drawn yet.
+    script = _load_script()
+    if script is None:
+        return
+    folder = Path(tempfile.mkdtemp())
+    script.LIST_PATH, script.FINISHED_SONGS_PATH = folder / "list.json", folder / "finished.txt"
+    script.FINISHED_SONGS_PATH.write_text("venom newsnake\nfreedom city\n", encoding="utf-8")
+    saved_row_list = [{"video": video, "song": song, "shape": "long", "file": video, "public_at": None, "video_id": video_id}
+                      for video, song, video_id in (("venom-serpent", "Venom", "up"), ("venom-oldsnake", "Venom", None),
+                                                    ("freedom-city", "Freedom", None), ("unlisted-sea", "Unlisted", None))]
+    script.LIST_PATH.write_text(json.dumps(saved_row_list), encoding="utf-8")
+    script.save_progress = lambda row_list: None
+    script.is_file_whole = lambda path: True
+    script.song_playlists.load_song_types = lambda: SONG_TYPE_DICT
+    script.find_next_public_time = lambda **_: "2027-01-01T05:00:00Z"
+    asked_list = []
+    script.upload_row = lambda row, public_at, song_type_dict: asked_list.append(row["video"]) or "new-id"
+
+    script.upload_next(video_count=5, first_song="")
+    script.CHANNELS_PATH = folder / "channels.json"
+    script.CHANNELS_PATH.write_text(json.dumps({"pj-absi": {"is_videos_only_here_on": False}}), encoding="utf-8")
+    script.sort_list(new_row_list=[])
+
+    kept_video_list = [row["video"] for row in script.load_rows()]
+    harness.check("the old picture never goes up", asked_list == ["freedom-city", "unlisted-sea"], str(asked_list))
+    harness.check("the list drops it and keeps the one that is up", sorted(kept_video_list) == ["freedom-city", "unlisted-sea", "venom-serpent"], str(kept_video_list))
 
 
 def test_the_song_named_first_goes_up_before_the_others():
