@@ -59,6 +59,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Dancer in the laser basement](dancer-in-the-laser-basement.md) | She dances in a flooded concrete basement in which two banks of lasers play the song, and changes her clothes on the beat | Acid Basement |
 | [Dancer in the ring of fire](dancer-in-the-ring-of-fire.md) | She dances at night between old stones, in a ring of coloured flames that stand as high as their sounds are loud | Perfume of Fire |
 | [Dancer in the glowing canyon](dancer-in-the-glowing-canyon.md) | She dances on the sand of a deep canyon at night whose rock glows and plays the song, and larger echoes of her swallow the smaller ones | Echo Eats Echo |
+| [Dancer on the giant record](dancer-on-the-giant-record.md) | As small as a finger, she dances on a turning record in a room of the seventies, whose grooves stand up and play the song | Mirror Ball Heart |
 
 #### 3D world
 

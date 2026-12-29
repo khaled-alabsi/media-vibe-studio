@@ -45,6 +45,7 @@ The song visualizer of `mvs-sp` reads the song first. It gives each effect the l
 | [Laser beams, a sheet of light and mirror water](laser-beams-sheet-and-mirror-water.md) | Two banks of lasers play the song, a flat sheet of light lies in the air, and black water mirrors it all | Shader |
 | [Ring of fire and ribbon of smoke](ring-of-fire-and-ribbon-of-smoke.md) | Flames as high as their sounds are loud stand round a dancer, and smoke winds up around her | Shader |
 | [Glowing rock and falling sand](glowing-rock-and-falling-sand.md) | The grooves of a canyon glow and play the song, sand falls in curtains, and a dancer is made of it | Picture model and shader |
+| [Standing grooves and a body of mirrors](standing-grooves-and-a-body-of-mirrors.md) | The grooves of a record rise as rings that play the song, and a dancer turns into small mirrors that come off | Shader |
 
 ### In the 3D worlds, and in every other style
 
