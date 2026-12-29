@@ -159,6 +159,7 @@ MARKED_AT_THE_END = {
     "dust_steps": [],
     "letter_desk": ["lines"],
     "letter_flight": ["lines"],
+    "pub_counter": ["view"],
     "lamp_room": ["view"],
     "mushroom_stone": ["start"],
     "braille_note": ["start"],

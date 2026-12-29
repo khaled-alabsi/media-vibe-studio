@@ -655,6 +655,12 @@
 - The wall shows no award: a sentence that says a prize goes to a scene that shows it. A `foot` says in words what the voice says.
 - Keep the time between `paste` and `title` under about 2 seconds, or the poster stands there without its song.
 
+## `pub_counter`
+
+- The scene's first animation needs an event: `look` when nothing happens yet.
+- Keep each scene under about 10 seconds before its change comes, since only the slow camera moves until then.
+- The two views are two scenes, with full screen photos between them.
+
 ## `recital_farewell`
 
 - Choose a calm portrait a family could put on the funeral card.
