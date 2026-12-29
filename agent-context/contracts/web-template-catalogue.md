@@ -1674,7 +1674,7 @@ Ids:
 Actions:
 - `look` (targets: none): nothing new comes: the camera goes on slowly. For the scene's first words when nothing happens yet
 - `open` (targets: none): the door swings open and the globe with its ribbon stands there among other presents, in 2.4 seconds. Put it on the word that names the closet or the hiding place. Only in a scene that starts `closet`
-- `near` (targets: none): the camera goes near until the globe with its bow fills the width, in 2.6 seconds. Put it on the word that names the globe, after `open`
+- `near` (targets: none): in a scene that starts `closet`: the camera goes near until the globe with its bow fills the width, in 2.6 seconds; put it on the word that names the globe, after `open`. In a scene that starts `flags`: the camera goes down to the table in 2 seconds and then passes slowly along the fallen flags, name after name, in 3.4 seconds; put it after the last `next`, at the sentence that speaks of the ones who are gone
 - `next` (targets: none): the next flag of the set leaves its home: one that died falls to the table in about 1.3 seconds, one that moved away goes over the sea in 2 seconds. Put one on each name as it is said, in the order of the set. Only in a scene that starts `flags`
 
 ```json

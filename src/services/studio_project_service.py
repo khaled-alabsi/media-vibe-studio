@@ -1558,12 +1558,12 @@ def list_quotation_room_refusals(project: dict,
     return quote_face_service.list_quotation_room_refusals(**place_dict) + quote_face_service.list_linen_room_refusals(**place_dict)
 
 
-def list_floating_head_refusals(project: dict,
+def list_broken_cutout_refusals(project: dict,
                                 media_dir: Path) -> list[str]:
-    """Give me every scene whose person would be cut out of the photo as a head with no body, one sentence each; `media_dir`
-    holds the project's pictures."""
+    """Give me every scene whose person would be cut out of the photo without the head, or as a head with no body, one sentence
+    each; `media_dir` holds the project's pictures."""
 
-    return photo_cutout_service.list_floating_head_refusals(scene_list=project["scenes"],
+    return photo_cutout_service.list_broken_cutout_refusals(scene_list=project["scenes"],
                                                             media_dir=media_dir)
 
 
