@@ -1,0 +1,75 @@
+[
+  {
+    "id": "guitar-rock",
+    "name": "Guitar rock",
+    "layers": [
+      {"id": "genre", "title": "Kind of music", "text": "guitar rock", "choices": ["guitar rock", "indie rock", "garage rock"]},
+      {"id": "speed", "title": "Speed", "text": "128", "pattern": "{} bpm", "choices": ["110", "128", "144"]},
+      {"id": "first-sound", "title": "First sound", "text": "one muted guitar string", "pattern": "very short intro of {}", "choices": ["one muted guitar string", "drum sticks counting in", "a humming amplifier"]},
+      {"id": "drums", "title": "Drums", "text": "tight live drums", "choices": ["tight live drums", "stomping drums and claps"]},
+      {"id": "bass", "title": "Bass", "text": "growling bass guitar", "choices": ["growling bass guitar", "round warm bass guitar"]},
+      {"id": "guitars", "title": "Guitars", "text": "bright electric guitars", "choices": ["bright electric guitars", "heavy distorted guitars"]},
+      {"id": "voice", "title": "Voice", "text": "a warm female singer", "choices": ["a warm female singer", "a rough male singer", "a man and a woman together"]},
+      {"id": "solo", "title": "Solo", "text": "short melodic", "pattern": "{} guitar solo", "choices": ["short melodic", "long wild"]}
+    ],
+    "sections": [
+      {"id": "s1", "tag": "Short Intro - {first sound}", "words": ""},
+      {"id": "s2", "tag": "Verse 1", "words": "The last bus left an hour ago\nMy shoes know every stone\nI count the lights along the hill\nAnd walk the long way home"},
+      {"id": "s3", "tag": "Chorus", "words": "Long way home\nLong way home\nThe night is wide and mine alone\nLong way home"},
+      {"id": "s4", "tag": "Guitar Solo", "words": ""},
+      {"id": "s5", "tag": "Final Chorus", "words": "Long way home\nLong way home\nI know this road, it knows my name\nLong way home"},
+      {"id": "s6", "tag": "Outro", "words": ""}
+    ],
+    "isInstrumental": false,
+    "seconds": 150,
+    "leaveOut": []
+  },
+  {
+    "id": "deep-techno",
+    "name": "Deep techno",
+    "layers": [
+      {"id": "genre", "title": "Kind of music", "text": "deep hypnotic techno, electronic club music", "choices": ["deep hypnotic techno, electronic club music", "melodic techno, electronic club music"]},
+      {"id": "speed", "title": "Speed", "text": "126", "pattern": "{} bpm", "choices": ["120", "126", "134"]},
+      {"id": "first-sound", "title": "First sound", "text": "one drop of water", "pattern": "very short intro of {} alone, the kick and the bass start at once after", "choices": ["one drop of water", "a ticking clock", "a far train"]},
+      {"id": "drums", "title": "Drums", "text": "four on the floor kick, offbeat hi-hats", "choices": ["four on the floor kick, offbeat hi-hats", "hard dry kick, shakers"]},
+      {"id": "bass", "title": "Bass", "text": "rolling bassline", "choices": ["rolling bassline", "deep sub bass"]},
+      {"id": "synths", "title": "Synths", "text": "acid synths that slowly open", "choices": ["acid synths that slowly open", "wide warm pads"]},
+      {"id": "build", "title": "What grows", "text": "the pressure grows", "pattern": "{} until one big climax", "choices": ["the pressure grows", "the drums get denser"]}
+    ],
+    "sections": [
+      {"id": "s1", "tag": "Short Intro - {first sound}", "words": ""},
+      {"id": "s2", "tag": "Drop - rolling bass", "words": ""},
+      {"id": "s3", "tag": "Breakdown", "words": ""},
+      {"id": "s4", "tag": "Build", "words": ""},
+      {"id": "s5", "tag": "Climax", "words": ""},
+      {"id": "s6", "tag": "Outro", "words": ""}
+    ],
+    "isInstrumental": true,
+    "seconds": 180,
+    "leaveOut": []
+  },
+  {
+    "id": "bright-pop",
+    "name": "Bright pop",
+    "layers": [
+      {"id": "genre", "title": "Kind of music", "text": "bright modern pop", "choices": ["bright modern pop", "disco pop"]},
+      {"id": "speed", "title": "Speed", "text": "118", "pattern": "{} bpm", "choices": ["104", "118", "124"]},
+      {"id": "first-sound", "title": "First sound", "text": "finger snaps", "pattern": "very short intro of {}", "choices": ["finger snaps", "a camera click", "a bicycle bell"]},
+      {"id": "drums", "title": "Drums", "text": "punchy kick, hand claps", "choices": ["punchy kick, hand claps", "soft drum machine"]},
+      {"id": "bass", "title": "Bass", "text": "leading funky bass guitar", "choices": ["leading funky bass guitar", "round synth bass"]},
+      {"id": "voice", "title": "Voice", "text": "a clear female singer", "choices": ["a clear female singer", "a soft male singer"]},
+      {"id": "chorus", "title": "Chorus", "text": "big singalong chorus", "choices": ["big singalong chorus", "a quiet chorus in harmony"]}
+    ],
+    "sections": [
+      {"id": "s1", "tag": "Short Intro - {first sound}", "words": ""},
+      {"id": "s2", "tag": "Verse 1", "words": "You left your yellow jacket\nOn the back of my chair\nNow the whole kitchen\nLooks like you are there"},
+      {"id": "s3", "tag": "Chorus", "words": "Come back for the jacket\nStay for the song\nCome back for the jacket\nAnd stay all day long"},
+      {"id": "s4", "tag": "Verse 2", "words": "I set another plate out\nJust in case you call\nThe jacket has more patience\nThan I have at all"},
+      {"id": "s5", "tag": "Final Chorus", "words": "Come back for the jacket\nStay for the song"},
+      {"id": "s6", "tag": "Outro", "words": ""}
+    ],
+    "isInstrumental": false,
+    "seconds": 150,
+    "leaveOut": []
+  }
+]

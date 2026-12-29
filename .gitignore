@@ -38,6 +38,7 @@ __pycache__/
 .harness/
 .harness-*/
 studio/web/dist/
+song-studio/web/dist/
 .playwright-mcp/
 .DS_Store
 # downloaded voices, models and fonts: `mvs fetch-assets` fetches them again
