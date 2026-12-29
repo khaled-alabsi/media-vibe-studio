@@ -135,8 +135,8 @@ all four.
 4. Change something at the end of every 8 or 16 beats: the move, the view, the side, or how many dancers there are.
 5. Let the dancer move faster when the song does, and slowly where it calms down.
 6. In the wide video, fill the width with the stage and with a row of dancers. In the tall video, one dancer fills the height.
-7. Test the plan: `node scripts/song-videos/check_dance_plan.mjs ~/projects/mvs-sp <effect> --moves`. It names each move that comes in more
-   than three parts of the song, too few dances, and a move nobody dances.
+7. Test the plan: `node scripts/song-videos/check_dance_plan.mjs ~/projects/mvs-sp <effect> --beat=<seconds between two beats> --moves`. It
+   names each move that comes in more than three parts of the song, too few dances, a move nobody dances, and a video without its long solo.
 
 **Go on when** the check says `RIGHT`, 10 frames a second across each end of a loop show one movement that goes on, and each strongest point lies on a kick.
 

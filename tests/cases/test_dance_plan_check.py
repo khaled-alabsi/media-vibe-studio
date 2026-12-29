@@ -19,7 +19,7 @@ SCENE = """import * as THREE from "three";
 import {one} from "../kit/dancing-plan.js";
 import {buildStage} from "../kit/stage.js";
 const PLACE = new THREE.Vector3(1, 2, 3);
-const MOVE_DICT = Object.fromEntries(Array.from({length: DANCES}, (_, number) => [`move${number}`, {clip: `eva-${number}`}]));
+const MOVE_DICT = Object.fromEntries(Array.from({length: DANCES}, (_, number) => [`move${number}`, {clip: `eva-${number}`, beats: number === 1 ? LONG : 4}]));
 const helper = () => one({move: "move0"});
 const PART_LIST = PARTS.map((moveList, number) => ({from: number * 16, shots: [{lay: helper}, {lay: ({isTall}) => moveList.flatMap((move) => one({move, isTall}))}]}));
 export async function buildTestdance({renderer}) { return buildStage(renderer, PLACE); }
@@ -27,8 +27,11 @@ export async function buildTestdance({renderer}) { return buildStage(renderer, P
 
 
 def _check_dance(dances: int,
-                 parts: str) -> tuple[int, str]:
-    """Give me the check's exit status and words for a scene of so many dances, whose parts dance these moves after a first shot that always dances move0."""
+                 parts: str,
+                 beat_seconds: int = 0,
+                 solo_beats: int = 4) -> tuple[int, str]:
+    """Give me the check's exit status and words for a scene of so many dances, whose parts dance these moves after a first shot that always dances move0.
+    move1 begins again after `solo_beats` beats, every other move after 4."""
 
     root = Path(tempfile.mkdtemp())
     for name, text in KIT_DICT.items():
@@ -38,9 +41,10 @@ def _check_dance(dances: int,
     (root / "package.json").write_text('{"type": "module"}', encoding="utf-8")
     scene_file = root / "song_visualizer" / "scenes" / "testdance.js"
     scene_file.parent.mkdir()
-    scene_file.write_text(SCENE.replace("DANCES", str(dances)).replace("PARTS", parts), encoding="utf-8")
+    scene_file.write_text(SCENE.replace("DANCES", str(dances)).replace("PARTS", parts).replace("LONG", str(solo_beats)), encoding="utf-8")
     node = shutil.which("node") or str(max(Path.home().glob(".nvm/versions/node/*/bin/node")))
-    result = subprocess.run(args=[node, str(SCRIPT), str(root), "testdance"], capture_output=True, text=True, check=False)
+    beat_words = [f"--beat={beat_seconds}"] if beat_seconds else []
+    result = subprocess.run(args=[node, str(SCRIPT), str(root), "testdance", *beat_words], capture_output=True, text=True, check=False)
 
     return result.returncode, result.stdout + result.stderr
 
@@ -55,6 +59,20 @@ def test_a_move_in_more_than_three_parts_is_named_defect():
     # Now the check runs every shot of the plan and names each such move, also one that a helper of the scene brings in.
     exit_status, said = _check_dance(dances=8, parts='[["move1", "move2", "move3"], ["move4"], ["move5"], ["move6", "move7"]]')
     harness.check("the move of the helper is named with its parts", exit_status == 1 and "move0: comes in 4 parts of the song (beats 0, 16, 32, 48), 3 at most" in said, said)
+
+
+def test_a_solo_without_a_loop_is_right_and_a_looped_one_is_named():
+    parts = '[["move1"], ["move2", "move3", "move4"], ["move5", "move6", "move7"]]'
+    exit_status, said = _check_dance(dances=8, parts=parts, beat_seconds=2, solo_beats=8)
+    harness.check("8 beats of 2 seconds in one move are a solo", exit_status == 0 and "RIGHT" in said, said)
+    _, said = _check_dance(dances=8, parts=parts, beat_seconds=2, solo_beats=4)
+    harness.check("the same 16 seconds with a loop are none", "the longest solo without a loop or a cut lasts 8.0 seconds, 12 at least" in said, said)
+
+
+def test_a_second_dancer_beside_her_makes_it_no_solo():
+    parts = '[["move1", "move2"], ["move3", "move4"], ["move5", "move6", "move7"]]'
+    _, said = _check_dance(dances=8, parts=parts, beat_seconds=2, solo_beats=8)
+    harness.check("only move0 is danced alone, and it loops", "the longest solo without a loop or a cut lasts 8.0 seconds" in said, said)
 
 
 def test_too_few_dances_and_a_move_without_a_clip_are_named():

@@ -57,6 +57,18 @@ class PlaceRecord(NamedTuple):
     liveliness: float
 
 
+def list_beats(song: dict, zero: float) -> np.ndarray:
+    """Give me the second of every beat from the scene's beat 0 on, as they were measured: the tempo a song was asked for is not quite the one it has."""
+
+    measured_array = np.array(song.get("steadyBeats") or song["beats"])
+    gap = float(np.median(np.diff(measured_array)))
+    before_count = max(0, int(round((measured_array[0] - zero) / gap)))
+    before_array = measured_array[0] - gap * np.arange(before_count, 0, -1)
+    beat_array = np.concatenate([before_array, measured_array])
+
+    return beat_array[int(np.abs(beat_array - zero).argmin()):]
+
+
 def measure_movement(dancer_array: np.ndarray) -> np.ndarray:
     """Give me how much the dancer moves in every frame, measured against the usual movement of the clip."""
 
@@ -126,11 +138,11 @@ def find_places(point_list: list[StrongPointRecord],
                 fps: float,
                 tempo: TempoRecord,
                 song: dict,
-                zero: float,
+                song_beat_array: np.ndarray,
                 step: int) -> list[PlaceRecord]:
     """Give me every place of the song that is long enough for the dance, the most natural one first."""
 
-    gap = 60 / song["tempo"]
+    gap = float(np.diff(song_beat_array).mean())
     seconds = len(movement_array) / fps / tempo.speed
     beats = int(np.ceil(seconds / gap + tempo.late))
     drum_array = np.array(sorted(hit["t"] for hit in song["kicks"] + song["snares"] if hit["s"] >= LEAST_DRUM))
@@ -143,11 +155,11 @@ def find_places(point_list: list[StrongPointRecord],
     is_danced_array = ~np.isnan(lively_array)
 
     place_list = []
-    for first_beat in range(0, int((song["seconds"] - zero) / gap) - beats + 1, step):
-        start = zero + first_beat * gap
+    for first_beat in range(0, len(song_beat_array) - beats, step):
+        start = float(song_beat_array[first_beat])
         hit_array = np.array([start + tempo.late * gap + point.second / tempo.speed for point in point_list])
         is_met_array = np.array([np.abs(drum_array - hit).min() <= NEAR_SECONDS for hit in hit_array])
-        frame_array = ((start + np.arange(beats + 1) * gap) * song["fps"]).round().astype(int)
+        frame_array = (song_beat_array[first_beat:first_beat + beats + 1] * song["fps"]).round().astype(int)
         beat_loud_array = np.array([loud_array[first:last].mean() for first, last in zip(frame_array[:-1], frame_array[1:])])
         is_flat = beat_loud_array[is_danced_array].std() < 1e-6 or lively_array[is_danced_array].std() < 1e-6
         liveliness = 0.0 if is_flat else float(np.corrcoef(beat_loud_array[is_danced_array], lively_array[is_danced_array])[0, 1])
@@ -185,7 +197,8 @@ def main() -> None:
     # 2. its speed
     song = json.loads(given.song.read_text(encoding="utf-8"))
     second_array, strength_array = np.array([point.second for point in point_list]), np.array([point.strength for point in point_list])
-    gap = 60 / song["tempo"]
+    song_beat_array = list_beats(song=song, zero=given.zero)
+    gap = float(np.diff(song_beat_array).mean())
     tempo = find_tempo(second_array=second_array, strength_array=strength_array, gap=gap)
     chance = measure_chance(second_array=second_array, strength_array=strength_array, gap=gap)
 
@@ -194,7 +207,13 @@ def main() -> None:
     strong_text = ", ".join(f"{given.first_second + point.second:.2f}" for point in point_list if point.strength >= strongest)
     print(f"{given.clip_id}: {len(movement_array) / fps:.1f} s, {len(point_list)} strong points\n  strong   {strong_text}")
     print(f"  speed    {tempo.speed:.2f}, {tempo.late:.2f} beats late: {tempo.share:.0%} on beat, by chance {chance:.0%}")
-    place_list = find_places(point_list=point_list, movement_array=movement_array, fps=fps, tempo=tempo, song=song, zero=given.zero, step=given.step)
+    place_list = find_places(point_list=point_list,
+                             movement_array=movement_array,
+                             fps=fps,
+                             tempo=tempo,
+                             song=song,
+                             song_beat_array=song_beat_array,
+                             step=given.step)
     for place in place_list[:given.best]:
         print(f"  place    beat {place.first_beat} to {place.last_beat} (from {place.second:.1f} s): kicks {place.kick_share:.0%}, lively {place.liveliness:.2f}")
 

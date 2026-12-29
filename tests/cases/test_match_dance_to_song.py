@@ -60,12 +60,21 @@ def test_the_dance_goes_to_the_loud_part_with_drums_and_not_to_the_quiet_one():
                                                  fps=FPS,
                                                  tempo=match_dance_to_song.TempoRecord(speed=1.0, late=0.0, share=1.0),
                                                  song=_build_song(loud_from=20, loud_to=30),
-                                                 zero=0.0,
+                                                 song_beat_array=np.arange(0, SONG_SECONDS, GAP),
                                                  step=4)
     best, quiet = place_list[0], next(place for place in place_list if place.first_beat == 0)
     harness.check("it lies inside the loud part", 20 <= best.second <= 22, str(best))
     harness.check("every strong point meets a drum there", best.kick_share == 1.0, str(best))
     harness.check("none does in the quiet part", quiet.kick_share == 0.0, str(quiet))
+
+
+def test_the_beats_are_the_measured_ones_and_not_those_of_the_tempo_defect():
+    # Defect: the places were counted by the tempo the song was asked for, 136, while the song has 134.4: a place near its end lay two seconds beside the beat.
+    # Now the measured beats are read, and those before the first measured one go on backwards in the same step.
+    song = {"tempo": 136.0, "steadyBeats": (3.13 + np.arange(380) * 0.4464).tolist()}
+    beat_array = match_dance_to_song.list_beats(song=song, zero=0.45)
+    harness.check("beat 0 lies where the scene has it", abs(beat_array[0] - 0.4516) < 1e-3, str(beat_array[0]))
+    harness.check("beat 384 lies at its measured second", abs(beat_array[384] - (0.4516 + 384 * 0.4464)) < 1e-3, str(beat_array[384]))
 
 
 def test_a_dance_that_grows_goes_where_the_song_grows():
@@ -78,6 +87,6 @@ def test_a_dance_that_grows_goes_where_the_song_grows():
                                                  fps=FPS,
                                                  tempo=match_dance_to_song.TempoRecord(speed=1.0, late=0.0, share=1.0),
                                                  song=song,
-                                                 zero=0.0,
+                                                 song_beat_array=np.arange(0, SONG_SECONDS, GAP),
                                                  step=4)
     harness.check("the song gets loud in the middle of the dance", place_list[0].second == 16.0, str(place_list[0]))
