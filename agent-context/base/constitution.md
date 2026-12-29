@@ -410,6 +410,15 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
        between them. The owner, of a design he loved in a short draft: "at some point we need switch to normal full screen images and
        another effect. Sliding effect, another image ... if you use it for three minutes it will be annoying. So you can use it as an
        introduction and at some specific moment, but I would not stick to it the whole video."
+       **The video never runs in a loop.** Photos, then the design's same background again, then a photo seen before reads as a video
+       going round in circles. Each return to the design shows something the viewer has not seen, and no photo shown on the design is
+       shown again full screen. Refuse as `major` a return that shows the same view as before. The owner: "we're showing some
+       photos and flipping back then showed the photo again and this music box in the background ... it's look like we're stuck in a
+       loop".
+
+    **Make no new design unless the owner asks for one.** Choose the best template or design there is, or a mixture of them; where
+    this rule speaks of making a design, it means one the owner asked for. The owner: "you are not allowed to create a new design
+    if I didn't ask for. You just select the best template or design we have or a mixture of them."
 
     When the owner names a design, take that one, and write that as the reason. A new version of a finished video keeps the design it has.
     Save a new design only when the owner has accepted it: then it gets its file, its template and its example, joins `video_designs`,
