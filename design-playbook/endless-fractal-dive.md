@@ -164,6 +164,9 @@ from its song: in Nobody Behind the Eyes it is a great eye, one flies through it
 | Far forms became brown mud | glowing veins on forms too small for their pattern |
 | The same ball stood at the same place for three minutes | gates into other worlds, about every 28 seconds |
 | Half of the picture was empty mist beside the bodies | the mist became a wall of the same material: a square shaft without end that runs past towards the goal (`sky` draws it, `hasWallBehind: true` keeps it from showing through far bodies) |
+| The first 25 seconds hardly changed | the dive starts in a world whose forms pass the eye within ten seconds; stills of the seconds 1, 5, 9 and 13 side by side show it |
+| The quiet beginning and the end were nearly black | the material carries light of its own there (`hush_`), and the whole form is a quarter brighter |
+| Ragged black holes in ribbed forms | the test for loose scraps judges the smooth form without its ribs (`isScrap` in `kit/foldworld-forms.js`) |
 | Two forms read as a cross | no fourfold symmetry seen straight from the front |
 
 ## Where its files are
