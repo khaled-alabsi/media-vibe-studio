@@ -12,7 +12,7 @@ water in [laser beams, a sheet of light and mirror water](effects/laser-beams-sh
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Acid Basement | 2:59, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Acid Basement | 2:59, 1920 x 1080, and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=5mdqww7j8e0) |
 
 ## Inspiration
 
