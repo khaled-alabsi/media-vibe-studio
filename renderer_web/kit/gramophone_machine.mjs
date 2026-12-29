@@ -60,6 +60,72 @@ function buildContactShadow(wide, deep, strength) {
   return shade;
 }
 
+// A hundred years of use: fine scratches in every direction, short and long.
+function scratch(pen, size, count, colour, widest) {
+  pen.strokeStyle = colour;
+  for (let k = 0; k < count; k += 1) {
+    const x = noise(k * 13.1) * size, y = noise(k * 14.3) * size, long = 4 + size * 0.09 * noise(k * 15.7) ** 3, turn = noise(k * 16.9) * Math.PI;
+    pen.lineWidth = 0.6 + widest * noise(k * 17.3) ** 4;
+    pen.beginPath();
+    pen.moveTo(x, y);
+    pen.quadraticCurveTo(x + long * 0.5 * Math.cos(turn) + 2, y + long * 0.5 * Math.sin(turn) - 2, x + long * Math.cos(turn), y + long * Math.sin(turn));
+    pen.stroke();
+  }
+}
+
+// Specks of dust, most of them tiny, a few gathered fluffs and hairs.
+function strew(pen, size, count, colour, grain = 1) {
+  pen.fillStyle = pen.strokeStyle = colour;
+  for (let k = 0; k < count; k += 1) {
+    pen.beginPath();
+    pen.arc(noise(k * 18.1) * size, noise(k * 19.7) * size, grain * (0.5 + 2.6 * noise(k * 20.3) ** 6), 0, Math.PI * 2);
+    pen.fill();
+  }
+  pen.lineWidth = 0.9 * grain;
+  for (let k = 0; k < count / 260; k += 1) {
+    const x = noise(k * 21.1) * size, y = noise(k * 22.7) * size;
+    pen.beginPath();
+    pen.moveTo(x, y);
+    pen.bezierCurveTo(x + 24 * noise(k * 23.3), y - 14, x + 8, y + 22 * noise(k * 24.1), x + 30 * noise(k * 25.7) - 6, y + 12);
+    pen.stroke();
+  }
+}
+
+// Draws a soft layer: the shapes go onto a sheet of their own, which is blurred once. A blur on every shape costs the graphics
+// card so much that the browser can no longer capture the picture.
+function softened(pen, size, radius, draw) {
+  const layer = makeCanvas(size, size);
+  draw(layer.getContext("2d"));
+  pen.save();
+  pen.filter = `blur(${radius}px)`;
+  pen.drawImage(layer, 0, 0);
+  pen.restore();
+}
+
+// Soft stains: where hands, damp and time have darkened a thing.
+function blotch(pen, size, count, colour, largest) {
+  softened(pen, size, Math.ceil(largest / 5), (sheet) => {
+    sheet.fillStyle = colour;
+    for (let k = 0; k < count; k += 1) {
+      sheet.beginPath();
+      sheet.ellipse(noise(k * 26.3) * size, noise(k * 27.9) * size, 3 + largest * noise(k * 28.1) ** 2, 2 + largest * 0.6 * noise(k * 29.3) ** 2, noise(k * 30.7) * 3, 0, Math.PI * 2);
+      sheet.fill();
+    }
+  });
+}
+
+// A sheet of dust lying on a flat thing: a dull film gathered in patches, with fine grains and a few hairs in it. `pixels` is the
+// sheet's side, large enough that a grain stays a grain on the screen.
+function buildDust(wide, deep, count, z, pixels) {
+  const canvas = makeCanvas(pixels, pixels), pen = canvas.getContext("2d");
+  blotch(pen, pixels, 90, "rgba(176,160,134,0.11)", pixels / 9);
+  strew(pen, pixels, count, "rgba(196,180,150,0.42)");
+  const dust = new THREE.Mesh(new THREE.PlaneGeometry(wide, deep), new THREE.MeshBasicMaterial({map: toTexture(canvas, true), transparent: true, depthWrite: false}));
+  dust.position.z = z;
+
+  return dust;
+}
+
 // Walnut with its figure: long streaks of darker and lighter wood, finer than the table's, so the box reads as another piece of wood.
 function paintWalnut() {
   const canvas = makeCanvas(1024, 1024), pen = canvas.getContext("2d");
@@ -82,6 +148,21 @@ function paintWalnut() {
     pen.bezierCurveTo(left + long * 0.3, high + sway, left + long * 0.66, high - sway, left + long, high + sway * (noise(k * 7.9) - 0.5));
     pen.stroke();
   }
+  blotch(pen, 1024, 70, "rgba(18,8,2,0.4)", 70);                                    // darkened by hands
+  softened(pen, 1024, 5, (sheet) => {                                               // the varnish is rubbed pale along every edge
+    sheet.strokeStyle = "rgba(216,166,112,0.55)";
+    for (let k = 0; k < 240; k += 1) {
+      const at = noise(k * 31.3) * 1024, long = 10 + 90 * noise(k * 32.9), inset = 3 + 12 * noise(k * 33.1), edge = k % 4;
+      sheet.lineWidth = 3 + 12 * noise(k * 34.7) ** 2;
+      sheet.beginPath();
+      sheet.moveTo(edge === 0 ? at : edge === 1 ? 1024 - inset : edge === 2 ? at : inset, edge === 0 ? inset : edge === 1 ? at : edge === 2 ? 1024 - inset : at);
+      sheet.lineTo(edge % 2 === 0 ? at + long : (edge === 1 ? 1024 - inset : inset), edge % 2 === 0 ? (edge === 0 ? inset : 1024 - inset) : at + long);
+      sheet.stroke();
+    }
+  });
+  scratch(pen, 1024, 420, "rgba(236,200,150,0.5)", 1.8);
+  scratch(pen, 1024, 160, "rgba(20,8,2,0.55)", 2);
+  strew(pen, 1024, 700, "rgba(206,188,156,0.3)");
 
   return toTexture(canvas, true);
 }
@@ -90,7 +171,7 @@ function paintWalnut() {
 // the speed knob and the brake on its lid, and the crank at its side.
 function buildBox() {
   const box = new THREE.Group(), walnut = paintWalnut(), wood = new THREE.MeshPhysicalMaterial({map: walnut, roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.14, envMapIntensity: 1.25});
-  const brass = standard({color: "#d4a456", metalness: 1, roughness: 0.24, envMapIntensity: 1.8}), front = -BOX.wide / 2, side = BOX.wide / 2;
+  const brass = standard({color: "#c59a52", ...wearBrass(), metalness: 1, roughness: 0.62, envMapIntensity: 1.7}), front = -BOX.wide / 2, side = BOX.wide / 2;
   const add = (mesh, x, y, z) => { mesh.position.set(x, y, z); box.add(cast(mesh)); return mesh; };
   const block = (wide, deep, high, round, material) => new THREE.Mesh(new RoundedBoxGeometry(wide, deep, high, 5, round), material);
   [-1, 1].forEach((across) => [-1, 1].forEach((deep) => {
@@ -159,6 +240,28 @@ function paintRecord({singer, titleLines, year}) {
   pen.font = `600 34px "${FONT}"`;
   titleLines.forEach((line, k) => pen.fillText(line, middle, 1160 + k * 42, 440));
   pen.fillText(year, middle, 1160 + titleLines.length * 42 + 26);
+
+  // a record played for years: a browned label, scuffs across the grooves and dust in them
+  pen.save();
+  pen.beginPath();
+  pen.arc(middle, middle, 312, 0, Math.PI * 2);
+  pen.clip();
+  blotch(pen, RECORD_PIXELS, 420, "rgba(190,150,90,0.3)", 46);
+  blotch(pen, RECORD_PIXELS, 260, "rgba(40,16,8,0.4)", 22);
+  scratch(pen, RECORD_PIXELS, 900, "rgba(240,220,180,0.4)", 2);
+  pen.restore();
+  scratch(pen, RECORD_PIXELS, 520, "rgba(200,192,180,0.32)", 3.4);
+  strew(pen, RECORD_PIXELS, 2600, "rgba(214,206,190,0.6)", 2.2);
+  pen.lineWidth = 2.6;                                                              // a few long scratches right across the grooves
+  pen.strokeStyle = "rgba(214,208,196,0.4)";
+  for (let k = 0; k < 7; k += 1) {
+    const turn = noise(k * 41.3) * Math.PI * 2, reach = 420 + 420 * noise(k * 43.7), sweep = 0.35 + 0.5 * noise(k * 47.1);
+    pen.beginPath();
+    pen.moveTo(middle + reach * Math.cos(turn), middle + reach * Math.sin(turn));
+    pen.quadraticCurveTo(middle + (reach - 130) * Math.cos(turn + sweep / 2), middle + (reach - 130) * Math.sin(turn + sweep / 2),
+                         middle + (reach + 90) * Math.cos(turn + sweep), middle + (reach + 90) * Math.sin(turn + sweep));
+    pen.stroke();
+  }
 
   return {face, bump};
 }
@@ -239,6 +342,23 @@ function buildSheen() {
   return sheen;
 }
 
+// Old brass has tarnished: brown and greenish clouds, dark spots and the scratches of every cleaning.
+function paintTarnish() {
+  const canvas = makeCanvas(1024, 1024), pen = canvas.getContext("2d");
+  pen.fillStyle = "#fff8ea";
+  pen.fillRect(0, 0, 1024, 1024);
+  blotch(pen, 1024, 260, "rgba(112,72,34,0.34)", 90);
+  blotch(pen, 1024, 110, "rgba(70,86,56,0.3)", 40);
+  blotch(pen, 1024, 900, "rgba(48,28,10,0.55)", 7);
+  strew(pen, 1024, 2600, "rgba(50,32,12,0.6)");
+  scratch(pen, 1024, 700, "rgba(255,255,255,0.7)", 1.4);
+  scratch(pen, 1024, 420, "rgba(80,52,20,0.45)", 1.6);
+  const texture = toTexture(canvas, true);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+
+  return texture;
+}
+
 // Old brass is polished unevenly: where the cloth went it is bright, elsewhere dull.
 function paintPolish() {
   const canvas = makeCanvas(512, 512), pen = canvas.getContext("2d");
@@ -255,13 +375,22 @@ function paintPolish() {
   return toTexture(canvas, false);
 }
 
+// The box and the horn wear the same brass, painted once.
+let brassWear = null;
+function wearBrass() {
+  brassWear ??= {map: paintTarnish(), roughnessMap: paintPolish()};
+
+  return brassWear;
+}
+
 // label: {singer, titleLines, year}. Gives the two parts that move: {record, arm}.
 export function buildMachine(scene, label) {
-  const brass = standard({color: "#d3a04c", metalness: 1, roughness: 0.34, roughnessMap: paintPolish(), envMapIntensity: 1.9}), inside = Object.assign(brass.clone(), {side: THREE.BackSide});
+  const brass = standard({color: "#c4924a", ...wearBrass(), metalness: 1, roughness: 0.68, envMapIntensity: 1.8}), inside = Object.assign(brass.clone(), {side: THREE.BackSide});
   const steel = standard({color: "#cfc9bd", metalness: 1, roughness: 0.28, envMapIntensity: 1.4}), record = buildRecord(label), horn = buildHorn(brass, inside), {x, y, z} = PIVOT;
   const underPlate = buildContactShadow(DISC.radius * 2, DISC.radius * 2, 0.55);
   underPlate.position.z = BOX.high + 0.004;
-  scene.add(buildContactShadow(BOX.wide, BOX.wide, 0.85), underPlate, buildBox(), record, buildSheen());
+  scene.add(buildContactShadow(BOX.wide, BOX.wide, 0.85), underPlate, buildBox(), record, buildSheen(), buildDust(BOX.wide * 1.02, BOX.wide * 1.02, 3400, BOX.high + 0.006, 1024),
+            buildDust(6, 6, 9000, 0.004, 2048));                                    // dust on the lid and on the table
 
   // 1. the holder behind the record carries the pipe up into the horn
   const holder = buildPipe([[x, y, BOX.high], [x, y, z - 0.12], [x, y, z + 0.02]], 0.06, brass);
