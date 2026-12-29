@@ -64,6 +64,10 @@ The owner, of its first draft: "Okay, do this video. Save the design, but add a 
 
 - After a `stop`, a later `gramophone_table` scene opens with `starts_silent` true.
 - A sentence with no song, no blow and no new start in it is told by a full screen photo.
+- **Never a loop** (constitution rule 44, step 5). A `gramophone_table` scene ends when nothing new comes onto the table: the bare
+  machine or record never carries a second sentence. A photo that lay on a sleeve is shown nowhere else in the video, and the
+  second table scene opens on another view than the first. ❌ The record turns alone under three sentences, full screen photos
+  follow, the same record returns, and then the theater of the sleeve again, full screen.
 - The words again: `gramophone_quote` with `still` true, 7 seconds; the record still turns. The closing question: `depth_photo`, as
   the concept says.
 
@@ -73,3 +77,8 @@ The owner, of its first draft: "Okay, do this video. Save the design, but add a 
   of no break and no new start.
 - Refuse as `major` a label that names another record than the one that plays, and a telegram whose words no source quotes.
 - Refuse as `major` a song that covers a word of the voice.
+- Refuse as `major` a table scene that shows the bare machine or record under two sentences or more, a photo seen both on a sleeve
+  and full screen, and a return to the table that looks as before.
+- Refuse as `major` a gramophone that looks flat: look at a full-size still for depth, the shadow it casts on the table, and
+  wood and brass that catch light as real ones do. The owner, of one that did not: "very cheap. No three D details, no shadows
+  ... It's not realistic."
