@@ -1,7 +1,7 @@
 // The TikTok post is filled in whole and sent once. A stand-in page plays TikTok Studio, so nothing is ever posted.
 
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -166,6 +166,24 @@ test("a planned post whose list page never goes quiet still ends as planned defe
   await fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false, publishTime: new Date(2026, 11, 15, 22, 0) });
   await publish(page, { isScheduled: true });
   assert.equal(page.url(), "https://www.tiktok.com/tiktokstudio/content", "the post went through to the list");
+});
+
+test("the line TikTok answers the press with stands on a picture of its own defect", async () => {
+  // Defect: TikTok refused a planned post twice, and the only picture was taken two minutes later, when its reason was gone.
+  // Now the page is photographed right after the press.
+  const page = await openPage(`<!doctype html><meta charset="utf-8"><p id="refusal" style="display:none">Zu viele geplante Beiträge</p>
+    <button onclick="refusal.style.display='block';setTimeout(()=>{refusal.style.display='none';
+      history.pushState({},'','/tiktokstudio/content')},4000)">Planen</button><a>(GMT+1)</a>`);
+  const pressPicture = path.join(folder, "after-press.png");
+  const takePicture = page.screenshot.bind(page);
+  let isReasonShown = false;
+  page.screenshot = async (options) => {
+    isReasonShown = await page.locator("#refusal").isVisible();
+    return takePicture(options);
+  };
+  await publish(page, { isScheduled: true, pressPicture });
+  assert.ok(isReasonShown, "the picture is taken while the reason is on the page");
+  assert.ok(existsSync(pressPicture), "the picture is saved");
 });
 
 test("a planned post missing from the list's first page is found on the next look defect", async () => {

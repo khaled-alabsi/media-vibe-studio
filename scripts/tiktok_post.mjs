@@ -26,7 +26,8 @@ const UPLOAD_ADDRESS = "https://www.tiktok.com/tiktokstudio/upload?from=webapp";
 const LOGIN_WAIT_MS = 10 * 60 * 1000;                              // our choice: ten minutes to sign in
 const UPLOAD_WAIT_MS = 20 * 60 * 1000;                             // our choice: a large film on a slow line
 const POST_WAIT_MS = 2 * 60 * 1000;                                // our choice: TikTok needed seconds
-const LIST_WAIT_MS = 15 * 1000;                                    // our choice: the list came within seconds
+const REFUSAL_SHOWN_MS = 2000;                                     // our choice: a refusal's line is on the page by then
+const LIST_WAIT_MS = 15 * 1000;                                   // our choice: the list came within seconds
 const LIST_TRIES = 3;                                              // our choice: a list without the new post showed it on the next look
 const CAPTION_START_LETTERS = 40;                                  // our choice: enough of a caption to know its post by
 const LETTER_PAUSE_MS = 60;                                       // our choice: a tag is typed at a person's pace
@@ -266,8 +267,13 @@ export async function isInList(page, captionStart, { waitMs = LIST_WAIT_MS } = {
 
 /** Press the post button once, and wait for TikTok Studio's list. It gives no link: a new post has none in the list
  * while TikTok reviews it, so the first link there is an older post's. */
-export async function publish(page, { isScheduled = false } = {}) {
+export async function publish(page, { isScheduled = false, pressPicture } = {}) {
   await page.getByRole("button", { name: isScheduled ? WORDS.plan : WORDS.publish, exact: true }).click();
+  if (pressPicture) {
+    // TikTok says why it refuses a post in a line that is gone after some seconds, long before the wait below gives up
+    await page.waitForTimeout(REFUSAL_SHOWN_MS);
+    await page.screenshot({ path: pressPicture });
+  }
   await page.waitForURL(/\/tiktokstudio\/content/, { timeout: POST_WAIT_MS });
   if (isScheduled) {
     // the post is planned by now; the list is only waited for so the picture of the page shows the time in it, so a
@@ -326,17 +332,18 @@ async function post({ video, captionFile, cover, hasAiLabel, isTry, publishTime 
   if (!existsSync(LOGIN_FILE)) throw new TikTokPostError("there is no saved login: run `login` first");
   // named after the caption, since two sessions can post at the same time
   const pictureName = `last-page-${path.basename(captionFile, path.extname(captionFile))}.png`;
+  const pressPicture = path.join(TIKTOK_FOLDER, pictureName.replace("last-page-", "after-press-")); // what TikTok answered
   const context = await openBrowser();
   try {
     const page = await openFilledUploadPage(context, { video, caption, cover, hasAiLabel, publishTime });
     if (isTry) console.log(`everything is filled in, and nothing is posted; see temp/tiktok/${pictureName}`);
     else if (publishTime) {
-      await publish(page, { isScheduled: true });
+      await publish(page, { isScheduled: true, pressPicture });
       const isListed = await isInList(page, caption.split("\n")[0].slice(0, CAPTION_START_LETTERS).trim());
       console.log(`planned for ${publishTime.toISOString()}; see temp/tiktok/${pictureName}`);
       console.log(isListed ? "the list shows the post" : "the list does not show the post yet: look at TikTok Studio's list before you post it a second time");
     } else {
-      await publish(page);
+      await publish(page, { pressPicture });
       console.log("posted; find it in TikTok Studio's list by its caption once TikTok has reviewed it");
     }
     await saveLogin(context); // TikTok renews the login while it is used
