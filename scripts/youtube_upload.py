@@ -22,7 +22,8 @@ Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <vide
 An upload goes only to a channel in agent-context/youtube/channels.json and is refused when the video's language
   (YT_LANGUAGE, "ar") or style (YT_STYLE, "who-is-place") is not one that channel takes: arabic-atlas takes only
   Arabic videos of the styles who-is-place, who-is-place_long_15, star-trek and stargate, each ending with the channel's end logo
-  (YT_END_LOGO="yes" says it was added).
+  (YT_END_LOGO="yes" says it was added). A video of another style goes there when the owner asked for that very video
+  (YT_ASKED_FOR="yes"), and is Arabic with the end logo too.
 A Short goes into the playlist its channel keeps for its style (`shorts_playlists` in the same file: "Actor shorts" for
   who-is-actor) right after the upload, and is refused when YT_STYLE is missing. A style with no playlist goes into none.
 A video about a film or a series (a style of the concept film-and-series-character) goes into that series' own playlist
@@ -96,6 +97,7 @@ VIDEO_LANGUAGE = os.environ.get("YT_LANGUAGE", "")                  # the langua
 VIDEO_STYLE = os.environ.get("YT_STYLE", "")                        # the video's style, as its project names it in videoStyle
 VIDEO_LOCATION = os.environ.get("YT_LOCATION", "")                  # the place the video is tagged with; empty means one of the channel's `video_locations`, picked at random
 VIDEO_END_LOGO = os.environ.get("YT_END_LOGO", "")                 # "yes" once the channel's end logo was added to the video
+IS_ASKED_FOR = os.environ.get("YT_ASKED_FOR", "") == "yes"          # the owner asked for this very video on a channel that does not take its style by itself
 SPORT_FILM_FOLDER = Path(__file__).resolve().parent.parent / "internal/works/song-visualizer"  # its folders sport-style and sport-giant hold the picture lists of the sport films
 
 
@@ -465,10 +467,12 @@ def require_channel_accepts(channel: str,
                             language: str,
                             style: str,
                             end_logo: str = "",
+                            is_asked_for: bool = False,
                             channel_file: Path = CHANNEL_LIST_FILE) -> None:
     """Refuse a video the channel does not take: a channel missing from the list, one with a language or styles that
     the video's language or style is not among, or one that ends every video with its logo when this video was not
-    given it (`end_logo` is "yes" once the logo was added)."""
+    given it (`end_logo` is "yes" once the logo was added). `is_asked_for` says that the owner asked for this very video on
+    this channel: then its style may be another one, and all the rest still holds."""
 
     channel_dict = json.loads(channel_file.read_text(encoding="utf-8"))
     if channel not in channel_dict:
@@ -479,9 +483,10 @@ def require_channel_accepts(channel: str,
     if allowed_language and language != allowed_language:
         raise SystemExit(f"refused: the channel {channel!r} takes only videos in the language {allowed_language!r}, "
                          f'and this one is {language!r}; give its language as YT_LANGUAGE="{allowed_language}"')
-    if allowed_style_list and style not in allowed_style_list:
+    if allowed_style_list and style not in allowed_style_list and not is_asked_for:
         raise SystemExit(f"refused: the channel {channel!r} takes only the styles {', '.join(allowed_style_list)}, "
-                         f'and this video is {style!r}; give its style as YT_STYLE="<style>"')
+                         f'and this video is {style!r}; give its style as YT_STYLE="<style>", or YT_ASKED_FOR="yes" when the '
+                         "owner asked for this very video on this channel")
     end_logo_rule = channel_dict[channel]["end_logo"]
     if end_logo_rule and end_logo != "yes":
         raise SystemExit(f"refused: every video of the channel {channel!r} ends with its end logo "
@@ -676,7 +681,8 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
     require_channel_accepts(channel=CHANNEL or FIRST_CHANNEL_NAME,
                             language=VIDEO_LANGUAGE,
                             style=VIDEO_STYLE,
-                            end_logo=VIDEO_END_LOGO)
+                            end_logo=VIDEO_END_LOGO,
+                            is_asked_for=IS_ASKED_FOR)
     require_video_free_for_channel(channel=CHANNEL or FIRST_CHANNEL_NAME, title=title)
     if not TAGS:
         raise SystemExit('refused: the video has no tags; give its own search words as YT_TAGS="word, word"')

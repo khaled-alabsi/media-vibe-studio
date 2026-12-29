@@ -140,6 +140,7 @@
    "animations": [
     {
      "words": "\"How poor I am, who was once so rich!\"",
+     "take": 44,
      "mood": "neutral",
      "hold": 1.2,
      "events": [

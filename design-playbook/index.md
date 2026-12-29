@@ -144,7 +144,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | --- | --- | --- |
 | [Picture before the chained doors](picture-before-the-chained-doors.md) | A singer's framed picture before a white marble concert hall whose doors are chained shut, then under the open sky, and at last on the stage inside | Marian Anderson |
 | [Two seats of the front row](two-seats-of-the-front-row.md) | A small-town recital room with a piano, where a man's hat and a woman's red bag are taken from the front row to the back and come to the front again | Nina Simone |
-| [Voice left on the tape](voice-left-on-the-tape.md) | A recording room before a singer's last song and the morning after: the headphones lie on the stool, and the tape has run to the other reel | none yet, a draft of two pictures |
+| [Voice left on the tape](voice-left-on-the-tape.md) | A recording room before a singer's last song and the morning after: the headphones lie on the stool, and the tape has run to the other reel | none yet, accepted on two pictures |
 
 ### Quotation videos
 

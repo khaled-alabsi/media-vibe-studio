@@ -1,0 +1,123 @@
+/* The page's own layout. Colours come from theme.js alone. */
+:root { --bar-height: calc(60px + env(safe-area-inset-bottom)); }
+body { overflow-wrap: anywhere; }
+h1, h2, h3, p { margin: 0; }
+.grows { flex: 1 1 0; min-width: 0; }
+.note { color: var(--studio-dim); font-size: 0.875rem; }
+
+/* the frame: the bar at the bottom of a phone, at the left of anything wider */
+.screen { padding: 12px 14px calc(var(--bar-height) + 24px); max-width: 1320px; }
+.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.top h1 { font-size: 1.6rem; line-height: 1.2; }
+.top-problem { margin-bottom: 12px; }
+.first-load { display: block; margin: 20vh auto; }
+.screen-tabs { position: fixed; inset: auto 0 0; z-index: 50; background: var(--studio-surface); border-top: 1px solid var(--studio-rule); padding-bottom: env(safe-area-inset-bottom); }
+.screen-tabs .mantine-Tabs-tab { height: 60px; font-size: 1rem; justify-content: center; }
+.screen-tabs .mantine-Tabs-tabLabel { flex: none; }
+.screen-tabs .mantine-Tabs-tab[data-active] { background: var(--studio-chosen); font-weight: 650; }
+
+/* one wide button that names the current choice */
+.choice-button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px; background: var(--studio-surface); border: 1px solid var(--studio-rule); border-radius: 4px; }
+.choice-button img { width: 44px; height: 56px; object-fit: cover; border-radius: 3px; }
+.choice-words { flex: 1; min-width: 0; }
+.choice-label, .choice-name { display: block; }
+.choice-label { font-size: 0.875rem; color: var(--studio-dim); }
+.choice-name { font-size: 1.1rem; font-weight: 650; }
+.sheet-search { position: sticky; top: 60px; z-index: 2; }
+.sheet-group { margin: 18px 0 6px; font-size: 0.95rem; color: var(--studio-dim); }
+.sheet-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 10px; border-bottom: 1px solid var(--studio-rule); }
+.sheet-item[data-chosen] { background: var(--studio-chosen); }
+.sheet-item img { width: 44px; height: 56px; object-fit: cover; border-radius: 3px; }
+.sheet-item-name, .sheet-item-hint { display: block; }
+.sheet-item-name { font-weight: 600; }
+.sheet-item-hint { font-size: 0.875rem; color: var(--studio-dim); }
+
+/* the boxes of a song */
+.view-switch { margin-bottom: 12px; }
+.part-title { margin: 26px 0 10px; font-size: 1.15rem; line-height: 1.3; }
+.part-title.first { margin-top: 0; }
+.field-title { margin: 14px 0 6px; font-size: 1rem; font-weight: 600; }
+.column { min-width: 0; }
+.column .mantine-Accordion-item { background: var(--studio-surface); border: 1px solid var(--studio-rule); }
+.column .mantine-Accordion-item[data-off] .box-title, .column .mantine-Accordion-item[data-off] .box-text { color: var(--studio-dim); }
+.column .mantine-Accordion-item + .mantine-Accordion-item { margin-top: 6px; }
+.mantine-Accordion-label { padding-block: 10px; }
+.box-title, .box-text { display: block; }
+.box-title { font-weight: 650; }
+.box-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--studio-dim); }
+.box-words { white-space: pre-line; }
+.mantine-Accordion-item[data-active] .box-text { display: none; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.choice { height: auto; min-height: 40px; padding-block: 6px; max-width: 100%; }
+.choice .mantine-Button-label { white-space: normal; text-align: left; line-height: 1.3; }
+.add-button { margin-top: 8px; }
+.words-switch { margin-bottom: 12px; }
+.length { margin: 6px 12px 40px; }
+.more { margin-top: 14px; }
+.reads { white-space: pre-wrap; padding: 10px; border: 1px solid var(--studio-rule); border-radius: 4px; max-height: 260px; overflow: auto; }
+.warnings { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--studio-problem); border-radius: 4px; }
+.warnings h3 { font-size: 1rem; }
+.warnings ul { margin: 6px 0 0; padding-left: 20px; }
+.credit { margin-top: 16px; }
+.credit a { color: inherit; }
+.long-menu { max-height: 300px; overflow: auto; }
+
+/* what the screen is for stays in reach above the bar */
+.action-bar { position: sticky; bottom: var(--bar-height); z-index: 10; display: flex; gap: 8px; margin: 18px -14px 0; padding: 10px 14px; background: var(--mantine-color-body); border-top: 1px solid var(--studio-rule); }
+.action-bar .mantine-Button-root { padding-inline: 12px; }
+@media (max-width: 480px) {
+  .action-bar .mantine-Button-root { font-size: 1rem; }
+  .build-bar .mantine-Button-section { display: none; }    /* both buttons' words fit beside each other down to 320 px */
+}
+@media (max-width: 374px) { .action-bar .mantine-Button-section { display: none; } }
+.mantine-Drawer-title, .mantine-Modal-title { font-size: 1.15rem; font-weight: 650; }
+
+/* songs and videos */
+.card-list { display: grid; gap: 12px; }
+.card { min-width: 0; padding: 12px 14px 14px; background: var(--studio-surface); border: 1px solid var(--studio-rule); border-radius: 4px; }
+.card h3 { font-size: 1.1rem; line-height: 1.3; }
+.card-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.card audio { display: block; width: 100%; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.card-actions .mantine-Button-root { min-height: 40px; padding-inline: 12px; }
+.card-actions .grows { flex-basis: 150px; }
+.working { display: flex; gap: 10px; align-items: center; }
+.problem { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; color: var(--studio-problem); }
+.result { display: block; width: 100%; margin-bottom: 10px; background: var(--studio-stage); border-radius: 3px; aspect-ratio: 16 / 9; }
+.result[data-shape="tall"] { aspect-ratio: 9 / 16; max-height: 70vh; }
+
+/* the wall of video templates */
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.tile { display: flex; flex-direction: column; background: var(--studio-surface); border: 1px solid var(--studio-rule); border-radius: 4px; overflow: hidden; }
+.tile[data-chosen] { outline: 3px solid var(--mantine-primary-color-filled); }
+.tile img, .tile-empty { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: var(--studio-stage); }
+.tile-empty { display: grid; place-items: center; color: #aeb8bd; font-size: 0.9rem; }    /* the stage is dark in the light look too */
+.sentence::first-letter { text-transform: uppercase; }    /* the provider's descriptions begin with a small letter */
+.tile-name { padding: 8px 10px; font-weight: 600; line-height: 1.25; }
+.editor-body { padding-bottom: 0; }
+.editor-parts > * { margin-bottom: 14px; }
+.loop { display: block; margin: 0 auto 14px; height: min(46vh, 480px); aspect-ratio: 9 / 16; background: var(--studio-stage); border-radius: 4px; }
+.look-row { margin: 0 6px 18px; }
+.look-row > span { display: block; margin-bottom: 8px; }
+.effect-row { display: flex; align-items: center; gap: 10px; }
+.action-bar.in-sheet { bottom: 0; margin-inline: -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+
+.build-choices { display: grid; gap: 12px; }
+.shape-row { display: flex; flex-wrap: wrap; gap: 10px 22px; padding-top: 8px; }
+.two-columns > .column + .column { margin-top: 26px; }
+
+@media (min-width: 768px) {
+  :root { --bar-height: 0px; }
+  .app { display: grid; grid-template-columns: 150px minmax(0, 1fr); min-height: 100vh; }
+  .screen { padding: 20px 24px 40px; }
+  .screen-tabs { position: sticky; top: 0; height: 100vh; padding: 20px 0; border-top: none; border-right: 1px solid var(--studio-rule); }
+  .screen-tabs .mantine-Tabs-list { width: 100%; }
+  .screen-tabs .mantine-Tabs-tab { height: 52px; justify-content: flex-start; }
+  .wall { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .action-bar { margin-inline: 0; padding-inline: 0; }
+}
+
+@media (min-width: 1100px) {
+  .two-columns { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .two-columns > .column + .column { margin-top: 0; }
+}

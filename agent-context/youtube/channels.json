@@ -40,7 +40,8 @@
     "language": "ar",
     "styles": ["who-is-place", "who-is-place_long_15", "star-trek", "stargate"],
     "shorts_playlists": {
-      "who-is-place": "أماكن: فيديوهات قصيرة"
+      "who-is-place": "أماكن: فيديوهات قصيرة",
+      "quotation": "اقتباسات: فيديوهات قصيرة"
     },
     "series_playlists": {
       "star-trek": "ستار تريك: فيديوهات قصيرة",

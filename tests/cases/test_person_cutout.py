@@ -32,12 +32,13 @@ class _StandInRemovers:
         self.is_own_installed = is_own_installed
         self.call_list: list[str] = []
         self.person_share = 0.5
+        self.person_top_share = 0.0
 
     def _cut_out(self,
                  image: Image.Image) -> Image.Image:
         cutout = Image.new(mode="RGBA", size=image.size, color=(0, 0, 0, 0))
         person = Image.new(mode="RGBA", size=(image.width, round(image.height * self.person_share)), color=(200, 150, 120, 255))
-        cutout.paste(person, (0, 0))
+        cutout.paste(person, (0, round(image.height * self.person_top_share)))
 
         return cutout
 
@@ -199,14 +200,17 @@ def test_a_photo_a_camera_kept_on_its_side_is_cut_out_as_the_page_shows_it():
 def _list_head_refusals(person_share: float,
                         template: str = "depth_photo",
                         face: dict | None = None,
-                        is_server_named: bool = True) -> list[str]:
-    """Give me the check's refusals of a scene whose photo's cut-out holds the person from the top down to this share of the photo."""
+                        is_server_named: bool = True,
+                        person_top_share: float = 0.0) -> list[str]:
+    """Give me the check's refusals of a scene whose photo's cut-out holds the person over `person_share` of the photo's height, from
+    `person_top_share` of it down."""
 
     with _use_removers(is_server_named=is_server_named) as (removers, photo):
         removers.person_share = person_share
+        removers.person_top_share = person_top_share
         scene_list = [{"id": "s09-question", "template": template, "data": {"src": f"resource:{photo.name}", "face": face or FACE}}]
 
-        return studio_project_service.list_floating_head_refusals(project={"scenes": scene_list}, media_dir=photo.parent)
+        return studio_project_service.list_broken_cutout_refusals(project={"scenes": scene_list}, media_dir=photo.parent)
 
 
 def test_a_cut_out_of_a_head_with_no_body_is_refused_before_the_voice_defect():
@@ -232,6 +236,17 @@ def test_a_head_with_no_body_names_the_model_server_as_the_first_way_out_defect(
     server_list = _list_head_refusals(person_share=0.48)
     harness.check("with a server named, only another photo helps",
                   len(server_list) == 1 and "PB_PROVIDERS__BACKGROUND_REMOVAL__URL" not in server_list[0], str(server_list))
+
+
+def test_a_cut_out_of_a_body_with_no_head_is_refused_before_the_voice_defect():
+    # The defect: a white figure with a crown before a pale wall was cut out without its head, so a body with no head came forward, and the
+    # build said nothing. The fix: the build refuses a cut-out that holds hardly anything of the face's box.
+    headless_list = _list_head_refusals(person_share=0.5, person_top_share=0.5)
+    harness.check("a cut-out that starts under the face is refused once, naming its scene, its photo and the missing head",
+                  len(headless_list) == 1 and "'s09-question'" in headless_list[0] and "'photo.png'" in headless_list[0]
+                  and "the head is missing" in headless_list[0], str(headless_list))
+    hat_list = _list_head_refusals(person_share=0.75, person_top_share=0.25)
+    harness.check("a cut-out that holds over half of the face's box passes", hat_list == [], str(hat_list))
 
 
 def test_no_other_tool_gets_a_cut_out():

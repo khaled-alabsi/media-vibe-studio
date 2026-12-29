@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build:studio": "vite build --config studio/web/vite.config.mjs",
+    "build:song-studio": "vite build --config song-studio/web/vite.config.mjs",
     "dev:docs": "npm --prefix site run dev",
     "build:docs": "npm --prefix site run build",
     "deploy-docs": "npm --prefix site ci --no-audit --no-fund && npm --prefix site run build && touch site/dist/.nojekyll && origin=\"$(git remote get-url origin 2>/dev/null || echo https://github.com/khaled-alabsi/media-vibe-studio.git)\" && cd site/dist && rm -rf .git && git init -q -b gh-pages && git add -A && git commit -q -m 'docs: deploy' && git push -f \"$origin\" gh-pages && rm -rf .git"
@@ -15,9 +16,11 @@
     "url": "git+https://github.com/khaled-alabsi/media-vibe-studio.git"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "6.0.0",
     "@mantine/core": "9.8.2",
     "@mantine/hooks": "9.8.2",
     "@mcp-b/global": "6.2.0",
+    "@tabler/icons-react": "3.64.0",
     "cannon-es": "0.20.0",
     "d3": "7.9.2",
     "d3-sankey": "0.12.3",

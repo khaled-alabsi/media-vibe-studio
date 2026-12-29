@@ -147,7 +147,8 @@ NAMED_PEOPLE_SETTING = "named_people_shown"                   # a style's design
 WON_AWARDS_SETTING = "won_awards_shown"                       # a concept's design setting: an award the words say somebody won is shown in that scene
 LONGEST_VIDEO_SETTING = "longest_video_seconds"             # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
-CHARACTER_TOLD_SETTING = "character_told"                     # a concept's design setting: the script introduces a character and is about them, not the story
+PERSON_INTRODUCED_SETTING = "person_introduced"               # a style's design setting: the script introduces its person to a viewer who never heard of them
+CHARACTER_TOLD_SETTING = "character_told"                   # a concept's design setting: the script introduces a character and is about them, not the story
 LEAD_IN_SETTING = "lead_in_seconds"                          # a style's design setting: the silence before its video's first word, instead of `narration.lead_in_s`
 NO_TITLES_SETTING = "no_scene_titles"                        # a concept's design setting: no scene of it prints its title
 VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
@@ -1558,12 +1559,12 @@ def list_quotation_room_refusals(project: dict,
     return quote_face_service.list_quotation_room_refusals(**place_dict) + quote_face_service.list_linen_room_refusals(**place_dict)
 
 
-def list_floating_head_refusals(project: dict,
+def list_broken_cutout_refusals(project: dict,
                                 media_dir: Path) -> list[str]:
-    """Give me every scene whose person would be cut out of the photo as a head with no body, one sentence each; `media_dir`
-    holds the project's pictures."""
+    """Give me every scene whose person would be cut out of the photo without the head, or as a head with no body, one sentence
+    each; `media_dir` holds the project's pictures."""
 
-    return photo_cutout_service.list_floating_head_refusals(scene_list=project["scenes"],
+    return photo_cutout_service.list_broken_cutout_refusals(scene_list=project["scenes"],
                                                             media_dir=media_dir)
 
 
@@ -1612,15 +1613,28 @@ def find_shortest_seconds(project: dict) -> float:
     return _read_length_setting(project=project, setting=SHORTEST_VIDEO_SETTING)
 
 
-def is_character_told(project: dict) -> bool:
-    """Say whether the project's concept, style or taste asks for a video about a character of a film or a series, whose script
-    introduces the character and tells no more than a part of the story."""
+def _is_design_set(project: dict,
+                   setting: str) -> bool:
+    """Say whether the project's concept, style or taste switches this design setting on."""
 
     if not project.get("concept"):
         return False
     workflow, _, _ = _compile_project_workflow(project)
 
-    return workflow is not None and bool(workflow.design.get(CHARACTER_TOLD_SETTING))
+    return workflow is not None and bool(workflow.design.get(setting))
+
+
+def is_character_told(project: dict) -> bool:
+    """Say whether the project's concept, style or taste asks for a video about a character of a film or a series, whose script
+    introduces the character and tells no more than a part of the story."""
+
+    return _is_design_set(project=project, setting=CHARACTER_TOLD_SETTING)
+
+
+def is_person_introduced(project: dict) -> bool:
+    """Say whether the project's concept, style or taste asks the script to introduce its person to a viewer who has never heard of them."""
+
+    return _is_design_set(project=project, setting=PERSON_INTRODUCED_SETTING)
 
 
 def find_lead_in_seconds(project: dict) -> float:

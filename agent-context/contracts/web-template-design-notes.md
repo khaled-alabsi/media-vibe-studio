@@ -169,6 +169,7 @@
 - Look at the drawn scene once the person has come forward: when an ear is lost or a stranger came along, take another photo of the person, one where they stand clear of the others.
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.
 - The depth shows best on a photo with a room, a crowd or a stage behind the person; on a plain black background only the person's step forward shows.
+- A statue or a dressed figure that stands free before the sky, water or a room comes forward like a person: give the box of its head as `face`. A white figure before a pale wall loses its head, and a photo of a place alone stays flat.
 
 ## `duel_fight`
 
@@ -329,6 +330,7 @@
 
 - The scene's first animation needs an event: `look` when nothing happens yet.
 - Show the closet at the words that tell of the hidden present, and the flags late in the video, once every name is known.
+- When a second sentence follows the last flag, give it `near` within its first words: a falling flag is small, and a picture that hardly changes for 10 seconds is refused.
 - Leave the last picture on screen for a second after the last word.
 
 ## `highway_farewell`

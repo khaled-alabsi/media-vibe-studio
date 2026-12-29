@@ -17,7 +17,7 @@ from PIL import ImageOps
 import config
 from services import image_cutout_service
 
-__all__ = ["CUTOUT_DIR", "CUTOUT_TOOLS", "UNANSWERED_KEY_SET", "add_person_cutout", "list_floating_head_refusals", "make_solid_cutout"]
+__all__ = ["CUTOUT_DIR", "CUTOUT_TOOLS", "UNANSWERED_KEY_SET", "add_person_cutout", "list_broken_cutout_refusals", "make_solid_cutout"]
 
 CUTOUT_DIR = config.PLAYBOOK_ROOT / ".cache" / "cutouts"      # one PNG for each photo and remover, named by the photo's content
 CUTOUT_TOOLS = ("depth_photo",)                                # the tools whose page draws the person over the photo it was cut out of
@@ -27,9 +27,10 @@ SOFT_EDGE_SHARE = 0.01                                         # of the photo's 
 RESOURCE_PREFIX = "resource:"                                  # a photo of the project, which can be cut out before the build
 LEAST_BODY_SHARE = 0.35                                        # of 14 closing photos, the 12 with a body held 0.62 or more, the two floating heads 0.09 or less
 LEAST_ROOM_SHARE = 0.25                                        # a photo that ends sooner than this share of the face's height under it shows no body
-SERVER_WAY_OUT = ("the program's own small model loses dark clothes on a dark background, so first name a model server that serves a "
-                  "background remover (`PB_PROVIDERS__BACKGROUND_REMOVAL__URL=<its address>/v1`) for this check and for the build; "
-                  "when the body is still missing, ")
+LEAST_HEAD_SHARE = 0.3                                         # of 75 photos, the 74 with a head held 0.53 or more of the face's box, the headless one 0.01
+SERVER_WAY_OUT = ("the program's own small model loses what has nearly the background's colour (dark clothes on a dark stage, a white head "
+                  "before a pale wall), so first name a model server that serves a background remover "
+                  "(`PB_PROVIDERS__BACKGROUND_REMOVAL__URL=<its address>/v1`) for this check and for the build; when the part is still missing, ")
 HOLE_RING_PX = 6                                             # the person's colour round a hole is read this many pixels wide
 PLAIN_BACKGROUND_SHARE, PLAIN_BACKGROUND_SPREAD = 0.9, 30.0  # a background is plain when this share of it lies this near its own colour (0 to 441)
 OTHER_COLOUR_DISTANCE = 120.0                                # so far from a plain background's colour, a pixel is no shade of it
@@ -188,6 +189,20 @@ def add_person_cutout(template: str,
     return data_without_cutout if cutout_file is None else {**data_without_cutout, "cutout": {"src": str(cutout_file)}}
 
 
+def _calculate_head_share(cutout: Path,
+                          face: dict) -> float | None:
+    """Give me how much of the face's box the cut-out holds, from 0 to 1; None when the box holds no pixel of the photo."""
+
+    with Image.open(cutout) as cutout_image:
+        is_person_array = np.asarray(cutout_image.getchannel("A")) > SUBJECT_ALPHA
+    height, width = is_person_array.shape
+    top, bottom = round(face["y"] * height), round((face["y"] + face["h"]) * height)
+    left, right = round(face["x"] * width), round((face["x"] + face["w"]) * width)
+    head_array = is_person_array[top:bottom, left:right]
+
+    return float(head_array.mean()) if head_array.size else None
+
+
 def _calculate_body_share(cutout: Path,
                           face: dict) -> float | None:
     """Give me how much of the place right under the face, as wide and as high as the face, the cut-out holds, from 0 to 1; None when the photo
@@ -206,9 +221,10 @@ def _calculate_body_share(cutout: Path,
     return float(body_array.mean())
 
 
-def list_floating_head_refusals(scene_list: list[dict],
+def list_broken_cutout_refusals(scene_list: list[dict],
                                 media_dir: Path) -> list[str]:
-    """Give me every scene whose person is cut out of the photo in `media_dir` as a head with no body under it, one sentence each."""
+    """Give me every scene whose person is cut out of the photo in `media_dir` without the head, or as a head with no body under it, one
+    sentence each."""
 
     way_out = "" if image_cutout_service.is_server_named() else SERVER_WAY_OUT
     refusal_list = []
@@ -222,7 +238,16 @@ def list_floating_head_refusals(scene_list: list[dict],
         if not photo.is_file():
             continue                                          # the check that names missing files refuses it
         cutout = _find_person_cutout(photo=photo)
-        body_share = None if cutout is None else _calculate_body_share(cutout=cutout, face=face)
+        if cutout is None:
+            continue                                          # nobody was cut out: the page stays flat and says so
+        head_share = _calculate_head_share(cutout=cutout, face=face)
+        if head_share is not None and head_share < LEAST_HEAD_SHARE:
+            refusal_list.append(f"the scene {scene.get('id')!r}: the head is missing in what is cut out of {name!r}, so a body with no head would "
+                                f"come forward (the cut-out {cutout} holds {head_share:.0%} of the face's box, and needs "
+                                f"{LEAST_HEAD_SHARE:.0%}): look whether `face` lies on the head; when it does, {way_out}choose a photo whose head "
+                                f"stands out from the background")
+            continue
+        body_share = _calculate_body_share(cutout=cutout, face=face)
         if body_share is not None and body_share < LEAST_BODY_SHARE:
             refusal_list.append(f"the scene {scene.get('id')!r}: only the head is cut out of {name!r}, so it would float over the photo "
                                 f"with no body (the cut-out {cutout} holds {body_share:.0%} of the place under the face, and needs "

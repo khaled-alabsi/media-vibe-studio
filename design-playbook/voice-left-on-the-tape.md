@@ -3,7 +3,7 @@
 A recording room on the evening before a singer's last song and on the morning after it. The headphones that hung at the microphone lie on
 the stool, and the tape has moved from the left reel to the right.
 
-This design is a draft: two still pictures exist, and no video.
+This design is accepted on two still pictures. No video in it exists yet.
 
 ## Videos in this design
 

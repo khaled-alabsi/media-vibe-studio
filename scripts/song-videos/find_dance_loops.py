@@ -4,7 +4,8 @@ Usage: .venv/bin/python scripts/song-videos/find_dance_loops.py <folder> <clip i
 It reads <folder>/<id>.mp4 and the masks cut_out_dancer.sh made in <folder>/<id>-masks, and prints for each clip:
   foot      the share of the picture's height below the shoes, for the scene's `foot`
   tall      the share of the picture's height the upright dancer fills: clips of different sizes are made equal by it.
-            Both stand behind each loop too: where they differ from the clip's own, the dancer came nearer or went away, and the move needs its own `high` and `foot`
+            Both stand behind each loop too: where they differ from the clip's own, the dancer came nearer or went away: the stage sets the shoes on the floor by
+            itself (`feet` in the packed record), and a move in which `tall` differs needs its own `high`
   cut       the seconds in which the picture's edge cuts the dancer off; the stage lets a hand or a shoe fade out there, so a loop may hold a few
   loop      from second to second, and the jump at its seam: 0% is the same pose, 100% as far away as any other pose of the clip. In a fast dance 40% passes
             unseen; at 60% and more the legs or the head jump (looked at on three seams of a running dance)
@@ -25,6 +26,7 @@ EDGE_SHARE = 0.012       # of the picture's height must touch its left or right 
 SAME_LOOP_FRAMES = 4     # two loops whose ends lie this close are one loop
 REST_SHARE = 0.75        # of the clip's usual movement: a frame that moves less is a rest
 OTHER_POSE_FRAMES = 12   # frames so far apart, half a second, show another pose
+FEET_SECONDS = 0.5       # between two measurements of the shoes' height; the same in the visualizer's dancing-dancer.js
 
 
 class LoopRecord(NamedTuple):
@@ -126,6 +128,16 @@ def measure_foot(mask_array: np.ndarray) -> float:
     lowest_list = [int(np.flatnonzero((mask > 0.5).any(axis=1))[-1]) + 1 for mask in mask_array if (mask > 0.5).any()]
 
     return 1 - float(np.percentile(lowest_list, 75)) / height
+
+
+def measure_feet(mask_array: np.ndarray, fps: float) -> list[float]:
+    """Give me the share of the picture's height below the shoes at every `FEET_SECONDS` of the clip, since a dancer who steps to the camera stands lower in it."""
+
+    # the second round each moment is measured together, so that a hop stays a hop
+    reach = round(FEET_SECONDS * fps)
+    middle_list = [round(number * FEET_SECONDS * fps) for number in range(int((len(mask_array) - 1) / fps / FEET_SECONDS) + 1)]
+
+    return [measure_foot(mask_array=mask_array[max(0, middle - reach):middle + reach + 1]) for middle in middle_list]
 
 
 def measure_height(mask_array: np.ndarray) -> float:

@@ -1,7 +1,7 @@
 // The TikTok post is filled in whole and sent once. A stand-in page plays TikTok Studio, so nothing is ever posted.
 
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -168,6 +168,24 @@ test("a planned post whose list page never goes quiet still ends as planned defe
   assert.equal(page.url(), "https://www.tiktok.com/tiktokstudio/content", "the post went through to the list");
 });
 
+test("the line TikTok answers the press with stands on a picture of its own defect", async () => {
+  // Defect: TikTok refused a planned post twice, and the only picture was taken two minutes later, when its reason was gone.
+  // Now the page is photographed right after the press.
+  const page = await openPage(`<!doctype html><meta charset="utf-8"><p id="refusal" style="display:none">Zu viele geplante Beiträge</p>
+    <button onclick="refusal.style.display='block';setTimeout(()=>{refusal.style.display='none';
+      history.pushState({},'','/tiktokstudio/content')},4000)">Planen</button><a>(GMT+1)</a>`);
+  const pressPicture = path.join(folder, "after-press.png");
+  const takePicture = page.screenshot.bind(page);
+  let isReasonShown = false;
+  page.screenshot = async (options) => {
+    isReasonShown = await page.locator("#refusal").isVisible();
+    return takePicture(options);
+  };
+  await publish(page, { isScheduled: true, pressPicture });
+  assert.ok(isReasonShown, "the picture is taken while the reason is on the page");
+  assert.ok(existsSync(pressPicture), "the picture is saved");
+});
+
 test("a planned post missing from the list's first page is found on the next look defect", async () => {
   // Defect: the command said "planned" while its picture of the list lacked the new post, so nobody knew whether TikTok had
   // it. Fix: the list is loaded again until it shows the caption's first words, and the command says whether it did.
@@ -195,6 +213,18 @@ test("a minute TikTok's list does not hold is refused before the post", async ()
                                               publishTime: new Date(2026, 11, 15, 22, 3) }),
                        (error) => error instanceof TikTokPostError && error.message.includes("5 minutes"));
   assert.equal(await page.evaluate(() => window.sent), undefined);
+});
+
+test("a time more than 30 days ahead is refused before the film goes up defect", async () => {
+  // Defect: a try for a day TikTok does not take yet said "everything is filled in", while the page showed TikTok's refusal in red.
+  // Fix: a time past TikTok's limit is refused at once, with the time from which it can be planned.
+  const page = await openPage(SCHEDULE_PAGE);
+  const publishTime = new Date();
+  publishTime.setDate(publishTime.getDate() + 31);
+  publishTime.setMinutes(0, 0, 0);
+  await assert.rejects(fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false, publishTime }),
+                       (error) => error instanceof TikTokPostError && error.message.includes("30 days ahead"));
+  assert.equal(await page.locator("#state").innerText(), "");
 });
 
 test("the AI label is switched on when asked for", async () => {

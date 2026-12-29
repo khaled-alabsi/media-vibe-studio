@@ -70,11 +70,23 @@ def test_a_cut_out_dancer_keeps_no_grey_of_the_studio_at_the_edge():
 def test_the_record_says_how_tall_the_dancer_stands_and_a_near_view_says_nothing():
     whole = np.zeros((400, 200), dtype=np.uint8)
     whole[80:360, 80:120] = 255
-    harness.check("280 of 400 rows, and 40 below the shoes", pack_moving_scenes.measure_dancer(mask_list=[whole] * 4) == {"tall": 0.7, "foot": 0.1},
-                  str(pack_moving_scenes.measure_dancer(mask_list=[whole] * 4)))
+    measured = pack_moving_scenes.measure_dancer(mask_list=[whole] * 4, fps=24)
+    harness.check("280 of 400 rows, and 40 below the shoes", measured == {"tall": 0.7, "foot": 0.1, "feet": [0.1]}, str(measured))
     near = np.zeros((400, 200), dtype=np.uint8)
     near[40:, 60:140] = 255
-    harness.check("a clip that ends at the shins has no shoes to measure", pack_moving_scenes.measure_dancer(mask_list=[near] * 4) == {})
+    harness.check("a clip that ends at the shins has no shoes to measure", pack_moving_scenes.measure_dancer(mask_list=[near] * 4, fps=24) == {})
+
+
+def test_a_dancer_who_steps_to_the_camera_keeps_her_shoes_on_the_floor_defect():
+    # Defect: at the end of a 15 s dance her boots were sunk in the sand up to the ankles, since one height of the shoes stood for the whole clip.
+    # Fix: the height is measured at every half second of the clip, and a hop inside it does not lift the floor.
+    mask_list = []
+    for last_row, count in ((360, 22), (330, 4), (360, 22), (380, 48)):      # she stands, hops, stands, and stands nearer to the camera
+        mask = np.zeros((400, 200), dtype=np.uint8)
+        mask[last_row - 280:last_row, 80:120] = 255
+        mask_list += [mask] * count
+    feet = pack_moving_scenes.measure_dancer(mask_list=mask_list, fps=24)["feet"]
+    harness.check("40 rows below her shoes at first, in the hop too, and 20 once she is nearer", feet == [0.1] * 4 + [0.05] * 4, str(feet))
 
 
 def test_a_kept_part_of_a_clip_takes_the_masks_of_its_own_frames():

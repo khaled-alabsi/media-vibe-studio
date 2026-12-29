@@ -16,7 +16,8 @@ the model left a patch with a hard edge; whoever runs before it keeps their own 
 `hold_colours` (true) gives every frame the colours of the first one, for a clip whose camera stands still and whose colours drift: an orange shirt that turns red.
 `cut_out` (true) makes everything but the person see-through, by the masks in the folder `<id>-masks` beside the clip: one picture for each frame of the whole
 clip, 0000.png the first one, white where the person is. A dancer then stands on a stage the visualizer draws, which reads from the clip's record how tall the
-dancer stands in the picture (`tall`) and how much of it lies below the shoes (`foot`), so that clips of different sizes show the same person.
+dancer stands in the picture (`tall`) and how much of it lies below the shoes (`foot`, and `feet` at every half second), so that clips of different sizes show
+the same person and the shoes stay on the floor. With --measure only these values are written again, for clips packed before.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
   kit/<effect>-scenes.js               the number of frames, their speed and size, and how they lie in the sheets
@@ -263,7 +264,8 @@ def hold_colours(frame_list: list[np.ndarray]) -> list[np.ndarray]:
     return held_list
 
 
-def measure_dancer(mask_list: list[np.ndarray]) -> dict:
+def measure_dancer(mask_list: list[np.ndarray],
+                   fps: float) -> dict:
     """Give me how tall the dancer stands in the picture and how much of it lies below the shoes, or nothing for a near view that ends above the shoes."""
 
     is_dancer_array = np.stack(mask_list) > 127
@@ -272,7 +274,8 @@ def measure_dancer(mask_list: list[np.ndarray]) -> dict:
         return {}
 
     return {"tall": round(find_dance_loops.measure_height(mask_array=is_dancer_array), 3),
-            "foot": round(find_dance_loops.measure_foot(mask_array=is_dancer_array), 3)}
+            "foot": round(find_dance_loops.measure_foot(mask_array=is_dancer_array), 3),
+            "feet": [round(foot, 3) for foot in find_dance_loops.measure_feet(mask_array=is_dancer_array, fps=fps)]}
 
 
 def _write_sheets(effect: str,
@@ -304,7 +307,7 @@ def _write_sheets(effect: str,
         first =round(scene["keep"][0] * fps) if scene.get("keep") else 0
         mask_list = read_masks(mask_folder=folder / f"{scene['id']}-masks", first=first, count=len(frame_list))
         frame_list = [cut_out_person(frame=frame, mask=mask) for frame, mask in zip(frame_list, mask_list)]
-        dancer = measure_dancer(mask_list=mask_list)
+        dancer = measure_dancer(mask_list=mask_list, fps=fps)
     columns, rows = LARGEST_SHEET // width, LARGEST_SHEET // height
     sheets = -(-len(frame_list) // (columns * rows))
     for number in range(sheets):
@@ -325,6 +328,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("list_path", type=Path)
     parser.add_argument("ids", nargs="*")
+    parser.add_argument("--measure", action="store_true", help="only measure the packed dancers again, and leave the sheets as they are")
     arguments = parser.parse_args()
     picture_list = json.loads(arguments.list_path.read_text(encoding="utf-8"))
     folder, effect = Path(picture_list["ref_dir"]), picture_list["pack"]["effect"]
@@ -333,7 +337,14 @@ def main() -> None:
     scene_dict = json.loads(table_path.read_text(encoding="utf-8").split("SCENE_DICT = ")[1].rstrip(";\n")) if table_path.exists() else {}
     for scene in picture_list["scenes"]:
         is_asked = not arguments.ids or scene["id"] in arguments.ids
-        if is_asked and (folder / f"{scene['id']}.mp4").exists():
+        if is_asked and arguments.measure:
+            if scene.get("cut_out") and scene["id"] in scene_dict:
+                packed = scene_dict[scene["id"]]
+                first = round(scene["keep"][0] * packed["fps"]) if scene.get("keep") else 0
+                mask_list = read_masks(mask_folder=folder / f"{scene['id']}-masks", first=first, count=packed["frames"])
+                packed.update(measure_dancer(mask_list=mask_list, fps=packed["fps"]))
+                print(f"measured {scene['id']}", flush=True)
+        elif is_asked and (folder / f"{scene['id']}.mp4").exists():
             scene_dict[scene["id"]] = _write_sheets(effect=effect, scene=scene, folder=folder)
 
     lines = ",\n".join(f'  "{scene_id}": {json.dumps(scene)}' for scene_id, scene in scene_dict.items())

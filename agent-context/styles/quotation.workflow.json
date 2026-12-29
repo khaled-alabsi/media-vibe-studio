@@ -10,7 +10,7 @@
     "script": ["chosen-quotation"]
   },
   "settings": {
-    "design": {"quote_shows_speaker_face": true, "tools_left_out": ["set_take"], "video_designs": ["cinema", "red-thread", "book", "playing-cards", "gramophone", "board-game", "medals", "speaking-hands",
+    "design": {"quote_shows_speaker_face": true, "person_introduced": true, "tools_left_out": ["set_take"], "video_designs": ["cinema", "red-thread", "book", "playing-cards", "gramophone", "board-game", "medals", "speaking-hands",
                                                                                                           "motorcycle-in-pieces", "words-in-the-air", "clothes-rail", "music-box", "empty-light", "flying-letter", "lamplight", "mushroom-stone", "braille-note", "hidden-globe"]}
   }
 }
