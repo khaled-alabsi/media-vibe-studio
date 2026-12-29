@@ -102,8 +102,9 @@ point 4.
    to the far end of the picture. No edge, grass, wall or line lies across that way. Write it into the words of the picture and of its
    scene. When the model still draws a way that ends, cut the person out, lay them over the empty place with its straight lanes, one person
    in the middle of each lane, and give that picture as `ref`.
-   Show somebody who goes up stairs or a slope from behind or from the side. Seen from the front, the models build the stairs up behind the
-   person, who then comes down. A quick test: when you see the front sides of the steps behind the person, the person faces downward.
+   Show somebody who goes up stairs or a slope from behind or from the side. From the front the models like to build the stairs up behind the
+   person, who then comes down: write there that the camera hangs high above and looks down, that the steps behind the person lie lower and
+   lower, and that the walls and lamps sink with them. When you see the front sides of the steps behind the person, draw the picture again.
 5. Look at every picture at full size: the same person, two arms, two legs, five fingers on each hand, nothing that passes through the body,
    no letters, no stranger in the background. Follow the way of each runner with the eye: where would the next twenty steps lead? Compare
    each exercise with how a coach shows it, at its lowest and its highest point.
