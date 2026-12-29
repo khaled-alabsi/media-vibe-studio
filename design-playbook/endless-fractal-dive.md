@@ -28,6 +28,7 @@ them has. The last column names the scene in `mvs-sp`, `song_visualizer/scenes/<
 | Two Faces | a skin of diamonds that turn over one by one, enamel between gold wires on one side and glowing thorns on the other | `turncoat` |
 | Every Shell a Sea | a shell that winds inwards, its wall grown over with shells | `shellsea` |
 | Third Eye Radio | a dark shell whose skin is a living labyrinth, signals of light run in its channels, and eyes with slit pupils open in it | `signalmaze` |
+| Nobody Behind the Eyes | six black worlds of soot full of eyes with empty lit rooms behind them; one flies through the pupil of a great eye from each into the next | `hollowgaze` |
 
 ### Stone, bone and ice
 
