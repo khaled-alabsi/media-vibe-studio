@@ -69,6 +69,8 @@ h1, h2, h3, p { margin: 0; }
   .action-bar .mantine-Button-root { font-size: 1rem; }
   .build-bar .mantine-Button-section { display: none; }    /* both buttons' words fit beside each other down to 320 px */
 }
+@media (max-width: 374px) { .action-bar .mantine-Button-section { display: none; } }
+.mantine-Drawer-title, .mantine-Modal-title { font-size: 1.15rem; font-weight: 650; }
 
 /* songs and videos */
 .card-list { display: grid; gap: 12px; }

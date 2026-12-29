@@ -356,13 +356,36 @@ def test_the_loops_of_the_effects_are_drawn_once_and_shown_with_them(page: _Page
     song_path.write_bytes(b"SOUND")
     data_dir = page.studio.store.data_dir
     assert song_studio_server.make_loops(data_dir=data_dir, song_path=song_path) == 2
-    page.studio.jobs.run_round()
-    page.provider.state_dict = {job_id: {"id": job_id, "status": "completed"} for job_id in page.provider.state_dict}
-    page.studio.jobs.run_round()
+    for number in (1, 2):
+        page.studio.jobs.run_round()
+        page.provider.state_dict[f"video_{number}"] = {"id": f"video_{number}", "status": "completed"}
+        page.studio.jobs.run_round()
     assert {effect["id"]: effect["loopId"] for effect in page.get("/api/library")["effects"]} == {"ferroskin": "loop-ferroskin", "geodes": "loop-geodes"}
     assert page.ask("GET", "/api/videos/loop-geodes/file")[1] == SONG_SOUND
     assert page.get("/api/work") | {"now": 0} == {"songs": [], "videos": [], "now": 0}
     assert song_studio_server.make_loops(data_dir=data_dir, song_path=song_path) == 0
+
+
+def test_the_loops_never_stand_before_a_persons_own_video_defect(page: _Page, tmp_path: Path):
+    # Defect: the loops of all 44 effects were handed to the provider at once, so a video built meanwhile waited behind every one of them.
+    # Fix: one loop is handed over at a time, and none while something of the person's own is open.
+    song = page.make_finished_song()
+    song_path = tmp_path / "song.flac"
+    song_path.write_bytes(b"SOUND")
+    song_studio_server.make_loops(data_dir=page.studio.store.data_dir, song_path=song_path)
+    page.studio.jobs.run_round()
+    page.studio.jobs.run_round()
+    assert len(page.provider.video_list) == 1
+    template = page.get("/api/library")["videoTemplates"][0]
+    page.send("POST", "/api/videos", {"songId": song["id"], "template": template, "shapes": ["wide"]})
+    page.provider.state_dict["video_1"] = {"id": "video_1", "status": "completed"}
+    page.studio.jobs.run_round()
+    page.studio.jobs.run_round()
+    assert [sent["size"] for sent in page.provider.video_list] == ["540x960", "1920x1080"]
+    page.provider.state_dict["video_2"] = {"id": "video_2", "status": "completed"}
+    page.studio.jobs.run_round()
+    page.studio.jobs.run_round()
+    assert len(page.provider.video_list) == 3
 
 
 def test_a_draft_comes_back(page: _Page):

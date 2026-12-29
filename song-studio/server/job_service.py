@@ -163,22 +163,25 @@ class JobService:
     def run_round(self) -> int:
         """Bring every open item one step on and give me how many are still open."""
 
-        open_count = 0
-        for kind in (studio_store.SONGS, studio_store.VIDEOS):
-            for item in reversed(self.store.list_items(kind=kind)):                      # the oldest first
-                if item.get("status") not in (WAITING, WORKING):
-                    continue
-                open_count += 1
-                try:
-                    (self._start if item["status"] == WAITING else self._follow)(kind=kind, item=item)
-                except ProviderAwayError:
-                    self._send_wake()
-                    words = STARTING_WORDS if self.wake is not None and item["status"] == WAITING else AWAY_WORDS
-                    self._change(kind, item, reason=words)
-                except SongStudioError as refused:
-                    self._change(kind, item, status=FAILED, reason=str(refused), endedAt=time.time())
+        open_list = [(kind, item) for kind in (studio_store.SONGS, studio_store.VIDEOS) for item in reversed(self.store.list_items(kind=kind))
+                     if item.get("status") in (WAITING, WORKING)]                       # the oldest first
+        # an effect's loop is handed over alone, and only while nothing of the person's own is open
+        is_loop_held = any(not item.get("previewOf") or item["status"] == WORKING for _, item in open_list)
+        for kind, item in open_list:
+            is_loop_start = bool(item.get("previewOf")) and item["status"] == WAITING
+            if is_loop_start and is_loop_held:
+                continue
+            is_loop_held = is_loop_held or is_loop_start
+            try:
+                (self._start if item["status"] == WAITING else self._follow)(kind=kind, item=item)
+            except ProviderAwayError:
+                self._send_wake()
+                words = STARTING_WORDS if self.wake is not None and item["status"] == WAITING else AWAY_WORDS
+                self._change(kind, item, reason=words)
+            except SongStudioError as refused:
+                self._change(kind, item, status=FAILED, reason=str(refused), endedAt=time.time())
 
-        return open_count
+        return len(open_list)
 
     def run_forever(self) -> None:
         while True:

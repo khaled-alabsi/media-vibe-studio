@@ -170,7 +170,7 @@ export function SongScreen() {
   const isWide = useIsWide();
   const [view, setView] = useState("make");
   const groupList = useMemo(() => [
-    {title: "Music styles", items: library.styles.map((style) => ({id: style.id, name: style.name, hint: style.layers[0]?.text}))},
+    {title: "Music styles", items: library.styles.map((style) => ({id: style.id, name: style.name, hint: (style.layers.find((layer) => layer.id === "genre") ?? style.layers[0])?.text}))},
     {title: "Song templates", items: library.songTemplates.map((template) => ({id: template.id, name: template.name, hint: template.styleName}))},
   ].filter((group) => group.items.length), [library]);
   const style = library.styles.find((entry) => entry.id === place.sourceId);
