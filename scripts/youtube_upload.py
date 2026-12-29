@@ -543,23 +543,37 @@ def _list_uploads(youtube: Resource) -> list[dict]:
 def find_own_list(channel: str,
                   channel_file: Path = CHANNEL_LIST_FILE,
                   private_folder: Path = Path(__file__).resolve().parent.parent / "internal") -> Path | None:
-    """The file that holds every video of the channel with its link (`videos_only_here`); None for a channel that keeps none."""
+    """The file that holds every video of the channel with its link (`videos_only_here`), or every song it has by name
+    (`song_list`); None for a channel that keeps neither."""
 
-    list_name = json.loads(channel_file.read_text(encoding="utf-8"))[channel].get("videos_only_here")
+    channel_dict = json.loads(channel_file.read_text(encoding="utf-8"))[channel]
+    list_name = channel_dict.get("videos_only_here") or channel_dict.get("song_list")
     if not list_name or not (private_folder / list_name).is_file():
         return None
 
     return private_folder / list_name
 
 
+UMLAUT_TABLE = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})   # as the song files are called
+
+
 def _require_song_new_in_list(own_list: Path,
                               song_name: str,
                               is_tall: bool) -> None:
-    """Refuse a song's video whose row in the channel's own list has a link, or that has no row there."""
+    """Refuse a song's video whose row in the channel's own list has a link, or that has no row there. A list of names,
+    "<song as its file is called>|<long or short>", holds every song of the channel: it refuses the ones it names."""
 
     shape = "short" if is_tall else "long"
+    whole_list = json.loads(own_list.read_text(encoding="utf-8"))
+    if whole_list and isinstance(whole_list[0], str):
+        spoken_name = re.sub(r"['.]", "", song_name.translate(UMLAUT_TABLE))     # a file name has neither an apostrophe nor a full stop
+        song_key = f"{re.sub(r'[^a-z0-9]+', '-', spoken_name).strip('-')}|{shape}"
+        if song_key in whole_list:
+            raise SystemExit(f"refused: the channel already has this song: {own_list.name} names {song_key}")
+        print(f"YouTube's allowance for reading the channel is used up; {own_list.name} says this song is not there yet")
+        return
     row_list = [row
-                for row in json.loads(own_list.read_text(encoding="utf-8"))
+                for row in whole_list
                 if row["song"].lower() == song_name and row["shape"] == shape]
     if not row_list:
         raise SystemExit(f"refused: YouTube's allowance for reading the channel is used up, and {own_list.name} has no {shape} video "

@@ -4,6 +4,7 @@
     "language": null,
     "styles": null,
     "end_logo": null,
+    "song_list": "works/upload-schedule/songs-on-media-vibe-studios.json",
     "shorts_playlists": {
       "what-if-fight": "What if shorts",
       "who-is-actor": "Actor shorts",

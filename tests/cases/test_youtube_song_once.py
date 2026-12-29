@@ -79,12 +79,15 @@ def _load_module() -> ModuleType:
     return module
 
 
+LINKED_ROW_LIST = [{"song": "Scream", "shape": "long", "video_id": "first"},
+                   {"song": "Scream", "shape": "short", "video_id": None}]
+
+
 def _read_refusal_from_list(title: str,
-                            size: tuple[int, int] = WIDE_SIZE) -> str:
+                            size: tuple[int, int] = WIDE_SIZE,
+                            row_list: list[dict] | list[str] = LINKED_ROW_LIST) -> str:
     """The refusal when only the channel's own list can say what is there; "" when the song is taken."""
 
-    row_list = [{"song": "Scream", "shape": "long", "video_id": "first"},
-                {"song": "Scream", "shape": "short", "video_id": None}]
     with tempfile.TemporaryDirectory() as folder:
         own_list = Path(folder) / "uploads.json"
         own_list.write_text(json.dumps(row_list), encoding="utf-8")
@@ -127,6 +130,16 @@ def test_the_channels_own_list_decides_when_youtubes_reading_allowance_is_used_u
     harness.check("a song with no link in the list is taken", _read_refusal_from_list(title="Scream - PJ ABSI", size=TALL_SIZE) == "")
     harness.check("a song with a link is refused by it", "watch?v=first" in _read_refusal_from_list(title="Scream - PJ ABSI (8K)"))
     harness.check("a song the list does not know is refused", "nothing says whether" in _read_refusal_from_list(title="Dead or Free - PJ ABSI"))
+
+
+def test_a_list_of_the_songs_a_channel_has_decides_too_defect():
+    # Defect: a channel that keeps only the names of its songs took none of them once YouTube's reading allowance was used up.
+    # Fix: such a list, "<song>|<long or short>" for each video, is read then; it names every song the channel has.
+    name_list = ["four-am-animal|short", "ueber-den-zaun|long"]
+    harness.check("a song the list does not name is taken", _read_refusal_from_list(title="Scream - PJ ABSI", row_list=name_list) == "")
+    harness.check("the long video of a Short it names is taken", _read_refusal_from_list(title="Four A.M. Animal - PJ ABSI", row_list=name_list) == "")
+    harness.check("a Short it names is refused", "already has this song" in _read_refusal_from_list(title="Four A.M. Animal - PJ ABSI", size=TALL_SIZE, row_list=name_list))
+    harness.check("a German title it names is refused", "already has this song" in _read_refusal_from_list(title="Über den Zaun - PJ ABSI (8K)", row_list=name_list))
 
 
 def test_every_other_song_video_is_taken():
