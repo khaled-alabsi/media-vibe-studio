@@ -93,13 +93,26 @@ function strew(pen, size, count, colour, grain = 1) {
 
 // Draws a soft layer: the shapes go onto a sheet of their own, which is blurred once. A blur on every shape costs the graphics
 // card so much that the browser can no longer capture the picture.
+const layerBySize = new Map();                  // one sheet for each size, wiped and used again
 function softened(pen, size, radius, draw) {
-  const layer = makeCanvas(size, size);
-  draw(layer.getContext("2d"));
+  if (!layerBySize.has(size)) {
+    layerBySize.set(size, penOf(makeCanvas(size, size)));
+  }
+  const sheet = layerBySize.get(size);
+  sheet.clearRect(0, 0, size, size);
+  sheet.save();
+  draw(sheet);
+  sheet.restore();
   pen.save();
   pen.filter = `blur(${radius}px)`;
-  pen.drawImage(layer, 0, 0);
+  pen.drawImage(sheet.canvas, 0, 0);
   pen.restore();
+}
+
+// A canvas painted in the computer's own memory. Painted on the graphics card, these large layers took so much of it that the
+// browser lost its 3D picture in the middle of a video.
+function penOf(canvas) {
+  return canvas.getContext("2d", {willReadFrequently: true});
 }
 
 // Soft stains: where hands, damp and time have darkened a thing.
@@ -117,7 +130,7 @@ function blotch(pen, size, count, colour, largest) {
 // A sheet of dust lying on a flat thing: a dull film gathered in patches, with fine grains and a few hairs in it. `pixels` is the
 // sheet's side, large enough that a grain stays a grain on the screen.
 function buildDust(wide, deep, count, z, pixels) {
-  const canvas = makeCanvas(pixels, pixels), pen = canvas.getContext("2d");
+  const canvas = makeCanvas(pixels, pixels), pen = penOf(canvas);
   blotch(pen, pixels, 90, "rgba(176,160,134,0.11)", pixels / 9);
   strew(pen, pixels, count, "rgba(196,180,150,0.42)");
   const dust = new THREE.Mesh(new THREE.PlaneGeometry(wide, deep), new THREE.MeshBasicMaterial({map: toTexture(canvas, true), transparent: true, depthWrite: false}));
@@ -128,7 +141,7 @@ function buildDust(wide, deep, count, z, pixels) {
 
 // Walnut with its figure: long streaks of darker and lighter wood, finer than the table's, so the box reads as another piece of wood.
 function paintWalnut() {
-  const canvas = makeCanvas(1024, 1024), pen = canvas.getContext("2d");
+  const canvas = makeCanvas(1024, 1024), pen = penOf(canvas);
   pen.fillStyle = "#6a3b1f";
   pen.fillRect(0, 0, 1024, 1024);
   pen.filter = "blur(18px)";                                                        // the clouds of the figure under the grain
@@ -214,7 +227,7 @@ function buildBox() {
 
 // The record's face with its grooves (a second picture says how high they stand) and its label.
 function paintRecord({singer, titleLines, year}) {
-  const middle = RECORD_PIXELS / 2, face = makeCanvas(RECORD_PIXELS, RECORD_PIXELS), pen = face.getContext("2d"), bump = makeCanvas(RECORD_PIXELS, RECORD_PIXELS), relief = bump.getContext("2d");
+  const middle = RECORD_PIXELS / 2, face = makeCanvas(RECORD_PIXELS, RECORD_PIXELS), pen = penOf(face), bump = makeCanvas(RECORD_PIXELS, RECORD_PIXELS), relief = penOf(bump);
   pen.fillStyle = "#121110";
   pen.fillRect(0, 0, RECORD_PIXELS, RECORD_PIXELS);
   relief.fillStyle = "#808080";
@@ -251,7 +264,7 @@ function paintRecord({singer, titleLines, year}) {
   scratch(pen, RECORD_PIXELS, 900, "rgba(240,220,180,0.4)", 2);
   pen.restore();
   scratch(pen, RECORD_PIXELS, 520, "rgba(200,192,180,0.32)", 3.4);
-  strew(pen, RECORD_PIXELS, 2600, "rgba(214,206,190,0.6)", 2.2);
+  strew(pen, RECORD_PIXELS, 1500, "rgba(164,152,132,0.34)", 1.6);                  // faint: bright specks read as stars on a still record
   pen.lineWidth = 2.6;                                                              // a few long scratches right across the grooves
   pen.strokeStyle = "rgba(214,208,196,0.4)";
   for (let k = 0; k < 7; k += 1) {
@@ -344,7 +357,7 @@ function buildSheen() {
 
 // Old brass has tarnished: brown and greenish clouds, dark spots and the scratches of every cleaning.
 function paintTarnish() {
-  const canvas = makeCanvas(1024, 1024), pen = canvas.getContext("2d");
+  const canvas = makeCanvas(1024, 1024), pen = penOf(canvas);
   pen.fillStyle = "#fff8ea";
   pen.fillRect(0, 0, 1024, 1024);
   blotch(pen, 1024, 260, "rgba(112,72,34,0.34)", 90);
@@ -361,7 +374,7 @@ function paintTarnish() {
 
 // Old brass is polished unevenly: where the cloth went it is bright, elsewhere dull.
 function paintPolish() {
-  const canvas = makeCanvas(512, 512), pen = canvas.getContext("2d");
+  const canvas = makeCanvas(512, 512), pen = penOf(canvas);
   pen.fillStyle = "#b0b0b0";
   pen.fillRect(0, 0, 512, 512);
   pen.filter = "blur(10px)";
