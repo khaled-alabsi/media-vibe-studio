@@ -48,6 +48,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | something was hidden for somebody | `hidden_globe` with `start` `closet`: `open` at that word |
 | what it was | `hidden_globe` with `start` `closet`: `near` at that word |
 | who is gone, name by name | `hidden_globe` with `start` `flags`: one `next` at each name |
+| the ones who are gone, spoken of together | `hidden_globe` with `start` `flags`: `near` after the last `next` |
 
 - Leave the last picture on screen for at least one second after the last word of its scene.
 - The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the concept says.
