@@ -3,6 +3,7 @@ long: the scenes' plans say when each picture, word and move starts, and the voi
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from models import output_contract
@@ -15,6 +16,7 @@ START_ANIMATION_FIELD ="from_animation"                     # the animation at w
 LONGEST_SAME_PICTURE_SECONDS = 10.0                          # constitution rule 18: words laid over a picture do not change the picture
 SHOTS_TOOL = "footage_mix"                                   # its picture changes only at a `show`
 CARD_TOOL = "text_card"                                      # a face on a quote card stays for the whole scene
+CAPTION_ACTIONS = ("text", "caption")                        # the events that lay words on a picture
 
 
 def _list_start_animations(scene_data: object) -> list[int]:
@@ -75,6 +77,32 @@ def _list_picture_stretches(scene_spec: dict,
     return [(start, end) for (start, kind), end in zip(shown_list, end_list) if kind == "photo"]
 
 
+def _list_repeating_captions(scene_spec: dict,
+                             animation_dict: dict[int, dict]) -> list[str]:
+    """Give me each caption or label that only says again words of the sentence it comes in with. A name or a place alone
+    ("Marie Goetze", "Berlin") may repeat: only a phrase with a word written small counts."""
+
+    web_data = scene_spec.get("web_data") or {}
+    label_dict = {item["id"]: item.get("text") for item in web_data.get("texts") or []}
+    label_dict.update({item["id"]: item.get("caption") for item in web_data.get("photos") or [] if item.get("caption")})
+    repeated_list = []
+    for planned in scene_spec.get("animations") or []:
+        spoken = animation_dict.get(planned["animation"])
+        if spoken is None:
+            continue
+        spoken_set = set(re.findall(r"\w+", spoken["text"].lower()))
+        for event in planned.get("events") or []:
+            if event.get("action") not in CAPTION_ACTIONS:
+                continue
+            for label in [label_dict.get(target) for target in event.get("targets") or []]:
+                word_list = re.findall(r"\w+", label or "")
+                if (len(word_list) > 1 and any(word.islower() for word in word_list)
+                        and all(word.lower() in spoken_set for word in word_list)):
+                    repeated_list.append(label)
+
+    return repeated_list
+
+
 def find_unchanged_stretches(timing: dict,
                              output_root: Path) -> list[str]:
     """Give me one console line for each stretch of more than 7 seconds in which no picture, word or move starts, with the words
@@ -89,6 +117,8 @@ def find_unchanged_stretches(timing: dict,
         if scene_spec.get("template") in ALWAYS_CHANGING_TOOLS:
             continue
         animation_dict = {animation["index"]: animation for animation in scene["animations"]}
+        for label in _list_repeating_captions(scene_spec=scene_spec, animation_dict=animation_dict):
+            note_list.append(f"  {scene['slug']}: caption repeats the words ({label!r}), caption only who, where or when")
         change_list = _list_change_seconds(scene_spec=scene_spec, animation_dict=animation_dict)
         for start, end in zip(change_list, [*change_list[1:], float(scene["duration"])]):
             if end - start <= LONGEST_UNCHANGED_SECONDS:

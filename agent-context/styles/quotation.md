@@ -281,6 +281,11 @@ then his words come in over it. ✅ His portrait at the sentence that names him,
 owner: "You stucked and not leaved this fucking sound box scene", and of a picture that stays 11 seconds: "It another
 type of stocking". The build names such a picture ("nothing new on screen"): never send a video with that line.
 
+Give a caption only to who, where or when that the picture does not show (the concept's "Scene plan"), in the `texts` of a
+`footage_mix` and the `caption` of a photo alike. ✅ "Heinrich Boetel" on his portrait, "Berlin" over the night train. ❌ "Only
+small parts", "No money to go", "Her own rent money": the voice is saying them. The build names such a caption ("caption repeats
+the words").
+
 ## Scriptwriter (replaces)
 
 - The video's first words are the chosen quotation itself, word for word, inside quotation marks, with

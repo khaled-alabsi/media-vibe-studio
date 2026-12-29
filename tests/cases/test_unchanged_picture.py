@@ -70,6 +70,22 @@ def test_one_picture_with_only_words_coming_in_is_named_defect():
                   _find_same_picture("footage_mix", footage, first + [{"action": "show", "targets": ["b"], "at": 0.5}] + labels) == [])
 
 
+def test_a_caption_that_says_the_spoken_words_again_is_named_defect():
+    # Defect: a Short laid "No money for coffee" over a bench while the voice said those words, one of 16 captions.
+    # Fix: a phrase that only repeats its sentence is named; a name or a place alone may repeat.
+    output_root = Path(tempfile.mkdtemp())
+    (output_root / "items").mkdir()
+    events = [{"action": "text", "targets": [key], "at": 0.1} for key in ("coffee", "name")]
+    scene_spec = {"template": "spotlight_photo", "animations": [{"animation": 1, "events": events}],
+                  "web_data": {"texts": [{"id": "coffee", "text": "No money for coffee"}, {"id": "name", "text": "Marie Goetze"}]}}
+    (output_root / "items" / f"{SLUG}.json").write_text(json.dumps(scene_spec), encoding="utf-8")
+    words = "With no money for coffee, Marie Goetze sat down."
+    timing = {"scenes": [{"slug": SLUG, "duration": 4.0, "animations": [{"index": 1, "start": 0.0, "end": 4.0, "text": words}]}]}
+    note_list = unchanged_picture_service.find_unchanged_stretches(timing=timing, output_root=output_root)
+    harness.check("the phrase is named and the person's name passes",
+                  len(note_list) == 1 and "No money for coffee" in note_list[0], str(note_list))
+
+
 def test_a_scene_with_a_change_at_every_sentence_or_two_passes():
     harness.check("moves close enough together pass", _find_stretches({1: [0.0], 2: [0.5], 4: [0.0]}) == [])
     harness.check("a new photo is a change too", _find_stretches({2: [0.5], 4: [0.8]}, photo_start=4) == [])

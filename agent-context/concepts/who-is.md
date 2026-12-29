@@ -1306,6 +1306,9 @@ touches, look at those scenes, and send the video.
 - Refuse as `major` a photo with a stranger in it, beside the subject or alone, at words that speak of somebody else ("a friend
   said"), a co-star the words do not name (a kiss in a film) at words of the subject's own marriage or children, and a caption
   over lettering in the photo.
+- Read every caption on the stills beside the words spoken then, and refuse as `major` one that says again what the voice
+  says, sums the sentence up or names a mood ("Borrowed shoes", "A contract"), and a name on a photo that does not show that
+  person ("Scene plan", captions).
 - Refuse as `major` a sweep, a flash or another effect the constitution allows once that is seen twice (rule 37): count it on the
   stills of the whole video. Mark every still that shows neither a photo of the story nor the thing its sentence names, only the
   design's own thing (a train, a road, a sea), write beside it what a viewer who was told nothing takes it for at that word, and send
