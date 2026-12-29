@@ -25,7 +25,7 @@ This style has no template, since each song gets an athlete and a place of its o
 
 - Hard warm light from behind that draws the edge of the body.
 - The eyes and the face close, then the whole body in full movement, then the athlete small in a wide place.
-- Four to eight filmed scenes of 2 to 4 seconds: a deed with a start and an end, laid on the beat.
+- About seventeen different filmed scenes of 2 to 4 seconds in a film of three minutes: each a deed with a start and an end, laid on the beat.
 - The shout inside a training scene: a second take of the boxing, the run or the lift, in which the athlete shouts while going on.
 - A story in few turns: the start alone, the pain, the moment where it nearly ends, the win.
 
@@ -41,6 +41,7 @@ This style has no template, since each song gets an athlete and a place of its o
 | Steps that repeat one leg, jump back or swap sides | left and right come in turn, a step lasts 0.25 to 0.8 seconds |
 | An athlete who stops in the middle of a run, or a photo of one that stands for longer than a second | it looks as if the video had stopped while the music goes on: let them run on, or slow the run and let the camera circle them |
 | A filmed scene that starts again inside its shot | the viewer sees at once that the same few seconds repeat |
+| One filmed scene in more than three shots of a film | the video gets boring: the viewer has seen it and waits for something new |
 | A run or an exercise that keeps one speed while the music gets faster | the body then ignores the song |
 | A coat, a suit, street clothes or a thick knitted sweater on the athlete | the film is about sport, so the clothes are too |
 | A shout as a scene of its own in every film | it repeats from film to film and stands apart from the training |
@@ -64,7 +65,9 @@ anybody can make them again. Copy the list of a finished film and change it.
    this weather: a running top with shorts or tights and running shoes, a light running jacket in the cold, a boxer's shorts. This holds also
    when the words of the song tell of a job, a journey or a night out. The clothes are plain, with nothing printed on them.
 3. Choose the thing of the place that plays the song: lamps, windows, lines on the ground.
-4. Write the film's list: the portraits, the key pictures and the scenes to film.
+4. Write the film's list: the portraits, the key pictures and the scenes to film. Count the shots that show the athlete, and write one scene
+   for every three of them. Let each one add to the story: another deed, another spot of the place, another side of the athlete. The same deed
+   from another side counts as a new scene only when it is filmed anew.
 5. Compare it with the designs in `design-playbook/index.md`, "Sport film". Change what a viewer has seen in another one.
 
 **Go on when** every picture and scene in the list can be traced to a line or a part of the song, no framing comes twice in a row, and
@@ -194,6 +197,7 @@ seconds steady.
   runner stands in one pose for longer than a second, or when a run gets slow while the camera does not travel round the runner.
 - Lay 10 frames a second of every run, blow and lift side by side. Left and right step in turn, no frame jumps back, and nothing passes
   through the body. Watch each of these shots to its end: send the draft back when the clip starts again before the picture changes.
+- Count how often each filmed scene comes. Send the draft back when one comes more than three times, and film new scenes for the others.
 - Go to each moment where the music turns from slow to fast, and count the steps or lifts in the 4 seconds before and after it. Send the
   draft back when the athlete does not get faster there.
 - Look at the clothes in every shot. Send the draft back when they are not what one trains in.

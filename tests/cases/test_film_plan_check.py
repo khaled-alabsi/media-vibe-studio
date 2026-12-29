@@ -120,6 +120,15 @@ def test_a_clip_that_starts_again_inside_its_shot_is_named_defect():
     harness.check("a shot of four beats over a clip of four is not", "starts again" not in right, right)
 
 
+def test_a_clip_shown_too_often_is_named_defect():
+    # Defect: ten clips filled a film of three minutes, the same climb came eleven times, and the film got boring, but the check called it right.
+    # Now the check names each clip that comes in more than three shots of a film, and says how often.
+    often = _check_film(pace="It has 120 beats a minute", shot="run", beats=4)
+    right = _check_film(pace="It has 120 beats a minute", shot="run", beats=5)
+    harness.check("a clip in four shots is named", "h3-run: comes in 4 shots, 3 at most" in often, often)
+    harness.check("a clip in three shots is not", right.splitlines()[0].count(" run") == 3 and "at most" not in right, right)
+
+
 def test_a_near_face_that_stands_too_long_is_named_defect():
     # Defect: a face that hardly moves stood for seven seconds in a quiet part and looked like a photo, but the check called the film right.
     # Now it names each shot of the living portrait that stands for more than four seconds.

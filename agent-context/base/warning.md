@@ -584,6 +584,9 @@ when it is relevant to your work. The constitution's opening says what this file
   thing it comes from.
 - A close shot of a body part is checked for its number of toes or fingers and passes, although nobody can stand or hold that way. Take the
   pose yourself before you accept it.
+- A video cut from filmed clips passes every check of its single shots, since no clip starts again inside a shot, and still gets boring: ten
+  clips filled three minutes, and one of them came eleven times. The user had asked for less repetition of clips before. Count how often each
+  clip comes over the whole video before the filming ends, while a new clip still costs only minutes.
 - A model chosen because its output looked best can have a licence that forbids the video's use: Vidu S3 Avatar made
   the singer the owner liked best, and its licence bans any use in the European Union, the United Kingdom, the United
   States and South Korea without its maker's written permission, which surfaced only when the clip was about to be

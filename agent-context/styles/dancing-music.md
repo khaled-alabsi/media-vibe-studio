@@ -41,6 +41,7 @@ The user accepted the first video with these parts. Build each of them anew for 
 | A move that runs beside the beat | the dance and the song then have nothing to do with each other |
 | A loop with a jump where it starts again | the viewer sees a clip that begins again, not a dance that goes on |
 | The same loop with the same view and the same effect for more than 16 beats | it becomes a picture that hangs |
+| One move in more than three parts of the song | the video gets boring: the viewer has seen it and waits for a new one |
 | A clip shown plainly, with no stage and no effect | a video model's clip may only be a part of a video, never the whole of it |
 | All effects at once | the great moments then have nothing left to add |
 | An effect over the whole face for long, or a dancer cut off at the head or the feet | one wants to see who dances and how |
@@ -57,7 +58,8 @@ dance (`scenes`) with its words. Copy `motion-transfer.json` in the same folder,
    equalizer.
 2. Listen for the patterns. Write down for each part of the song how strong it is, and which dance fits: a sway in the intro, small steps in
    the groove, wide arms and kicks after the drop, slow motion in the break.
-3. Choose two to four dances of about five seconds, each with moves that differ at first sight.
+3. Choose at least eight dances of about five seconds for a song of three minutes, each with moves that differ at first sight. Write down
+   which move comes in which part: a move loops inside its part, and comes back in two other parts at most.
 4. Choose one effect for each part of the song and two or three great moments, each with a reason in the song.
 5. Compare the stage with the designs in `design-playbook/index.md`, and change what a viewer has seen in another one.
 
@@ -147,7 +149,8 @@ all four.
 - Listen with the picture and count: the strongest points of the dance lie on the kicks from the first to the last loop.
 - Lay 10 frames a second of every loop's end side by side. Send the draft back when the body jumps.
 - Look at the edge of the cut-out dancer at full size in the darkest and in the brightest part: no grey rim, no missing hand, no missing shoe.
-- Send the draft back when the same loop, view and effect stay for more than 16 beats.
+- Send the draft back when the same loop, view and effect stay for more than 16 beats, or when one move comes in more than three parts of the
+  song: film new dances for the others.
 - Go through "What every video of this style keeps" and write the second of the draft beside each part. Send the draft back when one is
   missing.
 

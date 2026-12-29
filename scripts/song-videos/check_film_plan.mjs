@@ -4,7 +4,7 @@
 // The song is taken as even beats at the pace the film's own text names ("It has 145 beats a minute"). A song of more than 180 is heard at half its pace, and its
 // film counts every second beat, so its text says that too ("It has 194 beats a minute, and the film counts 97"); bring_song_to_pc.sh prints the counted beats.
 // The check names a shot that comes twice in a row, a photo or a clip that stands too long, a photo of the athlete that stands for more than a second, a clip that
-// ends or starts again before its shot is over, a camera's flight round somebody ("circle" in the clip's name) pressed into too short a shot, a near face that stands too long, a sharp clip slowed until it moves in jerks, a run or an exercise that keeps one speed in the song's quiet and fast parts, and a place that no
+// ends or starts again before its shot is over, a camera's flight round somebody ("circle" in the clip's name) pressed into too short a shot, a near face that stands too long, a sharp clip slowed until it moves in jerks, a run or an exercise that keeps one speed in the song's quiet and fast parts, a clip that comes in too many shots, and a place that no
 // shot shows. Once the film's pictures are packed, it names each picture or clip a shot asks for that is not among them. `--shots` prints every shot.
 import {spawnSync} from "node:child_process";
 import {existsSync, readdirSync, readFileSync} from "node:fs";
@@ -19,6 +19,7 @@ const FASTEST_COUNTED = 180;  // beats a minute; of 22 songs measured on 2026-12
 const FASTEST_FLIGHT = 1.5;   // times; a camera's flight of 3.6 s round a runner, played in one second, was a blur (Too Late to Quit, draft of 2026-12-27)
 const LONGEST_FACE = 4;       // seconds; a portrait clip in which only the forehead sinks looked like a photo when it stood longer (Black Dog, draft of 2026-12-28)
 const SLOWEST_SHARP = 0.6;    // of the filmed pace; without blending (`isSoft`) a clip played more slowly than that moves in jerks
+const MOST_SHOWINGS = 3;      // shots of one clip in a film; with ten clips one of them came eleven times, and the film got boring (Scared and Doing It, draft of 2026-12-29)
 const CLIP_SECONDS = 4.83;  // what is left of a five second clip once `keep` took its first four frames away
 const SONG_FOLDER = path.resolve(LIST_FOLDER, "../../song-library");
 const SOUND_RATE = 8000;      // samples a second the song is read with, enough to tell how loud it is
@@ -121,6 +122,12 @@ for (const effect of effectList) {
     if ((/hero$/.test(shot.place ?? "") || athletePhotoList.includes(shot.place)) && long > LONGEST_STILL_ATHLETE) faultList.push(`${at}: a photo of the athlete stands still for ${long.toFixed(1)} s, film them moving or let the camera circle them`);
     if (shot.play?.speed &&(shot.play.from ?? 0) + long * shot.play.speed > CLIP_SECONDS) faultList.push(`${at}: the clip ends ${((shot.play.from ?? 0) + long * shot.play.speed - CLIP_SECONDS).toFixed(1)} s too early`);
   });
+  // a clip that goes on in the next shot from a nearer view counts once
+  const shownList = cutList.map(({name}) => shotDict[name]?.scene).filter((scene, number, all) => scene && scene !== all[number - 1]);
+  for (const scene of new Set(shownList)) {
+    const showings = shownList.filter((one) => one === scene).length;
+    if (showings > MOST_SHOWINGS) faultList.push(`${scene}: comes in ${showings} shots, ${MOST_SHOWINGS} at most, film another scene for the others`);
+  }
   for (const name of Object.keys(shotDict)) if (!cutList.some((cut) => cut.name === name)) faultList.push(`${name}: no moment of the song shows it`);
   // a clip that repeats is a run or an exercise: it gets faster where the song does. A bounced ball and a clip pressed into its shot follow the beats by themselves
   for (const [name, {scene, play = {}, tallPlay}] of Object.entries(shotDict)) {
