@@ -114,6 +114,18 @@ def test_the_words_come_up_on_the_sleeve_while_they_are_spoken():
     harness.check("the letters are large enough to read", all(row["size"] >= 40 for row in last["rowList"]), str(last["rowList"]))
 
 
+def test_an_arabic_quotation_stands_on_the_sleeve_between_guillemets_inside_the_picture_defect():
+    # Defect: the words of an Arabic quotation were placed left to right, so the sleeve read from its last word to its first.
+    # Fix: an Arabic row is mirrored and its pen runs right to left (`renderer_web/kit/right_to_left.mjs`).
+    words = "سأكون أول كونترالتو ... في العالم كله!"
+    data = {"src": _write_photo(), "words": words, "record": RECORD, "still": True}
+    [state] = page_probe.probe([_make_case("gramophone_quote", data, [_event(1, "write")], time=0.0)])
+    harness.check("every word stands on the sleeve, between Arabic quotation marks",
+                  " ".join(row["text"] for row in state["rowList"]) == f"«{words}»", str(state["rowList"]))
+    harness.check("every line stands inside a phone's picture",
+                  all(row["width"] > 0 and row["x"] >= 120 and row["x"] + row["width"] <= 960 for row in state["rowList"]), str(state["rowList"]))
+
+
 def test_the_sleeve_at_the_end_holds_every_word_from_its_first_moment():
     data = {"src": _write_photo(), "words": QUOTE, "record": RECORD, "still": True}
     [first] = page_probe.probe([_make_case("gramophone_quote", data, [_event(1, "write")], time=0.0)])

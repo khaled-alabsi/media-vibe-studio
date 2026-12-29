@@ -2,6 +2,7 @@
 // that comes onto the page, and handwriting between the staves that comes up where warmth has been, or is written in ink.
 import * as THREE from "three";
 import {clamp, ease, lightRoom, loadImage, makeCanvas, makeGatherer, mix, noise, openRenderer, placePhoto, share, toTexture} from "./daylight_room.mjs";
+import {isRightToLeft, mirrorRow, setPenDirection} from "./right_to_left.mjs";
 import {drawStaff, STAFF_HIGH} from "./sheet_music.mjs";
 
 export {clamp, ease, mix, share};
@@ -20,21 +21,30 @@ function paintWriting({text, size, ink, isWarmed}) {
   const canvas = makeCanvas((PAGE.right - PAGE.left + 80) * SHARPNESS, WRITING.room * SHARPNESS), pen = canvas.getContext("2d");
   pen.scale(SHARPNESS, SHARPNESS);
   pen.font = fontOf({font: "Sheet Hand", size});
-  const space = pen.measureText(" ").width;
+  const space = pen.measureText(" ").width, isMirrored = isRightToLeft(text);
   const passList = isWarmed ? [{blur: 8, alpha: 0.3}, {blur: 0.8, alpha: 0.95}] : [{blur: 0.7, alpha: 0.95}];
   let x = 30;
-  text.split(" ").forEach((word, k) => {
-    const seed = text.length * 3.1 + k * 7.7, turn = 0.028 * (noise(seed) - 0.5), up = 9 * (noise(seed + 1) - 0.5), grow = 1 + 0.07 * (noise(seed + 2) - 0.5);
+  const placedList = text.split(" ").map((word, k) => {
+    const seed = text.length * 3.1 + k * 7.7, grow = 1 + 0.07 * (noise(seed + 2) - 0.5), placed = {word, seed, grow, x, width: pen.measureText(word).width * grow};
+    x += placed.width + space * mix(0.85, 1.25, noise(seed + 4));
+    return placed;
+  });
+  if (isMirrored) {
+    mirrorRow(placedList);
+  }
+  setPenDirection(pen, text);
+  placedList.forEach(({word, seed, grow, x: left}) => {
+    const turn = 0.028 * (noise(seed) - 0.5), up = 9 * (noise(seed + 1) - 0.5);
     pen.save();
-    pen.translate(x, WRITING.base + up);
+    pen.translate(left, WRITING.base + up);
     pen.rotate(turn);
     pen.scale(grow, grow);
     passList.forEach(({blur, alpha}) => { Object.assign(pen, {filter: `blur(${blur * SHARPNESS}px)`, globalAlpha: alpha * mix(0.86, 1, noise(seed + 3)), fillStyle: ink}); pen.fillText(word, 0, 0); });
     pen.restore();
-    x += pen.measureText(word).width * grow + space * mix(0.85, 1.25, noise(seed + 4));
   });
+  const last = isMirrored ? placedList[0] : placedList.at(-1);
 
-  return {canvas, wide: x - space};
+  return {canvas, wide: last.x + last.width, isMirrored};
 }
 
 // The size at which a line of handwriting fills the staves' width, at most `most`.
@@ -77,7 +87,11 @@ export async function openSheet({canvas, width, height, isQuick, photo, staffLis
   const lineList = writingList.map((one) => {
     const size = fitWriting(basePen, one.text, one.size);
 
-    return {...one, size, ...paintWriting({text: one.text, size, isWarmed: one.isWarmed, ink: one.isWarmed ? INK_LIST.warmed : INK_LIST.written})};
+    const painted = paintWriting({text: one.text, size, isWarmed: one.isWarmed, ink: one.isWarmed ? INK_LIST.warmed : INK_LIST.written});
+    // Arabic writing keeps to the right of the staves, where its lines start
+    const x = one.x ?? (painted.isMirrored ? PAGE.right - painted.wide - 10 : undefined);
+
+    return {...one, x, size, ...painted};
   });
   Object.assign(mask, {width: lineList[0]?.canvas.width ?? 8, height: lineList[0]?.canvas.height ?? 8});
   let paintedAs = "";
@@ -109,7 +123,9 @@ export async function openSheet({canvas, width, height, isQuick, photo, staffLis
       maskPen.globalCompositeOperation = "copy";
       maskPen.drawImage(one.canvas, 0, 0);
       maskPen.globalCompositeOperation = "destination-in";
-      const wipe = maskPen.createLinearGradient(front, 0, front + edge, 0);
+      // the line comes up from where it is started: from the right for Arabic
+      const start = one.isMirrored ? (one.wide + 30) * SHARPNESS - front : front;
+      const wipe = maskPen.createLinearGradient(start, 0, start + (one.isMirrored ? -edge : edge), 0);
       wipe.addColorStop(0, "rgba(0,0,0,1)");
       wipe.addColorStop(1, "rgba(0,0,0,0)");
       maskPen.fillStyle = wipe;

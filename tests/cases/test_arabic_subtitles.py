@@ -42,6 +42,14 @@ def test_the_arabic_font_has_a_drawing_for_every_letter_of_a_shaped_line():
                   subtitle_image_service.find_font_file(text="Lake Nyos") == subtitle_image_service.FONT_FILE, "")
 
 
+def test_an_arabic_line_is_not_shaped_a_second_time_by_the_drawing_defect():
+    # Defect: on the Windows PC, whose Pillow has libraqm, every Arabic subtitle was drawn left to right with its letters
+    # apart, because the already shaped and ordered line was shaped and ordered again. Fix: the Arabic font uses the basic layout.
+    font = subtitle_image_service.load_font(text=ARABIC_LINE, size=40)
+
+    harness.check("the Arabic font draws the shaped line as it is", font.layout_engine == ImageFont.Layout.BASIC, str(font.layout_engine))
+
+
 def test_an_arabic_cue_is_drawn_inside_its_band_and_wider_than_a_blank_band():
     work_dir = Path(tempfile.mkdtemp())
     target = work_dir / "cue.png"

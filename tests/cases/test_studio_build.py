@@ -291,6 +291,12 @@ def test_a_video_that_uses_one_tool_too_much_is_refused_defect():
     in_a_row_list = [_make_scene(title="first", template="film_reel"), _make_scene(title="second", template="film_reel")]
     harness.check("two scenes in a row with the same tool are refused, both named",
                   any("'first' and 'second'" in line for line in studio_project_service.list_tool_use_refusals({"scenes": in_a_row_list})))
+    arabic_scene_list = [{"id": "s01", "template": "boardgame_quote", "data": {"words": "لن أتوقف"}},
+                         {"id": "s02", "template": "gramophone_quote", "data": {"words": "لن أتوقف"}},
+                         {"id": "s03", "template": "boardgame_quote", "data": {"words": "I will not stop"}}]
+    right_to_left_list = studio_project_service.list_right_to_left_refusals({"scenes": arabic_scene_list})
+    harness.check("Arabic words are refused only in a tool that would place them left to right",
+                  len(right_to_left_list) == 1 and "'s01'" in right_to_left_list[0], str(right_to_left_list))
     circle_list = [_make_scene(title="one", template="brush_photo", action="circle"), _make_scene(title="cut", template="text_card"),
                    _make_scene(title="two", template="brush_photo", action="circle")]
     harness.check("a second brush circle in the video is refused",

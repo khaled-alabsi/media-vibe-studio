@@ -44,6 +44,18 @@ def find_font_file(text: str) -> Path:
     return FONT_FILE
 
 
+def load_font(text: str,
+              size: int) -> ImageFont.FreeTypeFont:
+    """Give me the font that draws `text` at `size`; an Arabic one draws the letters exactly as they are handed to it."""
+
+    # `build_drawable_line` already joins and orders an Arabic line; where Pillow has libraqm (the Windows wheel), its
+    # own shaping would turn the line around a second time and part the letters
+    is_arabic = ARABIC_LETTER_PATTERN.search(text) is not None
+    layout_engine = ImageFont.Layout.BASIC if is_arabic else None
+
+    return ImageFont.truetype(str(find_font_file(text=text)), size=size, layout_engine=layout_engine)
+
+
 def build_drawable_line(line: str) -> str:
     """Give me `line` as it must be drawn left to right: an Arabic line has its letters joined and is put in reading order
     (a right-to-left line, its Latin words and numbers kept as they are written); any other line is left as it is."""
@@ -80,7 +92,7 @@ def _draw_cue(text: str,
     from the height's shares; a tall one is given its text size in pixels, the row its band starts at, under the
     scene, and the side band (`side_px`) no letter may enter: a line too wide for it wraps shorter."""
 
-    font = ImageFont.truetype(str(find_font_file(text=text)), size=text_px or round(height * TEXT_HEIGHT_SHARE))
+    font = load_font(text=text, size=text_px or round(height * TEXT_HEIGHT_SHARE))
     picture = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(picture)
     lines = [build_drawable_line(line=line) for line in textwrap.wrap(text, width=line_chars)]

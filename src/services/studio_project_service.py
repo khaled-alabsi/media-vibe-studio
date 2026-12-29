@@ -6,6 +6,7 @@ on from those files as they do for any run."""
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import shutil
@@ -96,6 +97,8 @@ PHOTO_SWEEP_ACTION = "stop"                                   # its step that br
 PHOTO_SWEEPS_KEPT_SETTING = "photo_sweeps_kept"               # a style's design setting: its life scene keeps a sweep to every photo
 RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture and its sound start at most this far apart
 RESOURCE_PREFIX = "resource:"                                  # how a scene names a file of its project, with or without seconds after `@`
+QUOTED_WORD_FIELDS = ("words", "lines")                        # a tool's data fields that hold a person's words, drawn one by one
+RIGHT_TO_LEFT_TOOLS = ("gramophone_quote", "sheet_farewell", "sheet_quote", "sheet_secret", "text_card")   # the tools that write Arabic ones right to left
 WHOLE_FRAME_CLIP_TOOLS = ("footage_mix",)                      # the tools that play a film clip over the whole frame; a game tool (`screen_recording`, `arcade_machine`) cuts its own area out of a recording
 WHOLE_FRAME_PHOTO_TOOLS = ("footage_mix", "tour_photos", "spotlight_photo", "depth_photo")  # the tools that fill a tall frame with one photo
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
@@ -547,6 +550,7 @@ def check_project(project: dict) -> None:
     _check_scenes(project)
     refusal_list = unchosen_picture_service.list_unchosen_picture_refusals(project) \
         + list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
+        + list_right_to_left_refusals(project) \
         + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
         + list_camera_move_refusals(project) + list_camera_swing_refusals(project) \
         + list_start_intro_refusals(project) + list_drawn_opening_refusals(project) + list_drawing_look_refusals(project) \
@@ -622,6 +626,21 @@ def _list_photo_sweep_refusals(project: dict) -> list[str]:
 
     return [f"the blurred sweep from one photo to the next comes {sweep_count} times (scene {', '.join(sweep_dict)}): at most "
             f"{MAX_PHOTO_SWEEPS} in a whole video (constitution rule 37); show the photos with another tool"]
+
+
+def list_right_to_left_refusals(project: dict) -> list[str]:
+    """Give me each scene whose tool would write its Arabic words in the wrong order, one sentence each."""
+
+    refusal_list = []
+    for scene in project["scenes"]:
+        data = scene.get("data") or {}
+        word_text = json.dumps([data.get(field) for field in QUOTED_WORD_FIELDS], ensure_ascii=False)
+        if scene.get("template") not in RIGHT_TO_LEFT_TOOLS and subtitle_image_service.ARABIC_LETTER_PATTERN.search(word_text):
+            refusal_list.append(f"the scene {scene.get('id')!r} writes Arabic words with the tool {scene.get('template')}, which places "
+                                "words left to right: choose one of " + ", ".join(sorted(RIGHT_TO_LEFT_TOOLS))
+                                + ", or make its drawing right to left (`renderer_web/kit/right_to_left.mjs`)")
+
+    return refusal_list
 
 
 def list_empty_opening_refusals(project: dict) -> list[str]:
