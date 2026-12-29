@@ -1,7 +1,9 @@
 """Finds the place in a song where a dance looks natural: its strong points fall on the beats, and it is lively where the music is.
 
 Usage: .venv/bin/python scripts/song-videos/match_dance_to_song.py <folder> <clip id> <song.json> --zero <second of the scene's beat 0> [--window 14.5 --least 12]
-       [--from 0] [--to 13.6] [--best 6] [--step 4]
+       [--from 0] [--to 13.6] [--best 6] [--step 4] [--beats 32]
+With `--beats` it lays the dance on so many beats and changes its pace a little from one strong point to the next, so that each lies on a beat: it prints the share
+that does and the list `onBeat` for the scene's move. A long dance needs this, for few dancers keep one beat for 15 seconds without music.
 For the long solo give `--window` and `--least`: it then looks for the best 14.5 seconds of a longer clip that still last 12 seconds at the speed it finds.
 It reads <folder>/<id>.mp4 with the masks cut_out_dancer.sh made, and the song's measurements from analyze_song.py. Use it on the guide before the filming, to
 choose the dance and its place, and on the filmed clip after it, to read the last numbers. It prints:
@@ -32,6 +34,8 @@ SMOOTH_FRAMES = 3
 LEAST_DROP = 0.25                            # of the clip's usual movement: a smaller calming down is no strong point
 LEAST_DRUM = 0.5                             # of the song's strongest hit: a softer one is not heard as the beat
 CHANCE_ROUNDS = 30
+SLOWEST_PATH, FASTEST_PATH = 0.80, 1.25      # the pace between two strong points of a long dance: within it nobody sees that it changes
+PACE_COST = 0.5                              # how much a pace beside the clip's own one counts against the share on the beat
 LEAST_POINTS = 4                             # a dance with fewer has no beat to match
 WINDOW_STEP = 0.5                            # seconds between two starts tried in a long clip
 
@@ -59,6 +63,17 @@ class PlaceRecord(NamedTuple):
     second: float
     kick_share: float
     liveliness: float
+
+
+class PathRecord(NamedTuple):
+    """A long dance whose pace changes a little from strong point to strong point, so that they lie on the beats."""
+
+    stop_list: list[tuple[float, float]]
+    start: float
+    end: float
+    share: float
+    slowest: float
+    fastest: float
 
 
 def list_beats(song: dict, zero: float) -> np.ndarray:
@@ -183,6 +198,53 @@ def find_places(point_list: list[StrongPointRecord],
     return sorted(place_list, key=lambda place: place.kick_share + place.liveliness / 2, reverse=True)
 
 
+def find_beat_path(point_list: list[StrongPointRecord],
+                   gap: float,
+                   beats: int,
+                   seconds: float) -> PathRecord | None:
+    """Give me which strong point goes on which beat so that the clip fills `beats` beats and its pace never changes more than a viewer can miss."""
+
+    half = gap / 2      # seconds between two places a strong point may go to: a beat, or the middle between two
+    last_place = beats * 2
+    total = sum(point.strength for point in point_list)
+    # best_dict[(number of the point, place)] = (score, the pair before it, the start of the clip)
+    best_dict: dict[tuple[int, int], tuple[float, tuple[int, int] | None, float]] = {}
+    for number, point in enumerate(point_list):
+        for place in range(1, last_place):
+            worth = point.strength / total * (1.0 if place % 2 == 0 else BETWEEN_WORTH)
+            # 1. it is the first one that is held on a beat: the clip begins so that it runs at its own speed until there
+            choice_list = [(worth, None, point.second - place * half)] if point.second >= place * half else []
+            # 2. or it follows another one, at a pace nobody sees
+            for earlier in range(number):
+                span = point.second - point_list[earlier].second
+                for earlier_place in range(max(1, place - int(span / half / SLOWEST_PATH) - 1), place):
+                    pace = span / ((place - earlier_place) * half)
+                    if SLOWEST_PATH <= pace <= FASTEST_PATH and (earlier, earlier_place) in best_dict:
+                        before = best_dict[(earlier, earlier_place)]
+                        choice_list.append((before[0] + worth - PACE_COST * abs(np.log(pace)) * span / seconds, (earlier, earlier_place), before[2]))
+            if choice_list:
+                best_dict[(number, place)] = max(choice_list, key=lambda choice: choice[0])
+
+    # 3. the clip must hold enough seconds after the last one to fill the beats that are left
+    end_dict = {pair: entry for pair, entry in best_dict.items() if point_list[pair[0]].second + (last_place - pair[1]) * half <= seconds}
+    if not end_dict:
+        return None
+    pair = max(end_dict, key=lambda key: end_dict[key][0])
+    last_second = point_list[pair[0]].second + (last_place - pair[1]) * half
+    stop_list, start = [], end_dict[pair][2]
+    while pair:
+        stop_list.append((pair[1] / 2, point_list[pair[0]].second))
+        pair = best_dict[pair][1]
+    stop_list.reverse()
+    held_dict = {second: beat for beat, second in stop_list}
+    danced_strength = sum(point.strength for point in point_list if start <= point.second <= last_second)
+    share = sum(point.strength * (1.0 if held_dict[point.second] % 1 == 0 else BETWEEN_WORTH) for point in point_list if point.second in held_dict) / danced_strength
+    edge_list = [(0.0, start), *stop_list, (float(beats), last_second)]
+    pace_list = [(second - first) / ((beat - first_beat) * gap) for (first_beat, first), (beat, second) in zip(edge_list[:-1], edge_list[1:])]
+
+    return PathRecord(stop_list=stop_list, start=start, end=last_second, share=share, slowest=min(pace_list), fastest=max(pace_list))
+
+
 def find_window(movement_array: np.ndarray,
                 fps: float,
                 gap: float,
@@ -218,6 +280,7 @@ def main() -> None:
     parser.add_argument("--step", type=int, default=4, help="beats between two starts that are tried: 4 is a bar")
     parser.add_argument("--window", type=float, default=None, help="find the best part of so many seconds inside a longer clip")
     parser.add_argument("--least", type=float, default=0.0, help="seconds the dance lasts in the video at least: 12 for the long solo")
+    parser.add_argument("--beats", type=int, default=None, help="for the long solo: fill so many beats, and print the `onBeat` of its move")
     given = parser.parse_args()
 
     # 1. the dance, and the part of it that meets the beat best
@@ -228,6 +291,14 @@ def main() -> None:
     last_frame = len(dancer_array) if given.last_second is None else round(given.last_second * fps)
     first_second = given.first_second
     movement_array = measure_movement(dancer_array=dancer_array[round(first_second * fps):last_frame])
+    if given.beats:
+        path = find_beat_path(point_list=find_strong_points(movement_array=movement_array, fps=fps), gap=gap, beats=given.beats, seconds=len(movement_array) / fps)
+        if path is None:
+            raise SystemExit(f"STOPPED: {given.clip_id} is too short for {given.beats} beats, {given.beats * gap:.1f} seconds")
+        stop_text = ", ".join(f"[{beat:g}, {first_second + second:.2f}]" for beat, second in path.stop_list)
+        print(f"{given.clip_id}: {first_second + path.start:.2f} to {first_second + path.end:.2f} fills {given.beats} beats, {path.share:.0%} on beat, "
+              f"pace {path.slowest:.2f} to {path.fastest:.2f}\n  onBeat: [{stop_text}]")
+        return
     seconds = given.window or len(movement_array) / fps
     fastest = seconds / given.least if given.least else float(SPEED_ARRAY[-1])
     if given.window:

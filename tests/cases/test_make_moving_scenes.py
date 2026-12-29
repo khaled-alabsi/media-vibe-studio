@@ -81,6 +81,7 @@ def test_the_model_that_reads_a_clip_has_the_words_its_film_is_saved_with_defect
 def _run_with_a_program(words: str,
                         makes_clip: bool = False,
                         step_count: int = 0,
+                        frames: int = 0,
                         **changed_settings) -> tuple[bool, str, str]:
     """Let run_wangp start a program that says its steps, a fifth of a second each, then the words, and then never ends by itself, unless it
     makes its clip. Give me whether the film is there, what was printed, and the program's log."""
@@ -98,7 +99,7 @@ def _run_with_a_program(words: str,
             mock.patch.object(make_moving_scenes_pc.subprocess, "Popen", start_program), \
             mock.patch.multiple(make_moving_scenes_pc, LOOK_SECONDS=0.05, **changed_settings):
         is_made = make_moving_scenes_pc.run_wangp(file_id="h3-run",
-                                                  settings={},
+                                                  settings={"video_length": frames},
                                                   folder=Path(folder_name),
                                                   card_number="0",
                                                   ending=".mp4")
@@ -132,6 +133,12 @@ def test_a_slow_film_program_that_still_says_its_steps_is_left_alone_defect():
     # Fix: only a program that says nothing new for a time is stopped, however long its film takes.
     is_made, spoken_words, _ = _run_with_a_program(words="Queue completed: 1/1 tasks in 1800.0s", makes_clip=True, step_count=8, SILENCE_LIMIT=1)
     harness.check("the film is there", is_made is True, spoken_words)
+
+
+def test_a_long_film_may_be_silent_for_longer_than_a_short_one():
+    # one step of a film of 15 seconds takes several times as long as one of 5 seconds, and nothing is said in between
+    _, spoken_words, _ = _run_with_a_program(words="Step 1 of 8", frames=3 * make_moving_scenes_pc.SILENCE_FRAMES, SILENCE_LIMIT=0.5)
+    harness.check("three times the frames, three times the silence", "nothing new for 2 s" in spoken_words, spoken_words)
 
 
 def test_a_film_program_that_ends_well_gives_its_film():

@@ -61,6 +61,24 @@ def test_the_part_of_a_long_clip_that_meets_the_beat_is_found():
     harness.check("it begins when the steps do", 9.5 <= first <= 12, str(first))
 
 
+def test_a_dance_with_no_steady_step_is_laid_on_the_beats_by_small_changes_of_pace_defect():
+    # Defect: a dance whose steps are not all equally long met the beat no better than chance at any single speed, and every guide for a long solo was refused.
+    # Now the pace changes a little from one strong point to the next, never more than a viewer can miss, and each lies on a beat.
+    second_list = [0.55, 1.0, 1.58, 2.05, 2.52, 3.1, 3.55]
+    point_list = [match_dance_to_song.StrongPointRecord(second=second, strength=1.0) for second in second_list]
+    path = match_dance_to_song.find_beat_path(point_list=point_list, gap=GAP, beats=8, seconds=5)
+    beat_list = [beat for beat, _ in path.stop_list]
+    harness.check("each step has its own beat", beat_list == [1, 2, 3, 4, 5, 6, 7], str(path))
+    harness.check("the pace stays where nobody sees it change",
+                  match_dance_to_song.SLOWEST_PATH <= path.slowest and path.fastest <= match_dance_to_song.FASTEST_PATH, str(path))
+
+
+def test_a_clip_too_short_for_the_beats_gets_no_path():
+    point_list = [match_dance_to_song.StrongPointRecord(second=second, strength=1.0) for second in (0.5, 1.0, 1.5)]
+    path = match_dance_to_song.find_beat_path(point_list=point_list, gap=GAP, beats=16, seconds=2)
+    harness.check("two seconds cannot fill eight", path is None, str(path))
+
+
 def test_strong_points_at_random_are_told_from_a_dance_on_the_beat():
     chance = match_dance_to_song.measure_chance(second_array=np.arange(1, 25) * GAP, strength_array=np.ones(24), gap=GAP)
     harness.check("chance stays clearly below the whole", chance < 0.65, str(chance))

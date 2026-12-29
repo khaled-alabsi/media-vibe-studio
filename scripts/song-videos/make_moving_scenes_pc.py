@@ -42,6 +42,7 @@ STEADY_LIGHT = ("The light stays steady: its colour and its strength never chang
                 "the last picture.")                             # without it H3 let a boxer flash blue, green and white (seen on its clips)
 OUTPUT_TAIL_CHARACTERS = 1500                                    # how much of the program's last words a failure shows
 SILENCE_LIMIT = 900                                              # seconds without a new word; the slowest step so far, with a guide clip, took 204 s
+SILENCE_FRAMES = 124                                             # the film that step belonged to, 5 seconds; a longer film may be silent for longer
 FAILED_WORDS = "Queue completed: 0/"                             # what WanGP writes when it made nothing; it then stands there and never ends
 LOOK_SECONDS = 3                                                 # how often its words are read while it works
 
@@ -117,8 +118,10 @@ def run_wangp(file_id: str,
               card_number: str,
               ending: str) -> bool:
     """Let WanGP make one file and put it into the folder as <file_id><ending>; say whether it is there afterwards.
-    What WanGP says stands in <file_id>-log.txt while it works; it is stopped once it says that it failed, or says nothing new for SILENCE_LIMIT seconds."""
+    What WanGP says stands in <file_id>-log.txt while it works; it is stopped once it says that it failed, or says nothing new for SILENCE_LIMIT seconds,
+    three times as long for a film three times as long as usual."""
 
+    silence_limit = SILENCE_LIMIT * max(1, settings.get("video_length", 0) / SILENCE_FRAMES)
     settings_path, clip_dir = folder / f"{file_id}-settings.json", folder / f"{file_id}-clips"
     log_path = folder / f"{file_id}-log.txt"
     settings_path.write_text(json.dumps(settings), encoding="utf-8")
@@ -137,9 +140,9 @@ def run_wangp(file_id: str,
                 said_text, last_word_time = log_text, time.time()
             if FAILED_WORDS in log_text:
                 _stop_program(process)     # it would stand there until its silence is noticed
-            elif time.time() - last_word_time > SILENCE_LIMIT:
+            elif time.time() - last_word_time > silence_limit:
                 _stop_program(process)
-                print(f"STOOD STILL: {file_id} said nothing new for {SILENCE_LIMIT} s and was stopped", flush=True)
+                print(f"STOOD STILL: {file_id} said nothing new for {silence_limit:.0f} s and was stopped", flush=True)
             else:
                 time.sleep(LOOK_SECONDS)
     is_ended_well = process.returncode == 0

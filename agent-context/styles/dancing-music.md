@@ -67,11 +67,14 @@ dance (`scenes`) with its words. Copy `motion-transfer.json` in the same folder,
 
    ```bash
    .venv/bin/python scripts/song-videos/match_dance_to_song.py <folder> <guide id> ~/projects/mvs-sp/temp/loved/<song>.json --zero <second of beat 0>
+   .venv/bin/python scripts/song-videos/match_dance_to_song.py <folder> <guide id> ~/projects/mvs-sp/temp/loved/<song>.json --zero <second of beat 0> --beats <beats of the solo's part>
    ```
 
-   It names the speed at which the strong points of the dance meet the beat, and the parts of the song that are as lively as the dance. Refuse a
-   guide whose share on the beat is not clearly above `by chance`. Of the parts it names, take one with room for her alone, such as an
-   instrumental solo or the time after a drop. The match does not have to be perfect: take the best one you can find.
+   The first call names the parts of the song that are as lively as the dance. Of these, take one with room for her alone, such as an
+   instrumental solo or the time after a drop. The second call lays the dance on the beats of that part: a dance of this length seldom keeps one
+   beat, so the clip runs a little faster or slower from one strong point to the next, between 0.8 and 1.25 times its own speed. Compare the
+   guides by their share `on beat` and look at each one: take the one with the highest share whose moves also differ from each other. The match
+   does not have to be perfect.
 4. Choose one effect for each part of the song and two or three great moments, each with a reason in the song.
 5. Compare the stage with the designs in `design-playbook/index.md`, and change what a viewer has seen in another one.
 
@@ -105,8 +108,8 @@ all four.
 
    Film the long solo in one take: a guide of 12 to 14 seconds without a cut, in which one person dances whole in the picture and faces the
    camera most of the time, and `"seconds"` as long as the guide. The video model films 15 seconds at most. Never join the solo from shorter
-   clips. Parts of it may be looped elsewhere in the video. Run `match_dance_to_song.py` again on the filmed clip, and take its speed and its
-   start for the plan: the filmed dancer can move a little earlier or later than the guide.
+   clips. Parts of it may be looped elsewhere in the video. Run `match_dance_to_song.py` with `--beats` again on the filmed clip, and
+   put its start, its end and its `onBeat` list into the solo's move: the filmed dancer can move a little earlier or later than the guide.
 4. Lay every third frame of the clip under the same frame of its guide. The dancer wears the clothes of the standing picture in all of them:
    film the dance again when the clothes of the guide's dancer come through. Look at six frames at full size: the same face, two arms, two legs,
    whole hands where they are slow, the feet on the floor. Then cut the face out of every frame of each move you want to play, and lay them
