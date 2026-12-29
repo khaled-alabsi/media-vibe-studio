@@ -729,7 +729,13 @@ you found: the scene, the old words, what was wrong, the new words.
 - No presenter: every scene is pictures, maps and words under the narration.
 - A year printed on a photo is the year the photo was taken. The year of the moment the words tell (born 1933,
   knighted 2000) goes in a caption or on the sign, never on a photo of another year.
-- A caption names only a place, person or thing the research note holds and the photo shows. A stand-in photo (a
+- A caption names only a place, person or thing the research note holds and the photo shows. It tells who, where or
+  when, which a viewer cannot read off the picture: a person's name the first time they are on screen, a place, a year.
+  Never a phrase of the sentence being spoken, never a summary or a mood, and never put on a photo so that something
+  new happens there (give that sentence another picture). A name stands only on a picture of that very person. A picture
+  with no caption is normal. ❌ "No money for coffee" over two people on a bench, "A quarrel", "Borrowed shoes", and a
+  woman's name over a photo of an alley. ✅ "Marie Goetze" on her own photo, "Berlin". The owner: "Why you over using
+  this tag?" A stand-in photo (a
   street of the same area, a set of the same year) is captioned by what it stands for in the note's words ("Elephant
   and Castle"), never by the name its own file page gives. **Why:** a stand-in photo of prefab houses was captioned
   with a street name taken from the photo's file page, which the note never named, so the video told the viewer
