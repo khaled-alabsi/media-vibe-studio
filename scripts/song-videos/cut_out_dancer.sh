@@ -10,12 +10,13 @@ card=${3:-RTX 3060}
 here=$(cd "$(dirname "$0")" && pwd)
 [ -s "$folder/$id.mp4" ] || { echo "STOPPED: there is no clip $folder/$id.mp4"; exit 1; }
 
-ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist D:\\mvs-cut-out\\$id mkdir D:\\mvs-cut-out\\$id" || { echo "STOPPED: the PC does not answer"; exit 1; }
-scp -q "$here/cut_out_dancer_pc.py" "$folder/$id.mp4" "pc:D:/mvs-cut-out/" || { echo "STOPPED: the PC took no file"; exit 1; }
+source "$here/again_on_pc.sh"
+again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist D:\\mvs-cut-out\\$id mkdir D:\\mvs-cut-out\\$id" || { echo "STOPPED: the PC does not answer"; exit 1; }
+again_on_pc scp -q "$here/cut_out_dancer_pc.py" "$folder/$id.mp4" "pc:D:/mvs-cut-out/" || { echo "STOPPED: the PC took no file"; exit 1; }
 answer=$(ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d D:\\mvs-cut-out & del /q $id\\*.png 2>nul & C:\\Users\\Khale\\mvs-server\\.venv\\Scripts\\python cut_out_dancer_pc.py $id.mp4 $id \"$card\" 2>&1 & tar -cf $id.tar -C $id ." | tr -d '\r')
 printf '%s\n' "$answer" | tail -4
 case "$answer" in *"MASKS DONE"*) ;; *) echo "STOPPED: the PC made no masks"; exit 1 ;; esac
 
 mkdir -p "$folder/$id-masks"
-scp -q "pc:D:/mvs-cut-out/$id.tar" "$folder/$id-masks.tar" && tar -xf "$folder/$id-masks.tar" -C "$folder/$id-masks" && rm "$folder/$id-masks.tar" || { echo "STOPPED: the masks did not come back"; exit 1; }
+again_on_pc scp -q "pc:D:/mvs-cut-out/$id.tar" "$folder/$id-masks.tar" && tar -xf "$folder/$id-masks.tar" -C "$folder/$id-masks" && rm "$folder/$id-masks.tar" || { echo "STOPPED: the masks did not come back"; exit 1; }
 echo "CUT OUT: $(find "$folder/$id-masks" -name '*.png' | wc -l | tr -d ' ') masks in $folder/$id-masks"

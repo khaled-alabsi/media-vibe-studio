@@ -19,17 +19,19 @@ inputs=$(printf '%s' "$scenes" | /usr/bin/python3 -c "$files")
 [ -n "$names" ] || { echo "STOPPED: the list holds no such scene"; exit 1; }
 
 there="D:/mvs-moving-scenes/$effect"
-ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist ${there//\//\\} mkdir ${there//\//\\}" || { echo "STOPPED: the PC does not answer"; exit 1; }
+source "$here/again_on_pc.sh"
+again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist ${there//\//\\} mkdir ${there//\//\\}" || { echo "STOPPED: the PC does not answer"; exit 1; }
 # Without it the PC falls asleep in the middle of a clip, a day after somebody last touched its mouse
 bash "$here/hold_pc_awake.sh" < /dev/null || echo "WARNING: the PC may fall asleep while it films"
 work=$(mktemp -d)
 printf '%s' "$scenes" > "$work/scenes.json"
-scp -q "$here/make_moving_scenes_pc.py" "$work/scenes.json" "pc:$there/" || { echo "STOPPED: the PC took no file"; exit 1; }
+again_on_pc scp -q "$here/make_moving_scenes_pc.py" "$work/scenes.json" "pc:$there/" || { echo "STOPPED: the PC took no file"; exit 1; }
 for name in $inputs; do
-  scp -q "$folder/$name" "pc:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }
+  again_on_pc scp -q "$folder/$name" "pc:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }
 done
+again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "ver > nul" || { echo "STOPPED: the PC does not answer"; exit 1; }
 ssh -n -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes pc "cd /d ${there//\//\\} & C:\\Users\\Khale\\mvs-server\\.venv\\Scripts\\python make_moving_scenes_pc.py . $card 2>&1" | tr -d '\r'
 for name in $names; do
-  scp -q "pc:$there/$name.mp4" "$folder/$name.mp4" || { echo "STOPPED: $name did not come back"; exit 1; }
+  again_on_pc scp -q "pc:$there/$name.mp4" "$folder/$name.mp4" || { echo "STOPPED: $name did not come back"; exit 1; }
 done
 echo "SCENES MADE: $names"
