@@ -45,9 +45,10 @@ from PIL import Image
 
 PROGRAM_FOLDER = next(folder for folder in Path(__file__).resolve().parents if (folder / "scripts" / "tiktok_post.mjs").is_file())
 WORKS_FOLDER = PROGRAM_FOLDER / "internal" / "works"
-sys.path[:0] = [str(WORKS_FOLDER / "song-library"), str(WORKS_FOLDER / "upload-schedule")]
+sys.path[:0] = [str(PROGRAM_FOLDER / "scripts" / "song-videos"), str(WORKS_FOLDER / "song-library"), str(WORKS_FOLDER / "upload-schedule")]
 
 import song_playlists  # noqa: E402  (its folder is on the search path only now)
+import song_watermark  # noqa: E402
 import upload_schedule  # noqa: E402
 
 CHANNEL_NAME = "pj-absi"
@@ -220,9 +221,8 @@ def build_description(row: dict) -> str:
 
     ending = "-short.txt" if row["shape"] == "short" else ".txt"
     text = (TEXT_FOLDER / f"{row['video']}{ending}").read_text(encoding="utf-8")
-    text = re.sub(r" ?Inter \([^)]*\), in the watermark[.;]", "", text)
 
-    return re.sub(r"^Fonts:[ \t]*\n", "", text, flags=re.MULTILINE)
+    return song_watermark.remove_watermark_credit(text=text)
 
 
 def is_8k_file(row: dict) -> bool:

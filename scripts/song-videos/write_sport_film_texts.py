@@ -33,7 +33,6 @@ Short moving scenes: made from these pictures with an AI video model.
 Photos enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Camera, light, dust and {lights}: animated with three.js (MIT), every move worked out from the song itself.
 Narrator voice: none.
-Fonts: Inter (SIL Open Font License 1.1), in the watermark.
 
 DISCLAIMER
 The song was made with an AI music model, the pictures and the moving scenes with AI picture and video models. The {person} is invented and shows no real person, and the picture shows no real brand, place or event. The song, the lyrics and the pictures were made for this channel."""
