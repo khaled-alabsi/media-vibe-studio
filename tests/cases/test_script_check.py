@@ -260,6 +260,39 @@ def test_a_character_with_no_proper_introduction_is_named_defect():
     harness.check("a script about a real person needs none", other_list == [], str(other_list))
 
 
+PERSON_HEAD = ('INTRODUCTION: did: "Mara Holm flew in a circus for thirty years" · work: "Her best-known act, the Blind Jump, was a leap with '
+               'covered eyes" · known: "Whole cities stood in line to see her"\n')
+PERSON_SCRIPT = SCRIPT.replace("PEAK: E2\n", f"PEAK: E2\n{PERSON_HEAD}").replace(
+    "1. She joined a circus to fly. (E1, E2)",
+    "1. Mara Holm flew in a circus for thirty years. Her best-known act, the Blind Jump, was a leap with covered eyes. Whole cities stood in "
+    "line to see her. She joined a circus to fly. (E1, E2)")
+
+
+def _find_person_faults(old: str = "",
+                        new: str = "") -> list[str]:
+    """Give me the faults of a script about the words of a real person, with one part of it changed."""
+
+    script_text = PERSON_SCRIPT.replace(old, new) if old else PERSON_SCRIPT
+
+    return script_check_service.find_script_faults(script_text=script_text, is_person_introduced=True)
+
+
+def test_a_quotation_whose_speaker_is_never_introduced_is_named_defect():
+    # Defect: a quotation video said "The writer Mark Twain wrote these words" and named no book of his: "there was no introduction and he is
+    # not very obvious person to everyone".
+    # Fix: the script quotes, on an `INTRODUCTION:` line, the spoken words that say what the person did, a best-known work and why people knew
+    # them, all in its first third.
+    harness.check("a whole introduction passes", _find_person_faults() == [], str(_find_person_faults()))
+    _check_one_fault("no introduction line", _find_person_faults(PERSON_HEAD, ""), "`INTRODUCTION:")
+    _check_one_fault("no work", _find_person_faults(' · work: "Her best-known act, the Blind Jump, was a leap with covered eyes"', ""), "`work`")
+    _check_one_fault("words nobody says", _find_person_faults('known: "Whole cities stood in line to see her"', 'known: "Everybody loved her"'),
+                     "Everybody loved her")
+    late_list = _find_person_faults('known: "Whole cities stood in line to see her"', 'known: "So she trained at night with Paul"')
+    _check_one_fault("a part said in the middle of the story", late_list, "first third")
+    other_list = script_check_service.find_script_faults(script_text=SCRIPT)
+    harness.check("a style that does not ask for it needs none", other_list == [], str(other_list))
+
+
 def test_a_character_s_video_that_opens_on_its_part_number_is_named_defect():
     # Defect: a video began with "Part one: Colonel Jack O'Neil.", since its concept asked for it: "starts with "part one" is not smooth start".
     # Fix: the first spoken words are about the character, and a script that opens on its part's number is refused.
@@ -352,10 +385,13 @@ def test_a_short_that_leaves_its_time_unused_is_named_defect():
 
 def test_the_command_reads_a_script_s_demands_from_the_style_its_title_names():
     character_demands = script_check_command.find_script_demands("# Script: Mara, part 1 of 2 (style `star-trek`), draft 1\n")
-    harness.check("a character's style asks for its introduction and a full Short", character_demands == (160.0, True), str(character_demands))
+    harness.check("a character's style asks for its introduction and a full Short", character_demands == (160.0, True, False), str(character_demands))
+    quotation_demands = script_check_command.find_script_demands("# Script, draft 6: Mark Twain, style `quotation`\n")
+    harness.check("a quotation asks for its person's introduction, whatever stands before the style's name", quotation_demands[2] is True,
+                  str(quotation_demands))
     for title in ("# Script: Ann Example (style `who-is-actor`), draft 6\n", "# Script draft 1\n", "# Script: Ann (style `no-such-style`)\n"):
         demands = script_check_command.find_script_demands(title)
-        harness.check(f"{title.strip()!r} asks for neither", demands == (0.0, False), str(demands))
+        harness.check(f"{title.strip()!r} asks for none of them", demands == (0.0, False, False), str(demands))
 
 
 def test_the_command_says_so_in_its_exit_code():

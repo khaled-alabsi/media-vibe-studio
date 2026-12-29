@@ -56,7 +56,8 @@ search after it.
   one moment, quietly under the voice, with `shows` naming what on the picture makes it), `closing_question_scene` (the closing
   question has its own last scene), `closing_question_tool` (the tool that shows that scene's photo), `no_scene_titles` (no scene prints its title), `script_validated` (the project holds the script's
   `thread`, each scene's `turn` and each spoken line's `link`), `character_told` (`mvs check-script` asks a script about a character of a film or a series for its `INTRODUCTION:`, `STORY LINES:`,
-  `DISCUSSION LINES:`, `CRITICISM LINES:` and `ACTOR LINES:` lines), `shortest_video_seconds` and `longest_video_seconds` (the build refuses a narration outside them, and `mvs check-script` a
+  `DISCUSSION LINES:`, `CRITICISM LINES:` and `ACTOR LINES:` lines), `person_introduced` (`mvs check-script` asks a script about a real person for its
+  `INTRODUCTION:` line, whose words stand in its first third), `shortest_video_seconds` and `longest_video_seconds` (the build refuses a narration outside them, and `mvs check-script` a
   Short's script that is too short), `video_style_named` (the project names its style in `videoStyle`), `step_files_kept`
   (each step before the build leaves its result in `flow/<step>.md` beside the project, and the words check ends on "Rules broken: 0"; a new
   version of a finished video names that video's file in `flow/version-of.md` instead; where the workflow holds `script-quality-gate`, its

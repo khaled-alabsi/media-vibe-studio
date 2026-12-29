@@ -171,7 +171,8 @@ best-known works with their `WORK:` lines, the honour, the biggest wins and the 
    is about that very work, the fact alone does both. The first sentence names the subject, which here takes the place of the order in
    "Scriptwriter". Word the best-known part anew in each video of the subject. ❌ "You know her from Harbour Lights." in every video.
    ✅ "Ada Lund, who sang Harbour Lights, sang her last concert with a broken rib.";
-2. who the subject is, in one sentence no other video of them used;
+2. who the subject is, for a viewer who has never heard of them: two to four sentences, worded as in no other video of them, that say what
+   they did, name a best-known work with what it is about, and say why people knew them;
 3. the story of the angle, in the order that tells it best, its strongest moment told slowly;
 4. what it says about the subject, or the answer to its question;
 5. the closing question, in its own scene.
@@ -182,7 +183,8 @@ the story does touch is told by every rule of this file.
 
 The style keeps its look, its opening design, its voice and music, and its closing question. A part a style asks of every video to tell the
 life, the works, the honours or the death (a time rail, a strip of roles, a wall of records, a memorial) is used only where this story
-touches it, and no review refuses the video for leaving it out. A style made for one story, such as `quotation`, keeps the parts of its own.
+touches it, and no review refuses the video for leaving it out. A style made for one story, such as `quotation`, keeps the parts of its own,
+and introduces its subject as point 2 says.
 Everything else of this concept holds.
 
 ## Event ranking
@@ -1089,7 +1091,14 @@ arrived, that is a `jump`, and the fault stands at the line where they should ha
 - `broken piece`: is every sentence whole when you say it aloud alone, with who and what in it? Take each question and its answer first: an
   answer such as "Now, yes." or "Never." fails, also when you understood it, since the voice speaks it like a question or a shout.
 
-A thing you would only like to know more about is no fault. Leave the detail out and read on: when the next lines still make sense and
+**Then ask who this video is about.** Read the words again up to the line where the story of the video begins, and fill in this row from them
+alone, quoting the spoken words: `| what the person did for a living | a best-known work or deed by its name, and what it is about | why people
+knew them |`. An empty cell is one `not explained` fault at the line that names the person, also when you know the name yourself: millions of
+viewers do not. A job in front of a name ("the writer Nora Lind") fills the first cell alone. ❌ "The painter Karl Brandt wrote these words. But
+he did not mean his pictures." ✅ "Karl Brandt painted harbours at night. His Black Ferry, a ship with one lit window, hangs in Oslo, and
+people queued for it."
+
+A thing you would only like to know more about is no fault, the person of the video excepted. Leave the detail out and read on: when the next lines still make sense and
 you believe the right thing, the story may leave it open. ❌ "He caught a cold on the ship" · fault: how did he catch it? ✅ "The judge
 sided with the owner" · fault: nobody said that the quarrel went to a court. A question that the very next line answers is none either:
 it is what pulls the listener on.

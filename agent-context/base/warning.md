@@ -84,6 +84,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - A script cut to fit a Short names the person's famous works and tells nothing of them ("the army surgeon in MASH. It made
   him a star"): every check of names and links passes. The owner had asked for the role to be described before, and asked again.
   Write the three `WORK:` lines before the other events get their words, and cut an event, never a work's description.
+- The person of a video is left a stranger, since everybody who works on it has read the research and finds the name famous: "The writer
+  Mark Twain" was all a quotation video said of him, with no book named, and each check passed it. The owner had asked two videos about
+  characters for a proper introduction the day before; the rule went into their concept alone. When he misses a part in one kind of video,
+  look at once whether the other kinds have it.
 - "Most pictures show the person" fills an actor's video with photos from his other life (his band, a motor race). Count a photo
   only when what he does in it fits the words.
 

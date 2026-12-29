@@ -104,15 +104,17 @@ Anti-patterns, never in any video of this style:
      part 2, at the sentence that says it. The owner, of a quote shown only as subtitles under a card that read "People
      magazine, 1991": "Where is the quotation in this video?", "I see some text about people magazine that i don't
      understand the relationship to it", and "Ah you showing it as subtitles. That is too stupid".
-  2. **Who said it, and when** (about 10 seconds): the name, the year, the place, and to whom the words were said
+  2. **Who said it, and who that is** (about 25 seconds): the name, the year, the place, and to whom the words were said
      (`footage_mix`: a photo of the person from the time of the words fills the screen, and `texts` write the name and
-     where in a plain label, each at its word). It ends on the bridge of the Scriptwriter part: the sentences that
+     where in a plain label, each at its word). Then the introduction of the Scriptwriter part: who this person is, for a viewer who
+     has never heard of them, over photos of them at their work and of the works themselves (a book's first cover, a stage, a film's
+     poster), each at the word that names it. It ends on the bridge of the Scriptwriter part: the sentences that
      answer what the words left open. Never a clapperboard or a camera viewfinder in any scene: the owner,
      of `set_take` in this part, "Also replace this movie scene tag. Or remove it." The build refuses that tool here.
-  3. **The story behind it** (about 50 seconds): what led to the words: the people, the trouble, the day. Told as a
+  3. **The story behind it** (about 45 seconds): what led to the words: the people, the trouble, the day. Told as a
      story with a thread, never as a list of facts.
   4. **What came of it** (about 30 seconds): what happened after the words, and what they changed for the person.
-  5. **The person in depth** (about 60 seconds): two or three stories of the character the words open (a habit, a
+  5. **The person in depth** (about 50 seconds): two or three stories of the character the words open (a habit, a
      fear, a choice), each told whole, each with its year and place. Each story belongs to the words: its first sentence
      says how it follows from what was just told, and its last sentence leads back to the person or the trouble the words
      speak of. The owner, of a story about the person's mother in a video on his wife's words: "I don't understand the
@@ -223,7 +225,8 @@ outside the card; when the sentence is only what happened, take the sentence the
 ## Timeline research
 
 - Research the life around the words of the chosen quotation: the events that led to them, the moment itself, what came of
-  it, and the parts of the life that show the character the words open. The rest of the life gets one line each.
+  it, and the parts of the life that show the character the words open. The rest of the life gets one line each, except the person's
+  best-known works: write the concept's `## Works` for two of them at least, with a free picture of each, since the video introduces the person.
 
 ## Research enhancement
 
@@ -237,14 +240,14 @@ outside the card; when the sentence is only what happened, take the sentence the
 
 - Score each event by what it adds to the chosen quotation: why the words were said, what they cost, what came of them. An
   event with no link to the words scores 3 or less, however good its own story is.
-- The moment the words were said, and what led to it, are `must`.
+- The moment the words were said, and what led to it, are `must`, and so are the works that introduce the person.
 
 ## Story (replaces)
 
 - Read the chosen quotation, the ranked events, the research note, the usable media and the gap list yourself and write
   the story from them. Every fact is
   from a note.
-- **Tell only people and events the card's words speak of.** Write what the words say in one sentence, then beside each
+- **Tell only people and events the card's words speak of**, the introduction of the person excepted. Write what the words say in one sentence, then beside each
   person and event of the story how that sentence holds for them. Leave out the one it does not hold for, however good the
   story is, and never widen a word of the card to let somebody in. ❌ "When the people you love are gone" said of the dead,
   and the father who walked out counted among them ("three of the four had died, but his father had only left"). The owner:
@@ -283,14 +286,26 @@ like. ✅ "She was a warm woman who wrapped a stranger in her own coat, and the 
   four people had gone from his life." The owner, of the
   first: "What is before 'by then'? Something is broken".
 - **The examples in this file show the shape of a sentence, never words to copy.** This style often makes several videos of one
-  person, so three lines come back in each: who said the words, the bridge into the story, and why they were said. Word all three
-  anew for each video, and say who the person is by the fact that fits this story. ❌ "Keanu Reeves, the star of The Matrix" in seven
+  person, so four parts come back in each: who said the words, the introduction, the bridge into the story, and why they were said. Word all
+  four anew for each video, and introduce the person by other works and facts, those that fit this story. ❌ "Keanu Reeves, the star of The Matrix" in seven
   of nine videos, and "That is why he said the words that opened this video." in all nine. ✅ For the film he refused: "The Canadian
   actor Keanu Reeves said these words ..."; for the kung fu movies: "Keanu Reeves, who grew up in Toronto, said these words ...". The
   owner: "The sentence is The star of the matrix. He is stars of many things ... Especially for the quotation video where we use
   the same actor in many videos."
 - Never ask who: the owner's words, "Never ask who, fuck who, don't ask who."
-- **After who said them, write a bridge before the story starts**: one or two sentences that answer what the opening
+- **Right after who said them, introduce the person to a viewer who has never heard of them**, however famous you think they are. In
+  three to five sentences say what they did for a living, one or two of their best-known works by name, each with what it is about, and why
+  people knew them. A job alone ("the writer Mark Twain") introduces nobody. Choose the works and facts that lead into the story, so its
+  first sentence follows from them, and let the story or part 5 come back to the person's work once more. For a character of a film, a
+  series or a book, introduce the work, then the character. The owner, of a video that named no book of its writer: "I don't know who the
+  fuck is this guy and you didn't talk a lot about him or his work. So there was no introduction and he is not [a] very obvious person to
+  everyone."
+  ❌ "The writer Mark Twain wrote these words in Connecticut, in nineteen oh nine. But he did not mean money."
+  ✅ "Ada Lund wrote these words in Oslo, in nineteen twelve. She wrote novels about fishermen, in a time when few women did. In The Long
+  Net, a girl takes her dead father's boat out alone. Half of Norway read it, and strangers stopped her in the street."
+  Write the words that do it into the script file, under `THREAD:`: `INTRODUCTION: did: "<spoken words>" · work: "<spoken words>" · known:
+  "<spoken words>"`, each copied from one spoken line. `mvs check-script` refuses a script without it, or with a part after its first third.
+- **After the introduction, write a bridge before the story starts**: one or two sentences that answer what the opening
   words leave open in the listener's head (which door, which room, who "the one with the problem" is) and say where
   the words come from, so the first sentence of the story continues from them. The opening words raise questions on
   purpose; the bridge names the thing in plain words, and never starts the story itself. It answers with facts: no
@@ -347,6 +362,9 @@ like. ✅ "She was a warm woman who wrapped a stranger in her own coat, and the 
   point the cut left out, and a closing question or a "this is why" that is about something the words do not say:
   write in one sentence what the person thinks, from the card's words alone, then the thread from the words to the
   question, and refuse the video when either has nothing to say.
+- Refuse as `major` a video whose pictures do not introduce the person: while the voice names their work, the stills show the person at
+  it or the work itself, never only another portrait. Whether the words introduce them is judged before the voice (the concept's
+  "Script quality gate", part 2).
 - Refuse as `major` a part 2 with no bridge: write the questions a viewer who has heard only the opening words asks
   (which door, which room, who), and read the sentences between the words and the first sentence of the story for an
   answer to each; refuse the video when a question has no answer there, when a sentence there speaks of the story or

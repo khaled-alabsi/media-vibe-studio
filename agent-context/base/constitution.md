@@ -140,8 +140,8 @@ What the narration says and what facts appear.
     narrator's words ("when they announced his death, his daughters said ..."), says what they are about and when they were
     said. A scene or a quote that stands alone, with nothing before it that tells why it comes now, is left out. A video
     whose style opens on a person's own words (the `quotation` style) is the one exception: the words come first, over
-    the photo of the one who said them, the very next sentence says who said them, when and where, the story they
-    belong to follows at once, and after that story the narrator says that this is why they were said. The words are said
+    the photo of the one who said them, the very next sentence says who said them, when and where, the next ones introduce
+    that person to a viewer who has never heard of them, the story the words belong to follows, and after that story the narrator says that this is why they were said. The words are said
     once; at the end they come back once more, written on a short still card over the opening's photo, with no voice and no
     animation. The owner: "We always start with the quotation
     and the image of the one who said it", first "I don't want the quotation to be repeated at the end", then "we should
