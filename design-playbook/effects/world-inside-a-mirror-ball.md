@@ -60,6 +60,7 @@ dive: {from: 12, opening: 25, to: 36},      // beats of the part
 | --- | --- | --- |
 | Way in | 7 beats | shorter looks like a jump |
 | Stay in the dive | 24 beats | 12 seconds at 117.5 beats a minute |
+| Speed of the dive (`pace`) | 6.5 | one passes a new ball about every 2 seconds; at 2.4 the same ball stood there for 5 seconds, since a quiet part slows the dive |
 | Opening | the last 11 beats | it is a small point first, so one wonders what it is |
 | Mirrors round half of the ball | 9 | more of them hide the world, fewer look like a football |
 | Size of the ball | 0.45 m from its middle to its edge, 3.1 m over the ground | it stands over her in the wide views and is out of the way in the close ones |

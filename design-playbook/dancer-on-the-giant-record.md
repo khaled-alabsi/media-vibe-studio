@@ -54,12 +54,12 @@ mirrors in [standing grooves and a body of mirrors](effects/standing-grooves-and
 | 0:57 | orange, then green | the second verse |
 | 1:22 | pink | one dancer more with every four beats |
 | **1:32** | gold | the second chorus: the camera rides over the grooves to her |
-| 1:50 | pink | strings and bass |
+| **1:51** | pink | strings and bass: her solo, 14 seconds in one take, with the camera moving slowly round her |
 | **2:10** | night blue | the arm goes up, the record stops, and she is made of small mirrors that come off |
 | **2:13** | raspberry, then green | the camera flies up into the mirror ball and through [the world in it](effects/world-inside-a-mirror-ball.md) |
 | **2:29** | gold | on the drop one is out of it again, and the whole record is full of dancers |
-| 2:37 | pink | trails, a circle and a row |
-| 2:53 | orange | the arm goes up, the rings sink, and the name lies small on the label |
+| 2:37 | pink | trails, a circle and a row; from 2:50 on the name lies small on the label before her feet |
+| 2:53 | orange | the arm goes up, and the rings sink |
 
 ## How it follows the sound
 
