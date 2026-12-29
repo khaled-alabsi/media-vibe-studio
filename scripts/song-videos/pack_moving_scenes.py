@@ -15,7 +15,8 @@ place that sink into darkness, softly at their edges: somebody the model put int
 the model left a patch with a hard edge; whoever runs before it keeps their own colours.
 `hold_colours` (true) gives every frame the colours of the first one, for a clip whose camera stands still and whose colours drift: an orange shirt that turns red.
 `cut_out` (true) makes everything but the person see-through, by the masks in the folder `<id>-masks` beside the clip: one picture for each frame of the whole
-clip, 0000.png the first one, white where the person is. A dancer then stands on a stage the visualizer draws.
+clip, 0000.png the first one, white where the person is. A dancer then stands on a stage the visualizer draws, which reads from the clip's record how tall the
+dancer stands in the picture (`tall`) and how much of it lies below the shoes (`foot`), so that clips of different sizes show the same person.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
   kit/<effect>-scenes.js               the number of frames, their speed and size, and how they lie in the sheets
@@ -30,6 +31,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image
+
+import find_dance_loops
 
 VISUALIZER = Path.home() / "projects/mvs-sp/song_visualizer"  # where the effects live
 LARGEST_SHEET = 4096                                          # the side every graphics card takes
@@ -260,6 +263,18 @@ def hold_colours(frame_list: list[np.ndarray]) -> list[np.ndarray]:
     return held_list
 
 
+def measure_dancer(mask_list: list[np.ndarray]) -> dict:
+    """Give me how tall the dancer stands in the picture and how much of it lies below the shoes, or nothing for a near view that ends above the shoes."""
+
+    is_dancer_array = np.stack(mask_list) > 127
+    bottom_rows = max(1, is_dancer_array.shape[1] // 200)
+    if is_dancer_array[:, -bottom_rows:].any(axis=(1, 2)).mean() > 0.5:
+        return {}
+
+    return {"tall": round(find_dance_loops.measure_height(mask_array=is_dancer_array), 3),
+            "foot": round(find_dance_loops.measure_foot(mask_array=is_dancer_array), 3)}
+
+
 def _write_sheets(effect: str,
                   scene: dict,
                   folder: Path) -> dict:
@@ -284,10 +299,12 @@ def _write_sheets(effect: str,
     if scene.get("darken"):
         light = _build_darkness(box_list=scene["darken"], width=width, height=height)
         frame_list = [(frame * light).astype(np.uint8) for frame in frame_list]
+    dancer = {}
     if scene.get("cut_out"):
-        first = round(scene["keep"][0] * fps) if scene.get("keep") else 0
+        first =round(scene["keep"][0] * fps) if scene.get("keep") else 0
         mask_list = read_masks(mask_folder=folder / f"{scene['id']}-masks", first=first, count=len(frame_list))
         frame_list = [cut_out_person(frame=frame, mask=mask) for frame, mask in zip(frame_list, mask_list)]
+        dancer = measure_dancer(mask_list=mask_list)
     columns, rows = LARGEST_SHEET // width, LARGEST_SHEET // height
     sheets = -(-len(frame_list) // (columns * rows))
     for number in range(sheets):
@@ -299,7 +316,7 @@ def _write_sheets(effect: str,
         Image.fromarray(sheet).save(VISUALIZER / f"assets/{effect}-{scene['id']}-{number}.webp", quality=QUALITY, exact=True)
     print(f"packed {scene['id']}: {len(frame_list)} frames of {width} x {height} in {sheets} sheets", flush=True)
 
-    return {"frames": len(frame_list), "fps": round(fps, 3), "columns": columns, "rows": rows, "sheets": sheets, "size": [width, height]}
+    return {"frames": len(frame_list), "fps": round(fps, 3), "columns": columns, "rows": rows, "sheets": sheets, "size": [width, height], **dancer}
 
 
 def main() -> None:

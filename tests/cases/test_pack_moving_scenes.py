@@ -67,6 +67,16 @@ def test_a_cut_out_dancer_keeps_no_grey_of_the_studio_at_the_edge():
     harness.check(f"no wall lies just outside the edge, it has {cut[20, 17, 0]}", abs(int(cut[20, 17, 0]) - 200) <= 3)
 
 
+def test_the_record_says_how_tall_the_dancer_stands_and_a_near_view_says_nothing():
+    whole = np.zeros((400, 200), dtype=np.uint8)
+    whole[80:360, 80:120] = 255
+    harness.check("280 of 400 rows, and 40 below the shoes", pack_moving_scenes.measure_dancer(mask_list=[whole] * 4) == {"tall": 0.7, "foot": 0.1},
+                  str(pack_moving_scenes.measure_dancer(mask_list=[whole] * 4)))
+    near = np.zeros((400, 200), dtype=np.uint8)
+    near[40:, 60:140] = 255
+    harness.check("a clip that ends at the shins has no shoes to measure", pack_moving_scenes.measure_dancer(mask_list=[near] * 4) == {})
+
+
 def test_a_kept_part_of_a_clip_takes_the_masks_of_its_own_frames():
     with tempfile.TemporaryDirectory() as folder_name:
         folder = Path(folder_name)
