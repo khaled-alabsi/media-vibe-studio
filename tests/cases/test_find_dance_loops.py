@@ -55,6 +55,14 @@ def test_a_shoe_that_leaves_the_picture_counts_as_cut():
     harness.check("only the frame with the shoe at the edge is cut", cut_frames == [1], str(cut_frames))
 
 
+def test_a_thin_arm_over_the_head_does_not_make_the_dancer_taller():
+    mask_array = np.zeros((4, 120, 80), dtype=np.float32)
+    mask_array[:, 30:108, 30:50] = 1
+    mask_array[:, 10:30, 45:47] = 1
+    tall = find_dance_loops.measure_height(mask_array=mask_array)
+    harness.check("78 of 120 rows hold the body", abs(tall - 0.65) < 1e-6, str(tall))
+
+
 def test_the_foot_is_the_share_of_the_picture_below_the_shoes():
     mask_array = np.zeros((4, 120, 80), dtype=np.float32)
     mask_array[:, 20:108, 30:50] = 1

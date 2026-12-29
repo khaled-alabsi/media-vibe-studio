@@ -3,6 +3,7 @@
 Usage: .venv/bin/python scripts/song-videos/find_dance_loops.py <folder> <clip id> [<clip id> ...] [--best 8] [--shortest 0.6] [--longest 2.6]
 It reads <folder>/<id>.mp4 and the masks cut_out_dancer.sh made in <folder>/<id>-masks, and prints for each clip:
   foot      the share of the picture's height below the shoes, for the scene's `foot`
+  tall      the share of the picture's height the upright dancer fills: clips of different sizes are made equal by it
   cut       the seconds in which the picture's edge cuts the dancer off; a loop never plays them
   loop      from second to second, and the jump at its seam: 1.0 is as much as the dancer moves between two frames of this clip, under 2 is not seen
   rest      the seconds in which she nearly stands still; a move played forward and then backward turns round there
@@ -124,6 +125,18 @@ def measure_foot(mask_array: np.ndarray) -> float:
     return 1 - float(np.percentile(lowest_list, 75)) / height
 
 
+def measure_height(mask_array: np.ndarray) -> float:
+    """Give me the share of the picture's height the upright dancer fills, by which clips of different sizes are made equal."""
+
+    height = mask_array.shape[1]
+    # an arm over the head is much narrower than a head, so a row counts only where the body is at least so wide
+    narrowest = 0.05 * mask_array.shape[2]
+    row_list = [np.flatnonzero((mask > 0.5).sum(axis=1) >= narrowest) for mask in mask_array]
+    tall_list = [int(rows[-1] - rows[0]) + 1 for rows in row_list if len(rows)]
+
+    return float(np.percentile(tall_list, 75)) / height
+
+
 def _describe_spans(frame_list: list[int], fps: float) -> str:
     """Write frames that follow each other as one span of seconds."""
 
@@ -152,7 +165,7 @@ def describe_clip(folder: Path,
                            shortest=round(shortest * fps),
                            longest=round(longest * fps),
                            best=best)
-    line_list = [f"{clip_id}: {len(dancer_array)} frames, foot {measure_foot(mask_array=mask_array):.3f}",
+    line_list = [f"{clip_id}: {len(dancer_array)} frames, foot {measure_foot(mask_array=mask_array):.3f}, tall {measure_height(mask_array=mask_array):.3f}",
                  f"  cut   {_describe_spans(frame_list=cut_frames, fps=fps)}"]
     line_list += [f"  loop  {loop.first_frame / fps:.2f} to {loop.last_frame / fps:.2f} ({(loop.last_frame - loop.first_frame) / fps:.2f} s), seam {loop.seam:.1f}"
                   for loop in loop_list]
