@@ -40,6 +40,36 @@ def test_a_picture_that_stays_too_long_is_named_before_the_drawing_defect():
                   len(note_list) == 1 and SLUG in note_list[0] and "0.0 to 14.0" in note_list[0] and "Sentence 3." in note_list[0], str(note_list))
 
 
+def _find_same_picture(template: str,
+                       web_data: dict,
+                       events: list[dict]) -> list[str]:
+    """Plan a scene of one spoken stretch of 20 seconds with the events given, and give me the stretches named."""
+
+    output_root = Path(tempfile.mkdtemp())
+    (output_root / "items").mkdir()
+    scene_spec = {"template": template, "animations": [{"animation": 1, "events": events}], "web_data": web_data}
+    (output_root / "items" / f"{SLUG}.json").write_text(json.dumps(scene_spec), encoding="utf-8")
+    timing = {"scenes": [{"slug": SLUG, "duration": 20.0, "animations": [{"index": 1, "start": 0.0, "end": 20.0, "text": "One."}]}]}
+
+    return unchanged_picture_service.find_unchanged_stretches(timing=timing, output_root=output_root)
+
+
+def test_one_picture_with_only_words_coming_in_is_named_defect():
+    # Defect: a director's portrait stood 20 seconds in a Short while his name and his words came in over it, and the check
+    # counted each of them as something new. Fix: words over a picture no longer count as a new picture.
+    words = [{"action": "author", "at": share} for share in (0.0, 0.25, 0.5, 0.75)]
+    card_list = _find_same_picture("text_card", {"face": {"src": "resource:a.jpg"}}, words)
+    harness.check("a face on a card for 20 seconds is named", len(card_list) == 1 and "one picture stays" in card_list[0], str(card_list))
+
+    footage = {"footage": [{"id": "a", "kind": "photo"}, {"id": "b", "kind": "photo"}]}
+    first = [{"action": "show", "targets": ["a"], "at": 0.0}]
+    labels = [{"action": "text", "targets": ["t"], "at": share} for share in (0.3, 0.6, 0.9)]
+    shot_list = _find_same_picture("footage_mix", footage, first + labels)
+    harness.check("one photo under three labels is named", len(shot_list) == 1 and "0.0 to 20.0" in shot_list[0], str(shot_list))
+    harness.check("a second photo in the middle passes",
+                  _find_same_picture("footage_mix", footage, first + [{"action": "show", "targets": ["b"], "at": 0.5}] + labels) == [])
+
+
 def test_a_scene_with_a_change_at_every_sentence_or_two_passes():
     harness.check("moves close enough together pass", _find_stretches({1: [0.0], 2: [0.5], 4: [0.0]}) == [])
     harness.check("a new photo is a change too", _find_stretches({2: [0.5], 4: [0.8]}, photo_start=4) == [])

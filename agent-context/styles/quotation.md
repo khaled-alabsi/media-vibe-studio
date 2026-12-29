@@ -274,6 +274,13 @@ outside the card; when the sentence is only what happened, take the sentence the
 Before you plan the first scene, choose the video's design as constitution rule 44 says, by the one who said the words and what they were
 like. ✅ "She was a warm woman who wrapped a stranger in her own coat, and the thread ties the two together."
 
+Give each sentence of the story a picture of its own, and count a name line, a label or a quote laid over a picture as
+no new picture (constitution rule 18, about 10 seconds at most). The face on a quote card stays for the whole card, so
+put only the sentences of the quote itself on that card. ❌ A director's portrait stays 20 seconds while his name and
+then his words come in over it. ✅ His portrait at the sentence that names him, then another picture at his answer. The
+owner: "You stucked and not leaved this fucking sound box scene", and of a picture that stays 11 seconds: "It another
+type of stocking". The build names such a picture ("nothing new on screen"): never send a video with that line.
+
 ## Scriptwriter (replaces)
 
 - The video's first words are the chosen quotation itself, word for word, inside quotation marks, with

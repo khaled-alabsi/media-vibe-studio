@@ -12,6 +12,9 @@ LONGEST_UNCHANGED_SECONDS = 7.0                              # the look at the b
 # the tools that write or underline each word as it is spoken, and the photo whose person comes forward all the while
 ALWAYS_CHANGING_TOOLS = ("transcript_quote", "thread_quote", "book_quote", "card_quote", "gramophone_quote", "boardgame_quote", "medal_quote", "hands_quote", "workshop_quote", "verse_quote", "wardrobe_quote", "musicbox_quote", "depth_photo")
 START_ANIMATION_FIELD ="from_animation"                     # the animation at which a scene's next photo comes in
+LONGEST_SAME_PICTURE_SECONDS = 10.0                          # constitution rule 18: words laid over a picture do not change the picture
+SHOTS_TOOL = "footage_mix"                                   # its picture changes only at a `show`
+CARD_TOOL = "text_card"                                      # a face on a quote card stays for the whole scene
 
 
 def _list_start_animations(scene_data: object) -> list[int]:
@@ -44,6 +47,34 @@ def _list_change_seconds(scene_spec: dict,
     return sorted(second_list)
 
 
+def _list_picture_stretches(scene_spec: dict,
+                            animation_dict: dict[int, dict],
+                            duration: float) -> list[tuple[float, float]]:
+    """Give me the start and end of each stretch of the scene in which one and the same picture fills the screen, whatever words
+    come in over it. Empty for a tool whose picture the plan alone does not tell."""
+
+    web_data = scene_spec.get("web_data") or {}
+    if scene_spec.get("template") == CARD_TOOL:
+        return [(0.0, duration)] if web_data.get("face") else []
+    if scene_spec.get("template") != SHOTS_TOOL:
+        return []
+
+    kind_dict = {item["id"]: item.get("kind") for item in web_data.get("footage") or []}
+    shown_list = []
+    for planned in scene_spec.get("animations") or []:
+        spoken = animation_dict.get(planned["animation"])
+        if spoken is None:
+            continue
+        for event in planned.get("events") or []:
+            if event.get("action") == "show" and event.get("targets"):
+                second = spoken["start"] + float(event.get("at") or 0.0) * (spoken["end"] - spoken["start"])
+                shown_list.append((second, kind_dict.get(event["targets"][0])))
+    shown_list.sort()
+    end_list = [second for second, _ in shown_list[1:]] + [duration]
+
+    return [(start, end) for (start, kind), end in zip(shown_list, end_list) if kind == "photo"]
+
+
 def find_unchanged_stretches(timing: dict,
                              output_root: Path) -> list[str]:
     """Give me one console line for each stretch of more than 7 seconds in which no picture, word or move starts, with the words
@@ -66,5 +97,9 @@ def find_unchanged_stretches(timing: dict,
                              if animation["end"] > start and animation["start"] < end).strip()
             note_list.append(f"  {scene['slug']} second {start:.1f} to {end:.1f}: nothing new on screen for {end - start:.1f} s, "
                              f"give the plan a picture or a move there ({words!r})")
+        for start, end in _list_picture_stretches(scene_spec=scene_spec, animation_dict=animation_dict, duration=float(scene["duration"])):
+            if end - start > LONGEST_SAME_PICTURE_SECONDS:
+                note_list.append(f"  {scene['slug']} second {start:.1f} to {end:.1f}: nothing new on screen but words for "
+                                 f"{end - start:.1f} s, one picture stays, give the plan another picture there")
 
     return note_list
