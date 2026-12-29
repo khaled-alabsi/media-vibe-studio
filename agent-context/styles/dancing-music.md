@@ -66,14 +66,18 @@ all four.
 
 ## Dances
 
-1. Draw the dancer standing, seen from the front, arms hanging, whole from the hair to the shoes, on a plain light grey ground with free
+1. Choose outfits no earlier dancing video had, two or three that differ from far away, and let the dancer change them on the beat.
+   Refuse one that shows a brand's mark, such as three stripes, or that a viewer knows from a film. Clothes that fly, such as a wide
+   skirt, need a guide who wears the same kind. Draw the dancer standing, seen from the front, arms hanging, whole from the hair to the shoes, on a plain light grey ground with free
    space on every side. Draw two and keep the better one:
 
    ```bash
    bash scripts/song-videos/try_picture_models.sh <list> h3-image 1 768x1344 <folder> <picture ids>
    ```
 
-2. Choose a guide clip for each dance: about five seconds of one person who dances whole in the picture, filmed by a camera that stands
+2. Find the dancer of a longer clip with `scripts/song-videos/cut_out_dancer.sh`, and lay that dancer alone on plain grey with
+   `scripts/song-videos/lay_guide_on_grey.py`; `--near` gives the view for her face. Neighbours who touch the dancer come along: take another
+   part of the clip then. Choose a guide clip for each dance: about five seconds of one person who dances whole in the picture, filmed by a camera that stands
    still. Write down its page and the licence that page names. For a video that goes public, take a dance you filmed yourselves or one from
    a free video library first; the user decides about a clip whose page names no licence.
 3. Write each dance into the list's `scenes` with its `guide`, its `picture` and `"size": "576x1024"`. The words begin with
