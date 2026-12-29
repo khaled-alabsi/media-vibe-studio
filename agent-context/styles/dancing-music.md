@@ -95,7 +95,8 @@ all four.
    film the dance again when the clothes of the guide's dancer come through. Look at six frames at full size: the same face, two arms, two legs,
    whole hands where they are slow, the feet on the floor. Then cut the face out of every frame of each move you want to play, and lay them
    side by side: a fast turn of the head can break the face for three to twelve frames, or the hair can hide the whole head like a flat hat,
-   which six frames do not show. Let the move begin or end beside those frames.
+   which six frames do not show. Let the move begin or end beside those frames. Leave out a move seen from behind with raised arms or a raised
+   leg: her head goes under in it, and small, in a row or made of sparks she looks like a body with limbs and no head.
 5. Write down the moves of each clip that can be looped: the second where a move starts, the second where the body is back in the same pose,
    and the second of its strongest point. After you cut the dancer out, this prints the loops with the jump at their seam, the seconds in
    which the dancer moves least, those in which the picture's edge cuts a hand or a shoe off, the height of the floor and of the dancer.
@@ -148,6 +149,8 @@ all four.
 
 - Listen with the picture and count: the strongest points of the dance lie on the kicks from the first to the last loop.
 - Lay 10 frames a second of every loop's end side by side. Send the draft back when the body jumps.
+- Lay two frames a second of the whole draft on sheets, about 240 pixels wide each. Send the draft back when you cannot tell at once in one of
+  them where a dancer's head is.
 - Look at the edge of the cut-out dancer at full size in the darkest and in the brightest part: no grey rim, no missing hand, no missing shoe.
 - Send the draft back when the same loop, view and effect stay for more than 16 beats, or when one move comes in more than three parts of the
   song: film new dances for the others.
