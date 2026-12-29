@@ -41,7 +41,11 @@ name="RTX 5060"
 pause_answer=$(bash "$here/pause_drawing.sh" "card-$card" < /dev/null) || { echo "STOPPED: the drawings on the card were not paused: $pause_answer"; exit 1; }
 printf '%s\n' "$pause_answer"
 case "$pause_answer" in *PAUSED:*) trap 'bash "$here/pause_drawing.sh" "card-$card" resume < /dev/null' EXIT ;; esac
-ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d $studies & del /q temp\\$effect\\draft*.mp4 2>nul & set PATH=%PATH%;C:\\Users\\Khale\\AppData\\Local\\Microsoft\\WinGet\\Links& $videos\\node\\node.exe song_visualizer\\render_visualizer.mjs --song $videos\\$song.flac --features $videos\\input\\$song.json --scenes $effect --card \"$name\" --smear 2 --output temp\\$effect\\draft.mp4" 2>&1 | tr -d '\r' | tail -3
+# The older draft goes first and in a call of its own: when the connection breaks at the drawing, an old draft must not come back as the new one
+draft_state() { ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "$1 if exist $studies\\temp\\$effect\\draft.mp4 (echo DRAFT THERE) else (echo NO DRAFT)" | tr -d '\r'; }
+[ "$(draft_state "del /q $studies\\temp\\$effect\\draft*.mp4 2>nul &")" = "NO DRAFT" ] || { echo "STOPPED: the older draft on the PC was not deleted"; exit 1; }
+ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d $studies & set PATH=%PATH%;C:\\Users\\Khale\\AppData\\Local\\Microsoft\\WinGet\\Links& $videos\\node\\node.exe song_visualizer\\render_visualizer.mjs --song $videos\\$song.flac --features $videos\\input\\$song.json --scenes $effect --card \"$name\" --smear 2 --output temp\\$effect\\draft.mp4" 2>&1 | tr -d '\r' | tail -3
+[ "$(draft_state "")" = "DRAFT THERE" ] || { echo "STOPPED: the PC drew no draft"; exit 1; }
 
 # 3. The phone's copy and the sheets
 ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d $studies\\temp\\$effect & $ffmpeg -nostdin -v error -y -i draft.mp4 -vf scale=1280:720 -c:v h264_nvenc -preset p6 -b:v 1850k -maxrate 2300k -bufsize 4M -c:a aac -b:a 160k -movflags +faststart draft-phone.mp4 & $ffmpeg -nostdin -v error -y -i draft-phone.mp4 -vf fps=1,scale=240:-1,tile=8x12 -frames:v 1 draft-sheet-1.jpg & $ffmpeg -nostdin -v error -y -ss 96 -i draft-phone.mp4 -vf fps=1,scale=240:-1,tile=8x12 -frames:v 1 draft-sheet-2.jpg"
