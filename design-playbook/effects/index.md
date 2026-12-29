@@ -44,6 +44,7 @@ The song visualizer of `mvs-sp` reads the song first. It gives each effect the l
 | [Dancer cut out of a clip](dancer-cut-out-of-a-clip.md) | A real-looking dancer dances on the beat in a 3D hall, alone, as a crowd, or as a giant of light | Video model and shader |
 | [Laser beams, a sheet of light and mirror water](laser-beams-sheet-and-mirror-water.md) | Two banks of lasers play the song, a flat sheet of light lies in the air, and black water mirrors it all | Shader |
 | [Ring of fire and ribbon of smoke](ring-of-fire-and-ribbon-of-smoke.md) | Flames as high as their sounds are loud stand round a dancer, and smoke winds up around her | Shader |
+| [Glowing rock and falling sand](glowing-rock-and-falling-sand.md) | The grooves of a canyon glow and play the song, sand falls in curtains, and a dancer is made of it | Picture model and shader |
 
 ### In the 3D worlds, and in every other style
 
