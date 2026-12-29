@@ -36,7 +36,7 @@ class LoopRecord(NamedTuple):
     cut_count: int
 
 
-def _read_dancer(folder: Path, clip_id: str) -> tuple[np.ndarray, np.ndarray, float]:
+def read_dancer(folder: Path, clip_id: str) -> tuple[np.ndarray, np.ndarray, float]:
     """Give me the clip's frames with only the dancer in them, her masks, and the frames a second."""
 
     clip = cv2.VideoCapture(str(folder / f"{clip_id}.mp4"))
@@ -160,7 +160,7 @@ def describe_clip(folder: Path,
                   longest: float) -> str:
     """Tell me in a few lines which moves of a clip can be looped."""
 
-    dancer_array, mask_array, fps = _read_dancer(folder=folder, clip_id=clip_id)
+    dancer_array, mask_array, fps = read_dancer(folder=folder, clip_id=clip_id)
     difference_array = measure_differences(dancer_array=dancer_array)
     cut_frames = find_cut_frames(mask_array=mask_array)
     loop_list = find_loops(difference_array=difference_array,

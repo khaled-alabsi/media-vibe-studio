@@ -62,7 +62,16 @@ dance (`scenes`) with its words. Copy `motion-transfer.json` in the same folder,
    the groove, wide arms and kicks after the drop, slow motion in the break.
 3. Choose at least eight dances of about five seconds for a song of three minutes, each with moves that differ at first sight. Write down
    which move comes in which part: a move loops inside its part, and comes back in two other parts at most.
-   Give the long solo a part of the song that lasts long enough and has room for her alone, such as an instrumental solo or the time after a drop.
+   Plan the long solo with the most care, since no loop hides a dance that does not fit the music. Choose the dance and its place together, before
+   anything is filmed: take three guides or more, and measure each one against the song:
+
+   ```bash
+   .venv/bin/python scripts/song-videos/match_dance_to_song.py <folder> <guide id> ~/projects/mvs-sp/temp/loved/<song>.json --zero <second of beat 0>
+   ```
+
+   It names the speed at which the strong points of the dance meet the beat, and the parts of the song that are as lively as the dance. Refuse a
+   guide whose share on the beat is not clearly above `by chance`. Of the parts it names, take one with room for her alone, such as an
+   instrumental solo or the time after a drop. The match does not have to be perfect: take the best one you can find.
 4. Choose one effect for each part of the song and two or three great moments, each with a reason in the song.
 5. Compare the stage with the designs in `design-playbook/index.md`, and change what a viewer has seen in another one.
 
@@ -96,7 +105,8 @@ all four.
 
    Film the long solo in one take: a guide of 12 to 14 seconds without a cut, in which one person dances whole in the picture and faces the
    camera most of the time, and `"seconds"` as long as the guide. The video model films 15 seconds at most. Never join the solo from shorter
-   clips. Parts of it may be looped elsewhere in the video.
+   clips. Parts of it may be looped elsewhere in the video. Run `match_dance_to_song.py` again on the filmed clip, and take its speed and its
+   start for the plan: the filmed dancer can move a little earlier or later than the guide.
 4. Lay every third frame of the clip under the same frame of its guide. The dancer wears the clothes of the standing picture in all of them:
    film the dance again when the clothes of the guide's dancer come through. Look at six frames at full size: the same face, two arms, two legs,
    whole hands where they are slow, the feet on the floor. Then cut the face out of every frame of each move you want to play, and lay them
@@ -163,7 +173,8 @@ all four.
 - Send the draft back when the same loop, view and effect stay for more than 16 beats, or when one move comes in more than three parts of the
   song: film new dances for the others.
 - Time the long solo on the draft. Send the draft back when she dances less than 12 seconds without a loop, a cut or another view, or when a
-  second dancer stands in it.
+  second dancer stands in it. Then watch it with the music, and compare the seconds of its strongest points with the kicks: send the draft back
+  when the dance runs beside the beat, or when she jumps in a calm moment and stands still in a loud one.
 - Go through "What every video of this style keeps" and write the second of the draft beside each part. Send the draft back when one is
   missing.
 

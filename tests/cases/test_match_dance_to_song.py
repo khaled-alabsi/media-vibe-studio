@@ -1,0 +1,83 @@
+"""A dance finds the speed at which its strong points meet the beat, and the place of the song that is as lively as it is."""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from support import harness
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "song-videos"))
+
+import match_dance_to_song
+
+FPS = 24
+GAP = 0.5           # seconds between two beats at 120 beats a minute
+SONG_SECONDS = 40
+
+
+def _build_song(loud_from: float, loud_to: float) -> dict:
+    """Give me a song that is loud and has drums only between two seconds."""
+
+    second_array = np.arange(0, SONG_SECONDS, 1 / 30)
+    loud_array = np.where((second_array >= loud_from) & (second_array < loud_to), 0.8, 0.1)
+    drum_list = [{"t": float(t), "s": 1.0} for t in np.arange(loud_from, loud_to, GAP)]
+
+    return {"tempo": 60 / GAP, "fps": 30, "seconds": SONG_SECONDS, "loudness": loud_array.tolist(), "bands": np.tile(loud_array[:, None], (1, 24)).tolist(), "kicks": drum_list, "snares": []}
+
+
+def _draw_steps(step_seconds: float, seconds: float) -> np.ndarray:
+    """Give me the movement of a dancer who hurries and stands still once in every step."""
+
+    second_array = np.arange(0, seconds, 1 / FPS)
+
+    return 1 + np.cos(2 * np.pi * second_array / step_seconds + np.pi)
+
+
+def test_each_step_ends_in_one_strong_point():
+    point_list = match_dance_to_song.find_strong_points(movement_array=_draw_steps(step_seconds=1.0, seconds=6), fps=FPS)
+    second_list = [point.second for point in point_list]
+    harness.check("the dancer comes to rest once a second", second_list == [1.0, 2.0, 3.0, 4.0, 5.0], str(second_list))
+
+
+def test_a_dance_slower_than_the_song_is_played_faster():
+    second_array = np.arange(1, 12) * 0.6     # a step each 0.6 seconds, and the song has a beat each 0.5
+    tempo = match_dance_to_song.find_tempo(second_array=second_array, strength_array=np.ones(11), gap=GAP)
+    harness.check("1.2 times as fast", abs(tempo.speed - 1.2) < 0.03, str(tempo))
+    harness.check("every step lies on a beat", tempo.share == 1.0, str(tempo))
+
+
+def test_strong_points_at_random_are_told_from_a_dance_on_the_beat():
+    chance = match_dance_to_song.measure_chance(second_array=np.arange(1, 25) * GAP, strength_array=np.ones(24), gap=GAP)
+    harness.check("chance stays clearly below the whole", chance < 0.65, str(chance))
+
+
+def test_the_dance_goes_to_the_loud_part_with_drums_and_not_to_the_quiet_one():
+    movement_array = _draw_steps(step_seconds=GAP, seconds=8)
+    point_list = match_dance_to_song.find_strong_points(movement_array=movement_array, fps=FPS)
+    place_list = match_dance_to_song.find_places(point_list=point_list,
+                                                 movement_array=movement_array,
+                                                 fps=FPS,
+                                                 tempo=match_dance_to_song.TempoRecord(speed=1.0, late=0.0, share=1.0),
+                                                 song=_build_song(loud_from=20, loud_to=30),
+                                                 zero=0.0,
+                                                 step=4)
+    best, quiet = place_list[0], next(place for place in place_list if place.first_beat == 0)
+    harness.check("it lies inside the loud part", 20 <= best.second <= 22, str(best))
+    harness.check("every strong point meets a drum there", best.kick_share == 1.0, str(best))
+    harness.check("none does in the quiet part", quiet.kick_share == 0.0, str(quiet))
+
+
+def test_a_dance_that_grows_goes_where_the_song_grows():
+    second_array = np.arange(0, 8, 1 / FPS)
+    movement_array = _draw_steps(step_seconds=GAP, seconds=8) * np.where(second_array < 4, 0.6, 2.0)
+    song = _build_song(loud_from=20, loud_to=36)
+    song["kicks"] = [{"t": float(t), "s": 1.0} for t in np.arange(0, SONG_SECONDS, GAP)]      # the drums play everywhere: only the loudness tells the places apart
+    place_list = match_dance_to_song.find_places(point_list=match_dance_to_song.find_strong_points(movement_array=movement_array, fps=FPS),
+                                                 movement_array=movement_array,
+                                                 fps=FPS,
+                                                 tempo=match_dance_to_song.TempoRecord(speed=1.0, late=0.0, share=1.0),
+                                                 song=song,
+                                                 zero=0.0,
+                                                 step=4)
+    harness.check("the song gets loud in the middle of the dance", place_list[0].second == 16.0, str(place_list[0]))
