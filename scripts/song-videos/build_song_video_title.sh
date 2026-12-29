@@ -6,7 +6,7 @@
 set -u
 song="$1"
 song_title="$2"
-title_as_folder_name="$(printf '%s' "$song_title" | sed 's/Ä/ae/g; s/ä/ae/g; s/Ö/oe/g; s/ö/oe/g; s/Ü/ue/g; s/ü/ue/g; s/ß/ss/g' | sed "s/'//g" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//')"
+title_as_folder_name="$(printf '%s' "$song_title" | sed 's/Ä/ae/g; s/ä/ae/g; s/Ö/oe/g; s/ö/oe/g; s/Ü/ue/g; s/ü/ue/g; s/ß/ss/g' | sed "s/['.]//g" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//')"
 song_without_version="$(printf '%s' "$song" | sed -E 's/-(techno|woman|rock|few-words|short-intro)$//')"
 [ "$song" = "heartbeat-few-words" ] && song_without_version="heartbeat-one-eighty"   # its files hold only a part of the title, as SHORT_FILE_NAME_DICT of count_waiting_videos.py says
 
