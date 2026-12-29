@@ -36,7 +36,7 @@ import video_drive_copy  # noqa: E402
 
 DRIVE_FOLDER = "as-built"  # the video drive's folder for raw copies, as store_copy.py names it
 DRIVE_MARK = "drive:"      # stands before the name of a copy on the drive; no share's id holds a colon
-PC_FOLDER_LIST = ["D:\\song-videos-8k", "D:\\song-visualizer-out", "D:\\song-visualizer-films"]
+PC_FOLDER_LIST = ["E:\\media-vibe-studio\\waiting-for-upload\\song-videos-8k", "D:\\song-videos-8k", "D:\\song-visualizer-out", "D:\\song-visualizer-films"]
 FILE_PATTERN = re.compile(r"^(?P<video>.+?)(?P<large>-8k)?(?P<tall>-tall)?(?P<mark>-mvs|-tiktok)?\.mp4$")
 FILES_A_CALL = 20          # Windows takes a command of at most 8191 characters
 
@@ -54,10 +54,10 @@ def _run_on_pc(command: str) -> str:
     return run.stdout.replace("\r", "")
 
 
-def read_pc_files() -> dict[str, int]:
-    """Give me every song video on the PC, its full path and its size in bytes."""
+def read_pc_files(folder_list: list[str]) -> dict[str, int]:
+    """Give me every video in these folders of the PC, its full path and its size in bytes."""
 
-    pattern_text = " ".join(f"{folder}\\*.mp4" for folder in PC_FOLDER_LIST)
+    pattern_text = " ".join(f"{folder}\\*.mp4" for folder in folder_list)
     answer = _run_on_pc(command=f"(for %f in ({pattern_text}) do @echo %~zf %f)")
     line_list = [line.strip().split(" ", 1) for line in answer.splitlines() if line.strip().endswith(".mp4")]
 
@@ -67,14 +67,23 @@ def read_pc_files() -> dict[str, int]:
 def read_stored_sizes() -> dict[str, int]:
     """Give me the bytes of every stored raw copy: the video drive's by `drive:<name>`, the home share server's by the share's id."""
 
-    server_url, token = store_run._sign_in()
-    share_list = home_share_upload._call(url=f"{server_url}/api/shares", body=None, token=token, method="GET")
-    stored_size_dict = {share["id"]: int(share["size"]) for share in share_list}
+    # 1. The home share server; with it off, fewer videos count as stored, so fewer are deleted
+    stored_size_dict = {}
     try:
-        drive_size_dict = video_drive_copy.read_stored_sizes(folder_name=DRIVE_FOLDER)
-    except OSError as error:                                  # with no drive, fewer videos count as stored, so fewer are deleted
-        print(f"WARNING: the copies on the video drive do not count now: {error}")
-        return stored_size_dict
+        server_url, token = store_run._sign_in()
+        share_list = home_share_upload._call(url=f"{server_url}/api/shares", body=None, token=token, method="GET")
+        stored_size_dict = {share["id"]: int(share["size"]) for share in share_list}
+    except OSError as error:
+        print(f"WARNING: the copies on the home share server do not count now: {error}")
+
+    # 2. The video drive: in the PC, or else at this machine
+    pc_size_dict = read_pc_files(folder_list=[upload_songs_to_studio.PC_DRIVE_FOLDER])
+    drive_size_dict = {file_path.rsplit("\\", 1)[-1]: size for file_path, size in pc_size_dict.items()}
+    if not drive_size_dict:
+        try:
+            drive_size_dict = video_drive_copy.read_stored_sizes(folder_name=DRIVE_FOLDER)
+        except OSError as error:                              # with no drive, too, fewer are deleted
+            print(f"WARNING: the copies on the video drive do not count now: {error}")
 
     return stored_size_dict | {f"{DRIVE_MARK}{Path(name).stem}": size for name, size in drive_size_dict.items()}
 
@@ -168,7 +177,7 @@ def main() -> None:
     options = parser.parse_args()
 
     # 1. What may go
-    size_dict = read_pc_files()
+    size_dict = read_pc_files(folder_list=PC_FOLDER_LIST)
     decision_dict = sort_files(size_dict=size_dict, channel_dict=read_missing_channels(), stored_size_dict=read_stored_sizes())
     file_list_dict = {word: sorted(file_path for file_path, decision in decision_dict.items() if decision == word)
                       for word in ("delete", "copy", "waits", "unknown")}
@@ -186,7 +195,7 @@ def main() -> None:
     for first in range(0, len(delete_list), FILES_A_CALL):
         name_text = " ".join(delete_list[first:first + FILES_A_CALL])
         _run_on_pc(command=f"del {name_text}")
-    left_set = set(read_pc_files()) & set(delete_list)
+    left_set = set(read_pc_files(folder_list=PC_FOLDER_LIST)) & set(delete_list)
     upload_songs_to_studio.add_raw_copies(path_list=[file_path.replace("\\", "/") for file_path in file_list_dict["copy"]])
     print(f"DELETED {len(delete_list) - len(left_set)} files; {len(left_set)} could not be deleted; "
           f"{len(file_list_dict['copy'])} raw copies are on the list to be stored")

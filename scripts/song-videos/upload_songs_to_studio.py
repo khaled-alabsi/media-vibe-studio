@@ -37,6 +37,8 @@ LOCK_PATH = PROGRAM_FOLDER / "temp" / "upload-songs-to-studio.lock"
 REFUSAL_PATTERN = re.compile(r"quotaExceeded|uploadLimitExceeded|rateLimitExceeded")  # YouTube's own words for "no more today"
 PUBLIC_TIME_PATTERN = re.compile(r"now|20\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ")          # the forms the upload scripts take as PUBLIC_AT
 MAX_FAILURES_IN_A_ROW = 3                                                      # more than that is no single video's fault
+PC_DRIVE_MARKER = "E:\\MVS-VIDEO-DRIVE.txt"                                    # the PC has this file while the video drive is plugged in there
+PC_DRIVE_FOLDER = "E:\\media-vibe-studio\\as-built"                            # the drive's raw copies, where store_copy.py puts them too
 
 
 def read_title_dict() -> dict[str, str]:
@@ -179,21 +181,39 @@ def upload_row(missing_list: list[dict]) -> tuple[int, int, bool]:
     return uploaded_count, failed_count, False
 
 
+def store_on_pc_drive(raw_path: str) -> str | None:
+    """Copy a raw video to the video drive plugged into the PC, and give me the line that says it is stored, once every byte is the
+    same; nothing when the drive is not in the PC or the copy is not whole."""
+
+    source = raw_path.replace("/", "\\")
+    target = f"{PC_DRIVE_FOLDER}\\{source.rsplit(chr(92), 1)[-1]}"
+    command = (f"if exist {PC_DRIVE_MARKER} (mkdir {PC_DRIVE_FOLDER} 2>nul & copy /y /b {source} {target}.part >nul "
+               f"&& fc /b {source} {target}.part >nul && move /y {target}.part {target} >nul && echo STORED)")
+    run = subprocess.run(args=["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "pc", command],
+                         capture_output=True,
+                         text=True)
+
+    return f"stored on {target}" if "STORED" in run.stdout.split() else None
+
+
 def store_raw_copies() -> int:
     """Store the raw copy of every uploaded video on the video drive, and give me how many are still left."""
 
     copy_list = json.loads(RAW_COPIES_PATH.read_text(encoding="utf-8")) if RAW_COPIES_PATH.is_file() else []
     left_list = list(copy_list)
     for raw_path in copy_list:
-        # the shell file says where the PC's Python and the reader script are
-        command = f'. "{SCRIPT_FOLDER}/use_pc_videos.sh" && prepare_pc_reader && exec .venv/bin/python internal/works/home-share-copy/store_copy.py "pc:{raw_path}"'
-        run = subprocess.run(args=["bash", "-c", command],
-                             cwd=PROGRAM_FOLDER,
-                             stdin=subprocess.DEVNULL,
-                             capture_output=True,
-                             text=True)
-        print(run.stdout.strip() or run.stderr.strip()[-300:], flush=True)
-        if run.stdout.startswith("stored"):
+        line = store_on_pc_drive(raw_path=raw_path)
+        if line is None:                                      # the drive is not in the PC: it may be at this machine
+            # the shell file says where the PC's Python and the reader script are
+            command = f'. "{SCRIPT_FOLDER}/use_pc_videos.sh" && prepare_pc_reader && exec .venv/bin/python internal/works/home-share-copy/store_copy.py "pc:{raw_path}"'
+            run = subprocess.run(args=["bash", "-c", command],
+                                 cwd=PROGRAM_FOLDER,
+                                 stdin=subprocess.DEVNULL,
+                                 capture_output=True,
+                                 text=True)
+            line = run.stdout.strip() or run.stderr.strip()[-300:]
+        print(line, flush=True)
+        if line.startswith("stored"):
             left_list.remove(raw_path)
             RAW_COPIES_PATH.write_text(json.dumps(left_list, indent=1) + "\n", encoding="utf-8")
 

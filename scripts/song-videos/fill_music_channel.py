@@ -57,7 +57,8 @@ OTHER_SONGS_PATH = WORKS_FOLDER / "song-visualizer" / "songs-for-media-vibe-stud
 CHANNELS_PATH = PROGRAM_FOLDER / "agent-context" / "youtube" / "channels.json"
 PROGRESS_PATH =PROGRAM_FOLDER / "output" / "ready-to-upload" / "pj-absi-music-channel" / "TASK.md"
 OWNER_ZONE = upload_schedule.ZoneInfo("Europe/Berlin")
-PC_FOLDER_LIST =["D:/song-videos-8k", "D:/song-visualizer-out", "D:/song-visualizer-films"]  # the best copy of a video first
+PC_FOLDER_LIST = ["E:/media-vibe-studio/waiting-for-upload/song-videos-8k", "D:/song-videos-8k", "D:/song-visualizer-out",
+                  "D:/song-visualizer-films"]                # the best copy of a video first; E: is the video drive in the PC
 PC_FFPROBE = "C:/Users/Khale/AppData/Local/Microsoft/WinGet/Links/ffprobe.exe"
 SSH_FAILED_CODE = 255                                        # what ssh itself answers when it did not reach the machine
 DROPPED_SONG_LIST =["break-the-cage"]                       # the owner does not like the song and deleted its videos
@@ -239,8 +240,10 @@ def read_pc_paths() -> list[str]:
         answer = subprocess.run(["ssh", "-n", "-o", "ConnectTimeout=15", "pc", f"dir /b {windows_folder}\\*.mp4"],
                                 capture_output=True,
                                 text=True,
-                                check=True)
-        path_list += [f"{folder}/{name.strip()}" for name in answer.stdout.splitlines() if name.strip()]
+                                check=False)
+        if answer.returncode == SSH_FAILED_CODE:
+            raise SystemExit(f"STOPPED: the PC was not reached: {answer.stderr.strip()}")
+        path_list +=[f"{folder}/{name.strip()}" for name in answer.stdout.splitlines() if name.strip()]
 
     return path_list
 

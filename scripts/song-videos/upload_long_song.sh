@@ -36,7 +36,7 @@ grep -qF "\"$song_title\":" internal/works/song-library/song-types.json || stop 
 prepare_pc_reader || stop "the PC does not answer"
 
 # The best finished file of the video, its path without .mp4. ASKED says that the PC answered: a login that broke off must never read as "no 8K file".
-found="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "(for %f in (D:\\song-videos-8k\\$name-8k D:\\song-visualizer-out\\$name D:\\song-visualizer-films\\$name) do @if exist %f.mp4 echo FOUND %f) & echo ASKED" 2>/dev/null | tr -d '\r')"
+found="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "(for %f in (E:\\media-vibe-studio\\waiting-for-upload\\song-videos-8k\\$name-8k D:\\song-videos-8k\\$name-8k D:\\song-visualizer-out\\$name D:\\song-visualizer-films\\$name) do @if exist %f.mp4 echo FOUND %f) & echo ASKED" 2>/dev/null | tr -d '\r')"
 printf '%s\n' "$found" | grep -q "^ASKED" || stop "the PC broke off while it looked for $name"
 video="$(printf '%s\n' "$found" | grep '^FOUND ' | head -1 | sed 's/^FOUND //; s/ *$//')"
 [ -n "$video" ] || stop "$name.mp4 is not on the PC"
