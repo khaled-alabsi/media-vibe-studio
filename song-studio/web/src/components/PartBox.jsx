@@ -27,7 +27,7 @@ export function LayerBox({layer, place, count, onChange, onMove, onDelete}) {
     <Accordion.Item value={layer.id} data-off={!isOn || undefined}>
       <Accordion.Control>
         <span className="box-title">{layer.title}</span>
-        <span className="box-text">{isOn ? layer.text || "empty" : "left out"}</span>
+        <span className="box-text">{isOn ? (layer.text && `${layer.text}${layer.id === "speed" ? after : ""}`) || "empty" : "left out"}</span>
       </Accordion.Control>
       <Accordion.Panel>
         <Textarea name={`layer-${layer.id}`} aria-label={layer.title} autosize minRows={2} size="md" value={layer.text}

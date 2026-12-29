@@ -85,7 +85,7 @@ export function BuildScreen() {
           </Checkbox.Group>
           {song?.seconds > TALL_MOST_S && place.shapes.includes("tall") && <Text className="note">The tall video ends at 2:59, since a Short must be under 3 minutes.</Text>}
         </div>
-        <div className="action-bar">
+        <div className="action-bar build-bar">
           <Button size="lg" disabled={!isReady} loading={sending === "part"} leftSection={<IconPlayerPlay size={20} />} onClick={() => build(true)}>Try 10 seconds</Button>
           <Button size="lg" variant="filled" className="grows" disabled={!isReady} loading={sending === "whole"} leftSection={<IconMovie size={20} />} onClick={() => build(false)}>Build the video</Button>
         </div>
