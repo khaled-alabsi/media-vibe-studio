@@ -89,7 +89,9 @@ all four.
    ```
 
 4. Lay every third frame of the clip under the same frame of its guide. Look at six frames at full size: the same face, two arms, two legs,
-   whole hands where they are slow, the feet on the floor.
+   whole hands where they are slow, the feet on the floor. Then cut the face out of every frame of each move you want to play, and lay them
+   side by side: a fast turn of the head can break the face for three to twelve frames, which six frames do not show. Let the move begin
+   or end beside those frames.
 5. Write down the moves of each clip that can be looped: the second where a move starts, the second where the body is back in the same pose,
    and the second of its strongest point. After you cut the dancer out, this prints the loops with the jump at their seam, the seconds in
    which the dancer moves least, those in which the picture's edge cuts a hand or a shoe off, the height of the floor and of the dancer.
