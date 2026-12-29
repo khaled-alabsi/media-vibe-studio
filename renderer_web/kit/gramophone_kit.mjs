@@ -43,7 +43,8 @@ export async function openGramophone({canvas, width, height, label, thingList, p
   const {sun, moveSun} = await lightRoom(scene, renderer, SUN);
   Object.assign(sun.shadow.camera, SHADOWS);
   scene.environmentIntensity = ROOM_LIGHT;
-  const {record, arm} = buildMachine(scene, await buildRoom(scene), label), needle = followNeedle(playList, seconds), shownList = [];
+  await buildRoom(scene);
+  const {record, arm} = buildMachine(scene, label), needle = followNeedle(playList, seconds), shownList = [];
   for (const [k, spec] of thingList.entries()) {
     shownList.push({...spec, thing: spec.kind === "photo" ? await buildSleeve(scene, spec, k, tool) : buildTelegram(scene, spec)});
   }

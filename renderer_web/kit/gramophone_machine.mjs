@@ -7,7 +7,7 @@ import {makeCanvas, noise, toTexture} from "./daylight_room.mjs";
 
 export const FONT = "Playfair Display";
 const WOOD_FOLDER = "../../assets/book/", RECORD_PIXELS = 2048, WALL_PIXELS = 1024;
-const BOX = {wide: 1.62, high: 0.46, stepList: [[1.12, 0, 0.09], [1.05, 0.09, 0.05], [1, 0.14, 0.27], [1.05, 0.41, 0.05]]};   // each step: its part of the box's width, its height over the table, how thick
+const BOX = {wide: 1.62, high: 0.46, stepList: [[1.12, 0, 0.14], [1.05, 0.14, 0.03], [1, 0.17, 0.24], [1.05, 0.41, 0.05]]}, FOOT_HIGH = 0.085;   // each step: its part of the box's width, its height over the table, how thick; the lowest stands on feet
 const HORN = {rows: 90, columns: 160, long: 1.62, petals: 8};
 export const DISC = {radius: 0.7, z: 0.56}, PIVOT = new THREE.Vector3(0.62, 0.66, 0.78), ARM = {long: 0.86, start: 0.17, end: 0.31};   // the arm's turn at the record's rim and near its label
 
@@ -60,21 +60,57 @@ function buildContactShadow(wide, deep, strength) {
   return shade;
 }
 
-// The wooden box: rounded and moulded steps, a brass plate on the front, brass screws at the lid's corners and the crank at its side.
-function buildBox(grain) {
-  const box = new THREE.Group(), wood = new THREE.MeshPhysicalMaterial({map: grain, color: "#a8744a", roughness: 0.34, clearcoat: 0.6, clearcoatRoughness: 0.22, envMapIntensity: 1.1});
-  const brass = standard({color: "#c8964a", metalness: 1, roughness: 0.3, envMapIntensity: 1.6}), front = -BOX.wide / 2, side = BOX.wide / 2;
+// Walnut with its figure: long streaks of darker and lighter wood, finer than the table's, so the box reads as another piece of wood.
+function paintWalnut() {
+  const canvas = makeCanvas(1024, 1024), pen = canvas.getContext("2d");
+  pen.fillStyle = "#6a3b1f";
+  pen.fillRect(0, 0, 1024, 1024);
+  pen.filter = "blur(18px)";                                                        // the clouds of the figure under the grain
+  for (let k = 0; k < 130; k += 1) {
+    pen.fillStyle = noise(k * 8.3) > 0.5 ? "rgba(35,14,4,0.34)" : "rgba(190,122,66,0.22)";
+    pen.beginPath();
+    pen.ellipse(noise(k * 9.1) * 1024, noise(k * 9.7) * 1024, 40 + 150 * noise(k * 10.3), 8 + 34 * noise(k * 11.9), 0.25 * (noise(k * 12.7) - 0.5), 0, Math.PI * 2);
+    pen.fill();
+  }
+  pen.filter = "blur(1px)";
+  for (let k = 0; k < 190; k += 1) {                                                // broken, wandering lines of grain
+    const left = noise(k * 1.3) * 1100 - 250, high = noise(k * 1.7) * 1024, long = 140 + 620 * noise(k * 2.9), sway = 4 + 30 * noise(k * 2.3) ** 2;
+    pen.strokeStyle = noise(k * 3.1) > 0.35 ? `rgba(28,10,2,${0.08 + 0.22 * noise(k * 4.3)})` : `rgba(222,158,96,${0.05 + 0.12 * noise(k * 5.9)})`;
+    pen.lineWidth = 1 + 4 * noise(k * 6.7) ** 3;
+    pen.beginPath();
+    pen.moveTo(left, high);
+    pen.bezierCurveTo(left + long * 0.3, high + sway, left + long * 0.66, high - sway, left + long, high + sway * (noise(k * 7.9) - 0.5));
+    pen.stroke();
+  }
+
+  return toTexture(canvas, true);
+}
+
+// The wooden box on its four turned feet: moulded steps, a raised panel in a gilt line on each side that is seen, brass corners, a plate,
+// the speed knob and the brake on its lid, and the crank at its side.
+function buildBox() {
+  const box = new THREE.Group(), walnut = paintWalnut(), wood = new THREE.MeshPhysicalMaterial({map: walnut, roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.14, envMapIntensity: 1.25});
+  const brass = standard({color: "#d4a456", metalness: 1, roughness: 0.24, envMapIntensity: 1.8}), front = -BOX.wide / 2, side = BOX.wide / 2;
   const add = (mesh, x, y, z) => { mesh.position.set(x, y, z); box.add(cast(mesh)); return mesh; };
-  BOX.stepList.forEach(([part, z, high]) => {
-    add(new THREE.Mesh(new RoundedBoxGeometry(BOX.wide * part, BOX.wide * part, high, 5, Math.min(0.03, high * 0.45)), wood), 0, 0, z + high / 2);
+  const block = (wide, deep, high, round, material) => new THREE.Mesh(new RoundedBoxGeometry(wide, deep, high, 5, round), material);
+  [-1, 1].forEach((across) => [-1, 1].forEach((deep) => {
+    const foot = [[0, 0], [0.05, 0], [0.085, 0.022], [0.07, 0.05], [0.045, 0.06], [0.075, 0.078], [0.08, 0.095], [0, 0.095]].map(([wide, up]) => new THREE.Vector2(wide, up));
+    const turned = add(new THREE.Mesh(new THREE.LatheGeometry(foot, 40), wood), across * (side - 0.03), deep * (side - 0.03), 0);
+    turned.rotation.x = Math.PI / 2;
+  }));
+  BOX.stepList.forEach(([part, z, high], k) => {
+    const lift = k === 0 ? FOOT_HIGH : 0;                                           // the lowest step stands on the feet
+    add(block(BOX.wide * part, BOX.wide * part, high - lift, Math.min(0.03, (high - lift) * 0.45), wood), 0, 0, z + lift + (high - lift) / 2);
   });
-  [0.175, 0.385].forEach((z) => {                                                    // a moulding all round the body
-    add(new THREE.Mesh(new RoundedBoxGeometry(BOX.wide * 1.015, BOX.wide * 1.015, 0.022, 3, 0.01), wood), 0, 0, z);
-  });
-  add(new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.014, 0.11, 3, 0.005), brass), 0, front - 0.004, 0.28);
+  [0.175, 0.385].forEach((z) => add(block(BOX.wide * 1.02, BOX.wide * 1.02, 0.024, 0.011, wood), 0, 0, z));
+  [0.197, 0.363].forEach((z) => add(block(BOX.wide * 1.004, BOX.wide * 1.004, 0.006, 0.0025, brass), 0, 0, z));     // the gilt lines
+  add(block(1.2, 0.03, 0.13, 0.012, wood), 0, front - 0.006, 0.28);                 // the raised panel in front, and at the side
+  add(block(0.03, 1.2, 0.13, 0.012, wood), side + 0.006, 0, 0.28);
+  add(block(0.42, 0.012, 0.09, 0.005, brass), 0, front - 0.024, 0.28);
   [-1, 1].forEach((across) => {
-    const plateScrew = add(new THREE.Mesh(new THREE.SphereGeometry(0.014, 20, 12), brass), across * 0.175, front - 0.012, 0.28);
+    const plateScrew = add(new THREE.Mesh(new THREE.SphereGeometry(0.014, 20, 12), brass), across * 0.175, front - 0.03, 0.28);
     plateScrew.scale.y = 0.5;
+    [0.15, 0.4].forEach((z) => [-1, 1].forEach((deep) => add(block(0.05, 0.05, 0.035, 0.008, brass), across * (side - 0.012), deep * (side - 0.012), z)));
     [-1, 1].forEach((deep) => {
       const screw = add(new THREE.Mesh(new THREE.SphereGeometry(0.024, 24, 14), brass), across * (side - 0.07) * 1.02, deep * (side - 0.07) * 1.02, BOX.high + 0.002);
       screw.scale.z = 0.45;
@@ -85,6 +121,12 @@ function buildBox(grain) {
   box.add(buildPipe([[side, -0.22, 0.27], [side + 0.16, -0.22, 0.27], [side + 0.19, -0.26, 0.24], [side + 0.19, -0.44, 0.16], [side + 0.23, -0.47, 0.15]], 0.022, brass));
   const knob = add(new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.09, 8, 24), wood), side + 0.3, -0.47, 0.15);
   knob.rotation.z = Math.PI / 2;
+  const dial = add(new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.07, 0.022, 40), brass), -0.62, -0.66, BOX.high + 0.012);
+  const dialTop = add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 24, 16), brass), -0.62, -0.66, BOX.high + 0.03);
+  dial.rotation.x = Math.PI / 2;
+  dialTop.scale.z = 0.6;
+  box.add(buildPipe([[0.56, -0.66, BOX.high], [0.56, -0.66, BOX.high + 0.07], [0.66, -0.6, BOX.high + 0.085]], 0.012, brass));
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.026, 24, 16), brass), 0.66, -0.6, BOX.high + 0.085);
 
   return box;
 }
@@ -130,7 +172,11 @@ function buildRecord(label) {
   [disc, plate, pin].forEach((one) => { one.rotation.x = Math.PI / 2; });
   plate.position.z = -0.034;
   pin.position.z = 0.03;
-  record.add(disc, plate, pin);
+  const nickel = standard({color: "#dcd8ce", metalness: 1, roughness: 0.18, envMapIntensity: 1.6});
+  const rimRing = cast(new THREE.Mesh(new THREE.TorusGeometry(DISC.radius * 1.03, 0.012, 16, 160), nickel)), cap = cast(new THREE.Mesh(new THREE.SphereGeometry(0.026, 24, 16), nickel));
+  rimRing.position.z = -0.034;
+  cap.position.z = 0.06;
+  record.add(disc, plate, pin, rimRing, cap);
   record.position.z = DISC.z;
 
   return record;
@@ -177,17 +223,56 @@ function buildPipe(pointList, wide, material) {
   return cast(new THREE.Mesh(new THREE.TubeGeometry(line, 60, wide, 24), material));
 }
 
+// The two bright fans the window's light draws across a record's grooves. They stay where the light is while the record turns under them.
+function buildSheen() {
+  const canvas = makeCanvas(1024, 1024), pen = canvas.getContext("2d"), fans = pen.createConicGradient(-0.7, 512, 512);
+  [[0, 0], [0.04, 0.05], [0.08, 0.13], [0.12, 0.05], [0.18, 0], [0.5, 0], [0.54, 0.04], [0.58, 0.1], [0.62, 0.04], [0.68, 0], [1, 0]].forEach(([at, strength]) => fans.addColorStop(at, `rgba(255,236,205,${strength})`));
+  pen.fillStyle = fans;
+  pen.beginPath();
+  pen.arc(512, 512, 505, 0, Math.PI * 2);
+  pen.arc(512, 512, 170, 0, Math.PI * 2, true);
+  pen.fill();
+  const sheen = new THREE.Mesh(new THREE.PlaneGeometry(DISC.radius * 2, DISC.radius * 2),
+                               new THREE.MeshBasicMaterial({map: toTexture(canvas, true), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}));
+  sheen.position.z = DISC.z + 0.016;
+
+  return sheen;
+}
+
+// Old brass is polished unevenly: where the cloth went it is bright, elsewhere dull.
+function paintPolish() {
+  const canvas = makeCanvas(512, 512), pen = canvas.getContext("2d");
+  pen.fillStyle = "#b0b0b0";
+  pen.fillRect(0, 0, 512, 512);
+  pen.filter = "blur(10px)";
+  for (let k = 0; k < 260; k += 1) {
+    pen.fillStyle = noise(k * 1.9) > 0.5 ? "rgba(255,255,255,0.22)" : "rgba(40,40,40,0.2)";
+    pen.beginPath();
+    pen.ellipse(noise(k * 2.7) * 512, noise(k * 3.3) * 512, 8 + 40 * noise(k * 4.1), 4 + 14 * noise(k * 5.5), noise(k * 6.1) * 3, 0, Math.PI * 2);
+    pen.fill();
+  }
+
+  return toTexture(canvas, false);
+}
+
 // label: {singer, titleLines, year}. Gives the two parts that move: {record, arm}.
-export function buildMachine(scene, grain, label) {
-  const brass = standard({color: "#d3a04c", metalness: 1, roughness: 0.27, envMapIntensity: 1.7}), inside = Object.assign(brass.clone(), {side: THREE.BackSide});
+export function buildMachine(scene, label) {
+  const brass = standard({color: "#d3a04c", metalness: 1, roughness: 0.34, roughnessMap: paintPolish(), envMapIntensity: 1.9}), inside = Object.assign(brass.clone(), {side: THREE.BackSide});
   const steel = standard({color: "#cfc9bd", metalness: 1, roughness: 0.28, envMapIntensity: 1.4}), record = buildRecord(label), horn = buildHorn(brass, inside), {x, y, z} = PIVOT;
   const underPlate = buildContactShadow(DISC.radius * 2, DISC.radius * 2, 0.55);
   underPlate.position.z = BOX.high + 0.004;
-  scene.add(buildContactShadow(BOX.wide, BOX.wide, 0.85), underPlate, buildBox(grain), record);
+  scene.add(buildContactShadow(BOX.wide, BOX.wide, 0.85), underPlate, buildBox(), record, buildSheen());
 
   // 1. the holder behind the record carries the pipe up into the horn
-  scene.add(buildPipe([[x, y, BOX.high], [x, y, z - 0.12], [x, y, z + 0.02]], 0.06, brass),
-            buildPipe([[x, y, z], [x + 0.02, y + 0.1, z + 0.16], [x - 0.02, y + 0.2, z + 0.42], [x - 0.12, y + 0.16, z + 0.66]], 0.056, brass));
+  const holder = buildPipe([[x, y, BOX.high], [x, y, z - 0.12], [x, y, z + 0.02]], 0.06, brass);
+  const neck = buildPipe([[x, y, z], [x + 0.02, y + 0.1, z + 0.16], [x - 0.02, y + 0.2, z + 0.42], [x - 0.12, y + 0.16, z + 0.66]], 0.056, brass);
+  scene.add(holder, neck);
+  [[holder, 0.12], [holder, 0.55], [neck, 0.92]].forEach(([pipe, part]) => {        // the joints: each ring sits round its pipe, square to it
+    const line = pipe.geometry.parameters.path, joint = cast(new THREE.Mesh(new THREE.TorusGeometry(pipe.geometry.parameters.radius + 0.006, 0.012, 16, 48), steel));
+    joint.position.copy(line.getPointAt(part));
+    joint.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), line.getTangentAt(part));
+    scene.add(joint);
+  });
   horn.position.set(x - 0.12, y + 0.16, z + 0.66);
   horn.lookAt(x - 0.95, y - 1.05, z + 1.5);
   scene.add(horn);
@@ -200,6 +285,18 @@ export function buildMachine(scene, grain, label) {
   needle.position.set(0, -ARM.long - 0.03, -0.19);
   needle.rotation.x = Math.PI / 2 + 0.5;
   arm.add(collar, buildPipe([[0, 0, 0.02], [0, -0.25, 0.05], [0, -0.62, 0.02], [0, -ARM.long + 0.03, -0.06]], 0.034, brass), soundBox, needle);
+  const mica = standard({color: "#2a2620", roughness: 0.2, metalness: 0.4, envMapIntensity: 1.8});
+  [-1, 1].forEach((face) => {                                                       // the sound box's two faces: a rim, the mica, its spokes and screw
+    const at = (mesh, out) => { mesh.position.set(face * out, -ARM.long, -0.09); mesh.rotation.y = Math.PI / 2; arm.add(cast(mesh)); return mesh; };
+    at(new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 16, 56), brass), 0.024);
+    at(new THREE.Mesh(new THREE.CircleGeometry(0.082, 48), mica), face > 0 ? 0.0235 : 0.0235).rotation.y = face * Math.PI / 2;
+    at(new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.004, 10, 40), steel), 0.026);
+    at(new THREE.Mesh(new THREE.SphereGeometry(0.014, 16, 12), brass), 0.03);
+  });
+  const thumbScrew = cast(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 20), brass));
+  thumbScrew.position.set(0.02, -ARM.long - 0.02, -0.185);
+  thumbScrew.rotation.z = Math.PI / 2;
+  arm.add(thumbScrew);
   arm.position.copy(PIVOT);
   scene.add(arm);
 

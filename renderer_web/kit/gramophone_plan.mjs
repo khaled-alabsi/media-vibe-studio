@@ -5,7 +5,7 @@ export const FOREVER = 1e6, BEFORE = -9;                                        
 const LEAD = {place: 0.5, play: 0.2, stop: 0.3}, OPENING_COMES = -0.35, OPENING_REACH = 0.8;   // a thing comes a little before its word; the scene's first one is on its way as the scene opens
 const VIEW_LEAD = 0.7, GO_LEAD = 0.4, LEAST_STAY = 2, DRIFT = {after: 1.6, part: 0.94, least: 1.5};   // the viewer comes 6 parts of 100 closer while a view holds
 export const VIEW = {
-  machine: {x: 0.02, y: -0.3, z: 1.2, far: 6.7, low: 0.2, side: 0.12},
+  machine: {x: 0.17, y: -0.25, z: 1.18, far: 8, low: 0.27, side: 0.26},
   record: {x: 0.12, y: -0.1, z: 0.64, far: 3.7, low: 0.62, side: -0.32},
   photo: {x: -0.4, y: -1.2, z: 0.75, far: 4.9, low: 0.13, side: -0.02},
   telegram: {x: -0.06, y: -0.3, z: 0.64, far: 5.4, low: 0.64, side: 0},
