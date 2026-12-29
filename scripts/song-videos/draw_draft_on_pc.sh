@@ -1,7 +1,9 @@
 #!/bin/bash
 # Draws a whole video of an effect that is still in work on the PC, in the folder for studies, and brings back a copy small enough for a phone and two sheets
 # with one picture for each second. The full drawings on that card wait meanwhile and go on afterwards, also when the draft fails.
-# Usage: bash draw_draft_on_pc.sh <effect> <song> [5060|3060]
+# Usage: bash draw_draft_on_pc.sh <effect> <song> [5060|3060] [<stretches>]
+# Stretches in seconds of the song, such as 0-111,126-175, are drawn side by side while a clip for the rest is still being filmed; each stays on the PC as
+# song-studies\temp\<effect>\part-<stretch>.mp4 with a line PART DRAWN, and nothing is brought back. The last 1.2 seconds of a stretch fade out: draw it that much longer than you use it.
 # Ends with DRAFT HERE or STOPPED. Before that it names every stretch of the video that is almost black ("black_start:112.6"): there the band is silent, and
 # lamps that play the song have nothing to play, so the shot has to show somebody instead. The song must be measured (song-visualizer\input\<song>.json) and the page must name the effect.
 set -u
@@ -42,10 +44,24 @@ name="RTX 5060"
 pause_answer=$(bash "$here/pause_drawing.sh" "card-$card" < /dev/null) || { echo "STOPPED: the drawings on the card were not paused: $pause_answer"; exit 1; }
 printf '%s\n' "$pause_answer"
 case "$pause_answer" in *PAUSED:*) trap 'bash "$here/pause_drawing.sh" "card-$card" resume < /dev/null' EXIT ;; esac
+draw() {      # <the video's name without .mp4> [more options of the drawing program]
+  ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d $studies & set PATH=%PATH%;C:\\Users\\Khale\\AppData\\Local\\Microsoft\\WinGet\\Links& $videos\\node\\node.exe song_visualizer\\render_visualizer.mjs --song $videos\\$song.flac --features $videos\\input\\$song.json --scenes $effect --card \"$name\" --smear 2 ${2:-} --output temp\\$effect\\$1.mp4" 2>&1 | tr -d '\r' | tail -3
+}
+if [ -n "${4:-}" ]; then
+  drawing_list=()
+  for stretch in ${4//,/ }; do
+    { answer=$(draw "part-$stretch" "--part $stretch"); printf '%s\n' "$answer"; case "$answer" in *" s of video in "*) echo "PART DRAWN: $stretch" ;; *) echo "STOPPED: $stretch was not drawn"; exit 1 ;; esac; } &
+    drawing_list+=($!)
+  done
+  is_whole=yes
+  for drawing in "${drawing_list[@]}"; do wait "$drawing" || is_whole=no; done
+  [ "$is_whole" = yes ]
+  exit
+fi
 # The older draft goes first and in a call of its own: when the connection breaks at the drawing, an old draft must not come back as the new one
 draft_state() { again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "$1 if exist $studies\\temp\\$effect\\draft.mp4 (echo DRAFT THERE) else (echo NO DRAFT)" | tr -d '\r'; }
 [ "$(draft_state "del /q $studies\\temp\\$effect\\draft*.mp4 2>nul &")" = "NO DRAFT" ] || { echo "STOPPED: the older draft on the PC was not deleted"; exit 1; }
-ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d $studies & set PATH=%PATH%;C:\\Users\\Khale\\AppData\\Local\\Microsoft\\WinGet\\Links& $videos\\node\\node.exe song_visualizer\\render_visualizer.mjs --song $videos\\$song.flac --features $videos\\input\\$song.json --scenes $effect --card \"$name\" --smear 2 --output temp\\$effect\\draft.mp4" 2>&1 | tr -d '\r' | tail -3
+draw draft
 [ "$(draft_state "")" = "DRAFT THERE" ] || { echo "STOPPED: the PC drew no draft"; exit 1; }
 
 # 3. The phone's copy and the sheets
