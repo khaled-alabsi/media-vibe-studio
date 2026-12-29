@@ -131,7 +131,8 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
      `taste` (the taste's name, when the video has one, so the taste's settings count in the build too), the scenes
      and their order, each scene's `context` (what the viewer already knows when it starts, and the earlier scene it follows
      from; the build refuses a project with `concept` set and a scene without it, constitution rule 43), each scene's tool (`template`) and its `data`, each animation's `words`, `mood` and `events`, and the
-     pictures in `media/` with their credits in `pictures`. Each tool's data and actions are in the template catalogue
+     pictures in `media/` with their credits in `pictures` (an opening portrait that one finished video shows already also
+     has its reason in `planned_second_use`, constitution rule 28). Each tool's data and actions are in the template catalogue
      (`agent-context/contracts/web-template-catalogue.md`, `agent-context/contracts/template-catalogue.md`; the index
      is `agent-context/base/tool-index.md`).
    - **Keep each step's result in `output/<name>/flow/<step>.md`** when the workflow sets `step_files_kept` (every

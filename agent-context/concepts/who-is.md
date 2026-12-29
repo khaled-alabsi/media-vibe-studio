@@ -929,7 +929,8 @@ you found: the scene, the old words, what was wrong, the new words.
   (constitution rule 28). Before you plan the first one, write one list of all usable pictures with the video each belongs to,
   and give every video its own opening portrait, its own closing photo and its own shoots. When the list is too short, search
   on: every year of the person's Commons category, every photographer of the same evening, then the people, places and things
-  of each story. Never fill a gap with a picture of another video.
+  of each story. Never fill a gap with a picture of another video. Write a portrait's second use, where rule 28 allows it, into
+  that list and into the picture's `planned_second_use` before the build.
 - Every file this step adds gets its row in `media/index.md`, its description and its place under its event in the research note,
   as "Timeline research" says, and `mvs check-research` runs again at the end.
 - For every usable item write one line on what it really shows: who is in it, the year it was taken, what happens in
@@ -954,7 +955,7 @@ you found: the scene, the old words, what was wrong, the new words.
   things the words count of which only some are shown (two daughters, one photo); a picture that shows another person, place or year than the words (a
   stand-in presented as the real thing); a picture that could stand for any such place or thing of anyone (a hospital, a
   centre's building, a street with nobody in it); a photo in which the person does or wears something the words do not speak of
-  (an instrument, a stage headphone, a sports suit); a photo in which another person's name can be read (a name card, a badge); a picture another finished video of the person shows; a picture or a word that comes in before the word that names it; a picture
+  (an instrument, a stage headphone, a sports suit); a photo in which another person's name can be read (a name card, a badge); a picture another finished video of the person shows, unless it is an opening portrait with a `planned_second_use`; a picture or a word that comes in before the word that names it; a picture
   that stays more than about 6 seconds with no change; a group photo shown whole with no zoom on a face; the same
   photo, tool or technique as the scene before it; a sketch ordered for a dull moment; a word on screen that the voice
   says at the same time; a title; a caption that names something the picture does not show or the sentence does not
@@ -1267,7 +1268,8 @@ touches, look at those scenes, and send the video.
 - Refuse as `major` a still in which another person's name can be read beside the person (a name card on a table, a badge), and a
   still whose subject is a sign with a part of its word cut off: read every word in the photo at full size.
 - Refuse as `major` a video that looks like another finished video of the same person: lay the stills of both side by side, and
-  send back every picture that stands in both, the opening portrait first.
+  send back every picture that stands in both, the opening portrait first. An opening portrait with a `planned_second_use` stays
+  only when it is plainly cut in another way than in the other video.
 - Look at every portrait of the person in the media before you pass the opening. An opening photo with the mouth open
   mid-word, the eyes away, or lettering or a busy wall behind the face is a `major` fault when another portrait does
   better.

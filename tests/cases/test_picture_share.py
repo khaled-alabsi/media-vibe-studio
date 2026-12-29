@@ -25,13 +25,18 @@ def _build_project(words: str,
 
 def _list_refusals(project: dict,
                    sample: dict,
-                   version_of: str = "") -> list[str]:
+                   version_of: str = "",
+                   second_sample: dict | None = None) -> list[str]:
     with tempfile.TemporaryDirectory() as folder:
         sample_dir = Path(folder) / "samples" / "finished"
         project_dir = Path(folder) / "projects" / "new"
         sample_dir.mkdir(parents=True)
         (project_dir / "flow").mkdir(parents=True)
         (sample_dir / "project.json").write_text(json.dumps(sample), encoding="utf-8")
+        if second_sample:
+            second_dir = sample_dir.parent / "finished-later"
+            second_dir.mkdir()
+            (second_dir / "project.json").write_text(json.dumps(second_sample), encoding="utf-8")
         if version_of:
             (project_dir / "flow" / "version-of.md").write_text(version_of, encoding="utf-8")
             (project_dir / version_of).write_bytes(b"film")
@@ -100,6 +105,43 @@ def test_two_photos_credited_with_their_licence_page_first_are_told_apart_by_the
     refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"face.jpg": f"{other_licence} {PAGE}Talk.jpg"}),
                                   sample=sample)
     assert len(refusal_list) == 1 and "(face.jpg)" in refusal_list[0], refusal_list
+
+
+def test_a_second_use_planned_with_its_reason_passes_once() -> None:
+    # A person with few free photos: their portrait may open a second video when the project names that use and why, never a third.
+    sample = _build_project(words=FIRST_WORDS, file_dict={"stage.jpg": f"{PAGE}Stage.jpg"})
+    planned = _build_project(words=OTHER_WORDS, file_dict={"stage-tall.jpg": f"{PAGE}Stage.jpg", "sea.jpg": f"{PAGE}Sea.jpg"})
+    planned["pictures"][0]["planned_second_use"] = "only eight free photos show his face, and this one opens the video"
+
+    assert _list_refusals(project=planned, sample=sample) == []
+
+    third_words = "Several doctors crossed frozen mountains carrying medicine toward villages without electricity"
+    refusal_list = _list_refusals(project=planned, sample=sample,
+                                  second_sample=_build_project(words=third_words, file_dict={"stage-wide.jpg": f"{PAGE}Stage.jpg"}))
+    assert len(refusal_list) == 2 and all("(stage-tall.jpg)" in refusal for refusal in refusal_list), refusal_list
+
+
+def test_a_second_use_with_no_reason_or_for_another_photo_is_refused() -> None:
+    sample = _build_project(words=FIRST_WORDS, file_dict={"stage.jpg": f"{PAGE}Stage.jpg", "sea.jpg": f"{PAGE}Sea.jpg"})
+    unexplained = _build_project(words=OTHER_WORDS, file_dict={"stage.jpg": f"{PAGE}Stage.jpg"})
+    unexplained["pictures"][0]["planned_second_use"] = " "
+    half_planned = _build_project(words=OTHER_WORDS, file_dict={"stage.jpg": f"{PAGE}Stage.jpg", "sea.jpg": f"{PAGE}Sea.jpg"})
+    half_planned["pictures"][0]["planned_second_use"] = "only eight free photos show his face, and this one opens the video"
+
+    assert len(_list_refusals(project=unexplained, sample=sample)) == 1
+    refusal_list = _list_refusals(project=half_planned, sample=sample)
+    assert len(refusal_list) == 1 and "(sea.jpg)" in refusal_list[0], refusal_list
+
+
+def test_two_versions_of_one_finished_video_count_as_one_earlier_use() -> None:
+    # Every video is kept twice, once for each channel, with a few other words: that is one video, so the second use still passes.
+    sample = _build_project(words=FIRST_WORDS, file_dict={"stage.jpg": f"{PAGE}Stage.jpg"})
+    other_channel = _build_project(words=FIRST_WORDS.replace("laughed about", "made jokes about"),
+                                   file_dict={"stage.jpg": f"{PAGE}Stage.jpg"})
+    planned = _build_project(words=OTHER_WORDS, file_dict={"stage-tall.jpg": f"{PAGE}Stage.jpg"})
+    planned["pictures"][0]["planned_second_use"] = "only eight free photos show his face, and this one opens the video"
+
+    assert _list_refusals(project=planned, sample=sample, second_sample=other_channel) == []
 
 
 def test_photos_of_its_own_and_a_shared_film_pass() -> None:

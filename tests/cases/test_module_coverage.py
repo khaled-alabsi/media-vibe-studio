@@ -63,6 +63,10 @@ REACHED_THROUGH = {
                                "presenter_service.PresenterNotMade",
     "models.server_model_spec": "the carrier of a model's record; test_vidu_avatar and test_video_generation read every field the "
                                 "studio shows from the records built with it",
+    "models.picture_share_result": "the carrier of a finished video that shows the same photo; test_picture_share reads its name and "
+                                   "files from the refusals built with it",
+    "services.picture_share_service": "every refusal and every planned second use is asserted in test_picture_share through "
+                                      "studio_project_service.list_shared_picture_refusals, the way the build calls it",
     "models.narration_pace": "built by narration_service.build_pace for every script request and check in "
                              "test_pipeline_rehearsal",
     "schemas.fact_check_record": "parses the fact critic's answer in test_pipeline_rehearsal; test_fact_check judges "

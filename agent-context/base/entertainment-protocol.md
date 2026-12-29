@@ -128,7 +128,9 @@ the sources carry it.
 
 Once the twenty are ranked, reserve two pictures with the subject's face for each video, one for the opening and one for the closing question,
 the first in the ranking first. For a band, take the face of the member the story is about, or the whole band. When the pictures run out,
-search for more; the angles left without wait.
+search for more. When there are no more, reserve one for each video, for its opening, and put the closing question over a real thing or
+place of the story; then plan the second uses constitution rule 28 allows, each only after you looked at its cut at the size of the
+video's frame. The angles left without wait.
 
 ## 6. Order the videos
 

@@ -8,9 +8,11 @@ import re
 import urllib.parse
 from pathlib import Path
 
+from models.picture_share_result import PictureShareResult
 from services import photo_repeat_service
 
 PROJECT_FILE = "project.json"
+SECOND_USE_KEY = "planned_second_use"   # in a project's picture: why a photo of one earlier video is shown once more
 # The page a picture's credit names: every cut made here has the same. An address with no page after the site's name (a map site's
 # own address, under every picture from space) does not say which picture it is, so it does not count.
 SOURCE_ADDRESS = re.compile(r"https?://[^\s|/]+/[^\s|]+")
@@ -70,20 +72,53 @@ def _find_shown_sources(project: dict) -> dict[str, str]:
     return source_dict
 
 
+def _find_allowed_second_uses(project: dict,
+                              earlier_video_list: list[PictureShareResult]) -> set[str]:
+    """Give me the file of each photo the project plans to show a second time, with its reason, and that only one earlier video
+    shows; the versions of one video (another channel, another language of its subtitles) count as one."""
+
+    planned_file_set = {str(picture.get("file")) for picture in project.get("pictures") or []
+                        if str(picture.get(SECOND_USE_KEY) or "").strip()}
+    allowed_file_set = set()
+    for file_name in planned_file_set:
+        word_set_list = [video.word_set for video in earlier_video_list if file_name in video.shared_file_list]
+        if not word_set_list:
+            continue                                         # no earlier video shows it, so there is nothing to allow
+        is_one_video = all(is_same_video(word_set=word_set_list[0], other_word_set=word_set) for word_set in word_set_list[1:])
+        if is_one_video:
+            allowed_file_set.add(file_name)
+
+    return allowed_file_set
+
+
 def list_refusals(project: dict,
                   sample_folder: Path) -> list[str]:
-    """Give me one sentence for each finished video in `sample_folder` that shows a picture this project shows too."""
+    """Give me one sentence for each finished video in `sample_folder` that shows a picture this project shows too, except a
+    picture the project plans to show a second and last time."""
 
+    # 1. find the other finished videos that show a photo of this project
     source_dict = _find_shown_sources(project)
     word_set = list_words(project)
-    refusal_list = []
+    earlier_video_list = []
     for sample_file in sorted(sample_folder.glob(f"*/{PROJECT_FILE}")):
         sample = json.loads(sample_file.read_text(encoding="utf-8"))
-        shared_list = sorted(source_dict[photo] for photo in _find_shown_sources(sample) if photo in source_dict)
-        if not shared_list or is_same_video(word_set=word_set, other_word_set=list_words(sample)):
-            continue
-        refusal_list.append(f"{len(shared_list)} of the pictures stand in the finished video {sample.get('name')!r} too "
-                            f"({', '.join(shared_list)}): give this video pictures of its own (constitution rule 28), from other years "
-                            "and other photographers, and search for more when the list is too short")
+        shared_file_list = sorted(source_dict[photo] for photo in _find_shown_sources(sample) if photo in source_dict)
+        sample_word_set = list_words(sample)
+        if shared_file_list and not is_same_video(word_set=word_set, other_word_set=sample_word_set):
+            earlier_video_list.append(PictureShareResult(name=str(sample.get("name")),
+                                                         word_set=sample_word_set,
+                                                         shared_file_list=shared_file_list))
+
+    # 2. refuse each shared photo that is no planned second use
+    allowed_file_set = _find_allowed_second_uses(project=project, earlier_video_list=earlier_video_list)
+    refusal_list = []
+    for video in earlier_video_list:
+        refused_file_list = [file_name for file_name in video.shared_file_list if file_name not in allowed_file_set]
+        if refused_file_list:
+            refusal_list.append(f"{len(refused_file_list)} of the pictures stand in the finished video {video.name!r} too "
+                                f"({', '.join(refused_file_list)}): give this video pictures of its own (constitution rule 28), from "
+                                "other years and other photographers, and search for more when the list is too short. When the search "
+                                f"finds no other, a photo only one earlier video shows may come once more: write why into its "
+                                f"`{SECOND_USE_KEY}` in the project's `pictures`")
 
     return refusal_list

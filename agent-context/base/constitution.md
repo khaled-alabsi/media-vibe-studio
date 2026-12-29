@@ -344,8 +344,11 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     owner: "we have to deal with the resources we have ... we need to find a way to work with what we have, like
     extending the tool or extending the design." **Videos about the same person or subject have pictures of their own**: one
     that is in a finished video is not used in the next, except in another version of that same video. The owner, of nine
-    videos of one actor: "You use for all videos the same images as if there is not enough resources." The Studio build
-    refuses a photo shown more than twice, and a picture of another finished video. **Why:** a draft showed one plaque photo in five scenes, and a later video one talk's
+    videos of one actor: "You use for all videos the same images as if there is not enough resources." Only when the search
+    finds no other free photo of the person's face, a portrait that one earlier video shows opens one more video: cut in
+    another way, never in the very next video about that person, never a third time, with the reason in the picture's
+    `planned_second_use`. The Studio build refuses a photo shown more than twice, and a picture of another finished video
+    that has no such reason or stands in two of them already. **Why:** a draft showed one plaque photo in five scenes, and a later video one talk's
     photos in scene after scene: "one photo can be maximal used two times ... it's the same closes, the same
     background, so it is one photo", and "You can do search in any step for more information on the Internet."
 
