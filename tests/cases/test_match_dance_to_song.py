@@ -47,6 +47,20 @@ def test_a_dance_slower_than_the_song_is_played_faster():
     harness.check("every step lies on a beat", tempo.share == 1.0, str(tempo))
 
 
+def test_a_dance_is_not_played_faster_than_it_may_be():
+    second_array = np.arange(1, 12) * 0.6
+    tempo = match_dance_to_song.find_tempo(second_array=second_array, strength_array=np.ones(11), gap=GAP, fastest=1.1)
+    harness.check("1.1 at most, though 1.2 fits better", tempo.speed <= 1.1 + 1e-6, str(tempo))
+
+
+def test_the_part_of_a_long_clip_that_meets_the_beat_is_found():
+    random = np.random.default_rng(seed=3)
+    noise_array = np.repeat(random.uniform(low=0.2, high=2.0, size=50), 6)[:240]                  # ten seconds of jerks beside every beat
+    movement_array = np.concatenate([noise_array, _draw_steps(step_seconds=GAP, seconds=10)])     # then ten seconds on the beat
+    first = match_dance_to_song.find_window(movement_array=movement_array, fps=FPS, gap=GAP, window=8, fastest=1.0)
+    harness.check("it begins when the steps do", 9.5 <= first <= 12, str(first))
+
+
 def test_strong_points_at_random_are_told_from_a_dance_on_the_beat():
     chance = match_dance_to_song.measure_chance(second_array=np.arange(1, 25) * GAP, strength_array=np.ones(24), gap=GAP)
     harness.check("chance stays clearly below the whole", chance < 0.65, str(chance))
