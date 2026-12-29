@@ -32,6 +32,7 @@ if [ "${#asset_files[@]}" -gt 0 ]; then
   ssh -n pc "if not exist $pc_dir\\song_visualizer\\assets mkdir $pc_dir\\song_visualizer\\assets" >/dev/null
   scp -q "${asset_files[@]}" "$pc_copy/song_visualizer/assets/" || exit 1
 fi
+ssh -n pc "if not exist $pc_dir\\temp\\loved mkdir $pc_dir\\temp\\loved" >/dev/null
 has_song=$(ssh -n pc "if exist $pc_dir\\temp\\loved\\$song.json echo yes" | tr -d '\r ')
 [ "$has_song" = "yes" ] || scp -q "temp/loved/$song.json" "$pc_copy/temp/loved/" || exit 1
 
