@@ -20,6 +20,7 @@ export function StudioProvider({children}) {
   const [problem, setProblem] = useState("");
   const timerDict = useRef({});
   const waitingDict = useRef({});
+  const writingDict = useRef({});     // the last write of each draft, as a promise
 
   // Runs what a button asks for; a failure becomes the sentence at the top of the page
   const attempt = useCallback(async (action) => {
@@ -59,7 +60,7 @@ export function StudioProvider({children}) {
     clearTimeout(timerDict.current[id]);
     const draft = waitingDict.current[id];
     delete waitingDict.current[id];
-    if (draft !== undefined) attempt(() => client.writeDraft(id, draft));
+    if (draft !== undefined) writingDict.current[id] = attempt(() => client.writeDraft(id, draft));
   }, [attempt]);
   const changeDraft = useCallback((id, draft) => {
     setDraftDict((before) => ({...before, [id]: draft}));
@@ -71,8 +72,9 @@ export function StudioProvider({children}) {
     clearTimeout(timerDict.current[id]);
     delete waitingDict.current[id];
     setDraftDict(({[id]: _, ...rest}) => rest);
-    client.deleteItem("drafts", id).catch(() => {});     // a draft that never reached the server is gone already
-  }, []);
+    // after the write that is still on its way, which would bring the draft back
+    Promise.resolve(writingDict.current[id]).then(() => attempt(() => client.deleteItem("drafts", id)));
+  }, [attempt]);
   // A phone that switches to another app may never run the timer
   useEffect(() => {
     const flushAll = () => document.visibilityState === "hidden" && Object.keys(waitingDict.current).forEach(flushDraft);

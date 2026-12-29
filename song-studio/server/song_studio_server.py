@@ -214,6 +214,9 @@ class SongStudio:
                     item_id: str) -> dict:
         """Delete an item with its files. A song's videos stay: each holds everything it was made from."""
 
+        # the page writes a draft a moment after the last keystroke, so one can be thrown away before it ever came
+        if kind == studio_store.DRAFTS and not self.store.find_file_path(kind=kind, item_id=item_id, suffix=".json").is_file():
+            return {"id": item_id, "deleted": False}
         item = self.store.read_item(kind=kind, item_id=item_id)
         if kind in (studio_store.SONGS, studio_store.VIDEOS):
             self.jobs.forget_job(kind=kind, item=item)

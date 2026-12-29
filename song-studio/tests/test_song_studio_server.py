@@ -395,6 +395,13 @@ def test_a_draft_comes_back(page: _Page):
     assert page.get("/api/drafts") == {}
 
 
+def test_a_draft_the_server_never_got_can_be_deleted_defect(page: _Page):
+    # Defect: "Undo all my changes" within a moment of the change was answered with 404, since the draft had not been written yet.
+    # Fix: deleting a draft that is not there leaves what the person wanted, no draft; another missing item is still a 404.
+    assert page.ask("DELETE", "/api/drafts/song-guitar-rock")[0] == 200
+    assert page.ask("DELETE", "/api/styles/no-such-style")[0] == 404
+
+
 def test_every_effect_name_is_a_plain_one_of_its_own():
     name_dict = json.loads((Path(song_studio_server.APP_DIR) / "seed" / "effect_names.json").read_text(encoding="utf-8"))
     assert len(set(name_dict.values())) == len(name_dict)

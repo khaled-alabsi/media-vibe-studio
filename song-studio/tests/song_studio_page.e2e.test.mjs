@@ -105,7 +105,9 @@ for (const {name, engine, options} of BROWSER_LIST) {
       page = await (await browser.newContext(options)).newPage();
       page.setDefaultTimeout(SEEN_LIMIT_MS);
       page.on("pageerror", (error) => problemList.push(error.message));
-      page.on("console", (message) => message.type() === "error" && problemList.push(message.text()));
+      page.on("response", (response) => response.status() >= 400 && problemList.push(`${response.status()} ${response.url()}`));
+      // a refused address is named above; "Button failed to load" is Playwright's WebKit speaking of the icons of its own player
+      page.on("console", (message) => message.type() === "error" && !/^(Failed to load resource|Button failed to load)/.test(message.text()) && problemList.push(message.text()));
       await page.goto(`http://127.0.0.1:${port}/`);
     });
 
