@@ -1,0 +1,969 @@
+{
+ "name": "Ernestine Schumann-Heink: first contralto (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "",
+ "musicRecordings": [
+  "resource:1915-brahms-wiegenlied.mp3",
+  "resource:1917-danny-boy.mp3"
+ ],
+ "thread": "She wanted the big parts to feed her children; the men who gave them out said no; a poor neighbor believed in her.",
+ "taste": "gramophone",
+ "tasteReason": "Her record stops when the director says she will never be a first contralto, and plays on when she sings in Berlin.",
+ "openingMeaning": "A fresh reader: the woman is a singer, and the gramophone stands for her recorded voice, the contralto the words boast about.",
+ "pictures": [
+  {
+   "file": "open-1899.jpg",
+   "credit": "Ernestine Schumann-Heink, 1899 (cut), Aime Dupont, public domain, https://commons.wikimedia.org/wiki/File:Ernestine_Schumann-Heink_cph.3b10271.jpg"
+  },
+  {
+   "file": "1890s-young.jpg",
+   "credit": "Ernestine Schumann-Heink as a young woman, unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Ernestine_Schumann-Heink_young.jpg"
+  },
+  {
+   "file": "hamburg-oper.jpg",
+   "credit": "Stadttheater Hamburg before 1900, unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Hamburg_Stadttheater_um_1890.jpg"
+  },
+  {
+   "file": "1890s-pollini.jpg",
+   "credit": "Bernhard Pollini, engraving by A. Weger, public domain, https://commons.wikimedia.org/wiki/File:PPN66395309X_B._Pollini.jpg"
+  },
+  {
+   "file": "berlin-kroll.jpg",
+   "credit": "The Kroll theater in Berlin, postcard about 1890, L. Zither, public domain, https://commons.wikimedia.org/wiki/File:Krolloper_um_1890.jpg"
+  },
+  {
+   "file": "carmen-1875.jpg",
+   "credit": "Poster of the first Carmen, 1875, Prudent Leray, public domain, https://commons.wikimedia.org/wiki/File:Carmen._Op%C3%A9ra-comique_en_quatre_actes_de_H._Meilhac_et_L._Hal%C3%A9vy._Musique_de_Georges_Bizet_-_affiche_-_lithographie_de_Prudent_Leray_-_btv1b53187276q.jpg"
+  },
+  {
+   "file": "1927-sayre.jpg",
+   "credit": "Ernestine Schumann-Heink, a Vitaphone film still, about 1927, public domain, https://commons.wikimedia.org/wiki/File:Ernestine_Schumann-Heink,_singer_(SAYRE_9168).jpg"
+  },
+  {
+   "file": "1915-bain.jpg",
+   "credit": "Ernestine Schumann-Heink, 1903, Gessford, Bain News Service, public domain, Library of Congress LCCN2014710272"
+  },
+  {
+   "file": "hamburg-gang-1902.jpg",
+   "credit": "The Baeckergang in Hamburg, 1902, Paul Wutcke, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "berlin-station-1879.jpg",
+   "credit": "Lehrter Bahnhof in Berlin, 1879, public domain, https://commons.wikimedia.org/wiki/File:1879_lehrter_bhf.jpg"
+  },
+  {
+   "file": "1900-heinrich-boy.jpg",
+   "credit": "Heinrich Schumann-Heink at twelve, A. Mocsigay, Bain News Service, public domain, Library of Congress LCCN2014680818"
+  },
+  {
+   "file": "1916-moffett.jpg",
+   "credit": "Ernestine Schumann-Heink, 1916, Moffett, public domain, https://commons.wikimedia.org/wiki/File:Ernestine_Schumann-Heink_1916.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words, on the sleeve of the record",
+   "titleIsDefault": true,
+   "context": "The first seconds: her own record plays, and her words come up on the sleeve.",
+   "turn": "from a voice with no name, to a woman who is sure of herself",
+   "template": "gramophone_quote",
+   "data": {
+    "src": "resource:open-1899.jpg",
+    "words": "I will be first contralto ... in all the world!",
+    "record": {
+     "singer": "Ernestine Schumann-Heink",
+     "title_lines": [
+      "Wiegenlied",
+      "Johannes Brahms"
+     ],
+     "year": "1915"
+    }
+   },
+   "animations": [
+    {
+     "words": "\"I will be first contralto ... in all the world!\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "",
+     "seconds": 3.4,
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-gramophone",
+   "title": "Who said it, and the blow",
+   "titleIsDefault": true,
+   "context": "Who said the words, how poor she was, what her director answered; at his words the needle is lifted.",
+   "turn": "from proud words, to a mother who is told never",
+   "template": "gramophone_table",
+   "data": {
+    "record": {
+     "singer": "Ernestine Schumann-Heink",
+     "title_lines": [
+      "Wiegenlied",
+      "Johannes Brahms"
+     ],
+     "year": "1915"
+    },
+    "things": [
+     {
+      "id": "her",
+      "kind": "photo",
+      "src": "resource:1890s-young.jpg",
+      "name": "Schumann-Heink"
+     },
+     {
+      "id": "opera",
+      "kind": "photo",
+      "src": "resource:hamburg-oper.jpg",
+      "name": "Hamburg"
+     },
+     {
+      "id": "pollini",
+      "kind": "photo",
+      "src": "resource:1890s-pollini.jpg",
+      "name": "Bernhard Pollini"
+     },
+     {
+      "id": "son",
+      "kind": "photo",
+      "src": "resource:1900-heinrich-boy.jpg",
+      "name": "Her son Heinrich"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Ernestine Schumann-Heink said these words to a Hamburg opera director in eighteen eighty-seven.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I will be"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "her"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She sang contralto, the lowest voice a woman has. She had three children to feed then.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show_machine",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "place",
+       "targets": [
+        "son"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Her small parts at his opera paid only about ten dollars a month.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "children to feed"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "opera"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "She was alone, because her husband Johann's job had moved him to Saxony.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ten dollars"
+     },
+     "events": [
+      {
+       "action": "show_record",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "German law made her pay the debts he left behind.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "moved him to Saxony"
+     },
+     "events": [
+      {
+       "action": "show_machine",
+       "targets": [],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "So the sheriff came again and again to take her furniture.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "pay the debts"
+     },
+     "events": [
+      {
+       "action": "show_record",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "To earn more, she asked her director, Bernhard Pollini, for bigger parts.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "take her furniture"
+     },
+     "events": [
+      {
+       "action": "show_machine",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "place",
+       "targets": [
+        "pollini"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "He laughed, got up and pointed his finger at her. These were his words. \"You are nothing. You will never be a first contralto.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "bigger parts"
+     },
+     "events": [
+      {
+       "action": "show_record",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "show_machine",
+       "targets": [],
+       "at": 0.45
+      },
+      {
+       "action": "stop",
+       "targets": [],
+       "at": 0.82
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-silence",
+   "title": "Her answer, and the neighbor",
+   "titleIsDefault": true,
+   "context": "The song has stopped: her answer, his laughter, the chance in Berlin and the neighbor who pays for it.",
+   "turn": "from a woman nobody believes, to one neighbor who does",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "laughing",
+      "kind": "photo",
+      "src": "resource:1890s-pollini.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     },
+     {
+      "id": "kroll",
+      "kind": "photo",
+      "src": "resource:berlin-station-1879.jpg",
+      "move": "push_in",
+      "x": 0.3,
+      "y": 0.6
+     },
+     {
+      "id": "home",
+      "kind": "photo",
+      "src": "resource:hamburg-gang-1902.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.45
+     }
+    ],
+    "texts": [
+     {
+      "id": "merton",
+      "text": "Frau Merton",
+      "place": "bottom"
+     },
+     {
+      "id": "believe",
+      "text": "\"I believe in you\"",
+      "place": "bottom"
+     },
+     {
+      "id": "small",
+      "text": "Only small parts",
+      "place": "bottom"
+     },
+     {
+      "id": "fare",
+      "text": "No money to go",
+      "place": "bottom"
+     },
+     {
+      "id": "rent",
+      "text": "Her own rent money",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She stepped close and answered with the words from the start of this video.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "never be"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "laughing"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He was still laughing when she left. She still had only small parts.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "words"
+     },
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "small"
+       ],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "A tenor, Boetel, wanted to help, and got her a chance at a Berlin theater. But she had no money to go.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "only small parts"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "kroll"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "fare"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "Next door lived Frau Merton, a poor woman with nine children of her own.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "no money"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "home"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "merton"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "Frau Merton still gave Ernestine her own rent money, and sandwiches.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "poor woman"
+     },
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "rent"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "These were Frau Merton's words. \"I give this because I believe in you.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "rent money"
+     },
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "believe"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-plays-on",
+   "title": "Berlin: the song plays on",
+   "titleIsDefault": true,
+   "context": "The still gramophone comes back: the night journey, the bench, and when she sings the needle goes down.",
+   "turn": "from a silent record, to a song that plays on",
+   "template": "gramophone_table",
+   "data": {
+    "record": {
+     "singer": "Ernestine Schumann-Heink",
+     "title_lines": [
+      "Wiegenlied",
+      "Johannes Brahms"
+     ],
+     "year": "1915"
+    },
+    "starts_silent": true,
+    "things": [
+     {
+      "id": "berlin",
+      "kind": "photo",
+      "src": "resource:berlin-kroll.jpg",
+      "name": "Berlin"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Ernestine travelled by night and reached Berlin at five in the morning.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I give this"
+     },
+     "events": [
+      {
+       "action": "show_machine",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "place",
+       "targets": [
+        "berlin"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "With no money for coffee, she sat on a bench till the theater opened.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Berlin"
+     },
+     "events": [
+      {
+       "action": "show_record",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She sang, and the theater gave her a few weeks of paid work.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "theater opened"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.08
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-carmen",
+   "title": "Carmen, and the contract",
+   "titleIsDefault": true,
+   "context": "Back in Hamburg: the quarrel, the night of Carmen, and the director who now brings a contract.",
+   "turn": "from small parts, to the big ones",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "house",
+      "kind": "photo",
+      "src": "resource:hamburg-oper.jpg",
+      "move": "push_in",
+      "x": 0.65,
+      "y": 0.5
+     },
+     {
+      "id": "carmen",
+      "kind": "photo",
+      "src": "resource:carmen-1875.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.85
+     },
+     {
+      "id": "success",
+      "kind": "photo",
+      "src": "resource:1915-bain.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.22
+     },
+     {
+      "id": "daylight",
+      "kind": "photo",
+      "src": "resource:1927-sayre.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.25
+     }
+    ],
+    "texts": [
+     {
+      "id": "daylight-words",
+      "text": "\"At last daylight ahead!\"",
+      "place": "bottom"
+     },
+     {
+      "id": "goetze",
+      "text": "Marie Goetze",
+      "place": "bottom"
+     },
+     {
+      "id": "quarrel",
+      "text": "A quarrel",
+      "place": "bottom"
+     },
+     {
+      "id": "contract-label",
+      "text": "A contract",
+      "place": "bottom"
+     },
+     {
+      "id": "pay",
+      "text": "$200 a month",
+      "place": "bottom"
+     },
+     {
+      "id": "shoes",
+      "text": "Borrowed shoes",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Back in Hamburg, a singer called Marie Goetze still got the big parts.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "paid work"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "house"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "goetze"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Around eighteen eighty-nine, Goetze quarrelled with Pollini.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "big parts"
+     },
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "quarrel"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "He asked Ernestine to sing the lead in Carmen that night, without rehearsal.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "quarrelled with Pollini"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "carmen"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "Her borrowed shoes were so short that she could hardly walk.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "without rehearsal"
+     },
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "shoes"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "Still, she walked onstage, and her Carmen saved the evening.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "hardly walk"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "success"
+       ],
+       "at": 0.45,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "After two more big parts, the man who had laughed came with a contract.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "saved the evening"
+     },
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "contract-label"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "It paid about two hundred dollars a month.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a contract"
+     },
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "pay"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Years later, she remembered how that felt. \"At last daylight ahead!\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a month"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "daylight"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "daylight-words"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-why",
+   "title": "Why she said them",
+   "titleIsDefault": true,
+   "context": "From the years of success back to the year of the words.",
+   "turn": "from a boast, to a mother's need",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "later",
+      "src": "resource:carmen-1875.jpg",
+      "year": 1889
+     },
+     {
+      "id": "then",
+      "src": "resource:hamburg-gang-1902.jpg",
+      "year": 1887,
+      "caption": "Hamburg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She had sworn to be first because her children needed money.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "daylight ahead"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "later"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "then"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "then"
+       ],
+       "at": 0.65
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-words-again",
+   "title": "The words again, while the record plays",
+   "titleIsDefault": true,
+   "context": "The words stand on the sleeve once more, and nobody speaks.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "gramophone_quote",
+   "data": {
+    "src": "resource:open-1899.jpg",
+    "words": "I will be first contralto ... in all the world!",
+    "record": {
+     "singer": "Ernestine Schumann-Heink",
+     "title_lines": [
+      "Wiegenlied",
+      "Johannes Brahms"
+     ],
+     "year": "1915"
+    },
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "context": "A pause on a new photo of her, then the closing question alone.",
+   "turn": "from her life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1916-moffett.jpg",
+    "face": {
+     "x": 0.29,
+     "y": 0.16,
+     "w": 0.3,
+     "h": 0.28
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What did you swear to be, when somebody said you never would?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
