@@ -26,7 +26,7 @@ try:
 except ImportError:
     msvcrt = None  # another system reads this file only for its tests
 
-SEAT_DIR = Path(r"D:\mvs-picture-models")                       # the lock files of the cards' seats lie beside the pictures
+SEAT_DIR = Path(rf"{make_moving_scenes_pc.DRIVE}\mvs-picture-models")  # the lock files of the cards' seats lie beside the pictures
 SEATS_PER_CARD = 2                                              # klein uses 4 GB at its peak (runs.jsonl); three filled the RTX 3060's 12 GB
 SEAT_PAUSE_SECONDS = 5                                          # a picture takes 20 to 45 seconds
 DIFFUSERS_MODEL_DICT = {                                        # builds, steps and guidance from mvs-sp's settings/image-models.json

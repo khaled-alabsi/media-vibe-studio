@@ -24,14 +24,16 @@ import time
 from pathlib import Path
 
 WANGP_DIR = Path(r"C:\Users\Khale\Wan2GP")                       # the program that runs the model
+IS_ON_PC = Path(r"D:\models\video\minimax-h3").is_dir()          # else it is PC-2, set up by set_up_films_pc.ps1, whose only drive is C:
+DRIVE = "D:" if IS_ON_PC else "C:"
 WEIGHT_DIR_LIST = [r"C:\models\video\wan2gp\ckpts",              # WanGP's own folder for the parts its models share
-                   r"D:\models\video\minimax-h3",               # MiniMax H3 with its text reader and decoders, 39 GB
-                   r"D:\models\image\wan2gp"]                    # the picture models try_picture_models_pc.py draws with
+                   rf"{DRIVE}\models\video\minimax-h3",         # MiniMax H3 with its text reader and decoders, 39 GB
+                   rf"{DRIVE}\models\image\wan2gp"]              # the picture models try_picture_models_pc.py draws with
 H3_LORA = ("https://huggingface.co/DeepBeepMeep/MiniMax-H3/resolve/main/loras/"
            "minimax_h3_lightx2v_fl2v_turbo_8step_alpha8_v1.1_768p_bf16.safetensors")  # WanGP's profile "Lightx2v FL2V 8 Steps v1.1 768p"
 GUIDED_MODEL = "mvs_h3_guided"                                   # our name for the H3 that also reads a clip and pictures (Ref2VA, pruned)
-GUIDED_WEIGHTS = r"D:\models\video\minimax-h3\minimax_h3_ref2va_pruned-Q4_K_M.gguf"  # leejet/MiniMax-H3-GGUF, 11.4 GB
-GUIDED_FAST_LORA = r"D:\models\video\minimax-h3\loras\minimax_h3_lightx2v_ref2v_turbo_8step_alpha8_v1.1_768p_bf16.safetensors"  # eight steps
+GUIDED_WEIGHTS = rf"{DRIVE}\models\video\minimax-h3\minimax_h3_ref2va_pruned-Q4_K_M.gguf"  # leejet/MiniMax-H3-GGUF, 11.4 GB
+GUIDED_FAST_LORA = rf"{DRIVE}\models\video\minimax-h3\loras\minimax_h3_lightx2v_ref2v_turbo_8step_alpha8_v1.1_768p_bf16.safetensors"  # eight steps
 MOTION_LORA = "minimax_h3_motion_transfer_v2.0_ref2va_fro99.safetensors"  # Alissonerdx/Minimax-H3-ComfyUI, in WanGP's folder loras/minimax_h3
 FRAMES_PER_SECOND = 24                                          # the rate H3 makes its films at
 H3_FRAME_STEP = 17                                               # H3's frame count is a multiple of 17 plus 5 (WanGP's handler)
@@ -41,7 +43,7 @@ DEFAULT_SIZE = "1280x704"                                        # the size aske
 STEADY_LIGHT = ("The light stays steady: its colour and its strength never change, and the skin keeps its natural colour from the first to "
                 "the last picture.")                             # without it H3 let a boxer flash blue, green and white (seen on its clips)
 OUTPUT_TAIL_CHARACTERS = 1500                                    # how much of the program's last words a failure shows
-SILENCE_LIMIT = 900                                              # seconds without a new word; the slowest step so far, with a guide clip, took 204 s
+SILENCE_LIMIT = 900 if IS_ON_PC else 7200                        # seconds without a new word; the PC's slowest step so far, with a guide clip, took 204 s
 SILENCE_FRAMES = 124                                             # the film that step belonged to, 5 seconds; a longer film may be silent for longer
 FAILED_WORDS = "Queue completed: 0/"                             # what WanGP writes when it made nothing; it then stands there and never ends
 LOOK_SECONDS = 3                                                 # how often its words are read while it works

@@ -4,6 +4,13 @@
 AGAIN_TRIES=${AGAIN_TRIES:-20}                # so many minutes until it gives up
 AGAIN_PAUSE_S=${AGAIN_PAUSE_S:-60}
 
+# The machine that films and draws pictures, by its name in ~/.ssh/config: MVS_WORKER=pc-2 before a script's name sends its work to PC-2, whose only drive is C:
+worker=${MVS_WORKER:-pc}
+case "$worker" in
+  pc) worker_drive="D:"; worker_python='C:\Users\Khale\mvs-server\.venv\Scripts\python' ;;
+  *) worker_drive="C:"; worker_python="python" ;;
+esac
+
 again_on_pc() {
   local try
   for ((try = 1; try <= AGAIN_TRIES; try += 1)); do
