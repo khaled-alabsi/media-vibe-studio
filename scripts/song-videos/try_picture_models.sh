@@ -40,7 +40,10 @@ for name in $references; do
 done
 ssh -n -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes "$worker" "cd /d ${there//\//\\} & $worker_python try_picture_models_pc.py . $model $card 2>&1" | tr -d '\r' | grep -v "SDNQ:"
 mkdir -p "$out"
+missing=""
 for name in "$@"; do
-  scp -q "$worker:$there/$name-$model.png" "$out/" || { echo "STOPPED: $name did not come back"; exit 1; }
+  scp -q "$worker:$there/$name-$model.png" "$out/" || missing="$missing $name"
 done
+# One picture that failed keeps none of the others on the PC
+[ -z "$missing" ] || { echo "STOPPED: not drawn, the others are in $out:$missing"; exit 1; }
 echo "PICTURES DRAWN: $* with $model"
