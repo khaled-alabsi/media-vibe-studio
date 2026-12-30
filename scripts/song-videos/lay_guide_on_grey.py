@@ -4,8 +4,8 @@ Everybody else and the place disappear, the dancer keeps one size and stays in t
 
 Usage: .venv/bin/python scripts/song-videos/lay_guide_on_grey.py <folder> <raw clip> <guide> [--near] [--light] [--keep-from 0.0] [--keep-to 1.0]
 It reads <folder>/<raw clip>.mp4 and its masks from cut_out_dancer.sh in <folder>/<raw clip>-masks/, and writes <folder>/<guide>.mp4.
---near shows the dancer from the hair to the shins. --light shows dark clothes and hair light on a darker wall: for a dancer in white, who else
-comes back in the guide's black clothes. --keep-from and --keep-to are shares of the width: a neighbour beyond them is left out.
+--near shows the dancer from the hair to the shins. --light shows dark clothes and hair light on a darker wall: for a dancer in clothes
+of any other colour, who else comes back in the guide's black clothes. --keep-from and --keep-to are shares of the width: a neighbour beyond them is left out.
 """
 
 from __future__ import annotations
