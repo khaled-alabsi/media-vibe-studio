@@ -63,6 +63,7 @@ const WORDS = {
   schedule: "Zeitplan",
   allow: "Erlauben",                 // TikTok's question whether it may keep a planned film until its time
   plan: "Planen",                    // the post button's word once a time is chosen
+  planFull: "Du kannst höchstens 30 Beiträge planen", // TikTok's answer to a 31st planned post
 };
 
 export class TikTokPostError extends Error {}
@@ -295,11 +296,10 @@ export async function isInList(page, captionStart, { waitMs = LIST_WAIT_MS } = {
  * while TikTok reviews it, so the first link there is an older post's. */
 export async function publish(page, { isScheduled = false, pressPicture } = {}) {
   await page.getByRole("button", { name: isScheduled ? WORDS.plan : WORDS.publish, exact: true }).click();
-  if (pressPicture) {
-    // TikTok says why it refuses a post in a line that is gone after some seconds, long before the wait below gives up
-    await page.waitForTimeout(REFUSAL_SHOWN_MS);
-    await page.screenshot({ path: pressPicture });
-  }
+  // TikTok says why it refuses a post in a line that is gone after some seconds, long before the wait below gives up
+  const isPlanFull = await page.getByText(WORDS.planFull).first().waitFor({ timeout: REFUSAL_SHOWN_MS }).then(() => true, () => false);
+  if (pressPicture) await page.screenshot({ path: pressPicture });
+  if (isPlanFull) throw new TikTokPostError("TikTok holds 30 planned posts and takes no more: nothing was planned; plan this one again once one of them is public");
   await page.waitForURL(/\/tiktokstudio\/content/, { timeout: POST_WAIT_MS });
   if (isScheduled) {
     // the post is planned by now; the list is only waited for so the picture of the page shows the time in it, so a

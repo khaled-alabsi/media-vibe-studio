@@ -207,6 +207,15 @@ test("the line TikTok answers the press with stands on a picture of its own defe
   assert.ok(existsSync(pressPicture), "the picture is saved");
 });
 
+test("a 31st planned post is refused with TikTok's own reason defect", async () => {
+  // Defect: TikTok takes at most 30 planned posts and says so for a few seconds, and the script waited two minutes and ended on a timeout.
+  // Fix: the script reads that line after the press, and stops with the reason and what to do.
+  const page = await openPage(`<!doctype html><meta charset="utf-8"><button onclick="const line=document.createElement('div');
+    line.textContent='Du kannst höchstens 30 Beiträge planen.';document.body.append(line);setTimeout(()=>line.remove(),1500)">Planen</button>`);
+  page.setDefaultTimeout(5000);
+  await assert.rejects(publish(page, { isScheduled: true }), (error) => error instanceof TikTokPostError && /30 planned posts/.test(error.message));
+});
+
 test("a planned post missing from the list's first page is found on the next look defect", async () => {
   // Defect: the command said "planned" while its picture of the list lacked the new post, so nobody knew whether TikTok had
   // it. Fix: the list is loaded again until it shows the caption's first words, and the command says whether it did.
