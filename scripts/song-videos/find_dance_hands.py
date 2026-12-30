@@ -1,0 +1,78 @@
+"""Finds where the dancer's hands are in a dance clip, so that a scene can let sparks trail behind them.
+
+Usage: .venv/bin/python scripts/song-videos/find_dance_hands.py <folder> <clip id> [<clip id> ...]
+It reads the masks cut_out_dancer.sh made in <folder>/<id>-masks, and prints one line for each clip, ready for a scene's HAND_DICT:
+  "<id>": [[left x, left y, right x, right y], ...],
+one entry for every third frame, eight a second. A hand is the outermost point of the upper body on its side, or the highest one when both arms are up.
+All four numbers are shares of the picture, x from its left edge and y from its lower edge.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+FRAME_STEP = 3           # of the clip's 24 frames a second, so eight points a second
+UPPER_BODY = 0.45      # share of the dancer's height, from the top: below it a wide skirt reaches farther out than a hand
+HAND_ROWS = 0.02         # share of the picture over which the outermost points are averaged
+MASK_LIMIT = 127         # a pixel above it belongs to the dancer
+
+
+def find_hands(mask: np.ndarray) -> list[float] | None:
+    """Give me the left and the right hand in one mask, or None when nobody is in it."""
+
+    height, width = mask.shape
+    row_array, column_array = np.nonzero(mask > MASK_LIMIT)
+    if not len(row_array):
+        return None
+    top, bottom = int(row_array.min()), int(row_array.max())
+    is_upper = row_array <= top + UPPER_BODY * (bottom - top)
+    row_array, column_array = row_array[is_upper], column_array[is_upper]
+    middle = float(np.median(column_array))
+
+    hand_list = []
+    for side in (-1, 1):
+        is_side = (column_array - middle) * side >= 0
+        side_rows, side_columns = row_array[is_side], column_array[is_side]
+        # how far a point is from the breast, up and out counted alike: an arm over the head is a hand too
+        reach_array = np.hypot(side_columns - middle, side_rows - (top + bottom) / 2 + 0.2 * (bottom - top))
+        is_hand = reach_array >= reach_array.max() - HAND_ROWS * height
+        hand_list += [float(side_columns[is_hand].mean()) / width, 1 - float(side_rows[is_hand].mean()) / height]
+
+    return [round(share, 3) for share in hand_list]
+
+
+def follow_hands(folder: Path, clip_id: str) -> list[list[float]]:
+    """Give me both hands in every third frame of a clip; a frame without a dancer keeps the hands of the one before."""
+
+    mask_path_list = sorted((folder / f"{clip_id}-masks").glob("*.png"))[::FRAME_STEP]
+    if not mask_path_list:
+        raise SystemExit(f"STOPPED: no masks for {clip_id} in {folder}; cut_out_dancer.sh makes them")
+    track_list: list[list[float]] = []
+    for mask_path in mask_path_list:
+        hands = find_hands(mask=cv2.imread(str(mask_path), cv2.IMREAD_GRAYSCALE))
+        if hands is None and not track_list:
+            raise SystemExit(f"STOPPED: nobody is in {mask_path}")
+        track_list.append(hands if hands is not None else track_list[-1])
+
+    return track_list
+
+
+def main() -> None:
+    """Print the hands of every named clip."""
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("clip_id_list", nargs="+", metavar="clip_id")
+    options = parser.parse_args()
+    for clip_id in options.clip_id_list:
+        track_list = follow_hands(folder=options.folder.expanduser(), clip_id=clip_id)
+        print(f'  "{clip_id}": {json.dumps(track_list)},')
+
+
+if __name__ == "__main__":
+    main()

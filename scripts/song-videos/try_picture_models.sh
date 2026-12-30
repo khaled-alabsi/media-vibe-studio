@@ -1,7 +1,7 @@
 #!/bin/bash
 # Draws pictures of a sport film's list on the PC with another picture model, to lay them beside those of the model in use.
 # Usage: bash try_picture_models.sh <list.json> <zimage|qwen|h3-image> <0 = RTX 5060 Ti, 1 = RTX 3060> <WIDTHxHEIGHT> <folder for the pictures> <picture id> ...
-# Words, seed and reference picture are the list's own, as `mvs draw` sends them. It writes <id>-<model>.png and ends with PICTURES DRAWN or STOPPED.
+# Words, seed and reference picture are the list's own, as `mvs draw` sends them, and a picture whose own size in the list is tall is drawn tall. It writes <id>-<model>.png and ends with PICTURES DRAWN or STOPPED.
 set -u
 list=${1:?the list of the film}
 model=${2:?the picture model}
@@ -18,7 +18,12 @@ sys.path.insert(0, sys.argv[1] + "/src")
 from pathlib import Path
 from services import drawing_list_service
 job_list = drawing_list_service.load_drawing_jobs(list_path=Path(sys.argv[2]), asked_id_list=sys.argv[4:])
-print(json.dumps([{"id": job.job_id, "prompt": job.build_full_prompt(), "seed": job.seed, "size": sys.argv[3],
+own_size_dict = {job["id"]: job.get("size", "") for job in json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))["jobs"]}
+width, height = sorted((int(side) for side in sys.argv[3].split("x")), reverse=True)
+def choose_size(job_id):
+    sides = [int(side) for side in own_size_dict[job_id].split("x") if side]
+    return f"{height}x{width}" if sides and sides[0] < sides[1] else sys.argv[3]
+print(json.dumps([{"id": job.job_id, "prompt": job.build_full_prompt(), "seed": job.seed, "size": choose_size(job.job_id),
                    "reference": job.reference_path.name if job.reference_path else ""} for job in job_list]))'
 "$root/.venv/bin/python" -c "$build" "$root" "$list" "$size" "$@" > "$work/pictures.json" || { echo "STOPPED: the list was not read"; exit 1; }
 references=$(/usr/bin/python3 -c 'import json,sys; print(" ".join(sorted({p["reference"] for p in json.load(open(sys.argv[1])) if p["reference"]})))' "$work/pictures.json")
