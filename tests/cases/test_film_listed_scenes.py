@@ -110,7 +110,8 @@ def test_a_dance_after_a_steady_guide_clip_is_filmed():
 
 
 def _film_list(line_list: list[str],
-               failing_list: list[str]) -> tuple[list[str], list[str]]:
+               failing_list: list[str],
+               option_list: tuple[str, ...] = ()) -> tuple[list[str], list[str]]:
     """Film a list in which the named scenes fail; give back the scenes that were tried and the lines noted as filmed."""
 
     tried_list = []
@@ -126,7 +127,7 @@ def _film_list(line_list: list[str],
         list_path, filmed_path = Path(folder_name) / "list.txt", Path(folder_name) / "filming" / "filmed.txt"
         list_path.write_text("\n".join(line_list), encoding="utf-8")
         with mock.patch.multiple(film_listed_scenes, LIST_PATH=list_path, FILMED_PATH=filmed_path, film_scene=film_scene), \
-                mock.patch.object(sys, "argv", ["film_listed_scenes.py"]):
+                mock.patch.object(sys, "argv", ["film_listed_scenes.py", *option_list]):
             film_listed_scenes.main()
         filmed_list = filmed_path.read_text(encoding="utf-8").splitlines() if filmed_path.exists() else []
 
@@ -139,6 +140,13 @@ def test_a_failed_scene_is_left_out_and_the_next_one_is_filmed_defect():
     tried_list, filmed_list = _film_list(line_list=["hill one", "hill two", "hill three"], failing_list=["one"])
     harness.check("each scene is tried once", tried_list == ["one", "two", "three"], str(tried_list))
     harness.check("the failed one is not noted as filmed", filmed_list == ["hill two", "hill three"], str(filmed_list))
+
+
+def test_only_the_named_film_is_filmed():
+    tried_list, filmed_list = _film_list(line_list=["hill one", "garden two", "hill three", "garden four"], failing_list=[],
+                                         option_list=("--only", "garden"))
+    harness.check("the other film waits", tried_list == ["two", "four"], str(tried_list))
+    harness.check("and is not noted as filmed", filmed_list == ["garden two", "garden four"], str(filmed_list))
 
 
 def test_two_failures_in_a_row_end_the_list():

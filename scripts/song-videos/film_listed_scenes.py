@@ -1,6 +1,6 @@
 """Films the listed moving scenes one after the other on one card of the PC, and films a scene again when its light flashes.
 
-Usage, from the program folder, in the background: .venv/bin/python -u scripts/song-videos/film_listed_scenes.py [--card 0]
+Usage, from the program folder, in the background: .venv/bin/python -u scripts/song-videos/film_listed_scenes.py [--card 0] [--only <film>]
 It reads internal/works/song-visualizer/scenes-to-film.txt before every scene, so lines can be added, moved or taken out while it runs. A line is
 "<film> <scene>", with a word behind it for a new take ("round-twelve h3-guard again"). What is filmed stands in
 temp/filming/filmed-scenes.txt, so a new start goes on where the last one ended. A scene whose picture is meant to flash (lightning) holds
@@ -29,11 +29,14 @@ SEED_STEP = 10000                                                        # moves
 MAX_FAILURES_IN_A_ROW = 2                                                # one failure is the scene's; two in a row mean the PC films nothing
 
 
-def _find_next_line(failed_list: list[str]) -> str | None:
-    """Give me the first line of the list that is not filmed yet and did not fail since this program started."""
+def _find_next_line(failed_list: list[str],
+                    only_film: str) -> str | None:
+    """Give me the first line of the list, or of one film's lines, that is not filmed yet and did not fail since this program started."""
 
     filmed_list = FILMED_PATH.read_text(encoding="utf-8").splitlines() if FILMED_PATH.exists() else []
     line_list = [line.strip() for line in LIST_PATH.read_text(encoding="utf-8").splitlines()]
+    if only_film:
+        line_list = [line for line in line_list if line.split()[:1] == [only_film]]
 
     return next((line for line in line_list if line and line not in filmed_list and line not in failed_list), None)
 
@@ -94,11 +97,13 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--card", default="0", help="the PC's card: 0 = RTX 5060 Ti, 1 = RTX 3060")
-    card_number = parser.parse_args().card
+    parser.add_argument("--only", default="", help="the one film whose scenes are filmed now; without it the whole list")
+    options = parser.parse_args()
+    card_number = options.card
     FILMED_PATH.parent.mkdir(parents=True, exist_ok=True)
     failed_list = []
     failures_in_a_row = 0
-    while failures_in_a_row < MAX_FAILURES_IN_A_ROW and (line := _find_next_line(failed_list)) is not None:
+    while failures_in_a_row < MAX_FAILURES_IN_A_ROW and (line := _find_next_line(failed_list=failed_list, only_film=options.only)) is not None:
         film, scene_id = line.split()[:2]
         print(f"{time.strftime('%H:%M')} starts {line}", flush=True)
         is_filmed = film_scene(film=film, scene_id=scene_id, card_number=card_number)
