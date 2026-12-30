@@ -30,8 +30,10 @@ for name in $inputs; do
   again_on_pc scp -q "$folder/$name" "$worker:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }
 done
 again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes "$worker" "ver > nul" || { echo "STOPPED: the PC does not answer"; exit 1; }
-ssh -n -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes "$worker" "cd /d ${there//\//\\} & $worker_python make_moving_scenes_pc.py . $card 2>&1" | tr -d '\r'
+ssh -n -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes "$worker" "cd /d ${there//\//\\} & $worker_python make_moving_scenes_pc.py . $card 2>&1" | tr -d '\r' | tee "$work/said.txt"
 for name in $names; do
+  # A scene the PC says it did not make has no clip to copy: asking for it again and again held the filming up for 20 minutes
+  if grep -q "^FAILED $name in " "$work/said.txt"; then echo "STOPPED: the PC did not make $name"; exit 1; fi
   again_on_pc scp -q "$worker:$there/$name.mp4" "$folder/$name.mp4" || { echo "STOPPED: $name did not come back"; exit 1; }
 done
 echo "SCENES MADE: $names"

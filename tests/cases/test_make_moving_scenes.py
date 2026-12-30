@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "song-v
 import make_moving_scenes_pc
 
 SCENE = {"id": "h3-run", "picture": "run", "prompt": "She runs.", "seconds": 5, "seed": 7}
+SCRIPT_PATH = Path(make_moving_scenes_pc.__file__).with_name("make_moving_scenes.sh")
 
 
 def test_a_scene_with_no_add_on_is_filmed_with_the_fast_one_alone():
@@ -139,6 +141,41 @@ def test_a_long_film_may_be_silent_for_longer_than_a_short_one():
     # one step of a film of 15 seconds takes several times as long as one of 5 seconds, and nothing is said in between
     _, spoken_words, _ = _run_with_a_program(words="Step 1 of 8", frames=3 * make_moving_scenes_pc.SILENCE_FRAMES, SILENCE_LIMIT=0.5)
     harness.check("three times the frames, three times the silence", "nothing new for 2 s" in spoken_words, spoken_words)
+
+
+def _film_with_a_pc_that_says(words: str) -> tuple[str, int]:
+    """Give me what make_moving_scenes.sh printed with a stand-in for the PC that says these words, and how often it asked for the clip."""
+
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        (folder / "run.png").write_bytes(b"picture")
+        (folder / "film.json").write_text(json.dumps({"ref_dir": folder_name, "scenes": [SCENE]}), encoding="utf-8")
+        ssh_text = f'#!/bin/bash\ncase "$*" in *make_moving_scenes_pc.py*) echo "{words}" ;; esac\n'
+        scp_text = f'#!/bin/bash\ncase "$*" in *h3-run.mp4*) echo asked >> "{folder}/asked.txt"; exit 1 ;; esac\n'
+        for name, text in {"ssh": ssh_text, "scp": scp_text}.items():
+            (folder / name).write_text(text, encoding="utf-8")
+            (folder / name).chmod(0o755)
+        environment = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "MVS_WORKER": "pc-2", "AGAIN_TRIES": "3", "AGAIN_PAUSE_S": "0"}
+        finished = subprocess.run(["bash", str(SCRIPT_PATH), str(folder / "film.json"), "--card", "0", "h3-run"],
+                                  env=environment, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False)
+        asked_path = folder / "asked.txt"
+        asked_count = len(asked_path.read_text(encoding="utf-8").splitlines()) if asked_path.exists() else 0
+
+    return finished.stdout, asked_count
+
+
+def test_a_scene_the_pc_did_not_make_is_not_asked_for_defect():
+    # Defect: the card failed in the middle of a scene, and the clip that was never made was asked for once a minute for 20 minutes.
+    # Fix: when the PC says that a scene failed, the script stops at once.
+    said, asked_count = _film_with_a_pc_that_says(words="FAILED h3-run in 1300 s")
+    harness.check("no copy was tried", asked_count == 0, str(asked_count))
+    harness.check("the scene is named", "STOPPED: the PC did not make h3-run" in said, said)
+
+
+def test_a_made_clip_that_does_not_come_back_is_asked_for_again():
+    said, asked_count = _film_with_a_pc_that_says(words="made h3-run in 420 s")
+    harness.check("each try asked", asked_count == 3, str(asked_count))
+    harness.check("the reason is shown", "STOPPED: h3-run did not come back" in said, said)
 
 
 def test_a_film_program_that_ends_well_gives_its_film():
