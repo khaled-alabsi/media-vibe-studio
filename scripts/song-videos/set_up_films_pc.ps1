@@ -1,6 +1,6 @@
 # Sets up MiniMax H3 (films, dances with a guide clip, pictures) and BEN3 on a Windows machine that has none of them, all from public addresses.
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File set_up_films_pc.ps1 <programs|models|check> [-Old] < nul
-#   programs   WanGP with a Python environment of its own; -Old takes the PyTorch that still runs on a GTX 10 card (WanGP's README, "Manual installation")
+#   programs   WanGP with a Python environment of its own; -Old takes the PyTorch that still runs on a GTX 10 card
 #   models     about 76 GB into C:\models, three files at a time; a download that broke off goes on where it stopped
 #   check      names each file that is missing or has another size than its address says
 # Both first parts may run side by side. Each ends with "<part> DONE" or stops with the error.
@@ -52,12 +52,13 @@ if ($Part -eq "programs") {
   $python = if ($Old) { "3.10" } else { "3.11" }
   if (-not (Test-Path .venv)) { cmd /c "python -m uv venv --python $python .venv 2>&1" }
   $env:VIRTUAL_ENV = "$program\.venv"
-  $torch = if ($Old) { "torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128" }
-           else { "torch==2.10.0 torchvision==0.25.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cu130" }
-  cmd /c "python -m uv pip install $torch 2>&1"
-  if ($LASTEXITCODE) { throw "PyTorch was not installed" }
+  # The builds for CUDA 12.8 and later hold no code for a GTX 10 card, the one for 12.6 does, whatever WanGP's README says
+  $cuda = if ($Old) { "cu126" } else { "cu130" }
+  $torch = "torch==2.10.0+$cuda torchvision==0.25.0+$cuda torchaudio==2.10.0+$cuda --index-url https://download.pytorch.org/whl/$cuda"
   cmd /c "python -m uv pip install -r requirements.txt 2>&1"
   if ($LASTEXITCODE) { throw "WanGP's packages were not installed" }
+  cmd /c "python -m uv pip install $torch 2>&1"               # after the packages, which put another build in its place
+  if ($LASTEXITCODE) { throw "PyTorch was not installed" }
   & .venv\Scripts\python.exe -c "import torch; print(torch.__version__, torch.cuda.get_device_name(0), torch.cuda.get_arch_list()); print((torch.ones(4, device='cuda') * 2).sum().item())"
   if ($LASTEXITCODE) { throw "PyTorch does not reach the card" }
 }
