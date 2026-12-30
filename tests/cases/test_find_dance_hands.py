@@ -1,8 +1,10 @@
 """The hands of a dancer are found in the masks of a clip, for sparks that trail behind them."""
 
+import json
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 import cv2
 import numpy as np
@@ -68,3 +70,16 @@ def test_every_third_frame_gives_hands_and_an_empty_one_keeps_the_last():
         track_list = find_dance_hands.follow_hands(folder=Path(folder_name), clip_id="rise")
     harness.check("frames 0, 3 and 6", len(track_list) == 3, str(len(track_list)))
     harness.check("the empty frame keeps the hands before it", track_list[1] == track_list[0], str(track_list))
+
+
+def test_the_scene_file_holds_the_named_dances():
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder, kit_path = Path(folder_name), Path(folder_name) / "garden-hands.js"
+        for clip_id in ("rise", "solo"):
+            (folder / f"{clip_id}-masks").mkdir()
+            cv2.imwrite(str(folder / f"{clip_id}-masks" / "0000.png"), _draw_dancer(left_hand=(50, 170), right_hand=(250, 170)))
+        with mock.patch.object(sys, "argv", ["find_dance_hands.py", folder_name, "rise", "solo", "--into", str(kit_path)]):
+            find_dance_hands.main()
+        kit_text = kit_path.read_text(encoding="utf-8")
+    hand_dict = json.loads(kit_text.split("HAND_DICT = ")[1].replace(",\n};", "\n}"))
+    harness.check("both dances with one point each", {name: len(track) for name, track in hand_dict.items()} == {"rise": 1, "solo": 1}, kit_text)

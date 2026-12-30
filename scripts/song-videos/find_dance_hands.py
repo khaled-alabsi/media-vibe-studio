@@ -1,6 +1,6 @@
 """Finds where the dancer's hands are in a dance clip, so that a scene can let sparks trail behind them.
 
-Usage: .venv/bin/python scripts/song-videos/find_dance_hands.py <folder> <clip id> [<clip id> ...]
+Usage: .venv/bin/python scripts/song-videos/find_dance_hands.py <folder> <clip id> [<clip id> ...] [--into <kit file>]
 It reads the masks cut_out_dancer.sh made in <folder>/<id>-masks, and prints one line for each clip, ready for a scene's HAND_DICT:
   "<id>": [[left x, left y, right x, right y], ...],
 one entry for every third frame, eight a second. A hand is the outermost point of the upper body on its side, or the highest one when both arms are up.
@@ -19,9 +19,13 @@ import numpy as np
 FRAME_STEP = 3           # of the clip's 24 frames a second, so eight points a second
 UPPER_BODY = 0.45      # share of the dancer's height, from the top: below it a wide skirt reaches farther out than a hand
 SHOULDER_PLACE = 0.2     # share of the dancer's height, from the top
-UP_WEIGHT, DOWN_WEIGHT = 0.8, 0.5  # how much a way up or down counts beside a way out to the side
+UP_WEIGHT, DOWN_WEIGHT = 0.8, 0.3 # how much a way up or down counts beside a way out to the side
 HAND_ROWS = 0.02        # share of the picture over which the outermost points are averaged
 MASK_LIMIT = 127         # a pixel above it belongs to the dancer
+KIT_HEAD = """// Written by media-vibe-studio's scripts/song-videos/find_dance_hands.py: where the dancer's hands are in each filmed dance, for sparks that trail behind them.
+// For every third frame of a clip (eight a second) the outermost point of the outline on the left and on the right, [left x, left y, right x, right y],
+// in shares of the clip's frame, x from its left edge and y from its lower edge
+export const HAND_DICT = {"""
 
 
 def find_hands(mask: np.ndarray) -> list[float] | None:
@@ -71,10 +75,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path)
     parser.add_argument("clip_id_list", nargs="+", metavar="clip_id")
+    parser.add_argument("--into", type=Path, help="the scene's kit file, kit/<effect>-hands.js: it is written new, with these clips and no other")
     options = parser.parse_args()
+    line_list = []
     for clip_id in options.clip_id_list:
         track_list = follow_hands(folder=options.folder.expanduser(), clip_id=clip_id)
-        print(f'  "{clip_id}": {json.dumps(track_list)},')
+        line_list.append(f'  "{clip_id}": {json.dumps(track_list)},')
+    if options.into is None:
+        print("\n".join(line_list))
+        return
+    options.into.expanduser().write_text("\n".join([KIT_HEAD, *line_list, "};"]) + "\n", encoding="utf-8")
+    print(f"WRITTEN {options.into}: {', '.join(options.clip_id_list)}")
 
 
 if __name__ == "__main__":
