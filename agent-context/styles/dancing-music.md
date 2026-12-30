@@ -163,7 +163,8 @@ all four.
 2. Lay each move on 2, 4 or 8 beats of the song, with its strongest point on a kick. Play it faster or slower for this, between 0.7 and 1.4
    times its own speed. Never change the song.
 3. Close each loop. When the last pose is not the first one, play the move forward and then backward, or turn the dancer round (left becomes
-   right) at the pose in the middle.
+   right) at the pose in the middle. Begin and end such a move at frames that show her face: it stands still for a moment at both ends, so a
+   back or a hidden head there is seen twice as long.
 4. Change something at the end of every 8 or 16 beats: the move, the view, the side, or how many dancers there are.
 5. Let the dancer move faster when the song does, and slowly where it calms down.
 6. In the wide video, fill the width with the stage and with a row of dancers. In the tall video, one dancer fills the height.

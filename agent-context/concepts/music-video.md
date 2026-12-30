@@ -32,6 +32,8 @@ Styles:
 
 Choose the style first. When the request does not ask for a singer on the screen, take one of the first four by the kind of music.
 When it asks for a dancer, take `dancing-music`.
+Let techno songs take turns, so that both come equally often: one gets a `fractal-dive`, the next one `dancing-music` with a fractal dive inside
+the dance.
 
 ## In the styles drawn by the song visualizer
 

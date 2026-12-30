@@ -83,7 +83,8 @@ somebody who reads only the words about the clothes can name the sport.
 
 2. Look at each one at full size. Keep the one a stranger would call a photo of a real, strong person, with pores, sweat and uneven skin.
 3. Save it as `hero.png` in the list's `ref_dir`. Every other picture of the athlete gets it as `ref`, and its words begin with
-   "The woman in <Picture 1> is <Subject 1>".
+   "The woman in <Picture 1> is <Subject 1>". When a list gets a new athlete, move every picture and clip of the person before into a
+   folder `person-before/` in the same turn, so that none of them is packed into the film by its name.
 
 4. Lay the portrait beside the `hero.png` of the two films before it and the two after it. Draw another athlete when the person looks younger
    than eighteen or much older than fifty, when a heavy, a very thin or an untrained person stands in two films in a row, or when three
