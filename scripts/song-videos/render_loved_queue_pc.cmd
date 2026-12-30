@@ -7,7 +7,8 @@ rem what the drawing prints goes to queue-<queue>-drawing.log. A file named stop
 rem The page imports every effect: copy a page there that names finished effects only.
 setlocal enabledelayedexpansion
 cd /d C:\Users\Khale\song-visualizer
-set PATH=%PATH%;C:\Users\Khale\AppData\Local\Microsoft\WinGet\Links
+rem the second folder is where set_up_drawing_pc.ps1 puts FFmpeg on a machine that has none
+set PATH=%PATH%;C:\Users\Khale\AppData\Local\Microsoft\WinGet\Links;C:\Users\Khale\song-visualizer\ffmpeg\bin
 set QUEUE=%1
 set LOG=queue-%QUEUE%.log
 echo queue %QUEUE% started %date% %time% > %LOG%
