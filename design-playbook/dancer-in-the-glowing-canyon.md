@@ -11,7 +11,7 @@ sand in [glowing rock and falling sand](effects/glowing-rock-and-falling-sand.md
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Echo Eats Echo | 3:00, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Echo Eats Echo | 3:00, 1920 x 1080, and a Short 1080 x 1920 | [long](https://www.youtube.com/watch?v=GsxPELJXtA0), [Short](https://www.youtube.com/watch?v=t5AlrjvAaCA) |
 
 ## Inspiration
 
