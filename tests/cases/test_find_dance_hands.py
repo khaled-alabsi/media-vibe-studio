@@ -1,0 +1,70 @@
+"""The hands of a dancer are found in the masks of a clip, for sparks that trail behind them."""
+
+import sys
+import tempfile
+from pathlib import Path
+
+import cv2
+import numpy as np
+from support import harness
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "song-videos"))
+
+import find_dance_hands
+
+WIDTH, HEIGHT = 300, 500
+
+
+def _draw_dancer(left_hand: tuple[int, int],
+                 right_hand: tuple[int, int],
+                 skirt_half_width: int = 20) -> np.ndarray:
+    """Draw the mask of a dancer from pixel 100 to pixel 480, with straight arms from the shoulders to the given points."""
+
+    mask = np.zeros((HEIGHT, WIDTH), dtype=np.uint8)
+    cv2.circle(mask, (150, 118), 18, 255, -1)
+    cv2.rectangle(mask, (132, 136), (168, 300), 255, -1)
+    cv2.rectangle(mask, (150 - skirt_half_width, 300), (150 + skirt_half_width, 480), 255, -1)
+    cv2.line(mask, (140, 150), left_hand, 255, 8)
+    cv2.line(mask, (160, 150), right_hand, 255, 8)
+
+    return mask
+
+
+def _check_place(label: str, found: list[float], pixel: tuple[int, int]) -> None:
+    wanted = (pixel[0] / WIDTH, 1 - pixel[1] / HEIGHT)
+    is_near = abs(found[0] - wanted[0]) < 0.04 and abs(found[1] - wanted[1]) < 0.04
+    harness.check(label, is_near, f"{found} is not near {wanted}")
+
+
+def test_a_hand_at_the_side_and_a_hand_over_the_head_are_found():
+    hands = find_dance_hands.find_hands(mask=_draw_dancer(left_hand=(50, 170), right_hand=(200, 40)))
+    _check_place(label="the left hand", found=hands[:2], pixel=(50, 170))
+    _check_place(label="the raised right hand", found=hands[2:], pixel=(200, 40))
+
+
+def test_a_flying_skirt_is_no_hand_defect():
+    # Defect: a skirt that flew wider than the arms was taken for a hand, and the sparks came out of the dress.
+    # Fix: only the upper body is searched.
+    hands = find_dance_hands.find_hands(mask=_draw_dancer(left_hand=(80, 190), right_hand=(220, 190), skirt_half_width=140))
+    _check_place(label="the left hand", found=hands[:2], pixel=(80, 190))
+    _check_place(label="the right hand", found=hands[2:], pixel=(220, 190))
+
+
+def test_the_head_is_no_hand_when_both_arms_hang_low_defect():
+    # Defect: with both hands below the shoulders the top of the head counted as both hands, and the sparks came out of the hair.
+    # Fix: a point's way is measured from the shoulders, and a way up counts less than a way out to the side.
+    hands = find_dance_hands.find_hands(mask=_draw_dancer(left_hand=(75, 230), right_hand=(225, 230)))
+    _check_place(label="the left hand", found=hands[:2], pixel=(75, 230))
+    _check_place(label="the right hand", found=hands[2:], pixel=(225, 230))
+
+
+def test_every_third_frame_gives_hands_and_an_empty_one_keeps_the_last():
+    with tempfile.TemporaryDirectory() as folder_name:
+        mask_folder = Path(folder_name) / "rise-masks"
+        mask_folder.mkdir()
+        dancer, nobody = _draw_dancer(left_hand=(50, 170), right_hand=(250, 170)), np.zeros((HEIGHT, WIDTH), dtype=np.uint8)
+        for number in range(7):
+            cv2.imwrite(str(mask_folder / f"{number:04d}.png"), nobody if number == 3 else dancer)
+        track_list = find_dance_hands.follow_hands(folder=Path(folder_name), clip_id="rise")
+    harness.check("frames 0, 3 and 6", len(track_list) == 3, str(len(track_list)))
+    harness.check("the empty frame keeps the hands before it", track_list[1] == track_list[0], str(track_list))

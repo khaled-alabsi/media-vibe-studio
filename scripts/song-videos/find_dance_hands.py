@@ -18,7 +18,9 @@ import numpy as np
 
 FRAME_STEP = 3           # of the clip's 24 frames a second, so eight points a second
 UPPER_BODY = 0.45      # share of the dancer's height, from the top: below it a wide skirt reaches farther out than a hand
-HAND_ROWS = 0.02         # share of the picture over which the outermost points are averaged
+SHOULDER_PLACE = 0.2     # share of the dancer's height, from the top
+UP_WEIGHT, DOWN_WEIGHT = 0.8, 0.5  # how much a way up or down counts beside a way out to the side
+HAND_ROWS = 0.02        # share of the picture over which the outermost points are averaged
 MASK_LIMIT = 127         # a pixel above it belongs to the dancer
 
 
@@ -38,8 +40,9 @@ def find_hands(mask: np.ndarray) -> list[float] | None:
     for side in (-1, 1):
         is_side = (column_array - middle) * side >= 0
         side_rows, side_columns = row_array[is_side], column_array[is_side]
-        # how far a point is from the breast, up and out counted alike: an arm over the head is a hand too
-        reach_array = np.hypot(side_columns - middle, side_rows - (top + bottom) / 2 + 0.2 * (bottom - top))
+        # how far a point is from the shoulders; up and down count less than out, or the head and the hips would reach farther than a hand
+        rise_array = side_rows - (top + SHOULDER_PLACE * (bottom - top))
+        reach_array = np.hypot(side_columns - middle, np.where(rise_array < 0, UP_WEIGHT, DOWN_WEIGHT) * rise_array)
         is_hand = reach_array >= reach_array.max() - HAND_ROWS * height
         hand_list += [float(side_columns[is_hand].mean()) / width, 1 - float(side_rows[is_hand].mean()) / height]
 
