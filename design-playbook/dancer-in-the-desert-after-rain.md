@@ -59,5 +59,5 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | One beat of the song | 0.70 seconds |
 | Length of one move | 12 to 23 beats, forward and back |
 | Close views | ten in three minutes, about 3.3 seconds each |
-| Height of the dancer | 7.5 units, the pool is about 27 wide |
+| Height of the dancer | 7.5 units, the pool is 42 wide and 34 deep |
 | Near shot | 5.2 units high in the wide video, 8.4 in the tall one |
