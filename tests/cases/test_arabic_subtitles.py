@@ -50,6 +50,19 @@ def test_an_arabic_line_is_not_shaped_a_second_time_by_the_drawing_defect():
     harness.check("the Arabic font draws the shaped line as it is", font.layout_engine == ImageFont.Layout.BASIC, str(font.layout_engine))
 
 
+def test_quotation_marks_and_brackets_of_an_arabic_line_open_towards_its_words_defect():
+    # Defect: every Arabic subtitle showed its quotation marks and brackets the wrong way round, since the line was turned
+    # to run from the right and its marks were not. Fix: a mark that has a left and a right form is turned with the line.
+    quoted = subtitle_image_service.build_drawable_line(line="قال «نعم» لي")
+    bracketed = subtitle_image_service.build_drawable_line(line="سنة (1902) كتب")
+    latin = subtitle_image_service.build_drawable_line(line="كتاب UN (ab) cd هنا")
+
+    harness.check("the quotation marks point away from the words, « at the left and » at the right",
+                  0 <= quoted.find("«") < quoted.find("»"), ascii(quoted))
+    harness.check("the brackets stand round the year", "(1902)" in bracketed, ascii(bracketed))
+    harness.check("brackets inside a Latin part stay as they are written", "UN (ab) cd" in latin, ascii(latin))
+
+
 def test_an_arabic_cue_is_drawn_inside_its_band_and_wider_than_a_blank_band():
     work_dir = Path(tempfile.mkdtemp())
     target = work_dir / "cue.png"

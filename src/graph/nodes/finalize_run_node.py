@@ -52,6 +52,7 @@ from steps import single_scene_export_service
 from steps import validation_service
 from utils import display_path_utils
 from utils import folder_copy_utils
+from utils import spoken_word_match_utils
 
 PHASE = "finalize"
 PHASE_NUMBER = output_contract.PHASE_NUMBERS[PHASE]
@@ -218,9 +219,10 @@ def _read_template(clip: dict) -> str:
 
 
 def _strip_marks(text: str) -> str:
-    """Give me a text's words alone, in small letters, so a quotation mark or a full stop makes no difference."""
+    """Give me a text's words alone, in one spelling, so a quotation mark, a full stop or an Arabic vowel mark makes no
+    difference."""
 
-    return " ".join(re.findall(r"[\w'’]+", text.lower()))
+    return " ".join(re.findall(r"[\w']+", spoken_word_match_utils.build_folded_text(text)))
 
 
 def find_written_animations(clip: dict,

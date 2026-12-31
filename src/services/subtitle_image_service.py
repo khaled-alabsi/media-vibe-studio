@@ -12,7 +12,7 @@ import textwrap
 from pathlib import Path
 
 import arabic_reshaper
-import bidi
+from bidi import algorithm as bidi_algorithm
 from PIL import Image, ImageDraw, ImageFont
 
 import config
@@ -58,12 +58,14 @@ def load_font(text: str,
 
 def build_drawable_line(line: str) -> str:
     """Give me `line` as it must be drawn left to right: an Arabic line has its letters joined and is put in reading order
-    (a right-to-left line, its Latin words and numbers kept as they are written); any other line is left as it is."""
+    (a right-to-left line, its quotation marks and brackets turned with it, its Latin words and numbers kept as they are
+    written); any other line is left as it is."""
 
     if not ARABIC_LETTER_PATTERN.search(line):
         return line
 
-    return bidi.get_display(arabic_reshaper.reshape(line), base_dir="R")
+    # `bidi.get_display`, the package's newer form, turns the line but none of its marks (0.6.12, measured)
+    return bidi_algorithm.get_display(arabic_reshaper.reshape(line), base_dir="R")
 
 
 def _measure_band(lines: list[str],

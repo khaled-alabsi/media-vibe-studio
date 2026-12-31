@@ -858,6 +858,37 @@ def test_a_line_a_quote_writes_on_its_photo_gets_no_burned_subtitle_and_the_line
     harness.check("its translation is burned", "Die Bank ist pleite." in burned_text_list, str(burned_text_list))
 
 
+def test_an_arabic_quote_card_gets_no_burned_subtitle_of_its_own_words_without_vowel_marks_defect():
+    # Defect: an Arabic quotation Short wrote its quote on the card and once more as a subtitle under it. The spoken line has
+    # its vowel marks and its subtitle has none, so the subtitle was taken for a translation. Fix: only a subtitle with other words is one.
+    root = Path(tempfile.mkdtemp())
+    (root / "scene").mkdir()
+    clip = {"slug": "s01-a", "path": str(root / "scene" / "video.mp4")}
+    animation_list = [{"index": 1, "start": 0.0, "end": 0.6, "text": "\"السَّمَاءُ جَمِيلَةٌ جِدًّا.\"", "subtitle": "\"السماء جميلة جدا.\""},
+                      {"index": 2, "start": 0.6, "end": 1.2, "text": "كَتَبَ هَذَا.", "subtitle": "كتب هذا."}]
+    timing = {"language": "ar", "voice": "none", "scenes": [{"slug": "s01-a", "duration": 1.5, "animations": animation_list}]}
+    event_list = [{"animation": 1, "action": "quote", "targets": ["step"], "text": "السماء جميلة جدًّا."}]
+    (root / "scene" / "timeline.json").write_text(json.dumps({"template": "film_reel", "events": event_list}), encoding="utf-8")
+    written_list = finalize_run_node.find_written_animations(clip=clip, timing=timing)
+    harness.check("the quote on the picture is the spoken line, with or without vowel marks", written_list == [1], str(written_list))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=320x180:r=30:d=1.5",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", clip["path"]], check=True)
+    burned_text_list = []
+    real_overlay = subtitle_image_service.build_subtitle_overlay
+
+    def recording_overlay(cues, *args, **kwargs):
+        burned_text_list.extend(cue["text"] for cue in cues)
+        return real_overlay(cues, *args, **kwargs)
+
+    subtitle_image_service.build_subtitle_overlay = recording_overlay
+    settings = AssemblySettings(is_burning_captions=True, written_animation_dict={"s01-a": [1]})
+    try:
+        video_assembly_service.assemble_video([clip], timing, root, root / "out.mp4", settings)
+    finally:
+        subtitle_image_service.build_subtitle_overlay = real_overlay
+    harness.check("only the line no card writes has a burned subtitle", burned_text_list == ["كتب هذا."], ascii(burned_text_list))
+
+
 def test_an_mp4s_frames_are_read_from_its_container_and_only_a_file_that_stores_none_is_decoded_defect():
     # Defect: joining a 13-minute video spent 95 of its 139 s measuring its 12 scene clips, since each was decoded whole
     # only to count its frames, a number an MP4 already stores. Fix: the stored count is read; a file that stores none (a

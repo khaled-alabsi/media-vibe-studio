@@ -36,6 +36,7 @@ from services import subtitle_image_service
 from services import video_format_service
 from utils import ffmpeg_path_utils
 from utils import json_store_utils
+from utils import spoken_word_match_utils
 from utils import srt_utils
 
 WORK_DIR_NAME = output_contract.ASSEMBLY_DIR_NAME              # the joined video, the narration track, the cue list
@@ -346,6 +347,20 @@ def _join_with_held_ending(scene_clips: list[dict],
     return joined
 
 
+def _is_translated(animation: dict,
+                   language: str) -> bool:
+    """Say whether a spoken line is read in other words than it is spoken in. A subtitle with the same words, only without
+    the vowel marks an Arabic voice needs or with its numbers as digits, is no translation."""
+
+    if not animation.get("subtitle"):
+        return False
+
+    spoken_word_list = spoken_word_match_utils.build_word_list(text=animation["text"], language=language)
+    shown_word_list = spoken_word_match_utils.build_word_list(text=animation["subtitle"], language=language)
+
+    return shown_word_list != spoken_word_list
+
+
 def assemble_video(scene_clips: list[dict],
                    timing: dict,
                    output_root: Path,
@@ -385,7 +400,8 @@ def assemble_video(scene_clips: list[dict],
         # translation (`subtitle`: the words of an animation read in another language than it is spoken in)
         is_whole_scene_written = clip["slug"] in settings.word_writing_slugs
         written_index_list = settings.written_animation_dict.get(clip["slug"], [])
-        burned_animation_list = [animation for animation in scene_timing["animations"] if animation.get("subtitle")
+        burned_animation_list = [animation for animation in scene_timing["animations"]
+                                 if _is_translated(animation=animation, language=timing.get("language", "en"))
                                  or not (is_whole_scene_written or animation["index"] in written_index_list)]
         burned_cue_list += srt_utils.build_cues(burned_animation_list, offset)
         placed.append({"slug": clip["slug"], "start": round(offset, 3), "seconds": round(clip_seconds, 3),
