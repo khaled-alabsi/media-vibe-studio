@@ -14,8 +14,9 @@ One flower of a drawn meadow is sharp down to the fibres of its petals, and ever
 2. **Work out the size of the disc** for each point. It is nothing in the sharp layer, and it grows before and behind it.
 3. **Collect light from 90 places** in that disc, so that a far lamp becomes a soft round spot.
 4. **Blur once more, a fifth as wide,** from 14 places. This takes away the grain that the first pass leaves.
-5. **Place the sharp layer for each shot** on the flower that the viewer shall look at, and let it go with the camera.
-6. **Turn the lens down while a filmed close view covers the picture,** since such a film has a blur of its own.
+5. **Smooth the edge between sharp and soft:** where a sharp point lies beside a blurred one, mix it with its eight neighbours.
+6. **Place the sharp layer for each shot** on the flower that the viewer shall look at, and let it go with the camera.
+7. **Turn the lens down while a filmed close view covers the picture,** since such a film has a blur of its own.
 
 ## The code
 
@@ -62,6 +63,9 @@ stage.render(t);
 - **The largest flower is blurred:** bring the sharp layer nearer until its fibres show.
 - **The tall picture shows other flowers of the row:** give the shot `focusTall`, and `aimTall` when the sharp flower stands at the edge.
 - **Living plants beside the dancer become blurred:** they write no distance, so take the lens off every shot that shows them beside her.
+- **A chequered pattern lies on sharp things in 4K:** a point of the sharp layer must send no light to its neighbours. Let its share begin only
+  above a very small disc, `smoothstep(0.0006, 0.0020, wide)`.
+- **Hair before the soft wood has a toothed edge:** step 5 is missing, or it runs before the last blur.
 - **A hard dark bar lies on a petal:** the shadow of a wall or a post looks like a fault from near. Let the open sky fill it.
 
 ## Where it is used

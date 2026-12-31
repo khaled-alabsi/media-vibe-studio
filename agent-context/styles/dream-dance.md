@@ -177,7 +177,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 1. Let a ring of light run from her feet over the ground on each slow beat.
 2. Give the 64 pitches a thing of the world each: reeds, lamps, blossoms, icicles.
-3. Let one kind of light trail behind her hands, and fade with the song.
+3. Let one kind of light trail behind her hands, and fade with the song. Each spark stays in the air where the hand shed it, a little behind her:
+   one that flies after the hand lies on her dress as a row of dots.
 4. Let the world breathe in the quiet part: all lights sink, then rise with the first drum.
 
 **Go on when** a still on a slow beat and one just before it differ at first sight.
@@ -212,6 +213,11 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 - **Size:** draw it in 4K, the long video 3840 x 2160 and the Short 2160 x 3840. Look at three stills in full size first: the filmed dances and
   close views are smaller than that, so enlarge a soft one before it is packed.
+- **Last look:** before you accept the finished film, cut five pictures out of it in full size (two near dances, two flowers seen from near, the
+  solo) and look at parts of them at 100 %. A small sheet hides these faults. Mend the scene and draw it again when you find one:
+  - rows of dots or a chequered pattern on her or on a flower;
+  - a pale line or a toothed edge round her;
+  - petals with corners.
 - **Texts:** write what one hears and sees, the chapters and one line for TikTok into `internal/works/song-visualizer/dream-dance-texts.json`, then let
   `.venv/bin/python scripts/song-videos/write_dream_dance_texts.py <song>` make the three upload texts. Name only what the finished video shows. The credits say "an AI picture model" and "an AI video model",
   and hold no line on how the dancer was cut out of her clips. The title, the description, the tags and the playlist's name also say what people

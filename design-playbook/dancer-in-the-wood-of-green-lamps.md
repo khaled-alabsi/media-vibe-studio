@@ -37,6 +37,8 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 4. **Unroll the ferns** from a coil to an arch as the light reaches them.
 5. **Let the shadow grow.** Each branch knows when it is born, from the root to the last twig. First it is dark, then it is light with leaves.
 6. **Turn the pool into a trunk.** At the end the rings of a tree run over the water, and she dances on each lane.
+7. **Give each part its own sky.** The night is blue, then teal, and the first chorus is amber. The tree grows out of a pale teal mist into a violet
+   dusk, the second chorus is green, and the solo stands in sapphire blue. After the dark come teal, the olive light of the rings and a pale morning.
 
 ## The parts of the song
 
@@ -53,7 +55,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | 127 to 134 | three of her in different depths of the wood |
 | 134 to 137 | the hush: she is alone, and one lamp burns |
 | **137 to 141** | filmed, at "Hush, said the fern": a small red fern lifts its two leaves and shuts its eyes |
-| 141 to 143 | orchids open on a fallen trunk in the dark |
+| 141 to 143 | pink and violet orchids open on a fallen trunk in the dark |
 | **143 to 147** | filmed, at "Wait, said the stone": a stone of lichen opens its heavy lids |
 | 147 to 149 | balls of stars, while the light comes back |
 | **149 to 153** | filmed, at "Nobody here is growing alone": three buds lean on each other |

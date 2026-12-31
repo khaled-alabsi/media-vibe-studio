@@ -79,6 +79,7 @@ Take none of them for a new video. Read how they are made, and build a kind with
    then right for any shape.
 6. **Light it from four sides:** the moon or sun, the sky, the light that shines through a thin petal, and the light in its own heart.
 7. **Add what one sees from near:** veins, a green back on the outer petals, stamens, and drops of water that catch the light.
+8. **Lay the rows of points closer towards the tip,** `u = 1 - (1 - row / rows) ** 1.7`. With even steps a round petal shows corners in 4K.
 
 ### The code
 
@@ -166,8 +167,8 @@ float wide = 0.36 * pow(smoothstep(-0.02, 0.34, u), 0.6) + 0.05 * u + rim * rim 
 
 ## Orchid with a dotted lip
 
-Cream and lilac orchids sit on a fallen trunk, up to six on one bent stem. Three narrow petals stand behind two wide ones, and below them hangs a
-frilled lip with a golden throat and rows of plum dots. All blossoms of a stem look the same way, towards the camera.
+Pink and violet orchids sit on a fallen trunk, up to six on one bent stem. Three narrow petals stand behind two wide ones, and below them hangs a
+round, frilled lip with a golden throat and rows of plum dots. The heart glows, and its light runs out along the veins. All blossoms of a stem look the same way, towards the camera.
 
 They open in the darkest part of the song, where they shine a little by themselves and nothing else is lit.
 
