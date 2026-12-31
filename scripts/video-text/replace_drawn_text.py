@@ -159,15 +159,22 @@ def fill_from_other_frame(picture: np.ndarray,
                           is_covered: np.ndarray,
                           other_picture: np.ndarray,
                           is_other_known: np.ndarray) -> None:
-    """Fill the missing pixels from another frame, in place, where the picture around them is the same in both."""
+    """Fill the missing pixels from another frame, in place, where the picture around them is the same in both.
+
+    A wall whose light slowly changes is a little brighter or darker there, so each pixel moves by the mean change around it.
+    """
 
     can_compare = (~is_covered & is_other_known).astype(np.float32)
-    difference = np.abs(picture.astype(np.float32) - other_picture.astype(np.float32)).mean(axis=2)
+    change = (picture.astype(np.float32) - other_picture.astype(np.float32)) * can_compare[..., None]
     size = (AROUND_SIZE, AROUND_SIZE)
     compared_share = cv2.boxFilter(can_compare, -1, size)
-    change_around = cv2.boxFilter(difference * can_compare, -1, size) / np.maximum(compared_share, 1e-6)
+    change_around = cv2.boxFilter(np.abs(change).mean(axis=2), -1, size) / np.maximum(compared_share, 1e-6)
     is_filled = is_missing & is_other_known & (compared_share > 0.08) & (change_around < LARGEST_CHANGE_AROUND)
-    picture[is_filled] = other_picture[is_filled]
+    if not is_filled.any():
+        return
+
+    mean_change = cv2.boxFilter(change, -1, size) / np.maximum(compared_share, 1e-6)[..., None]
+    picture[is_filled] = (other_picture[is_filled] + mean_change[is_filled]).round().clip(0, 255).astype(np.uint8)
     is_missing[is_filled] = False
 
 
@@ -217,9 +224,11 @@ class KnownPicture:
     """
 
     def __init__(self, width: int, height: int) -> None:
-        self.picture = np.zeros((height, width, 3), np.uint8)
+        self.picture = np.zeros((height, width, 3), np.float32)
         self.is_known = np.zeros((height, width), bool)
-        self.guess = np.zeros((height, width, 3), np.uint8)
+        self.last_picture = None
+        self.was_untouched = np.zeros((height, width), bool)
+        self.guess = np.zeros((height, width, 3), np.float32)
         self.guess_cover = np.ones((height, width), np.float32)
         self.frames_since_covered = np.full((height, width), LONGEST_FADE, np.uint8)
         self.shot_number = 0
@@ -231,7 +240,28 @@ class KnownPicture:
             self.is_known[:] = False
             self.guess_cover[:] = 1
             self.frames_since_covered[:] = LONGEST_FADE
+            self.last_picture = None
             self.shot_number = shot_number
+
+    def follow_light(self, picture: np.ndarray, is_untouched: np.ndarray) -> None:
+        """Move every colour that lies under a word now by the mean change around it since the last frame, as the wall's light changes."""
+
+        is_hidden = ~is_untouched & (self.is_known | (self.guess_cover < 1))
+        if self.last_picture is None or not is_hidden.any():
+            return
+
+        box = find_text_box(is_hidden)
+        can_compare = (is_untouched[box] & self.was_untouched[box]).astype(np.float32)
+        if not can_compare.any():
+            return
+        change = (picture[box].astype(np.float32) - self.last_picture[box]) * can_compare[..., None]
+        size = (AROUND_SIZE, AROUND_SIZE)
+        compared_share = cv2.boxFilter(can_compare, -1, size)[..., None]
+        mean_in_box = change.sum(axis=(0, 1)) / can_compare.sum()
+        mean_around = cv2.boxFilter(change, -1, size) / np.maximum(compared_share, 1e-6)
+        mean_change = np.where(compared_share > 0.02, mean_around, mean_in_box) * is_hidden[box][..., None]
+        self.picture[box] += mean_change
+        self.guess[box] += mean_change
 
     def remember_frame(self,
                        picture: np.ndarray,
@@ -243,6 +273,9 @@ class KnownPicture:
         self.frames_since_covered[is_covered] = 0
 
         is_untouched = cover < COVER_THAT_LEAVES_A_TRACE
+        self.follow_light(picture=picture, is_untouched=is_untouched)
+        self.last_picture = picture
+        self.was_untouched = is_untouched
         self.picture[is_untouched] = picture[is_untouched]
         self.is_known |= is_untouched
         self.guess_cover[is_untouched] = 1

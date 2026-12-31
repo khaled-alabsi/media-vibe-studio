@@ -89,6 +89,24 @@ def test_a_word_that_comes_and_goes_inside_a_shot_is_filled_with_what_stood_ther
             harness.check(f"{name}: frame {number} is the picture itself", np.array_equal(cleaned, shot), "it differs")
 
 
+def test_a_wall_whose_light_changes_kept_pale_blocks_behind_a_subtitle_defect():
+    # The defect: the pixels behind a subtitle came from the last frame that showed them, and while the wall behind slowly got darker they
+    # kept their old light: pale blocks in the shape of the old words.
+    # The fix: a pixel taken from another frame moves by the mean change of the picture around it.
+    script = _load_script()
+    picture_list = [np.full((HEIGHT, WIDTH, 3), 90 - step // 3, np.uint8) for step in range(24)]
+    for picture in picture_list:
+        picture[WORD[0], 70:90] += 40                     # something that stands only behind the word, and changes with the wall
+
+    cleaned_list = _clean_frames(script=script,
+                                 picture_list=picture_list,
+                                 has_word_list=[False] * 4 + [True] * 20)
+
+    for number, cleaned in enumerate(cleaned_list):
+        difference = int(np.abs(cleaned.astype(int) - picture_list[number]).max())
+        harness.check(f"frame {number} has the light of its own moment", difference <= 1, f"{difference} colour steps away")
+
+
 def test_words_written_by_hand_cover_the_room_and_the_frame_around_them():
     script = _load_script()
     shot = np.full((HEIGHT, WIDTH, 3), 60, np.uint8)
