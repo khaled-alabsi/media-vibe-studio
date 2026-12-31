@@ -54,6 +54,8 @@ SMALL_NEW_SHOT_CHANGE = 4.0                                       # in a dark vi
 JUMP_AGAINST_LAST_CHANGE = 4.0                                    # so many times the change before it is a jump
 FRAMES_AHEAD = 60                                                # how far a covered pixel is looked for in later frames
 LARGEST_CHANGE_AROUND = 7.0                                       # mean colour difference around a pixel up to which another frame may fill it
+MOST_UNEVEN_CHANGE = 2.0                                          # colour steps by which the change around a pixel of a still picture varies at most
+MOST_UNEVEN_SHARE = 0.3                                           # or this share of the picture's own contrast there, when that is more
 AROUND_SIZE = 41                                                  # the pixels around it that are compared, in width and height
 MOVE_ROOM = 120                                                   # pixels around the words in which the camera's move is read
 MOVE_STEP = 3                                                     # every third frame before and after is tried as a moved one
@@ -231,14 +233,29 @@ def uncover_all_frames(frame_list_stream: Iterator[list[np.ndarray]],
         yield waiting_frame, is_covered, is_covered * np.uint8(FULL_COVER)
 
 
+def calculate_unevenness(values: np.ndarray, can_compare: np.ndarray, compared_share: np.ndarray) -> np.ndarray:
+    """Give me by how many colour steps the values around each pixel differ from their own mean, over the pixels that can be compared."""
+
+    size = (AROUND_SIZE, AROUND_SIZE)
+    share = np.maximum(compared_share, 1e-6)[..., None]
+    mean_around = cv2.boxFilter(values * can_compare[..., None], -1, size) / share
+    mean_square_around = cv2.boxFilter(values * values * can_compare[..., None], -1, size) / share
+    variance = np.maximum(mean_square_around - mean_around ** 2, 0)
+
+    return np.sqrt(variance.mean(axis=2))
+
+
 def fill_from_other_frame(picture: np.ndarray,
                           is_missing: np.ndarray,
                           is_covered: np.ndarray,
                           other_picture: np.ndarray,
-                          is_other_known: np.ndarray) -> None:
+                          is_other_known: np.ndarray,
+                          must_stand_still: bool = False) -> None:
     """Fill the missing pixels from another frame, in place, where the picture around them is the same in both.
 
     A wall whose light slowly changes is a little brighter or darker there, so each pixel moves by the mean change around it.
+    In a dark scene all colours are close, so a small change does not say that the picture stands still: with must_stand_still the change must
+    be even too.
     """
 
     can_compare = (~is_covered & is_other_known).astype(np.float32)
@@ -247,6 +264,10 @@ def fill_from_other_frame(picture: np.ndarray,
     compared_share = cv2.boxFilter(can_compare, -1, size)
     change_around = cv2.boxFilter(np.abs(change).mean(axis=2), -1, size) / np.maximum(compared_share, 1e-6)
     is_filled = is_missing & is_other_known & (compared_share > 0.08) & (change_around < LARGEST_CHANGE_AROUND)
+    if must_stand_still and is_filled.any():
+        uneven_change = calculate_unevenness(values=change, can_compare=can_compare, compared_share=compared_share)
+        contrast = calculate_unevenness(values=picture.astype(np.float32), can_compare=can_compare, compared_share=compared_share)
+        is_filled &= uneven_change < np.maximum(MOST_UNEVEN_CHANGE, MOST_UNEVEN_SHARE * contrast)
     if not is_filled.any():
         return
 
@@ -542,7 +563,8 @@ def clean_frame(frame_queue: collections.deque,
                           is_missing=is_missing,
                           is_covered=is_part_covered,
                           other_picture=known.picture[box],
-                          is_other_known=known.is_known[box])
+                          is_other_known=known.is_known[box],
+                          must_stand_still=filler is not None)
     for step in range(4, len(frame_queue), 4):
         later_picture, _, later_cover, later_shot_number = frame_queue[step]
         if not is_missing.any() or later_shot_number != shot_number:
@@ -551,7 +573,8 @@ def clean_frame(frame_queue: collections.deque,
                               is_missing=is_missing,
                               is_covered=is_part_covered,
                               other_picture=later_picture[box],
-                              is_other_known=later_cover[box] < COVER_THAT_LEAVES_A_TRACE)
+                              is_other_known=later_cover[box] < COVER_THAT_LEAVES_A_TRACE,
+                              must_stand_still=filler is not None)
 
     is_missing &= is_covered[box]            # a fading pixel keeps its calculated colour
     if filler and is_missing.any():
