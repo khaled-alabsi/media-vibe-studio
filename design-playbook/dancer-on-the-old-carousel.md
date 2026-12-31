@@ -66,12 +66,12 @@ vec2 on = vec2(cos(a), sin(a)) * u * 34.6;   // inward to the middle, and up
 | --- | --- |
 | **0 to 9** | the carousel under ivy in a faded green evening |
 | **9 to 18** | a wooden horse, whose paint flakes off |
-| 18 to 31 | she dances on the wet floor |
+| 18 to 31 | she dances on the wet floor, and a living stalk, twisted like a carousel pole and with a plume, grows out of the boards |
 | **31 to 43** | hollyhocks open from below |
-| 43 to 51 | near: she dances |
-| 51 to 67 | she dances while the carousel begins to turn |
-| **67 to 77** | climbing roses unwind on a post |
-| **77 to 86** | the lamps cough and glow, and the painted board shows the name |
+| 43 to 51 | near: she dances, and behind her a living flower like a golden bulb looks round |
+| 51 to 67 | she dances while the carousel begins to turn; near: a flower like a small carousel shows one eye after the other |
+| **67 to 77** | climbing roses unwind on a post; near: two striped curls tell each other a secret |
+| **77 to 86** | near: a dark bud coughs and lights up; the lamps glow, and the painted board shows the name |
 | **86 to 94** | the white horse turns its head |
 | 94 to 102 | it steps off the boards, and she dances beside it |
 | **102 to 111** | the candles of a chestnut, and the white horse walks up the night |
@@ -84,13 +84,15 @@ vec2 on = vec2(cos(a), sin(a)) * u * 34.6;   // inward to the middle, and up
 | **166 to 173** | the herd walks over red dust under two small moons |
 | 173 to 180 | she dances beside the white horse in the morning |
 
-In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
 | Setting | Value |
 | --- | --- |
 | Slow beat | every measured beat, 0.69 seconds |
+| Close views | eleven in three minutes, 3.2 to 3.8 seconds each |
 | Radius of the floor, and of the ring of horses | 33 and 27.4 units, where a dancer is 7.5 high |
 | Height of the roof's edge | 17.4 units |
 | Riders | ten horses and two lions |
