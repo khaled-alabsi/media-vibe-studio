@@ -60,7 +60,11 @@ stage.render(t);
 
 ## What to look out for
 
-- **The largest flower is blurred:** bring the sharp layer nearer until its fibres show.
+- **The largest flower is blurred:** bring the sharp layer nearer until its fibres show. Look at the end of each way too: the camera has come closer
+  there, and another flower stands in front. A bright, blurred plant of another kind before the main one leaves the picture: turn the camera
+  or move that plant.
+- **White blots flicker on petals:** at the rim of a thin sheet the graphics card reads a place far outside of it, and `exp` makes a giant value of
+  it, which the lens spreads. Keep the place inside the sheet before you work out a colour, `clamp(vAt.x, 0.0, 1.0)`.
 - **The tall picture shows other flowers of the row:** give the shot `focusTall`, and `aimTall` when the sharp flower stands at the edge.
 - **Living plants beside the dancer become blurred:** they write no distance, so take the lens off every shot that shows them beside her.
 - **A chequered pattern lies on sharp things in 4K:** a point of the sharp layer must send no light to its neighbours. Let its share begin only
