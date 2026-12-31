@@ -124,7 +124,8 @@ def build_sentences(spoken_list: list[dict], end_second: float) -> list[dict]:
     open_sentence = None
     for spoken in sorted(spoken_list, key=lambda spoken: spoken["start"]):
         if open_sentence is None:
-            open_sentence = {"start": spoken["start"], "end": spoken["end"], "english": [], "text": []}
+            open_sentence = {"start": spoken["start"], "end": spoken["end"], "english": [], "text": [], "subtitles": []}
+        open_sentence["subtitles"].append(spoken["subtitle"])
         open_sentence["english"].append(spoken["english"].replace("\\N", " "))
         open_sentence["text"].append(spoken["text"].replace("\\N", " "))
         open_sentence["end"] = spoken["end"]
@@ -185,7 +186,11 @@ def translate_subtitles(english_file: Path,
         line_list.append(",".join(field_list))
         if style in voice_style_list:
             spoken = voice_text_dict.get(english) or translated
-            spoken_list.append({"start": read_seconds(start), "end": read_seconds(end), "english": english, "text": spoken})
+            spoken_list.append({"start": read_seconds(start),
+                                "end": read_seconds(end),
+                                "english": english,
+                                "text": spoken,
+                                "subtitle": {"line": len(line_list) - 1, "letters": len(translated)}})
 
     if missing_list:
         raise SystemExit(f"{table} has no row for:\n" + "\n".join(missing_list))

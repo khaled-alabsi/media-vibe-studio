@@ -6,7 +6,8 @@ of the first voice.
 
 Run from the program folder:
   .venv/bin/python scripts/video-text/mix_new_voice.py <folder> <language> <out.wav>
-The folder holds sound.wav, voice.wav, rest.wav, <language>.json (the sentences with their times) and <language>-00.wav, -01.wav, ...
+The folder holds sound.wav, voice.wav, rest.wav, <language>.ass (the new subtitles, whose times this program sets to the new voice),
+<language>.json (the sentences with their times) and <language>-00.wav, -01.wav, ...
 """
 import argparse
 import json
@@ -23,7 +24,9 @@ GAP_BEFORE_NEXT = 0.12       # seconds of quiet between two sentences
 ROOM_BEFORE = 0.15           # seconds before a subtitle in which the first voice may already speak
 ROOM_AFTER = 0.35            # seconds after a subtitle in which it may still speak
 FADE = 0.08                  # seconds of the change between the two sounds
-SILENCE = 0.004              # quieter samples at a spoken file's ends are cut
+HOLD_AFTER_VOICE = 0.25      # seconds a subtitle stays after its last word
+SHORTEST_SHOW = 1.2          # seconds a sentence stays on the picture at least
+SILENCE = 0.004            # quieter samples at a spoken file's ends are cut
 
 
 def load_line(path: Path,
@@ -72,10 +75,37 @@ def build_voice_share(sentence_list: list[dict],
     return np.convolve(share, fade, mode="same")
 
 
+def write_ass_time(seconds: float) -> str:
+    """Give me seconds as an .ass time (0:01:02.34)."""
+
+    hundredths = round(seconds * 100)
+
+    return f"{hundredths // 360000}:{hundredths // 6000 % 60:02d}:{hundredths // 100 % 60:02d}.{hundredths % 100:02d}"
+
+
+def time_subtitles(subtitle_file: Path,
+                   sentence_list: list[dict],
+                   spoken_seconds_list: list[float]) -> None:
+    """Show each subtitle as long as the new voice speaks its words: a sentence's subtitles share its time by their letters."""
+
+    line_list = subtitle_file.read_text(encoding="utf-8").splitlines()
+    for sentence, spoken_seconds in zip(sentence_list, spoken_seconds_list, strict=True):
+        last_second = min(sentence["start"] + max(spoken_seconds + HOLD_AFTER_VOICE, SHORTEST_SHOW), sentence["next_start"])
+        letter_count = sum(subtitle["letters"] for subtitle in sentence["subtitles"])
+        start = sentence["start"]
+        for subtitle in sentence["subtitles"]:
+            end = start + (last_second - sentence["start"]) * subtitle["letters"] / letter_count
+            field_list = line_list[subtitle["line"]].split(",", 3)
+            field_list[1:3] = [write_ass_time(start), write_ass_time(end)]
+            line_list[subtitle["line"]] = ",".join(field_list)
+            start = end
+    subtitle_file.write_text("\n".join(line_list) + "\n", encoding="utf-8")
+
+
 def mix_new_voice(folder: Path,
                   language: str,
                   out: Path) -> list[str]:
-    """Write the new sound, and give me a line for each sentence that had to be spoken faster or does not fit."""
+    """Write the new sound, time the folder's subtitles to it, and give me a line for each sentence that had to be spoken faster."""
 
     sound, sample_rate = soundfile.read(folder / "sound.wav", dtype="float32", always_2d=True)
     first_voice, _ = soundfile.read(folder / "voice.wav", dtype="float32", always_2d=True)
@@ -89,6 +119,7 @@ def mix_new_voice(folder: Path,
     # 2. Lay each new sentence at its place.
     first_loudness = measure_loudness(first_voice.mean(axis=1))
     note_list = []
+    spoken_seconds_list = []
     for index, sentence in enumerate(sentence_list):
         path = folder / f"{language}-{index:02d}.wav"
         room = sentence["next_start"] - sentence["start"] - GAP_BEFORE_NEXT
@@ -100,6 +131,7 @@ def mix_new_voice(folder: Path,
             left_over = len(line) / sample_rate - room
             word = f"TOO LONG by {left_over:.2f} s" if left_over > 0.05 else "fits"
             note_list.append(f"{folder.name} {language} {index:02d}: {seconds:.2f} s in {room:.2f} s, speed {speed:.2f}, {word}: {sentence['text']}")
+        spoken_seconds_list.append(len(line) / sample_rate)
         line = line * (first_loudness / max(measure_loudness(line), 1e-6))
         first = int(sentence["start"] * sample_rate)
         line = line[:len(mixed) - first]
@@ -110,6 +142,9 @@ def mix_new_voice(folder: Path,
     if loudest > 0.98:
         mixed *= 0.98 / loudest
     soundfile.write(out, mixed, sample_rate, subtype="PCM_16")
+    time_subtitles(subtitle_file=folder / f"{language}.ass",
+                   sentence_list=sentence_list,
+                   spoken_seconds_list=spoken_seconds_list)
 
     return note_list
 
