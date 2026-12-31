@@ -1,5 +1,7 @@
 // The unseen words over a page of the book (`book_kit.mjs`): the same letters at the same place, so the page's checks read what a viewer reads and a
 // click in the studio finds its line.
+import {BOOK_FONTS} from "./book_kit.mjs";
+import {isRightToLeft} from "./right_to_left.mjs";
 
 const ASCENT_SHARE = 0.8;                                   // a capital's top, of the letters' size
 
@@ -12,7 +14,7 @@ export function addPageTexts({kit, parent, book, pageId, field, textField}) {
   Object.assign(block.style, {position: "absolute", left: "0", top: "0", visibility: "hidden"});
   place.rowList.forEach(({text, x, y, width, size}) => {
     const line = Object.assign(document.createElement("div"), {textContent: `${text} `});
-    Object.assign(line.style, {position: "absolute", whiteSpace: "pre", color: "transparent", font: `500 ${size}px "Libre Caslon Text"`, lineHeight: "1", left: `${x}px`, top: `${y - size * ASCENT_SHARE}px`,
+    Object.assign(line.style, {position: "absolute", whiteSpace: "pre", color: "transparent", font: `500 ${size}px ${BOOK_FONTS}`, lineHeight: "1", direction: isRightToLeft(text) ? "rtl" : "ltr", left: `${x}px`, top: `${y - size * ASCENT_SHARE}px`,
                                width: `${width}px`});
     block.appendChild(line);
   });

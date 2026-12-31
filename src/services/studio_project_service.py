@@ -98,7 +98,8 @@ PHOTO_SWEEPS_KEPT_SETTING = "photo_sweeps_kept"               # a style's design
 RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture and its sound start at most this far apart
 RESOURCE_PREFIX = "resource:"                                  # how a scene names a file of its project, with or without seconds after `@`
 QUOTED_WORD_FIELDS = ("words", "lines")                        # a tool's data fields that hold a person's words, drawn one by one
-RIGHT_TO_LEFT_TOOLS = ("gramophone_quote", "sheet_farewell", "sheet_quote", "sheet_secret", "text_card", "transcript_quote")   # the tools that write Arabic ones right to left
+# The tools that write Arabic ones right to left.
+RIGHT_TO_LEFT_TOOLS = ("book_pages", "book_quote", "gramophone_quote", "sheet_farewell", "sheet_quote", "sheet_secret", "text_card", "transcript_quote")
 WHOLE_FRAME_CLIP_TOOLS = ("footage_mix",)                      # the tools that play a film clip over the whole frame; a game tool (`screen_recording`, `arcade_machine`) cuts its own area out of a recording
 WHOLE_FRAME_PHOTO_TOOLS = ("footage_mix", "tour_photos", "spotlight_photo", "depth_photo")  # the tools that fill a tall frame with one photo
 DRAWN_PICTURE_CREDITS = ("Picture made by", "Illustration made by")  # how a credit starts for a picture an image model made
