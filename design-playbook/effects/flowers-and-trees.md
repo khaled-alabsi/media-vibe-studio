@@ -14,6 +14,9 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Lamp lily](#lamp-lily) | a cup of 39 pointed petals in five layers, on a round pad | Lanterns Under the Lake |
 | [Feather flower](#feather-flower) | a goblet of 20 feathered arms on a jointed stalk | Lanterns Under the Lake |
 | [Tree of hanging blossoms](#tree-of-hanging-blossoms) | an old trunk whose twigs carry about 1,000 long clusters | Lanterns Under the Lake |
+| [Glass bell](#glass-bell) | nine bells that hang on threads from an arching stem | The Forest Learned My Name |
+| [Orchid with a dotted lip](#orchid-with-a-dotted-lip) | three narrow petals, two wide ones and a frilled lip | The Forest Learned My Name |
+| [Ball of stars](#ball-of-stars) | 110 small six-pointed stars on thin rays | The Forest Learned My Name |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -101,6 +104,41 @@ if (level === 3) heading.y -= 0.07;
 
 **File:** `kit/lampwater-tree.js`
 
+## Glass bell
+
+A stem as high as the dancer goes straight up and then bends over. Nine blue and violet bells swing on it, each on a thread of its own, turned a
+little to the left and the right. The lowest is open first. Inside one sees plum dots, and a small lamp whose light comes through the skin.
+
+A bell is one sheet rolled into a tube. Its width changes from the crown to the rim, and the rim rolls outward in five lobes:
+
+```glsl
+float a = v * 3.14159, lobe = 0.5 + 0.5 * cos(a * 5.0), rim = smoothstep(0.66, 1.0, u);
+float wide = 0.36 * pow(smoothstep(-0.02, 0.34, u), 0.6) + 0.05 * u + rim * rim * mix(-0.10, 0.34, ripe) * (0.65 + 0.35 * lobe) + 0.012 * cos(a * 5.0) * u;
+```
+
+**File:** `kit/mosslight-flowers.js`, the kind `bell`
+
+## Orchid with a dotted lip
+
+Cream and lilac orchids sit on a fallen trunk, up to six on one bent stem. Three narrow petals stand behind two wide ones, and below them hangs a
+frilled lip with a golden throat and rows of plum dots. All blossoms of a stem look the same way, towards the camera.
+
+They open in the darkest part of the song, where they shine a little by themselves and nothing else is lit.
+
+**File:** `kit/mosslight-flowers.js`, the kind `orchid`
+
+## Ball of stars
+
+A round head as large as a football stands on a straight stem. Its 110 rays go out to all sides like the seeds of a sunflower, and each carries a
+star of six petals. The upper stars open first.
+
+```glsl
+float high = 1.0 - 2.0 * (number + 0.5) / 110.0, round_ = number * 2.39996, flat_ = sqrt(1.0 - high * high);
+vec3 way = vec3(cos(round_) * flat_, high, sin(round_) * flat_);      // evenly spread over a ball
+```
+
+**File:** `kit/mosslight-flowers.js`, the kind `star`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -131,4 +169,6 @@ if (level === 3) heading.y -= 0.07;
 
 - [Dancer over the sunken town](../dancer-over-the-sunken-town.md): the lilies open the video and carry a part of the first verse, the feather
   flowers belong to the dive, and the tree to the flight of the lanterns.
+- [Dancer in the wood of green lamps](../dancer-in-the-wood-of-green-lamps.md): the bells have the golden hour, the orchids the dark one, and the
+  balls of stars the return of the light.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.

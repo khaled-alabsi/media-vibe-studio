@@ -11,7 +11,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| The Forest Learned My Name | 3:00, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| The Forest Learned My Name | 3:00, 3840 x 2160, and a Short 2160 x 3840 | in work |
 
 ## Inspiration
 
@@ -44,11 +44,15 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | --- | --- |
 | 0 to 22 | the dark wood, and she is an outline on the water |
 | 22 to 33 | near, while the first lamps light up |
-| 33 to 63 | amber light under the leaves, then the pool from above |
+| 33 to 45 | amber light under the leaves |
+| **45 to 55** | [glass bells](effects/flowers-and-trees.md#glass-bell) swing beside the pool, without her |
+| 55 to 63 | the pool from above |
 | **63 to 101** | she kneels, her shadow takes root and grows into a tree of light |
 | 113 to 127 | the long solo |
 | 127 to 134 | three of her in different depths of the wood |
-| 134 to 159 | the hush: one fern in the dark |
+| **134 to 146** | the hush: orchids open on a fallen trunk in the dark |
+| 146 to 152 | balls of stars, while the light comes back |
+| 152 to 159 | near, with the lamps burning again |
 | **159 to 171** | the year rings of a tree, with her on every lane |
 | 171 to 176 | the artist's name grows in the bark |
 
