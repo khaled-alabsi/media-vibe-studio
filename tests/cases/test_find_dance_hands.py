@@ -109,13 +109,29 @@ def test_a_hidden_hand_gives_no_place_and_a_hand_before_the_body_does_defect():
     harness.check("nothing but her face and neck", hands == [None] * 4, str(hands))
 
 
+def test_a_bent_arm_ends_at_the_fingers_and_not_at_the_elbow_defect():
+    # Defect: with raised forearms her elbows lay further from her shoulders than her fingers, and the sparks came out of the sleeves' edges.
+    # Fix: a hand ends where the bare skin is furthest from the cloth.
+    mask, picture = _paint_dancer(hand_list=[])
+    cv2.line(mask, (240, 150), (205, 100), 255, 14)
+    cv2.line(picture, (240, 150), (205, 100), SKIN, 14)
+    cv2.circle(picture, (240, 150), 12, SILK, -1)
+    cv2.circle(mask, (240, 150), 12, 255, -1)
+    hands = find_dance_hands.find_hands(mask=mask, picture=picture)
+    _check_place(label="the raised right hand", found=hands[2:], pixel=(204, 98))
+
+
 def test_one_hand_seen_in_two_pieces_is_not_both_hands_defect():
     # Defect: fingers in a shadow parted a hand into two places, and both hands lay on the same one while the other hand had no sparks.
-    # Fix: the second hand is at least a hand's length away from the first.
-    mask, picture = _paint_dancer(hand_list=[(40, 262), (62, 262), (240, 150)])
+    # Fix: the second hand is looked for on her other side, and on the same side only a hand's length away from the first.
+    for finger_place in ((62, 262), (75, 200)):
+        mask, picture = _paint_dancer(hand_list=[(40, 262), finger_place, (225, 160)])
+        hands = find_dance_hands.find_hands(mask=mask, picture=picture)
+        _check_place(label="the left hand", found=hands[:2], pixel=(38, 262))
+        _check_place(label="the right hand", found=hands[2:], pixel=(227, 160))
+    mask, picture = _paint_dancer(hand_list=[(40, 262), (62, 262)])
     hands = find_dance_hands.find_hands(mask=mask, picture=picture)
-    _check_place(label="the left hand", found=hands[:2], pixel=(35, 262))
-    _check_place(label="the right hand", found=hands[2:], pixel=(243, 150))
+    harness.check("one hand in two pieces is one hand", hands[2:] == [None, None], str(hands))
 
 
 def test_every_third_frame_gives_hands_and_an_empty_one_keeps_the_last():

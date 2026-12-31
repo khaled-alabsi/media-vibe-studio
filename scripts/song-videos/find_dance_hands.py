@@ -57,6 +57,7 @@ def find_bare_hands(mask: np.ndarray, picture: np.ndarray, top: int, bottom: int
     is_dancer = cv2.erode((mask > MASK_LIMIT).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
     is_pale = is_dancer & (value > 110) & (saturation > 30) & (saturation < 130)
     is_skin = is_pale & ((hue < 14) | (hue > 172))
+    is_cloth = cv2.morphologyEx((is_dancer & ~is_pale).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) > 0
     middle = float(np.median(np.nonzero(mask > MASK_LIMIT)[1]))
 
     # 1. Take her head out: her pale hair, or with dark hair the largest bare place over her middle, and the neck below it
@@ -73,27 +74,34 @@ def find_bare_hands(mask: np.ndarray, picture: np.ndarray, top: int, bottom: int
         rows, columns = np.concatenate([rows for rows, _ in near_list]), np.concatenate([columns for _, columns in near_list])
         beside, below = round(HEAD_EDGE * tall), round(NECK_LENGTH * tall)
         is_skin[rows.min():rows.max() + below, max(0, columns.min() - beside):columns.max() + beside] = False
-        throat = (float(columns.mean()), float(rows.max()))
-    else:
-        throat = None
+        crown_row, head_row, head_column, throat_row = rows.min(), rows.mean(), columns.mean(), rows.max()
 
-    # 2. Where each bare place ends, seen from her shoulders; the legs and feet of a dancer who is seen whole are left out
-    lowest = top + LOWEST_HAND * tall if bottom < 0.98 * height else height
+    # 2. A hand ends where a bare place is furthest from the cloth: with a bent arm her elbow lies further out than her fingers
+    lowest = top + LOWEST_HAND * tall if bottom < 0.98 * height else height          # the legs and feet of a dancer who is seen whole lie below it
+    cloth_far_array = cv2.distanceTransform(1 - is_cloth.astype(np.uint8), cv2.DIST_L2, 5)
     end_list = []
     for rows, columns in find_places(is_part=is_skin, tall=tall):
         if rows.mean() > lowest:
             continue
-        far_array = np.hypot(columns - middle, rows - (top + SHOULDER_PLACE * tall))
-        is_end = far_array >= far_array.max() - HAND_ROWS * height
+        end_array = cloth_far_array[rows, columns]
+        is_end = end_array >= end_array.max() - HAND_ROWS * height / 2
         column, row = float(columns[is_end].mean()), float(rows[is_end].mean())
-        if throat is None or np.hypot(column - throat[0], row - throat[1]) > THROAT_REACH * tall:
-            end_list.append((float(far_array.max()), column, row))
+        if head_list and rows.mean() >= crown_row:
+            is_face = np.hypot(columns.mean() - head_column, rows.mean() - head_row) < HEAD_LENGTH * tall
+            is_throat = np.hypot(column - head_column, row - throat_row) < THROAT_REACH * tall
+            if is_face or is_throat:
+                continue
+        end_list.append((float(np.hypot(columns - middle, rows - (top + SHOULDER_PLACE * tall)).max()), column, row))
 
-    # 3. Her hands are the two that reach furthest; a place less than a hand away from the first is a finger of the same hand
-    point_list: list[tuple[float, float] | None] = []
-    for _, column, row in sorted(end_list, reverse=True):
-        if not point_list or (len(point_list) == 1 and np.hypot(column - point_list[0][0], row - point_list[0][1]) > HAND_LENGTH * tall):
-            point_list.append((column, row))
+    # 3. Her first hand reaches furthest, the second furthest on her other side; both stand on one side only when that one is empty,
+    # and there a place less than a hand away from the first is a finger of the same hand
+    end_list.sort(reverse=True)
+    point_list: list[tuple[float, float] | None] = [(column, row) for _, column, row in end_list[:1]]
+    if point_list:
+        first_column, first_row = point_list[0]
+        other_side_list = [(column, row) for _, column, row in end_list if (column - middle) * (first_column - middle) < 0]
+        same_side_list = [(column, row) for _, column, row in end_list if np.hypot(column - first_column, row - first_row) > HAND_LENGTH * tall]
+        point_list += (other_side_list or same_side_list)[:1]
     point_list.sort()
     if len(point_list) == 1:
         point_list = [point_list[0], None] if point_list[0][0] < middle else [None, point_list[0]]
