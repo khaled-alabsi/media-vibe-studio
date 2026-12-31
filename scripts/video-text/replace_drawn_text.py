@@ -12,21 +12,29 @@ within 5 pixels and one frame of its words then counts as covered whole, so the 
 
 Run from the program folder:
   .venv/bin/python scripts/video-text/replace_drawn_text.py <video.mp4> <drawn.ass> <out.mp4> [--new-text <new.ass>] [--sound <sound.wav>]
-      [--fonts <folder with every font the .ass files name>] [--from <second>] [--seconds <length>]
+      [--fonts <folder with every font the .ass files name>] [--fill-model <big-lama.pt>] [--from <second>] [--seconds <length>]
+With --fill-model a picture model paints what no frame shows. Use it where the camera moves behind the words: there the rest leaves patches.
 """
+from __future__ import annotations
+
 import argparse
 import collections
+import importlib                                                  # the filler needs torch, which only its option asks for
 import itertools
 import re
 import subprocess
 from collections.abc import Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import cv2
 import imageio_ffmpeg
 import matplotlib
 import numpy as np
 from fontTools import ttLib
+
+if TYPE_CHECKING:
+    from picture_filler import PictureFiller
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()                          # this build draws .ass files, Homebrew's does not
 FONT_DIR = Path(matplotlib.get_data_path()) / "fonts" / "ttf"     # holds DejaVu Sans
@@ -50,6 +58,7 @@ MOVE_FRAMES = 15                                                  # so many of t
 FEWEST_POINTS = 12                                                # that must be followed from one frame to the other
 AGREED_SHARE_TO_FILL = 0.3                                        # of these points that must move alike; things may move beside the camera
 AGREED_SHARE_FOR_NO_CUT = 0.5                                     # of these points, to say that two frames show one scene
+SHARE_THAT_SAYS_THE_CAMERA_MOVES = 0.1                            # of the covered pixels, when so many are at no place of another frame
 FEWEST_PIXELS_WORTH_A_MOVE = 30
 LONGEST_WAIT_FOR_SOUND = "1"                                      # seconds of raw pictures the encoder may hold; its own 10 fill a gigabyte
 SCENE_SHRINK = 2                                                 # two frames are compared for a cut at a half of their size
@@ -498,8 +507,10 @@ def find_fading_pixels(frame_queue: collections.deque, frames_since_covered: np.
     return is_half_covered & is_covered_soon & (most_cover_near < COVER_OF_A_WHOLE_WORD)
 
 
-def clean_frame(frame_queue: collections.deque, known: KnownPicture) -> np.ndarray:
-    """Give me the queue's first frame with nothing of the words left on it."""
+def clean_frame(frame_queue: collections.deque,
+                known: KnownPicture,
+                filler: PictureFiller | None = None) -> np.ndarray:
+    """Give me the queue's first frame with nothing of the words left on it. A filler paints what no frame shows."""
 
     picture, is_covered, _, shot_number = frame_queue[0]
     is_fading = find_fading_pixels(frame_queue=frame_queue, frames_since_covered=known.frames_since_covered)
@@ -529,8 +540,22 @@ def clean_frame(frame_queue: collections.deque, known: KnownPicture) -> np.ndarr
                               other_picture=later_picture[box],
                               is_other_known=later_cover[box] < COVER_THAT_LEAVES_A_TRACE)
 
-    # 3. Where the camera moves, take the rest from the frames near this one, shifted by its move, the nearest first.
     is_missing &= is_covered[box]            # a fading pixel keeps its calculated colour
+    if filler and is_missing.any():
+        # 3a. Where much is missing the camera moves, so what was found at the same place is wrong too: let the filler paint all of it.
+        if is_missing.sum() > SHARE_THAT_SAYS_THE_CAMERA_MOVES * is_covered[box].sum():
+            part = picture[box].copy()
+            is_missing = is_covered[box].copy()
+        cleaned = picture.copy()
+        cleaned[box] = part
+        is_whole_missing = np.zeros(is_covered.shape, bool)
+        is_whole_missing[box] = is_missing
+        for line_box in split_into_lines(is_whole_missing):
+            filler.fill(picture=cleaned[line_box], is_missing=is_whole_missing[line_box])
+
+        return cleaned
+
+    # 3b. Without a filler, take the rest from the frames near this one, shifted by the camera's move, the nearest first.
     if is_missing.any():
         whole = picture.copy()
         whole[box] = part
@@ -609,7 +634,8 @@ def replace_drawn_text(video: Path,
                        font_dir: Path = FONT_DIR,
                        sound: Path | None = None,
                        first_second: float = 0.0,
-                       length: float | None = None) -> int:
+                       length: float | None = None,
+                       filler: PictureFiller | None = None) -> int:
     """Write the video with its drawn words taken off and the new ones in their place, and give me the count of frames."""
 
     for subtitle_file in [drawn_text, new_text]:
@@ -659,7 +685,7 @@ def replace_drawn_text(video: Path,
 
         # 2. Clean the first frame and write it.
         known.start_shot(shot_number=frame_queue[0][3])
-        cleaned = clean_frame(frame_queue=frame_queue, known=known)
+        cleaned = clean_frame(frame_queue=frame_queue, known=known, filler=filler)
         writer.stdin.write(cleaned.tobytes())
         frame_count += 1
 
@@ -689,8 +715,13 @@ def main() -> None:
     parser.add_argument("--sound", type=Path, help="the new sound; without it the video keeps its own")
     parser.add_argument("--from", dest="first_second", type=float, default=0.0, help="start at this second, for a short test")
     parser.add_argument("--seconds", type=float, help="stop after this many seconds, for a short test")
+    parser.add_argument("--fill-model", type=Path, help="big-lama.pt (see picture_filler.py): paints what no frame shows, as behind words over a moving camera")
+    parser.add_argument("--fill-shrink", type=int, default=1, help="2 lets that model paint at half the size, about four times as fast")
     arguments = parser.parse_args()
 
+    filler = None
+    if arguments.fill_model:
+        filler = importlib.import_module("picture_filler").PictureFiller(model_file=arguments.fill_model, shrink=arguments.fill_shrink)
     frame_count = replace_drawn_text(video=arguments.video,
                                      drawn_text=arguments.drawn_text,
                                      out=arguments.out,
@@ -698,7 +729,8 @@ def main() -> None:
                                      font_dir=arguments.fonts,
                                      sound=arguments.sound,
                                      first_second=arguments.first_second,
-                                     length=arguments.seconds)
+                                     length=arguments.seconds,
+                                     filler=filler)
     print(f"{arguments.out}: {frame_count} frames")
 
 

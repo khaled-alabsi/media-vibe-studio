@@ -25,7 +25,18 @@ def _load_script():
     return script
 
 
-def _clean_frames(script, picture_list: list, has_word_list: list) -> list:
+class _FlatPainter:
+    """Stands in for the picture model: paints every hole black and remembers how many pixels it was asked for."""
+
+    def __init__(self) -> None:
+        self.pixel_count_list = []
+
+    def fill(self, picture: np.ndarray, is_missing: np.ndarray) -> None:
+        picture[is_missing] = 0
+        self.pixel_count_list.append(int(is_missing.sum()))
+
+
+def _clean_frames(script, picture_list: list, has_word_list: list, filler: _FlatPainter | None = None) -> list:
     """Give me every frame without its words, cleaned in the order and with the queue the script itself uses."""
 
     words_on_black = np.zeros((HEIGHT, WIDTH, 3), np.uint8)
@@ -50,7 +61,7 @@ def _clean_frames(script, picture_list: list, has_word_list: list) -> list:
     cleaned_list = []
     while frame_queue:
         known.start_shot(shot_number=frame_queue[0][3])
-        cleaned_list.append(script.clean_frame(frame_queue=frame_queue, known=known))
+        cleaned_list.append(script.clean_frame(frame_queue=frame_queue, known=known, filler=filler))
         picture, is_covered, cover, _ = frame_queue.popleft()
         known.remember_frame(picture=picture, is_covered=is_covered, cover=cover)
 
@@ -122,6 +133,31 @@ def test_a_moving_camera_left_a_smeared_band_under_the_words_defect():
     for number in (0, 8, 15):
         difference = float(np.abs(cleaned_list[number][WORD].astype(int) - picture_list[number][WORD]).mean())
         harness.check(f"frame {number} shows the scene under the word", difference < 3, f"{difference:.1f} colour steps away")
+
+
+def test_patches_stood_where_a_subtitle_always_covers_a_moving_picture_defect():
+    # Defect: where the camera moves and one subtitle follows the other, no frame shows what is behind them, and the video showed torn patches
+    # put together from other frames.
+    # Fix: with a picture model at hand, all that the words cover there is painted by it; a picture that stands still never needs it.
+    script = _load_script()
+    noise = np.random.default_rng(seed=5).integers(low=0, high=256, size=(HEIGHT + 200, WIDTH, 3), dtype=np.uint8)
+    scene = cv2.normalize(cv2.GaussianBlur(noise, (0, 0), 3), None, 80, 170, cv2.NORM_MINMAX)
+    moving_list = [scene[3 * step:3 * step + HEIGHT].copy() for step in range(10)]
+    still_list = [scene[:HEIGHT].copy() for _ in range(10)]
+    word_size = scene[WORD][..., 0].size
+
+    moving_painter, still_painter = _FlatPainter(), _FlatPainter()
+    moving_cleaned_list = _clean_frames(script=script, picture_list=moving_list, has_word_list=[True] * 10, filler=moving_painter)
+    still_cleaned_list = _clean_frames(script=script, picture_list=still_list, has_word_list=[False] * 3 + [True] * 7, filler=still_painter)
+
+    fewest = min(moving_painter.pixel_count_list, default=0)
+    difference = int(np.abs(still_cleaned_list[5].astype(int) - still_list[5]).max())
+    harness.check("each frame of the moving picture is painted once", len(moving_painter.pixel_count_list) == 10, str(moving_painter.pixel_count_list))
+    harness.check("the whole word is painted", fewest >= word_size, f"{fewest} of {word_size} pixels")
+    harness.check("what the painter made is in the video", moving_cleaned_list[5][WORD].max() == 0, str(moving_cleaned_list[5][WORD].max()))
+    harness.check("the picture beside the word stays", np.array_equal(moving_cleaned_list[5][:40], moving_list[5][:40]), "it was changed")
+    harness.check("a still picture is not painted", still_painter.pixel_count_list == [], str(still_painter.pixel_count_list))
+    harness.check("a still picture comes from its own frames", difference <= 1, f"{difference} colour steps away")
 
 
 def test_three_drawings_side_by_side_ran_out_of_memory_defect():
