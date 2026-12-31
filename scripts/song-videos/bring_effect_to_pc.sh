@@ -35,19 +35,14 @@ cd "$snapshot" || exit 1
 # The PC's queues (render_loved_queue_pc.cmd, render_8k_queue_pc.cmd) start the drawing program under a second name
 cp render_visualizer.mjs render_visualizer_8k.mjs || exit 1
 files+=(render_visualizer_8k.mjs)
-for file in "${files[@]}"; do
-  scp -q "$file" "pc:C:/Users/Khale/song-visualizer/song_visualizer/$file" || { echo "STOPPED: $file was not copied"; exit 1; }
-done
-for file in "${files[@]}"; do
-  here=$(shasum "$file" | cut -d' ' -f1)
-  # a busy PC now and then refuses one of these many calls, and no answer says nothing about the file: ask again
-  for _ in 1 2 3; do
-    there=$(ssh -n pc "certutil -hashfile C:\\Users\\Khale\\song-visualizer\\song_visualizer\\${file//\//\\} SHA1" | tr -d '\r ' | grep -iE '^[0-9a-f]{40}$')
-    [ -n "$there" ] && break
-    sleep 2
+source ~/projects/media-vibe-studio/scripts/song-videos/send_changed_files.sh
+for part in things page; do
+  part_files=()
+  for file in "${files[@]}"; do
+    if [ "$file" = visualizer_page.html ]; then of=page; else of=things; fi
+    [ "$of" = "$part" ] && part_files+=("$file")
   done
-  [ -n "$there" ] || { echo "STOPPED: the PC did not answer for $file"; exit 1; }
-  [ "$here" = "$there" ] || { echo "STOPPED: $file differs on the PC"; exit 1; }
+  send_changed_files 'C:\Users\Khale\song-visualizer\song_visualizer' "${part_files[@]}" || { echo "STOPPED: not every file reached the PC; start it again, it goes on with the missing ones"; exit 1; }
 done
 echo "EFFECT ON THE PC: ${effects[*]}, ${#files[@]} files equal"
 if grep -q ":$effect:" "$list"; then
