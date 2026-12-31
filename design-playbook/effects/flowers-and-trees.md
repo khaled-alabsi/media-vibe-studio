@@ -54,6 +54,10 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Edelweiss](#edelweiss) | a star of 15 woolly rays round seven small yellow heads | The Mountain Turns in Its Sleep |
 | [Pasque flower](#pasque-flower) | a furry violet bell that becomes a ball of 96 silver plumes | The Mountain Turns in Its Sleep |
 | [Larch](#larch) | a straight trunk with hanging twigs, whose soft tufts turn from green to gold | The Mountain Turns in Its Sleep |
+| [Queen of the night](#queen-of-the-night) | 30 white petals before 30 golden rays, with a brush of 110 threads, on a scaled bent tube | Caravan of Stars |
+| [Desert rose](#desert-rose) | a grey swollen foot with short boughs and flowers of five petals, white with a rose edge | Caravan of Stars |
+| [Aloe](#aloe) | a wheel of toothed leaves and a torch of 190 hanging tubes, yellow below and red above | Caravan of Stars |
+| [Date palm](#date-palm) | a scaled trunk with 34 feathered leaves and four hanging bunches of fruit | Caravan of Stars |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -554,6 +558,43 @@ A straight trunk, level boughs that lift at their ends, and thin twigs that hang
 
 **File of all four:** `kit/stonesleeper-plants.js`. The larches far away are cones in nine layers, from `kit/stonesleeper-land.js`.
 
+## Queen of the night
+
+Flat stems with notched edges arch over the ground. From one of them a scaled tube bends out and holds a white flower as large as a head.
+
+1. **Bend the tube up and then forward,** and build the whole flower along its last direction, so that it looks at the viewer.
+2. **Open the golden rays first** and fold them back behind the flower. The white petals follow layer after layer and stay a bowl.
+3. **Fill the bowl with 110 threads** that lean to its lower side, each with a grain at its end, and set a pale star before them.
+4. **Let it open within seven seconds** in the part that belongs to it. In life it takes one night and is over by morning.
+
+## Desert rose
+
+It keeps its water in a foot like a flask, and seems far too thick for its flowers.
+
+1. **Swell the foot at the ground and draw it in quickly,** with a few slow folds, and run six short boughs out of its top.
+2. **Give the boughs very different lengths.** With even ones the flowers lie in one flat plate.
+3. **Turn each petal a little like the wing of a wheel** and let its edge run in waves.
+4. **Paint the petal white at its root and deep rose at its edge,** with a golden throat.
+
+## Aloe
+
+Thick leaves with red teeth stand in a wheel, and a stem rises out of their middle.
+
+1. **Set the tubes round the upper half of the stem in a spiral.** The lowest hang down and are open, the ones above stand out, the buds at the top
+   still look up.
+2. **Keep the tubes slim and many.** Thick ones look like the scales of a cone.
+3. **Colour them by age:** yellow where they are open, red where they are not.
+4. **Let the pitch climb through the torch like a flame.**
+
+## Date palm
+
+1. **Cover the trunk with the feet of its fallen leaves:** broad scales in crossing rows, each with a dark lower edge.
+2. **Build a leaf from a bowed rib and 96 narrow leaflets,** which hang a little and are longest in the middle.
+3. **Let the leaves age downward:** the upper ones stand, the lower ones hang along the trunk, and the last are dry and brown.
+4. **Hang four bunches of dates under the crown,** 26 golden threads with seven fruits each.
+
+**File of all four:** `kit/starcaravan-plants.js`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -608,4 +649,6 @@ A straight trunk, level boughs that lift at their ends, and thin twigs that hang
   lavender have a part each, 9 to 11 seconds long, in which nobody dances.
 - [Dancer in the giant's hand](../dancer-in-the-giants-hand.md): the edelweiss, the gentians, the larches and the pasque flowers have a part each, 10
   to 11 seconds long, in which nobody dances.
+- [Dancers and the caravan of stars](../dancers-and-the-caravan-of-stars.md): the date palms, the desert roses, the aloes and the queens of the night
+  have a part each, 5 to 11 seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.
