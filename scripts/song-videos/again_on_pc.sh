@@ -21,3 +21,18 @@ again_on_pc() {
   done
   return 1
 }
+
+# Usage: start_on_pc <file for its words> <command> [<argument> ...], for the filming and the drawing, which must never run twice at once.
+# Their programs say "starts" as their first word. A command that said nothing at all never began, since the PC refused its login: only then it is asked again.
+start_on_pc() {
+  local said=$1 try
+  shift
+  for ((try = 1; try <= AGAIN_TRIES; try += 1)); do
+    "$@" | tr -d '\r' | tee "$said"
+    [ -s "$said" ] && return 0
+    [ "$try" -lt "$AGAIN_TRIES" ] || break
+    echo "the PC began nothing, asked again in $AGAIN_PAUSE_S s ($try of $AGAIN_TRIES)" >&2
+    sleep "$AGAIN_PAUSE_S"
+  done
+  return 1
+}

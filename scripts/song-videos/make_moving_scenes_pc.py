@@ -163,6 +163,7 @@ def main() -> None:
 
     folder, card_number = Path(sys.argv[1]).resolve(), sys.argv[2]
     scenes_path = folder / "scenes.json"
+    print("starts", flush=True)  # the Mac asks again when it reads no word at all, since the login was refused then (start_on_pc in again_on_pc.sh)
     write_program_config(config_dir=folder / "config")
     write_guided_model(model_dir=WANGP_DIR / "finetunes")
     for scene in json.loads(scenes_path.read_text(encoding="utf-8")):

@@ -154,7 +154,7 @@ def _film_with_a_pc_that_says(words: str,
         Image.new(mode="RGB", size=(288, 512), color=(190, 195, 200)).save(folder / "run.png")
         (folder / "film.json").write_text(json.dumps({"ref_dir": folder_name, "scenes": [{**SCENE, "picture": picture, **more}]}), encoding="utf-8")
         (folder / "punches.mp4").write_bytes(b"clip")
-        ssh_text = f'#!/bin/bash\ncase "$*" in *make_moving_scenes_pc.py*) echo "{words}" ;; esac\n'
+        ssh_text = f'#!/bin/bash\ncase "$*" in *make_moving_scenes_pc.py*) said="{words}"; [ -z "$said" ] || echo "$said" ;; esac\n'
         scp_text = f'#!/bin/bash\ncase "$*" in *h3-run.mp4*) echo asked >> "{folder}/asked.txt"; exit 1 ;; esac\n'
         for name, text in {"ssh": ssh_text, "scp": scp_text}.items():
             (folder / name).write_text(text, encoding="utf-8")
@@ -199,6 +199,16 @@ def test_a_made_clip_that_does_not_come_back_is_asked_for_again():
     said, asked_count = _film_with_a_pc_that_says(words="made h3-run in 420 s")
     harness.check("each try asked", asked_count == 3, str(asked_count))
     harness.check("the reason is shown", "STOPPED: h3-run did not come back" in said, said)
+
+
+def test_a_refused_login_is_no_filming_defect():
+    # Defect: the PC refused the login that starts the filming; nothing was filmed, and the clip that was never made was asked for during 20 minutes.
+    # Fix: the PC's program says "starts" first, and a filming that said no word is started again, then given up with the reason.
+    said, asked_count = _film_with_a_pc_that_says(words="$(echo . >> $0.logins; [ $(wc -l < $0.logins) -lt 3 ] || echo made h3-run in 420 s)")
+    harness.check("the third login begins the filming", "made h3-run in 420 s" in said and asked_count == 3, f"{said} {asked_count}")
+    said, asked_count = _film_with_a_pc_that_says(words="")
+    harness.check("a PC that never begins is named", "STOPPED: the PC never began to film" in said, said)
+    harness.check("no clip is asked for", asked_count == 0, str(asked_count))
 
 
 def test_a_film_program_that_ends_well_gives_its_film():
