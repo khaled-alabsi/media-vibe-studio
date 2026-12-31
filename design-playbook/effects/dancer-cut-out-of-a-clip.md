@@ -90,6 +90,8 @@ One copy stands far behind the crowd, more than three times as tall as the other
   one for near views. Ask for open eyes and a small smile.
 - **The whole clip flashes:** the guide holds a camera flash, and the dancer copies it. Take another part of the guide.
 - **The last move of the guide is missing:** the dancer runs about 0.75 seconds behind her guide. End the guide later.
+- **A pale line of one width runs round her in a large picture:** give her `isRimMild`. The light on her edges then falls off step by step towards
+  her middle and takes the colour of her clothes. In a hall of laser light the hard line may stay.
 - **Stripes show in the light on her clothes:** read the outline from its small, soft copy, as `softCover` does.
 - **The giant loses her head or hides behind a dancer:** show her only in views from far away and slightly above.
 
