@@ -3,6 +3,7 @@ spoken and stay inside a phone's picture, the thread keeps off every face, a thi
 number of photos hangs together. The contract, list and room cases need no page."""
 
 import tempfile
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from graph.nodes import finalize_run_node
 from models.validation_report import ValidationReport
 from services import photo_face_service
 from services import quote_face_service
+from services import studio_project_service
 from services import timeline_compile_service
 from services import unchanged_picture_service
 from services import web_template_contract_service
@@ -25,6 +27,7 @@ SIDE_MARGIN = 120                                              # what a phone's 
 LOWEST_LINE = 1500                                             # the subtitles' and buttons' room starts here
 FACE = {"x": 0.35, "y": 0.2, "w": 0.3, "h": 0.2}               # its chin at 0.4 of the photo's height
 QUOTE = "Every time I tried to do anything for myself it was a failure and every time I tried to do something for others it was a success."
+ARABIC_QUOTE = "كُنْتُ فِي الخَامِسَةِ أَكْثَرَ ثِقَةً بِنَفْسِي مِمَّا أَنَا عَلَيْهِ اليَوْم. يَبْدُو أَنَّ التَّجْرِبَةَ هِيَ الَّتِي تُعَلِّمُنَا الخَوْفَ."
 READ_QUOTE = ("return {state: window.threadQuoteState, boxes: [...document.querySelectorAll('#words > div')].filter((one) => getComputedStyle(one).visibility === 'visible')"
               ".map((one) => one.getBoundingClientRect()).map(({left, right, top, bottom}) => ({left, right, top, bottom}))};")
 READ_CLOTH = "return {state: window.threadClothState, shown: D2V.listShownTexts()};"
@@ -101,6 +104,7 @@ def test_the_linen_room_check_measures_with_the_pages_own_numbers():
     page_text = (config.WEB_TEMPLATES_DIR / "thread_quote.html").read_text(encoding="utf-8")
     for name, line in {"LINEN_SIDE_PX": "const SIDE_PX = {};", "LINEN_WORDS_BOTTOM_PX": "const WORDS_BOTTOM_PX = {};", "LINEN_LOWEST_CHIN_PX": "const LOWEST_CHIN_Y = {};",
                        "LINEN_CHIN_GAP_PX": "const LINE_UNDER_CHIN_PX = {};", "LINEN_LEAST_WORDS_PX": "least: {}}};", "LINEN_LINE_STEP": "const LINE_STEP = {};",
+                       "LINEN_ARABIC_LINE_STEP": "const ARABIC_LINE_STEP = {};",
                        "LINEN_CAPITAL_SHARE": "const CAPITAL_SHARE = {};"}.items():
         harness.check(f"{name} is the page's", line.format(getattr(quote_face_service, name)) in page_text)
 
@@ -150,6 +154,47 @@ def test_the_still_cloth_shows_every_word_from_its_first_moment():
     [first, last] = page_probe.probe([_make_case("thread_quote", data, [(1, _event("sew"))], READ_QUOTE, time=time) for time in (0.0, 8.0)])
     harness.check("all 27 words stand there at once", first["state"]["shownCount"] == 27)
     harness.check("nothing moves", first["boxes"] == last["boxes"])
+
+
+def test_an_arabic_quotation_is_sewn_from_the_right_defect():
+    # The defect: the words of an Arabic quotation were placed and sewn left to right, in letters the linen's type does not have. The fix:
+    # each line starts at the linen's right edge, and the needle goes to the left (`renderer_web/kit/right_to_left.mjs`).
+    data = {"src": _write_photo(), "words": ARABIC_QUOTE, "torn_word": "الخَوْفَ", "held_word": "بِنَفْسِي"}
+    word_count = len(ARABIC_QUOTE.split())
+    [sewn] = page_probe.probe([_make_case("thread_quote", data, [(1, _event("sew"))], READ_QUOTE)])
+    word_list = sewn["state"]["words"]
+    row_list = [[word for word in word_list if word["bottom"] == bottom] for bottom in sorted({word["bottom"] for word in word_list})]
+    harness.check("every word is sewn", sewn["state"]["shownCount"] == word_count and len(row_list) > 1, str(sewn["state"])[:300])
+    harness.check("each word stands to the left of the one before it",
+                  all(after["right"] < before["left"] for row in row_list for before, after in zip(row, row[1:])), str(row_list))
+    harness.check("every line starts at the linen's right edge", all(abs(row[0]["right"] - (1080 - 140)) < 2 for row in row_list), str(row_list))
+    harness.check("no word leaves a phone's picture", all(word["left"] >= SIDE_MARGIN for word in word_list), str(word_list))
+
+    # half way through the first word of the voice its right half is thread and its left half is still linen
+    script = ("const word = window.threadQuoteState.words[0]; const pen = document.getElementById('picture').getContext('2d'); const half = (word.right - word.left) / 2;"
+              "const read = (time) => { D2V.seek(time); return [0, 1].map((side) => pen.getImageData(Math.round(word.left + half * side), Math.round(word.top),"
+              " Math.round(half), Math.round(word.bottom - word.top)).data); };"
+              "const bare = read(0), sewn = read((word.from + word.to) / 2);"
+              "return bare.map((data, side) => { let changed = 0; for (let at = 0; at < data.length; at += 4) changed += Math.abs(data[at] - sewn[side][at]) > 60;"
+              " return 4 * changed / data.length; });")
+    [[left_share, right_share]] = page_probe.probe([_make_case("thread_quote", {"src": _write_photo(), "words": ARABIC_QUOTE}, [(1, _event("sew"))], script)])
+    harness.check("the first word is sewn from its right", right_share > 0.03 and right_share > 1.5 * left_share,   # the needle and its thread already lie over the left half
+ f"left {left_share}, right {right_share}")
+    harness.check("the build takes Arabic words in both tools", set(THREAD_TOOL_LIST) <= set(studio_project_service.RIGHT_TO_LEFT_TOOLS))
+
+
+def test_the_cloth_stitches_arabic_words_and_refuses_them_in_the_one_line_script():
+    item_list = [{"id": "it", "kind": kind, "text": "القاهرة"} for kind in ("stitched", "band", "written")]
+    [stitched, band, written] = page_probe.probe_results([_make_case("thread_cloth", _make_cloth(item), [(1, _event("sew", "it", at=0.2))], READ_CLOTH) for item in item_list])
+    harness.check("stitched and on a band the word stands whole", "error" not in stitched and "error" not in band, str([stitched, band])[:400])
+    harness.check("the script that has no Arabic letters names the kind to take", "stitched" in written.get("error", ""), str(written)[:300])
+
+
+def test_the_vowel_marks_of_arabic_words_take_no_room_on_the_linen_defect():
+    # Defect: the check before the voice counted each vowel mark as a letter, so it refused a quotation that fits. Fix: a mark takes no width.
+    plain = "".join(letter for letter in ARABIC_QUOTE if not unicodedata.combining(letter))
+    harness.check("words with and without their marks need the same lines", quote_face_service.count_linen_lines(words=ARABIC_QUOTE, frame_width=1080)
+                  == quote_face_service.count_linen_lines(words=plain, frame_width=1080))
 
 
 def test_a_word_that_is_not_in_the_quotation_is_refused():

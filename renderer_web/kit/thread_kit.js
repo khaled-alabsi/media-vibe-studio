@@ -209,6 +209,15 @@ const ThreadKit = (() => {
     context.restore();
   }
 
+  // The type the stitched letters have. Georgia has no Arabic letters: they come from "Inter", which takes them from Amiri (`page_kit.css`).
+  const LETTERS = 'Georgia, "Inter", serif';
+  let setPenDirection = null;                // of `right_to_left.mjs`, once Arabic letters are asked for
+  // Make ready to stitch these Arabic words: a word is measured in the type it is drawn in, and the mark at its end stands at its left.
+  async function loadLetters(text) {
+    ({setPenDirection} = await import("./right_to_left.mjs"));
+    await document.fonts.load(`700 100px "Inter"`, text);
+  }
+
   // One word in satin stitch: many threads lying side by side, on its own small canvas. Returns {canvas, pad, width, ascent}.
   function stitchWord(text, font, colour = NAVY, seed = 1) {
     const pad = 26;
@@ -222,6 +231,7 @@ const ThreadKit = (() => {
       canvas.height = ascent + descent + 2 * pad;
       const context = canvas.getContext("2d");
       context.font = font;
+      setPenDirection?.(context, text);
       return [canvas, context];
     };
 
@@ -604,14 +614,18 @@ const ThreadKit = (() => {
   // Words in satin stitch: the needle goes ahead of the letters, pull after pull, and each pull lays the letters' threads up to its hole.
   // `wordList` holds {x, y, width, ascent, colour, row, from, to} in the order they are sewn. A pull: {row, start, end, leaveAt, from, to, colour}: the needle
   // flies from `start` to `end` between `leaveAt` and `from`, and the letters between them are pulled tight between `from` and `to`.
+  // Arabic words are sewn from the right: `mirrorWidth` is the frame's width then, the whole way is planned as in a mirror, and the needle is
+  // drawn in that mirror. 0 for words sewn from the left.
   const ROW_THREAD_PX = 9;                             // the letters are sewn with a finer thread than the lines
-  function planRows(wordList, faceBoxList) {
+  function planRows(wordList, seenFaceBoxList, mirrorWidth = 0) {
+    const faceBoxList = mirrorWidth ? seenFaceBoxList.map((box) => ({...box, left: mirrorWidth - box.right, right: mirrorWidth - box.left})) : seenFaceBoxList;
     const rowList = [];
     for (const word of wordList) {
       if (!rowList.length || rowList[rowList.length - 1].row !== word.row) {
         rowList.push({row: word.row, y: word.y - word.ascent * 0.42, momentList: []});
       }
-      rowList[rowList.length - 1].momentList.push({at: word.from, x: word.x, colour: word.colour}, {at: word.to, x: word.x + word.width, colour: word.colour});
+      const x = mirrorWidth ? mirrorWidth - word.x - word.width : word.x;
+      rowList[rowList.length - 1].momentList.push({at: word.from, x, colour: word.colour}, {at: word.to, x: x + word.width, colour: word.colour});
     }
     const pullList = [];
     for (const row of rowList) {
@@ -627,10 +641,17 @@ const ThreadKit = (() => {
       }
     }
 
-    return {rowList, pullList};
+    return {rowList, pullList, mirrorWidth};
   }
 
-  // How far to the right the letters of a row are sewn at `time`: the words come as they are spoken, and the hand never stops between them.
+  // How much of a word at `x` in the row `row` is sewn at `time`, from 0 to 1.
+  function findSewnShare({rowList, mirrorWidth}, row, time, {x, width}) {
+    const start = mirrorWidth ? mirrorWidth - x - width : x;
+
+    return share(findRowFront(rowList[row], time), start, start + width);
+  }
+
+  // How far along the letters of a row are sewn at `time`: the words come as they are spoken, and the hand never stops between them.
   function findRowFront({momentList}, time) {
     const next = momentList.findIndex((moment) => moment.at > time);
     if (next <= 0) {
@@ -642,15 +663,21 @@ const ThreadKit = (() => {
   }
 
   // The needle and its thread at `time`; gives what the needle does: "rise", "over", "dive", or null while it is under the cloth.
-  function drawRowNeedle(context, time, {pullList}) {
+  function drawRowNeedle(context, time, {pullList, mirrorWidth}) {
+    context.save();
+    if (mirrorWidth) {
+      context.transform(-1, 0, 0, 1, mirrorWidth, 0);
+    }
     const pull = pullList.find((one) => time >= one.from && time < one.to);
     if (pull) {
       const front = [Math.min(pull.end[0], findRowFront(pull.row, time)), pull.end[1]];
       drawLoop(context, front, pull.end, 1 - easeInOut(share(time, pull.from, pull.to)), pull.over, {width: ROW_THREAD_PX, colour: pull.colour});
     }
     const flight = pullList.find((one) => time >= one.leaveAt && time < one.from);
+    const needle = flight ? drawNeedle(context, flight.start, flight.end, share(time, flight.leaveAt, flight.from), NEEDLE_PX, flight.over, {width: ROW_THREAD_PX, colour: flight.colour}) : null;
+    context.restore();
 
-    return flight ? drawNeedle(context, flight.start, flight.end, share(time, flight.leaveAt, flight.from), NEEDLE_PX, flight.over, {width: ROW_THREAD_PX, colour: flight.colour}) : null;
+    return needle;
   }
 
   // A tight thread from (x0, y) to (x1, y), pulled across from the second `from`, that trembles, tears at `x` in the second `tear` and springs
@@ -692,17 +719,18 @@ const ThreadKit = (() => {
     });
   }
 
-  // A stitched word at its baseline (x, y), the first `shown` share of its width.
+  // A stitched word at its baseline (x, y), the first `shown` share of its width: from its left end, or from its right end for Arabic.
   const LAST_THREAD_PX = 5;                            // the height of one laid thread at the end of what is sewn
-  function drawStitched(context, item, x, y, shown = 1) {
+  function drawStitched(context, item, x, y, shown = 1, isFromRight = false) {
     if (shown <= 0) {
       return;
     }
-    const left = x - item.pad, top = y - item.ascent - item.pad, bottom = top + item.canvas.height;
+    const top = y - item.ascent - item.pad, bottom = top + item.canvas.height, side = isFromRight ? -1 : 1;
+    const left = isFromRight ? x + item.width + item.pad : x - item.pad;    // the end the sewing starts at
     context.save();
     if (shown < 1) {
       // the last threads laid are of different length, so the letter grows thread by thread and never behind a straight edge
-      const edge = left + item.pad + item.width * shown;
+      const edge = left + side * (item.pad + item.width * shown);
       context.beginPath();
       context.moveTo(left, top);
       for (let row = top, k = 0; row < bottom; row += LAST_THREAD_PX, k += 1) {
@@ -720,7 +748,7 @@ const ThreadKit = (() => {
 
   // The letters of a drawn text for the page's checks: the same words at the same place, unseen, since the thread draws them.
   function makeUnseenText({parent, text, font, left, baseline, ascentPx}) {
-    const element = Object.assign(document.createElement("div"), {textContent: text});
+    const element = Object.assign(document.createElement("div"), {textContent: text, dir: "auto"});
     Object.assign(element.style, {position: "absolute", whiteSpace: "nowrap", color: "transparent", font, lineHeight: "1", left: `${left}px`, top: `${baseline - ascentPx}px`});
     parent.appendChild(element);
 
@@ -736,5 +764,5 @@ const ThreadKit = (() => {
   }
 
   return {RED, NAVY, CREAM, STEP, CLOSER_SHARE, PULL_SECONDS, clamp, mix, easeInOut, easeOut, share, noise, resample, curve, circle, writeText, drawYarn, drawStrokes, drawFray,
-          stitchWord, buildWeave, loadScript, printPhoto, isInBox, touchesFace, findNeedlePose, findFreeSide, countNeedleOnFaces, drawSewing, drawCord, planRows, findRowFront, drawRowNeedle, drawTearing, drawStitched, makeUnseenText, setCamera};
+          LETTERS, loadLetters, stitchWord, buildWeave, loadScript, printPhoto, isInBox, touchesFace, findNeedlePose, findFreeSide, countNeedleOnFaces, drawSewing, drawCord, planRows, findRowFront, findSewnShare, drawRowNeedle, drawTearing, drawStitched, makeUnseenText, setCamera};
 })();
