@@ -23,7 +23,7 @@ files=()
 source ~/projects/media-vibe-studio/scripts/song-videos/imported_files.sh
 for name in "${effects[@]}"; do imported_files "scenes/$name.js" > /dev/null || exit 1; done
 while IFS= read -r file; do files+=("$file"); done < <(for name in "${effects[@]}"; do find assets -maxdepth 1 -type f -name "$name*"; imported_files "scenes/$name.js"; done | sort -u)
-files+=(held_pictures.mjs render_visualizer.mjs visualizer_page.html)
+files+=(held_pictures.mjs loaded_files.mjs render_visualizer.mjs visualizer_page.html)
 # A copy of them as they are now is what is sent and compared, so that work on another film never stops this one
 snapshot=$(mktemp -d) || exit 1
 trap 'rm -r "$snapshot"' EXIT

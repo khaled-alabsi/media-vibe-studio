@@ -5,6 +5,7 @@
 # A scene with "guide", the name of a clip beside the pictures, lets the person of its picture do what the person of that clip does.
 # A "picture" named "<id>-wide" or "<id>-wide-high" is made out of <id>.png when it is not there yet: more wall beside the dancer, and over her head
 # (widen_start_picture.py). Give such a scene the size 832x1024.
+# A dancer who is cut out later and has no "guide" is always filmed so when the scene says 576x1024: in that clip the edge cuts open arms, raised hands and wide skirts.
 set -u
 list=${1:?the list of the film}
 shift
@@ -15,7 +16,11 @@ widen_python="$here/../../.venv/bin/python"
 effect=$(basename "$list" .json)
 folder=$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["ref_dir"])' "$list") || exit 1
 pick='import json,sys; print(json.dumps([s for s in json.load(open(sys.argv[1]))["scenes"] if len(sys.argv) < 3 or s["id"] in sys.argv[2:]]))'
+give_room='import json,sys
+def is_narrow(s): return s.get("cut_out") and "guide" not in s and s.get("size") == "576x1024"
+print(json.dumps([{**s, "picture": s["picture"] + "-wide-high", "size": "832x1024"} if is_narrow(s) else s for s in json.load(sys.stdin)]))'
 scenes=$(/usr/bin/python3 -c "$pick" "$list" "$@") || exit 1
+scenes=$(printf '%s' "$scenes" | /usr/bin/python3 -c "$give_room") || exit 1
 names=$(printf '%s' "$scenes" | /usr/bin/python3 -c 'import json,sys; print(" ".join(s["id"] for s in json.load(sys.stdin)))')
 files='import json,sys; scenes = json.load(sys.stdin); pictures = {s[k] + ".png" for s in scenes for k in ("picture", "picture_end") if k in s}; print(" ".join(sorted(pictures | {s["guide"] + ".mp4" for s in scenes if "guide" in s})))'
 inputs=$(printf '%s' "$scenes" | /usr/bin/python3 -c "$files")
@@ -39,7 +44,8 @@ for name in $inputs; do
   again_on_pc scp -q "$folder/$name" "$worker:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }
 done
 again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes "$worker" "ver > nul" || { echo "STOPPED: the PC does not answer"; exit 1; }
-ssh -n -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes "$worker" "cd /d ${there//\//\\} & $worker_python make_moving_scenes_pc.py . $card 2>&1" | tr -d '\r' | tee "$work/said.txt"
+start_on_pc "$work/said.txt" ssh -n -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes "$worker" \
+  "cd /d ${there//\//\\} & $worker_python make_moving_scenes_pc.py . $card 2>&1" || { echo "STOPPED: the PC never began to film"; exit 1; }
 for name in $names; do
   # A scene the PC says it did not make has no clip to copy: asking for it again and again held the filming up for 20 minutes
   if grep -q "^FAILED $name in " "$work/said.txt"; then echo "STOPPED: the PC did not make $name"; exit 1; fi

@@ -13,6 +13,9 @@ within 5 pixels and one frame of its words then counts as covered whole, so the 
 Run from the program folder:
   .venv/bin/python scripts/video-text/replace_drawn_text.py <video.mp4> <drawn.ass> <out.mp4> [--new-text <new.ass>] [--sound <sound.wav>]
       [--fonts <folder with every font the .ass files name>] [--fill-model <big-lama.pt>] [--from <second>] [--seconds <length>]
+      [--clean-copy <clean.mkv>]
+With --clean-copy the picture without words is kept, and a second language only has its words drawn on it. Delete that file when the video, its .ass
+file or this tool changes.
 With --fill-model a picture model paints what no frame shows. Use it where the camera moves behind the words: there the rest leaves patches.
 """
 from __future__ import annotations
@@ -638,23 +641,16 @@ def read_frame_lists(stream_list: list[subprocess.Popen],
         yield frame_list
 
 
-def replace_drawn_text(video: Path,
-                       drawn_text: Path,
-                       out: Path,
-                       new_text: Path | None = None,
-                       font_dir: Path = FONT_DIR,
-                       sound: Path | None = None,
-                       first_second: float = 0.0,
-                       length: float | None = None,
-                       filler: PictureFiller | None = None) -> int:
-    """Write the video with its drawn words taken off and the new ones in their place, and give me the count of frames."""
+def clean_all_frames(video: Path,
+                     drawn_text: Path,
+                     font_dir: Path,
+                     width: int,
+                     height: int,
+                     first_second: float,
+                     length: float | None,
+                     filler: PictureFiller | None) -> Iterator[np.ndarray]:
+    """Give me every frame of the video with its drawn words taken off."""
 
-    for subtitle_file in [drawn_text, new_text]:
-        missing_list = find_missing_fonts(subtitle_file=subtitle_file, font_dir=font_dir) if subtitle_file else []
-        if missing_list:
-            raise SystemExit(f"{subtitle_file} is drawn in fonts that {font_dir} does not hold: {'; '.join(missing_list)}")
-
-    width, height, frame_rate = read_video_shape(video)
     words = build_ass_filter(subtitle_file=drawn_text, font_dir=font_dir)
     filter_list = [f"scale={EXACT_COLOURS},format=bgr24",
                    f"format=gbrp,lutrgb=r=0:g=0:b=0,{words}",
@@ -665,21 +661,12 @@ def replace_drawn_text(video: Path,
                                              picture_filter=picture_filter,
                                              first_second=first_second,
                                              length=length))
-    writer = open_writer(out=out,
-                         width=width,
-                         height=height,
-                         frame_rate=frame_rate,
-                         new_text=new_text,
-                         font_dir=font_dir,
-                         sound=sound or video,
-                         first_second=first_second)
 
     frame_queue: collections.deque = collections.deque()
     known = KnownPicture(width=width, height=height)
     shot_counter = ShotCounter()
     uncovered_frames = uncover_all_frames(frame_list_stream=read_frame_lists(stream_list=stream_list, width=width, height=height),
                                           cover_room=read_cover_room(drawn_text))
-    frame_count = 0
     has_more = True
     while has_more or frame_queue:
         # 1. Keep the queue full, so a covered pixel can be found in later frames.
@@ -694,22 +681,106 @@ def replace_drawn_text(video: Path,
         if not frame_queue:
             break
 
-        # 2. Clean the first frame and write it.
+        # 2. Clean the first frame and give it.
         known.start_shot(shot_number=frame_queue[0][3])
-        cleaned = clean_frame(frame_queue=frame_queue, known=known, filler=filler)
-        writer.stdin.write(cleaned.tobytes())
-        frame_count += 1
+        yield clean_frame(frame_queue=frame_queue, known=known, filler=filler)
 
         # 3. Remember what this frame shows by itself.
         picture, is_covered, cover, _ = frame_queue.popleft()
         known.remember_frame(picture=picture, is_covered=is_covered, cover=cover)
 
-    writer.stdin.close()
-    if writer.wait() != 0:
-        raise SystemExit(f"the encoder failed on {out}")
     for stream in stream_list:
         if stream.wait() != 0:
             raise SystemExit(f"a stream of {video} failed")
+
+
+def read_clean_copy(clean_copy: Path, width: int, height: int) -> Iterator[np.ndarray]:
+    """Give me every frame of a kept clean picture."""
+
+    stream = open_frame_stream(video=clean_copy, picture_filter="format=bgr24", first_second=0.0, length=None)
+    for [frame] in read_frame_lists(stream_list=[stream], width=width, height=height):
+        yield frame
+    if stream.wait() != 0:
+        raise SystemExit(f"{clean_copy} cannot be read")
+
+
+def keep_clean_copy(cleaned_frames: Iterator[np.ndarray],
+                    clean_copy: Path,
+                    width: int,
+                    height: int,
+                    frame_rate: float) -> Iterator[np.ndarray]:
+    """Pass every clean frame on, and keep them all in a file without any loss. The file gets its name only when it is whole."""
+
+    unfinished = clean_copy.with_suffix(".part.mkv")
+    command = [FFMPEG, "-v", "error", "-y",
+               "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{width}x{height}", "-r", f"{frame_rate}", "-i", "-",
+               "-c:v", "libx264rgb", "-qp", "0", "-preset", "ultrafast", "-threads", "2", str(unfinished)]
+    keeper = subprocess.Popen(command, stdin=subprocess.PIPE)
+    for frame in cleaned_frames:
+        keeper.stdin.write(frame.tobytes())
+        yield frame
+    keeper.stdin.close()
+    if keeper.wait() != 0:
+        raise SystemExit(f"the encoder failed on {unfinished}")
+    unfinished.rename(clean_copy)
+
+
+def replace_drawn_text(video: Path,
+                       drawn_text: Path,
+                       out: Path,
+                       new_text: Path | None = None,
+                       font_dir: Path = FONT_DIR,
+                       sound: Path | None = None,
+                       first_second: float = 0.0,
+                       length: float | None = None,
+                       filler: PictureFiller | None = None,
+                       clean_copy: Path | None = None) -> int:
+    """Write the video with its drawn words taken off and the new ones in their place, and give me the count of frames."""
+
+    # 1. Refuse what cannot be drawn right.
+    if clean_copy and (first_second or length):
+        raise SystemExit("a clean copy holds the whole video: leave out --from and --seconds, or --clean-copy")
+    for subtitle_file in [drawn_text, new_text]:
+        missing_list = find_missing_fonts(subtitle_file=subtitle_file, font_dir=font_dir) if subtitle_file else []
+        if missing_list:
+            raise SystemExit(f"{subtitle_file} is drawn in fonts that {font_dir} does not hold: {'; '.join(missing_list)}")
+
+    # 2. Take the clean picture from its copy, or clean it now.
+    width, height, frame_rate = read_video_shape(video)
+    if clean_copy and clean_copy.is_file():
+        cleaned_frames = read_clean_copy(clean_copy=clean_copy, width=width, height=height)
+    else:
+        cleaned_frames = clean_all_frames(video=video,
+                                          drawn_text=drawn_text,
+                                          font_dir=font_dir,
+                                          width=width,
+                                          height=height,
+                                          first_second=first_second,
+                                          length=length,
+                                          filler=filler)
+        if clean_copy:
+            cleaned_frames = keep_clean_copy(cleaned_frames=cleaned_frames,
+                                             clean_copy=clean_copy,
+                                             width=width,
+                                             height=height,
+                                             frame_rate=frame_rate)
+
+    # 3. Draw the new words on it.
+    writer = open_writer(out=out,
+                         width=width,
+                         height=height,
+                         frame_rate=frame_rate,
+                         new_text=new_text,
+                         font_dir=font_dir,
+                         sound=sound or video,
+                         first_second=first_second)
+    frame_count = 0
+    for cleaned in cleaned_frames:
+        writer.stdin.write(cleaned.tobytes())
+        frame_count += 1
+    writer.stdin.close()
+    if writer.wait() != 0:
+        raise SystemExit(f"the encoder failed on {out}")
 
     return frame_count
 
@@ -728,10 +799,12 @@ def main() -> None:
     parser.add_argument("--seconds", type=float, help="stop after this many seconds, for a short test")
     parser.add_argument("--fill-model", type=Path, help="big-lama.pt (see picture_filler.py): paints what no frame shows, as behind words over a moving camera")
     parser.add_argument("--fill-shrink", type=int, default=1, help="2 lets that model paint at half the size, about four times as fast")
+    parser.add_argument("--clean-copy", type=Path, help="an .mkv file: read the picture without words from it, or keep it there when it is missing")
     arguments = parser.parse_args()
 
     filler = None
-    if arguments.fill_model:
+    has_clean_copy = bool(arguments.clean_copy) and arguments.clean_copy.is_file()
+    if arguments.fill_model and not has_clean_copy:
         filler = importlib.import_module("picture_filler").PictureFiller(model_file=arguments.fill_model, shrink=arguments.fill_shrink)
     frame_count = replace_drawn_text(video=arguments.video,
                                      drawn_text=arguments.drawn_text,
@@ -741,7 +814,8 @@ def main() -> None:
                                      sound=arguments.sound,
                                      first_second=arguments.first_second,
                                      length=arguments.seconds,
-                                     filler=filler)
+                                     filler=filler,
+                                     clean_copy=arguments.clean_copy)
     print(f"{arguments.out}: {frame_count} frames")
 
 

@@ -148,6 +148,7 @@ def main() -> None:
     """Draw every picture of the folder's list with the model asked for."""
 
     folder, model_name, card_number = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3]
+    print("starts", flush=True)  # the Mac asks again when it reads no word at all, since the login was refused then (start_on_pc in again_on_pc.sh)
     picture_list = json.loads((folder / "pictures.json").read_text(encoding="utf-8"))
     if model_name in DIFFUSERS_MODEL_DICT:
         with take_card_seat(card_number=card_number, seat_folder=SEAT_DIR):

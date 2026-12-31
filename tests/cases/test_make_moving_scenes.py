@@ -145,14 +145,16 @@ def test_a_long_film_may_be_silent_for_longer_than_a_short_one():
 
 
 def _film_with_a_pc_that_says(words: str,
-                              picture: str = "run") -> tuple[str, int]:
+                              picture: str = "run",
+                              **more: object) -> tuple[str, int]:
     """Give me what make_moving_scenes.sh printed with a stand-in for the PC that says these words, and how often it asked for the clip."""
 
     with tempfile.TemporaryDirectory() as folder_name:
         folder = Path(folder_name)
         Image.new(mode="RGB", size=(288, 512), color=(190, 195, 200)).save(folder / "run.png")
-        (folder / "film.json").write_text(json.dumps({"ref_dir": folder_name, "scenes": [{**SCENE, "picture": picture}]}), encoding="utf-8")
-        ssh_text = f'#!/bin/bash\ncase "$*" in *make_moving_scenes_pc.py*) echo "{words}" ;; esac\n'
+        (folder / "film.json").write_text(json.dumps({"ref_dir": folder_name, "scenes": [{**SCENE, "picture": picture, **more}]}), encoding="utf-8")
+        (folder / "punches.mp4").write_bytes(b"clip")
+        ssh_text = f'#!/bin/bash\ncase "$*" in *make_moving_scenes_pc.py*) said="{words}"; [ -z "$said" ] || echo "$said" ;; esac\n'
         scp_text = f'#!/bin/bash\ncase "$*" in *h3-run.mp4*) echo asked >> "{folder}/asked.txt"; exit 1 ;; esac\n'
         for name, text in {"ssh": ssh_text, "scp": scp_text}.items():
             (folder / name).write_text(text, encoding="utf-8")
@@ -182,10 +184,31 @@ def test_a_wider_start_picture_is_made_when_it_is_not_there():
     harness.check("a picture as it is stays as it is", "WIDER" not in said, said)
 
 
+def test_a_raised_hand_of_a_dancer_with_no_guide_stays_in_the_clip_defect():
+    # Defect: a dancer who reached for a fruit lost her hand at the clip's upper edge, and a turn lost its skirt at both sides.
+    # Fix: a dance with no guide is filmed from a picture with more wall over and beside her, whatever narrow size its entry gives.
+    narrow = {"size": "576x1024", "cut_out": True}
+    said, _ = _film_with_a_pc_that_says(words="FAILED h3-run in 1300 s", **narrow)
+    harness.check("the picture with room is made", "run-wide-high.png" in said, said)
+    for name, more in (("a guided dance", {**narrow, "guide": "punches"}), ("a scene that is not cut out", {"size": "576x1024"}), ("a near dance", {**narrow, "size": "768x768"})):
+        said, _ = _film_with_a_pc_that_says(words="FAILED h3-run in 1300 s", **more)
+        harness.check(f"{name} keeps its picture", "WIDER" not in said and "did not make" in said, said)
+
+
 def test_a_made_clip_that_does_not_come_back_is_asked_for_again():
     said, asked_count = _film_with_a_pc_that_says(words="made h3-run in 420 s")
     harness.check("each try asked", asked_count == 3, str(asked_count))
     harness.check("the reason is shown", "STOPPED: h3-run did not come back" in said, said)
+
+
+def test_a_refused_login_is_no_filming_defect():
+    # Defect: the PC refused the login that starts the filming; nothing was filmed, and the clip that was never made was asked for during 20 minutes.
+    # Fix: the PC's program says "starts" first, and a filming that said no word is started again, then given up with the reason.
+    said, asked_count = _film_with_a_pc_that_says(words="$(echo . >> $0.logins; [ $(wc -l < $0.logins) -lt 3 ] || echo made h3-run in 420 s)")
+    harness.check("the third login begins the filming", "made h3-run in 420 s" in said and asked_count == 3, f"{said} {asked_count}")
+    said, asked_count = _film_with_a_pc_that_says(words="")
+    harness.check("a PC that never begins is named", "STOPPED: the PC never began to film" in said, said)
+    harness.check("no clip is asked for", asked_count == 0, str(asked_count))
 
 
 def test_a_film_program_that_ends_well_gives_its_film():

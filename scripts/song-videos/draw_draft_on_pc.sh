@@ -31,7 +31,7 @@ while IFS= read -r named; do
   [ "$named" = "$effect" ] || printf '%s\n' "$on_pc" | grep -qxF "$named.js" && continue
   while IFS= read -r file; do files+=("$file"); done < <(imported_files "song_visualizer/scenes/$named.js")
 done < <(grep -oE 'scenes/[A-Za-z0-9_-]+\.js' song_visualizer/visualizer_page.html | sed 's|scenes/||; s|\.js$||' | sort -u)
-files+=(song_visualizer/held_pictures.mjs song_visualizer/render_visualizer.mjs song_visualizer/visualizer_page.html)
+files+=(song_visualizer/held_pictures.mjs song_visualizer/loaded_files.mjs song_visualizer/render_visualizer.mjs song_visualizer/visualizer_page.html)
 # One login for each folder: a login for each of eighty files took two minutes, and the PC refuses new logins after too many
 for folder in song_visualizer song_visualizer/scenes song_visualizer/kit song_visualizer/assets; do
   in_folder=()

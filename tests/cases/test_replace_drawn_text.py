@@ -202,6 +202,22 @@ def test_three_drawings_side_by_side_ran_out_of_memory_defect():
     harness.check("the picture under the shadow is calculated back", difference <= 1, f"{difference} colour steps away")
 
 
+def test_a_second_language_gets_the_very_same_clean_picture_from_its_copy():
+    script = _load_script()
+    noise = np.random.default_rng(seed=7).integers(low=0, high=256, size=(6, HEIGHT, WIDTH, 3), dtype=np.uint8)
+    clean_copy = Path(tempfile.mkdtemp()) / "clean.mkv"
+
+    keeping = script.keep_clean_copy(cleaned_frames=iter(noise), clean_copy=clean_copy, width=WIDTH, height=HEIGHT, frame_rate=30.0)
+    first_list = [next(keeping) for _ in range(5)]
+    is_there_too_early = clean_copy.is_file()
+    first_list.extend(keeping)
+    read_list = list(script.read_clean_copy(clean_copy=clean_copy, width=WIDTH, height=HEIGHT))
+
+    harness.check("every frame is passed on", np.array_equal(np.stack(first_list), noise), f"{len(first_list)} frames")
+    harness.check("a half kept copy never counts as the copy", not is_there_too_early, "the file was there before the last frame")
+    harness.check("the copy gives the same frames to the last bit", len(read_list) == 6 and np.array_equal(np.stack(read_list), noise), f"{len(read_list)} frames")
+
+
 def test_words_written_by_hand_cover_the_room_and_the_frame_around_them():
     script = _load_script()
     shot = np.full((HEIGHT, WIDTH, 3), 60, np.uint8)

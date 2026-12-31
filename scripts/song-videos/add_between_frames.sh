@@ -14,7 +14,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 source "$here/again_on_pc.sh"
 again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist D:\\mvs-cut-out mkdir D:\\mvs-cut-out" || { echo "STOPPED: the PC does not answer"; exit 1; }
 again_on_pc scp -q "$here/add_between_frames_pc.py" "$folder/$id-as-filmed.mp4" "pc:D:/mvs-cut-out/" || { echo "STOPPED: the PC took no file"; exit 1; }
-answer=$(ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d D:\\mvs-cut-out & C:\\Users\\Khale\\Wan2GP\\.venv\\Scripts\\python add_between_frames_pc.py $id-as-filmed.mp4 $id-between.mp4 $card 2>&1" | tr -d '\r')
+answer=$(start_on_pc "$(mktemp)" ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d D:\\mvs-cut-out & C:\\Users\\Khale\\Wan2GP\\.venv\\Scripts\\python add_between_frames_pc.py $id-as-filmed.mp4 $id-between.mp4 $card 2>&1")
 printf '%s\n' "$answer" | tail -3
 case "$answer" in *"FRAMES DONE"*) ;; *) echo "STOPPED: the PC made no frames"; exit 1 ;; esac
 again_on_pc scp -q "pc:D:/mvs-cut-out/$id-between.mp4" "$folder/$id.mp4" || { echo "STOPPED: the clip did not come back"; exit 1; }

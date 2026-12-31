@@ -16,7 +16,7 @@ again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist D:\\mv
 again_on_pc scp -q "$here/enlarge_clip_pc.py" "$folder/$id-as-filmed.mp4" "pc:D:/mvs-cut-out/" || { echo "STOPPED: the PC took no file"; exit 1; }
 # While the other card loads a film model, Windows runs out of memory for a few minutes, and this card then refuses too although it is empty: up to three tries
 for try in 1 2 3; do
-  answer=$(ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d D:\\mvs-cut-out & set CUDA_DEVICE_ORDER=PCI_BUS_ID& set CUDA_VISIBLE_DEVICES=$card&C:\\Users\\Khale\\Wan2GP\\.venv\\Scripts\\python enlarge_clip_pc.py $id-as-filmed.mp4 $id-large.mp4 $times 2>&1" | tr -d '\r')
+  answer=$(start_on_pc "$(mktemp)" ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d D:\\mvs-cut-out & set CUDA_DEVICE_ORDER=PCI_BUS_ID& set CUDA_VISIBLE_DEVICES=$card&C:\\Users\\Khale\\Wan2GP\\.venv\\Scripts\\python enlarge_clip_pc.py $id-as-filmed.mp4 $id-large.mp4 $times 2>&1")
   printf '%s\n' "$answer" | tail -4
   case "$answer" in *"CLIP ENLARGED"*) break ;; *[Oo]"ut of memory"*|*MemoryAllocation*) [ "$try" = 3 ] || { echo "try $try: no memory on the PC for now, again in 90 seconds"; sleep 90; } ;; *) break ;; esac
 done

@@ -31,18 +31,22 @@ folder=$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1])
 
 source "$here/again_on_pc.sh"
 there="$worker_drive/mvs-picture-models/$(basename "$list" .json)-$model"
-ssh -n -o ConnectTimeout=20 -o BatchMode=yes "$worker" "if not exist ${there//\//\\} mkdir ${there//\//\\}" || { echo "STOPPED: the PC does not answer"; exit 1; }
+again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes "$worker" "if not exist ${there//\//\\} mkdir ${there//\//\\}" || { echo "STOPPED: the PC does not answer"; exit 1; }
 # Without it the PC falls asleep in the middle of a picture, a day after somebody last touched its mouse
 [ "$worker" != pc ] || bash "$here/hold_pc_awake.sh" < /dev/null || echo "WARNING: the PC may fall asleep while it draws"    # PC-2 never sleeps
-scp -q "$here/make_moving_scenes_pc.py" "$here/try_picture_models_pc.py" "$work/pictures.json" "$worker:$there/" || { echo "STOPPED: the PC took no file"; exit 1; }
+again_on_pc scp -q "$here/make_moving_scenes_pc.py" "$here/try_picture_models_pc.py" "$work/pictures.json" "$worker:$there/" || { echo "STOPPED: the PC took no file"; exit 1; }
 for name in $references; do
-  scp -q "$folder/$name" "$worker:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }
+  again_on_pc scp -q "$folder/$name" "$worker:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }
 done
-ssh -n -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes "$worker" "cd /d ${there//\//\\} & $worker_python try_picture_models_pc.py . $model $card 2>&1" | tr -d '\r' | grep -v "SDNQ:"
+start_on_pc "$work/said.txt" ssh -n -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes "$worker" \
+  "cd /d ${there//\//\\} & $worker_python try_picture_models_pc.py . $model $card 2>&1" | grep -v "SDNQ:"
+[ -s "$work/said.txt" ] || { echo "STOPPED: the PC never began to draw"; exit 1; }
 mkdir -p "$out"
 missing=""
 for name in "$@"; do
-  scp -q "$worker:$there/$name-$model.png" "$out/" || missing="$missing $name"
+  # A picture the PC says it did not draw is not there to be copied
+  if grep -q "^FAILED $name in " "$work/said.txt"; then missing="$missing $name"; continue; fi
+  again_on_pc scp -q "$worker:$there/$name-$model.png" "$out/" || missing="$missing $name"
 done
 # One picture that failed keeps none of the others on the PC
 [ -z "$missing" ] || { echo "STOPPED: not drawn, the others are in $out:$missing"; exit 1; }
