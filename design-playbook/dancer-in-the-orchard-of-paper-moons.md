@@ -44,19 +44,26 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | --- | --- |
 | 0 to 16 | buds on dark boughs, and she comes to the pool |
 | **16 to 22** | golden spider lilies open on the bank, alone |
-| 22 to 43 | the moons open, near and far |
-| **43 to 50** | the magnolia opens from its crown down, alone |
-| 50 to 60 | she dances, seen from above |
-| **60 to 66** | the irises, with the magnolia behind them |
-| 66 to 79 | the violet night, near |
-| **79 to 92** | she lets a moon go, and the camera follows it over the roofs |
-| 92 to 101 | the gate of moons |
-| **101 to 108** | moonflowers beside the foot of the gate |
-| 109 to 114 | all lamps are out, and only one moon and the moonflowers shine |
+| 22 to 37 | the moons open, near and far |
+| **26 to 30** | filmed: a wind goes through a tiny meadow of glowing stalks |
+| **37 to 45** | the magnolia opens from its crown down, alone |
+| 45 to 62 | she dances, then is seen from above |
+| **48 to 52** | filmed, at "Humming its quiet tunes": five buds sway with their eyes shut, like a choir |
+| **62 to 71** | the irises, with the magnolia behind them |
+| 71 to 76 | the violet night, near |
+| **76 to 93** | she lets a moon go, and the camera follows it over the roofs |
+| **87 to 90** | filmed, at "A small round lamp with nowhere to go": a parasol of lace with light under it |
+| 93 to 102 | the gate of moons |
+| **97 to 101** | filmed, at "Pick one, let it go": a flower with one eye looks after the light |
+| **102 to 110** | moonflowers beside the foot of the gate |
+| 110 to 114 | all lamps are out, and only one moon and the moonflowers shine |
 | 114 to 130 | the long solo |
 | 130 to 140 | three of her in different depths of the orchard |
 | **140 to 153** | the orchard from above, and the moons let go |
 | 165 to 176 | the morning, and a last moon with the artist's name |
+
+From 24 seconds on, three [living plants](effects/living-plants.md) stand on the grass behind the pool: the flower with one eye, the parasol and the
+choir.
 
 ## Values that worked
 
@@ -64,4 +71,4 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | --- | --- |
 | Length of one move | 13 to 17 beats, forward and back |
 | Moons that play the pitches | 64, along one row of trees |
-| Close views | nine in three minutes, about 3.3 seconds each |
+| Close views | 13 in three minutes, about 3.5 seconds each |

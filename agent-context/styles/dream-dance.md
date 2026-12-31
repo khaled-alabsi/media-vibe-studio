@@ -70,7 +70,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    of the song's time, and never of more than two parts one after the other.
 8. Choose the plants: three or more kinds of flowers and one or more kinds of trees that could grow in this place. They differ in how they are
    built (a cup, a bell, a spike of many small ones, a ball, a star), not only in colour. Look through `design-playbook/effects/index.md`, and take
-   none that an earlier video had.
+   none that an earlier video had. Write beside each one its material, its two or three colours and its pattern, and name the one or two that are
+   alive, with what they do and the sung line they do it at.
 
 **Go on when** each part has its colour, its view, its main thing and something that grows, and no two parts next to each other share them all.
 
@@ -123,7 +124,10 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    .venv/bin/python -u scripts/song-videos/film_listed_scenes.py --card 0
    ```
 
-5. Enlarge each close view before you pack it, since it fills a 4K picture and is filmed much smaller:
+5. Film the living plants in two ways: from near before blurred mist, as close views at the sung lines that speak of them, and whole and alone before a
+   plain grey wall in a tall clip. Cut the second kind out like a dancer, and set it on the ground beside her (`kit/living-plants.js`), larger than she
+   is. Leave it out of every view from above, where it looks flat.
+6. Enlarge each close view before you pack it, since it fills a 4K picture and is filmed much smaller:
 
    ```bash
    bash scripts/song-videos/enlarge_clip.sh <film folder> <scene> 1.5 1
@@ -152,7 +156,7 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    Move the camera when only the view shall change. The same holds for each of her copies in a ring or a row: turn the camera round them, never
    them round the middle.
 8. Test it: `node scripts/song-videos/check_dancer_places.mjs ~/projects/mvs-sp <effect> <song>` draws the whole song small, wide and tall, and names
-   each part in which a dancer is pushed over the ground with her feet in the picture.
+   each part in which a dancer is pushed over the ground with her feet in the picture, and each clip the scene asks for that is not packed.
 
 **Go on when** the check says `RIGHT`, nobody sees where a move begins again, and her feet stand on the ground in every view.
 
@@ -180,7 +184,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 - Run `check_dancer_places.mjs` ("Loops", step 8) on the scene as it was drawn. Send the draft back for each part it names, and for each place where
   she slides, floats or is carried without a step, also one the check did not name.
 - Time the long solo: one dance of 12 seconds or more, with no cut and no second dancer.
-- Look for a thing that a stranger takes for flesh, an eye or an animal nobody meant.
+- Look for a thing that a stranger takes for flesh, and for an eye or an animal that is not one of the living plants of the plan.
+- Look at each plant enlarged: one sees fibres, hair or scales on it, its colours glow, and the mist behind it is cold and blurred. Send the draft
+  back for a smooth, plain or grey one, and when no plant is alive.
 - Add up the seconds in which the dancer is the main thing. When they are more than half of the video, give parts to the world.
 - Write the kinds of flowers and trees down, with the second at which each fills the screen. Send the draft back when there are fewer than three
   flowers or no tree, when two of them are the same shape, or when one of them looks flat, drawn or copied beside itself.
