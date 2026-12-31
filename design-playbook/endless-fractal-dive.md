@@ -91,6 +91,7 @@ them has. The last column names the scene in `mvs-sp`, `song_visualizer/scenes/<
 | --- | --- | --- |
 | The Dream Wakes | folds of living silk that open and close like lids | `dreamlids` |
 | Burn Inside | bodies sewn from patches of dark cloth, with a storm of fire behind the seams | `fireseams` |
+| The Room Breathes | padded cells of black quilted leather that swells to the sound, with cold light burning in its seams; round air vents with turning blades are the gates into the next cell | `quiltcell` |
 | Velvet Voltage | dark velvet that folds itself over and over, with sparks on it | `voltvelvet` |
 | Velvet Avalanche | rings of velvet powder in layers that slide down each other | `fuzzdunes` |
 | Warm Tide | rings of knitted wool with warm light between the stitches | `knitrings` |
@@ -180,6 +181,7 @@ from its song: in Nobody Behind the Eyes it is a great eye, one flies through it
 - **Spiral Machine:** `mvs-sp`, `song_visualizer/scenes/screwsteel.js`, `kit/foldworld-gates.js`
 - **Black Honey:** `mvs-sp`, `song_visualizer/scenes/darkamber.js`, `kit/foldworld-gates.js`
 - **Liquid Stairs:** `mvs-sp`, `song_visualizer/scenes/wellstairs.js`, `kit/foldworld-gates.js`
+- **The Room Breathes:** `mvs-sp`, `song_visualizer/scenes/quiltcell.js`, `kit/foldworld-gates.js`
 
 ## Ideas for the next video in it
 
