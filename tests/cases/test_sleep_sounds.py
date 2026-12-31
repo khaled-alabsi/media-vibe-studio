@@ -2,9 +2,11 @@
 back to the start with no gap, by the script `scripts/song-making/make_sleep_sounds.py`."""
 
 import importlib.util
+import tempfile
 from pathlib import Path
 
 import numpy as np
+import soundfile
 
 from support import harness
 
@@ -71,6 +73,18 @@ def test_a_note_after_a_short_pause_is_no_jump_defect() -> None:
 
     harness.check(pause_rise < 1.0, f"the same loudness after three quiet seconds is no jump, found {pause_rise:.1f} dB")
     harness.check(abs(loud_rise - 12.0) < 0.5, f"a second four times as loud as those before it is a jump of 12 dB, found {loud_rise:.1f}")
+
+
+def test_a_slower_song_is_longer_and_deeper() -> None:
+    script = _load_script()
+    song_path = Path(tempfile.mkdtemp()) / "tone.wav"
+    soundfile.write(file=song_path, data=0.3 * np.sin(2 * np.pi * 400 * np.arange(4 * RATE) / RATE), samplerate=RATE)
+
+    slow = script.read_song(song_path=song_path, speed=0.8)
+
+    pitch = float(np.argmax(np.abs(np.fft.rfft(slow[:, 0])))) * RATE / len(slow)
+    harness.check(len(slow) == 5 * RATE, f"four seconds at a speed of 0.8 last five, they last {len(slow) / RATE:.2f}")
+    harness.check(abs(pitch - 320) < 1, f"a tone of 400 goes down to 320, it is {pitch:.0f}")
 
 
 def test_a_song_loses_its_long_silent_end() -> None:

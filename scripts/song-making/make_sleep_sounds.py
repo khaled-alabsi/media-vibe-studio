@@ -7,8 +7,8 @@ Usage, from the program folder:
       Lays two noises over each other, the second so many decibels quieter. The result loops with no seam too.
   .venv/bin/python scripts/song-making/make_sleep_sounds.py join <piece.wav> <piece.wav> ... <out.wav> [--over 8]
       Joins pieces into one long sound: each flows into the next one within so many seconds, and the last one into the first.
-  .venv/bin/python scripts/song-making/make_sleep_sounds.py calm <song.wav> <out.wav>
-      Calms a song for sleep: takes the sharp heights off, holds back every loud moment, and fades it in and out.
+  .venv/bin/python scripts/song-making/make_sleep_sounds.py calm <song.wav> <out.wav> [--speed 1]
+      Calms a song for sleep: takes the sharp heights off, holds back every loud moment, and fades it in and out. A speed of 0.8 makes it slower and deeper.
   .venv/bin/python scripts/song-making/make_sleep_sounds.py mix <song.wav> <noise> <out.wav> [--noise-below 6]
       Lays a noise under a calmed song, so many decibels quieter than the song.
 Every output has the same low loudness, and the last line says it with the largest rise of a second above the loudest of the ten
@@ -271,10 +271,14 @@ def save_sound(sound: np.ndarray,
     print(f"{state}: {out_path.name}, {len(sound) / RATE:.0f} s, {measure_loudness(sound_path=out_path):.1f} LUFS, peak {peak:.2f}, largest rise {rise:.1f} dB")
 
 
-def read_song(song_path: Path) -> np.ndarray:
+def read_song(song_path: Path,
+              speed: float = 1.0) -> np.ndarray:
+    """Give me the song at a speed, as a tape that runs slower: longer and deeper."""
+
     song, rate = soundfile.read(file=song_path, always_2d=True)
-    if rate != RATE:
-        song = signal.resample_poly(song, up=RATE, down=rate, axis=0)
+    played_rate = round(rate * speed / 100) * 100
+    if played_rate != RATE:
+        song = signal.resample_poly(song, up=RATE // 100, down=played_rate // 100, axis=0)
 
     return song if song.shape[1] == 2 else np.repeat(song[:, :1], repeats=2, axis=1)
 
@@ -294,6 +298,8 @@ def main() -> None:
     mix_parser.add_argument("noise", choices=list(NOISE_DICT))
     mix_parser.add_argument("out", type=Path)
     mix_parser.add_argument("--noise-below", type=float, default=6)
+    for song_parser in (calm_parser, mix_parser):
+        song_parser.add_argument("--speed", type=float, default=1.0, help="0.8 plays the song slower and deeper, as a slow tape does")
     layer_parser = command_parsers.add_parser("layer")
     layer_parser.add_argument("first", choices=list(NOISE_DICT))
     layer_parser.add_argument("second", choices=list(NOISE_DICT))
@@ -318,7 +324,7 @@ def main() -> None:
         piece_list = [read_song(song_path=piece_path) for piece_path in options.pieces]
         save_sound(sound=join_pieces(piece_list=piece_list, over_seconds=options.over), out_path=options.out)
         return
-    song = calm_song(song=read_song(song_path=options.song))
+    song = calm_song(song=read_song(song_path=options.song, speed=options.speed))
     if options.command == "mix":
         noise = NOISE_DICT[options.noise](seconds=len(song) / RATE, generator=generator)[:len(song)]
         level = np.sqrt(np.mean(song ** 2)) / np.sqrt(np.mean(noise ** 2)) * 10 ** (-options.noise_below / 20)
