@@ -1,6 +1,6 @@
 #!/bin/bash
-# Makes the version of a finished video that goes to the music channel PJ ABSI: 1.1 times as fast, picture and sound, in other colours, with a soft glow
-# (music_channel_version.py says how). The PC does it, and the finished video itself stays as it is.
+# Makes the version of a finished video that goes to the music channel PJ ABSI: a song's video a little faster, a sleep video a little slower, picture and
+# sound, in other colours, with a soft glow (music_channel_version.py says how). The PC does it, and the finished video itself stays as it is.
 # Usage, from anywhere:
 #   bash make_music_channel_version.sh song <the video's path on the PC, D:/...mp4>
 #       The version comes to D:/music-channel-versions/<name>.mp4. fill_music_channel.py makes it right before the upload and deletes it after it.

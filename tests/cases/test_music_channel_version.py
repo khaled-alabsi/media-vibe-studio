@@ -1,4 +1,4 @@
-"""The music channel's own version of a video: 1.1 times as fast, in colours that differ from the video's own, with a description whose times fit."""
+"""The music channel's own version of a video: a song 1.1 times as fast, a sleep video slower, in colours of its own, with a description whose times fit."""
 
 import sys
 from pathlib import Path
@@ -18,27 +18,35 @@ def test_a_blue_video_turns_violet_and_a_violet_one_does_not():
 
 def test_the_times_of_a_description_fit_the_faster_video():
     text = "One song.\n\n0:00 Start\n1:06 The chorus\n2:12 The end\n\nThere is lightning at 1:32.\n"
-    scaled = music_channel_version.scale_times(text=text)
+    scaled = music_channel_version.scale_times(text=text, speed=1.1)
     harness.check("each time is divided by 1.1", scaled == "One song.\n\n0:00 Start\n1:00 The chorus\n2:00 The end\n\nThere is lightning at 1:24.\n", scaled)
 
 
 def test_a_chapter_shorter_than_youtube_takes_leaves():
     text = "0:00 Start\n0:10 Too soon\n0:33 The chorus\n1:06 The end\n"
-    scaled = music_channel_version.scale_times(text=text)
+    scaled = music_channel_version.scale_times(text=text, speed=1.1)
     harness.check("the chapter of nine seconds is gone and the others stay", scaled == "0:00 Start\n0:30 The chorus\n1:00 The end\n", scaled)
 
 
 def test_a_text_with_no_times_stays_and_a_web_address_too():
     text = "Music: ACE Music (https://acemusic.ai), five hours long, 4K, 30 pictures a second.\n"
-    harness.check("nothing is changed", music_channel_version.scale_times(text=text) == text, music_channel_version.scale_times(text=text))
+    scaled = music_channel_version.scale_times(text=text, speed=1.1)
+    harness.check("nothing is changed", scaled == text, scaled)
 
 
 def test_the_description_says_once_what_is_different_here():
     adapted = music_channel_version.adapt_text(text="A quiet piano.\n\n0:00 Start\n\nCREDITS\nMusic: ours.\n")
-    harness.check("the line comes after the first part", adapted.startswith(f"A quiet piano.\n\n{music_channel_version.VERSION_LINE}\n\n0:00 Start"), adapted)
-    harness.check("the line is there once", adapted.count(music_channel_version.VERSION_LINE) == 1, adapted)
+    harness.check("the line comes after the first part", adapted.startswith(f"A quiet piano.\n\n{music_channel_version.SONG_LINE}\n\n0:00 Start"), adapted)
+    harness.check("the line is there once", adapted.count(music_channel_version.SONG_LINE) == 1, adapted)
     harness.check("the credits stay", adapted.endswith("CREDITS\nMusic: ours.\n"), adapted)
-    harness.check("a text of one part gets it too", music_channel_version.VERSION_LINE in music_channel_version.adapt_text(text="A quiet piano."), "")
+    harness.check("a text of one part gets it too", music_channel_version.SONG_LINE in music_channel_version.adapt_text(text="A quiet piano."), "")
+
+
+def test_a_sleep_video_gets_slower_and_says_so():
+    adapted = music_channel_version.adapt_text(text="A quiet piano.\n\nIt begins at 0:09.\n", is_sleep=True)
+    harness.check("the text says slower, and its times are later", "a little slower" in adapted and "faster" not in adapted and "0:10" in adapted, adapted)
+    loop = " ".join(music_channel_version.build_version_command(video_path=Path("a.mp4"), out_path=Path("b.mp4"), shade="violet", is_loop=True, largest_side=1920))
+    harness.check("the picture gets slower and shows each picture once", "setpts=PTS/0.9,fps=27," in loop, loop)
 
 
 def test_the_sound_gets_as_fast_as_the_picture_and_a_loop_has_none():
@@ -54,7 +62,7 @@ def test_the_sound_gets_as_fast_as_the_picture_and_a_loop_has_none():
 def test_a_thumbnail_goes_through_no_speed_filter_defect():
     # The defect: the command for a thumbnail said it had made the picture, and nothing was written: the speed filter swallowed the only picture.
     # The fix: a single picture goes through no speed filter, and the command stops when no file came out.
-    picture_filter = music_channel_version.build_picture_filter(shade="sea", is_picture=True)
+    picture_filter = music_channel_version.build_picture_filter(shade="sea", speed=None)
     harness.check("no speed is set for a picture", "setpts" not in picture_filter and "fps=" not in picture_filter, picture_filter)
     harness.check("it gets the same colours", music_channel_version.SHADE_DICT["sea"] in picture_filter, picture_filter)
 
@@ -62,4 +70,4 @@ def test_a_thumbnail_goes_through_no_speed_filter_defect():
 def test_the_hours_keep_their_length_and_fade_at_their_end():
     command = music_channel_version.build_hours_command(loop_path=Path("l.mp4"), sound_path=Path("s.wav"), out_path=Path("o.mp4"), seconds=18000)
     harness.check("they last five hours", command[command.index("-t") + 1] == "18000", str(command))
-    harness.check("the sound is made faster and fades over the last 90 seconds", any("atempo=1.1" in part and "st=17910:d=90" in part for part in command), str(command))
+    harness.check("the sound is made slower and fades over the last 90 seconds", any("atempo=0.9" in part and "st=17910:d=90" in part for part in command), str(command))

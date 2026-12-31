@@ -14,7 +14,7 @@
 # A sleep video of hours has the effect `sleeploop`: it lies on the PC as D:\sleep-videos\<song>.mp4, holds the letters MVS already, and needs the line
 # "<song> sleeploop" in accepted-sleep-videos.txt, the list of those that may go up. Only its raw copy goes to the video drive, since both files are the same.
 # It takes the next day with no sleep video, whatever else goes public that day. CHANNEL=pj-absi uploads it to the music channel PJ ABSI in place of Media Vibe
-# Studios: sleep videos alone go there by this script, fill_music_channel.py uploads the songs. That channel gets its own version, a little faster and in
+# Studios: sleep videos alone go there by this script, fill_music_channel.py uploads the songs. That channel gets its own version, a little slower and in
 # other colours, which make_music_channel_version.sh makes: D:\sleep-videos\<song>-pj-absi.mp4, with its thumbnail and text to match.
 # RAW_COPY=later leaves the raw copy out, which takes longer than the upload: upload_songs_to_studio.py stores those after its uploads.
 # PUBLIC_AT=now makes the video public at once, PUBLIC_AT=2026-12-28T15:00:00Z at that time; without it the video takes the next free day.
@@ -100,7 +100,7 @@ if [ "$channel" = pj-absi ]; then
   thumbnail="$text_folder/thumbnail.jpg"
   .venv/bin/python scripts/song-videos/music_channel_version.py picture "$texts/$name-thumbnail.jpg" "$thumbnail" || stop "$name has no thumbnail for $channel"
 fi
-adapt_text() { if [ "$channel" = pj-absi ]; then .venv/bin/python scripts/song-videos/music_channel_version.py text; else cat; fi; }
+adapt_text() { if [ "$channel" = pj-absi ]; then .venv/bin/python scripts/song-videos/music_channel_version.py text --sleep; else cat; fi; }
 read_text() { if [ "$3" = sleeploop ]; then cat "$texts/$name.txt"; else .venv/bin/python scripts/song-videos/song_watermark.py text "$3" "$texts/$name.txt"; fi; }
 read_text "$@" | .venv/bin/python internal/works/song-library/style_search_words.py text "$song_title" | adapt_text > "$text_file" || stop "the text of $name was not read"
 

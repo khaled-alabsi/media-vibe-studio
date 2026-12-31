@@ -5,7 +5,8 @@ as a world, a dive or a film, or a singing avatar carries it with a design aroun
 
 Every video of this concept:
 
-- Gets its song from a music model, and never changes the song's audio after it is made. A song of a kind that has a song
+- Gets its song from a music model, and never changes the song's audio after it is made. Only a version made for a second channel may play the whole
+  video a little faster, or slower for sleep, picture and sound together (`scripts/song-videos/music_channel_version.py`). A song of a kind that has a song
   blueprint (`agent-context/blueprints/`) is made by that blueprint: read it to its last line before you write
   the lyrics or the prompt.
 - Has a picture of its own that comes from the song's words, and that no other video has.
