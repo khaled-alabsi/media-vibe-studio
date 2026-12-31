@@ -1,0 +1,485 @@
+"""Take the words that are drawn into a finished video off its picture, and draw other words in their place.
+
+It needs the subtitle file (.ass) the words were drawn from. That file is drawn once on black and once on white, which gives
+for every pixel how much of the picture the words cover:
+  - a pixel the words cover in part (a shadow, a soft edge) is calculated back,
+  - a pixel they cover whole comes from the nearest frame that shows it, where the picture around it did not change,
+  - any other pixel is painted from its neighbours.
+
+When the video's own subtitle file is lost, write one by hand from its frames and put the line "CoverRoom: 5" under its [Script Info]: every pixel
+within 5 pixels and one frame of its words then counts as covered whole, so the words need not fit to the pixel.
+
+Run from the program folder:
+  .venv/bin/python scripts/video-text/replace_drawn_text.py <video.mp4> <drawn.ass> <out.mp4> [--new-text <new.ass>] [--sound <sound.wav>]
+      [--fonts <folder with every font the .ass files name>] [--from <second>] [--seconds <length>]
+"""
+import argparse
+import collections
+import re
+import subprocess
+from collections.abc import Iterator
+from pathlib import Path
+
+import cv2
+import imageio_ffmpeg
+import matplotlib
+import numpy as np
+
+FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()                          # this build draws .ass files, Homebrew's does not
+FONT_DIR = Path(matplotlib.get_data_path()) / "fonts" / "ttf"     # holds DejaVu Sans
+EXACT_COLOURS = "flags=accurate_rnd+full_chroma_int+full_chroma_inp+bicubic"   # without these flags ffmpeg makes the picture darker and greener
+COVER_FOR_ALL_OF_IT = 0.6                                       # above this, too little of the picture is left to calculate it back
+COVER_THAT_LEAVES_A_TRACE = 0.03                                  # from here on a pixel calculated back is no true colour for another frame
+COVER_OF_A_WHOLE_WORD = 0.9                                       # a word whose darkest part covers less than this is fading in or out
+LONGEST_FADE = 14                                                 # frames
+NEW_SHOT_CHANGE = 12.0                                           # mean colour change from one frame to the next that says another shot begins
+SMALL_NEW_SHOT_CHANGE = 4.0                                       # in a dark video this much says it too, when it is a jump against the frame before
+JUMP_AGAINST_LAST_CHANGE = 4.0                                    # so many times the change before it is a jump
+FRAMES_AHEAD = 60                                                # how far a covered pixel is looked for in later frames
+LARGEST_CHANGE_AROUND = 7.0                                       # mean colour difference around a pixel up to which another frame may fill it
+AROUND_SIZE = 41                                                  # the pixels around it that are compared, in width and height
+
+
+def read_video_shape(video: Path) -> tuple[int, int, float]:
+    """Give me the width, the height and the frames a second of a video."""
+
+    capture = cv2.VideoCapture(str(video))
+    width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    frame_rate = capture.get(cv2.CAP_PROP_FPS)
+    capture.release()
+    if not width or not height or not frame_rate:
+        raise SystemExit(f"cannot read the video {video}")
+
+    return width, height, frame_rate
+
+
+def build_ass_filter(subtitle_file: Path, font_dir: Path) -> str:
+    """Give me the ffmpeg filter that draws a subtitle file."""
+
+    for letter in "':,;[]\\":
+        if letter in str(subtitle_file) or letter in str(font_dir):
+            raise SystemExit(f"ffmpeg cannot take a path with {letter} in it: {subtitle_file}")
+
+    return f"ass={subtitle_file}:fontsdir={font_dir}"
+
+
+def read_cover_room(subtitle_file: Path) -> int:
+    """Give me how many pixels around its words a subtitle file written by hand asks to cover, 0 for a video's own file."""
+
+    found = re.search(pattern=r"^CoverRoom:\s*(\d+)\s*$", string=subtitle_file.read_text(encoding="utf-8-sig"), flags=re.MULTILINE)
+
+    return int(found[1]) if found else 0
+
+
+def open_frame_stream(video: Path,
+                      picture_filter: str,
+                      first_second: float,
+                      length: float | None) -> subprocess.Popen:
+    """Open a stream of a video's frames as raw pixels, drawn through a filter, with the video's own times kept."""
+
+    # The cut stands behind the filter, so the words are drawn at their time in the whole video.
+    end = f":end={first_second + length}" if length else ""
+    command = [FFMPEG, "-v", "error", "-threads", "2", "-i", str(video),
+               "-vf", f"{picture_filter},trim=start={first_second}{end}",
+               "-an", "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
+
+    return subprocess.Popen(command, stdout=subprocess.PIPE)
+
+
+def read_frame(stream: subprocess.Popen,
+               width: int,
+               height: int) -> np.ndarray | None:
+    """Give me the next frame of a stream, or None when it has ended."""
+
+    raw = stream.stdout.read(width * height * 3)
+    if len(raw) < width * height * 3:
+        return None
+
+    return np.frombuffer(raw, np.uint8).reshape(height, width, 3)
+
+
+def uncover_frame(frame: np.ndarray,
+                  words_on_black: np.ndarray,
+                  words_on_white: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Give me the frame with every partly covered pixel calculated back, which pixels the words cover whole, and how much they cover of each."""
+
+    on_black = words_on_black.astype(np.float32)
+    cover = 1 - (words_on_white.astype(np.float32) - on_black) / 255   # 0 where there are no words, 1 where nothing of the picture is left
+    cover = cover.clip(0, 1)
+    most_cover = cover.max(axis=2)
+    is_touched = most_cover > 0.004
+    if not is_touched.any():
+        return frame, np.zeros(frame.shape[:2], bool), np.zeros(frame.shape[:2], np.float32)
+
+    behind = (frame.astype(np.float32) - on_black) / (1 - cover).clip(1 - COVER_FOR_ALL_OF_IT, 1)   # picture = (frame - words) / (1 - cover)
+    uncovered = np.where(is_touched[..., None], behind.clip(0, 255), frame).astype(np.uint8)
+    cover_around = cv2.dilate(most_cover, np.ones((5, 5), np.uint8))
+    is_covered = cover_around > COVER_FOR_ALL_OF_IT
+
+    return uncovered, is_covered, cover_around
+
+
+def find_words_with_room(words_on_black: np.ndarray,
+                         words_on_white: np.ndarray,
+                         cover_room: int) -> np.ndarray:
+    """Give me every pixel that lies on a word or within the room around it."""
+
+    cover = 255 - (words_on_white.astype(np.int16) - words_on_black).min(axis=2)
+    is_word = (cover > 5).astype(np.uint8)
+    size = 2 * cover_room + 1
+
+    return cv2.dilate(is_word, np.ones((size, size), np.uint8)) > 0
+
+
+def uncover_all_frames(frame_list_stream: Iterator[list[np.ndarray]],
+                       cover_room: int) -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    """Give me every frame uncovered. With a room, the words of the frame before and after count too, since times written by hand miss by a frame."""
+
+    if cover_room == 0:
+        for frame, words_on_black, words_on_white in frame_list_stream:
+            yield uncover_frame(frame=frame, words_on_black=words_on_black, words_on_white=words_on_white)
+        return
+
+    waiting_frame, waiting_words, earlier_words = None, None, None
+    for frame, words_on_black, words_on_white in frame_list_stream:
+        words = find_words_with_room(words_on_black=words_on_black, words_on_white=words_on_white, cover_room=cover_room)
+        if waiting_frame is not None:
+            is_covered = earlier_words | waiting_words | words
+            yield waiting_frame, is_covered, is_covered.astype(np.float32)
+        earlier_words = words if waiting_words is None else waiting_words
+        waiting_frame, waiting_words = frame, words
+    if waiting_frame is not None:
+        is_covered = earlier_words | waiting_words
+        yield waiting_frame, is_covered, is_covered.astype(np.float32)
+
+
+def fill_from_other_frame(picture: np.ndarray,
+                          is_missing: np.ndarray,
+                          is_covered: np.ndarray,
+                          other_picture: np.ndarray,
+                          is_other_known: np.ndarray) -> None:
+    """Fill the missing pixels from another frame, in place, where the picture around them is the same in both.
+
+    A wall whose light slowly changes is a little brighter or darker there, so each pixel moves by the mean change around it.
+    """
+
+    can_compare = (~is_covered & is_other_known).astype(np.float32)
+    change = (picture.astype(np.float32) - other_picture.astype(np.float32)) * can_compare[..., None]
+    size = (AROUND_SIZE, AROUND_SIZE)
+    compared_share = cv2.boxFilter(can_compare, -1, size)
+    change_around = cv2.boxFilter(np.abs(change).mean(axis=2), -1, size) / np.maximum(compared_share, 1e-6)
+    is_filled = is_missing & is_other_known & (compared_share > 0.08) & (change_around < LARGEST_CHANGE_AROUND)
+    if not is_filled.any():
+        return
+
+    mean_change = cv2.boxFilter(change, -1, size) / np.maximum(compared_share, 1e-6)[..., None]
+    picture[is_filled] = (other_picture[is_filled] + mean_change[is_filled]).round().clip(0, 255).astype(np.uint8)
+    is_missing[is_filled] = False
+
+
+def find_text_box(is_covered: np.ndarray) -> tuple[slice, slice]:
+    """Give me the part of the frame that holds all covered pixels, with room around it."""
+
+    room = AROUND_SIZE
+    row_list = np.where(is_covered.any(axis=1))[0]
+    column_list = np.where(is_covered.any(axis=0))[0]
+    rows = slice(max(row_list[0] - room, 0), row_list[-1] + room)
+    columns = slice(max(column_list[0] - room, 0), column_list[-1] + room)
+
+    return rows, columns
+
+
+class ShotCounter:
+    """The number of the shot each frame belongs to, counted from the jumps between the frames."""
+
+    def __init__(self) -> None:
+        self.shot_number = 0
+        self.last_small = None
+        self.last_is_shown = None
+        self.last_change = 0.0
+
+    def count_frame(self, picture: np.ndarray, is_covered: np.ndarray) -> int:
+        """Give me the number of the shot this frame belongs to, judged by what no word covers, so a word that appears is no cut."""
+
+        small = cv2.resize(picture, (64, 64), interpolation=cv2.INTER_AREA).astype(np.float32)
+        is_shown = cv2.resize(is_covered.astype(np.float32), (64, 64), interpolation=cv2.INTER_AREA) == 0
+        if self.last_small is not None and (is_shown & self.last_is_shown).any():
+            change = float(np.abs(small - self.last_small)[is_shown & self.last_is_shown].mean())
+            is_jump = change > SMALL_NEW_SHOT_CHANGE and change > JUMP_AGAINST_LAST_CHANGE * self.last_change
+            if change > NEW_SHOT_CHANGE or is_jump:
+                self.shot_number += 1
+            self.last_change = change
+        self.last_small = small
+        self.last_is_shown = is_shown
+
+        return self.shot_number
+
+
+class KnownPicture:
+    """The newest colour of each pixel that no word touched, and beside it the least covered one since then, calculated back.
+
+    A colour calculated back from under a half faded word still carries a trace of it, so it is used only where no untouched one is found.
+    Both hold one shot only: a dark shot looks enough like the next dark one that its pixels would be taken for the picture behind the words.
+    """
+
+    def __init__(self, width: int, height: int) -> None:
+        self.picture = np.zeros((height, width, 3), np.float32)
+        self.is_known = np.zeros((height, width), bool)
+        self.last_picture = None
+        self.was_untouched = np.zeros((height, width), bool)
+        self.guess = np.zeros((height, width, 3), np.float32)
+        self.guess_cover = np.ones((height, width), np.float32)
+        self.frames_since_covered = np.full((height, width), LONGEST_FADE, np.uint8)
+        self.shot_number = 0
+
+    def start_shot(self, shot_number: int) -> None:
+        """Forget what the last shot showed when another one begins."""
+
+        if shot_number != self.shot_number:
+            self.is_known[:] = False
+            self.guess_cover[:] = 1
+            self.frames_since_covered[:] = LONGEST_FADE
+            self.last_picture = None
+            self.shot_number = shot_number
+
+    def follow_light(self, picture: np.ndarray, is_untouched: np.ndarray) -> None:
+        """Move every colour that lies under a word now by the mean change around it since the last frame, as the wall's light changes."""
+
+        is_hidden = ~is_untouched & (self.is_known | (self.guess_cover < 1))
+        if self.last_picture is None or not is_hidden.any():
+            return
+
+        box = find_text_box(is_hidden)
+        can_compare = (is_untouched[box] & self.was_untouched[box]).astype(np.float32)
+        if not can_compare.any():
+            return
+        change = (picture[box].astype(np.float32) - self.last_picture[box]) * can_compare[..., None]
+        size = (AROUND_SIZE, AROUND_SIZE)
+        compared_share = cv2.boxFilter(can_compare, -1, size)[..., None]
+        mean_in_box = change.sum(axis=(0, 1)) / can_compare.sum()
+        mean_around = cv2.boxFilter(change, -1, size) / np.maximum(compared_share, 1e-6)
+        mean_change = np.where(compared_share > 0.02, mean_around, mean_in_box) * is_hidden[box][..., None]
+        self.picture[box] += mean_change
+        self.guess[box] += mean_change
+
+    def remember_frame(self,
+                       picture: np.ndarray,
+                       is_covered: np.ndarray,
+                       cover: np.ndarray) -> None:
+        """Take what a frame shows by itself."""
+
+        self.frames_since_covered = np.minimum(self.frames_since_covered + 1, LONGEST_FADE).astype(np.uint8)
+        self.frames_since_covered[is_covered] = 0
+
+        is_untouched = cover < COVER_THAT_LEAVES_A_TRACE
+        self.follow_light(picture=picture, is_untouched=is_untouched)
+        self.last_picture = picture
+        self.was_untouched = is_untouched
+        self.picture[is_untouched] = picture[is_untouched]
+        self.is_known |= is_untouched
+        self.guess_cover[is_untouched] = 1
+
+        is_better = ~is_untouched & (cover < COVER_FOR_ALL_OF_IT) & (cover < self.guess_cover)
+        self.guess[is_better] = picture[is_better]
+        self.guess_cover[is_better] = cover[is_better]
+
+
+def find_fading_pixels(frame_queue: collections.deque, frames_since_covered: np.ndarray) -> np.ndarray:
+    """Give me the pixels of the queue's first frame that lie under a word on its way in or out."""
+
+    _, is_covered, cover, shot_number = frame_queue[0]
+    is_half_covered = (cover > COVER_THAT_LEAVES_A_TRACE) & ~is_covered
+    if not is_half_covered.any():
+        return is_half_covered
+
+    is_covered_soon = frames_since_covered < LONGEST_FADE
+    for step in range(1, min(LONGEST_FADE, len(frame_queue)), 2):
+        if frame_queue[step][3] != shot_number:
+            break
+        is_covered_soon = is_covered_soon | frame_queue[step][1]
+    most_cover_near = cv2.dilate(cover, np.ones((AROUND_SIZE, AROUND_SIZE), np.uint8))
+
+    return is_half_covered & is_covered_soon & (most_cover_near < COVER_OF_A_WHOLE_WORD)
+
+
+def clean_frame(frame_queue: collections.deque, known: KnownPicture) -> np.ndarray:
+    """Give me the queue's first frame with nothing of the words left on it."""
+
+    picture, is_covered, _, shot_number = frame_queue[0]
+    is_fading = find_fading_pixels(frame_queue=frame_queue, frames_since_covered=known.frames_since_covered)
+    is_unsure = is_covered | is_fading
+    if not is_unsure.any():
+        return picture
+
+    # 1. Work only on the part that holds the words.
+    box = find_text_box(is_unsure)
+    part = picture[box].copy()
+    is_part_covered = is_unsure[box]
+    is_missing = is_part_covered.copy()
+
+    # 2. Take the covered pixels from the last frame that showed them, then from the next ones of the same shot.
+    fill_from_other_frame(picture=part,
+                          is_missing=is_missing,
+                          is_covered=is_part_covered,
+                          other_picture=known.picture[box],
+                          is_other_known=known.is_known[box])
+    for step in range(4, len(frame_queue), 4):
+        later_picture, _, later_cover, later_shot_number = frame_queue[step]
+        if not is_missing.any() or later_shot_number != shot_number:
+            break
+        fill_from_other_frame(picture=part,
+                              is_missing=is_missing,
+                              is_covered=is_part_covered,
+                              other_picture=later_picture[box],
+                              is_other_known=later_cover[box] < COVER_THAT_LEAVES_A_TRACE)
+
+    # 3. Take the rest from the moment the words covered least, and paint what no frame shows; a fading pixel keeps its calculated colour.
+    is_missing &= is_covered[box]
+    if is_missing.any():
+        fill_from_other_frame(picture=part,
+                              is_missing=is_missing,
+                              is_covered=is_part_covered,
+                              other_picture=known.guess[box],
+                              is_other_known=known.guess_cover[box] < COVER_FOR_ALL_OF_IT)
+    if is_missing.any():
+        part = cv2.inpaint(part, is_missing.astype(np.uint8), 5, cv2.INPAINT_NS)   # INPAINT_TELEA makes an even area up to 3 steps brighter
+    cleaned = picture.copy()
+    cleaned[box] = part
+
+    return cleaned
+
+
+def open_writer(out: Path,
+                width: int,
+                height: int,
+                frame_rate: float,
+                new_text: Path | None,
+                font_dir: Path,
+                sound: Path,
+                first_second: float) -> subprocess.Popen:
+    """Open the encoder that draws the new words on the cleaned frames and adds the sound."""
+
+    filter_list = [f"scale=out_color_matrix=bt709:out_range=tv:{EXACT_COLOURS}", "format=yuv420p"]
+    if new_text:
+        filter_list = [f"setpts=PTS+{first_second}/TB", build_ass_filter(subtitle_file=new_text, font_dir=font_dir), "setpts=PTS-STARTPTS", *filter_list]
+    command = [FFMPEG, "-v", "error", "-y",
+               "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{width}x{height}", "-r", f"{frame_rate}", "-i", "-",
+               "-ss", str(first_second), "-i", str(sound),
+               "-map", "0:v", "-map", "1:a:0", "-vf", ",".join(filter_list),
+               "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-threads", "4",
+               "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+               "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)]
+
+    return subprocess.Popen(command, stdin=subprocess.PIPE)
+
+
+def read_frame_lists(stream_list: list[subprocess.Popen],
+                     width: int,
+                     height: int) -> Iterator[list[np.ndarray]]:
+    """Give me the frames of all streams side by side, until one of them ends."""
+
+    while True:
+        frame_list = [read_frame(stream=stream, width=width, height=height) for stream in stream_list]
+        if any(frame is None for frame in frame_list):
+            return
+        yield frame_list
+
+
+def replace_drawn_text(video: Path,
+                       drawn_text: Path,
+                       out: Path,
+                       new_text: Path | None = None,
+                       font_dir: Path = FONT_DIR,
+                       sound: Path | None = None,
+                       first_second: float = 0.0,
+                       length: float | None = None) -> int:
+    """Write the video with its drawn words taken off and the new ones in their place, and give me the count of frames."""
+
+    width, height, frame_rate = read_video_shape(video)
+    words = build_ass_filter(subtitle_file=drawn_text, font_dir=font_dir)
+    filter_list = [f"scale={EXACT_COLOURS},format=bgr24",
+                   f"format=gbrp,lutrgb=r=0:g=0:b=0,{words}",
+                   f"format=gbrp,lutrgb=r=255:g=255:b=255,{words}"]
+    stream_list = []
+    for picture_filter in filter_list:
+        stream_list.append(open_frame_stream(video=video,
+                                             picture_filter=picture_filter,
+                                             first_second=first_second,
+                                             length=length))
+    writer = open_writer(out=out,
+                         width=width,
+                         height=height,
+                         frame_rate=frame_rate,
+                         new_text=new_text,
+                         font_dir=font_dir,
+                         sound=sound or video,
+                         first_second=first_second)
+
+    frame_queue: collections.deque = collections.deque()
+    known = KnownPicture(width=width, height=height)
+    shot_counter = ShotCounter()
+    uncovered_frames = uncover_all_frames(frame_list_stream=read_frame_lists(stream_list=stream_list, width=width, height=height),
+                                          cover_room=read_cover_room(drawn_text))
+    frame_count = 0
+    has_more = True
+    while has_more or frame_queue:
+        # 1. Keep the queue full, so a covered pixel can be found in later frames.
+        while has_more and len(frame_queue) < FRAMES_AHEAD:
+            uncovered = next(uncovered_frames, None)
+            if uncovered is None:
+                has_more = False
+            else:
+                picture, is_covered, cover = uncovered
+                shot_number = shot_counter.count_frame(picture=picture, is_covered=is_covered)
+                frame_queue.append((picture, is_covered, cover, shot_number))
+        if not frame_queue:
+            break
+
+        # 2. Clean the first frame and write it.
+        known.start_shot(shot_number=frame_queue[0][3])
+        cleaned = clean_frame(frame_queue=frame_queue, known=known)
+        writer.stdin.write(cleaned.tobytes())
+        frame_count += 1
+
+        # 3. Remember what this frame shows by itself.
+        picture, is_covered, cover, _ = frame_queue.popleft()
+        known.remember_frame(picture=picture, is_covered=is_covered, cover=cover)
+
+    writer.stdin.close()
+    if writer.wait() != 0:
+        raise SystemExit(f"the encoder failed on {out}")
+    for stream in stream_list:
+        if stream.wait() != 0:
+            raise SystemExit(f"a stream of {video} failed")
+
+    return frame_count
+
+
+def main() -> None:
+    """Read the command line and replace the words."""
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("video", type=Path)
+    parser.add_argument("drawn_text", type=Path, help="the .ass file the video's words were drawn from")
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--new-text", type=Path, help="the .ass file with the words to draw instead")
+    parser.add_argument("--fonts", type=Path, default=FONT_DIR, help="a folder with every font the .ass files name; without it DejaVu Sans is there")
+    parser.add_argument("--sound", type=Path, help="the new sound; without it the video keeps its own")
+    parser.add_argument("--from", dest="first_second", type=float, default=0.0, help="start at this second, for a short test")
+    parser.add_argument("--seconds", type=float, help="stop after this many seconds, for a short test")
+    arguments = parser.parse_args()
+
+    frame_count = replace_drawn_text(video=arguments.video,
+                                     drawn_text=arguments.drawn_text,
+                                     out=arguments.out,
+                                     new_text=arguments.new_text,
+                                     font_dir=arguments.fonts,
+                                     sound=arguments.sound,
+                                     first_second=arguments.first_second,
+                                     length=arguments.seconds)
+    print(f"{arguments.out}: {frame_count} frames")
+
+
+if __name__ == "__main__":
+    main()

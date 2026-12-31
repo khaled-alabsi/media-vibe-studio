@@ -12,18 +12,17 @@ hours="${4:-5}"
 seconds="$(awk -v hours="$hours" 'BEGIN { printf "%d", hours * 3600 }')"
 folder='D:\sleep-videos'
 tools='C:\Users\Khale\AppData\Local\Microsoft\WinGet\Links'
-on_pc() { ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "$1" | tr -d '\r'; }
+. "$(dirname "$0")/ask_pc.sh"
 
 for file in "$loop" "$sound"; do [ -s "$file" ] || { echo "STOPPED: there is no $file"; exit 1; }; done
-bash "$(dirname "$0")/wait_for_pc.sh" || exit 1
-on_pc "if not exist $folder mkdir $folder"
-free_gb="$(on_pc 'powershell -NoProfile -Command "[math]::Floor((Get-PSDrive D).Free / 1GB)"')"
+ask_pc "if not exist $folder mkdir $folder"
+free_gb="$(ask_pc 'powershell -NoProfile -Command "[math]::Floor((Get-PSDrive D).Free / 1GB)"')"
 [ "${free_gb:-0}" -ge 60 ] || { echo "STOPPED: drive D: has only ${free_gb:-an unknown number of} GB free"; exit 1; }
-scp -q "$loop" "pc:D:/sleep-videos/$name-loop.mp4" && scp -q "$sound" "pc:D:/sleep-videos/$name-sound.wav" || { echo "STOPPED: loop and sound were not copied"; exit 1; }
+send_to_pc "$loop" "pc:D:/sleep-videos/$name-loop.mp4" && send_to_pc "$sound" "pc:D:/sleep-videos/$name-sound.wav" || { echo "STOPPED: loop and sound were not copied"; exit 1; }
 
 echo "makes $hours hours of $name since $(date +%H:%M)"
-on_pc "$tools\\ffmpeg.exe -nostdin -v error -y -stream_loop -1 -i $folder\\$name-loop.mp4 -stream_loop -1 -i $folder\\$name-sound.wav -map 0:v -map 1:a -t $seconds -c:v copy -af afade=t=in:d=8,afade=t=out:st=$((seconds - 90)):d=90 -c:a aac -b:a 192k $folder\\$name.mp4"
-length="$(on_pc "$tools\\ffprobe.exe -v error -show_entries format=duration,size -of csv=p=0 $folder\\$name.mp4")"
+ask_pc "$tools\\ffmpeg.exe -nostdin -v error -y -stream_loop -1 -i $folder\\$name-loop.mp4 -stream_loop -1 -i $folder\\$name-sound.wav -map 0:v -map 1:a -t $seconds -c:v copy -af afade=t=in:d=8,afade=t=out:st=$((seconds - 90)):d=90 -c:a aac -b:a 192k $folder\\$name.mp4"
+length="$(ask_pc "$tools\\ffprobe.exe -v error -show_entries format=duration,size -of csv=p=0 $folder\\$name.mp4")"
 if ! awk -F, -v seconds="$seconds" 'BEGIN { is_right = 0 } { if ($1 > seconds - 2 && $1 < seconds + 2) is_right = 1 } END { exit !is_right }' <<< "$length"; then
   echo "FAILED: $name should last $seconds s, the PC says: ${length:-nothing}"; exit 1
 fi

@@ -30,7 +30,11 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
 7. **A focus that is shared.** The world, its plants, the close views and the dancer take turns as the main thing. In about half of the video she is
    small, far away or not there at all, and the world alone is worth looking at.
 8. **New flowers and trees of high quality, of different kinds.** You design at least three kinds of flowers and one kind of tree for each video,
-   and at least three parts of the song have one of them as the main thing, seen from near.
+   and at least three parts of the song have one of them as the main thing, seen from near. They look like close-up photos of plants nobody has
+   seen before: dry velvet, felt, fine hair, lichen cups, spirals of young fern, beads on thin stalks, patterns of dots and rays. They glow in full
+   colours (magenta, coral, orange, yellow, turquoise) before cold, blurred mist, with only a thin layer sharp.
+9. **One or two plants that are alive.** They turn their head to her or to the viewer, and one of them may have large, calm eyes. They are friendly and
+   quiet, and always a plant first: stalk, petals and moss.
 
 ## What to avoid
 
@@ -46,6 +50,7 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
 | A dancer pushed from one place to another with her feet in the picture | she does not walk, so it looks as if somebody picked her up and moved her |
 | One flower in many colours and sizes, counted as several kinds | one sees the same flower again and again |
 | The world, the plants, the dance or the clothes of an earlier video | each song gets its own |
+| A creature or a plant taken from somebody else's video | take the material, the colours and the light from it, and invent the plant yourself |
 
 ## The video's list
 
@@ -94,8 +99,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    clothes too. Take guides who dance on the spot, or film the steps that carry her on.
    Give at least three of the six her whole body down to the shoes: a dance filmed down to the hips fits only a near shot.
    Film one or two as a gesture from the song's words (she kneels and touches the water, warms her hands with her breath), with no guide clip.
-   Write there only what her body does. A comparison with a thing that is not in the studio ("as if she draws a plant out of the ground", "as if
-   something light lands on her hand") makes the video model draw that thing, or a magic light on her clothes.
+   Write there only what her body does, with no comparison ("as if she draws a plant out of the ground"), and only in matt clothes. In clothes of
+   shining cloth give such a dance a guide clip too: without one, the video model lays glowing lines or smoke round her in take after take, and
+   other words do not stop it.
 3. Film them, and check them, as `agent-context/styles/dancing-music.md`, "Dances", says.
 4. Look at both sleeves in every frame of a turn: the video model can lose the far one. Leave out frames in which one looks under the dress, with
    `keep` in the list, before the clip is packed.

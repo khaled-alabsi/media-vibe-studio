@@ -67,10 +67,9 @@ for name in "$@"; do
   printf '%s\n' "$answer" | grep "location"
 
   # 3. Its thumbnail, its playlist and the calendar
-  wait_for_allowance || echo "WARNING: $video_id may be without its thumbnail and its playlist"
-  .venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$thumbnail"
-  .venv/bin/python scripts/youtube_upload.py playlist "$video_id" "$playlist" "$playlist_text"
-  .venv/bin/python internal/works/upload-schedule/upload_schedule.py refresh
+  bash "$folder/when_youtube_allows.sh" .venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$thumbnail"
+  bash "$folder/when_youtube_allows.sh" .venv/bin/python scripts/youtube_upload.py playlist "$video_id" "$playlist" "$playlist_text"
+  bash "$folder/when_youtube_allows.sh" .venv/bin/python internal/works/upload-schedule/upload_schedule.py refresh
 done
 [ "$job" = try ] && { echo "TRY ENDED"; exit 0; }
 echo "ALL UPLOADED"
