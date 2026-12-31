@@ -59,6 +59,7 @@ FEWEST_POINTS = 12                                                # that must be
 AGREED_SHARE_TO_FILL = 0.3                                        # of these points that must move alike; things may move beside the camera
 AGREED_SHARE_FOR_NO_CUT = 0.5                                     # of these points, to say that two frames show one scene
 SHARE_THAT_SAYS_THE_CAMERA_MOVES = 0.1                            # of the covered pixels, when so many are at no place of another frame
+OUTLINE_ROOM = 10                                                 # pixels around a letter in which its outline and shadow lie
 FEWEST_PIXELS_WORTH_A_MOVE = 30
 LONGEST_WAIT_FOR_SOUND = "1"                                      # seconds of raw pictures the encoder may hold; its own 10 fill a gigabyte
 SCENE_SHRINK = 2                                                 # two frames are compared for a cut at a half of their size
@@ -507,6 +508,15 @@ def find_fading_pixels(frame_queue: collections.deque, frames_since_covered: np.
     return is_half_covered & is_covered_soon & (most_cover_near < COVER_OF_A_WHOLE_WORD)
 
 
+def find_letters_with_outline(is_covered: np.ndarray, cover: np.ndarray) -> np.ndarray:
+    """Give me the covered pixels with the see-through outline and shadow around them, and nothing of a wide see-through plate further off."""
+
+    size = 2 * OUTLINE_ROOM + 1
+    is_near_letter = cv2.dilate(is_covered.astype(np.uint8), np.ones((size, size), np.uint8)) > 0
+
+    return is_covered | (is_near_letter & (cover >= COVER_THAT_LEAVES_A_TRACE))
+
+
 def clean_frame(frame_queue: collections.deque,
                 known: KnownPicture,
                 filler: PictureFiller | None = None) -> np.ndarray:
@@ -544,12 +554,13 @@ def clean_frame(frame_queue: collections.deque,
     if filler and is_missing.any():
         # 3a. Where much is missing the camera moves, so what was found at the same place is wrong too: let the filler paint all of it.
         if is_missing.sum() > SHARE_THAT_SAYS_THE_CAMERA_MOVES * is_covered[box].sum():
-            part = picture[box].copy()
-            is_missing = is_covered[box].copy()
-        cleaned = picture.copy()
-        cleaned[box] = part
-        is_whole_missing = np.zeros(is_covered.shape, bool)
-        is_whole_missing[box] = is_missing
+            cleaned = picture.copy()
+            is_whole_missing = find_letters_with_outline(is_covered=is_covered, cover=frame_queue[0][2])
+        else:
+            cleaned = picture.copy()
+            cleaned[box] = part
+            is_whole_missing = np.zeros(is_covered.shape, bool)
+            is_whole_missing[box] = is_missing
         for line_box in split_into_lines(is_whole_missing):
             filler.fill(picture=cleaned[line_box], is_missing=is_whole_missing[line_box])
 

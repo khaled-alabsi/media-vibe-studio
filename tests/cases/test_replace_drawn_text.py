@@ -160,6 +160,26 @@ def test_patches_stood_where_a_subtitle_always_covers_a_moving_picture_defect():
     harness.check("a still picture comes from its own frames", difference <= 1, f"{difference} colour steps away")
 
 
+def test_thin_lines_of_the_old_letters_stayed_around_the_painted_place_defect():
+    # Defect: the see-through outline and shadow of the letters were calculated back, not painted, and the video's compression left thin dark
+    # lines in the shape of the old words.
+    # Fix: the painted place takes the outline and the shadow in, and leaves a wide see-through plate behind the words as it is.
+    script = _load_script()
+    is_covered = np.zeros((HEIGHT, WIDTH), bool)
+    is_covered[WORD] = True
+    outline = (slice(44, 68), slice(34, 126))
+    cover = np.zeros((HEIGHT, WIDTH), np.uint8)
+    cover[outline] = 120
+    plate = np.full((HEIGHT, WIDTH), 120, np.uint8)
+
+    is_painted = script.find_letters_with_outline(is_covered=is_covered, cover=cover)
+    is_painted_on_plate = script.find_letters_with_outline(is_covered=is_covered, cover=plate)
+
+    harness.check("the whole outline is painted", bool(is_painted[outline].all()), f"{int(is_painted[outline].sum())} pixels")
+    harness.check("nothing beside the outline is painted", int(is_painted.sum()) == is_painted[outline].size, f"{int(is_painted.sum())} pixels")
+    harness.check("a plate far from the words stays", not is_painted_on_plate[:30].any(), f"{int(is_painted_on_plate[:30].sum())} pixels")
+
+
 def test_three_drawings_side_by_side_ran_out_of_memory_defect():
     # Defect: three videos drawn side by side needed more than 6 GB, and the system stopped them half drawn.
     # Fix: each of the 60 frames held in memory keeps its cover in one byte a pixel, where it took four.
