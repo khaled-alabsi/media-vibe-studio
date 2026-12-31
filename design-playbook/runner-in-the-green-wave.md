@@ -9,7 +9,7 @@ holds what is new in it: an equalizer that runs into the depth of the picture, a
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Four A.M. Animal | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Four A.M. Animal | long video 1920 x 1080 and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=5y-Qcn_Ie1Q), [Short](https://www.youtube.com/watch?v=B9HGLfp69QU) |
 
 ## Inspiration
 

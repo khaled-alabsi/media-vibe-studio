@@ -17,7 +17,7 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Last Place Party | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Last Place Party | long video 1920 x 1080 and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=iCnsa1pcQ64), [Short](https://www.youtube.com/watch?v=-v_ZULWY9V4) |
 
 ## Inspiration
 

@@ -1,0 +1,20 @@
+#!/bin/bash
+# Enlarges a filmed clip on the PC with the video model FlashVSR, for a 4K video in which the clip fills the frame. Run it before pack_moving_scenes.py.
+# Usage: bash enlarge_clip.sh <folder of the clip> <id of the clip> [<times, 1.5 or 2>] [<number of the card: 0 = RTX 5060 Ti, 1 = RTX 3060>]
+# The clip as it was filmed stays as <id>-as-filmed.mp4, and <id>.mp4 is the enlarged one. Ends with CLIP ENLARGED or STOPPED.
+set -u
+folder=${1:?the folder of the clip}
+id=${2:?the id of the clip}
+times=${3:-1.5}
+card=${4:-1}
+here=$(cd "$(dirname "$0")" && pwd)
+[ -s "$folder/$id.mp4" ] || { echo "STOPPED: there is no clip $folder/$id.mp4"; exit 1; }
+[ -s "$folder/$id-as-filmed.mp4" ] || cp "$folder/$id.mp4" "$folder/$id-as-filmed.mp4"
+
+source "$here/again_on_pc.sh"
+again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist D:\\mvs-cut-out mkdir D:\\mvs-cut-out" || { echo "STOPPED: the PC does not answer"; exit 1; }
+again_on_pc scp -q "$here/enlarge_clip_pc.py" "$folder/$id-as-filmed.mp4" "pc:D:/mvs-cut-out/" || { echo "STOPPED: the PC took no file"; exit 1; }
+answer=$(ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d D:\\mvs-cut-out & set CUDA_VISIBLE_DEVICES=$card& C:\\Users\\Khale\\Wan2GP\\.venv\\Scripts\\python enlarge_clip_pc.py $id-as-filmed.mp4 $id-large.mp4 $times 2>&1" | tr -d '\r')
+printf '%s\n' "$answer" | tail -4
+case "$answer" in *"CLIP ENLARGED"*) ;; *) echo "STOPPED: the PC made no enlarged clip"; exit 1 ;; esac
+again_on_pc scp -q "pc:D:/mvs-cut-out/$id-large.mp4" "$folder/$id.mp4" || { echo "STOPPED: the clip did not come back"; exit 1; }

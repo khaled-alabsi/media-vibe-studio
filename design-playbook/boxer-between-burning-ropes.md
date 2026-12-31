@@ -9,7 +9,7 @@ holds what is new in it: ropes that play the song, and blows that land on the be
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Round Twelve | 3:00, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Round Twelve | 3:00, 1920 x 1080, and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=Lsqz2M1IAv0), [Short](https://www.youtube.com/watch?v=hlYxf4hNwek) |
 
 ## Inspiration
 

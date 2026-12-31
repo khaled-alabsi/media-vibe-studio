@@ -9,7 +9,7 @@ holds what is new in it: two things of the place that play the song, and runs wh
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Last Train Gone | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Last Train Gone | long video 1920 x 1080 and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=M3cNwf0ozcI), [Short](https://www.youtube.com/watch?v=vf37hpqQsR0) |
 
 ## Inspiration
 

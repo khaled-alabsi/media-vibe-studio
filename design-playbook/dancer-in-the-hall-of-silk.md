@@ -11,7 +11,7 @@ cut out and lit stands in the effect [dancer cut out of a clip](effects/dancer-c
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Velvet Breath | 3:00, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Velvet Breath | 3:00, 1920 x 1080, and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=gtZzli5CHDg), [Short](https://www.youtube.com/watch?v=cpq5Hh3UdZk) |
 
 ## Inspiration
 

@@ -10,7 +10,7 @@ holds what is new in it: a race with a beginning and an end, running steps that 
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Last Lap | 2:54, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Last Lap | 2:54, 1920 x 1080, and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=s6pBiqtHLys), [Short](https://www.youtube.com/watch?v=w3uVXaP4RDk) |
 
 ## Inspiration
 

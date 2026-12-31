@@ -17,7 +17,7 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Lamp to Lamp | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Lamp to Lamp | long video 1920 x 1080 and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=vAp_kLnSpVc), [Short](https://www.youtube.com/watch?v=bBEX0kRVDJM) |
 
 ## Inspiration
 

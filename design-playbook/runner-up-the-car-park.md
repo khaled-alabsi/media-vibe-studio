@@ -17,7 +17,7 @@ Its effects have pages of their own, with their code: [dust, mist and rain](effe
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Bad Day Good Legs | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Bad Day Good Legs | long video 1920 x 1080 and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=1VX-z9Dr71I), [Short](https://www.youtube.com/watch?v=_w5M1Ecu7nc) |
 
 ## Inspiration
 

@@ -10,7 +10,7 @@ holds what is new in it: weights that hit the beat, windows that play the song, 
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Chalk and Thunder | 2:59, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Chalk and Thunder | 2:59, 1920 x 1080, and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=4w-NGcZHkzY), [Short](https://www.youtube.com/watch?v=FrZD5EoaQmw) |
 
 ## Inspiration
 

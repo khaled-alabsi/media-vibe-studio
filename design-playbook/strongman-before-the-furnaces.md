@@ -17,7 +17,7 @@ Its effects have pages of their own, with their code: [embers and mist](effects/
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Iron Prayer | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Iron Prayer | long video 1920 x 1080 and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=NQ8DGf9rVbE), [Short](https://www.youtube.com/watch?v=jDCiIMZrxZQ) |
 
 ## Inspiration
 

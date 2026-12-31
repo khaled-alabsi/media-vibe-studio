@@ -18,7 +18,7 @@ Its effects have pages of their own, with their code: [rain dust and mist](effec
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Too Late to Quit | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Too Late to Quit | long video 1920 x 1080 and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=1w1fp9HvfXA), [Short](https://www.youtube.com/watch?v=0h0Lyo0ghmw) |
 
 ## Inspiration
 

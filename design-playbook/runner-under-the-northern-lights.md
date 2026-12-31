@@ -18,7 +18,7 @@ Its effects have pages of their own, with their code: [snow dust and mist](effec
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Cold Lungs | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Cold Lungs | long video 1920 x 1080 and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=zM4fg0nYvVU), [Short](https://www.youtube.com/watch?v=4Ocjsgz6i3Y) |
 
 ## Inspiration
 

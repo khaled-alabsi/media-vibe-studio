@@ -10,7 +10,7 @@ cut out and lit stands with its code in the effect [dancer cut out of a clip](ef
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Ten Thousand Hands | 2:55, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Ten Thousand Hands | 2:55, 1920 x 1080, and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=FgJF_VvTlOg), [Short](https://www.youtube.com/watch?v=rn0zPeZ9sdI) |
 
 ## Inspiration
 

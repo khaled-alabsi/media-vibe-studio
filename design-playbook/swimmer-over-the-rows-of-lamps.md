@@ -16,7 +16,7 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Quit Tomorrow | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Quit Tomorrow | long video 1920 x 1080 and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=o6Gp27mUvtw), [Short](https://www.youtube.com/watch?v=c-V6pspelz8) |
 
 ## Inspiration
 

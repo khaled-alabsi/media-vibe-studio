@@ -10,7 +10,7 @@ holds what is new in it: a stairway that plays the song, and feet that land on e
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Wolf on the Stairs | 3:00, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Wolf on the Stairs | 3:00, 1920 x 1080, and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=AupbMhpHTFQ), [Short](https://www.youtube.com/watch?v=0cOoMVNNEgs) |
 
 ## Inspiration
 

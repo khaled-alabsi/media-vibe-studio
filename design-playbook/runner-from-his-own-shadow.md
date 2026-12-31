@@ -17,7 +17,7 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Black Dog | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Black Dog | long video 1920 x 1080 and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=wt9waBBpzvg), [Short](https://www.youtube.com/watch?v=Eo235LIPxl8) |
 
 ## Inspiration
 

@@ -10,7 +10,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Rain Remembers Me | 3:00, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Rain Remembers Me | 3:00, 1920 x 1080, and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=lzWCc_9JocU), [Short](https://www.youtube.com/watch?v=kiufDX4ZpTs) |
 
 ## Inspiration
 

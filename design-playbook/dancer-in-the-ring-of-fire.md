@@ -12,7 +12,7 @@ smoke in [ring of fire and ribbon of smoke](effects/ring-of-fire-and-ribbon-of-s
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Perfume of Fire | 2:59, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Perfume of Fire | 2:59, 1920 x 1080, and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=J5cfjVz7nz4), [Short](https://www.youtube.com/watch?v=MECGBQsvyoM) |
 
 ## Inspiration
 

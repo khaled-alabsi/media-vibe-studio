@@ -1,0 +1,42 @@
+#!/bin/bash
+# Moves the working folders of a finished film from this computer to the external drive in the PC: its pictures and clips, and its stills and drafts.
+# Every file is copied, then compared by its content, and only a folder whose files are all equal there is deleted here.
+# Usage, from the program folder: bash scripts/song-videos/store_film_folders.sh <song> <effect> [<folder of mvs-sp>]
+# It refuses a film that still has a scene to film, or whose folder another film's list names. Ends with STORED or STOPPED.
+set -u
+song=${1:?the song, such as rain-remembers-me}
+effect=${2:?the effect, such as desertbloom}
+sp_folder=${3:-$HOME/projects/mvs-sp}
+lists=internal/works/song-visualizer
+store='F:\network-drive\media-vibe-studio\run-folders\song-films'
+here=$(cd "$(dirname "$0")" && pwd)
+source "$here/again_on_pc.sh"
+
+while read -r scene; do
+  grep -qxF "$song $scene" temp/filming/filmed-scenes.txt || grep -qxF "$song $scene again" temp/filming/filmed-scenes.txt || { echo "STOPPED: $song still has the scene $scene to film"; exit 1; }
+done < <(grep "^$song " "$lists/scenes-to-film.txt" | cut -d' ' -f2 | sort -u)
+others=$(grep -l "sportfilm/$song/\|\.\./$song/" "$lists"/sport-style/*.json | grep -v "/$song.json")
+[ -z "$others" ] || { echo "STOPPED: another film uses pictures of $song: $others"; exit 1; }
+
+# The files of a folder with their fingerprints, one a line, the same way on both computers: fingerprint, a space, the path with /
+list_here() { (cd "$1" && find . -type f ! -name .DS_Store -exec md5 -r {} + | sed 's# \./# #' | LC_ALL=C sort); }
+list_there() {
+  again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "powershell -NoProfile -Command \"[Console]::OutputEncoding = [Text.Encoding]::UTF8; \$top = '$1'; Get-ChildItem -LiteralPath \$top -Recurse -File -Force | ForEach-Object { (Get-FileHash -Algorithm MD5 -LiteralPath \$_.FullName).Hash.ToLower() + ' ' + \$_.FullName.Substring(\$top.Length + 1).Replace('\\', '/') }\"" | tr -d '\r' | LC_ALL=C sort
+}
+
+store_folder() {
+  local folder=$1 target="$store\\$2" mine theirs
+  [ -d "$folder" ] || { echo "there is no $folder"; return 0; }
+  mine=$(list_here "$folder")
+  [ -n "$mine" ] || { echo "$folder is empty"; return 0; }
+  again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist $target mkdir $target" || return 1
+  COPYFILE_DISABLE=1 tar -C "$folder" --no-xattrs --exclude .DS_Store -cf - . | ssh -o ConnectTimeout=20 -o BatchMode=yes pc "tar -xf - -C $target" || return 1
+  theirs=$(list_there "$target")
+  [ "$mine" = "$theirs" ] || { echo "the copy of $folder is not equal: $(diff <(printf '%s\n' "$mine") <(printf '%s\n' "$theirs") | head -3)"; return 1; }
+  echo "equal: $(printf '%s\n' "$mine" | wc -l | tr -d ' ') files of $folder in $target"
+  rm -r "$folder"
+}
+
+store_folder "$sp_folder/temp/sportfilm/$song" "$song-pictures-and-clips" || { echo "STOPPED: $song stays on this computer"; exit 1; }
+store_folder "$sp_folder/temp/$effect" "$effect" || { echo "STOPPED: the stills of $effect stay on this computer"; exit 1; }
+echo "STORED $song"
