@@ -13,6 +13,8 @@
 #   `mark` in place of `upload` only makes that copy, so that the next video of a row is ready when its turn comes; it ends with MARKED.
 # A sleep video of hours has the effect `sleeploop`: it lies on the PC as D:\sleep-videos\<song>.mp4, holds the letters MVS already, and needs the line
 # "<song> sleeploop" in accepted-sleep-videos.txt, the list of those that may go up. Only its raw copy goes to the video drive, since both files are the same.
+# It takes the next day with no sleep video, whatever else goes public that day. CHANNEL=pj-absi uploads it to the music channel PJ ABSI in place of Media Vibe
+# Studios: sleep videos alone go there by this script, fill_music_channel.py uploads the songs.
 # RAW_COPY=later leaves the raw copy out, which takes longer than the upload: upload_songs_to_studio.py stores those after its uploads.
 # PUBLIC_AT=now makes the video public at once, PUBLIC_AT=2026-12-28T15:00:00Z at that time; without it the video takes the next free day.
 # It ends with UPLOAD ENDED, or STOPPED and the reason.
@@ -26,6 +28,14 @@ song="$2"
 name="$2-$3"
 song_title="$4"
 export YT_TAGS="$5" YT_STYLE=song YT_CHECKED=yes
+channel="${CHANNEL:-media-vibe-studios}"
+place=(--song)
+[ "$3" = sleeploop ] && place=(--sleep)
+case "$channel" in
+  media-vibe-studios) ;;
+  pj-absi) [ "$3" = sleeploop ] || stop "only a sleep video goes to $channel by this script: fill_music_channel.py uploads the songs"; export YT_CHANNEL="$channel" ;;
+  *) stop "there is no channel $channel for a song" ;;
+esac
 folder="$(cd "$(dirname "$0")" && pwd)"
 visualizer="$folder/../../internal/works/song-visualizer"
 texts="$visualizer/youtube"
@@ -85,9 +95,9 @@ read_text "$@" | .venv/bin/python internal/works/song-library/style_search_words
 # 2. The video, at the time it was given, else on the next free day for a long song video
 public_at="${PUBLIC_AT:-}"
 if [ -z "$public_at" ]; then
-  days="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind long --song --plan media-vibe-studios:0)"
+  days="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind long "${place[@]}" --plan "$channel:0")"
   printf '%s\n' "$days"
-  public_at="$(printf '%s\n' "$days" | grep '^media-vibe-studios' | grep -oE '20[0-9-]+T[0-9:]+Z')"
+  public_at="$(printf '%s\n' "$days" | grep "^$channel" | grep -oE '20[0-9-]+T[0-9:]+Z')"
   [ -n "$public_at" ] || stop "no free day for the long video"
 fi
 if [ "$public_at" = now ]; then when=(public); else when=(private "$public_at"); fi
@@ -97,7 +107,7 @@ video_id="$(printf '%s\n' "$answer" | grep -oE '(watch\?v=|youtu\.be/|shorts/)[A
 echo "LONG https://www.youtube.com/watch?v=$video_id at $public_at $title"
 [ "$watermark" = no ] || ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $video-mvs.mp4 $video-mvs.txt" || echo "WARNING: $marked_video is still on the PC"
 .venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$texts/$name-thumbnail.jpg"
-.venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" long
+.venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" long --channel "$channel"
 
 # 3. The raw copy and the calendar
 [ "${RAW_COPY:-now}" = later ] || .venv/bin/python internal/works/home-share-copy/store_copy.py "pc:$raw_video"
