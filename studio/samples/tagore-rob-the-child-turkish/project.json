@@ -1,0 +1,971 @@
+{
+ "name": "Tagore rob the child turkish",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "tr",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "pocket:female_3",
+ "voiceSpeed": 1.0,
+ "music": "tagore-tender-sitar-flute",
+ "thread": "Öğretmenlerinden yalnızca öfkeyi öğrenen bir çocuk okuldan kaçtı, ailesi ondan umudunu kesti; kırk yaşında kendisi bir okul açtı, bu ona neredeyse her şeyine mal oldu, orada bir çocuk ağaçta ders çalışabiliyordu, ve ceza vermek istediğinde kendi eski yaramazlıkları ona gülümsedi.",
+ "taste": "book",
+ "tasteReason": "He was a writer, and the words stand in his own book Personality of 1917; his story is told by still photos of before 1930, his own handwriting and the drawings his nephew made for his book of memories, so it is read in an old book, page by page.",
+ "openingMeaning": "A fresh reader: the man with the book says that school takes the real world away from a child and gives lessons about it instead.",
+ "pictures": [
+  {
+   "file": "p01-opening-1916.jpg",
+   "credit": "Rabindranath Tagore, 1916 (cut), Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore,_full-length_portrait,_seated,_facing_front_LCCN99403031.jpg",
+   "planned_second_use": "the words again, silent, on the opening's page"
+  },
+  {
+   "file": "p02-portrait-1917.jpg",
+   "credit": "Rabindranath Tagore, about 1917 (cut), Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore,_three-quarter-length_portrait,_seated,_facing_right_(3b41665u).tif"
+  },
+  {
+   "file": "p03-california-1917.jpg",
+   "credit": "Rabindranath Tagore and W. W. Pearson in Riverside, California, from \"Personality\", 1917 (cut), public domain, https://commons.wikimedia.org/wiki/File:Personality_-_Sir_Rabindranath_Tagore_and_W._W._Pearson_at_Riverside,_California.jpg"
+  },
+  {
+   "file": "p04-handwriting-1914.jpg",
+   "credit": "A poem in Tagore's handwriting, printed in 1914 (cut), public domain, https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore%27s_handwriting.jpg"
+  },
+  {
+   "file": "p05-gitanjali-drawing-1912.jpg",
+   "credit": "Rabindranath Tagore, drawn by William Rothenstein, 1912 (cut), public domain, https://commons.wikimedia.org/wiki/File:Gitanjali_Tagore_by_Rothenstein.jpg"
+  },
+  {
+   "file": "p06-boy-1873.jpg",
+   "credit": "Rabindranath Tagore as a boy, 1873 (cut), public domain, https://commons.wikimedia.org/wiki/File:Rabindranat_Tagore_1873.jpg"
+  },
+  {
+   "file": "p07-house-calcutta.jpg",
+   "credit": "The Tagore family's house in Calcutta (cut), Anik Sarker, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Jorasanko_Thakur_Bari_-10.jpg"
+  },
+  {
+   "file": "p08-verandah.jpg",
+   "credit": "The verandah of the family house (cut), drawn by Gaganendranath Tagore for \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p09-railing-close.jpg",
+   "credit": "The railing of the verandah (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), drawn by Gaganendranath Tagore for \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p10-teacher-1870.jpg",
+   "credit": "A teacher and his pupils in Varanasi, about 1870 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Brajo Gopal Bromochary, public domain, https://commons.wikimedia.org/wiki/File:A_private_teacher_in_one_of_the_indigenous_schools_in_Varanasi_(c._1870).jpg"
+  },
+  {
+   "file": "p12-window.jpg",
+   "credit": "The garden of the family house (cut), drawn by Gaganendranath Tagore for \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p13-calcutta-street.jpg",
+   "credit": "A street of Calcutta, about 1870 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Samuel Bourne, public domain, https://commons.wikimedia.org/wiki/File:Clive_Street,_Calcutta,_a_photo_by_Bourne_1870.jpg"
+  },
+  {
+   "file": "p14-sixteen-1877.jpg",
+   "credit": "Rabindranath Tagore in 1877 (cut), drawing in \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p15-boy-close.jpg",
+   "credit": "Rabindranath Tagore as a boy, 1873 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), public domain, https://commons.wikimedia.org/wiki/File:Rabindranat_Tagore_1873.jpg"
+  },
+  {
+   "file": "p16-young-man-1879.jpg",
+   "credit": "Rabindranath Tagore in London, 1879 (cut), public domain, https://commons.wikimedia.org/wiki/File:Tagore_in_London_1879.jpg"
+  },
+  {
+   "file": "p17-hut.jpg",
+   "credit": "Drawing from W. W. Pearson's book on Tagore's school, 1917 (cut), public domain, https://commons.wikimedia.org/wiki/File:Shantiniketan;_the_Bolpur_School_of_Rabindranath_Tagore_-_The_Gift_to_the_Guru_-_P61.png"
+  },
+  {
+   "file": "p18-garden-1921.jpg",
+   "credit": "Rabindranath Tagore in a garden in France, colour photograph, 1921 (cut), Albert Kahn collection, CC0, https://commons.wikimedia.org/wiki/File:Rabindranâth_Tagore_près_de_l'allée_des_roses_-_A36200.jpg"
+  },
+  {
+   "file": "p19-beach.jpg",
+   "credit": "A beach in India (cut), drawn by Gaganendranath Tagore for \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p20-school-boys-1903.jpg",
+   "credit": "Rabindranath Tagore with boys of his school, 1903 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), public domain, https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore_with_Brahmacharyashrama_boys,_Santiniketan,_1903.jpg"
+  },
+  {
+   "file": "p21-son-and-father.jpg",
+   "credit": "Rathindranath and Rabindranath Tagore, 1909 (cut), public domain, https://commons.wikimedia.org/wiki/File:Mira_Devi,_Rathindranath_Tagore,_Rabindranath_Tagore,_Pratima_Devi,_Madhurilata_Devi.jpg"
+  },
+  {
+   "file": "p22-barefoot.jpg",
+   "credit": "Drawing from W. W. Pearson's book on Tagore's school, 1917 (cut), public domain, https://commons.wikimedia.org/wiki/File:Shantiniketan;_the_Bolpur_School_of_Rabindranath_Tagore_-_The_Gift_to_the_Guru_-_P59.png"
+  },
+  {
+   "file": "p23-dormitories.jpg",
+   "credit": "The small boys' houses at Tagore's school, from W. W. Pearson's book, 1917 (cut), public domain, https://commons.wikimedia.org/wiki/File:Shantiniketan;_the_Bolpur_School_of_Rabindranath_Tagore_-_The_Small_Boys'_Dormitories.png"
+  },
+  {
+   "file": "p24-mrinalini.jpg",
+   "credit": "Mrinalini Devi (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), public domain, https://commons.wikimedia.org/wiki/File:Mrinalini_Devi.jpg"
+  },
+  {
+   "file": "p25-avenue.jpg",
+   "credit": "The avenue of sal trees at Tagore's school, from W. W. Pearson's book, 1917, public domain, https://commons.wikimedia.org/wiki/File:Shantiniketan;_the_Bolpur_School_of_Rabindranath_Tagore_-_The_Sal_Avenue.png"
+  },
+  {
+   "file": "p26-boy-in-the-tree.jpg",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "prompt": "A schoolboy sits high in a big old tree and studies a book, seen from behind. His back and the back of his head are turned to us, his face is turned away and cannot be seen at all, only his short black hair, his ears and his thin neck. He is a thin Indian boy of about twelve. He wears a plain loose white shirt and a white cloth wrapped round his hips, his legs are bare. He sits on a broad branch between other strong branches, both his bare legs hang down side by side below it and leave the picture at its lower edge at the shins, his head is bent down over a large open book on his lap, and its white pages with no writing show past both his arms. A few clusters of large leaves above him, empty bright paper as the morning sky. The boy is in the middle of the picture, nobody else is there.",
+   "told": "One of the boys of the school climbed a tree and chose a fork of the branches for settling down to his studies (Tagore, My School, 1917).",
+   "cast": [],
+   "review": {
+    "critic_saw": "A young boy sitting on a tree branch, seen from behind, reading a book; a black and white ink drawing with grey washes. A child of about 8 to 12, possibly from South or Southeast Asia, such as India or Sri Lanka; the time reads as older or rural, perhaps the early to middle 20th century. Score 8.",
+    "accepted": true,
+    "prompt_passes": [
+     "A schoolboy sits high in the fork of a big old tree and reads a book, seen from the side, his back against the trunk, a hut far below.",
+     "A schoolboy sits high in the fork of a big old tree and studies a book, seen from behind, astride a broad branch, his face turned away and not seen at all, one white page with no writing past his right arm, a long low hut far below.",
+     "A schoolboy sits high in a big old tree and studies a book, seen from behind. His back and the back of his head are turned to us, his face is turned away and cannot be seen at all, only his short black hair, his ears and his thin neck. He is a thin Indian boy of about twelve. He wears a plain loose white shirt and a white cloth wrapped round his hips, his legs are bare. He sits on a broad branch between other strong branches, both his bare legs hang down side by side below it and leave the picture at its lower edge at the shins, his head is bent down over a large open book on his lap, and its white pages with no writing show past both his arms. A few clusters of large leaves above him, empty bright paper as the morning sky. The boy is in the middle of the picture, nobody else is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a boy in white clothes sits on a branch of a tree with an open book, seen from behind",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the shirt has a small collar and his head is bent only a little",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "an unnamed pupil, of whom no photo exists; hair, age, build and white clothes fit the boys on the school's photo of 1903",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "yes: black and grey ink on white paper, broad strokes on the tree, nothing of a photo",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one head seen from behind, two arms with the hands hidden before him, two legs cut at the shins by the picture's edge; no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Scene: close enough. A viewer would call it a boy sitting in a tree reading a book. The shirt has an added collar, the head is nearly upright, the book seems held at waist height. One head and two legs, no part extra or broken. Look: yes.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The picture looks right. One head with two ears and no face, two arms, two legs, blank pages, no letters. He looks about 10. A child would sit like this. The book is very wide, but it still reads as reading.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "The picture shows the very thing the sentence names: a boy who has climbed a tree, sat down among the branches and is studying. The fork is weak, the feet are outside the frame.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Seen from behind, no face. Head, back, both arms, seat and both legs are there, the frame cuts the legs at the shins, which reads as intended. Hair, age, build and the wrapped white cloth fit the boys of the school; the shirt leans a little toward a later school shirt. Reads as a drawing at once.",
+      "passed": true,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "file": "p27-headmaster.jpg",
+   "credit": "A principal in Shimla, 1880s (cut), Raja Deen Dayal, Cleveland Museum of Art, CC0, https://clevelandart.org/art/2023.121.23.2"
+  },
+  {
+   "file": "p28-tagore-1916-standing.jpg",
+   "credit": "Rabindranath Tagore, 1916 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:R._Tagore_LCCN2014703190.tif"
+  },
+  {
+   "file": "p29-armchair.jpg",
+   "credit": "Tagore's father in his armchair, and the boy Tagore (cut), drawn by Gaganendranath Tagore for \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p30-sal-plate.jpg",
+   "credit": "The sal tree (cut), William Roxburgh, 1819, public domain, https://commons.wikimedia.org/wiki/File:Shorea_robusta_Roxburgh_1819.jpg"
+  },
+  {
+   "file": "p31-boys-examination.jpg",
+   "credit": "Boys of Tagore's school at an examination, from W. W. Pearson's book, 1917, public domain, https://commons.wikimedia.org/wiki/File:Shantiniketan;_the_Bolpur_School_of_Rabindranath_Tagore_-_Boys_at_an_Examination.png"
+  },
+  {
+   "file": "p32-young-poet-1886.jpg",
+   "credit": "Rabindranath Tagore, 1886 (cut), public domain, https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore_1886.jpg"
+  },
+  {
+   "file": "p34-courtyard.jpg",
+   "credit": "The courtyard of the Tagore family's house in Calcutta (cut), Biswarup Ganguly, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Maharshi_Bhavan_with_Thakur_Dalan_and_Courtyard_-_Jorasanko_Thakur_Bari_-_Kolkata_2015-08-04_1741.JPG"
+  },
+  {
+   "file": "p33-question-1920.jpg",
+   "credit": "Rabindranath Tagore, colour photograph, Paris, 1920 (cut), Auguste Léon, public domain, https://commons.wikimedia.org/wiki/File:1920_Rabindranath_Tagore.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Tagore's words on the page of an old book under his portrait, before anything is said about them.",
+   "turn": "adsız bir sesten, çocuğun yanında duran birine",
+   "template": "book_quote",
+   "data": {
+    "src": "resource:p01-opening-1916.jpg",
+    "title": "Kişilik",
+    "marked_words": [
+     "toprağını",
+     "dilini"
+    ],
+    "words": "Çocuğa coğrafya öğretmek için toprağını, dil bilgisi öğretmek için dilini elinden alıyoruz."
+   },
+   "animations": [
+    {
+     "words": "\"Çocuğa coğrafya öğretmek için toprağını, dil bilgisi öğretmek için dilini elinden alıyoruz.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-story",
+   "title": "The story of the runaway",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now the book is read on: who said them and to whom, the schoolboy in Calcutta who beat a railing and ran away, the school he opened in 1901 and what it cost, the boy in the tree, and why he said the words.",
+   "turn": "sahipsiz sözlerden, elinden alınan o çocuğun kendisi olan bir adama",
+   "template": "book_pages",
+   "data": {
+    "title": "Kişilik",
+    "first_page": 3,
+    "pages": [
+     {
+      "id": "who",
+      "src": "resource:p02-portrait-1917.jpg",
+      "text": "Hintli şair Rabindranath Tagore"
+     },
+     {
+      "id": "americans",
+      "src": "resource:p03-california-1917.jpg",
+      "text": "bu sözleri 1917 civarında Amerikalılara söyledi."
+     },
+     {
+      "id": "songs",
+      "src": "resource:p04-handwriting-1914.jpg",
+      "text": "Hindistan ve Bangladeş onun şarkılarını millî marş olarak söylüyor."
+     },
+     {
+      "id": "gitanjali",
+      "src": "resource:p05-gitanjali-drawing-1912.jpg",
+      "text": "Tanrı'ya yazdığı şiirler, Gitanjali, ona Nobel Edebiyat Ödülü'nü kazandırdı."
+     },
+     {
+      "id": "boy",
+      "src": "resource:p06-boy-1873.jpg",
+      "text": "Ama bu ünlü yazar, çocukken okula dayanamazdı."
+     },
+     {
+      "id": "born",
+      "src": "resource:p07-house-calcutta.jpg",
+      "text": "1861'de Kalküta'da doğdu. Okuldan sonra öğretmencilik oynardı."
+     },
+     {
+      "id": "railing",
+      "src": "resource:p08-verandah.jpg",
+      "text": "Öğrencileri, bir korkuluğun çubuklarıydı."
+     },
+     {
+      "id": "cane",
+      "src": "resource:p09-railing-close.jpg",
+      "text": "Yaramaz olanları değnekle döverdi. Çubuklar yara aldıkça o daha çok kızardı."
+     },
+     {
+      "id": "temper",
+      "src": "resource:p10-teacher-1870.jpg",
+      "text": "Öğretmenlerinden yalnızca öfkeyi öğrenmişti."
+     },
+     {
+      "id": "window",
+      "src": "resource:p12-window.jpg",
+      "text": "Sonraki okulunda hiç arkadaş bulamadı. Pencerenin önünde oturup önündeki yılları sayardı."
+     },
+     {
+      "id": "prison",
+      "src": "resource:p13-calcutta-street.jpg",
+      "text": "Üçüncü okulu ona hapishane gibi geldi. Okula gitmez oldu."
+     },
+     {
+      "id": "tutor",
+      "src": "resource:p14-sixteen-1877.jpg",
+      "text": "Tatlı sözlerle evdeki öğretmenden izin kopardı."
+     },
+     {
+      "id": "sister",
+      "src": "resource:p34-courtyard.jpg",
+      "text": "Ablası umudunu kesti ve bunu söyledi. “Hepimiz Rabi'nin adam olacağını ummuştuk."
+     },
+     {
+      "id": "worst",
+      "src": "resource:p16-young-man-1879.jpg",
+      "text": "Ama en büyük hayal kırıklığımız o oldu.”"
+     },
+     {
+      "id": "school",
+      "src": "resource:p17-hut.jpg",
+      "text": "Ama 1901'de, bu okul kaçağı Hindistan'ın kırsalında bir okul açtı."
+     },
+     {
+      "id": "memory",
+      "src": "resource:p18-garden-1921.jpg",
+      "text": "Bu okul, kendi okul günlerinin anısından doğdu."
+     },
+     {
+      "id": "house",
+      "src": "resource:p19-beach.jpg",
+      "text": "Okulu kurmak için deniz kıyısındaki evini satmıştı."
+     },
+     {
+      "id": "five",
+      "src": "resource:p20-school-boys-1903.jpg",
+      "beside": {
+       "src": "resource:p21-son-and-father.jpg"
+      },
+      "text": "İlk gün beş öğrenci geldi. Biri kendi oğluydu."
+     },
+     {
+      "id": "barefoot",
+      "src": "resource:p22-barefoot.jpg",
+      "text": "Çocuklar toprağı ayaklarıyla tanısın diye yalınayak gezerdi."
+     },
+     {
+      "id": "paid",
+      "src": "resource:p23-dormitories.jpg",
+      "text": "Başta hiçbiri para ödemiyordu, evin parası da yetmedi."
+     },
+     {
+      "id": "mrinalini",
+      "src": "resource:p24-mrinalini.jpg",
+      "text": "Bunun üzerine eşi Mrinalini, mücevherlerinin neredeyse hepsini sattı."
+     },
+     {
+      "id": "trees",
+      "src": "resource:p25-avenue.jpg",
+      "text": "Okul böylece ayakta kaldı, tırmanılacak ağaçlarıyla."
+     },
+     {
+      "id": "branch",
+      "src": "resource:p26-boy-in-the-tree.jpg",
+      "text": "Bir çocuk ağaca çıktı, dalların arasına oturdu ve ders çalıştı."
+     },
+     {
+      "id": "headmaster",
+      "src": "resource:p27-headmaster.jpg",
+      "beside": {
+       "src": "resource:p28-tagore-1916-standing.jpg"
+      },
+      "text": "Sert bir başöğretmen onu gördü ve bundan hoşlanmadı. Tagore çocuğun tarafını tuttu."
+     },
+     {
+      "id": "armchairs",
+      "src": "resource:p29-armchair.jpg",
+      "text": "Büyükler koltukta oturuyor diye çocuk dalını mı kaybetsin, diye sordu."
+     },
+     {
+      "id": "lessons",
+      "src": "resource:p30-sal-plate.jpg",
+      "text": "Başöğretmen ağaçlar üstüne dersleri severdi, ağacın üstünde dersi değil."
+     },
+     {
+      "id": "strict",
+      "src": "resource:p32-young-poet-1886.jpg",
+      "text": "Ama Tagore da bir zamanlar sertti, elinde değnek, önünde korkuluk."
+     },
+     {
+      "id": "tricks",
+      "src": "resource:p31-boys-examination.jpg",
+      "text": "Öğrencileri yaramazlık yapınca bazen onları cezalandırmak isterdi."
+     },
+     {
+      "id": "smiled",
+      "src": "resource:p15-boy-close.jpg",
+      "text": "Ama kendi çocukluk yaramazlıkları, diye yazdı, sıraya dizilip ona gülümserdi."
+     },
+     {
+      "id": "why",
+      "src": "resource:p12-window.jpg",
+      "text": "Elinden toprağı alınan çocukları anlattı, çünkü o da onlardan biriydi, pencerenin önünde tek başına."
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Hintli şair Rabindranath Tagore bu sözleri bin dokuz yüz on yedi civarında Amerikalılara söyledi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Çocuğa coğrafya öğretmek"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "who"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "americans"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "Hindistan ve Bangladeş onun şarkılarını millî marş olarak söylüyor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "şair"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "songs"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Tanrı'ya yazdığı şiirler, Gitanjali, ona Nobel Edebiyat Ödülü'nü kazandırdı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "şarkılarını"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "gitanjali"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Ama bu ünlü yazar, çocukken okula dayanamazdı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Nobel Edebiyat Ödülü"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Bin sekiz yüz altmış birde Kalküta'da doğdu. Okuldan sonra öğretmencilik oynardı. Öğrencileri, bir korkuluğun çubuklarıydı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "okula dayanamazdı"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "born"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "railing"
+       ],
+       "at": 0.68
+      }
+     ]
+    },
+    {
+     "words": "Yaramaz olanları değnekle döverdi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Öğrencileri"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "cane"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Çubuklar yara aldıkça o daha çok kızardı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "değnekle döverdi"
+     },
+     "events": []
+    },
+    {
+     "words": "Öğretmenlerinden yalnızca öfkeyi öğrenmişti.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "daha çok kızardı"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "temper"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Sonraki okulunda hiç arkadaş bulamadı. Pencerenin önünde oturup önündeki yılları sayardı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Öğretmenlerinden"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "window"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Üçüncü okulu ona hapishane gibi geldi. Okula gitmez oldu. Tatlı sözlerle evdeki öğretmenden izin kopardı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "önündeki yılları"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "prison"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "tutor"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "Ablası umudunu kesti ve bunu söyledi. \"Hepimiz Rabi'nin adam olacağını ummuştuk. Ama en büyük hayal kırıklığımız o oldu.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Okula gitmez oldu"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "sister"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "worst"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "Ama bin dokuz yüz birde, bu okul kaçağı Hindistan'ın kırsalında bir okul açtı. Bu okul, kendi okul günlerinin anısından doğdu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "hayal kırıklığımız"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "school"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "memory"
+       ],
+       "at": 0.64
+      }
+     ]
+    },
+    {
+     "words": "Okulu kurmak için deniz kıyısındaki evini satmıştı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "bir okul açtı"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "house"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "İlk gün beş öğrenci geldi. Biri kendi oğluydu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Okulu kurmak"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "five"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Çocuklar toprağı ayaklarıyla tanısın diye yalınayak gezerdi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "beş öğrenci"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "barefoot"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Başta hiçbiri para ödemiyordu, evin parası da yetmedi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Çocuklar"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "paid"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Bunun üzerine eşi Mrinalini, mücevherlerinin neredeyse hepsini sattı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "yetmedi"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "mrinalini"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Okul böylece ayakta kaldı, tırmanılacak ağaçlarıyla. Bir çocuk ağaca çıktı, dalların arasına oturdu ve ders çalıştı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "neredeyse hepsini sattı"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "trees"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "branch"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "Sert bir başöğretmen onu gördü ve bundan hoşlanmadı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Bir çocuk ağaca çıktı"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "headmaster"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Tagore çocuğun tarafını tuttu. Büyükler koltukta oturuyor diye çocuk dalını mı kaybetsin, diye sordu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "hoşlanmadı"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "armchairs"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Başöğretmen ağaçlar üstüne dersleri severdi, ağacın üstünde dersi değil.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "çocuğun tarafını tuttu"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "lessons"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Ama Tagore da bir zamanlar sertti, elinde değnek, önünde korkuluk.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Başöğretmen"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "strict"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Öğrencileri yaramazlık yapınca bazen onları cezalandırmak isterdi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "sertti"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "tricks"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Ama kendi çocukluk yaramazlıkları, diye yazdı, sıraya dizilip ona gülümserdi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "cezalandırmak isterdi"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "smiled"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Elinden toprağı alınan çocukları anlattı, çünkü o da onlardan biriydi, pencerenin önünde tek başına.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "kendi çocukluk yaramazlıkları"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "why"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he spoke of robbed children; his words come back once on the opening's page, silent and still.",
+   "turn": "from the words as a judgement on schools, to the words of one who was robbed",
+   "template": "book_quote",
+   "data": {
+    "src": "resource:p01-opening-1916.jpg",
+    "title": "Kişilik",
+    "marked_words": [
+     "toprağını",
+     "dilini"
+    ],
+    "words": "Çocuğa coğrafya öğretmek için toprağını, dil bilgisi öğretmek için dilini elinden alıyoruz.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7.0,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the page once more; now one question to the viewer about what they learned outside of any school.",
+   "turn": "from his school, to the viewer's own life",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:p33-question-1920.jpg",
+    "face": {
+     "x": 0.41,
+     "y": 0.2,
+     "w": 0.29,
+     "h": 0.28
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Dışarıda, hiçbir okulun size öğretemeyeceği neyi öğrendiniz?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
