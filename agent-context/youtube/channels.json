@@ -70,5 +70,26 @@
     "videos_only_here": "works/song-visualizer/music-channel-uploads.json",
     "is_videos_only_here_on": false,
     "advertising_line": "More music on the channel PJ ABSI: https://www.youtube.com/@pjabsi"
+  },
+  "media-vibe-studios-tr": {
+    "title": "MediaVibeStudios Türkçe",
+    "language": "tr",
+    "styles": ["who-is-place", "who-is-place_long_15", "star-trek", "stargate"],
+    "shorts_playlists": {
+      "who-is-place": "Yerler: kısa videolar",
+      "quotation": "Alıntılar: kısa videolar"
+    },
+    "series_playlists": {
+      "star-trek": "Star Trek: kısa videolar",
+      "stargate": "Stargate: kısa videolar"
+    },
+    "end_logo": null,
+    "video_locations": [
+      "Istanbul, Türkiye",
+      "Ankara, Türkiye",
+      "Izmir, Türkiye",
+      "Bursa, Türkiye",
+      "Antalya, Türkiye"
+    ]
   }
 }
