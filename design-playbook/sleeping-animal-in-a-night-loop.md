@@ -26,10 +26,12 @@ Sleep loop is the style, whose steps are in [its own file](../agent-context/styl
 2. **Darken it** to about 80 percent, so a bedroom stays dark.
 3. **Let the sleeper breathe** by a soft swelling of its body, 14 times a minute. Its face stays still.
 4. **Let the stars twinkle:** what is small and brighter than the dark sky round it gets lighter and darker at its own pace.
-5. **Let the clouds drift** as two copies half a turn apart. Each one is unseen in the moment it jumps back.
-6. **Let each lamp glow and fade** at a pace of its own.
-7. **Move the eye** on a small circle, 3 thousandths of the picture wide.
-8. **Encode the minute with one key picture** and join it to itself for five hours without encoding it again.
+5. **Send one thing through the sky:** a star with a faint tail, or a ragged cloud in the sky's own blue. It comes after 6 seconds, needs 48 for its way
+   and fades out before the minute ends. What is brighter than the night sky, such as a moon or a balloon, stands in front of it.
+6. **Let the clouds drift** as two copies half a turn apart. Each one is unseen in the moment it jumps back.
+7. **Let each lamp glow and fade** at a pace of its own.
+8. **Move the eye** on a small circle, 3 thousandths of the picture wide.
+9. **Encode the minute with one key picture** and join it to itself for five hours without encoding it again.
 
 ## Faults it had
 
@@ -38,4 +40,5 @@ Sleep loop is the style, whose steps are in [its own file](../agent-context/styl
 | Blocks at the edge of the moon | the twinkling of the stars took its bright edge for a star | stars twinkle only where the picture round them is dark |
 | A thin dark line across the whole picture | the graphics card read a tiny copy of the picture at the edge of the drifting part | the picture is read at a fixed sharpness, and the check names every picture with a line |
 | The clouds showed double edges | they drifted too far in one turn | a way of 2 hundredths of the picture, three turns a minute |
+| The travelling cloud was a grey patch | an even, round shape in one grey | an edge torn by noise, and the sky's own colour made lighter |
 | The dark sky jumped a little every two seconds | the video had a key picture every two seconds and few bits between them | one key picture a minute, more bits for dark parts |

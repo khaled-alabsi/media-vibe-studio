@@ -11,8 +11,9 @@ it to its last line before the first step.
 ## What the viewer sees and hears
 
 1. **One picture for the whole video:** somebody or something asleep, or a lonely quiet place, in a wide dark night with one low light.
-2. **Slow life in it:** the sleeper breathes, stars twinkle, clouds drift, rain falls, a lamp glows and fades. After one minute the picture is
-   back at its start, and nobody can say where.
+2. **Slow life in it:** the sleeper breathes, stars twinkle, clouds drift, rain falls, a lamp glows and fades. Where a night sky is seen, also through
+   a window, something quiet travels through it: a far flying star or a small cloud. After one minute the picture is back at its start, and nobody
+   can say where.
 3. **A sound that never surprises:** as loud after four hours as after one minute.
 4. **A thumbnail with a sleeper and ZZZ:** a sleeping baby for baby sleep music, a sleeping adult for sleep music for adults.
 
@@ -57,21 +58,26 @@ Every command runs from the folder of Media Vibe Studio: `.venv/bin/python scrip
 ## Picture loop
 
 1. Write the look of the picture into a JSON file. `scripts/song-videos/picture_loop_page.html` says what a look can hold: `breath`, `lights`, `stars`,
-   `flow` (clouds of the picture that drift), `mist`, `water`, `rain`, `motes`, `push` (the eye's own small way), `dark` and `mark`. Places run from 0 to 1.
-   `mark` is the place of the letters MVS: a fifth of the picture away from its edges, never on the sleeper or on a light.
+   `flow` (clouds of the picture that drift), `mist`, `water`, `rain`, `motes`, `push` (the eye's own small way), `travel`, `dark` and `mark`. Places run from
+   0 to 1. `mark` is the place of the letters MVS: a fifth of the picture away from its edges, never on the sleeper or on a light.
 2. Let everything move by whole turns within the minute: 12 to 16 breaths for a sleeper, about 3 turns for a cloud that drifts 2 hundredths of the
    picture. A longer way shows each cloud twice.
-3. Draw four moments and look at them at full size:
-   `node scripts/song-videos/draw_picture_loop.mjs <mvs-sp folder> <looks.json> <name> <out.jpg> --at=0,0.1,0.35,0.6`.
-4. Look for a light in the shape of a box, rain that falls inside a room, an edge seen twice, and a sleeper whose face is pulled along.
+3. Give every picture with a clear night sky a `travel`: one star with a faint tail, or one cloud, that crosses the open sky once in the minute and is
+   out of sight at the loop's start and end. Its `boxes` hold the open sky alone, one box for each pane of a window, never a tree or a curtain. In a sky
+   without stars, such as one full of rain, the rain is the movement.
+4. Draw four moments and look at them at full size:
+   `node scripts/song-videos/draw_picture_loop.mjs <mvs-sp folder> <looks.json> <name> <out.jpg> --at=0,0.3,0.55,0.75`.
+5. Look for a light in the shape of a box, rain that falls inside a room, an edge seen twice, a star or a cloud in front of a thing that is nearer, and
+   a sleeper whose face is pulled along.
 
-**Go on when** the four moments show the same quiet picture and none of these faults.
+**Go on when** the four moments show the same quiet picture and none of these faults, and what travels stands at another place of the sky in the second,
+third and fourth.
 
 ## Sleep video
 
 1. Write the places of the three letters Z into the look (`thumbnail`), rising from the sleeper's mouth, small to large, never over the face.
 2. Make everything with one command: `bash scripts/song-videos/make_sleep_video.sh <looks.json> <name> <sound.wav> <mvs-sp folder>`. It draws the loop, checks
-   every picture of it for a line, a jump and a seam, draws the thumbnail, makes one minute with sound, and joins the five hours.
+   every picture of it for a line, a jump and a seam, refuses a starry sky through which nothing travels, draws the thumbnail, makes one minute with sound, and joins the five hours.
 3. Watch the whole minute with sound, and look at one picture from the first, the third and the last hour of the finished file.
 4. Name in the title the piece, the length, what one hears and its use: "Warm White Noise: 5 Hours of Even, Dark Noise for Baby Sleep". The
    description says what one hears, what the picture shows, and that the sound fades out at the end. For babies it also asks to set the sound low

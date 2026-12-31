@@ -43,6 +43,24 @@ def test_a_loop_that_flows_back_into_its_start_is_right() -> None:
     harness.check(name="a swinging picture that comes back has no fault", is_ok=fault_list == [], detail=str(fault_list))
 
 
+def test_a_starry_sky_in_which_nothing_travels_is_named_defect() -> None:
+    # The defect: a window showed a night sky for hours, and nothing moved in it but the twinkling of its stars.
+    # The fix: a look with stars needs a star or a cloud that crosses the sky once in the loop, and the check names a look without one.
+    stars = {"box": [0, 0, 1, 0.5], "much": 1.0}
+    star = {"kind": "star", "boxes": [[0, 0, 1, 0.5]], "from": [0.9, 0.1], "to": [0.1, 0.2], "size": 0.003}
+    script = _load_script()
+
+    for look, words in (({"stars": stars}, "nothing travels"),
+                        ({"stars": stars, "travel": [{**star, "kind": "bird"}]}, "not 'bird'"),
+                        ({"stars": stars, "travel": [{**star, "boxes": []}]}, "has no boxes"),
+                        ({"stars": stars, "travel": [{**star, "to": [0.85, 0.1]}]}, "hardly moves")):
+        fault_list = script.find_sky_faults(look=look)
+        harness.check(name=f"the look is refused with the words {words!r}", is_ok=len(fault_list) == 1 and words in fault_list[0], detail=str(fault_list))
+    for name, look in (("a sky with a travelling star", {"stars": stars, "travel": [star]}), ("a picture with no stars", {})):
+        fault_list = script.find_sky_faults(look=look)
+        harness.check(name=f"{name} has no fault", is_ok=fault_list == [], detail=str(fault_list))
+
+
 def test_a_dark_line_across_a_picture_is_named_defect() -> None:
     # The defect: the edge of a drifting part drew a dark line one point high across the whole picture, seen only at full size.
     # The fix: the page reads the picture at a fixed sharpness, and this check names each picture with such a line.

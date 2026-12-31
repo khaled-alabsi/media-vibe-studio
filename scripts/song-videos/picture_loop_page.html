@@ -8,7 +8,7 @@ const MOST = 6;             // breathing places, lights and moving boxes a pictu
 const SHADER = `#version 300 es
 precision highp float;
 uniform sampler2D picture, letters; uniform vec2 screen, whole; uniform float share, dark; uniform vec3 push;
-uniform vec4 breathList[${MOST}], lightList[${MOST}], lightTurn[${MOST}], flowBox[${MOST}], flowWay[${MOST}], mistBox[${MOST}], mistLook[${MOST}], waterBox, starBox, rainBox, mote; uniform vec3 mistColour, moteColour; uniform float waterMuch, starMuch, rainMuch;
+uniform vec4 breathList[${MOST}], lightList[${MOST}], lightTurn[${MOST}], flowBox[${MOST}], flowWay[${MOST}], mistBox[${MOST}], mistLook[${MOST}], waterBox, starBox, rainBox, mote, travelBox[${MOST}], travelWay[${MOST}], travelLook[${MOST}], travelColour[${MOST}]; uniform vec3 mistColour, moteColour; uniform float waterMuch, starMuch, rainMuch;
 in vec2 at; out vec4 seen;
 const float TURN = 6.2831853;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -34,6 +34,18 @@ void main() {
   // stars: what is brighter than the dark picture round it sparkles, never the edge of a moon or a lamp
   float starry = inside(starBox, p, 0.04) * starMuch;
   if (starry > 0.0) { float light = dot(colour, vec3(0.33)), round_ = dot(textureLod(picture, p, 6.0).rgb, vec3(0.33)), spark = smoothstep(0.05, 0.20, light - round_) * (1.0 - smoothstep(0.08, 0.15, max(round_, dot(textureLod(picture, p, 7.0).rgb, vec3(0.33))))); vec2 cell = floor(p * vec2(64.0, 36.0)); colour *= 1.0 + starry * spark * 0.75 * sin(share * TURN * floor(6.0 + 14.0 * hash(cell)) + hash(cell + 5.0) * TURN); }
+  // one thing crosses the sky once in the loop, between a tenth and nine tenths of it, so it is out of sight at the seam; what is brighter than the night sky stands in front of it
+  for (int n = 0; n < ${MOST}; n++) {
+    float way = (share - 0.1) / 0.8; if (travelLook[n].x < 0.5 || way <= 0.0 || way >= 1.0) continue;
+    float size = travelLook[n].y, fly = way * way * (3.0 - 2.0 * way) * 0.25 + way * 0.75; vec2 run = travelWay[n].zw - travelWay[n].xy, off = (p - mix(travelWay[n].xy, travelWay[n].zw, fly) + vec2(0.0, travelLook[n].w * sin(way * TURN * 0.5))) * square;
+    float shown = smoothstep(0.0, 0.14, way) * (1.0 - smoothstep(0.86, 1.0, way)) * inside(travelBox[n], p, 0.006) * travelLook[n].z * (1.0 - smoothstep(0.16, 0.30, dot(textureLod(picture, p, sharp + 1.0).rgb, vec3(0.33))));
+    if (travelLook[n].x < 1.5) { vec2 on = normalize(run * square); float behind = -dot(off, on), side = dot(off, vec2(-on.y, on.x)), far = dot(off, off) / (size * size); colour += travelColour[n].rgb * shown * (exp(-far) + 0.22 * exp(-far / 20.0) + 0.30 * smoothstep(0.0, size, behind) * exp(-behind / (size * 22.0)) * exp(-side * side / (size * size * 0.5))); }
+    else {
+      vec2 q = off / size, seed = vec2(40.0 + 7.3 * travelColour[n].w); q += (vec2(cloud(q * 2.3 + seed), cloud(q * 2.3 + seed + 19.0)) - 0.5) * 0.55;
+      float puff = cloud(q * vec2(1.6, 3.4) + seed), fine = cloud(q * vec2(5.0, 9.0) + seed + 5.0), body = exp(-dot(q * vec2(1.0, 3.0), q * vec2(1.0, 3.0)) * 1.3), thick = smoothstep(0.12, 0.85, body * 1.25 + (puff - 0.5) * 0.9 + (fine - 0.5) * 0.35 - 0.12) * smoothstep(0.03, 0.25, body);
+      colour = mix(colour, colour * 0.5 + travelColour[n].rgb * (0.55 + 0.9 * puff - 0.5 * q.y), shown * thick * 0.8);
+    }
+  }
   for (int n = 0; n < ${MOST}; n++) { float much = inside(mistBox[n], p, mistLook[n].w); if (much <= 0.0) continue; vec2 ways = twoWays(mistLook[n].y), q = p * square * mistLook[n].z; float first = firstShare(ways), one = cloud(q + vec2(ways.x * 1.6, 0.1 * ways.x)), two = cloud(q + 31.0 + vec2(ways.y * 1.6, 0.1 * ways.y)); colour = mix(colour, mistColour, much * mistLook[n].x * smoothstep(0.35, 0.75, mix(two, one, first))); }
   for (int n = 0; n < ${MOST}; n++) { vec4 one = lightList[n]; if (one.z <= 0.0) continue; vec2 off = (p - one.xy) * square; float swell = 0.5 + 0.5 * sin(share * TURN * floor(one.w) + float(n) * 1.7); colour += (colour * 0.8 + 0.10) * lightTurn[n].rgb * lightTurn[n].w * exp(-dot(off, off) / (one.z * one.z)) * swell; }
   // thin threads of rain, three rows behind each other, soft as behind glass
@@ -56,7 +68,8 @@ const fill = (list, empty) => Array.from({length: MOST}, (_, number) => list?.[n
 window.loop = {
   // `look`: {push, dark, breath: [[x, y, radius, breaths in the loop]], lights: [[x, y, radius, swells in the loop, red, green, blue, strength]], flow: [{box, way, turns, soft}],
   // mist: [{box, much, turns, size, soft}], mistColour, water: {box, much}, stars: {box, much}, rain: {box, much}, motes: [count, swing, size, strength], moteColour,
-  // mark: [x, y] of the small letters MVS, away from the sleeper and from every light}. Places run from 0 to 1, from the top left
+  // travel: [{kind: "star" or "cloud", boxes: the panes of open sky it is seen in, from: [x, y], to: [x, y], bend: how far its way bows upward, size: a star's own radius (0.002 to 0.004) or half
+  // a cloud's width (0.08 to 0.2), much, colour}], which crosses the sky once in the loop, mark: [x, y] of the small letters MVS, away from the sleeper and from every light}. Places run from 0 to 1, from the top left
   async load(address, look, width, height) {
     view.width = width;
     view.height = height;
@@ -79,7 +92,7 @@ window.loop = {
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.MIRRORED_REPEAT);
-    const set = (name, value) => { const place = gl.getUniformLocation(program, name), list = [value].flat(); gl[`uniform${name.endsWith("List") || ["lightTurn", "flowBox", "flowWay", "mistBox", "mistLook"].includes(name) ? 4 : list.length}fv`](place, list); };
+    const set = (name, value) => { const place = gl.getUniformLocation(program, name), list = [value].flat(); gl[`uniform${name.endsWith("List") || ["lightTurn", "flowBox", "flowWay", "mistBox", "mistLook", "travelBox", "travelWay", "travelLook", "travelColour"].includes(name) ? 4 : list.length}fv`](place, list); };
     // the channel's letters stand still on the screen, in one place for the whole video
     const font = new FontFace("Inter", "url(../../assets/downloaded/fonts/Inter-SemiBold.ttf)"), sheet = Object.assign(document.createElement("canvas"), {width, height}), pen = sheet.getContext("2d"), [markX, markY] = look.mark ?? [0.79, 0.80];
     document.fonts.add(await font.load());
@@ -102,6 +115,12 @@ window.loop = {
     set("mistBox", fill(look.mist?.map(({box}) => box), [0, 0, 0, 0]));
     set("mistLook", fill(look.mist?.map(({much, turns = 2, size = 3, soft = 0.1}) => [much, turns, size, soft]), [0, 0, 0, 0]));
     for (const [name, own] of [["water", look.water], ["star", look.stars], ["rain", look.rain]]) { set(`${name}Box`, own?.box ?? [0, 0, 0, 0]); set(`${name}Much`, own?.much ?? 0); }
+    const paneList = (look.travel ?? []).flatMap(({boxes, ...thing}, number) => boxes.map((box) => ({box, number, ...thing})));
+    if (paneList.length > MOST) throw new Error(`the travelling things have ${paneList.length} boxes, and a picture can hold ${MOST}`);
+    set("travelBox", fill(paneList.map(({box}) => box), [0, 0, 0, 0]));
+    set("travelWay", fill(paneList.map(({from, to}) => [...from, ...to]), [0, 0, 0, 0]));
+    set("travelLook", fill(paneList.map(({kind, size, much = 1, bend = 0}) => [{star: 1, cloud: 2}[kind], size, much, bend]), [0, 0, 0, 0]));
+    set("travelColour", fill(paneList.map(({kind, number, colour = kind === "star" ? [1.0, 0.93, 0.80] : [0.15, 0.20, 0.36]}) => [...colour, number]), [0, 0, 0, 0]));
     set("mistColour", look.mistColour ?? [0.35, 0.45, 0.62]);
     set("mote", look.motes ?? [0, 0, 0, 0]);
     set("moteColour", look.moteColour ?? [1.0, 0.82, 0.5]);
