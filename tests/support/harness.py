@@ -12,6 +12,9 @@ FAILED: list[tuple[str, str]] = []
 
 
 def check(name: str, is_ok: bool, detail: str = "") -> bool:
+    if not isinstance(name, str):
+        # A check whose two parts are swapped passes whatever the code does, since a text counts as true.
+        raise TypeError(f"the first part of a check is its name, here it is {name!r}")
     (PASSED if is_ok else FAILED).append((name, detail))
 
     return bool(is_ok)

@@ -43,8 +43,8 @@ def test_the_second_sound_lies_under_the_first_by_the_asked_decibels() -> None:
     both = script.lay_together(first=first, second=second, second_below=5.0)
 
     distance = _measure_level(first) - _measure_level(both - first)
-    harness.check(len(both) == len(first), "two sounds laid together last as long as the first one")
-    harness.check(abs(distance - 5.0) < 0.1, f"the second sound lies 5 decibels under the first, it lies {distance:.2f}")
+    harness.check(name="two sounds laid together last as long as the first one", is_ok=len(both) == len(first))
+    harness.check(name="the second sound lies 5 decibels under the first", is_ok=abs(distance - 5.0) < 0.1, detail=f"it lies {distance:.2f}")
 
 
 def test_joined_pieces_have_no_gap_and_flow_back_into_the_first() -> None:
@@ -53,11 +53,12 @@ def test_joined_pieces_have_no_gap_and_flow_back_into_the_first() -> None:
 
     joined = script.join_pieces(piece_list=piece_list, over_seconds=1.0)
 
-    harness.check(len(joined) == 3 * 4 * RATE, "each piece gives its length less the second in which it flows into the next one")
+    harness.check(name="each piece gives its length less the second in which it flows into the next one", is_ok=len(joined) == 3 * 4 * RATE)
     turned = np.roll(joined, 2 * RATE, axis=0)          # the seam from the last piece to the first now lies inside
     tenth = RATE // 10
     level_list = [_measure_level(turned[start:start + tenth]) for start in range(0, len(turned), tenth)]
-    harness.check(max(level_list) - min(level_list) < 1.0, f"no tenth of a second is louder or quieter than the others, seams included: {max(level_list) - min(level_list):.2f} dB")
+    distance = max(level_list) - min(level_list)
+    harness.check(name="no tenth of a second is louder or quieter than the others, seams included", is_ok=distance < 1.0, detail=f"{distance:.2f} dB")
 
 
 def test_a_note_after_a_short_pause_is_no_jump_defect() -> None:
@@ -71,8 +72,8 @@ def test_a_note_after_a_short_pause_is_no_jump_defect() -> None:
 
     pause_rise, loud_rise = script.find_largest_rise(sound=song), script.find_largest_rise(sound=loud_song)
 
-    harness.check(pause_rise < 1.0, f"the same loudness after three quiet seconds is no jump, found {pause_rise:.1f} dB")
-    harness.check(abs(loud_rise - 12.0) < 0.5, f"a second four times as loud as those before it is a jump of 12 dB, found {loud_rise:.1f}")
+    harness.check(name="the same loudness after three quiet seconds is no jump", is_ok=pause_rise < 1.0, detail=f"found {pause_rise:.1f} dB")
+    harness.check(name="a second four times as loud as those before it is a jump of 12 dB", is_ok=abs(loud_rise - 12.0) < 0.5, detail=f"found {loud_rise:.1f}")
 
 
 def test_a_slower_song_is_longer_and_deeper() -> None:
@@ -83,8 +84,8 @@ def test_a_slower_song_is_longer_and_deeper() -> None:
     slow = script.read_song(song_path=song_path, speed=0.8)
 
     pitch = float(np.argmax(np.abs(np.fft.rfft(slow[:, 0])))) * RATE / len(slow)
-    harness.check(len(slow) == 5 * RATE, f"four seconds at a speed of 0.8 last five, they last {len(slow) / RATE:.2f}")
-    harness.check(abs(pitch - 320) < 1, f"a tone of 400 goes down to 320, it is {pitch:.0f}")
+    harness.check(name="four seconds at a speed of 0.8 last five", is_ok=len(slow) == 5 * RATE, detail=f"they last {len(slow) / RATE:.2f}")
+    harness.check(name="a tone of 400 goes down to 320", is_ok=abs(pitch - 320) < 1, detail=f"it is {pitch:.0f}")
 
 
 def test_a_song_loses_its_long_silent_end() -> None:
@@ -94,7 +95,7 @@ def test_a_song_loses_its_long_silent_end() -> None:
 
     calm = script.calm_song(song=song)
 
-    harness.check(44 * RATE < len(calm) < 47 * RATE, f"the song ends where its sound ends, after {len(calm) / RATE:.1f} s")
+    harness.check(name="the song ends where its sound ends", is_ok=44 * RATE < len(calm) < 47 * RATE, detail=f"after {len(calm) / RATE:.1f} s")
 
 
 def test_a_piece_too_short_to_flow_into_the_next_is_refused() -> None:
@@ -105,4 +106,4 @@ def test_a_piece_too_short_to_flow_into_the_next_is_refused() -> None:
     except SystemExit as refusal:
         message = str(refusal)
 
-    harness.check("STOPPED" in message, "a piece shorter than three times the overlap is refused")
+    harness.check(name="a piece shorter than three times the overlap is refused", is_ok="STOPPED" in message, detail=message)

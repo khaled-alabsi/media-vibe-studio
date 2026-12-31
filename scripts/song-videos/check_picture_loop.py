@@ -16,7 +16,8 @@ SIZE = (1920, 1080)
 FPS = 30
 STRONGEST_LINE = 2.0                                     # brightness steps of 255 between a line and its neighbours, over the whole width
 LARGEST_JUMP = 2.5                                       # times the usual difference between two pictures
-FRESH_GRAIN = 0.8                                        # what the loop's one key picture differs by, unseen; draw_picture_loop.mjs judges the seam before the encoding
+SQUARE = 8                                               # points to a side; the encoding gives the first picture alone its fine grain, which a square's average leaves out
+LARGEST_SEAM = 0.5                                       # steps of 255 between the squares of the last picture and the first; right loops measured 0.22 to 0.32
 
 
 def measure_line(picture: np.ndarray) -> float:
@@ -28,6 +29,14 @@ def measure_line(picture: np.ndarray) -> float:
         strength_list.append(float(np.max(np.abs(np.median(difference, axis=1)))))
 
     return max(strength_list)
+
+
+def average_squares(picture: np.ndarray) -> np.ndarray:
+    """Give me the picture as small squares, each averaged to one value."""
+
+    rows, columns = picture.shape[0] // SQUARE, picture.shape[1] // SQUARE
+
+    return picture[:rows * SQUARE, :columns * SQUARE].reshape(rows, SQUARE, columns, SQUARE).mean(axis=(1, 3))
 
 
 def find_faults(picture_list: list[np.ndarray] | object) -> list[str]:
@@ -46,13 +55,13 @@ def find_faults(picture_list: list[np.ndarray] | object) -> list[str]:
         before = picture
     if len(step_list) < 2:
         return [*fault_list, "the loop holds no pictures"]
-    step_list.append(float(np.mean(np.abs(first - before))))
     usual = float(np.median(step_list))
     for number, step in enumerate(step_list, start=1):
-        is_seam = number == len(step_list)
-        if step > max(usual * LARGEST_JUMP, FRESH_GRAIN if is_seam else 0.2):
-            place = "from the last picture to the first" if is_seam else f"at second {number / FPS:.2f}"
-            fault_list.append(f"the picture jumps {place}: {step:.2f}, usual {usual:.2f}")
+        if step > max(usual * LARGEST_JUMP, 0.2):
+            fault_list.append(f"the picture jumps at second {number / FPS:.2f}: {step:.2f}, usual {usual:.2f}")
+    seam = float(np.mean(np.abs(average_squares(picture=first) - average_squares(picture=before))))
+    if seam > max(usual * LARGEST_JUMP, LARGEST_SEAM):
+        fault_list.append(f"the picture jumps from the last picture to the first: {seam:.2f}, usual {usual:.2f}")
 
     return fault_list
 

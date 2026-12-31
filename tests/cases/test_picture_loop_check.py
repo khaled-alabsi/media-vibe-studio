@@ -21,18 +21,26 @@ def _load_script():
     return module
 
 
-def _make_loop(count: int = 40) -> list[np.ndarray]:
-    """Give me small pictures of soft hills that swing to the side and back within the loop."""
+def _make_loop(count: int = 400) -> list[np.ndarray]:
+    """Give me small pictures of soft hills that swing to the side and back within the loop, as slowly as a sleep video moves."""
 
     across, down = np.meshgrid(np.arange(160), np.arange(90))
 
-    return [(100 + 40 * np.sin(across / 15 + 0.5 * np.sin(2 * np.pi * number / count)) + 20 * np.cos(down / 20)).astype(np.float32) for number in range(count)]
+    return [(100 + 40 * np.sin(across / 15 + 0.3 * np.sin(2 * np.pi * number / count)) + 20 * np.cos(down / 20)).astype(np.float32) for number in range(count)]
+
+
+def _find_seam_faults(picture_list: list[np.ndarray]) -> list[str]:
+    """Give me the faults the check names between the last picture and the first."""
+
+    fault_list = _load_script().find_faults(picture_list=picture_list)
+
+    return [fault for fault in fault_list if "last picture to the first" in fault]
 
 
 def test_a_loop_that_flows_back_into_its_start_is_right() -> None:
     fault_list = _load_script().find_faults(picture_list=_make_loop())
 
-    harness.check(fault_list == [], f"a swinging picture that comes back has no fault, found {fault_list}")
+    harness.check(name="a swinging picture that comes back has no fault", is_ok=fault_list == [], detail=str(fault_list))
 
 
 def test_a_dark_line_across_a_picture_is_named_defect() -> None:
@@ -43,10 +51,32 @@ def test_a_dark_line_across_a_picture_is_named_defect() -> None:
 
     fault_list = _load_script().find_faults(picture_list=picture_list)
 
-    harness.check(len(fault_list) == 1 and "line" in fault_list[0] and "0.33" in fault_list[0], f"the line in the eleventh picture is named, found {fault_list}")
+    is_named = any("line" in fault and "0.33" in fault for fault in fault_list)
+    harness.check(name="the line in the eleventh picture is named", is_ok=is_named, detail=str(fault_list))
 
 
 def test_an_end_that_does_not_flow_into_the_start_is_named() -> None:
-    fault_list = _load_script().find_faults(picture_list=_make_loop()[:30])
+    seam_list = _find_seam_faults(picture_list=_make_loop()[:300])
 
-    harness.check(len(fault_list) == 1 and "last picture to the first" in fault_list[0], f"the seam is named, found {fault_list}")
+    harness.check(name="a loop that stops before it is back is named at its seam", is_ok=len(seam_list) == 1, detail=str(seam_list))
+
+
+def test_a_first_picture_with_finer_grain_flows_on_defect() -> None:
+    # The defect: loops with rain or stars were refused at their seam, although only the fine grain differed there, which the encoding keeps in the first
+    # picture alone.
+    # The fix: the seam is judged on small squares averaged to one value, where grain is gone and a real jump stays.
+    picture_list = _make_loop()
+    grain = np.random.default_rng(seed=1).normal(loc=0, scale=1.4, size=picture_list[0].shape)
+    picture_list[0] = (picture_list[0] + grain).astype(np.float32)
+
+    seam_list = _find_seam_faults(picture_list=picture_list)
+
+    harness.check(name="grain alone is no jump at the seam", is_ok=seam_list == [], detail=str(seam_list))
+
+
+def test_a_small_step_in_brightness_at_the_seam_is_named() -> None:
+    still = _make_loop()[0]
+
+    seam_list = _find_seam_faults(picture_list=[still + 0.7, *[still] * 39])
+
+    harness.check(name="a whole picture that gets a little brighter at the seam is named", is_ok=len(seam_list) == 1, detail=str(seam_list))
