@@ -75,6 +75,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Dancer in the wood of green lamps](dancer-in-the-wood-of-green-lamps.md) | She dances between the roots of giant trees, and her shadow takes root and becomes a tree of light | The Forest Learned My Name, in work |
 | [Dancer in the orchard of paper moons](dancer-in-the-orchard-of-paper-moons.md) | She dances on a hill whose silver trees carry moons of paper, until all of them fly over the roofs of a town | Orchard of Paper Moons, in work |
 | [Dancer before the frozen waterfall](dancer-before-the-frozen-waterfall.md) | She dances on black ice before a frozen waterfall, while frost grows from her feet and flowers of ice open and glow | Warm Hands, White Winter, in work |
+| [Dancer on the white paper](dancer-on-the-white-paper.md) | She dances in red on a white sheet of paper with ribbons like strokes of a brush, while a river of ink draws mountains, a heron and a garden round her | Ink River, in work |
 | [Dancer in the garden of embers](dancer-in-the-garden-of-embers.md) | She dances slowly on a dark pond, in a night garden whose flowers of clear fire open round her, and filmed close views show the same garden from very near | Slow Fire Garden, a draft of 60 seconds |
 
 #### 3D world

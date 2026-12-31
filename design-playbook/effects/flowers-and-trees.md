@@ -25,6 +25,7 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Winter rose](#winter-rose) | five broad petals round a crown of 46 threads | Warm Hands, White Winter |
 | [Silver thistle](#silver-thistle) | a blue cone of 124 spikes in a collar of barbed leaves | Warm Hands, White Winter |
 | [Witch hazel](#witch-hazel) | bare snowy stems with golden ribbons that unroll at each knot | Warm Hands, White Winter |
+| [Flowers of ink](#flowers-of-ink) | a chrysanthemum of 150 curled petals, a peony of 46 torn sheets, a narcissus and a plum tree, all in black lines on white | Ink River |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -245,6 +246,25 @@ flowers, each with four golden ribbons that lie rolled up like a watch spring an
 
 **Files:** `kit/icebloom-hazel.js`, and the kind `hazel` in `kit/icebloom-plants.js`
 
+## Flowers of ink
+
+Four plants that look drawn with a brush on white paper, and still stand in the room and open. The chrysanthemum has one large head of 150 narrow
+petals and two smaller ones, and the inner petals bend over the middle while the outer ones hang and turn their tips up. The peony is a bowl of 46
+petals in three rings, whose edges are torn. The narcissus carries six petals behind a small cup. The plum tree has black, broken boughs and round
+blossoms on bare wood.
+
+1. **Leave the petal white,** the white of the paper, with a trace of grey at its root.
+2. **Draw a line along its edge** whose thickness changes with a slow noise, as a hand presses more or less:
+
+   ```glsl
+   float edge_ = smoothstep(0.98 - 0.26 * (0.35 + 0.65 * noise2(vec2(u * 3.0 + own_ * 9.0, own_ * 31.0))), 0.99, max(abs(v), smoothstep(0.80, 1.0, u) * 0.99));
+   ```
+
+3. **Give a narrow petal a pointed tip** by moving its points towards the tip, `u = 1.0 - pow(1.0 - u, 1.7)`. With even steps the tips are cut square.
+4. **Taper the trunk to a point at its broken ends.** A blunt end looks like a sawn pipe.
+
+**Files:** `kit/inkpaper-flowers.js` and `kit/inkpaper-plum.js`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -283,4 +303,6 @@ flowers, each with four golden ribbons that lie rolled up like a watch spring an
   have a part each, about seven seconds long, in which nobody dances.
 - [Dancer before the frozen waterfall](../dancer-before-the-frozen-waterfall.md): the snowdrops, the winter roses, the witch hazel and the silver
   thistles have a part each, 7 to 11 seconds long, in which nobody dances.
+- [Dancer on the white paper](../dancer-on-the-white-paper.md): the plum tree, the narcissus, the peonies and the chrysanthemums have a part each, 6
+  to 11 seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.
