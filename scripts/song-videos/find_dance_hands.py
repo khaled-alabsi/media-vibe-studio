@@ -30,6 +30,8 @@ HEAD_LENGTH = 0.15       # share of the dancer's height: pieces of hair so close
 THROAT_REACH = 0.12      # share of the dancer's height: bare skin so close to the lower end of her hair is her throat
 HAIR_GAP = 0.06        # share of the dancer's height: hair on both sides of a face so wide is one head
 HEAD_EDGE, NECK_LENGTH = 0.05, 0.10 # shares of the dancer's height: how far beside and below her hair the bare skin is still her face and neck
+SHORTEST_WAY = 4         # points, half a second: a hand is seen at least so long
+WIDEST_WAY = 0.14        # share of the picture between two points: no hand is faster
 KIT_HEAD = """// Written by media-vibe-studio's scripts/song-videos/find_dance_hands.py: where the dancer's hands are in each filmed dance, for sparks that trail behind them.
 // Eight times a second of a clip where her left and her right hand end, [left x, left y, right x, right y], null for a hand nobody sees,
 // in shares of the clip's frame, x from its left edge and y from its lower edge
@@ -157,6 +159,25 @@ def read_fps(clip_path: Path) -> float:
     return fps
 
 
+def forget_short_ways(track_list: list[list[float | None]]) -> list[list[float | None]]:
+    """Give me the track with every way of a hand taken out that lasts less than half a second: it is a place that was taken for a hand for a moment."""
+
+    clean_list = [list(hands) for hands in track_list]
+    for side in (0, 2):
+        start = 0
+        for number in range(1, len(track_list) + 1):
+            here, last = track_list[number][side:side + 2] if number < len(track_list) else [None, None], track_list[number - 1][side:side + 2]
+            is_same_way = None not in (*here, *last) and np.hypot(here[0] - last[0], here[1] - last[1]) < WIDEST_WAY
+            if is_same_way:
+                continue
+            if number - start < SHORTEST_WAY and number - start < len(track_list):
+                for place in range(start, number):
+                    clean_list[place][side:side + 2] = [None, None]
+            start = number
+
+    return clean_list
+
+
 def follow_hands(folder: Path, clip_id: str) -> list[list[float | None]]:
     """Give me both hands eight times a second of a clip; a frame without a dancer keeps the hands of the one before."""
 
@@ -175,7 +196,7 @@ def follow_hands(folder: Path, clip_id: str) -> list[list[float | None]]:
             raise SystemExit(f"STOPPED: nobody is in {mask_path}")
         track_list.append(hands if hands is not None else track_list[-1])
 
-    return track_list
+    return forget_short_ways(track_list=track_list)
 
 
 def main() -> None:

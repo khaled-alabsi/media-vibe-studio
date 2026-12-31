@@ -134,6 +134,17 @@ def test_one_hand_seen_in_two_pieces_is_not_both_hands_defect():
     harness.check("one hand in two pieces is one hand", hands[2:] == [None, None], str(hands))
 
 
+def test_a_place_that_is_a_hand_for_a_moment_only_is_forgotten_defect():
+    # Defect: her cheek counted as a hand for three points while hair covered the rest of her face, and sparks flew across her face.
+    # Fix: a way of a hand that lasts less than half a second is taken out.
+    hand_way = [[round(0.2 + 0.02 * number, 3), 0.5] for number in range(12)]
+    cheek_way = [[None, None]] * 3 + [[0.5, 0.8]] * 3 + [[0.8, 0.6]] * 6
+    track_list = [left + right for left, right in zip(hand_way, cheek_way)]
+    clean_list = find_dance_hands.forget_short_ways(track_list=track_list)
+    harness.check("the left hand stays", [hands[:2] for hands in clean_list] == hand_way, str(clean_list))
+    harness.check("the cheek is gone", [hands[2:] for hands in clean_list] == [[None, None]] * 6 + [[0.8, 0.6]] * 6, str(clean_list))
+
+
 def test_every_third_frame_gives_hands_and_an_empty_one_keeps_the_last():
     with tempfile.TemporaryDirectory() as folder_name:
         mask_folder = Path(folder_name) / "rise-masks"
