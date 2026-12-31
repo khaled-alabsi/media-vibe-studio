@@ -2,7 +2,9 @@
 
 Usage, from the program folder, in the background: .venv/bin/python -u scripts/song-videos/film_listed_scenes.py [--card 0] [--only <film>]
 It reads internal/works/song-visualizer/scenes-to-film.txt before every scene, so lines can be added, moved or taken out while it runs. A line is
-"<film> <scene>", with a word behind it for a new take ("round-twelve h3-guard again"). What is filmed stands in
+"<film> <scene>", with a word behind it for a new take ("round-twelve h3-guard again"). A line
+"draw <film> <WIDTHxHEIGHT> <picture> <picture> ..." draws pictures of that film's list on the same card between two scenes, into the film's folder
+new/: look at them and put the good ones beside it before the scenes that start from them come. What is filmed stands in
 temp/filming/filmed-scenes.txt, so a new start goes on where the last one ended. A scene whose picture is meant to flash (lightning) holds
 "light_changes": true in its film's list. A scene with a "guide" clip whose light flashes fails at once, before a take. Prints FILMED or FAILED for each line, and LIST ENDED at the end. A failed scene is left out until the
 next start and the list goes on; two failures in a row end it.
@@ -26,7 +28,8 @@ LIST_PATH = WORKS_FOLDER / "scenes-to-film.txt"                          # the s
 FILMED_PATH = PROGRAM_FOLDER / "temp" / "filming" / "filmed-scenes.txt"  # the lines of the list that are filmed
 MAX_TAKES = 3                                                            # a take is about 7 minutes; the steadiest of three is kept
 SEED_STEP = 10000                                                        # moves a new take away from the seeds of all other scenes
-MAX_FAILURES_IN_A_ROW = 2                                                # one failure is the scene's; two in a row mean the PC films nothing
+DRAW_WORD = "draw "                                                      # opens a line that asks for pictures instead of a scene
+MAX_FAILURES_IN_A_ROW = 2                                              # one failure is the scene's; two in a row mean the PC films nothing
 
 
 def _find_next_line(failed_list: list[str],
@@ -36,7 +39,7 @@ def _find_next_line(failed_list: list[str],
     filmed_list = FILMED_PATH.read_text(encoding="utf-8").splitlines() if FILMED_PATH.exists() else []
     line_list = [line.strip() for line in LIST_PATH.read_text(encoding="utf-8").splitlines()]
     if only_film:
-        line_list = [line for line in line_list if line.split()[:1] == [only_film]]
+        line_list = [line for line in line_list if line.removeprefix(DRAW_WORD).split()[:1] == [only_film]]
 
     return next((line for line in line_list if line and line not in filmed_list and line not in failed_list), None)
 
@@ -92,6 +95,35 @@ def film_scene(film: str,
     return True
 
 
+def draw_pictures(film: str,
+                  size: str,
+                  picture_id_list: list[str],
+                  card_number: str) -> bool:
+    """Draw pictures of a film's list on the filming card, into the film's folder `new`, and say whether all of them came back."""
+
+    list_path = WORKS_FOLDER / "sport-style" / f"{film}.json"
+    new_folder = Path(json.loads(list_path.read_text(encoding="utf-8"))["ref_dir"]) / "new"
+    command = ["bash", str(PROGRAM_FOLDER / "scripts" / "song-videos" / "try_picture_models.sh"), str(list_path),
+               "h3-image", card_number, size, str(new_folder), *picture_id_list]
+    finished = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False)
+    last_words = " | ".join(finished.stdout.strip().splitlines()[-2:])
+    print(f"  {last_words}", flush=True)
+
+    return "PICTURES DRAWN" in finished.stdout
+
+
+def _make_line(line: str,
+               card_number: str) -> bool:
+    """Film the scene or draw the pictures that one line of the list asks for, and say whether it worked."""
+
+    if line.startswith(DRAW_WORD):
+        film, size, *picture_id_list = line.removeprefix(DRAW_WORD).split()
+        return draw_pictures(film=film, size=size, picture_id_list=picture_id_list, card_number=card_number)
+    film, scene_id = line.split()[:2]
+
+    return film_scene(film=film, scene_id=scene_id, card_number=card_number)
+
+
 def main() -> None:
     """Film the list until every line of it was tried, or until the PC films nothing any more."""
 
@@ -104,11 +136,10 @@ def main() -> None:
     failed_list = []
     failures_in_a_row = 0
     while failures_in_a_row < MAX_FAILURES_IN_A_ROW and (line := _find_next_line(failed_list=failed_list, only_film=options.only)) is not None:
-        film, scene_id = line.split()[:2]
         print(f"{time.strftime('%H:%M')} starts {line}", flush=True)
-        is_filmed = film_scene(film=film, scene_id=scene_id, card_number=card_number)
-        print(f"{time.strftime('%H:%M')} {'FILMED' if is_filmed else 'FAILED'} {line}", flush=True)
-        if not is_filmed:
+        is_made = _make_line(line=line, card_number=card_number)
+        print(f"{time.strftime('%H:%M')} {'FILMED' if is_made else 'FAILED'} {line}", flush=True)
+        if not is_made:
             failed_list.append(line)
             failures_in_a_row += 1
             continue

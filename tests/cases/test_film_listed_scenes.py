@@ -1,6 +1,7 @@
 """A filmed scene whose light flashes is filmed again, and its steadiest take is kept."""
 
 import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -147,6 +148,32 @@ def test_only_the_named_film_is_filmed():
                                          option_list=("--only", "garden"))
     harness.check("the other film waits", tried_list == ["two", "four"], str(tried_list))
     harness.check("and is not noted as filmed", filmed_list == ["garden two", "garden four"], str(filmed_list))
+
+
+def test_a_draw_line_draws_its_pictures_between_two_scenes():
+    drawn_list = []
+
+    def run_command(command: list[str], **options: object) -> subprocess.CompletedProcess:
+        drawn_list.append(command[1:])
+        return subprocess.CompletedProcess(args=command, returncode=0, stdout="PICTURES DRAWN: bowl stone with h3-image\n", stderr="")
+
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        (folder / "sport-style").mkdir()
+        (folder / "sport-style" / "lake.json").write_text(json.dumps({"ref_dir": f"{folder_name}/lake", "scenes": []}))
+        with mock.patch.object(film_listed_scenes, "WORKS_FOLDER", folder), mock.patch.object(film_listed_scenes.subprocess, "run", run_command):
+            tried_list, filmed_list = _film_list(line_list=["hill one", "draw lake 1344x768 bowl stone", "hill two"], failing_list=[])
+    script = str(film_listed_scenes.PROGRAM_FOLDER / "scripts" / "song-videos" / "try_picture_models.sh")
+    expected = [[script, str(folder / "sport-style" / "lake.json"), "h3-image", "0", "1344x768", f"{folder_name}/lake/new", "bowl", "stone"]]
+    harness.check("the pictures are drawn on the filming card, into the folder for new ones", drawn_list == expected, str(drawn_list))
+    harness.check("no scene is called draw or lake", tried_list == ["one", "two"], str(tried_list))
+    harness.check("the drawn line is not taken again", filmed_list == ["hill one", "draw lake 1344x768 bowl stone", "hill two"], str(filmed_list))
+
+
+def test_only_the_named_film_is_drawn():
+    with mock.patch.object(film_listed_scenes, "draw_pictures", lambda **wish: True, create=True):
+        _, filmed_list = _film_list(line_list=["draw hill 1344x768 a", "draw garden 1344x768 b"], failing_list=[], option_list=("--only", "garden"))
+    harness.check("the other film's pictures wait", filmed_list == ["draw garden 1344x768 b"], str(filmed_list))
 
 
 def test_two_failures_in_a_row_end_the_list():
