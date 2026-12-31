@@ -159,8 +159,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    Move the camera when only the view shall change. The same holds for each of her copies in a ring or a row: turn the camera round them, never
    them round the middle.
 8. Test it: `node scripts/song-videos/check_dancer_places.mjs ~/projects/mvs-sp <effect> <song>` draws the whole song small, wide and tall, and names
-   each part in which a dancer is pushed over the ground with her feet in the picture, each living plant that stands behind her head, and each clip the
-   scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
+   each part in which a dancer is pushed over the ground with her feet in the picture, each part in which the camera looks down on her so steeply that
+   she looks pressed flat, each living plant that stands behind her head, and each clip the scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
 
 **Go on when** the check says `RIGHT`, nobody sees where a move begins again, and her feet stand on the ground in every view.
 
@@ -177,7 +177,10 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 1. Let each one grow for a bar before it opens. It lasts 8 seconds or longer, is large and gentle, and has no flash.
 2. Take one from above, one in which something winds round her, and one in which the whole world changes its light.
-3. After each, go back to her alone.
+3. Look down on dancers at 50 degrees at most. Each of them is a flat, upright picture filmed from the front, and from a steeper view she looks
+   pressed flat. Go farther away and look through a longer lens until the whole flower, ring or wheel is in the picture. To look straight down on
+   the world, let her fade out before the camera is steeper than that.
+4. After each, go back to her alone.
 
 **Go on when** each great moment stands out beside five calm stills at the size of a thumbnail.
 

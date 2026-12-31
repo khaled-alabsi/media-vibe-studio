@@ -71,4 +71,5 @@ choir.
 | --- | --- |
 | Length of one move | 13 to 17 beats, forward and back |
 | Moons that play the pitches | 64, along one row of trees |
+| Camera over the orchard | 50 units away and 44 high, 46 degrees wide; from a steeper view the dancers look pressed flat |
 | Close views | 13 in three minutes, about 3.5 seconds each |

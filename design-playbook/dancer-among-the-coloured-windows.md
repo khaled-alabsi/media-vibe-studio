@@ -95,6 +95,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 | Close views | nine in three minutes, 3.2 to 4 seconds each |
 | Share of panes gone | 6% before the first chorus, 34% before the second verse, 52% before the solo, all of them 4 seconds into it |
 | Haze, for each metre | 0.0022 |
+| Camera over the round window | 23 units away and 16.5 high, 46 degrees wide; from a steeper view the dancers look pressed flat |
 
 ## What to look out for
 
