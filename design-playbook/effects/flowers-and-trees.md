@@ -34,6 +34,10 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Golden poppy](#golden-poppy) | four silk sheets that unroll by day and shut at dusk | Whales Over the Wheat |
 | [Vetch](#vetch) | a vine with curled leaf tips and spikes of small keeled blossoms | Whales Over the Wheat |
 | [Oak](#oak) | a short mighty trunk, crooked boughs, lobed leaves and acorns | Whales Over the Wheat |
+| [Papyrus](#papyrus) | five three-edged stalks, each with a ball of 96 long threads | Two Suns, One River |
+| [Water hyacinth](#water-hyacinth) | a spike of 13 blossoms with a yellow eye, over leaves on swollen floats | Two Suns, One River |
+| [Bird of paradise](#bird-of-paradise) | a long green beak that lets out orange sheets and a blue tongue | Two Suns, One River |
+| [Baobab](#baobab) | a trunk like a jar, boughs like roots, and white blossoms on long cords | Two Suns, One River |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -354,6 +358,40 @@ A short trunk with roots that grip the ground, eleven boughs, and a wide round c
 
 **Files:** `kit/wheatwhales-plants.js` for the three flowers, and `kit/wheatwhales-oak.js`
 
+## Papyrus
+
+Stalks with three edges stand up out of the water. Each carries a closed tuft that opens into a ball of long green threads.
+
+1. **Let each thread hang by its place:** the outer ones fall over, the inner ones stand up.
+2. **Put a brown grain near the end of each thread,** and let it light up with the pitch of the plant.
+3. **Open the stalks one after the other,** the tallest first.
+
+## Water hyacinth
+
+Nine round glossy leaves float on swollen stalks. From their middle comes a spike of lavender blossoms.
+
+1. **Swell each stalk like a small float** a third of the way up.
+2. **Build a blossom from six sheets round a short tube.** The upper one stands up, is the broadest, and has the yellow eye.
+3. **Open the spike from below.**
+
+## Bird of paradise
+
+Leaves like oars stand in one plane as a fan. Between them stalks bend at their end into a long beak.
+
+1. **Shape the beak as a keel** that runs out into a point and is open along its upper edge.
+2. **Let the orange sheets rise out of it one by one,** the first ones farthest back, and lay the blue tongue between them.
+
+## Baobab
+
+A smooth trunk, widest at a third of its height, carries short boughs that look like roots. Great white blossoms hang under the crown.
+
+1. **Draw the trunk in under the crown** like the neck of a jar, and run long straight folds down it. Folds that turn round it look like a rope.
+2. **Hang each blossom on a long cord under its bough.** Its bud splits into five green tongues that roll back, and five crumpled white sheets turn
+   up over them.
+3. **Let a ball of fine threads hang out below** the open sheets.
+
+**Files:** `kit/suncolours-plants.js` for the three flowers, and `kit/suncolours-baobab.js`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -398,4 +436,6 @@ A short trunk with roots that grip the ground, eleven boughs, and a wide round c
   each, about 10 seconds long, in which nobody dances.
 - [Dancer under the whales](../dancer-under-the-whales.md): the cornflowers with the vetch, the oak and the golden poppies have a part each, 9 to 11
   seconds long, in which nobody dances.
+- [Dancers between two suns](../dancers-between-two-suns.md): the papyrus, the water hyacinths, the baobab and the birds of paradise have a part each,
+  5 to 14 seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.
