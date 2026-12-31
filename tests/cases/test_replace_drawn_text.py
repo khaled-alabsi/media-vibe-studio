@@ -160,6 +160,29 @@ def test_patches_stood_where_a_subtitle_always_covers_a_moving_picture_defect():
     harness.check("a still picture comes from its own frames", difference <= 1, f"{difference} colour steps away")
 
 
+def test_torn_strips_of_another_moment_stood_in_a_dark_scene_with_a_moving_camera_defect():
+    # Defect: in a dark scene all colours are close to each other, so the picture of another moment passed as the same one while the camera moved:
+    # torn strips of a table's edge stood where the old subtitle had been.
+    # Fix: a pixel of another frame is taken only where the change around it is even, as a still picture's is; the picture model paints the rest.
+    script = _load_script()
+    noise = np.random.default_rng(seed=5).integers(low=0, high=256, size=(HEIGHT + 200, WIDTH, 3), dtype=np.uint8)
+    scene = cv2.normalize(cv2.GaussianBlur(noise, (0, 0), 3), None, 4, 30, cv2.NORM_MINMAX)
+    moving_list = [scene[3 * step:3 * step + HEIGHT].copy() for step in range(12)]
+    grain = np.random.default_rng(seed=6)
+    still_list = [(scene[:HEIGHT] + grain.integers(low=0, high=3, size=(HEIGHT, WIDTH, 3))).astype(np.uint8) for _ in range(12)]
+    has_word_list = [False] * 3 + [True] * 6 + [False] * 3
+    word_size = scene[WORD][..., 0].size
+
+    moving_painter, still_painter = _FlatPainter(), _FlatPainter()
+    _clean_frames(script=script, picture_list=moving_list, has_word_list=has_word_list, filler=moving_painter)
+    _clean_frames(script=script, picture_list=still_list, has_word_list=has_word_list, filler=still_painter)
+
+    fewest = min(moving_painter.pixel_count_list, default=0)
+    harness.check("each frame with a word is painted", len(moving_painter.pixel_count_list) == 6, str(moving_painter.pixel_count_list))
+    harness.check("the whole word is painted", fewest >= word_size, f"{fewest} of {word_size} pixels")
+    harness.check("a still dark picture with film grain is not painted", still_painter.pixel_count_list == [], str(still_painter.pixel_count_list))
+
+
 def test_thin_lines_of_the_old_letters_stayed_around_the_painted_place_defect():
     # Defect: the see-through outline and shadow of the letters were calculated back, not painted, and the video's compression left thin dark
     # lines in the shape of the old words.

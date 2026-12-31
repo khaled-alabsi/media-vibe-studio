@@ -11,7 +11,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Warm Hands, White Winter | 3:00, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Warm Hands, White Winter | 3:00, 3840 x 2160, and a Short 2160 x 3840 | in work |
 
 ## Inspiration
 
@@ -39,7 +39,10 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 5. **Let light climb inside the fall** only in its thin, clear parts. An even glow turns the ice into brown wood.
 6. **Wind feathers of frost round her,** and keep them clear where they pass in front of her.
 7. **Open one giant flower of frost** on the ice, seen from above, with her in each petal.
-8. **Give each of the four flowers and shrubs a part,** in which nobody dances. How they are built stands in the effect
+8. **Hang the icicles in two long curtains** with short ice between them, and small ones in bunches round each large one. An even row reads as
+   teeth. Sink each root into the arch by its own width, or it sticks out in front like a nail, and let the air behind shine through the ice, or it
+   looks like bone.
+9. **Give each of the four flowers and shrubs a part,** in which nobody dances. How they are built stands in the effect
    [flowers and trees](effects/flowers-and-trees.md).
 
 ## The parts of the song
@@ -76,6 +79,6 @@ From 27 seconds on, three [living plants](effects/living-plants.md) stand in the
 | --- | --- |
 | Slow beat | every second measured beat, 0.81 seconds |
 | Length of one move | 11 to 14 slow beats, forward and back |
-| Icicles that play the pitches | 64, under an arch of ice |
+| Icicles that play the pitches | 64, under an arch of ice, among 266 that stay quiet |
 | Camera over the flower of frost | 23 units away and 16.5 high, 46 degrees wide; from a steeper view the dancers look pressed flat |
 | Close views | 13 in three minutes, about 3.5 seconds each |
