@@ -21,6 +21,10 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Spider lily](#spider-lily) | a wheel of seven flowers with narrow petals and long threads | Orchard of Paper Moons |
 | [Iris](#iris) | three domed petals, three hanging ones and a golden beard | Orchard of Paper Moons |
 | [Magnolia tree](#magnolia-tree) | five bare silver stems with a large cup on the tip of each twig | Orchard of Paper Moons |
+| [Snowdrop](#snowdrop) | three glass petals that part round a cup with golden marks | Warm Hands, White Winter |
+| [Winter rose](#winter-rose) | five broad petals round a crown of 46 threads | Warm Hands, White Winter |
+| [Silver thistle](#silver-thistle) | a blue cone of 124 spikes in a collar of barbed leaves | Warm Hands, White Winter |
+| [Witch hazel](#witch-hazel) | bare snowy stems with golden ribbons that unroll at each knot | Warm Hands, White Winter |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -187,6 +191,60 @@ cup as large as two hands stands on each of its 205 tips. The cups open from the
 
 **Files:** `kit/papermoon-magnolia.js`, and the kind `magnolia` in `kit/papermoon-flowers.js`
 
+## Snowdrop
+
+Five drops hang in a clump, each from a stem that goes up and bends over at its end. Shut, three long petals close to a drop of glass. Open, they
+stand off like wings and show a short cup with a golden mark on each of its three lobes, and a warm light between them.
+
+The axis of a flower points down, with a slow swing, and everything on it is built along that axis:
+
+```glsl
+vec3 axis = normalize(vec3(0.0, -1.0, 0.0) + d * (0.22 + swing));      // d points away from the middle of the clump
+```
+
+**File:** `kit/icebloom-plants.js`, the kind `snowdrop`
+
+## Winter rose
+
+Dark leaves like hands with seven fingers lie over the snow, and three cool white flowers with a breath of violet at the rim look at the camera.
+A ring of small green cups and a crown of 46 golden threads stand in the middle, and fine dots run out from there over the petals.
+
+A broad petal shows corners near its root, where it widens fast. Give that part more points by bending `u` before you use it:
+
+```glsl
+u = 1.0 - pow(1.0 - u, 1.8);
+```
+
+Keep the petals cool. In salmon or cream with red veins they look like flesh.
+
+**File:** `kit/icebloom-plants.js`, the kind `winterrose`
+
+## Silver thistle
+
+A blue cone sits in a collar of eleven long leaves with barbs, silver along the middle and at each tooth. The cone is a ball drawn out upwards, with 124
+small spikes set by the golden angle, and a warm light glows between them. The collar opens like a hand.
+
+The barbs come from the width of the leaf, which grows like the teeth of a saw and only at the edge:
+
+```glsl
+float saw = fract(u * many); return leafWidth(u, 0.30, 0.75) * (0.62 + 1.55 * saw * saw * saw * pow(abs(v), 4.0) * smoothstep(0.04, 0.16, u));
+```
+
+**File:** `kit/icebloom-plants.js`, the kind `thistle`
+
+## Witch hazel
+
+Crooked stems rise from one root and spread like an open fan, bare and with snow on their backs. On the knots of the twigs sit 616 tufts of three
+flowers, each with four golden ribbons that lie rolled up like a watch spring and unroll in the cold, from the foot of the tree to its crown.
+
+1. **Turn the wood at every knot** by a chance amount, and more the thinner it is. The magnolia's twigs all strive upwards, these go where they like.
+2. **Unroll a ribbon by its bend alone.** The arc is the same strip in both states, with a bend of 11 when it is rolled up and about 1 when it is open:
+   `bend = mix(11.0, 0.9 * sin(own * 40.0) + 0.4, sqrt(ripe))`.
+3. **Crinkle it** with a fast small wave, which grows as the ribbon opens.
+4. **Lay snow on each part of the wood that looks up,** and leave enough bare twigs between the tufts, or the tree becomes one golden cloud.
+
+**Files:** `kit/icebloom-hazel.js`, and the kind `hazel` in `kit/icebloom-plants.js`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -212,7 +270,8 @@ cup as large as two hands stands on each of its 205 tips. The cups open from the
 - **A flower on a long stalk looks like a palm tree:** let its arms stand up like a goblet, with only the tips rolled outward.
 - **A stem or a pad stands before the dancer's face:** keep the camera's way free of plants, and look at the picture every second there.
 - **White blossoms burn out:** give them two thirds of their brightness, and make them darker where they sit on the cluster. In a morning scene
-  they need a third.
+  they need a third, and under a white winter sky a little less than half.
+- **Too many large flowers crowd the picture:** 17 plants of the winter rose fill a view in which 30 looked like a hedge.
 
 ## Where it is used
 
@@ -222,4 +281,6 @@ cup as large as two hands stands on each of its 205 tips. The cups open from the
   balls of stars the return of the light.
 - [Dancer in the orchard of paper moons](../dancer-in-the-orchard-of-paper-moons.md): the spider lilies, the magnolia, the irises and the moonflowers
   have a part each, about seven seconds long, in which nobody dances.
+- [Dancer before the frozen waterfall](../dancer-before-the-frozen-waterfall.md): the snowdrops, the winter roses, the witch hazel and the silver
+  thistles have a part each, 7 to 11 seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.

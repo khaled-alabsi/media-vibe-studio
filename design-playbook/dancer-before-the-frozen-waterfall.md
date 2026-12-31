@@ -1,7 +1,8 @@
 # Dancer before the frozen waterfall
 
 A waterfall froze between snowy rocks. A young woman in red wool dances on the black ice of its pool, frost grows in feathers from her
-feet, and flowers of clear ice open round her and glow from their hearts.
+feet, and flowers of clear ice open round her and glow from their hearts. Round the pool grows what flowers in the cold: snowdrops, winter roses,
+silver thistles and a witch hazel.
 
 Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancer is filmed, cut out and
 lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-clip.md).
@@ -38,6 +39,8 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 5. **Let light climb inside the fall** only in its thin, clear parts. An even glow turns the ice into brown wood.
 6. **Wind feathers of frost round her,** and keep them clear where they pass in front of her.
 7. **Open one giant flower of frost** on the ice, seen from above, with her in each petal.
+8. **Give the four living plants a part each,** in which nobody dances. How they are built stands in the effect
+   [flowers and trees](effects/flowers-and-trees.md).
 
 ## The parts of the song
 
@@ -45,11 +48,16 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | --- | --- |
 | 0 to 17 | blue night, falling snow, and she comes over the ice |
 | 17 to 26 | near: she warms her hands with her breath |
-| 26 to 54 | white blue light, the frost grows and the flowers open |
-| 54 to 70 | near, with northern lights |
+| 26 to 33 | white blue light, the frost grows and the flowers of ice open |
+| **33 to 41** | snowdrops part, from near |
+| 41 to 54 | the pool from above |
+| 54 to 62 | near, with northern lights |
+| **62 to 70** | winter roses in the snow |
 | 70 to 78 | dark, one flower alone |
-| **78 to 98** | light climbs inside the fall |
-| **98 to 115** | feathers of frost wind round her |
+| **78 to 86** | light climbs inside the fall |
+| **86 to 98** | the ribbons of the witch hazel unroll |
+| **98 to 106** | feathers of frost wind round her |
+| **106 to 115** | silver thistles open |
 | 115 to 130 | three of her on the ice |
 | 130 to 148 | the long solo |
 | **148 to 161** | the giant flower of frost from above |
