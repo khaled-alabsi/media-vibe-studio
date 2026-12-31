@@ -200,8 +200,11 @@ A seedling becomes a tree beside the dancer, with light running up in the groove
 ## Moonflower on a vine
 
 A vine winds up a crooked old stick, higher than the dancer. Heart-shaped leaves hang from it, and seven buds stand on it in two rows, twisted like
-a shut umbrella. Each one untwists into a round white disc with a pale green star of five rays, a little larger than a head. In the quiet part of the
-song they are the only things that shine.
+a shut umbrella. Each one untwists into a round disc of felt with a pale star of five rays, a golden heart, fine dots in rings and a rim of violet or
+magenta. In the quiet part of the song they are the only things that shine.
+
+Let each flower look another way and give it a size and a stage of its own, and leave more than one in four half shut. White discs of one size that
+all face the camera look like a heap of plastic balls from afar.
 
 The whole flower is one sheet: its first part is the tube, the rest the disc. The twist is a turn round the axis that goes back to nothing as it opens:
 

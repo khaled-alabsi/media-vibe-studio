@@ -136,6 +136,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    bash scripts/song-videos/enlarge_clip.sh <film folder> <scene> 1.5 1
    ```
 
+7. Look at each close view in the tall shape too, where only a third of a wide clip is seen. When its main thing is cut at one side, move the part
+   that is seen with `heart` in the scene's `FILM_LIST`.
+
 **Go on when** a still of the drawn world and the close view beside it have the same colours and the same kind of thing.
 
 ## Loops
