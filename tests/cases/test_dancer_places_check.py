@@ -11,7 +11,7 @@ from support import harness
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "song-videos" / "dancer_places.mjs"
 BUILD_ROW = """
-const {findPushedParts, findHiddenPlants} = await import(FILE);
+const {findFlatParts, findPushedParts, findHiddenPlants} = await import(FILE);
 const lamp = {clip: "lamp", x: 0, z: -11, high: 13};
 const watchFrom = (findEye, more = {}) => findHiddenPlants(Array.from({length: 81}, (_, number) => {
   const t = number / 10, [x, z] = findEye(t);
@@ -65,6 +65,17 @@ def test_a_dancer_who_appears_near_her_first_place_is_right_defect() -> None:
     # Fix: a change of place within one or two pictures is no push, however short its way is.
     part_list = _find_pushed_parts(show="(t) => [stand(t < 2 ? 0 : 2.3)]")
     harness.check("2.3 m from one picture to the next are right", part_list == [], str(part_list))
+
+
+def test_a_dancer_seen_steeply_from_above_is_named_defect() -> None:
+    # Defect: the last chorus looked down on thirteen dancers at 70 degrees, all of them looked pressed flat, and the check said RIGHT.
+    # Fix: each part in which the camera looks down on a dancer at more than 52 degrees is named.
+    part_list = _run_in_node(call="findFlatParts(buildRow((t) => [stand(0, {steep: 20 + 12.5 * t}), stand(5, {steep: 10})]))")
+    value_list = [[part["from"], part["to"], part["steep"]] for part in part_list]
+    harness.check("the steep part is named with its largest angle", value_list == [[2.6, 4, 70]], str(part_list))
+    for name, more in {"a level view": "{steep: 45}", "a dancer out of the picture": "{steep: 70, feet: [0, -1.3, 0.9]}"}.items():
+        right_list = _run_in_node(call=f"findFlatParts(buildRow(() => [stand(0, {more})]))")
+        harness.check(f"{name} is right", right_list == [], str(right_list))
 
 
 def test_a_plant_that_stays_behind_the_dancer_is_named_defect() -> None:

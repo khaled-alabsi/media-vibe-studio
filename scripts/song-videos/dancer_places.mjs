@@ -41,6 +41,24 @@ export function findPushedParts(pictureList) {
   return joinedList;
 }
 
+const STEEPEST = 52;         // degrees the camera may look down on her: she is a flat picture, and at 52 only 62 % of her height is left
+const SHORTEST_FLAT = 0.8;   // seconds
+
+// `pictureList`: as above, each dancer with `steep`, the angle in degrees at which the camera looks down on her. Gives [{from, to, steep}]: the parts in which a dancer
+// looks pressed flat, `steep` the largest angle in it
+export function findFlatParts(pictureList) {
+  const partList = [];
+  let part = null;
+  for (const {t, isCovered, dancers} of pictureList) {
+    const steep = Math.max(0, ...(isCovered ? [] : dancers).filter((dancer) => areFeetSeen(dancer) && dancer.steep > STEEPEST).map((dancer) => dancer.steep));
+    if (!steep) { part = null; continue; }
+    if (!part) partList.push(part = {from: t, to: t, steep});
+    Object.assign(part, {to: t, steep: Math.max(part.steep, steep)});
+  }
+
+  return partList.filter(({from, to}) => to - from >= SHORTEST_FLAT);
+}
+
 const BODY = 0.10;           // of her height: half as wide as she looks from the front, without her arms
 const PLANT = 0.06;          // of the height of a plant's frame: half as wide as the middle of a plant
 const LONGEST_BEHIND = 3;    // seconds: the camera may pass a plant behind her, but none stays there
