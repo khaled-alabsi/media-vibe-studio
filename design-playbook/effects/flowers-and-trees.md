@@ -24,7 +24,7 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Magnolia tree](#magnolia-tree) | five bare silver stems with a large cup on the tip of each twig | Orchard of Paper Moons |
 | [Snowdrop](#snowdrop) | three glass petals that part round a cup with golden marks | Warm Hands, White Winter |
 | [Winter rose](#winter-rose) | five broad petals round a crown of 46 threads | Warm Hands, White Winter |
-| [Silver thistle](#silver-thistle) | a blue cone of 124 spikes in a collar of barbed leaves | Warm Hands, White Winter |
+| [Frost thistle](#frost-thistle) | a blue cone of 124 spikes in a collar of barbed leaves | Warm Hands, White Winter |
 | [Witch hazel](#witch-hazel) | bare snowy stems with golden ribbons that unroll at each knot | Warm Hands, White Winter |
 | [Flowers of ink](#flowers-of-ink) | a chrysanthemum of 150 curled petals, a peony of 46 torn sheets, a narcissus and a plum tree, all in black lines on white | Ink River |
 | [Columbine](#columbine) | a hanging lamp of five cups, each drawn out backwards into a hooked spur | Glass Butterflies |
@@ -273,10 +273,11 @@ Keep the petals cool. In salmon or cream with red veins they look like flesh.
 
 **File:** `kit/icebloom-plants.js`, the kind `winterrose`
 
-## Silver thistle
+## Frost thistle
 
-A blue cone sits in a collar of eleven long leaves with barbs, silver along the middle and at each tooth. The cone is a ball drawn out upwards, with 124
-small spikes set by the golden angle, and a warm light glows between them. The collar opens like a hand.
+A blue cone sits in a collar of eleven long blue and violet leaves with barbs, white with frost along the middle and at each tooth. The cone is a ball
+drawn out upwards, with 124 small spikes set by the golden angle, and a warm light glows between them. The collar opens like a hand. Its leaves shine a
+little in their own blue: lit from outside alone, they turn grey in a warm light.
 
 The barbs come from the width of the leaf, which grows like the teeth of a saw and only at the edge:
 

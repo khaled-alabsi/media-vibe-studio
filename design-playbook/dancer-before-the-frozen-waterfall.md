@@ -2,7 +2,7 @@
 
 A waterfall froze between snowy rocks. A young woman in red wool dances on the black ice of its pool, frost grows in feathers from her
 feet, and flowers of clear ice open round her and glow from their hearts. Round the pool grows what flowers in the cold: snowdrops, winter roses,
-silver thistles and a witch hazel.
+blue frost thistles and a witch hazel.
 
 Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancer is filmed, cut out and
 lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-clip.md).
@@ -60,7 +60,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | **97 to 102** | filmed, at "It opened up like a tiny hand": five blue velvet petals open round an orange heart |
 | **102 to 109** | the ribbons of the witch hazel unroll |
 | **109 to 119** | light climbs inside the fall |
-| **119 to 125** | silver thistles open |
+| **119 to 125** | blue frost thistles open, with a warm light between their spikes |
 | 125 to 132 | three of her on the ice |
 | 132 to 145 | the long solo |
 | **145 to 157** | the giant flower of frost from above |
