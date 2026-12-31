@@ -28,6 +28,7 @@ NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)*")
 SHAPE_PATTERN = re.compile(r"\\p[1-9]")
 SPACING_PATTERN = re.compile(r"\\fsp-?[\d.]+")
 RIGHT_TO_LEFT_LIST = ("arabic",)
+RIGHT_TO_LEFT_FONT = "DejaVu Sans"
 NOT_SPOKEN = "-"
 SENTENCE_END_LIST = (".", "?", "!", ":")
 ASS_FONT_SHARE = 0.86                                   # DejaVu Sans is drawn at this share of the size an .ass file names
@@ -104,9 +105,12 @@ def find_font_size(line_text: str, wanted_size: float) -> float:
 
 
 def make_style_right_to_left(style_line: str) -> str:
-    """Give me a style for a language written from the right: no space between its letters, which must join, and the text's own direction."""
+    """Give me a style for a language written from the right: a font that holds its letters, no space between them, and the text's own direction."""
 
     field_list = style_line.split(",")
+    if field_list[1].strip() != RIGHT_TO_LEFT_FONT:
+        field_list[1] = RIGHT_TO_LEFT_FONT
+        field_list[7] = "-1"    # Bold: a font such as Fira Sans SemiBold carries its weight in its name
     field_list[13] = "0"        # Spacing: any other value tears joined letters apart
     field_list[22] = "-1"       # Encoding: -1 takes the direction from the text, so a full stop stands at the left end
 

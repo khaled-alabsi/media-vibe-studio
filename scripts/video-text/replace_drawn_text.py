@@ -6,13 +6,18 @@ for every pixel how much of the picture the words cover:
   - a pixel they cover whole comes from the nearest frame that shows it, where the picture around it did not change,
   - any other pixel is painted from its neighbours.
 
+When the video's own subtitle file is lost, write one by hand from its frames and put the line "CoverRoom: 5" under its [Script Info]: every pixel
+within 5 pixels and one frame of its words then counts as covered whole, so the words need not fit to the pixel.
+
 Run from the program folder:
   .venv/bin/python scripts/video-text/replace_drawn_text.py <video.mp4> <drawn.ass> <out.mp4> [--new-text <new.ass>] [--sound <sound.wav>]
-      [--from <second>] [--seconds <length>]
+      [--fonts <folder with every font the .ass files name>] [--from <second>] [--seconds <length>]
 """
 import argparse
 import collections
+import re
 import subprocess
+from collections.abc import Iterator
 from pathlib import Path
 
 import cv2
@@ -49,14 +54,22 @@ def read_video_shape(video: Path) -> tuple[int, int, float]:
     return width, height, frame_rate
 
 
-def build_ass_filter(subtitle_file: Path) -> str:
+def build_ass_filter(subtitle_file: Path, font_dir: Path) -> str:
     """Give me the ffmpeg filter that draws a subtitle file."""
 
     for letter in "':,;[]\\":
-        if letter in str(subtitle_file) or letter in str(FONT_DIR):
+        if letter in str(subtitle_file) or letter in str(font_dir):
             raise SystemExit(f"ffmpeg cannot take a path with {letter} in it: {subtitle_file}")
 
-    return f"ass={subtitle_file}:fontsdir={FONT_DIR}"
+    return f"ass={subtitle_file}:fontsdir={font_dir}"
+
+
+def read_cover_room(subtitle_file: Path) -> int:
+    """Give me how many pixels around its words a subtitle file written by hand asks to cover, 0 for a video's own file."""
+
+    found = re.search(pattern=r"^CoverRoom:\s*(\d+)\s*$", string=subtitle_file.read_text(encoding="utf-8-sig"), flags=re.MULTILINE)
+
+    return int(found[1]) if found else 0
 
 
 def open_frame_stream(video: Path,
@@ -105,6 +118,40 @@ def uncover_frame(frame: np.ndarray,
     is_covered = cover_around > COVER_FOR_ALL_OF_IT
 
     return uncovered, is_covered, cover_around
+
+
+def find_words_with_room(words_on_black: np.ndarray,
+                         words_on_white: np.ndarray,
+                         cover_room: int) -> np.ndarray:
+    """Give me every pixel that lies on a word or within the room around it."""
+
+    cover = 255 - (words_on_white.astype(np.int16) - words_on_black).min(axis=2)
+    is_word = (cover > 5).astype(np.uint8)
+    size = 2 * cover_room + 1
+
+    return cv2.dilate(is_word, np.ones((size, size), np.uint8)) > 0
+
+
+def uncover_all_frames(frame_list_stream: Iterator[list[np.ndarray]],
+                       cover_room: int) -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    """Give me every frame uncovered. With a room, the words of the frame before and after count too, since times written by hand miss by a frame."""
+
+    if cover_room == 0:
+        for frame, words_on_black, words_on_white in frame_list_stream:
+            yield uncover_frame(frame=frame, words_on_black=words_on_black, words_on_white=words_on_white)
+        return
+
+    waiting_frame, waiting_words, earlier_words = None, None, None
+    for frame, words_on_black, words_on_white in frame_list_stream:
+        words = find_words_with_room(words_on_black=words_on_black, words_on_white=words_on_white, cover_room=cover_room)
+        if waiting_frame is not None:
+            is_covered = earlier_words | waiting_words | words
+            yield waiting_frame, is_covered, is_covered.astype(np.float32)
+        earlier_words = words if waiting_words is None else waiting_words
+        waiting_frame, waiting_words = frame, words
+    if waiting_frame is not None:
+        is_covered = earlier_words | waiting_words
+        yield waiting_frame, is_covered, is_covered.astype(np.float32)
 
 
 def fill_from_other_frame(picture: np.ndarray,
@@ -275,13 +322,14 @@ def open_writer(out: Path,
                 height: int,
                 frame_rate: float,
                 new_text: Path | None,
+                font_dir: Path,
                 sound: Path,
                 first_second: float) -> subprocess.Popen:
     """Open the encoder that draws the new words on the cleaned frames and adds the sound."""
 
     filter_list = [f"scale=out_color_matrix=bt709:out_range=tv:{EXACT_COLOURS}", "format=yuv420p"]
     if new_text:
-        filter_list = [f"setpts=PTS+{first_second}/TB", build_ass_filter(new_text), "setpts=PTS-STARTPTS", *filter_list]
+        filter_list = [f"setpts=PTS+{first_second}/TB", build_ass_filter(subtitle_file=new_text, font_dir=font_dir), "setpts=PTS-STARTPTS", *filter_list]
     command = [FFMPEG, "-v", "error", "-y",
                "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{width}x{height}", "-r", f"{frame_rate}", "-i", "-",
                "-ss", str(first_second), "-i", str(sound),
@@ -293,17 +341,30 @@ def open_writer(out: Path,
     return subprocess.Popen(command, stdin=subprocess.PIPE)
 
 
+def read_frame_lists(stream_list: list[subprocess.Popen],
+                     width: int,
+                     height: int) -> Iterator[list[np.ndarray]]:
+    """Give me the frames of all streams side by side, until one of them ends."""
+
+    while True:
+        frame_list = [read_frame(stream=stream, width=width, height=height) for stream in stream_list]
+        if any(frame is None for frame in frame_list):
+            return
+        yield frame_list
+
+
 def replace_drawn_text(video: Path,
                        drawn_text: Path,
                        out: Path,
                        new_text: Path | None = None,
+                       font_dir: Path = FONT_DIR,
                        sound: Path | None = None,
                        first_second: float = 0.0,
                        length: float | None = None) -> int:
     """Write the video with its drawn words taken off and the new ones in their place, and give me the count of frames."""
 
     width, height, frame_rate = read_video_shape(video)
-    words = build_ass_filter(drawn_text)
+    words = build_ass_filter(subtitle_file=drawn_text, font_dir=font_dir)
     filter_list = [f"scale={EXACT_COLOURS},format=bgr24",
                    f"format=gbrp,lutrgb=r=0:g=0:b=0,{words}",
                    f"format=gbrp,lutrgb=r=255:g=255:b=255,{words}"]
@@ -318,22 +379,25 @@ def replace_drawn_text(video: Path,
                          height=height,
                          frame_rate=frame_rate,
                          new_text=new_text,
+                         font_dir=font_dir,
                          sound=sound or video,
                          first_second=first_second)
 
     frame_queue: collections.deque = collections.deque()
     known = KnownPicture(width=width, height=height)
     shot_counter = ShotCounter()
+    uncovered_frames = uncover_all_frames(frame_list_stream=read_frame_lists(stream_list=stream_list, width=width, height=height),
+                                          cover_room=read_cover_room(drawn_text))
     frame_count = 0
     has_more = True
     while has_more or frame_queue:
         # 1. Keep the queue full, so a covered pixel can be found in later frames.
         while has_more and len(frame_queue) < FRAMES_AHEAD:
-            frame_list = [read_frame(stream=stream, width=width, height=height) for stream in stream_list]
-            if any(frame is None for frame in frame_list):
+            uncovered = next(uncovered_frames, None)
+            if uncovered is None:
                 has_more = False
             else:
-                picture, is_covered, cover = uncover_frame(*frame_list)
+                picture, is_covered, cover = uncovered
                 shot_number = shot_counter.count_frame(picture=picture, is_covered=is_covered)
                 frame_queue.append((picture, is_covered, cover, shot_number))
         if not frame_queue:
@@ -367,6 +431,7 @@ def main() -> None:
     parser.add_argument("drawn_text", type=Path, help="the .ass file the video's words were drawn from")
     parser.add_argument("out", type=Path)
     parser.add_argument("--new-text", type=Path, help="the .ass file with the words to draw instead")
+    parser.add_argument("--fonts", type=Path, default=FONT_DIR, help="a folder with every font the .ass files name; without it DejaVu Sans is there")
     parser.add_argument("--sound", type=Path, help="the new sound; without it the video keeps its own")
     parser.add_argument("--from", dest="first_second", type=float, default=0.0, help="start at this second, for a short test")
     parser.add_argument("--seconds", type=float, help="stop after this many seconds, for a short test")
@@ -376,6 +441,7 @@ def main() -> None:
                                      drawn_text=arguments.drawn_text,
                                      out=arguments.out,
                                      new_text=arguments.new_text,
+                                     font_dir=arguments.fonts,
                                      sound=arguments.sound,
                                      first_second=arguments.first_second,
                                      length=arguments.seconds)

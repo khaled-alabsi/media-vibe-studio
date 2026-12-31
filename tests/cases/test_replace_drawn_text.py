@@ -2,6 +2,7 @@
 
 import collections
 import importlib.util
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -86,6 +87,37 @@ def test_a_word_that_comes_and_goes_inside_a_shot_is_filled_with_what_stood_ther
                                      has_word_list=has_word_list)
         for number, cleaned in enumerate(cleaned_list):
             harness.check(f"{name}: frame {number} is the picture itself", np.array_equal(cleaned, shot), "it differs")
+
+
+def test_words_written_by_hand_cover_the_room_and_the_frame_around_them():
+    script = _load_script()
+    shot = np.full((HEIGHT, WIDTH, 3), 60, np.uint8)
+    black, white = np.zeros_like(shot), np.full_like(shot, 255)
+    word_on_black, word_on_white = black.copy(), white.copy()
+    word_on_black[WORD] = 240
+    word_on_white[WORD] = 240
+    frame_list = [[shot, black, white]] * 3 + [[shot, word_on_black, word_on_white]] * 2 + [[shot, black, white]] * 3
+
+    uncovered_list = list(script.uncover_all_frames(frame_list_stream=iter(frame_list), cover_room=5))
+    has_cover_list = [bool(is_covered.any()) for _, is_covered, _ in uncovered_list]
+    row_list, column_list = np.where(uncovered_list[3][1])
+    box = (row_list.min(), row_list.max(), column_list.min(), column_list.max())
+
+    harness.check("no frame is lost", len(uncovered_list) == 8, str(len(uncovered_list)))
+    harness.check("one frame before and after counts too", has_cover_list == [False, False, True, True, True, True, False, False], str(has_cover_list))
+    harness.check("5 pixels around the word are covered", box == (45, 66, 35, 124), str(box))
+    harness.check("the picture itself stays as it is", np.array_equal(uncovered_list[3][0], shot), "it was changed")
+
+
+def test_a_video_s_own_subtitle_file_asks_for_no_room():
+    script = _load_script()
+    folder = Path(tempfile.mkdtemp())
+    own_file, hand_file = folder / "own.ass", folder / "hand.ass"
+    own_file.write_text("[Script Info]\nPlayResX: 1080\n\n[Events]\nDialogue: 0,0:00:00.00,0:00:01.00,Speech,,0,0,0,,CoverRoom: 9\n", encoding="utf-8")
+    hand_file.write_text("[Script Info]\nPlayResX: 1080\nCoverRoom: 6\n", encoding="utf-8")
+
+    harness.check("the video's own file covers its words alone", script.read_cover_room(own_file) == 0, str(script.read_cover_room(own_file)))
+    harness.check("the hand-written file asks for 6 pixels", script.read_cover_room(hand_file) == 6, str(script.read_cover_room(hand_file)))
 
 
 def test_a_cut_between_two_dark_shots_begins_a_shot_and_a_moving_camera_does_not():

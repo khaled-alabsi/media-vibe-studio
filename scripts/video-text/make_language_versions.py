@@ -5,6 +5,7 @@ Run it in a work folder that holds english/<video>.mp4, captions/<video>.ass and
 pocket-tts-turkish, opencv, imageio-ffmpeg and matplotlib:
   python tools/make_language_versions.py <step> <language> <video>:<spoken styles> [<video>:<spoken styles> ...]
       [--turkish-model <folder>] [--speech-server https://host/v1]
+A caption file that names another font than DejaVu Sans needs a folder fonts/ beside them with every font the files name, DejaVu Sans too.
 The steps, in order: words (subtitles, sentences and the split of the sound), speak, mix, draw. `all` does the four.
 Results: work/<video>/ holds every part, finished/<video>-<language>.mp4 the video, finished/<video>-<language>.jpg a sheet of it.
 """
@@ -52,8 +53,9 @@ def draw_video(video: str, language: str) -> None:
     out.parent.mkdir(exist_ok=True)
     if not out.exists():
         part = out.with_suffix(".part.mp4")
+        font_argument_list = ["--fonts", "fonts"] if Path("fonts").is_dir() else []
         run_tool("replace_drawn_text.py", f"english/{video}.mp4", f"captions/{video}.ass", part,
-                 "--new-text", folder / f"{language}.ass", "--sound", folder / f"{language}-mix.wav")
+                 "--new-text", folder / f"{language}.ass", "--sound", folder / f"{language}-mix.wav", *font_argument_list)
         part.rename(out)
     subprocess.run([FFMPEG, "-v", "error", "-y", "-ss", "1.5", "-i", str(out), "-vf", "fps=1/4,scale=270:-1,tile=8x4",
                     "-frames:v", "1", str(out.with_suffix(".jpg"))], check=True)
