@@ -1,0 +1,134 @@
+# Flowers and trees
+
+Plants that open slowly with the song, look real when one of them fills the screen, and are made anew for each video.
+
+## Which program makes it
+
+Shaders of our own, run by three.js. No model and no bought 3D object is used. Each kind stands in a file of its own in
+`song_visualizer/kit/` of the repository `mvs-sp`.
+
+## The kinds so far
+
+| Kind | How it is built | Where |
+| --- | --- | --- |
+| [Lamp lily](#lamp-lily) | a cup of 39 pointed petals in five layers, on a round pad | Lanterns Under the Lake |
+| [Feather flower](#feather-flower) | a goblet of 20 feathered arms on a jointed stalk | Lanterns Under the Lake |
+| [Tree of hanging blossoms](#tree-of-hanging-blossoms) | an old trunk whose twigs carry about 1,000 long clusters | Lanterns Under the Lake |
+| Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
+
+Take none of them for a new video. Read how they are made, and build a kind with another shape.
+
+## How a flower is made
+
+1. **Describe a petal as a bent strip.** `u` runs from its root to its tip and `v` from its left to its right edge. An arc that starts with a
+   lean and bends on the way gives its middle line.
+2. **Write two shapes, the bud and the open flower,** and mix between them. In a bud the bend is twice the lean backwards, so that the tips meet.
+3. **Open layer after layer,** the outer petals first. They lie nearly flat in the end, and the inner ones stay a cup.
+4. **Make each petal hollow like a boat,** with a groove along its middle and a small wave, and give each one its own chance number for lean,
+   length and tone.
+5. **Find the direction of its surface by measuring:** work out the place of two points right beside it and take the cross product. The light is
+   then right for any shape.
+6. **Light it from four sides:** the moon or sun, the sky, the light that shines through a thin petal, and the light in its own heart.
+7. **Add what one sees from near:** veins, a green back on the outer petals, stamens, and drops of water that catch the light.
+
+### The code
+
+From `kit/lampwater-lilies.js`, a petal of the lamp lily:
+
+```glsl
+// a place on a bent arc of length one that starts with the lean a: x along the axis, y away from it
+vec2 arc(float a, float k, float u) { k = abs(k) < 0.01 ? 0.01 : k; return vec2(sin(a + k * u) - sin(a), cos(a) - cos(a + k * u)) / k; }
+
+float open = smoothstep(layer * 0.42, layer * 0.42 + 0.58, open_ + (own - 0.5) * 0.12 * open_);
+float lean = mix(0.56 - layer * 0.16, mix(1.38, 0.62, layer) + (own - 0.5) * 0.16, open), bend = mix(-1.02 + layer * 0.26, mix(-0.62, -0.30, layer) + (own - 0.5) * 0.22, open);
+float long_ = mix(1.0, 0.60, layer) * (0.95 + 0.10 * own), across = 0.205 * mix(1.0, 0.72, layer) * mix(0.86, 1.0, open) * 2.05 * pow(u + 0.004, 0.62) * pow(max(1.0 - u, 0.0), 0.60);
+vec3 out_ = vec3(cos(turn), 0.0, sin(turn)), side = vec3(-out_.z, 0.0, out_.x);
+vec2 at = arc(lean, bend, u) * long_; float a = lean + bend * u; vec3 inner = vec3(0.0, sin(a), 0.0) - out_ * cos(a);
+vec3 place = out_ * (at.y + 0.055 * (1.0 - layer * 0.6)) + vec3(0.0, at.x + 0.02 + layer * 0.03, 0.0) + side * v * across;
+place += inner * (v * v * across * mix(0.85, 0.42, open) - 0.018 * exp(-v * v * 26.0) * (1.0 - u));      // hollow like a boat, with a groove along its middle
+```
+
+The direction of the surface, for every kind:
+
+```glsl
+vec3 one = (findPlace(u + up, v) - local) / up, two = (findPlace(u, v + across) - local) / across; normal_ = cross(two, one);
+```
+
+## Lamp lily
+
+A white, pale blue or honey-coloured water lily opens on a dark green pad and holds a small golden light in its heart. The light shines through the
+petals and falls on the pad, whose veins fork towards a red, raised rim. Beads of water stand on it.
+
+A winding stem goes down to the ground, so that a diving camera sees where the lily comes from. Its image in the water is the same flower upside
+down, laid over the water and clearer the flatter one looks.
+
+**File:** `kit/lampwater-lilies.js`
+
+## Feather flower
+
+It grows between the roofs of a drowned town. The stalk is a row of little beads, and a crown of 20 coral or sand-coloured arms unrolls on it like a
+fern. Each arm carries 46 fine barbs on either side, and one looks through between them. A turquoise light runs up the stalk and out to the tips.
+
+The barbs are no shapes of their own. The shader leaves out the parts of the strip that lie between them:
+
+```glsl
+float barbs = 46.0, lean = u * barbs - abs(v) * 2.6, one = abs(fract(lean) - 0.5), fine = fwidth(lean), rib = smoothstep(0.10, 0.05, abs(v));
+float cover = max(rib, smoothstep(thick + fine, thick - fine, one) * step(abs(v), end));
+if (cover < 0.5) discard;
+```
+
+**File:** `kit/lampwater-feathers.js`
+
+## Tree of hanging blossoms
+
+An old tree stands on the ground of the lake and spreads over the water. Its trunk looks like twisted strands, its bark has long plates with cracks
+and moss, and its roots grip the paving far below. White clusters up to three metres long hang from the twigs and swing, the lower part further than
+the upper one.
+
+1. **Grow the wood once, before the video starts:** a trunk, seven boughs, seven branches on each bough and five twigs on each branch. Every one is a
+   line of points that wanders a little, climbs first and then bends under its own weight.
+2. **Write beside each point when it is born,** from 0 at the root to 1 at the last twig. The tree then grows by itself when one number rises.
+3. **Hang a cluster on every twig,** with 44 blossoms each. One blossom is a round banner that folds back over two wings.
+4. **Open them from the top down.** The tip of a cluster stays in bud.
+5. **Put pairs of leaflets between them,** or the tree looks like a white cloud.
+
+```js
+// a bough first climbs, then its own weight bends it down
+if (level === 1) heading.y += 0.13 * (0.62 - share) - 0.045 * Math.max(0, at.y - crown);
+if (level === 2) heading.y += 0.02 - 0.09 * share;
+if (level === 3) heading.y -= 0.07;
+```
+
+**File:** `kit/lampwater-tree.js`
+
+## How they follow the sound
+
+| Sound | What changes |
+| --- | --- |
+| the 64 pitches | each lily, cluster and feather flower has one pitch, opens a little further with it and shines |
+| the slow beat | the light in the heart of a lily swells |
+| the parts of the song | the first lily opens in the first bars, the tree grows before the first verse, the feather flowers open in the dive |
+
+## Values that worked
+
+| Setting | Value | What it does |
+| --- | --- | --- |
+| Seconds a lily takes to open | 6.5 | a shorter time looks like a trick film |
+| Pieces of a petal | 16 along, 8 across | fewer show corners in a close view |
+| Lilies on the lake | 150 pads, about 90 with a flower | they lie in six patches with open water between them |
+| Blossoms on a cluster | 44 | |
+
+## What to look out for
+
+- **A field looks like a pattern:** leave open water or ground between patches, and let a third of the pads carry no flower.
+- **Drops on a pad show up in the mirror image as bubbles:** draw none there.
+- **The bark has patches with hard edges:** count its ridges once for each bough, and not anew from its thickness at every point.
+- **A flower on a long stalk looks like a palm tree:** let its arms stand up like a goblet, with only the tips rolled outward.
+- **A stem or a pad stands before the dancer's face:** keep the camera's way free of plants, and look at the picture every second there.
+- **White blossoms burn out:** give them two thirds of their brightness, and make them darker where they sit on the cluster.
+
+## Where it is used
+
+- [Dancer over the sunken town](../dancer-over-the-sunken-town.md): the lilies open the video and carry a part of the first verse, the feather
+  flowers belong to the dive, and the tree to the flight of the lanterns.
+- [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.

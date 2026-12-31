@@ -57,6 +57,12 @@ The song visualizer of `mvs-sp` reads the song first. It gives each effect the l
 | [Glow, split colours and grain](glow-split-colours-and-grain.md) | Bright things shine into their surroundings, and hard hits pull the colours apart | Shader |
 | [Bars, sparks, stars and beams](bars-sparks-stars-and-beams.md) | Towers of light rise with the sound, sparks fly from each hit, stars pass by | three.js and shaders |
 
+### In the dream dances
+
+| Effect | What the viewer sees | Program |
+| --- | --- | --- |
+| [Flowers and trees](flowers-and-trees.md) | Water lilies with a light in their heart, feather flowers under water and a tree of hanging blossoms open with the song | Shader |
+
 A 3D world also has things of its own, such as a sea or a fire that stands in one design only.
 The page of that design describes them.
 
