@@ -2,8 +2,10 @@
 
 The translations stand in a table (.tsv) whose first row names its columns: `english`, then one column for each language. A row holds the
 English text as the subtitle file has it, its line breaks (\\N) included and without its {tags}, and its translation. A text with a
-number that runs ("18.4 m ABOVE") needs one row with # for each number ("# m ABOVE"). A column `<language>_voice` may hold the form a voice
-speaks (Arabic with its vowel marks); the picture never shows it. Shapes and tags stay as they are.
+number that runs ("18.4 m ABOVE") needs one row with # for each number ("# m ABOVE"). A text that ends two different sentences gets one row
+for each time it comes, in the file's order. A column `<language>_voice` may hold the form a voice
+speaks (Arabic with its vowel marks, a number in words); the picture never shows it. A `-` there marks a sign drawn in a spoken style, which
+no voice speaks. Shapes and tags stay as they are.
 
 Run from the program folder:
   .venv/bin/python scripts/video-text/translate_drawn_text.py <english.ass> <table.tsv> <language column> <out.ass> <sentences.json>
@@ -26,7 +28,8 @@ NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)*")
 SHAPE_PATTERN = re.compile(r"\\p[1-9]")
 SPACING_PATTERN = re.compile(r"\\fsp-?[\d.]+")
 RIGHT_TO_LEFT_LIST = ("arabic",)
-SENTENCE_END_LIST =(".", "?", "!", ":")
+NOT_SPOKEN = "-"
+SENTENCE_END_LIST = (".", "?", "!", ":")
 ASS_FONT_SHARE = 0.86                                   # DejaVu Sans is drawn at this share of the size an .ass file names
 WIDEST_LINE = 1000                                      # in a picture 1080 wide
 
@@ -39,8 +42,8 @@ def read_seconds(ass_time: str) -> float:
     return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
 
 
-def load_translations(table: Path, language: str) -> dict[str, str]:
-    """Give me each English text of the table with its translation."""
+def load_translations(table: Path, language: str) -> dict[str, list[tuple[str, str]]]:
+    """Give me each English text of the table with its translation and its spoken form (empty when it has none), once for each of its rows."""
 
     with table.open(encoding="utf-8", newline="") as lines:
         row_list = list(csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE))
@@ -48,18 +51,9 @@ def load_translations(table: Path, language: str) -> dict[str, str]:
     for row in row_list:
         if not row.get(language):
             raise SystemExit(f"{table}: no {language} text for {row['english']!r}")
-        translation_dict[row["english"]] = row[language]
+        translation_dict.setdefault(row["english"], []).append((row[language], row.get(f"{language}_voice") or ""))
 
     return translation_dict
-
-
-def load_voice_texts(table: Path, language: str) -> dict[str, str]:
-    """Give me each English text whose spoken form the table writes in a column of its own (`arabic_voice`, with its vowel marks)."""
-
-    with table.open(encoding="utf-8", newline="") as lines:
-        row_list = list(csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE))
-
-    return {row["english"]: row[f"{language}_voice"] for row in row_list if row.get(f"{language}_voice")}
 
 
 def write_number(number: str, language: str) -> str:
@@ -72,22 +66,28 @@ def write_number(number: str, language: str) -> str:
 
 
 def find_translation(english: str,
-                     translation_dict: dict[str, str],
-                     language: str) -> str | None:
-    """Give me the translation of a text, by its own row or by the row that holds # for its numbers."""
+                     translation_dict: dict[str, list[tuple[str, str]]],
+                     seen_count_dict: dict[str, int],
+                     language: str) -> tuple[str, str] | None:
+    """Give me the translation and the spoken form of a text, by its own row or by the row that holds # for its numbers.
 
-    if english in translation_dict:
-        return translation_dict[english]
+    A text with several rows takes the next one each time it comes, and stays at the last.
+    """
 
-    number_list = NUMBER_PATTERN.findall(english)
     pattern = NUMBER_PATTERN.sub("#", english)
-    if pattern not in translation_dict:
+    key = english if english in translation_dict else pattern
+    if key not in translation_dict:
         return None
-    translated = translation_dict[pattern]
-    for number in number_list:
-        translated = translated.replace("#", write_number(number=number, language=language), 1)
 
-    return translated
+    seen_count = seen_count_dict.get(key, 0)
+    seen_count_dict[key] = seen_count + 1
+    row_list = translation_dict[key]
+    translated, voice_text = row_list[min(seen_count, len(row_list) - 1)]
+    if key != english:
+        for number in NUMBER_PATTERN.findall(english):
+            translated = translated.replace("#", write_number(number=number, language=language), 1)
+
+    return translated, voice_text
 
 
 def find_font_size(line_text: str, wanted_size: float) -> float:
@@ -141,7 +141,8 @@ def build_sentences(spoken_list: list[dict], end_second: float) -> list[dict]:
         open_sentence["english"].append(spoken["english"].replace("\\N", " "))
         open_sentence["text"].append(spoken["text"].replace("\\N", " "))
         open_sentence["end"] = spoken["end"]
-        if spoken["english"].rstrip('"”’').endswith(SENTENCE_END_LIST):
+        is_end = spoken["english"].rstrip('"”’').endswith(SENTENCE_END_LIST) or spoken["text"].endswith(SENTENCE_END_LIST)
+        if is_end:
             sentence_list.append(open_sentence)
             open_sentence = None
     if open_sentence:
@@ -163,7 +164,7 @@ def translate_subtitles(english_file: Path,
     """Give me the subtitle file in the language, and the sentences to speak."""
 
     translation_dict = load_translations(table=table, language=language)
-    voice_text_dict = load_voice_texts(table=table, language=language)
+    seen_count_dict = {}
     style_size_dict = {}
     line_list = []
     spoken_list = []
@@ -189,19 +190,23 @@ def translate_subtitles(english_file: Path,
 
         # 2. Translate its words.
         english = TAG_PATTERN.sub("", text).strip()
-        translated = find_translation(english=english, translation_dict=translation_dict, language=language)
-        if translated is None:
+        found = find_translation(english=english,
+                                 translation_dict=translation_dict,
+                                 seen_count_dict=seen_count_dict,
+                                 language=language)
+        if found is None:
             if NUMBER_PATTERN.sub("#", english) not in missing_list:
                 missing_list.append(NUMBER_PATTERN.sub("#", english))
             continue
+        translated, voice_text = found
         field_list[TEXT_FIELD] = translate_event_text(text=text,
                                                       translated=translated,
                                                       style_size=style_size_dict[style])
         if language in RIGHT_TO_LEFT_LIST:
             field_list[TEXT_FIELD] = SPACING_PATTERN.sub("", field_list[TEXT_FIELD])
         line_list.append(",".join(field_list))
-        if style in voice_style_list:
-            spoken = voice_text_dict.get(english) or translated
+        if style in voice_style_list and voice_text != NOT_SPOKEN:
+            spoken = voice_text or translated
             spoken_list.append({"start": read_seconds(start),
                                 "end": read_seconds(end),
                                 "english": english,
