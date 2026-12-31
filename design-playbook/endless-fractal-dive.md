@@ -37,6 +37,7 @@ them has. The last column names the scene in `mvs-sp`, `song_visualizer/scenes/<
 | Endless Door | a shaft of folded stone, coloured and eerie, with a mouth in its wall behind which the same shaft waits | `fractal` |
 | Monster in Me | a city that is a body: pierced shells of bone, copper and green stone | `boxbeast` |
 | Seven Tongues | seven strands of bone, each wound of seven again | `sevenrope` |
+| Gravity Is a Rumour | floating towns at night with houses on every side, each house burning its light to its own sound; round towers with 64 windows are the gates into the next night | `townfall` |
 | Crown of Bones | broken shells of smoked bone full of cells and combs | `honeybone` |
 | Hammer of Doom | worlds of stone cut into slabs that jerk aside on the kick | `stonelayers` |
 | No Grave | rings of black rock that split open, with agate and crystals inside | `geodes` |
@@ -184,6 +185,7 @@ from its song: in Nobody Behind the Eyes it is a great eye, one flies through it
 - **Liquid Stairs:** `mvs-sp`, `song_visualizer/scenes/wellstairs.js`, `kit/foldworld-gates.js`
 - **The Room Breathes:** `mvs-sp`, `song_visualizer/scenes/quiltcell.js`, `kit/foldworld-gates.js`
 - **Moon in a Mirror:** `mvs-sp`, `song_visualizer/scenes/moonglass.js`, `kit/foldworld-gates.js`
+- **Gravity Is a Rumour:** `mvs-sp`, `song_visualizer/scenes/townfall.js`, `kit/foldworld-gates.js`
 
 ## Ideas for the next video in it
 
