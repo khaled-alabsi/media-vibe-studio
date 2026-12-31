@@ -126,7 +126,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 1. Choose ten to fourteen for a whole song, and tie each one to the drawn picture before or after it by the same thing in the same place of the
    picture: a drawn bud opens at the right, and the filmed bud opens at the right.
-2. Draw each start picture in the colours of the drawn world at that second: lay a still of the drawn world beside it before you film.
+2. Draw each start picture in the colours of the drawn world at that second: lay a still of the drawn world beside it before you film. Look at
+   her skin in it at full size too: a dark patch that looks like a bruise stays through the whole clip. Lift it to the skin's own colour before
+   you film (`scripts/song-videos/paint_marks_out.py <picture> <left,top,right,bottom in shares of the picture> --skin`).
 3. Film one slow deed in each: a bud opens, her hand touches a leaf and its light runs into her sleeve, a drop falls, she opens her eyes.
 4. Show at least two with her face and two with her hands, in the clothes she dances in.
 
