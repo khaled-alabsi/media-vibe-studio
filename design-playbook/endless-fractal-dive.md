@@ -144,6 +144,31 @@ flight has no cut.
 5. **The world behind has another matter, another form and other colours.** Calm it for some seconds after one has come in, so the eye can look round.
 6. **Change the side, the speed and the size of the thing** from one dive to the next.
 
+`kit/foldworld-visits.js` in `mvs-sp` flies such a video, and `scenes/litwindow.js` is its shortest example: a night of towns, and a world of crystals behind
+the open window of one house.
+
+1. Give each world a look of its own, as the scene of a dive has one. `findTownLook` in `scenes/townfall.js` and `findRockLook` in `scenes/geodes.js` can be used as they are.
+2. Take the seconds from `findVisitTimes(song)`. They lie about 25 seconds apart, on a beat or on the start of a louder part.
+3. Return `buildVisitedDive(parts, lookList, visitList)`, where each entry of `visitList` is `{at, side, thing}` with the side `left`, `right`, `above` or `below`. The kit finds a
+   free place on a body at that side by itself.
+4. Take the thing from `kit/visit-things.js`. A new one needs its shape (`portBody`), its opening (`portHole`) and its surface (`portMatter`). When its world has buildings or
+   other things that stand close together, let the look keep a small open square round it, or the neighbours hide it.
+5. Draw the stills with `--facts` and read `faults`: it names the same side twice in a row, a thing that comes twice, and more than 35 seconds without a dive to a new place.
+6. Look at a still every half second from 9 seconds before each dive to 2 seconds after it.
+
+Ideas for things, each for one dive of a video. Take one that belongs to the world the camera is in:
+
+| In a world of | The next world lies in |
+| --- | --- |
+| Houses and streets | an open window, the mouth of a chimney, a puddle that mirrors another sky, the glass of a street lamp, a clock face without hands, a letter box |
+| Stone and crystal | a hollow stone broken open, one clear crystal among cloudy ones, a crack with light in it, a drop at the end of a dripstone |
+| Living skin | the pupil of an eye, a pore that opens, a blister of clear liquid, the space between two scales |
+| Wood and plants | a knothole, a drop of resin, a seed pod that splits, the throat of a flower no one knows |
+| Water and liquid | a bubble, a whirl, the space under a wave that stands still, a drop in the air |
+| Metal and machines | a keyhole, the eye of a needle, a valve, a gauge whose glass is broken, the bore of a pipe |
+| Cloth and paper | a buttonhole, a burnt hole with glowing edges, a fold that falls open, a torn page |
+| Ice and glass | a bubble frozen in, a melted hole, a cracked mirror, a marble |
+
 ## Gates into other worlds: only for videos that have them
 
 The dives of the lists above with a gate stay as they are. Build no new one: a round gate in the middle, seen again and again, is a pattern one gets tired of. A

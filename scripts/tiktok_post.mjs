@@ -24,7 +24,8 @@ const NEVER_CREDITED_FILE = path.join(TIKTOK_FOLDER, "..", "..", "agent-context"
 const LOGIN_ADDRESS ="https://www.tiktok.com/login";              // where the owner signs in
 const UPLOAD_ADDRESS = "https://www.tiktok.com/tiktokstudio/upload?from=webapp"; // TikTok Studio's upload page
 const LOGIN_WAIT_MS = 10 * 60 * 1000;                              // our choice: ten minutes to sign in
-const UPLOAD_WAIT_MS = 20 * 60 * 1000;                             // our choice: a large film on a slow line
+const PAGE_WAIT_MS = 2 * 60 * 1000;                                // our choice: half a minute was too short while a large film went up beside it
+const UPLOAD_WAIT_MS = 20 * 60 * 1000;                            // our choice: a large film on a slow line
 const POST_WAIT_MS = 2 * 60 * 1000;                                // our choice: TikTok needed seconds
 const REFUSAL_SHOWN_MS = 2000;                                     // our choice: a refusal's line is on the page by then
 const LIST_WAIT_MS = 15 * 1000;                                   // our choice: the list came within seconds
@@ -250,7 +251,7 @@ export async function fillUploadPage(page, { video, caption, cover, hasAiLabel, 
   }
   await refuseCookiesWhenAsked(page);
   const input = page.locator('input[type="file"]').first();
-  const isReady = await input.waitFor({ state: "attached", timeout: 30000 }).then(() => true, () => false);
+  const isReady = await input.waitFor({ state: "attached", timeout: PAGE_WAIT_MS }).then(() => true, () => false);
   if (!isReady) throw new TikTokPostError("TikTok did not open its upload page: run `login` again");
   await input.setInputFiles(video);
   await page.getByText(WORDS.uploaded).first().waitFor({ timeout: UPLOAD_WAIT_MS });
@@ -269,7 +270,8 @@ export async function fillUploadPage(page, { video, caption, cover, hasAiLabel, 
 export async function openFilledUploadPage(context, uploadRequest) {
   for (let attempt = 1; ; attempt += 1) {
     const page = await context.newPage();
-    await page.goto(UPLOAD_ADDRESS);
+    // the page's own text is enough, since the film's field is waited for below: on a slow line its last side files came after a minute, long after the field
+    await page.goto(UPLOAD_ADDRESS, { waitUntil: "domcontentloaded", timeout: PAGE_WAIT_MS });
     try {
       await fillUploadPage(page, uploadRequest);
       return page;
