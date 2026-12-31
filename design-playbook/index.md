@@ -67,6 +67,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 
 | Design | What the viewer sees | First video |
 | --- | --- | --- |
+| [Dancer in the desert after rain](dancer-in-the-desert-after-rain.md) | She dances in white with two ribbons on a thin sheet of rain, and where each drop falls a flower opens until the dunes are violet and gold | Rain Remembers Me, in work |
 | [Dancer in the garden of embers](dancer-in-the-garden-of-embers.md) | She dances slowly on a dark pond, in a night garden whose flowers of clear fire open round her, and filmed close views show the same garden from very near | Slow Fire Garden, a draft of 60 seconds |
 
 #### 3D world
