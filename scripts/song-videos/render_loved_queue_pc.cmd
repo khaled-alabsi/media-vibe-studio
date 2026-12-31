@@ -1,6 +1,7 @@
 @echo off
 rem Draws loved songs' videos on the PC one after the other: render_loved_queue_pc.cmd <queue> <song>:<effect>:<wide or tall> ...
 rem A fourth part, 5060 or 3060, draws the video on that graphics card: <song>:<effect>:tall:5060. Without it Windows picks the card.
+rem A fifth part, 4k, draws it in 4K under the same file name: <song>:<effect>:tall:3060:4k. Without it a video is full HD.
 rem Runs in C:\Users\Khale\song-visualizer\ as a scheduled task; two queues with their own names (wide, tall) may run side by side.
 rem A video that has its .json record in out\ is skipped. The log queue-<queue>.log gets one DONE or FAILED line per video and ends with ALL DONE;
 rem what the drawing prints goes to queue-<queue>-drawing.log. A file named stop-drawing ends the queue after the video in work.
@@ -18,7 +19,7 @@ echo drawing log of queue %QUEUE% > queue-%QUEUE%-drawing.log
 shift
 if "%~1"=="" goto end
 if exist stop-drawing goto stopped
-for /f "tokens=1-4 delims=:" %%A in ("%~1") do call :draw %%A %%B %%C %%D
+for /f "tokens=1-5 delims=:" %%A in ("%~1") do call :draw %%A %%B %%C %%D %%E
 goto next
 
 :draw
@@ -26,6 +27,8 @@ set NAME=%1-%2
 set SIZE=1920x1080
 if "%3"=="tall" set NAME=%1-%2-tall
 if "%3"=="tall" set SIZE=1080x1920
+if "%5"=="4k" set SIZE=3840x2160
+if "%3%5"=="tall4k" set SIZE=2160x3840
 rem only the 8K renderer can name a card; it draws every size
 set RENDERER=render_visualizer.mjs
 set CARD_CHOICE=
