@@ -49,6 +49,8 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 10. **Let the camera ride along** for the horse, the roses and the name. The thing it looks at then stands still in the picture, and the meadow passes
     behind it.
 11. **Take all lamps away for the breath** and hang one lantern beside the white horse. Its light alone shows the horse turning its head.
+12. **Change the colour of the night from part to part:** blue for the white horse, violet while the roof opens, sea green for the solo, rose for the
+    three dancers. The orange cloth and the lamps stay the same and shine against each of them.
 
 ### The code
 

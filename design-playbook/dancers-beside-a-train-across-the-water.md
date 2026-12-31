@@ -1,7 +1,7 @@
 # Dancers beside a train across the water
 
 A train of open wooden wagons with a garden on every roof rolls over rails that lie a hand's breadth under a calm sea. A man in a dark waistcoat and
-a woman in a long tangerine dress dance ankle deep before it, from a silver noon through a night with a moon into the next morning, when the train
+a woman in a long tangerine dress dance ankle deep before it, from a rose morning through a night with a moon into the next morning, when the train
 leaves the water and climbs into the sky.
 
 Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancers are filmed, cut out and
@@ -43,7 +43,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 5. **Plant the roofs with the same trick.** Every flower holds the number of its wagon, and is carried along after it has been bent by the wind.
 6. **Hang 64 round lamps along each side,** one for each pitch of the song. They are the notes one sees.
 7. **Let the wheels part the water:** short waves run away beside the train, white foam stands at the wheels, and at night small lights wake there.
-8. **Change the hour with the song:** silver noon, amber evening, violet dusk with a moon, blue night, rose morning.
+8. **Change the hour with the song:** rose morning, amber evening, violet dusk with a moon, blue night, golden morning.
 9. **Put the train somewhere else between two parts.** It is out of sight at every cut, so that each part shows the piece of it that suits.
 10. **Stop everything once.** In the breath the train stands, all lamps go out but one, and that one swings.
 11. **End with the way that leaves the water.** The rails rise in a soft bend and go on straight, and the wagons follow them into the morning.
@@ -99,7 +99,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 | Height of a roof garden | 13 units |
 | Speed of the train behind a dance | 3 units a second, and 9 when it arrives |
 | Distance of the rails behind the dancers | 21 units |
-| Haze at noon | half as thick as in the evening |
+| Haze in the first morning | half as thick as in the evening |
 
 ## What to look out for
 

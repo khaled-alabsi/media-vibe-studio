@@ -43,7 +43,9 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 7. **Hang the rope from saddle to saddle** and share the 64 bells evenly over all bows. Each bell has one pitch of the song.
 8. **Let the caravan walk along the crest of the dune before the sinking sun.** Keep the dunes behind it lower, or the camels lose their sky.
 9. **Lift its way off the crest at the last chorus.** The camels turn with the slope of the way, and the river of stars grows brighter behind them.
-10. **Take the bodies away in the morning** and leave the stars and lines, which fade into the blue.
+10. **Give the long night a colour for each part:** violet when both dance first, jade for the aloes, black for the breath, rose for the second chorus,
+    sapphire for the two solos. Under one sky, a hundred seconds of night look like one picture.
+11. **Take the bodies away in the morning** and leave the stars and lines, which fade into the blue.
 
 ### The code
 
