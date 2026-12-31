@@ -42,6 +42,7 @@ them has. The last column names the scene in `mvs-sp`, `song_visualizer/scenes/<
 | No Grave | rings of black rock that split open, with agate and crystals inside | `geodes` |
 | Nine Skies Down | floors of rock with another sky under each, and pipes of stone round every hole | `cloudfalls` |
 | Queen of Ruin | a spiral of broken porcelain mended with gold | `goldcracks` |
+| Liquid Stairs | a well of black wet stone, wound with stairs whose lips burn to the sound and over which water pours or freezes; whirls of water are the gates into the next well | `wellstairs` |
 | Shadow Born | a pale world of cracked plaster with shadows that nothing throws | `whiteshade` |
 | Cold Fire | a wood of snow crystals over a frozen lake, with fire inside the ice | `icefern` |
 | Wolves of War | hewn bodies of old ice with embers deep inside | `frostfangs` |
@@ -178,6 +179,7 @@ from its song: in Nobody Behind the Eyes it is a great eye, one flies through it
 - **Nobody Behind the Eyes:** `mvs-sp`, `song_visualizer/scenes/hollowgaze.js`, `kit/foldworld-gates.js`
 - **Spiral Machine:** `mvs-sp`, `song_visualizer/scenes/screwsteel.js`, `kit/foldworld-gates.js`
 - **Black Honey:** `mvs-sp`, `song_visualizer/scenes/darkamber.js`, `kit/foldworld-gates.js`
+- **Liquid Stairs:** `mvs-sp`, `song_visualizer/scenes/wellstairs.js`, `kit/foldworld-gates.js`
 
 ## Ideas for the next video in it
 
