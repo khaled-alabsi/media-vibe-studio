@@ -28,6 +28,8 @@ COVER_THAT_LEAVES_A_TRACE = 0.03                                  # from here on
 COVER_OF_A_WHOLE_WORD = 0.9                                       # a word whose darkest part covers less than this is fading in or out
 LONGEST_FADE = 14                                                 # frames
 NEW_SHOT_CHANGE = 12.0                                           # mean colour change from one frame to the next that says another shot begins
+SMALL_NEW_SHOT_CHANGE = 4.0                                       # in a dark video this much says it too, when it is a jump against the frame before
+JUMP_AGAINST_LAST_CHANGE = 4.0                                    # so many times the change before it is a jump
 FRAMES_AHEAD = 60                                                # how far a covered pixel is looked for in later frames
 LARGEST_CHANGE_AROUND = 7.0                                       # mean colour difference around a pixel up to which another frame may fill it
 AROUND_SIZE = 41                                                  # the pixels around it that are compared, in width and height
@@ -134,10 +136,37 @@ def find_text_box(is_covered: np.ndarray) -> tuple[slice, slice]:
     return rows, columns
 
 
+class ShotCounter:
+    """The number of the shot each frame belongs to, counted from the jumps between the frames."""
+
+    def __init__(self) -> None:
+        self.shot_number = 0
+        self.last_small = None
+        self.last_is_shown = None
+        self.last_change = 0.0
+
+    def count_frame(self, picture: np.ndarray, is_covered: np.ndarray) -> int:
+        """Give me the number of the shot this frame belongs to, judged by what no word covers, so a word that appears is no cut."""
+
+        small = cv2.resize(picture, (64, 64), interpolation=cv2.INTER_AREA).astype(np.float32)
+        is_shown = cv2.resize(is_covered.astype(np.float32), (64, 64), interpolation=cv2.INTER_AREA) == 0
+        if self.last_small is not None and (is_shown & self.last_is_shown).any():
+            change = float(np.abs(small - self.last_small)[is_shown & self.last_is_shown].mean())
+            is_jump = change > SMALL_NEW_SHOT_CHANGE and change > JUMP_AGAINST_LAST_CHANGE * self.last_change
+            if change > NEW_SHOT_CHANGE or is_jump:
+                self.shot_number += 1
+            self.last_change = change
+        self.last_small = small
+        self.last_is_shown = is_shown
+
+        return self.shot_number
+
+
 class KnownPicture:
     """The newest colour of each pixel that no word touched, and beside it the least covered one since then, calculated back.
 
     A colour calculated back from under a half faded word still carries a trace of it, so it is used only where no untouched one is found.
+    Both hold one shot only: a dark shot looks enough like the next dark one that its pixels would be taken for the picture behind the words.
     """
 
     def __init__(self, width: int, height: int) -> None:
@@ -146,7 +175,16 @@ class KnownPicture:
         self.guess = np.zeros((height, width, 3), np.uint8)
         self.guess_cover = np.ones((height, width), np.float32)
         self.frames_since_covered = np.full((height, width), LONGEST_FADE, np.uint8)
-        self.last_small = None
+        self.shot_number = 0
+
+    def start_shot(self, shot_number: int) -> None:
+        """Forget what the last shot showed when another one begins."""
+
+        if shot_number != self.shot_number:
+            self.is_known[:] = False
+            self.guess_cover[:] = 1
+            self.frames_since_covered[:] = LONGEST_FADE
+            self.shot_number = shot_number
 
     def remember_frame(self,
                        picture: np.ndarray,
@@ -156,10 +194,6 @@ class KnownPicture:
 
         self.frames_since_covered = np.minimum(self.frames_since_covered + 1, LONGEST_FADE).astype(np.uint8)
         self.frames_since_covered[is_covered] = 0
-        small = cv2.resize(picture, (64, 64), interpolation=cv2.INTER_AREA).astype(np.float32)
-        if self.last_small is not None and np.abs(small - self.last_small).mean() > NEW_SHOT_CHANGE:
-            self.guess_cover[:] = 1                         # another shot: what was behind the words in the last one says nothing here
-        self.last_small = small
 
         is_untouched = cover < COVER_THAT_LEAVES_A_TRACE
         self.picture[is_untouched] = picture[is_untouched]
@@ -174,13 +208,15 @@ class KnownPicture:
 def find_fading_pixels(frame_queue: collections.deque, frames_since_covered: np.ndarray) -> np.ndarray:
     """Give me the pixels of the queue's first frame that lie under a word on its way in or out."""
 
-    _, is_covered, cover = frame_queue[0]
+    _, is_covered, cover, shot_number = frame_queue[0]
     is_half_covered = (cover > COVER_THAT_LEAVES_A_TRACE) & ~is_covered
     if not is_half_covered.any():
         return is_half_covered
 
     is_covered_soon = frames_since_covered < LONGEST_FADE
     for step in range(1, min(LONGEST_FADE, len(frame_queue)), 2):
+        if frame_queue[step][3] != shot_number:
+            break
         is_covered_soon = is_covered_soon | frame_queue[step][1]
     most_cover_near = cv2.dilate(cover, np.ones((AROUND_SIZE, AROUND_SIZE), np.uint8))
 
@@ -190,7 +226,7 @@ def find_fading_pixels(frame_queue: collections.deque, frames_since_covered: np.
 def clean_frame(frame_queue: collections.deque, known: KnownPicture) -> np.ndarray:
     """Give me the queue's first frame with nothing of the words left on it."""
 
-    picture, is_covered, _ = frame_queue[0]
+    picture, is_covered, _, shot_number = frame_queue[0]
     is_fading = find_fading_pixels(frame_queue=frame_queue, frames_since_covered=known.frames_since_covered)
     is_unsure = is_covered | is_fading
     if not is_unsure.any():
@@ -202,16 +238,16 @@ def clean_frame(frame_queue: collections.deque, known: KnownPicture) -> np.ndarr
     is_part_covered = is_unsure[box]
     is_missing = is_part_covered.copy()
 
-    # 2. Take the covered pixels from the last frame that showed them, then from the next ones.
+    # 2. Take the covered pixels from the last frame that showed them, then from the next ones of the same shot.
     fill_from_other_frame(picture=part,
                           is_missing=is_missing,
                           is_covered=is_part_covered,
                           other_picture=known.picture[box],
                           is_other_known=known.is_known[box])
     for step in range(4, len(frame_queue), 4):
-        if not is_missing.any():
+        later_picture, _, later_cover, later_shot_number = frame_queue[step]
+        if not is_missing.any() or later_shot_number != shot_number:
             break
-        later_picture, _, later_cover = frame_queue[step]
         fill_from_other_frame(picture=part,
                               is_missing=is_missing,
                               is_covered=is_part_covered,
@@ -227,7 +263,7 @@ def clean_frame(frame_queue: collections.deque, known: KnownPicture) -> np.ndarr
                               other_picture=known.guess[box],
                               is_other_known=known.guess_cover[box] < COVER_FOR_ALL_OF_IT)
     if is_missing.any():
-        part = cv2.inpaint(part, is_missing.astype(np.uint8), 5, cv2.INPAINT_TELEA)
+        part = cv2.inpaint(part, is_missing.astype(np.uint8), 5, cv2.INPAINT_NS)   # INPAINT_TELEA makes an even area up to 3 steps brighter
     cleaned = picture.copy()
     cleaned[box] = part
 
@@ -287,6 +323,7 @@ def replace_drawn_text(video: Path,
 
     frame_queue: collections.deque = collections.deque()
     known = KnownPicture(width=width, height=height)
+    shot_counter = ShotCounter()
     frame_count = 0
     has_more = True
     while has_more or frame_queue:
@@ -296,17 +333,20 @@ def replace_drawn_text(video: Path,
             if any(frame is None for frame in frame_list):
                 has_more = False
             else:
-                frame_queue.append(uncover_frame(*frame_list))
+                picture, is_covered, cover = uncover_frame(*frame_list)
+                shot_number = shot_counter.count_frame(picture=picture, is_covered=is_covered)
+                frame_queue.append((picture, is_covered, cover, shot_number))
         if not frame_queue:
             break
 
         # 2. Clean the first frame and write it.
+        known.start_shot(shot_number=frame_queue[0][3])
         cleaned = clean_frame(frame_queue=frame_queue, known=known)
         writer.stdin.write(cleaned.tobytes())
         frame_count += 1
 
         # 3. Remember what this frame shows by itself.
-        picture, is_covered, cover = frame_queue.popleft()
+        picture, is_covered, cover, _ = frame_queue.popleft()
         known.remember_frame(picture=picture, is_covered=is_covered, cover=cover)
 
     writer.stdin.close()
