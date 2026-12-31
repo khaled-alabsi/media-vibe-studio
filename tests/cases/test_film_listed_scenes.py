@@ -110,6 +110,32 @@ def test_a_dance_after_a_steady_guide_clip_is_filmed():
     harness.check("one take is made", result == (True, 1), str(result))
 
 
+def _make_songs_line(printed: str) -> tuple[bool, list[str]]:
+    """Take a songs line whose song maker prints the given text; give back whether it worked, and the command that ran."""
+
+    command_list = []
+
+    def run(command: list[str], **_options) -> subprocess.CompletedProcess:
+        command_list.extend(command)
+        return subprocess.CompletedProcess(args=command, returncode=0, stdout=printed)
+
+    with mock.patch.object(subprocess, "run", run):
+        is_made = film_listed_scenes._make_line(line="songs ten-slow.txt | Psychedelic Rock | Echo Garden", card_number="0")
+
+    return is_made, command_list
+
+
+def test_a_songs_line_has_the_songs_of_a_list_made_between_two_scenes():
+    is_made, command_list = _make_songs_line(printed="ink-river sent 09:20\nSONGS MADE 09:21, the card holds 0 MiB\n")
+    harness.check("the song maker gets the list, the genre and the album", command_list[2:] == ["ten-slow.txt", "Psychedelic Rock", "Echo Garden"], str(command_list))
+    harness.check("the line worked", is_made)
+
+
+def test_a_songs_line_whose_song_maker_stops_or_misses_a_song_failed():
+    harness.check("stopped", not _make_songs_line(printed="STOPPED: change what the REPEATS lines name\n")[0])
+    harness.check("one song missing", not _make_songs_line(printed="FAILED: ink-river EXIT 9\nSONGS MADE 09:21\n")[0])
+
+
 def _film_list(line_list: list[str],
                failing_list: list[str],
                option_list: tuple[str, ...] = ()) -> tuple[list[str], list[str]]:

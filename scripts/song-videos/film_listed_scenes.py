@@ -4,7 +4,8 @@ Usage, from the program folder, in the background: .venv/bin/python -u scripts/s
 It reads internal/works/song-visualizer/scenes-to-film.txt before every scene, so lines can be added, moved or taken out while it runs. A line is
 "<film> <scene>", with a word behind it for a new take ("round-twelve h3-guard again"). A line
 "draw <film> <WIDTHxHEIGHT> <picture> <picture> ..." draws pictures of that film's list on the same card between two scenes, into the film's folder
-new/: look at them and put the good ones beside it before the scenes that start from them come. What is filmed stands in
+new/: look at them and put the good ones beside it before the scenes that start from them come. A line
+"songs <list file> | <genre> | <album>" has the songs of that list made on the same card, saved and sent to the owner. What is filmed stands in
 temp/filming/filmed-scenes.txt, so a new start goes on where the last one ended. A scene whose picture is meant to flash (lightning) holds
 "light_changes": true in its film's list. A scene with a "guide" clip whose light flashes fails at once, before a take. Prints FILMED or FAILED for each line, and LIST ENDED at the end. A failed scene is left out until the
 next start and the list goes on; two failures in a row end it.
@@ -29,7 +30,9 @@ FILMED_PATH = PROGRAM_FOLDER / "temp" / "filming" / "filmed-scenes.txt"  # the l
 MAX_TAKES = 3                                                            # a take is about 7 minutes; the steadiest of three is kept
 SEED_STEP = 10000                                                        # moves a new take away from the seeds of all other scenes
 DRAW_WORD = "draw "                                                      # opens a line that asks for pictures instead of a scene
-MAX_FAILURES_IN_A_ROW = 2                                              # one failure is the scene's; two in a row mean the PC films nothing
+SONGS_WORD = "songs "                                                     # opens a line that asks for the songs of a list
+SONG_FAULT_LIST = ["FAILED:", "NOT TECHNO:", "NOT SAVED:"]                # what the song maker prints of a song that is missing at the end
+MAX_FAILURES_IN_A_ROW = 2                                             # one failure is the scene's; two in a row mean the PC films nothing
 
 
 def _find_next_line(failed_list: list[str],
@@ -112,13 +115,29 @@ def draw_pictures(film: str,
     return "PICTURES DRAWN" in finished.stdout
 
 
+def make_songs(list_name: str,
+               genre: str,
+               album: str) -> bool:
+    """Have the songs of a list made on the RTX 5060 Ti, saved and sent, and say whether every one of them was made."""
+
+    command = ["bash", str(WORKS_FOLDER.parent / "song-drafts-pop" / "make_and_send_songs.sh"), list_name, genre, album]
+    finished = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False)
+    for printed_line in finished.stdout.strip().splitlines():
+        print(f"  {printed_line}", flush=True)
+
+    return "SONGS MADE" in finished.stdout and not any(word in finished.stdout for word in SONG_FAULT_LIST)
+
+
 def _make_line(line: str,
                card_number: str) -> bool:
-    """Film the scene or draw the pictures that one line of the list asks for, and say whether it worked."""
+    """Film the scene, draw the pictures or make the songs that one line of the list asks for, and say whether it worked."""
 
     if line.startswith(DRAW_WORD):
         film, size, *picture_id_list = line.removeprefix(DRAW_WORD).split()
         return draw_pictures(film=film, size=size, picture_id_list=picture_id_list, card_number=card_number)
+    if line.startswith(SONGS_WORD):
+        list_name, genre, album = [part.strip() for part in line.removeprefix(SONGS_WORD).split("|")]
+        return make_songs(list_name=list_name, genre=genre, album=album)
     film, scene_id = line.split()[:2]
 
     return film_scene(film=film, scene_id=scene_id, card_number=card_number)
