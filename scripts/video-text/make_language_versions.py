@@ -8,6 +8,8 @@ pocket-tts-turkish, opencv, imageio-ffmpeg and matplotlib:
 A caption file that names another font than DejaVu Sans needs a folder fonts/ beside them with every font the files name, DejaVu Sans too.
 With the picture model at models/big-lama.pt (see picture_filler.py) the words are taken off cleanly where the camera moves too.
 The steps, in order: words (subtitles, sentences and the split of the sound), speak, mix, draw. `all` does the four.
+The first language drawn keeps the picture without words in work/<video>/clean.mkv, and the next one only has its words drawn on it. Delete that file when
+the old words left a trace, or when captions/<video>.ass or replace_drawn_text.py changed.
 Results: work/<video>/ holds every part, finished/<video>-<language>.mp4 the video, finished/<video>-<language>.jpg a sheet of it.
 """
 import argparse
@@ -58,7 +60,8 @@ def draw_video(video: str, language: str) -> None:
         font_argument_list = ["--fonts", "fonts"] if Path("fonts").is_dir() else []
         filler_argument_list = ["--fill-model", FILL_MODEL, "--fill-shrink", "2"] if FILL_MODEL.is_file() else []
         run_tool("replace_drawn_text.py", f"english/{video}.mp4", f"captions/{video}.ass", part,
-                 "--new-text", folder / f"{language}.ass", "--sound", folder / f"{language}-mix.wav", *font_argument_list, *filler_argument_list)
+                 "--new-text", folder / f"{language}.ass", "--sound", folder / f"{language}-mix.wav", *font_argument_list, *filler_argument_list,
+                 "--clean-copy", folder / "clean.mkv")
         part.rename(out)
     subprocess.run([FFMPEG, "-v", "error", "-y", "-ss", "1.5", "-i", str(out), "-vf", "fps=1/4,scale=270:-1,tile=8x4",
                     "-frames:v", "1", str(out.with_suffix(".jpg"))], check=True)
