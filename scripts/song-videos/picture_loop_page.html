@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>picture loop</title><style>html, body { margin: 0; background: #000; } canvas { display: block; }</style></head>
+<body><canvas id="view"></canvas>
+<script>
+// Lays slow life over one still picture (draw_picture_loop.mjs opens this page). Every movement is made of whole turns within the loop, so its last moment flows into its first.
+const MOST = 6;             // breathing places, lights and moving boxes a picture can have
+const SHADER = `#version 300 es
+precision highp float;
+uniform sampler2D picture; uniform vec2 screen, whole; uniform float share, dark; uniform vec3 push;
+uniform vec4 breathList[${MOST}], lightList[${MOST}], lightTurn[${MOST}], flowBox[${MOST}], flowWay[${MOST}], mistBox[${MOST}], mistLook[${MOST}], waterBox, starBox, rainBox, mote; uniform vec3 mistColour, moteColour; uniform float waterMuch, starMuch, rainMuch;
+in vec2 at; out vec4 seen;
+const float TURN = 6.2831853;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float cloud(vec2 p) { return noise(p) * 0.55 + noise(p * 2.1 + 3.7) * 0.28 + noise(p * 4.4 + 9.1) * 0.17; }
+// 1 inside the box (left, top, right, bottom), soft at its edges
+float inside(vec4 box, vec2 p, float soft) { vec2 low = smoothstep(box.xy - soft, box.xy + soft, p), high = 1.0 - smoothstep(box.zw - soft, box.zw + soft, p); return low.x * low.y * high.x * high.y * step(0.001, box.z - box.x); }
+// a movement that never ends in a loop: two copies half a loop apart, each one unseen while it jumps back
+vec2 twoWays(float turns) { float one = fract(share * turns), two = fract(share * turns + 0.5); return vec2(one, two) - 0.5; }
+float firstShare(vec2 ways) { return 1.0 - abs(ways.x) * 2.0; }
+void main() {
+  // the picture fills the screen, and the eye comes a little nearer and goes back
+  float own = whole.x / whole.y, wide = screen.x / screen.y; vec2 p = at - 0.5; p *= own > wide ? vec2(wide / own, 1.0) : vec2(1.0, own / wide);
+  p = p / (1.0 + push.z * (1.5 + sin(share * TURN))) + push.xy * vec2(sin(share * TURN), cos(share * TURN)) + 0.5;
+  vec2 square = vec2(own, 1.0);
+  for (int n = 0; n < ${MOST}; n++) { vec4 one = breathList[n]; if (one.z <= 0.0) continue; vec2 off = (p - one.xy) * square; float swell = 0.5 - 0.5 * cos(share * TURN * floor(abs(one.w)) + float(n)); p -= (p - one.xy) * exp(-dot(off, off) / (one.z * one.z)) * 0.030 * swell; }
+  float wet = inside(waterBox, p, 0.03) * waterMuch;
+  if (wet > 0.0) { vec2 ways = twoWays(6.0), q = p * vec2(26.0, 90.0); float one = noise(q + vec2(ways.x * 5.0, ways.x * 9.0)), two = noise(q + 17.0 + vec2(ways.y * 5.0, ways.y * 9.0)); p += vec2(1.0, 0.35) * (mix(two, one, firstShare(ways)) - 0.5) * 0.010 * wet * smoothstep(waterBox.y, waterBox.y + 0.25, p.y); }
+  vec3 colour = texture(picture, p).rgb;
+  // clouds of the picture itself drift
+  for (int n = 0; n < ${MOST}; n++) { float much = inside(flowBox[n], p, flowWay[n].w); if (much <= 0.0) continue; vec2 ways = twoWays(flowWay[n].z); float first = firstShare(ways); vec2 way = flowWay[n].xy * much; colour = texture(picture, p + way * ways.x).rgb * first + texture(picture, p + way * ways.y).rgb * (1.0 - first); }
+  // stars: what is brighter than the picture round it sparkles
+  float starry = inside(starBox, p, 0.04) * starMuch;
+  if (starry > 0.0) { float light = dot(colour, vec3(0.33)), round_ = dot(textureLod(picture, p, 6.0).rgb, vec3(0.33)), spark = smoothstep(0.05, 0.20, light - round_); vec2 cell = floor(p * vec2(64.0, 36.0)); colour *= 1.0 + starry * spark * 0.75 * sin(share * TURN * floor(6.0 + 14.0 * hash(cell)) + hash(cell + 5.0) * TURN); }
+  for (int n = 0; n < ${MOST}; n++) { float much = inside(mistBox[n], p, mistLook[n].w); if (much <= 0.0) continue; vec2 ways = twoWays(mistLook[n].y), q = p * square * mistLook[n].z; float first = firstShare(ways), one = cloud(q + vec2(ways.x * 1.6, 0.1 * ways.x)), two = cloud(q + 31.0 + vec2(ways.y * 1.6, 0.1 * ways.y)); colour = mix(colour, mistColour, much * mistLook[n].x * smoothstep(0.35, 0.75, mix(two, one, first))); }
+  for (int n = 0; n < ${MOST}; n++) { vec4 one = lightList[n]; if (one.z <= 0.0) continue; vec2 off = (p - one.xy) * square; float swell = 0.5 + 0.5 * sin(share * TURN * floor(one.w) + float(n) * 1.7); colour += (colour * 0.8 + 0.10) * lightTurn[n].rgb * lightTurn[n].w * exp(-dot(off, off) / (one.z * one.z)) * swell; }
+  // thin threads of rain, three rows behind each other, soft as behind glass
+  float rainy = inside(rainBox, p, 0.02) * rainMuch;
+  if (rainy > 0.0) for (int row = 0; row < 3; row++) {
+    float size = 60.0 + 45.0 * float(row); vec2 q = p * square; q.x += q.y * 0.05; float line = floor(q.x * size), own_ = hash(vec2(line, float(row))), fall = fract(q.y * (0.9 + 0.3 * own_) * 1.0 - share * floor(34.0 + 16.0 * own_ - 7.0 * float(row)) + own_ * 7.0);
+    colour += vec3(0.55, 0.68, 0.85) * rainy * 0.10 * step(0.45, own_) * smoothstep(0.5, 0.0, abs(fract(q.x * size) - 0.5)) * smoothstep(0.0, 0.10, fall) * smoothstep(0.22, 0.10, fall) / (1.0 + float(row) * 0.5);
+  }
+  if (mote.x > 0.0) for (float n = 0.0; n < mote.x; n += 1.0) {
+    vec2 base = vec2(hash(vec2(n, 1.0)), hash(vec2(n, 2.0))), swing = vec2(sin(share * TURN * floor(1.0 + 3.0 * hash(vec2(n, 3.0))) + n), cos(share * TURN * floor(1.0 + 3.0 * hash(vec2(n, 4.0))) + n * 2.0)) * mote.y, off = (p - base - swing) * square;
+    colour += moteColour * mote.w * exp(-dot(off, off) / (mote.z * mote.z * (0.4 + hash(vec2(n, 5.0))))) * (0.5 + 0.5 * sin(share * TURN * floor(3.0 + 5.0 * hash(vec2(n, 6.0))) + n * 3.0));
+  }
+  vec2 edge = at - 0.5; colour *= dark * (1.0 - 0.55 * dot(edge, edge) * 2.0); colour += (hash(gl_FragCoord.xy + floor(share * 1800.0)) - 0.5) / 255.0;          // no steps in the dark sky
+  seen = vec4(max(colour, 0.0), 1.0);
+}`;
+const view = document.getElementById("view"), gl = view.getContext("webgl2", {preserveDrawingBuffer: true, antialias: false});
+let places = {};
+const fill = (list, empty) => Array.from({length: MOST}, (_, number) => list?.[number] ?? empty).flat();
+window.loop = {
+  // `look`: {push, dark, breath: [[x, y, radius, breaths in the loop]], lights: [[x, y, radius, swells in the loop, red, green, blue, strength]], flow: [{box, way, turns, soft}],
+  // mist: [{box, much, turns, size, soft}], mistColour, water: {box, much}, stars: {box, much}, rain: {box, much}, motes: [count, swing, size, strength], moteColour}. Places run from 0 to 1, from the top left
+  async load(address, look, width, height) {
+    view.width = width;
+    view.height = height;
+    const program = gl.createProgram();
+    for (const [type, text] of [[gl.VERTEX_SHADER, "#version 300 es\nout vec2 at; void main() { vec2 p = vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.0; at = vec2(p.x, 1.0 - p.y); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }"], [gl.FRAGMENT_SHADER, SHADER]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, text);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    const image = new Image();
+    image.src = address;
+    await image.decode();
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.MIRRORED_REPEAT);
+    const set = (name, value) => { const place = gl.getUniformLocation(program, name), list = [value].flat(); gl[`uniform${name.endsWith("List") || ["lightTurn", "flowBox", "flowWay", "mistBox", "mistLook"].includes(name) ? 4 : list.length}fv`](place, list); };
+    set("screen", [width, height]);
+    set("whole", [image.width, image.height]);
+    set("push", look.push ?? [0.004, 0.003, 0.015]);
+    set("dark", look.dark ?? 0.85);
+    set("breathList", fill(look.breath, [0, 0, 0, 0]));
+    set("lightList", fill(look.lights?.map((one) => one.slice(0, 4)), [0, 0, 0, 0]));
+    set("lightTurn", fill(look.lights?.map((one) => one.slice(4, 8)), [0, 0, 0, 0]));
+    set("flowBox", fill(look.flow?.map(({box}) => box), [0, 0, 0, 0]));
+    set("flowWay", fill(look.flow?.map(({way, turns = 2, soft = 0.08}) => [...way, turns, soft]), [0, 0, 0, 0]));
+    set("mistBox", fill(look.mist?.map(({box}) => box), [0, 0, 0, 0]));
+    set("mistLook", fill(look.mist?.map(({much, turns = 2, size = 3, soft = 0.1}) => [much, turns, size, soft]), [0, 0, 0, 0]));
+    for (const [name, own] of [["water", look.water], ["star", look.stars], ["rain", look.rain]]) { set(`${name}Box`, own?.box ?? [0, 0, 0, 0]); set(`${name}Much`, own?.much ?? 0); }
+    set("mistColour", look.mistColour ?? [0.35, 0.45, 0.62]);
+    set("mote", look.motes ?? [0, 0, 0, 0]);
+    set("moteColour", look.moteColour ?? [1.0, 0.82, 0.5]);
+    places.share = gl.getUniformLocation(program, "share");
+    gl.viewport(0, 0, width, height);
+  },
+  // `share`: how far the loop has come, 0 to 1
+  draw(share) { gl.uniform1f(places.share, share); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish(); return view.toDataURL("image/jpeg", 0.97).slice(23); },
+};
+</script></body></html>

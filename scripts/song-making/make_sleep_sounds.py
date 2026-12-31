@@ -11,8 +11,8 @@ Usage, from the program folder:
       Calms a song for sleep: takes the sharp heights off, holds back every loud moment, and fades it in and out.
   .venv/bin/python scripts/song-making/make_sleep_sounds.py mix <song.wav> <noise> <out.wav> [--noise-below 6]
       Lays a noise under a calmed song, so many decibels quieter than the song.
-Every output has the same low loudness, and the last line says it with the largest rise from one second to the next: a rise of
-more than 6 decibels wakes a child, and such a piece is made again.
+Every output has the same low loudness, and the last line says it with the largest rise of a second above the loudest of the ten
+seconds before it: a rise of more than 6 decibels wakes a child, and such a piece is made again.
 """
 
 import argparse
@@ -26,7 +26,9 @@ from scipy import signal
 RATE = 48000
 TARGET_LOUDNESS = -24.0                                  # LUFS: about half as loud as a song on YouTube
 FADE_SECONDS = 6.0
-LARGEST_RISE = 6.0                                       # decibels from one second to the next
+LARGEST_RISE = 6.0                                       # decibels above the loudest of the seconds just before
+KNOWN_SECONDS = 10                                       # how long the ear stays used to a loudness
+QUIETEST_END = 15.0                                      # decibels under a song's usual loudness: an end quieter than that is cut off
 HEART_BEATS_PER_MINUTE = 60
 
 
@@ -213,7 +215,11 @@ def calm_song(song: np.ndarray) -> np.ndarray:
     gain_array = np.where(loud_array > usual, (usual / loud_array) ** 0.67, 1.0)
     soft = soft * gain_array[:, None]
 
-    # 3. Silence, sound, silence
+    # 3. Many songs end on a long rest of almost nothing, which would be a hole between two pieces of a long video
+    heard_array = np.flatnonzero(loud_array > usual * 10 ** (-QUIETEST_END / 20))
+    soft = soft[:heard_array[-1] + 1]
+
+    # 4. Silence, sound, silence
     return fade_ends(sound=soft)
 
 
@@ -238,12 +244,14 @@ def measure_loudness(sound_path: Path) -> float:
 
 
 def find_largest_rise(sound: np.ndarray) -> float:
-    """The largest rise in decibels from one second to the next, leaving out the fades."""
+    """How many decibels a second lies above the loudest of the seconds just before it, at most, leaving out the fades."""
 
     first, last = int(FADE_SECONDS + 1), int(len(sound) / RATE - FADE_SECONDS - 1)
     loud_list = [10 * np.log10(np.mean(sound[second * RATE:(second + 1) * RATE] ** 2) + 1e-7) for second in range(first, last)]
+    # A note after a short pause wakes nobody: the ear still knows the notes before the pause
+    rise_list = [loud - max(loud_list[max(0, number - KNOWN_SECONDS):number]) for number, loud in enumerate(loud_list) if number]
 
-    return float(np.max(np.diff(loud_list)))
+    return float(max(rise_list))
 
 
 def save_sound(sound: np.ndarray,
