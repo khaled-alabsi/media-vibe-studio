@@ -17,6 +17,8 @@ Every video of this concept:
   video". Every reviewer refuses, as `major`, a clip made wholly or mostly of video model shots.
 - Puts every model's output in the clip only after its licence is read and allows publishing it.
 
+The style `sleep-loop` is the one exception to the first and the third of these: it calms its song for sleep, and its picture follows no beat.
+
 Styles:
 
 | Style | What the viewer sees | Take it for |
@@ -25,13 +27,14 @@ Styles:
 | `fractal-dive` | one flight without a cut into a world that opens inside itself again and again | techno, psychedelic techno |
 | `dancing-music` | one dancer whose moves are looped on the beat, on a stage of light and effects | techno and other music one dances to |
 | `dream-dance` | one dancer who moves slowly through a world that grows, with a few filmed close views of the same world | slow, dreaming songs such as psychedelic rock and soul |
+| `sleep-loop` | one dark picture that breathes and drifts for hours, over a sound that never surprises | sleep music, white noise and mixes of both, for babies or adults |
 | `3d-world` | a world built for one song, with one main figure and great moments | every other song |
 | `avatar-singer` | an avatar sings through scenes of effects that hide her: fire, thunder, breaking glass, her face floating among stars | a song whose singer shall be seen |
 | `techno` | animated scenes, with short video model scenes of the singer listening, dancing and banging her head, the avatar used little | a techno song with few words whose singer shall be seen |
 | `video-model-clip` | how to make the short video model scenes the avatar styles cut in, with the singer's pictures as the model's reference | never a whole clip on its own |
 | `avatar-design-video-mix` | the avatar, animated design and video model shots in one clip | to be done |
 
-Choose the style first. When the request does not ask for a singer on the screen, take one of the first five by the kind of music.
+Choose the style first. When the request does not ask for a singer on the screen, take one of the first six by the kind of music.
 When it asks for a dancer, take `dream-dance` for a slow song and `dancing-music` for every other one.
 Let techno songs take turns, so that both come equally often: one gets a `fractal-dive`, the next one `dancing-music` with a fractal dive inside
 the dance.

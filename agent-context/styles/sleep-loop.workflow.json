@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {"replace": "enumerate", "with": "make-calm-sound"},
+    {"replace": "script", "with": "draw-sleep-pictures"},
+    {"replace": "narrate", "with": "build-picture-loop"},
+    {"replace": "direct", "with": "make-sleep-video"},
+    {"remove": "work"},
+    {"remove": "finalize"}
+  ]
+}

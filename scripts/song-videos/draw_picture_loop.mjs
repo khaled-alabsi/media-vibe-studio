@@ -33,9 +33,10 @@ if (out.endsWith(".jpg")) {
   for (const share of shareList) await sheet.add(await draw(share));
   await sheet.end();
 } else {
-  // a dark, calm picture needs few bits; a key picture every two seconds lets a player jump anywhere in hours of it
-  const film = run(["-r", String(fps), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-maxrate", "2500k", "-bufsize", "5000k", "-pix_fmt", "yuv420p", "-g", String(fps * 2), "-keyint_min", String(fps * 2), "-sc_threshold", "0", "-bf", "2", "-r", String(fps), out]);
+  // A key picture every two seconds at few bits made the dark sky pump: the slow drift stood still and jumped at each one. So: one key picture at the start of
+  // the loop, more bits, and most of them for the dark parts (aq-mode 3)
   const count = Math.round(seconds * fps);
+  const film = run(["-r", String(fps), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-aq-mode", "3", "-maxrate", "8000k", "-bufsize", "16000k", "-pix_fmt", "yuv420p", "-g", String(count), "-keyint_min", String(count), "-sc_threshold", "0", "-bf", "2", "-r", String(fps), out]);
   for (let number = 0; number < count; number += 1) { await film.add(await draw(number / count)); if (number % 300 === 0) console.log(`${number} of ${count}`); }
   await film.end();
   const measure = (one, two) => page.evaluate(async ([first, second]) => {
@@ -43,7 +44,9 @@ if (out.endsWith(".jpg")) {
     const a = await read(first), b = await read(second);
     return a.reduce((sum, value, place) => sum + Math.abs(value - b[place]), 0) / a.length;
   }, [one, two]);
-  console.log(`last to first picture: ${(await measure((count - 1) / count, 0)).toFixed(3)}, usual: ${(await measure(0.4, 0.4 + 1 / count)).toFixed(3)}`);
+  const seam = await measure((count - 1) / count, 0), usual = Math.max(await measure(0.1, 0.1 + 1 / count), await measure(0.4, 0.4 + 1 / count), await measure(0.7, 0.7 + 1 / count));
+  console.log(`last to first picture: ${seam.toFixed(3)}, usual: ${usual.toFixed(3)}`);
+  if (seam > usual * 2) { console.error("STOPPED: the end does not flow into the start, some movement makes no whole turns"); process.exit(1); }
 }
 await browser.close();
 console.log(`LOOP DRAWN ${out}`);

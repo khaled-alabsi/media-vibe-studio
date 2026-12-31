@@ -46,7 +46,7 @@ void main() {
     vec2 base = vec2(hash(vec2(n, 1.0)), hash(vec2(n, 2.0))), swing = vec2(sin(share * TURN * floor(1.0 + 3.0 * hash(vec2(n, 3.0))) + n), cos(share * TURN * floor(1.0 + 3.0 * hash(vec2(n, 4.0))) + n * 2.0)) * mote.y, off = (p - base - swing) * square;
     colour += moteColour * mote.w * exp(-dot(off, off) / (mote.z * mote.z * (0.4 + hash(vec2(n, 5.0))))) * (0.5 + 0.5 * sin(share * TURN * floor(3.0 + 5.0 * hash(vec2(n, 6.0))) + n * 3.0));
   }
-  vec2 edge = at - 0.5; colour *= dark * (1.0 - 0.55 * dot(edge, edge) * 2.0); colour += (hash(gl_FragCoord.xy + floor(share * 1800.0)) - 0.5) / 255.0;          // no steps in the dark sky
+  vec2 edge = at - 0.5; colour *= dark * (1.0 - 0.55 * dot(edge, edge) * 2.0); colour += (hash(gl_FragCoord.xy) - 0.5) / 255.0;          // no steps in the dark sky; the same grain in every picture, since a moving one eats the video's bits
   seen = vec4(max(colour, 0.0), 1.0);
 }`;
 const view = document.getElementById("view"), gl = view.getContext("webgl2", {preserveDrawingBuffer: true, antialias: false});

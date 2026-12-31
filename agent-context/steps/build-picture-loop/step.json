@@ -1,0 +1,9 @@
+{
+  "short": "the picture brought to life in a loop of one minute with no seam",
+  "does": "Gives the picture slow life (breath, stars, clouds, water, rain, lamps) that comes back to its start after exactly one minute.",
+  "runner": "tools",
+  "tools": ["read-file", "write-file"],
+  "reads": ["sleep-pictures"],
+  "writes": ["picture-loop"],
+  "parts": ["Picture loop"]
+}

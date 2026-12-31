@@ -1,0 +1,9 @@
+{
+  "short": "one dark picture for the loop and one of a sleeper for the thumbnail",
+  "does": "Draws the one picture the whole sleep video shows and the picture of its thumbnail, and checks both at full size.",
+  "runner": "tools",
+  "tools": ["picture-model", "read-file", "write-file"],
+  "reads": ["calm-sound"],
+  "writes": ["sleep-pictures"],
+  "parts": ["Sleep pictures"]
+}

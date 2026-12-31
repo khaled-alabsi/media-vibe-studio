@@ -1,0 +1,78 @@
+# Style: sleep loop
+
+Fits: music and noise to fall asleep to, for babies and for adults: one quiet sound of about five hours over one dark, beautiful picture that
+moves a little and repeats with no seam.
+
+Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+
+This style has no template, since each video gets a picture of its own. Its example is `design-playbook/sleeping-animal-in-a-night-loop.md`: read
+it to its last line before the first step.
+
+## What the viewer sees and hears
+
+1. **One picture for the whole video:** somebody or something asleep, or a lonely quiet place, in a wide dark night with one low light.
+2. **Slow life in it:** the sleeper breathes, stars twinkle, clouds drift, rain falls, a lamp glows and fades. After one minute the picture is
+   back at its start, and nobody can say where.
+3. **A sound that never surprises:** as loud after four hours as after one minute.
+4. **A thumbnail with a sleeper and ZZZ:** a sleeping baby for baby sleep music, a sleeping adult for sleep music for adults.
+
+## What to avoid
+
+| Never | Because |
+| --- | --- |
+| A second louder than those just before it, a drum, a high sharp tone | it wakes the sleeper |
+| A cut, a change of picture, text in the video, an artist's name | a new thing on the screen wakes the eye |
+| White or bright blue areas, flicker, fast movement | the sleeper's room gets bright |
+| Three minutes of noise repeated for hours | the ear finds the repeat: make noise ten minutes long |
+| A short tall version, a video on TikTok | nobody falls asleep in one minute |
+| The picture or the sleeper of an earlier video | each video has a picture of its own |
+
+## Calm sound
+
+Every command runs from the folder of Media Vibe Studio: `.venv/bin/python scripts/song-making/make_sleep_sounds.py ...`. Its `--help` lists all.
+
+1. Choose one kind:
+   - **Noise alone:** `noise <kind> <out.wav> --seconds 600`.
+   - **Two noises over each other**, such as rain and a heartbeat: `layer <noise> <noise> <out.wav> --second-below 4 --seconds 600`.
+   - **A song:** `calm <song.wav> <out.wav>` takes its sharp heights off and holds its loud parts back. `mix` lays a noise under it.
+   - **Several pieces as one long sound:** `join <pieces> <out.wav> --over 8`, each piece calmed before. Begin with the livelier pieces and end on noise.
+2. Ask the music model for a song of this style without drums, without a voice in front and without sudden parts, "the same gentle loudness from
+   the first second to the last".
+
+**Go on when** the last line says `EVEN`. When it says `NOT EVEN`, make the piece again.
+
+## Sleep pictures
+
+1. Write one sentence for the picture: who sleeps, on what, under which sky, lit by what. An animal or a toy sleeps in a video for babies.
+   Adults get a wide, lonely, quiet place, such as a cabin on a moon.
+2. Ask the picture model for a wide picture, seen from far, dark, with one low warm light and a large calm part (sky, sea, clouds). Name what
+   shall not be there. When rain shall fall, ask for clear air: the loop brings the rain.
+3. Ask for the thumbnail's picture apart: the sleeper near, the whole face in the picture, dressed, eyes closed, in one lower corner, and the
+   opposite upper corner dark and empty for the ZZZ. Nothing hot, sharp or heavy lies on a baby or beside its face.
+4. Look at both at full size: hands, fingers, face, closed eyes, no letters, nothing that belongs to no part of the picture.
+
+**Go on when** both pictures would hang on a bedroom wall.
+
+## Picture loop
+
+1. Write the look of the picture into a JSON file. `scripts/song-videos/picture_loop_page.html` says what a look can hold: `breath`, `lights`, `stars`,
+   `flow` (clouds of the picture that drift), `mist`, `water`, `rain`, `motes`, `push` (the eye's own small way) and `dark`. Places run from 0 to 1.
+2. Let everything move by whole turns within the minute: 12 to 16 breaths for a sleeper, about 3 turns for a cloud that drifts 2 hundredths of the
+   picture. A longer way shows each cloud twice.
+3. Draw four moments and look at them at full size:
+   `node scripts/song-videos/draw_picture_loop.mjs <mvs-sp folder> <looks.json> <name> <out.jpg> --at=0,0.1,0.35,0.6`.
+4. Look for a light in the shape of a box, rain that falls inside a room, an edge seen twice, and a sleeper whose face is pulled along.
+
+**Go on when** the four moments show the same quiet picture and none of these faults.
+
+## Sleep video
+
+1. Write the places of the three letters Z into the look (`thumbnail`), rising from the sleeper's mouth, small to large, never over the face.
+2. Make everything with one command: `bash scripts/song-videos/make_sleep_video.sh <looks.json> <name> <sound.wav> <mvs-sp folder>`. It draws the loop, checks
+   every picture of it for a line, a jump and a seam, draws the thumbnail, makes one minute with sound, and joins the five hours.
+3. Watch the whole minute with sound, and look at one picture from the first, the third and the last hour of the finished file.
+4. Name in the title what one hears, its use and the length: "Warm White Noise for Baby Sleep, 5 Hours". The description says what one hears, for
+   whom it is, and that the sound fades out at the end. Promise no effect on health.
+5. Upload the long video only, into the playlist of its kind.
+
+**Go on when** the minute shows no fault and the finished file has its full length.

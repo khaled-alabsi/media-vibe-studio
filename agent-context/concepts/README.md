@@ -183,5 +183,6 @@ designs so far; it is read first and kept up to date.
 - `music-video`: a video for a song a music model made, carried by design the program renders, with only short video model
   scenes cut in. Five styles are drawn by the song visualizer, each with a workflow of its own from the song to the upload:
   `sport-film` (nine steps), `fractal-dive` (eight steps), `dancing-music` (eight steps), `dream-dance` (ten steps) and `3d-world` (nine steps). Their first two and last two steps are the same:
-  measure the song, find its idea, draw the draft, finish the video. Four styles show a singer:
+  measure the song, find its idea, draw the draft, finish the video. `sleep-loop` (four steps) makes hours of sleep music over one picture
+  that repeats with no seam. Four styles show a singer:
   `avatar-singer`, `video-model-clip` (the short video model scenes), `techno` and `avatar-design-video-mix` (to be done).

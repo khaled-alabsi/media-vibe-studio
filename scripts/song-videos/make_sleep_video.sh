@@ -16,7 +16,7 @@ folder="temp/baby-sleep/video"
 [ -s "$sound" ] || { echo "STOPPED: there is no $sound"; exit 1; }
 mkdir -p "$folder"
 
-nice -n 15 node "$here/draw_picture_loop.mjs" "$sp_folder" "$looks" "$name" "$folder/$name-loop.mp4" | tail -2 | grep . || { echo "STOPPED: the loop of $name was not drawn"; exit 1; }
+nice -n 15 node "$here/draw_picture_loop.mjs" "$sp_folder" "$looks" "$name" "$folder/$name-loop.mp4" | tail -2 | grep -A 1 "last to first" | grep "LOOP DRAWN" || { echo "STOPPED: the loop of $name was not drawn"; exit 1; }
 nice -n 15 .venv/bin/python "$here/check_picture_loop.py" "$folder/$name-loop.mp4" || { echo "STOPPED: mend the look of $name first"; exit 1; }
 .venv/bin/python "$here/draw_sleep_thumbnail.py" "$looks" "$name" "$folder/$name-thumbnail.jpg" || { echo "STOPPED: $name has no thumbnail"; exit 1; }
 ffmpeg -nostdin -v error -y -i "$folder/$name-loop.mp4" -i "$sound" -map 0:v -map 1:a -t 60 -c:v copy -af afade=t=in:d=3,afade=t=out:st=57:d=3 -c:a aac -b:a 192k -movflags +faststart "$folder/$name-minute.mp4" || { echo "STOPPED: $name has no minute with sound"; exit 1; }

@@ -1,0 +1,9 @@
+{
+  "short": "the video of hours, its thumbnail and its texts, checked and uploaded",
+  "does": "Joins loop and sound into hours, draws the thumbnail, checks the finished file, writes title and description, and uploads the video.",
+  "runner": "tools",
+  "tools": ["read-file", "write-file"],
+  "reads": ["calm-sound", "sleep-pictures", "picture-loop"],
+  "writes": ["sleep-video"],
+  "parts": ["Sleep video"]
+}

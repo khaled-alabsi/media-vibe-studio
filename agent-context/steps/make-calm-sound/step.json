@@ -1,0 +1,9 @@
+{
+  "short": "a sound of minutes that repeats with no seam and never grows loud suddenly",
+  "does": "Makes the noise, the two noises over each other, the calmed song or the joined pieces of a sleep video, all equally quiet and with no sudden loud second.",
+  "runner": "tools",
+  "tools": ["read-file", "write-file"],
+  "reads": ["request"],
+  "writes": ["calm-sound"],
+  "parts": ["Calm sound"]
+}

@@ -16,6 +16,7 @@ SIZE = (1920, 1080)
 FPS = 30
 STRONGEST_LINE = 2.0                                     # brightness steps of 255 between a line and its neighbours, over the whole width
 LARGEST_JUMP = 2.5                                       # times the usual difference between two pictures
+FRESH_GRAIN = 0.8                                        # what the loop's one key picture differs by, unseen; draw_picture_loop.mjs judges the seam before the encoding
 
 
 def measure_line(picture: np.ndarray) -> float:
@@ -48,8 +49,9 @@ def find_faults(picture_list: list[np.ndarray] | object) -> list[str]:
     step_list.append(float(np.mean(np.abs(first - before))))
     usual = float(np.median(step_list))
     for number, step in enumerate(step_list, start=1):
-        if step > max(usual * LARGEST_JUMP, 0.2):
-            place = "from the last picture to the first" if number == len(step_list) else f"at second {number / FPS:.2f}"
+        is_seam = number == len(step_list)
+        if step > max(usual * LARGEST_JUMP, FRESH_GRAIN if is_seam else 0.2):
+            place = "from the last picture to the first" if is_seam else f"at second {number / FPS:.2f}"
             fault_list.append(f"the picture jumps {place}: {step:.2f}, usual {usual:.2f}")
 
     return fault_list
