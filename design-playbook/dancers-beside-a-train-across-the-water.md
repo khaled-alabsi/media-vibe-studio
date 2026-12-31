@@ -68,14 +68,14 @@ function trackAt(s) {
 | --- | --- |
 | **0 to 12** | the rails under the clear water, and the first far sight of the train |
 | **12 to 22** | the train comes over the sea with its mirror image |
-| 22 to 33 | he dances before the rolling wagons |
+| 22 to 33 | he dances before the rolling wagons, and a living plume of teal and orange felt grows out of the water on an island of moss |
 | **33 to 44** | a ride along the roofs, whose hydrangeas open |
-| 44 to 55 | near: she dances in the amber evening |
+| 44 to 55 | near: she dances in the amber evening; three buds in a row, like passengers, turn from the wind to the moon |
 | **55 to 65** | sweet peas climb the posts between the lamps |
-| 65 to 76 | both dance under the first moon |
+| 65 to 76 | both dance under the first moon, between the plume and a living ball of white salt lace |
 | **76 to 87** | the wagon with the name glides past |
-| 87 to 97 | near: he dances |
-| **97 to 108** | two mangroves at night, with the train behind them |
+| 87 to 97 | a small orange plant waves from a roof; near: he dances |
+| **97 to 108** | two mangroves at night, with the train behind them; near: a ball of salt lace looks after somebody and closes its eye |
 | 108 to 118 | both dance as if they held each other |
 | **118 to 122** | the train stands still, and one lamp burns |
 | 122 to 133 | the long solo of both, with petals from the roofs |
@@ -85,7 +85,8 @@ function trackAt(s) {
 | 160 to 170 | both stand and look, and the train leaves the water |
 | **170 to 180** | the train climbs into the sky |
 
-In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
@@ -93,7 +94,7 @@ In the parts in bold letters nobody dances. How the plants are built stands in t
 | --- | --- |
 | Slow beat | 0.67 seconds |
 | Length of one move | 13 slow beats, forward and back |
-| Close views | eight in three minutes, 3.0 to 3.6 seconds each |
+| Close views | eleven in three minutes, 3.0 to 3.6 seconds each |
 | Length of a wagon | 20 units, where the dancers are 7.5 high |
 | Height of a roof garden | 13 units |
 | Speed of the train behind a dance | 3 units a second, and 9 when it arrives |
