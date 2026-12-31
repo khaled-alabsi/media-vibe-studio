@@ -79,6 +79,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Dancer among the coloured windows](dancer-among-the-coloured-windows.md) | She dances in ivory in a meadow where old coloured windows throw their light on her, and their panes come loose and fly as glass butterflies | Glass Butterflies, in work |
 | [Dancer under the whales](dancer-under-the-whales.md) | She dances in blue in a flooded track through a wheat field, while whales as large as hills swim through the summer sky and their shadows turn the wheat into a sea | Whales Over the Wheat, in work |
 | [Dancers between two suns](dancers-between-two-suns.md) | A man and a woman dance on a wide shallow river between a red sun and a golden one, whose colours run into the water until it shines by itself | Two Suns, One River, in work |
+| [Dancers between two lighthouses](dancers-between-two-lighthouses.md) | A woman and a man dance on rocks above a sea of clouds, each before a lighthouse, whose golden and silver beams speak with each other until a bridge of light joins them | Two Lighthouses, in work |
 | [Dancer in the garden of embers](dancer-in-the-garden-of-embers.md) | She dances slowly on a dark pond, in a night garden whose flowers of clear fire open round her, and filmed close views show the same garden from very near | Slow Fire Garden, a draft of 60 seconds |
 
 #### 3D world

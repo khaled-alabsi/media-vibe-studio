@@ -38,6 +38,10 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Water hyacinth](#water-hyacinth) | a spike of 13 blossoms with a yellow eye, over leaves on swollen floats | Two Suns, One River |
 | [Bird of paradise](#bird-of-paradise) | a long green beak that lets out orange sheets and a blue tongue | Two Suns, One River |
 | [Baobab](#baobab) | a trunk like a jar, boughs like roots, and white blossoms on long cords | Two Suns, One River |
+| [Sea holly](#sea-holly) | cones of 110 tiny flowers in stars of thorned steel blue leaves | Two Lighthouses |
+| [Foxglove](#foxglove) | three spikes with 24 hanging bells each, pale and dotted inside | Two Lighthouses |
+| [Sea pink](#sea-pink) | a cushion of 130 thin leaves with papery round heads on bare stalks | Two Lighthouses |
+| [Pine in the wind](#pine-in-the-wind) | a bent trunk with flat layers of boughs, needles in tufts and cones | Two Lighthouses |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -392,6 +396,41 @@ A smooth trunk, widest at a third of its height, carries short boughs that look 
 
 **Files:** `kit/suncolours-plants.js` for the three flowers, and `kit/suncolours-baobab.js`
 
+## Sea holly
+
+One stem forks into six. On each end a cone of tiny flowers sits in a star of ten stiff leaves, and the whole plant turns from green to steel blue
+as it opens.
+
+1. **Cut thorns into a leaf by its width alone.** Let the width jump up three times along the leaf with a steep curve, and fold it along the middle.
+2. **Set the 110 flowers in a spiral on the cone,** each a short spike that grows longer from below upward.
+3. **Paint pale veins and a pale edge,** which make the leaf look hard.
+
+## Foxglove
+
+Tall spikes stand over a rosette of soft leaves. The bells hang to one side, and the lowest ones open first.
+
+1. **Shape a bell as a tube** that is narrow at its foot, wide in its middle and rolled out at its lip, longest below.
+2. **Look inside:** the inner side is pale, with dark dots that each have a light ring.
+3. **Let a passing beam shine through the petals,** so that each bell glows like a lamp for a moment.
+
+## Sea pink
+
+A round cushion of leaves as thin as grass. Nine bare stalks stand out of it, and each carries half a ball of 30 papery flowers.
+
+1. **Give each flower five notched lobes,** and set the flowers on half a ball in a spiral.
+2. **Put a brown paper collar under the head.**
+3. **Let the stalks sway more than the cushion.** The wind then shows even from far away.
+
+## Pine in the wind
+
+An old tree that the wind has combed to one side for a hundred years.
+
+1. **Bend the trunk away from the wind,** and let every bough follow it in flat layers with free air between them.
+2. **Set needles in tufts of 26** at the ends of the twigs, bent up at their tips.
+3. **Hang cones between the tufts,** in a brown that is warmer than the bark.
+
+**Files:** `kit/cloudlamps-plants.js` for the three flowers, and `kit/cloudlamps-pine.js`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -438,4 +477,6 @@ A smooth trunk, widest at a third of its height, carries short boughs that look 
   seconds long, in which nobody dances.
 - [Dancers between two suns](../dancers-between-two-suns.md): the papyrus, the water hyacinths, the baobab and the birds of paradise have a part each,
   5 to 14 seconds long, in which nobody dances.
+- [Dancers between two lighthouses](../dancers-between-two-lighthouses.md): the sea holly, the pine, the foxgloves and the sea pinks have a part each,
+  7 to 12 seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.

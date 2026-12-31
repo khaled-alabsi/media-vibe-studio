@@ -84,9 +84,11 @@ window.loop = {
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
-    const image = new Image();
-    image.src = address;
-    await image.decode();
+    const drawing = new Image(), EDGE = 4;      // picture models can leave a bright line of pixels at a drawing's edge, which showed at the widest swing: the edge is left out
+    drawing.src = address;
+    await drawing.decode();
+    const image = Object.assign(document.createElement("canvas"), {width: drawing.width - 2 * EDGE, height: drawing.height - 2 * EDGE});
+    image.getContext("2d").drawImage(drawing, -EDGE, -EDGE);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.generateMipmap(gl.TEXTURE_2D);
