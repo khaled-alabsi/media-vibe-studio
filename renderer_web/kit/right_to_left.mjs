@@ -1,4 +1,4 @@
-// Arabic words on a canvas (`gramophone_sleeve`, `sheet_kit`): a tool that places words one by one must place the first word at the right,
+// Arabic words on a canvas (`book_kit`, `gramophone_sleeve`, `sheet_kit`): a tool that places words one by one must place the first word at the right,
 // and its pen must run right to left so a mark at a word's end stands at its left. `studio_project_service.RIGHT_TO_LEFT_TOOLS` names the
 // tools that do this; the build refuses Arabic words in any other tool that draws them one by one.
 const RIGHT_TO_LEFT_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;

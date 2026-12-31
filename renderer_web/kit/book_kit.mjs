@@ -5,9 +5,11 @@
 import * as THREE from "three";
 import {clamp, ease, inPrint, lightRoom, loadImage, makeCanvas, makeGatherer, mix, noise, openRenderer, share, smoothNoise, toTexture} from "./daylight_room.mjs";
 import {PAGE, TEAR_FROM, TEAR_GRID, TEAR_SECONDS, TURN_GRID, TURN_SECONDS, bookHeight, flatSheet, unpackStates} from "./book_paper.mjs";
+import {isRightToLeft, setPenDirection} from "./right_to_left.mjs";
 
 const ASSETS_DIR = "../../assets/book/", FONT_FILE = "../../assets/fonts/LibreCaslonText.ttf";
-const FONT = "Libre Caslon Text";
+const FONT = "Libre Caslon Text", ARABIC_FONT = "Inter";    // the page's own style sheet gives "Inter" its Arabic letters, which are Amiri's: a book type
+export const BOOK_FONTS = `"${FONT}", "${ARABIC_FONT}"`;
 const SHEET = {width: 1500, height: 2400};                  // the pixels of one printed page
 const SURFACE = 0.5;                                        // the size of the maps for shine and height, as a share of the print
 const FULL_SAMPLES = 20, QUICK_SAMPLES = 3;                 // the pictures one frame is the mean of: in the video, and in the Studio and the layout checks
@@ -28,16 +30,22 @@ const LEAST_PRINT_PIXELS = 0.32;                            // photo pixels per 
 const loadMove = async (name, grid) => unpackStates(new Int16Array(await new THREE.FileLoader().setResponseType("arraybuffer").loadAsync(`${ASSETS_DIR}${name}.bin`)), grid);
 
 // ---------- the print ----------
+// A word as a printer sets it; an Arabic one stands between « ».
+const setInType = (text) => (isRightToLeft(text) ? text.replace(/^["“]/, "«").replace(/["”]/g, "»") : inPrint(text));
+// Where a word laid from the left edge of the print stands when the line is read from the right edge.
+const mirrorPlace = (x, width) => PRINT_AREA.left + PRINT_AREA.right - x - width;
+
 // The words of a page in lines set full, as a book is, as large as they fit under the photos: {rowList, size, top} with each word's {text, x, y, width}.
-function layWords(textList, kind, hasPhotos, name) {
+// An Arabic page (`isMirrored`) is laid from its right edge.
+function layWords(textList, kind, {hasPhotos, isMirrored, name}) {
   const pen = makeCanvas(8, 8).getContext("2d"), wide = PRINT_AREA.right - PRINT_AREA.left;
   const highest = hasPhotos ? PRINT_AREA.photoTop + kind.leastPhotoPx + PRINT_AREA.photoGap : PRINT_AREA.first;
   for (let size = kind.most; size >= kind.least; size -= 2) {
-    pen.font = `500 ${size}px "${FONT}"`;
+    pen.font = `500 ${size}px ${BOOK_FONTS}`;
     const gap = pen.measureText(" ").width, rowList = [[]];
     let used = 0;
     for (const text of textList) {
-      const word = {text: inPrint(text), width: pen.measureText(inPrint(text)).width, size};
+      const word = {text: setInType(text), width: pen.measureText(setInType(text)).width, size};
       if (used && used + word.width > wide) {
         rowList.push([]);
         used = 0;
@@ -54,7 +62,7 @@ function layWords(textList, kind, hasPhotos, name) {
       const space = isLast || row.length < 2 ? gap : Math.min(gap * 1.7, (wide - words) / (row.length - 1));
       let x = PRINT_AREA.left;
       for (const word of row) {
-        Object.assign(word, {x, y: top + k * size * kind.step});
+        Object.assign(word, {x: isMirrored ? mirrorPlace(x, word.width) : x, y: top + k * size * kind.step});
         x += word.width + space;
       }
     });
@@ -115,14 +123,16 @@ function drawPrint(pen, surface, image, {left, top, width, height, part}, tilt) 
 }
 
 // The pencil: a soft grey line with an uneven pressure, a little under the words, never quite straight; red under a word that carries the quotation.
-function drawPencil(pen, word, reached, seed) {
+// It runs as the words are read, so from the right on an Arabic page.
+function drawPencil(pen, word, {reached, seed, isMirrored}) {
   if (reached <= 0) {
     return;
   }
-  const from = word.x - 6, to = word.x + word.width + (word.isJoined ? 26 : 4), y = word.y + word.size * 0.23;
+  const long = word.width + 6 + (word.isJoined ? 26 : 4), drawn = long * reached, y = word.y + word.size * 0.23;
   pen.save();
   pen.globalCompositeOperation = "multiply";
-  for (let x = from; x < mix(from, to, reached); x += 1.5) {
+  for (let way = 0; way < drawn; way += 1.5) {
+    const x = isMirrored ? word.x + word.width + 6 - way : word.x - 6 + way;
     const press = 0.45 + 0.4 * smoothNoise(x * 0.021 + seed) - 0.35 * (noise(x * 3.1) > 0.8);
     pen.fillStyle = word.isStrong ? `rgba(168,40,30,${press})` : `rgba(62,60,64,${press})`;
     const thick = (word.isStrong ? 6.4 : 4.2) * (0.75 + 0.5 * smoothNoise(x * 0.013 + seed + 9));
@@ -150,7 +160,9 @@ function printBack(textList, pictures, start) {
   pen.translate(SHEET.width, 0);
   pen.scale(-1, 1);
   drawPaper(pen, pictures);
-  Object.assign(pen, {fillStyle: INK, font: `500 44px "${FONT}"`, globalAlpha: 0.86});
+  const isMirrored = isRightToLeft(textList.join(" "));
+  Object.assign(pen, {fillStyle: INK, font: `500 44px ${BOOK_FONTS}`, globalAlpha: 0.86});
+  setPenDirection(pen, textList.join(" "));
   const gap = pen.measureText(" ").width;
   let k = start, row = [], used = 0;
   for (let y = 260; y < 2180; y += 66) {
@@ -166,7 +178,7 @@ function printBack(textList, pictures, start) {
     const space = row.length > 1 ? (PRINT_AREA.right - PRINT_AREA.left - row.reduce((sum, word) => sum + word.width, 0)) / (row.length - 1) : gap;
     let x = PRINT_AREA.left;
     for (const {text, width} of row) {
-      pen.fillText(text, x, y);
+      pen.fillText(text, isMirrored ? mirrorPlace(x, width) : x, y);
       x += width + space;
     }
     row = [];
@@ -328,12 +340,17 @@ function checkMoments(pageList) {
 export async function openBook({canvas, width, height, pageList: specList, title = "", firstNumber = 1, sceneEnd, isQuick = false, isStill = false}) {
   const face = new FontFace(FONT, `url(${FONT_FILE})`, {weight: "400 700"});
   document.fonts.add(await face.load());
+  const allWords = [title, ...specList.flatMap((spec) => spec.textList)].join(" ");
+  if (isRightToLeft(allWords)) {
+    await document.fonts.load(`500 44px "${ARABIC_FONT}"`, allWords);
+  }
   const [paper, behind] = await Promise.all(["old-paper", "print-behind-paper"].map((name) => loadImage(`${ASSETS_DIR}${name}.jpg`)));
   const pictures = {paper, behind};
   const pageList = [];
   for (const [k, spec] of specList.entries()) {
     const kind = TYPE[spec.kind], name = `the page "${spec.id}"`;
-    const {rowList, size, top} = spec.textList.length ? layWords(spec.textList, kind, spec.photoList.length > 0, name) : {rowList: [], size: 0, top: PRINT_AREA.last + PRINT_AREA.photoGap};
+    const isMirrored = isRightToLeft(spec.textList.join(" "));
+    const {rowList, size, top} = spec.textList.length ? layWords(spec.textList, kind, {hasPhotos: spec.photoList.length > 0, isMirrored, name}) :{rowList: [], size: 0, top: PRINT_AREA.last + PRINT_AREA.photoGap};
     const wordList = rowList.flatMap((row) => row.map((word, place) => Object.assign(word, {isJoined: place < row.length - 1})));
     (spec.strongList || []).forEach((place) => { wordList[place].isStrong = true; });
     const photoBottom = top - (rowList.length ? PRINT_AREA.photoGap : 0), gap = 44;
@@ -343,7 +360,7 @@ export async function openBook({canvas, width, height, pageList: specList, title
       return {image, tilt: spec.photoList.length > 1 ? 0 : 0.006 * (k % 2 ? 1 : -1),
               place: placePrint({...photo, image}, {left: PRINT_AREA.left + place * (wide + gap), top: PRINT_AREA.photoTop, width: wide, height: photoBottom - PRINT_AREA.photoTop})};
     }));
-    pageList.push({...spec, number: firstNumber + 2 * k, rowList, wordList, size, printList, printed: null});
+    pageList.push({...spec, number: firstNumber + 2 * k, isMirrored, rowList, wordList, size, printList, printed: null});
   }
   checkMoments(pageList);
 
@@ -372,14 +389,14 @@ export async function openBook({canvas, width, height, pageList: specList, title
     page.printList.forEach(({image, place, tilt}) => drawPrint(pen, surface, image, place, tilt));
     Object.assign(pen, {fillStyle: INK, globalCompositeOperation: "multiply", filter: "blur(0.6px)"});
     if (page.printList.length || page.wordList.length) {                                            // an empty page has no head either
-      Object.assign(pen, {font: `italic 500 44px "${FONT}"`, textAlign: "center"});
+      Object.assign(pen, {font: `${isRightToLeft(title) ? "" : "italic "}500 44px ${BOOK_FONTS}`, textAlign: "center"});     // Arabic type has no italic
       pen.fillText(title, SHEET.width / 2, 116);
       Object.assign(pen, {font: `500 44px "${FONT}"`, textAlign: "right"});
       pen.fillText(String(page.number), PRINT_AREA.right, 116);
-      pen.textAlign = "left";
     }
+    setPenDirection(pen, page.textList.join(" "));
     page.wordList.forEach((word, k) => {
-      pen.font = `500 ${word.size}px "${FONT}"`;
+      pen.font = `500 ${word.size}px ${BOOK_FONTS}`;
       pen.globalAlpha = 0.86 + 0.12 * noise(k * 7.7);                                               // metal type leaves its ink a little unevenly
       pen.fillText(word.text, word.x, word.y);
     });
@@ -410,7 +427,7 @@ export async function openBook({canvas, width, height, pageList: specList, title
     printed.key = key;
     const pen = printed.live.getContext("2d");
     pen.drawImage(printed.still, 0, 0);
-    page.wordList.forEach((word, k) => drawPencil(pen, word, reachedList[k], k * 3.3));
+    page.wordList.forEach((word, k) => drawPencil(pen, word, {reached: reachedList[k], seed: k * 3.3, isMirrored: page.isMirrored}));
     printed.texture.needsUpdate = true;
   }
   function readTorn(number) {
@@ -421,7 +438,7 @@ export async function openBook({canvas, width, height, pageList: specList, title
   }
 
   // ---------- the sheets of the open book ----------
-  const backWords = specList.flatMap((spec) => spec.textList).map(inPrint), backList = [0, 1].map((side) => printBack(backWords, pictures, side * 7));
+  const backWords = specList.flatMap((spec) => spec.textList).map(setInType), backList = [0, 1].map((side) => printBack(backWords, pictures, side * 7));
   function makeSheet(grid, from = 0) {
     const geometry = sheetGeometry(grid, from), group = new THREE.Group();
     const [front, back] = [THREE.FrontSide, THREE.BackSide].map((side) => new THREE.Mesh(geometry, paperMaterial({side, shadowSide: THREE.DoubleSide})));
@@ -519,7 +536,8 @@ export async function openBook({canvas, width, height, pageList: specList, title
   function placePage(id) {
     const page = pageList.find((one) => one.id === id);
     const rowList = page.rowList.map((row) => {
-      const last = row.at(-1), from = findOnScreen(row[0].x, row[0].y), to = findOnScreen(last.x + last.width, last.y);
+      const [left, right] = page.isMirrored ? [row.at(-1), row[0]] : [row[0], row.at(-1)];
+      const from = findOnScreen(left.x, left.y), to = findOnScreen(right.x + right.width, right.y);
       return {text: row.map((word) => word.text).join(" "), x: from.x, y: from.y, width: to.x - from.x, size: page.size * (findOnScreen(750, 1300).x - findOnScreen(650, 1300).x) / 100};
     });
     const photoList = page.printList.map(({place}) => {

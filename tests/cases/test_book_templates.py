@@ -18,6 +18,7 @@ from models.validation_report import ValidationReport
 from services import photo_face_service
 from services import quote_face_service
 from services import scene_render_service
+from services import studio_project_service
 from services import timeline_compile_service
 from services import unchanged_picture_service
 from services import web_template_contract_service
@@ -27,6 +28,7 @@ SIDE_MARGIN = 120                                              # what a phone's 
 LOWEST_LINE = 1500                                             # the subtitles' and buttons' room starts here
 FACE = {"x": 0.35, "y": 0.2, "w": 0.3, "h": 0.2}
 QUOTE = "It has always been my fate or my nature, perhaps they are really the same thing, to be very happy or very miserable."
+ARABIC_QUOTE = "نسلب الطفل أرضه لنعلمه الجغرافيا، ونسلبه لغته لنعلمه النحو. إنه يتوق إلى الملاحم."
 READ_STATE = "return window.bookState;"
 LONG_TEXT = "In 1868 a drowned young woman was found, tall and fair like Ellen, and her own father said that it was Ellen, but her mother saw that her mark was not there."
 
@@ -106,6 +108,34 @@ def test_the_still_page_is_underlined_from_its_first_moment():
     data = {"src": _write_photo(), "words": QUOTE, "still": True}
     [first, last] = page_probe.probe([_make_case("book_quote", data, [(1, _event("mark"))], time=time) for time in (0.0, 8.0)])
     harness.check("all words are underlined at once and nothing changes", first["markedCount"] == first["wordCount"] and first == last, str(first)[:200])
+
+
+def test_an_arabic_page_is_read_and_underlined_from_the_right_defect():
+    # The defect: the words of an Arabic page were placed left to right, so each line read from its last word to its first. The fix: an Arabic
+    # page is laid from its right edge, and its pencil runs from the right (`renderer_web/kit/right_to_left.mjs`).
+    script = ("const pen = document.createElement('canvas'); Object.assign(pen, {width: 1080, height: 1920}); const context = pen.getContext('2d', {willReadFrequently: true});"
+              "const readHalves = (time) => { D2V.seek(time); context.drawImage(document.getElementById('picture'), 0, 0); const row = window.bookState.rowList[0];"
+              " return [0, 0.5].map((from) => { const {data} = context.getImageData(Math.round(row.x + row.width * from), Math.round(row.y + row.size * 0.2), Math.round(row.width / 2), Math.round(row.size * 0.16));"
+              " let light = 0; for (let at = 0; at < data.length; at += 4) light += data[at]; return 4 * light / data.length; }); };"
+              "const steps = []; for (let time = 1.5; time < 4.5; time += 0.05) steps.push(readHalves(time));"
+              "return {rowList: window.bookState.rowList, steps};")
+    data = {"src": _write_photo(), "words": ARABIC_QUOTE, "title": "آدا"}
+    [state, unmarked] = page_probe.probe([_make_case("book_quote", data, [(1, _event("mark", at=start))], script=script) for start in (0.0, 0.95)])
+    row_list = state["rowList"]
+    harness.check("the whole quotation is printed", " ".join(row["text"] for row in row_list) == ARABIC_QUOTE, str(row_list))
+    harness.check("every line stands inside a phone's picture", all(_is_inside_phone(row) for row in row_list), str(row_list))
+    right_edge_list = [row["x"] + row["width"] for row in row_list]
+    harness.check("the short last line starts at the right edge, as the others do",
+                  len(row_list) > 1 and row_list[-1]["width"] < 0.8 * row_list[0]["width"] and abs(right_edge_list[-1] - right_edge_list[0]) < 20, str(row_list))
+    # the camera moves all the while, so each moment is compared with the same moment of a page whose pencil has not started yet
+    darkened_list = [[bare - marked for bare, marked in zip(bare_step, step)] for bare_step, step in zip(unmarked["steps"], state["steps"])]
+    first_marked = next((step for step in darkened_list if max(step) > 5), [0, 0])
+    harness.check("the pencil starts under the right half of the first line", first_marked[1] > 5 and first_marked[1] > 3 * first_marked[0], str(darkened_list))
+    book = _make_book({"text": ARABIC_QUOTE})
+    [story] = page_probe.probe([_make_case("book_pages", book, [(1, _event("turn", "page-0"))])])
+    story_edge_list = [row["x"] + row["width"] for row in story["rowList"]]
+    harness.check("a page of the story starts at its right edge too", max(story_edge_list) - min(story_edge_list) < 20, str(story["rowList"]))
+    harness.check("the build takes Arabic words in both tools", set(BOOK_TOOL_LIST) <= set(studio_project_service.RIGHT_TO_LEFT_TOOLS))
 
 
 def test_nothing_is_underlined_on_a_page_of_the_story_defect():
