@@ -40,3 +40,30 @@ export function findPushedParts(pictureList) {
 
   return joinedList;
 }
+
+const BODY = 0.10;           // of her height: half as wide as she looks from the front, without her arms
+const PLANT = 0.06;          // of the height of a plant's frame: half as wide as the middle of a plant
+const LONGEST_BEHIND = 3;    // seconds: the camera may pass a plant behind her, but none stays there
+
+// `pictureList`: as above, with `eye` {x, z} where the camera stands, `isCovered` when a filmed close view hides the world, and
+// `plants` [{clip, x, z, high}], the living plants that have grown. Gives [{clip, from, to}]: the parts in which a plant stands behind a dancer
+export function findHiddenPlants(pictureList) {
+  const isBehind = (plant, {x, z, tall}, eye) => {
+    const near = Math.hypot(x - eye.x, z - eye.z), far = Math.hypot(plant.x - eye.x, plant.z - eye.z);
+    const turn = Math.atan2(plant.x - eye.x, plant.z - eye.z) - Math.atan2(x - eye.x, z - eye.z), apart = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
+    return far > near && apart < BODY * tall / near + PLANT * plant.high / far;
+  };
+
+  const partList = [], openMap = new Map();
+  for (const {t, eye, isCovered, dancers, plants} of pictureList) {
+    const seenList = isCovered ? [] : dancers.filter(({feet, size, whole}) => whole > 0.25 && Math.abs(feet[0]) < 1 && feet[2] < 1 && size > SMALLEST);
+    const behindSet = new Set(plants.filter((plant) => seenList.some((dancer) => isBehind(plant, dancer, eye))).map(({clip}) => clip));
+    for (const clip of openMap.keys()) if (!behindSet.has(clip)) openMap.delete(clip);
+    for (const clip of behindSet) {
+      if (!openMap.has(clip)) { const part = {clip, from: t, to: t}; openMap.set(clip, part); partList.push(part); }
+      openMap.get(clip).to = t;
+    }
+  }
+
+  return partList.filter(({from, to}) => to - from >= LONGEST_BEHIND);
+}

@@ -2,13 +2,14 @@
 // somebody picked her up and moved her. A dancer who appears in a new place at once is right, and so is one whose feet the picture does not show.
 // node scripts/song-videos/check_dancer_places.mjs <mvs-sp folder> <effect> <song> [--only=wide|tall] [--from=0] [--to=180]
 // It draws the whole song in small pictures, ten a second, wide and then tall, on this machine's graphics card, and ends with RIGHT or the list of the parts.
+// It names each living plant that stands behind a dancer for three seconds or more too, since it then grows out of her head like feelers.
 // It also names each clip the scene asks for that is not packed, since the scene leaves such a clip out without a word.
 // The song's measured beats are read from <mvs-sp folder>/temp/loved/<song>.json.
 import {mkdir, readFile, writeFile} from "node:fs/promises";
 import {createRequire} from "node:module";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
-import {findPushedParts} from "./dancer_places.mjs";
+import {findHiddenPlants, findPushedParts} from "./dancer_places.mjs";
 
 const STEP = 0.1;            // seconds between two pictures
 const AT_ONCE = 100;         // pictures in one call to the page
@@ -45,9 +46,12 @@ window.places = {
   read(secondList) {
     return secondList.map((t) => {
       const seen = new Map();
+      let plants = [], eye = {x: 0, z: 0}, isCovered = false;
       globalThis.watchDancer = (place) => seen.set(place.id, place);
+      globalThis.watchPlants = ({x, z}, plantList) => { eye = {x, z}; plants = plantList; };
+      globalThis.watchFilm = () => { isCovered = true; };
       scene.draw(t, song.at(t));
-      return {t, dancers: [...seen.values()]};
+      return {t, eye, isCovered, plants, dancers: [...seen.values()]};
     });
   },
 };
@@ -57,7 +61,7 @@ const pageFile = path.join(pageFolder, `${effect}.html`);
 await writeFile(pageFile, pageText);
 
 const browser = await chromium.launch({args: ["--allow-file-access-from-files", `--use-angle=${process.platform === "win32" ? "d3d11" : "metal"}`, "--enable-gpu", "--ignore-gpu-blocklist"]});
-let faultCount = 0;
+let faultCount = 0, hiddenCount = 0;
 const missingSet = new Set();
 for (const [shape, [width, height]] of Object.entries(SIZE_DICT)) {
   if ((readWord("only") ?? shape) !== shape) continue;
@@ -73,12 +77,16 @@ for (const [shape, [width, height]] of Object.entries(SIZE_DICT)) {
   for (let first = 0; first < secondList.length; first += AT_ONCE) pictureList.push(...await page.evaluate((part) => window.places.read(part), secondList.slice(first, first + AT_ONCE)));
   for (const name of await page.evaluate(() => window.places.listMissingClips())) missingSet.add(name);
   await page.close();
-  const seenCount = pictureList.filter(({dancers}) => dancers.length).length, pushedList = findPushedParts(pictureList);
+  const seenCount = pictureList.filter(({dancers}) => dancers.length).length, pushedList = findPushedParts(pictureList), hiddenList = findHiddenPlants(pictureList);
   faultCount += pushedList.length;
+  hiddenCount += hiddenList.length;
   console.log(`${effect} ${shape}: ${pictureList.length} pictures, a dancer in ${seenCount} of them`);
   for (const part of pushedList) console.log(`  PUSHED ${part.from.toFixed(1)} to ${part.to.toFixed(1)} s: ${part.dancers} dancer${part.dancers > 1 ? "s" : ""}, up to ${part.way.toFixed(2)} of her height far, ${part.pace.toFixed(2)} a second`);
+  for (const part of hiddenList) console.log(`  BEHIND HER ${part.from.toFixed(1)} to ${part.to.toFixed(1)} s: ${part.clip}`);
 }
 await browser.close();
-console.log(faultCount ? `${faultCount} parts to change: hide her feet, let her appear in the new place, or lay an effect over the change` : missingSet.size ? "her places are right" : "RIGHT");
+if (faultCount) console.log(`${faultCount} parts to change: hide her feet, let her appear in the new place, or lay an effect over the change`);
+if (hiddenCount) console.log(`${hiddenCount} plants behind her: give each another place for that shot (\`moved\` in the scene's LIVING_LIST)`);
+if (!faultCount && !hiddenCount) console.log(missingSet.size ? "her places are right" : "RIGHT");
 if (missingSet.size) console.log(`MISSING CLIPS, the video leaves them out: ${[...missingSet].join(" ")}. Film and pack them, or mend their names in the scene`);
-process.exitCode = faultCount || missingSet.size ? 1 : 0;
+process.exitCode = faultCount || hiddenCount || missingSet.size ? 1 : 0;

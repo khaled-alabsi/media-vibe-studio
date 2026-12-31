@@ -11,7 +11,12 @@ from support import harness
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "song-videos" / "dancer_places.mjs"
 BUILD_ROW = """
-const {findPushedParts} = await import(FILE);
+const {findPushedParts, findHiddenPlants} = await import(FILE);
+const lamp = {clip: "lamp", x: 0, z: -11, high: 13};
+const watchFrom = (findEye, more = {}) => findHiddenPlants(Array.from({length: 81}, (_, number) => {
+  const t = number / 10, [x, z] = findEye(t);
+  return {t, eye: {x, z}, isCovered: false, dancers: [stand(0)], plants: [lamp], ...more};
+}));
 const stand = (x, more = {}) => ({clip: "spin", x, z: 0, tall: 7, whole: 1, feet: [0, -0.6, 0.9], size: 0.5, ...more});
 const buildRow = (show, seconds = 4) => Array.from({length: seconds * 10 + 1}, (_, number) => ({t: number / 10, dancers: show(number / 10)}));
 """
@@ -20,8 +25,14 @@ const buildRow = (show, seconds = 4) => Array.from({length: seconds * 10 + 1}, (
 def _find_pushed_parts(show: str) -> list[dict]:
     """Give me the parts the check names in four seconds of pictures, where `show` gives the dancers of a second `t`."""
 
+    return _run_in_node(call=f"findPushedParts(buildRow({show}))")
+
+
+def _run_in_node(call: str) -> list[dict]:
+    """Give me what `call` returns, with the rows of pictures above at hand."""
+
     node = shutil.which("node") or str(max(Path.home().glob(".nvm/versions/node/*/bin/node")))
-    script = BUILD_ROW.replace("FILE", json.dumps(SCRIPT.as_uri())) + f"console.log(JSON.stringify(findPushedParts(buildRow({show}))));"
+    script = BUILD_ROW.replace("FILE", json.dumps(SCRIPT.as_uri())) + f"console.log(JSON.stringify({call}));"
     finished = subprocess.run(args=[node, "--input-type=module", "-e", script],
                               capture_output=True,
                               text=True,
@@ -54,6 +65,26 @@ def test_a_dancer_who_appears_near_her_first_place_is_right_defect() -> None:
     # Fix: a change of place within one or two pictures is no push, however short its way is.
     part_list = _find_pushed_parts(show="(t) => [stand(t < 2 ? 0 : 2.3)]")
     harness.check("2.3 m from one picture to the next are right", part_list == [], str(part_list))
+
+
+def test_a_plant_that_stays_behind_the_dancer_is_named_defect() -> None:
+    # Defect: a living plant stood right behind the dancer's head for eight seconds of the tall picture, like feelers, and no check said so.
+    # Fix: the check names each part of three seconds or more in which a plant stands on one line with her.
+    part_list = _run_in_node(call="watchFrom(() => [0, 20])")
+    value_list = [[part["clip"], part["from"], part["to"]] for part in part_list]
+    harness.check("the lamp is named with its seconds", value_list == [["lamp", 0, 8]], str(part_list))
+
+
+def test_a_plant_beside_her_or_passed_quickly_or_not_seen_is_right() -> None:
+    for name, call in {
+        "a plant beside her": "watchFrom(() => [12, 16])",
+        "a plant the camera passes": "watchFrom((t) => [-16 + 4 * t, 18])",
+        "a plant behind a filmed close view": "watchFrom(() => [0, 20], {isCovered: true})",
+        "a dancer outside the picture": "watchFrom(() => [0, 20], {dancers: [stand(0, {feet: [1.4, 0, 0.9]})]})",
+        "a plant in front of her": "watchFrom(() => [0, 20], {plants: [{...lamp, z: 6}]})",
+    }.items():
+        part_list = _run_in_node(call=call)
+        harness.check(f"{name} is not named", part_list == [], str(part_list))
 
 
 def test_dancers_who_change_their_numbers_while_a_ring_turns_slowly_are_still_named_defect() -> None:
