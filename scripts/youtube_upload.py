@@ -21,7 +21,7 @@ Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <vide
   WARNING, and the video must stay on this machine until `archive` has stored it.
 An upload goes only to a channel in agent-context/youtube/channels.json and is refused when the video's language
   (YT_LANGUAGE, "ar") or style (YT_STYLE, "who-is-place") is not one that channel takes: arabic-atlas takes only
-  Arabic videos of the styles who-is-place, who-is-place_long_15, star-trek and stargate, each ending with the channel's end logo
+  Arabic videos of the styles who-is-place, who-is-place_long_15, quotation, star-trek and stargate, each ending with the channel's end logo
   (YT_END_LOGO="yes" says it was added). A video of another style goes there when the owner asked for that very video
   (YT_ASKED_FOR="yes"), and is Arabic with the end logo too.
 A Short goes into the playlist its channel keeps for its style (`shorts_playlists` in the same file: "Actor shorts" for

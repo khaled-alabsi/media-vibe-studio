@@ -12,8 +12,8 @@ channel takes. The upload script refuses a video the channel does not take.
 | --- | --- | --- |
 | MediaVibeStudios | (empty) | any video |
 | The Atlas of Everything | `culture-media-studios` | any video |
-| الاطلس العربي (Arabic Atlas) | `arabic-atlas` | only Arabic videos of the style `who-is-place` or `who-is-place_long_15`, each ending with the channel's end logo |
-| MediaVibeStudios Türkçe | `media-vibe-studios-tr` | only Turkish videos of the styles `who-is-place`, `who-is-place_long_15`, `star-trek` and `stargate`, with no end logo |
+| الاطلس العربي (Arabic Atlas) | `arabic-atlas` | only Arabic videos of the styles `who-is-place`, `who-is-place_long_15`, `quotation`, `star-trek` and `stargate`, each ending with the channel's end logo |
+| MediaVibeStudios Türkçe | `media-vibe-studios-tr` | only Turkish videos of the styles `who-is-place`, `who-is-place_long_15`, `quotation`, `star-trek` and `stargate`, with no end logo |
 
 - Give every upload to a channel with a language or styles its video's own: `YT_LANGUAGE="ar"` and
   `YT_STYLE="who-is-place"`, the style being the project's `videoStyle`.

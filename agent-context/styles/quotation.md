@@ -46,6 +46,10 @@ Every video of this style:
 - Tells the story behind the words as one story with a thread, then goes deeper into the person the words open. The
   owner: "The whole thing should sound like a story and not like throwing fact or reading some boring document. We want
   interesting things only, deep things."
+- Is made for viewers all over the world, not only for Americans. The people come from every part of the world, and a viewer in
+  Cairo, Istanbul, Lagos or Delhi understands the words and the story as easily as one in New York. The owner: "you make the
+  quotation for global people, not only for american". "Quote hunt" says whom to choose, "Quotation selection" which words, and
+  "Scriptwriter" how to tell them.
 - Is told by one narrator voice over photos; no host on screen.
 - Holds a film or a sound of the person whenever one exists that may legally be used: their own voice in place of a narrator's
   line, or a film clip of them filling the frame. The build refuses a video that leaves a found one out, and one whose search
@@ -133,7 +137,15 @@ Anti-patterns, never in any video of this style:
 ## Quote hunt
 
 Read `internal/_usecases/research-material.md` to its last line before the first search: the quote hunt is research,
-and its notes and media go where that file says. Then:
+and its notes and media go where that file says.
+
+**When the request names nobody, choose the person for viewers all over the world.** List the countries of the last five people this
+style made a video of, and take somebody from a part of the world that is not among them. Never take two Americans in a row. Search in
+the person's own language too, where their interviews, letters and newspapers are. When the words were said in another language, keep
+the original beside an exact English translation, and write who translated it; a translation of your own is checked by a second reader
+against the original.
+
+Then:
 
 1. **Collect every candidate.** Search what the person said in their own words where quotation sites do not look:
    whole interviews (video and sound, transcribed with the speech model when no transcript exists), talk shows,
@@ -168,6 +180,9 @@ The owner: "I want a special step for selecting the quotation and give them scor
    later, is an open word: take another cut that closes it, and when no cut closes it, refuse the passage and take
    another candidate. Never keep a passage by shortening it to the words after its setup: that is how "They're trying to
    hold on until this movie comes" passed the first test and failed the second.
+   Refuse words that only people of one country understand: a saying, a joke, a sport's term, a brand, a school grade or a
+   holiday that a viewer elsewhere has to look up. Ask whether the words keep their whole meaning in Arabic and in Turkish; when
+   they live from a play on English words, refuse them.
 2. **Cut each one left to its strongest sentence**, as the rules below say, and judge the cut, never the passage.
 3. **Give each one left a score from 0 to 10.** Start from what the words do to a viewer who reads them alone, then add or
    take away for the rest:
@@ -317,6 +332,11 @@ the words").
   Net, a girl takes her dead father's boat out alone. Half of Norway read it, and strangers stopped her in the street."
   Write the words that do it into the script file, under `THREAD:`: `INTRODUCTION: did: "<spoken words>" · work: "<spoken words>" · known:
   "<spoken words>"`, each copied from one spoken line. `mvs check-script` refuses a script without it, or with a part after its first third.
+- **Tell it to a viewer in any country.** Name the country beside a town or a state most of the world cannot place, say in a few
+  words what a thing known in one country only is (a show, a prize, a newspaper, a law), and give miles, feet, pounds and
+  Fahrenheit in meters, kilograms and Celsius, the person's own quoted words excepted. Never "we", "our country" or "the
+  nation" for one country. ❌ "She was a hit on the Chitlin' Circuit." ✅ "She sang in the theaters where Black Americans could
+  perform while other stages were closed to them."
 - **The introduction says why what the card's words aim at is special** (`script.md`, "Say why it is special"): a viewer
   weighs the words only when they know how much they ask. ❌ For "I will be first contralto ... in all the world!": "She sang
   contralto, the lowest voice a woman has." ✅ "She sang contralto, the lowest voice a woman has. Few women have it, and
@@ -385,6 +405,9 @@ the words").
   (which door, which room, who), and read the sentences between the words and the first sentence of the story for an
   answer to each; refuse the video when a question has no answer there, when a sentence there speaks of the story or
   the video, or when the first sentence of the story answers something the viewer was never told to ask.
+- Refuse as `major`, in the words rule check already, words that only viewers of one country understand: list every place, show, prize,
+  newspaper, custom and measure of the card and the script, and write beside each what a viewer in another part of the world
+  takes it for, from the spoken words alone. Send back each one with no answer.
 - Refuse as `major` a person or an event the card's words do not hold for: write what the words say in one sentence, list every
   person and event of the script, and write beside each how that sentence is true of them, without widening any of its words
   ("gone" said of the dead is not true of a father who left). So is one person's story told in two separate places.

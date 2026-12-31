@@ -39,7 +39,7 @@
   "arabic-atlas": {
     "title": "الاطلس العربي",
     "language": "ar",
-    "styles": ["who-is-place", "who-is-place_long_15", "star-trek", "stargate"],
+    "styles": ["who-is-place", "who-is-place_long_15", "quotation", "star-trek", "stargate"],
     "shorts_playlists": {
       "who-is-place": "أماكن: فيديوهات قصيرة",
       "quotation": "اقتباسات: فيديوهات قصيرة"
@@ -74,7 +74,7 @@
   "media-vibe-studios-tr": {
     "title": "MediaVibeStudios Türkçe",
     "language": "tr",
-    "styles": ["who-is-place", "who-is-place_long_15", "star-trek", "stargate"],
+    "styles": ["who-is-place", "who-is-place_long_15", "quotation", "star-trek", "stargate"],
     "shorts_playlists": {
       "who-is-place": "Yerler: kısa videolar",
       "quotation": "Alıntılar: kısa videolar"
