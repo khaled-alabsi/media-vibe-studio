@@ -24,20 +24,21 @@ Styles:
 | `sport-film` | one athlete in pictures that look like photos and in short filmed scenes, cut on the beat | workout music |
 | `fractal-dive` | one flight without a cut into a world that opens inside itself again and again | techno, psychedelic techno |
 | `dancing-music` | one dancer whose moves are looped on the beat, on a stage of light and effects | techno and other music one dances to |
+| `dream-dance` | one dancer who moves slowly through a world that grows, with a few filmed close views of the same world | slow, dreaming songs such as psychedelic rock and soul |
 | `3d-world` | a world built for one song, with one main figure and great moments | every other song |
 | `avatar-singer` | an avatar sings through scenes of effects that hide her: fire, thunder, breaking glass, her face floating among stars | a song whose singer shall be seen |
 | `techno` | animated scenes, with short video model scenes of the singer listening, dancing and banging her head, the avatar used little | a techno song with few words whose singer shall be seen |
 | `video-model-clip` | how to make the short video model scenes the avatar styles cut in, with the singer's pictures as the model's reference | never a whole clip on its own |
 | `avatar-design-video-mix` | the avatar, animated design and video model shots in one clip | to be done |
 
-Choose the style first. When the request does not ask for a singer on the screen, take one of the first four by the kind of music.
-When it asks for a dancer, take `dancing-music`.
+Choose the style first. When the request does not ask for a singer on the screen, take one of the first five by the kind of music.
+When it asks for a dancer, take `dream-dance` for a slow song and `dancing-music` for every other one.
 Let techno songs take turns, so that both come equally often: one gets a `fractal-dive`, the next one `dancing-music` with a fractal dive inside
 the dance.
 
 ## In the styles drawn by the song visualizer
 
-This holds for `sport-film`, `fractal-dive`, `dancing-music` and `3d-world`. Each has a workflow of its own: `mvs workflow --style <style>` prints its steps
+This holds for `sport-film`, `fractal-dive`, `dancing-music`, `dream-dance` and `3d-world`. Each has a workflow of its own: `mvs workflow --style <style>` prints its steps
 in order, each with its part of the style. Follow it step by step, and go on to the next step only when the "Go on when" line of the last
 one holds.
 

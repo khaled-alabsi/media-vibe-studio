@@ -1,0 +1,9 @@
+{
+  "short": "short filmed views from very near of things the drawn world holds",
+  "does": "Draws the start picture of each close view in the colours of the drawn world, has the video model film one slow deed from it, and keeps only the seconds without a fault.",
+  "runner": "tools",
+  "tools": ["picture-model", "read-file", "write-file"],
+  "reads": ["song-plan", "song-world"],
+  "writes": ["close-views"],
+  "parts": ["Filmed close views"]
+}

@@ -321,8 +321,8 @@ must stay see-through.
 Before you write a song's lyrics or prompt, read the song blueprint of its kind to its last line
 (`agent-context/blueprints/`, listed in its `README.md`) and make the song by it.
 
-A music video in which nobody sings on the screen (concept `music-video`, styles `sport-film`, `fractal-dive`, `dancing-music` and
-`3d-world`) is drawn by the song visualizer: print its steps with `mvs workflow --style <style>` and follow them one after the other. The rest of this part is for
+A music video in which nobody sings on the screen (concept `music-video`, styles `sport-film`, `fractal-dive`, `dancing-music`,
+`dream-dance` and `3d-world`) is drawn by the song visualizer: print its steps with `mvs workflow --style <style>` and follow them one after the other. The rest of this part is for
 the styles with a singer.
 
 A music video with a singer (styles `avatar-singer`, `video-model-clip` and `techno`) is carried by animated design, and a

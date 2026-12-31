@@ -1,0 +1,18 @@
+{
+  "steps": [
+    {"replace": "enumerate", "with": "measure-song"},
+    {"replace": "script", "with": "find-song-idea"},
+    {"replace": "narrate", "with": "build-song-world"},
+    {"replace": "direct", "with": "film-dances"},
+    {"replace": "work", "with": "film-close-views"},
+    {"replace": "finalize", "with": "loop-dances"},
+    {"add": "follow-the-sound"},
+    {"add": "build-great-moments"},
+    {"add": "draft-song-video"},
+    {"add": "finish-song-video"}
+  ],
+  "reads": {
+    "loop-dances": ["song-world", "close-views"],
+    "draft-song-video": ["great-moments"]
+  }
+}

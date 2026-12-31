@@ -1,0 +1,9 @@
+{
+  "short": "the world the dancer will move through, with something in it that grows with the song",
+  "does": "Builds the world of the song in 3D before anybody dances in it: the thing that grows, the near and far distance, the light of each part and a free stage for the dancer.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["measured-song", "song-plan"],
+  "writes": ["song-world"],
+  "parts": ["World"]
+}

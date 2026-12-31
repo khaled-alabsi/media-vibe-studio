@@ -9,10 +9,11 @@ How a single effect is made, such as flying embers or lights that play the song,
 
 ### Music videos
 
-Every song's video drawn by the song visualizer belongs to one of four styles of the concept
+Every song's video drawn by the song visualizer belongs to one of five styles of the concept
 [music video](../agent-context/concepts/music-video.md), whose table says which one fits the song. Each style has its own page and its own
 workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](../agent-context/styles/fractal-dive.md),
-[dancing music](../agent-context/styles/dancing-music.md) and [3D world](../agent-context/styles/3d-world.md). A design below is one picture inside a style.
+[dancing music](../agent-context/styles/dancing-music.md), [dream dance](../agent-context/styles/dream-dance.md) and
+[3D world](../agent-context/styles/3d-world.md). A design below is one picture inside a style.
 
 #### Sport film
 
@@ -61,6 +62,12 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Dancer in the glowing canyon](dancer-in-the-glowing-canyon.md) | She dances on the sand of a deep canyon at night whose rock glows and plays the song, and larger echoes of her swallow the smaller ones | Echo Eats Echo |
 | [Dancer on the giant record](dancer-on-the-giant-record.md) | As small as a finger, she dances on a turning record in a room of the seventies, whose grooves stand up and play the song | Mirror Ball Heart |
 | [Dancer in the hall of silk](dancer-in-the-hall-of-silk.md) | She dances in a white hall full of morning sun, between long lengths of silk that lean in the wind as far as their sounds are loud | Velvet Breath |
+
+#### Dream dance
+
+| Design | What the viewer sees | First video |
+| --- | --- | --- |
+| [Dancer in the garden of embers](dancer-in-the-garden-of-embers.md) | She dances slowly on a dark pond, in a night garden whose flowers of clear fire open round her, and filmed close views show the same garden from very near | Slow Fire Garden, a draft of 60 seconds |
 
 #### 3D world
 
