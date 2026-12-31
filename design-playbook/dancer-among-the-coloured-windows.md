@@ -42,6 +42,10 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 6. **Lay rain on the tiles,** so that the windows stand in the floor a second time.
 7. **Take the sun away once.** A cloud comes, all colours go out, and one single golden wing is left with her.
 8. **Let all windows go at once** in the solo, and wind the wings round her as a scarf of colour.
+9. **Let one whole day pass over the meadow:** a rose dawn, morning, noon, an afternoon like honey, rain, a violet sky after the storm, evening. Each
+   light gives the same windows other colours.
+10. **Sow wild flowers in drifts** of one or two kinds round the tiles: 5,200 small heads, each with its own size, tilt and shade, moved by the
+    same wind as the grass.
 
 ### The code
 
@@ -99,6 +103,8 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## What to look out for
 
+- **A bare lawn under a noon sky looks like a computer game,** and all shots look alike. The course of the day and the wild flowers cure it.
+- **Wild flowers of one size that all face us look like paper.** Let their size, tilt and shade differ, and darken their hearts.
 - **A pale pane looks as if it had flown.** Keep the light through glass under 0.98, and only open air at 1.
 - **The sun's disc burns a white hole into the glass.** Leave the disc out of the sky behind the windows.
 - **The shadow of the lead looks like cracks on a petal** once the panes are gone. Let it fade with them.

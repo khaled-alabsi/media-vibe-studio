@@ -66,7 +66,7 @@ float seaAt(vec2 p) {
 
 | Seconds of the song | What one sees |
 | --- | --- |
-| **0 to 11** | ears of wheat out of the white of noon, along the flooded track |
+| **0 to 11** | ears of wheat out of white mist at a rose dawn, along the flooded track |
 | 11 to 24 | she dances in the track, and a tall ear with two eyes and a wreath of golden rays stands in the wheat |
 | 24 to 34 | near: she turns in the sun; at 30 two ears of wheat lean together as if they told a secret |
 | **34 to 41** | from high up: the name in green wheat, and the shadow of a whale that swims over it; then five straw bells stop swinging and look up |
@@ -101,6 +101,8 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## What to look out for
 
+- **Whales under one blue sky for two minutes look alike.** Give each part its own light: rose dawn, noon, deep blue, amber, indigo over golden wheat,
+  thunder, evening.
 - **A name mown into the field cannot be read.** Sow it in green, in two rows of tall letters, and look at it steeply from above.
 - **A low camera stands inside the wheat.** Let the stalks part within six units of it.
 - **A whale that comes tail first is not understood.** Let the head enter the picture first.
