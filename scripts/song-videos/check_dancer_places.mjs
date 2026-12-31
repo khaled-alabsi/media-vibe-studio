@@ -1,0 +1,77 @@
+// Names each part of a dancing video in which a dancer is pushed over the ground: her place moves on while her feet are in the picture, so she looks as if
+// somebody picked her up and moved her. A dancer who appears in a new place at once is right, and so is one whose feet the picture does not show.
+// node scripts/song-videos/check_dancer_places.mjs <mvs-sp folder> <effect> <song> [--only=wide|tall] [--from=0] [--to=180]
+// It draws the whole song in small pictures, ten a second, wide and then tall, on this machine's graphics card, and ends with RIGHT or the list of the parts.
+// The song's measured beats are read from <mvs-sp folder>/temp/loved/<song>.json.
+import {mkdir, readFile, writeFile} from "node:fs/promises";
+import {createRequire} from "node:module";
+import path from "node:path";
+import {pathToFileURL} from "node:url";
+import {findPushedParts} from "./dancer_places.mjs";
+
+const STEP = 0.1;            // seconds between two pictures
+const AT_ONCE = 100;         // pictures in one call to the page
+const SIZE_DICT = {wide: [320, 180], tall: [180, 320]};
+
+const [folder, effect, song, ...wordList] = process.argv.slice(2);
+const readWord = (name) => wordList.find((word) => word.startsWith(`--${name}=`))?.slice(name.length + 3);
+if (!song) { console.error("say: check_dancer_places.mjs <mvs-sp folder> <effect> <song>"); process.exit(2); }
+const root = path.resolve(folder), pageFolder = path.join(root, "temp", "dancer-places");
+const {chromium} = createRequire(path.join(root, "package.json"))("playwright");
+const features = JSON.parse(await readFile(path.join(root, "temp", "loved", `${song}.json`), "utf8"));
+const from = Number(readWord("from") ?? 0), to = Math.min(features.seconds, Number(readWord("to") ?? features.seconds));
+
+const threeFolder = pathToFileURL(path.join(root, "node_modules/three")).href;
+const importMap = {imports: {three: `${threeFolder}/build/three.module.js`, "three/addons/": `${threeFolder}/examples/jsm/`}};
+const pageText = `<!DOCTYPE html><meta charset="utf-8"><script type="importmap">${JSON.stringify(importMap)}</script><body style="margin:0"><script type="module">
+import * as THREE from "three";
+import {Song, buildRandom} from "../../song_visualizer/kit/song.js";
+const renderer = new THREE.WebGLRenderer({antialias: false, powerPreference: "high-performance"});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.NeutralToneMapping;
+document.body.prepend(renderer.domElement);
+let scene, song;
+window.places = {
+  async load(features) {
+    song = new Song(features);
+    const build = Object.values(await import("../../song_visualizer/scenes/${effect}.js")).find((one) => typeof one === "function");
+    scene = await build({renderer, song, random: buildRandom(7 + ${effect.length}), study: null});
+  },
+  // where each dancer stands in the pictures of these seconds; a picture is drawn in several passes, and the last one counts
+  read(secondList) {
+    return secondList.map((t) => {
+      const seen = new Map();
+      globalThis.watchDancer = (place) => seen.set(place.id, place);
+      scene.draw(t, song.at(t));
+      return {t, dancers: [...seen.values()]};
+    });
+  },
+};
+</script></body>`;
+await mkdir(pageFolder, {recursive: true});
+const pageFile = path.join(pageFolder, `${effect}.html`);
+await writeFile(pageFile, pageText);
+
+const browser = await chromium.launch({args: ["--allow-file-access-from-files", `--use-angle=${process.platform === "win32" ? "d3d11" : "metal"}`, "--enable-gpu", "--ignore-gpu-blocklist"]});
+let faultCount = 0;
+for (const [shape, [width, height]] of Object.entries(SIZE_DICT)) {
+  if ((readWord("only") ?? shape) !== shape) continue;
+  const page = await browser.newPage({viewport: {width, height}});
+  page.setDefaultTimeout(170000);
+  const errorList = [];
+  page.on("pageerror", (error) => errorList.push(String(error)));
+  await page.goto(pathToFileURL(pageFile).href);
+  await page.waitForFunction(() => window.places, null, {timeout: 30000}).catch(() => errorList.push("the page did not start"));
+  if (!errorList.length) await page.evaluate((one) => window.places.load(one), features).catch((error) => errorList.push(error.message));
+  if (errorList.length) { console.error(`STOPPED: ${errorList[0]}`); await browser.close(); process.exit(1); }
+  const secondList = Array.from({length: Math.floor((to - from) / STEP)}, (_, number) => Math.round((from + number * STEP) * 1000) / 1000), pictureList = [];
+  for (let first = 0; first < secondList.length; first += AT_ONCE) pictureList.push(...await page.evaluate((part) => window.places.read(part), secondList.slice(first, first + AT_ONCE)));
+  await page.close();
+  const seenCount = pictureList.filter(({dancers}) => dancers.length).length, pushedList = findPushedParts(pictureList);
+  faultCount += pushedList.length;
+  console.log(`${effect} ${shape}: ${pictureList.length} pictures, a dancer in ${seenCount} of them`);
+  for (const part of pushedList) console.log(`  PUSHED ${part.from.toFixed(1)} to ${part.to.toFixed(1)} s: ${part.dancers} dancer${part.dancers > 1 ? "s" : ""}, up to ${part.way.toFixed(2)} of her height far, ${part.pace.toFixed(2)} a second`);
+}
+await browser.close();
+console.log(faultCount ? `${faultCount} parts to change: hide her feet, let her appear in the new place, or lay an effect over the change` : "RIGHT");
+process.exitCode = faultCount ? 1 : 0;

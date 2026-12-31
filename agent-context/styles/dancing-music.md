@@ -72,6 +72,7 @@ and on the drop the camera is back in front of her, and the ball is gone from he
 | A loop with a jump where it starts again | the viewer sees a clip that begins again, not a dance that goes on |
 | The same loop with the same view and the same effect for more than 16 beats | it becomes a picture that hangs |
 | One move in more than three parts of the song | the video gets boring: the viewer has seen it and waits for a new one |
+| A dancer pushed from one place to another with the feet in the picture | nobody walks there, so it looks as if somebody picked the dancer up and moved them |
 | A clip shown plainly, with no stage and no effect | a video model's clip may only be a part of a video, never the whole of it |
 | All effects at once | the great moments then have nothing left to add |
 | An effect over the whole face for long, or a dancer cut off at the head or the feet | one wants to see who dances and how |
@@ -170,8 +171,18 @@ all four.
 6. In the wide video, fill the width with the stage and with a row of dancers. In the tall video, one dancer fills the height.
 7. Test the plan: `node scripts/song-videos/check_dance_plan.mjs ~/projects/mvs-sp <effect> --beat=<seconds between two beats> --moves`. It
    names each move that comes in more than three parts of the song, too few dances, a move nobody dances, and a video without its long solo.
+8. Let the dancer stand where the dancer dances. A looped clip shows no steps that carry the body on, so a dancer you push from one place to another
+   looks as if somebody picked them up and moved them. To bring the dancer to another place, use one of these, or two together:
+   - hide the feet: a near shot that ends above the knees, or smoke or a part of the stage in front of them;
+   - let the dancer appear there on a beat: out in one place, in at the other, or a cut to another view;
+   - lay an effect over the change: a body of light, sparks or laser lines that breaks up here and forms again there, a flash, a wave of light.
 
-**Go on when** the check says `RIGHT`, 10 frames a second across each end of a loop show one movement that goes on, and each strongest point lies on a kick.
+   Move the camera when only the view shall change. The same holds for the copies in a row, a ring or a crowd: a new one appears in its place and
+   never slides into it, and the camera turns round a ring, never the ring itself.
+9. Test it: `node scripts/song-videos/check_dancer_places.mjs ~/projects/mvs-sp <effect> <song>` draws the whole song small, wide and tall, and names
+   each part in which a dancer is pushed over the ground with the feet in the picture.
+
+**Go on when** both checks say `RIGHT`, 10 frames a second across each end of a loop show one movement that goes on, and each strongest point lies on a kick.
 
 ## Sound and light
 
@@ -200,6 +211,8 @@ all four.
 
 - Listen with the picture and count: the strongest points of the dance lie on the kicks from the first to the last loop.
 - Lay 10 frames a second of every loop's end side by side. Send the draft back when the body jumps.
+- Run `check_dancer_places.mjs` ("Loops", step 9) on the scene as it was drawn. Send the draft back for each part it names, and for each place where
+  a dancer slides, floats or is carried without a step, also one the check did not name.
 - Lay two frames a second of the whole draft on sheets, about 240 pixels wide each. Send the draft back when you cannot tell at once in one of
   them where a dancer's head is.
 - Look at the edge of the cut-out dancer at full size in the darkest and in the brightest part: no grey rim, no missing hand, no missing shoe.

@@ -43,6 +43,7 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
 | A leg thrown high towards the camera in a dress | one looks under it |
 | A soft, wet thing in red or pink | it looks like flesh |
 | The dancer as the main thing of every part | the viewer has seen her after a minute, and the world is never looked at |
+| A dancer pushed from one place to another with her feet in the picture | she does not walk, so it looks as if somebody picked her up and moved her |
 | One flower in many colours and sizes, counted as several kinds | one sees the same flower again and again |
 | The world, the plants, the dance or the clothes of an earlier video | each song gets its own |
 
@@ -90,7 +91,7 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 1. Draw her standing in the new clothes, seen from the front, whole from the hair to the shoes, on plain light grey, with flat shoes or bare feet.
 2. Choose guides of slow dances from a free library: long arms, slow turns, a bend like a stem in the wind. For a whole song film at least six of
    about five seconds and one solo of 12 to 14 seconds without a cut. Use none that an earlier video had. The guide's dancer wears loose or long
-   clothes too.
+   clothes too. Take guides who dance on the spot, or film the steps that carry her on.
    Give at least three of the six her whole body down to the shoes: a dance filmed down to the hips fits only a near shot.
    Film one or two as a gesture from the song's words (she kneels and touches the water, warms her hands with her breath), with no guide clip.
 3. Film them, and check them, as `agent-context/styles/dancing-music.md`, "Dances", says.
@@ -125,8 +126,18 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 6. Show a dance filmed down to the hips only in a shot whose lower edge cuts her above the clip's own end (`findNearView` and `NEAR_BODY` in
    `kit/dream-stage.js`), never in a wide view, from above, or with a mirror image: half a body would stand in the world. Take the seconds in which her face is free
    and her hands stay inside the clip.
+7. Let her stand where she dances. Her clip shows no steps that carry her on, so a dancer you push from one place to another looks as if somebody
+   picked her up and moved her. To bring her to another place, use one of these, or two together:
+   - hide her feet: a near shot that ends above her knees, or flowers, water or mist in front of them;
+   - let her appear there: she fades out in one place and in at the other, or the picture changes to a close view and back;
+   - lay an effect over the change: she falls into sparks here and forms again there, a wave or petals pass before her.
 
-**Go on when** nobody sees where a move begins again, and her feet stand on the ground in every view.
+   Move the camera when only the view shall change. The same holds for each of her copies in a ring or a row: turn the camera round them, never
+   them round the middle.
+8. Test it: `node scripts/song-videos/check_dancer_places.mjs ~/projects/mvs-sp <effect> <song>` draws the whole song small, wide and tall, and names
+   each part in which a dancer is pushed over the ground with her feet in the picture.
+
+**Go on when** the check says `RIGHT`, nobody sees where a move begins again, and her feet stand on the ground in every view.
 
 ## Sound and light
 
@@ -149,6 +160,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 - Look at every close view with the second before and after it: the colours fit, and the same thing is at the same place.
 - Look at 10 frames a second of each end of a move.
+- Run `check_dancer_places.mjs` ("Loops", step 8) on the scene as it was drawn. Send the draft back for each part it names, and for each place where
+  she slides, floats or is carried without a step, also one the check did not name.
 - Time the long solo: one dance of 12 seconds or more, with no cut and no second dancer.
 - Look for a thing that a stranger takes for flesh, an eye or an animal nobody meant.
 - Add up the seconds in which the dancer is the main thing. When they are more than half of the video, give parts to the world.
