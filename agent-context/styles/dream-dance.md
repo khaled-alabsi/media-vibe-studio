@@ -27,6 +27,10 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
 4. **One great moment seen from above,** in which the world itself becomes a flower, a ring or a wheel and holds her many times.
 5. **Changes as soft as smoke:** a close view dissolves in and out from its middle to its edge. Nothing is cut on every beat.
 6. **A mirror under her feet:** water, wet ground or ice, so that she stands in the world and not before it.
+7. **A focus that is shared.** The world, its plants, the close views and the dancer take turns as the main thing. In about half of the video she is
+   small, far away or not there at all, and the world alone is worth looking at.
+8. **New flowers and trees of high quality, of different kinds.** You design at least three kinds of flowers and one kind of tree for each video,
+   and at least three parts of the song have one of them as the main thing, seen from near.
 
 ## What to avoid
 
@@ -38,7 +42,9 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
 | More than five close views in a minute | the filmed clips then carry the video instead of the world |
 | A leg thrown high towards the camera in a dress | one looks under it |
 | A soft, wet thing in red or pink | it looks like flesh |
-| The world, the dance or the clothes of an earlier video | each song gets its own |
+| The dancer as the main thing of every part | the viewer has seen her after a minute, and the world is never looked at |
+| One flower in many colours and sizes, counted as several kinds | one sees the same flower again and again |
+| The world, the plants, the dance or the clothes of an earlier video | each song gets its own |
 
 ## The video's list
 
@@ -54,17 +60,28 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 5. Choose the place of the long solo (the instrumental solo), of the breath (the quietest part) and of two or three great moments (the song's own
    loudest places, since a gentle song has no very loud ones).
 6. Choose the clothes: thin cloth with long sleeves or a wide hem, in the one colour the world does not have.
+7. Write the main thing of each part beside it: a flower, a tree, another thing of the world, or the dancer. She is the main thing of at most half
+   of the song's time, and never of more than two parts one after the other.
+8. Choose the plants: three or more kinds of flowers and one or more kinds of trees that could grow in this place. They differ in how they are
+   built (a cup, a bell, a spike of many small ones, a ball, a star), not only in colour. Look through `design-playbook/effects/index.md`, and take
+   none that an earlier video had.
 
-**Go on when** each part has its colour, its view and something that grows, and no two parts next to each other share all three.
+**Go on when** each part has its colour, its view, its main thing and something that grows, and no two parts next to each other share them all.
 
 ## World
 
-1. Build the one thing that grows first, alone, in five stages from closed to open, in grey light. Go on when it looks like a real one, with
-   veins, bark, frost or dew.
-2. Give it its light, then build the world round it: a near, a middle and a far distance, each with things worth looking at.
+1. Build each kind of flower and tree first, alone, in five stages from closed to open, in grey light, before the world exists. Lay a still of it
+   beside a photo of a real flower or tree of that shape. Go on when it holds in a close view that fills the screen:
+   - **Flower:** petals with thickness, veins, a bent edge and light that shines through them; stamens or seeds in its middle; a stem and leaves.
+     No two petals and no two flowers are alike.
+   - **Tree:** a trunk that divides into boughs and twigs, each thinner than the one it grows from; bark one can see the relief of; roots that go
+     into the ground; leaves or blossoms one by one, never a ball of leaves.
+2. Give them their light, then build the world round it: a near, a middle and a far distance, each with things worth looking at.
 3. Close the place with hills, trees or mist. Let one see the ground in every view.
 4. Leave a flat, mirroring stage of about ten steps free for her, with the thing that grows all round it.
 5. Let the camera flow. It takes at least 8 seconds for one way, and never turns round on it.
+6. Give the flowers and trees ways of the camera of their own: along a bough, into a cup that opens, over a field of one kind. She is not in them,
+   or far behind.
 
 **Go on when** stills of all parts look like different hours of one world, and a strip of 12 stills over 6 seconds shows growth in every still.
 
@@ -134,14 +151,20 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 - Look at 10 frames a second of each end of a move.
 - Time the long solo: one dance of 12 seconds or more, with no cut and no second dancer.
 - Look for a thing that a stranger takes for flesh, an eye or an animal nobody meant.
+- Add up the seconds in which the dancer is the main thing. When they are more than half of the video, give parts to the world.
+- Write the kinds of flowers and trees down, with the second at which each fills the screen. Send the draft back when there are fewer than three
+  flowers or no tree, when two of them are the same shape, or when one of them looks flat, drawn or copied beside itself.
 - Go through "What every video of this style keeps" and write the second of the draft beside each part.
 
 ## Song video
 
+- **Size:** draw it in 4K, the long video 3840 x 2160 and the Short 2160 x 3840. Look at three stills in full size first: the filmed dances and
+  close views are smaller than that, so enlarge a soft one before it is packed.
 - **Texts:** write the three upload texts by hand, in the shape of another song's. The credits say "an AI picture model" and "an AI video model",
   and hold no line on how the dancer was cut out of her clips.
 - **Label:** the video goes up with the label for AI-generated content on every channel, since the dancer looks real.
-- **Playbook:** give the world a page in `design-playbook/`, and each new effect a page or a section in `design-playbook/effects/`.
+- **Playbook:** give the world a page in `design-playbook/`, and each new effect a page or a section in `design-playbook/effects/`. Each kind of
+  flower and tree gets its section in `design-playbook/effects/flowers-and-trees.md`, with its picture in words, its shape and its code.
 
 ## How long it takes
 
