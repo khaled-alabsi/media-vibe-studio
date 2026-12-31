@@ -73,28 +73,30 @@ float high = mix(lying, rolled, turned) + breathes * breath;
 | **8 to 16** | he holds his breath, and snow slides from a larch |
 | **16 to 26** | edelweiss opens |
 | **26 to 35** | the shoulder rises and sinks over the mist |
-| 35 to 42 | she dances on the lake |
+| 35 to 42 | she dances on the lake, and a living ball of wool in a hood of snow grows on his palm |
 | **42 to 48** | the woods on his arm |
-| 48 to 62 | she dances, and he turns a little |
+| 48 to 62 | she dances, and he turns a little; behind her a living plant with a crown of golden lichen looks round |
 | **62 to 73** | gentians open |
 | **73 to 80** | the name in snow on his hip |
-| 80 to 93 | near: she dances |
+| 80 to 93 | near: she dances; a cushion of golden lichen beats like a drum on the stone |
 | **93 to 104** | the larches turn golden from the lake outwards |
-| 104 to 114 | near: she dances |
+| 104 to 114 | near: she dances; three woolly heads draw their collars up to their eyes |
 | **114 to 124** | pasque flowers, and birds over the arm |
 | 124 to 135 | the long solo in the red dusk |
 | 135 to 146 | from above: the lake lies in an open hand |
-| 146 to 158 | he rolls over, and three of her turn with him |
+| 146 to 158 | he rolls over, and three of her turn with him; near: five furry balls roll to the other side together |
 | **158 to 168** | the sun stands over his back, birds fly up |
 | 168 to 179 | she dances alone in the morning, and the camera rises |
 
-In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
 | Setting | Value |
 | --- | --- |
 | Slow beat | every second measured beat, 0.83 seconds |
+| Close views | eleven in three minutes, 3.2 to 3.6 seconds each |
 | One breath of the giant | 13.3 seconds, 16 slow beats |
 | How far his chest rises | 4.2 units, where the dancer is 7.5 high |
 | Height of the shoulder | 75 units lying on his side, 40 rolled over |
