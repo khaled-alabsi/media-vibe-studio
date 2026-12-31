@@ -42,7 +42,8 @@
     "styles": ["who-is-place", "who-is-place_long_15", "quotation", "star-trek", "stargate"],
     "shorts_playlists": {
       "who-is-place": "أماكن: فيديوهات قصيرة",
-      "quotation": "اقتباسات: فيديوهات قصيرة"
+      "quotation": "اقتباسات: فيديوهات قصيرة",
+      "3d-explanation": "شرح ثلاثي الأبعاد: فيديوهات قصيرة"
     },
     "series_playlists": {
       "star-trek": "ستار تريك: فيديوهات قصيرة",
@@ -77,7 +78,8 @@
     "styles": ["who-is-place", "who-is-place_long_15", "quotation", "star-trek", "stargate"],
     "shorts_playlists": {
       "who-is-place": "Yerler: kısa videolar",
-      "quotation": "Alıntılar: kısa videolar"
+      "quotation": "Alıntılar: kısa videolar",
+      "3d-explanation": "3D anlatım: kısa videolar"
     },
     "series_playlists": {
       "star-trek": "Star Trek: kısa videolar",
