@@ -60,6 +60,14 @@ def test_the_head_is_no_hand_when_both_arms_hang_low_defect():
     _check_place(label="the right hand", found=hands[2:], pixel=(225, 230))
 
 
+def test_arms_close_to_the_body_give_no_hand_defect():
+    # Defect: with an arm hanging straight down before her body her hair counted as the hand, and the sparks swarmed round her head.
+    # Fix: a point over the shoulders and close to her middle is no hand, and that side holds nothing for this moment.
+    hands = find_dance_hands.find_hands(mask=_draw_dancer(left_hand=(145, 280), right_hand=(230, 190)))
+    harness.check("no left hand", hands[:2] == [None, None], str(hands))
+    _check_place(label="the right hand", found=hands[2:], pixel=(230, 190))
+
+
 def test_every_third_frame_gives_hands_and_an_empty_one_keeps_the_last():
     with tempfile.TemporaryDirectory() as folder_name:
         mask_folder = Path(folder_name) / "rise-masks"
