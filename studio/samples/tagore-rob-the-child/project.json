@@ -1,0 +1,971 @@
+{
+ "name": "Rabindranath Tagore: We rob the child (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "tagore-tender-sitar-flute",
+ "thread": "A boy who learned only temper from his teachers wanted out of school, and his family gave him up; at forty he opened a school himself, it cost him nearly all he had, and there a child could learn in a tree, and his own old tricks smiled at him when he wanted to punish.",
+ "taste": "book",
+ "tasteReason": "He was a writer, and the words stand in his own book Personality of 1917; his story is told by still photos of before 1930, his own handwriting and the drawings his nephew made for his book of memories, so it is read in an old book, page by page.",
+ "openingMeaning": "A fresh reader: the man with the book says that school takes the real world away from a child and gives lessons about it instead.",
+ "pictures": [
+  {
+   "file": "p01-opening-1916.jpg",
+   "credit": "Rabindranath Tagore, 1916 (cut), Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore,_full-length_portrait,_seated,_facing_front_LCCN99403031.jpg",
+   "planned_second_use": "the words again, silent, on the opening's page"
+  },
+  {
+   "file": "p02-portrait-1917.jpg",
+   "credit": "Rabindranath Tagore, about 1917 (cut), Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore,_three-quarter-length_portrait,_seated,_facing_right_(3b41665u).tif"
+  },
+  {
+   "file": "p03-california-1917.jpg",
+   "credit": "Rabindranath Tagore and W. W. Pearson in Riverside, California, from \"Personality\", 1917 (cut), public domain, https://commons.wikimedia.org/wiki/File:Personality_-_Sir_Rabindranath_Tagore_and_W._W._Pearson_at_Riverside,_California.jpg"
+  },
+  {
+   "file": "p04-handwriting-1914.jpg",
+   "credit": "A poem in Tagore's handwriting, printed in 1914 (cut), public domain, https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore%27s_handwriting.jpg"
+  },
+  {
+   "file": "p05-gitanjali-drawing-1912.jpg",
+   "credit": "Rabindranath Tagore, drawn by William Rothenstein, 1912 (cut), public domain, https://commons.wikimedia.org/wiki/File:Gitanjali_Tagore_by_Rothenstein.jpg"
+  },
+  {
+   "file": "p06-boy-1873.jpg",
+   "credit": "Rabindranath Tagore as a boy, 1873 (cut), public domain, https://commons.wikimedia.org/wiki/File:Rabindranat_Tagore_1873.jpg"
+  },
+  {
+   "file": "p07-house-calcutta.jpg",
+   "credit": "The Tagore family's house in Calcutta (cut), Anik Sarker, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Jorasanko_Thakur_Bari_-10.jpg"
+  },
+  {
+   "file": "p08-verandah.jpg",
+   "credit": "The verandah of the family house (cut), drawn by Gaganendranath Tagore for \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p09-railing-close.jpg",
+   "credit": "The railing of the verandah (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), drawn by Gaganendranath Tagore for \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p10-teacher-1870.jpg",
+   "credit": "A teacher and his pupils in Varanasi, about 1870 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Brajo Gopal Bromochary, public domain, https://commons.wikimedia.org/wiki/File:A_private_teacher_in_one_of_the_indigenous_schools_in_Varanasi_(c._1870).jpg"
+  },
+  {
+   "file": "p12-window.jpg",
+   "credit": "The garden of the family house (cut), drawn by Gaganendranath Tagore for \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p13-calcutta-street.jpg",
+   "credit": "A street of Calcutta, about 1870 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Samuel Bourne, public domain, https://commons.wikimedia.org/wiki/File:Clive_Street,_Calcutta,_a_photo_by_Bourne_1870.jpg"
+  },
+  {
+   "file": "p14-sixteen-1877.jpg",
+   "credit": "Rabindranath Tagore in 1877 (cut), drawing in \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p15-boy-close.jpg",
+   "credit": "Rabindranath Tagore as a boy, 1873 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), public domain, https://commons.wikimedia.org/wiki/File:Rabindranat_Tagore_1873.jpg"
+  },
+  {
+   "file": "p16-young-man-1879.jpg",
+   "credit": "Rabindranath Tagore in London, 1879 (cut), public domain, https://commons.wikimedia.org/wiki/File:Tagore_in_London_1879.jpg"
+  },
+  {
+   "file": "p17-hut.jpg",
+   "credit": "Drawing from W. W. Pearson's book on Tagore's school, 1917 (cut), public domain, https://commons.wikimedia.org/wiki/File:Shantiniketan;_the_Bolpur_School_of_Rabindranath_Tagore_-_The_Gift_to_the_Guru_-_P61.png"
+  },
+  {
+   "file": "p18-garden-1921.jpg",
+   "credit": "Rabindranath Tagore in a garden in France, colour photograph, 1921 (cut), Albert Kahn collection, CC0, https://commons.wikimedia.org/wiki/File:Rabindranâth_Tagore_près_de_l'allée_des_roses_-_A36200.jpg"
+  },
+  {
+   "file": "p19-beach.jpg",
+   "credit": "A beach in India (cut), drawn by Gaganendranath Tagore for \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p20-school-boys-1903.jpg",
+   "credit": "Rabindranath Tagore with boys of his school, 1903 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), public domain, https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore_with_Brahmacharyashrama_boys,_Santiniketan,_1903.jpg"
+  },
+  {
+   "file": "p21-son-and-father.jpg",
+   "credit": "Rathindranath and Rabindranath Tagore, 1909 (cut), public domain, https://commons.wikimedia.org/wiki/File:Mira_Devi,_Rathindranath_Tagore,_Rabindranath_Tagore,_Pratima_Devi,_Madhurilata_Devi.jpg"
+  },
+  {
+   "file": "p22-barefoot.jpg",
+   "credit": "Drawing from W. W. Pearson's book on Tagore's school, 1917 (cut), public domain, https://commons.wikimedia.org/wiki/File:Shantiniketan;_the_Bolpur_School_of_Rabindranath_Tagore_-_The_Gift_to_the_Guru_-_P59.png"
+  },
+  {
+   "file": "p23-dormitories.jpg",
+   "credit": "The small boys' houses at Tagore's school, from W. W. Pearson's book, 1917 (cut), public domain, https://commons.wikimedia.org/wiki/File:Shantiniketan;_the_Bolpur_School_of_Rabindranath_Tagore_-_The_Small_Boys'_Dormitories.png"
+  },
+  {
+   "file": "p24-mrinalini.jpg",
+   "credit": "Mrinalini Devi (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), public domain, https://commons.wikimedia.org/wiki/File:Mrinalini_Devi.jpg"
+  },
+  {
+   "file": "p25-avenue.jpg",
+   "credit": "The avenue of sal trees at Tagore's school, from W. W. Pearson's book, 1917, public domain, https://commons.wikimedia.org/wiki/File:Shantiniketan;_the_Bolpur_School_of_Rabindranath_Tagore_-_The_Sal_Avenue.png"
+  },
+  {
+   "file": "p26-boy-in-the-tree.jpg",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true,
+   "prompt": "A schoolboy sits high in a big old tree and studies a book, seen from behind. His back and the back of his head are turned to us, his face is turned away and cannot be seen at all, only his short black hair, his ears and his thin neck. He is a thin Indian boy of about twelve. He wears a plain loose white shirt and a white cloth wrapped round his hips, his legs are bare. He sits on a broad branch between other strong branches, both his bare legs hang down side by side below it and leave the picture at its lower edge at the shins, his head is bent down over a large open book on his lap, and its white pages with no writing show past both his arms. A few clusters of large leaves above him, empty bright paper as the morning sky. The boy is in the middle of the picture, nobody else is there.",
+   "told": "One of the boys of the school climbed a tree and chose a fork of the branches for settling down to his studies (Tagore, My School, 1917).",
+   "cast": [],
+   "review": {
+    "critic_saw": "A young boy sitting on a tree branch, seen from behind, reading a book; a black and white ink drawing with grey washes. A child of about 8 to 12, possibly from South or Southeast Asia, such as India or Sri Lanka; the time reads as older or rural, perhaps the early to middle 20th century. Score 8.",
+    "accepted": true,
+    "prompt_passes": [
+     "A schoolboy sits high in the fork of a big old tree and reads a book, seen from the side, his back against the trunk, a hut far below.",
+     "A schoolboy sits high in the fork of a big old tree and studies a book, seen from behind, astride a broad branch, his face turned away and not seen at all, one white page with no writing past his right arm, a long low hut far below.",
+     "A schoolboy sits high in a big old tree and studies a book, seen from behind. His back and the back of his head are turned to us, his face is turned away and cannot be seen at all, only his short black hair, his ears and his thin neck. He is a thin Indian boy of about twelve. He wears a plain loose white shirt and a white cloth wrapped round his hips, his legs are bare. He sits on a broad branch between other strong branches, both his bare legs hang down side by side below it and leave the picture at its lower edge at the shins, his head is bent down over a large open book on his lap, and its white pages with no writing show past both his arms. A few clusters of large leaves above him, empty bright paper as the morning sky. The boy is in the middle of the picture, nobody else is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a boy in white clothes sits on a branch of a tree with an open book, seen from behind",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the shirt has a small collar and his head is bent only a little",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "an unnamed pupil, of whom no photo exists; hair, age, build and white clothes fit the boys on the school's photo of 1903",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "yes: black and grey ink on white paper, broad strokes on the tree, nothing of a photo",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one head seen from behind, two arms with the hands hidden before him, two legs cut at the shins by the picture's edge; no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Scene: close enough. A viewer would call it a boy sitting in a tree reading a book. The shirt has an added collar, the head is nearly upright, the book seems held at waist height. One head and two legs, no part extra or broken. Look: yes.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The picture looks right. One head with two ears and no face, two arms, two legs, blank pages, no letters. He looks about 10. A child would sit like this. The book is very wide, but it still reads as reading.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "The picture shows the very thing the sentence names: a boy who has climbed a tree, sat down among the branches and is studying. The fork is weak, the feet are outside the frame.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Seen from behind, no face. Head, back, both arms, seat and both legs are there, the frame cuts the legs at the shins, which reads as intended. Hair, age, build and the wrapped white cloth fit the boys of the school; the shirt leans a little toward a later school shirt. Reads as a drawing at once.",
+      "passed": true,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "file": "p27-headmaster.jpg",
+   "credit": "A principal in Shimla, 1880s (cut), Raja Deen Dayal, Cleveland Museum of Art, CC0, https://clevelandart.org/art/2023.121.23.2"
+  },
+  {
+   "file": "p28-tagore-1916-standing.jpg",
+   "credit": "Rabindranath Tagore, 1916 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:R._Tagore_LCCN2014703190.tif"
+  },
+  {
+   "file": "p29-armchair.jpg",
+   "credit": "Tagore's father in his armchair, and the boy Tagore (cut), drawn by Gaganendranath Tagore for \"My Reminiscences\", 1917, public domain, https://www.gutenberg.org/ebooks/22217"
+  },
+  {
+   "file": "p30-sal-plate.jpg",
+   "credit": "The sal tree (cut), William Roxburgh, 1819, public domain, https://commons.wikimedia.org/wiki/File:Shorea_robusta_Roxburgh_1819.jpg"
+  },
+  {
+   "file": "p31-boys-examination.jpg",
+   "credit": "Boys of Tagore's school at an examination, from W. W. Pearson's book, 1917, public domain, https://commons.wikimedia.org/wiki/File:Shantiniketan;_the_Bolpur_School_of_Rabindranath_Tagore_-_Boys_at_an_Examination.png"
+  },
+  {
+   "file": "p32-young-poet-1886.jpg",
+   "credit": "Rabindranath Tagore, 1886 (cut), public domain, https://commons.wikimedia.org/wiki/File:Rabindranath_Tagore_1886.jpg"
+  },
+  {
+   "file": "p34-courtyard.jpg",
+   "credit": "The courtyard of the Tagore family's house in Calcutta (cut), Biswarup Ganguly, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Maharshi_Bhavan_with_Thakur_Dalan_and_Courtyard_-_Jorasanko_Thakur_Bari_-_Kolkata_2015-08-04_1741.JPG"
+  },
+  {
+   "file": "p33-question-1920.jpg",
+   "credit": "Rabindranath Tagore, colour photograph, Paris, 1920 (cut), Auguste Léon, public domain, https://commons.wikimedia.org/wiki/File:1920_Rabindranath_Tagore.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Tagore's words on the page of an old book under his portrait, before anything is said about them.",
+   "turn": "from a voice with no name, to somebody on the child's side",
+   "template": "book_quote",
+   "data": {
+    "src": "resource:p01-opening-1916.jpg",
+    "title": "Personality",
+    "marked_words": [
+     "earth",
+     "language"
+    ],
+    "words": "We rob the child of his earth to teach him geography, of language to teach him grammar."
+   },
+   "animations": [
+    {
+     "words": "\"We rob the child of his earth to teach him geography, of language to teach him grammar.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-story",
+   "title": "The story of the runaway",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now the book is read on: who said them and to whom, the schoolboy in Calcutta who beat a railing and ran away, the school he opened in 1901 and what it cost, the boy in the tree, and why he said the words.",
+   "turn": "from words with no owner, to a man who had been the robbed child himself",
+   "template": "book_pages",
+   "data": {
+    "title": "Personality",
+    "first_page": 3,
+    "pages": [
+     {
+      "id": "who",
+      "src": "resource:p02-portrait-1917.jpg",
+      "text": "The Indian poet Rabindranath Tagore"
+     },
+     {
+      "id": "americans",
+      "src": "resource:p03-california-1917.jpg",
+      "text": "said these words to Americans, around 1917."
+     },
+     {
+      "id": "songs",
+      "src": "resource:p04-handwriting-1914.jpg",
+      "text": "India and Bangladesh sing his songs as their anthems."
+     },
+     {
+      "id": "gitanjali",
+      "src": "resource:p05-gitanjali-drawing-1912.jpg",
+      "text": "Gitanjali, his poems to God, won him the Nobel Prize in Literature."
+     },
+     {
+      "id": "boy",
+      "src": "resource:p06-boy-1873.jpg",
+      "text": "But as a boy, this famous writer could not bear school."
+     },
+     {
+      "id": "born",
+      "src": "resource:p07-house-calcutta.jpg",
+      "text": "Born in Calcutta in 1861, he played teacher after school."
+     },
+     {
+      "id": "railing",
+      "src": "resource:p08-verandah.jpg",
+      "text": "The bars of a railing were his pupils."
+     },
+     {
+      "id": "cane",
+      "src": "resource:p09-railing-close.jpg",
+      "text": "He beat the bad ones with a cane. The more scars they had, the angrier he got."
+     },
+     {
+      "id": "temper",
+      "src": "resource:p10-teacher-1870.jpg",
+      "text": "From his teachers, he had learned only their bad temper."
+     },
+     {
+      "id": "window",
+      "src": "resource:p12-window.jpg",
+      "text": "At his next school, he found no friend. He sat at a window, counting the years to come."
+     },
+     {
+      "id": "prison",
+      "src": "resource:p13-calcutta-street.jpg",
+      "text": "His third school felt like a prison. He stayed away."
+     },
+     {
+      "id": "tutor",
+      "src": "resource:p14-sixteen-1877.jpg",
+      "text": "With sweet words, he got a family tutor to excuse him."
+     },
+     {
+      "id": "sister",
+      "src": "resource:p34-courtyard.jpg",
+      "text": "His sister gave up, and said so. “We had all hoped Rabi would grow up to be a man."
+     },
+     {
+      "id": "worst",
+      "src": "resource:p16-young-man-1879.jpg",
+      "text": "But he has disappointed us the worst.”"
+     },
+     {
+      "id": "school",
+      "src": "resource:p17-hut.jpg",
+      "text": "But in 1901, the runaway opened a school in rural India."
+     },
+     {
+      "id": "memory",
+      "src": "resource:p18-garden-1921.jpg",
+      "text": "It came from the memory of his own school-days."
+     },
+     {
+      "id": "house",
+      "src": "resource:p19-beach.jpg",
+      "text": "To start it, he had sold his house by the sea."
+     },
+     {
+      "id": "five",
+      "src": "resource:p20-school-boys-1903.jpg",
+      "beside": {
+       "src": "resource:p21-son-and-father.jpg"
+      },
+      "text": "On the first day, five pupils came. One was his son."
+     },
+     {
+      "id": "barefoot",
+      "src": "resource:p22-barefoot.jpg",
+      "text": "The boys went barefoot, to know the earth with their feet."
+     },
+     {
+      "id": "paid",
+      "src": "resource:p23-dormitories.jpg",
+      "text": "At first, none of them paid, and the money from the house was not enough."
+     },
+     {
+      "id": "mrinalini",
+      "src": "resource:p24-mrinalini.jpg",
+      "text": "So his wife, Mrinalini, sold nearly all her jewellery."
+     },
+     {
+      "id": "trees",
+      "src": "resource:p25-avenue.jpg",
+      "text": "It kept the school going, with trees to climb."
+     },
+     {
+      "id": "branch",
+      "src": "resource:p26-boy-in-the-tree.jpg",
+      "text": "One boy climbed up, sat down in the branches, and studied."
+     },
+     {
+      "id": "headmaster",
+      "src": "resource:p27-headmaster.jpg",
+      "beside": {
+       "src": "resource:p28-tagore-1916-standing.jpg"
+      },
+      "text": "A strict headmaster saw him, and was annoyed. Tagore took the boy's side."
+     },
+     {
+      "id": "armchairs",
+      "src": "resource:p29-armchair.jpg",
+      "text": "Should the boy lose his branch, he asked, because grown men sit in armchairs?"
+     },
+     {
+      "id": "lessons",
+      "src": "resource:p30-sal-plate.jpg",
+      "text": "The headmaster liked lessons about trees, but not up in a tree."
+     },
+     {
+      "id": "strict",
+      "src": "resource:p32-young-poet-1886.jpg",
+      "text": "But Tagore was once strict too, with a cane and a railing."
+     },
+     {
+      "id": "tricks",
+      "src": "resource:p31-boys-examination.jpg",
+      "text": "When his schoolboys played tricks, he sometimes wanted to punish them."
+     },
+     {
+      "id": "smiled",
+      "src": "resource:p15-boy-close.jpg",
+      "text": "But his own boyhood tricks, he wrote, stood in a row and smiled at him."
+     },
+     {
+      "id": "why",
+      "src": "resource:p12-window.jpg",
+      "text": "He spoke of robbed children because he had been one, alone at the window."
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The Indian poet Rabindranath Tagore said these words to Americans, around nineteen seventeen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "We rob the child"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "who"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "americans"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "India and Bangladesh sing his songs as their anthems.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "poet"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "songs"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Gitanjali, his poems to God, won him the Nobel Prize in Literature.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "songs"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "gitanjali"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But as a boy, this famous writer could not bear school.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Nobel Prize in Literature"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Born in Calcutta in eighteen sixty-one, he played teacher after school. The bars of a railing were his pupils.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "could not bear school"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "born"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "railing"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "He beat the bad ones with a cane.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his pupils"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "cane"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The more scars they had, the angrier he got.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "beat the bad ones"
+     },
+     "events": []
+    },
+    {
+     "words": "From his teachers, he had learned only their bad temper.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the angrier he got"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "temper"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "At his next school, he found no friend. He sat at a window, counting the years to come.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his teachers"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "window"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His third school felt like a prison. He stayed away. With sweet words, he got a family tutor to excuse him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the years to come"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "prison"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "tutor"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "His sister gave up, and said so. \"We had all hoped Rabi would grow up to be a man. But he has disappointed us the worst.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "stayed away"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "sister"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "worst"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "But in nineteen oh one, the runaway opened a school in rural India. It came from the memory of his own school-days.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "disappointed us"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "school"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "memory"
+       ],
+       "at": 0.57
+      }
+     ]
+    },
+    {
+     "words": "To start it, he had sold his house by the sea.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the runaway opened a school"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "house"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "On the first day, five pupils came. One was his son.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "To start it"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "five"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The boys went barefoot, to know the earth with their feet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "five pupils"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "barefoot"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "At first, none of them paid, and the money from the house was not enough.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The boys"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "paid"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So his wife, Mrinalini, sold nearly all her jewellery.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "not enough"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "mrinalini"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "It kept the school going, with trees to climb. One boy climbed up, sat down in the branches, and studied.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "sold nearly all"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "trees"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "branch"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "A strict headmaster saw him, and was annoyed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "One boy climbed up"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "headmaster"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Tagore took the boy's side. Should the boy lose his branch, he asked, because grown men sit in armchairs?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "was annoyed"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "armchairs"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "The headmaster liked lessons about trees, but not up in a tree.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "took the boy's side"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "lessons"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But Tagore was once strict too, with a cane and a railing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The headmaster"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "strict"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When his schoolboys played tricks, he sometimes wanted to punish them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "strict too"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "tricks"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But his own boyhood tricks, he wrote, stood in a row and smiled at him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "wanted to punish them"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "smiled"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He spoke of robbed children because he had been one, alone at the window.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his own boyhood tricks"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "why"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he spoke of robbed children; his words come back once on the opening's page, silent and still.",
+   "turn": "from the words as a judgement on schools, to the words of one who was robbed",
+   "template": "book_quote",
+   "data": {
+    "src": "resource:p01-opening-1916.jpg",
+    "title": "Personality",
+    "marked_words": [
+     "earth",
+     "language"
+    ],
+    "words": "We rob the child of his earth to teach him geography, of language to teach him grammar.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7.0,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the page once more; now one question to the viewer about what they learned outside of any school.",
+   "turn": "from his school, to the viewer's own life",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:p33-question-1920.jpg",
+    "face": {
+     "x": 0.41,
+     "y": 0.2,
+     "w": 0.29,
+     "h": 0.28
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What did you learn outside, that no school could teach you?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
