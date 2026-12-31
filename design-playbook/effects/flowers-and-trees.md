@@ -17,6 +17,7 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Glass bell](#glass-bell) | nine bells that hang on threads from an arching stem | The Forest Learned My Name |
 | [Orchid with a dotted lip](#orchid-with-a-dotted-lip) | three narrow petals, two wide ones and a frilled lip | The Forest Learned My Name |
 | [Ball of stars](#ball-of-stars) | 110 small six-pointed stars on thin rays | The Forest Learned My Name |
+| [Tree of light](#tree-of-light) | a young tree with a trunk of wound strands and boughs that leave it in a curve | The Forest Learned My Name |
 | [Moonflower on a vine](#moonflower-on-a-vine) | one round sheet that untwists from a bud like an umbrella | Orchard of Paper Moons |
 | [Spider lily](#spider-lily) | a wheel of seven flowers with narrow petals and long threads | Orchard of Paper Moons |
 | [Iris](#iris) | three domed petals, three hanging ones and a golden beard | Orchard of Paper Moons |
@@ -183,6 +184,18 @@ vec3 way = vec3(cos(round_) * flat_, high, sin(round_) * flat_);      // evenly 
 ```
 
 **File:** `kit/mosslight-flowers.js`, the kind `star`
+
+## Tree of light
+
+A seedling becomes a tree beside the dancer, with light running up in the grooves of its trunk.
+
+1. **Let every bough leave the trunk in a curve.** It leans out over its first part, climbs, and sinks a little at its end. A straight bough set at
+   an angle looks like a rod.
+2. **Wind the trunk out of strands,** with 44 steps along it and 32 sides round it, so that no flat side shows when it stands near. It carries 10
+   boughs, each with 8 branches and 6 twigs on each branch.
+3. **Begin each shoot as a fine point that thickens as it grows,** and keep the leaves small, darker in one clump and lighter in the next.
+
+**File:** `kit/mosslight-plants.js`, the function `buildShadowTree`
 
 ## Moonflower on a vine
 
