@@ -1,7 +1,8 @@
 // Finds in a row of pictures the parts in which a dancer is pushed over the ground (check_dancer_places.mjs draws the pictures).
 const SLOWEST_PUSH = 0.015;  // of her height in a second: less than that nobody sees
 const LEAST_WAY = 0.12;      // of her height, in one part
-const FASTEST_PUSH = 5;      // of her height in a second: more is no push, she appears in another place
+const SHORTEST = 0.25;       // seconds: a change of place within one or two pictures is no push, she appears there
+const FASTEST_PUSH = 5;     // of her height in a second: more is no push, she appears in another place
 const SMALLEST = 0.10;       // of the picture's height: the feet of a smaller dancer are only some points
 
 const areFeetSeen = ({feet, size, whole}) => whole > 0.25 && Math.abs(feet[0]) < 1 && Math.abs(feet[1]) < 1 && feet[2] < 1 && size > SMALLEST;
@@ -31,7 +32,7 @@ export function findPushedParts(pictureList) {
 
   // 2. Dancers pushed at the same time are one part
   const joinedList = [];
-  for (const part of partList.filter(({way}) => way >= LEAST_WAY).sort((one, two) => one.from - two.from)) {
+  for (const part of partList.filter(({from, to, way}) => way >= LEAST_WAY && to - from > SHORTEST).sort((one, two) => one.from - two.from)) {
     const last = joinedList.at(-1);
     if (!last || part.from > last.to) { joinedList.push({...part, dancers: 1}); continue; }
     Object.assign(last, {to: Math.max(last.to, part.to), way: Math.max(last.way, part.way), pace: Math.max(last.pace, part.pace), dancers: last.dancers + 1});

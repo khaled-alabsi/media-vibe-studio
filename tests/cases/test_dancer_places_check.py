@@ -49,6 +49,13 @@ def test_a_dancer_whose_feet_the_picture_does_not_show_may_change_her_place() ->
         harness.check(f"nothing is named with {hidden}", part_list == [], str(part_list))
 
 
+def test_a_dancer_who_appears_near_her_first_place_is_right_defect() -> None:
+    # Defect: a dancer who stood a third of her height further on after a cut was called pushed, since only a far jump counted as appearing.
+    # Fix: a change of place within one or two pictures is no push, however short its way is.
+    part_list = _find_pushed_parts(show="(t) => [stand(t < 2 ? 0 : 2.3)]")
+    harness.check("2.3 m from one picture to the next are right", part_list == [], str(part_list))
+
+
 def test_dancers_who_change_their_numbers_while_a_ring_turns_slowly_are_still_named_defect() -> None:
     # Defect: six dancers pushed slowly round a pool were called right, since the scene numbers them anew as the camera turns and a slow push did not count.
     # Fix: a dancer is the nearest one of her clip in the picture before, whatever her number is, and a push of 2 % of her height in a second counts.
