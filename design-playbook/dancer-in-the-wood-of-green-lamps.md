@@ -1,0 +1,62 @@
+# Dancer in the wood of green lamps
+
+A wood of giant old trees at night, in which green lamps light up slower than a heart beats. A young woman in copper silk dances on the
+still water between the roots, and her shadow takes root and becomes a tree of light.
+
+Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancer is filmed, cut out and
+lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-clip.md), and how the ferns and the tree grow in
+[something that grows slowly](effects/something-that-grows-slowly.md).
+
+## Videos in this design
+
+| Video | Length and size | Link |
+| --- | --- | --- |
+| The Forest Learned My Name | 3:00, 1920 x 1080, and a Short 1080 x 1920 | in work |
+
+## Inspiration
+
+- **The song:** "My shadow took root by the oldest tree" is the great moment, and "A hundred green lamps began to blink" the light.
+- **Lantern plants:** their dry husks are a net of fine veins, which a light inside turns into a lamp.
+- **The rings of a trunk:** a tree writes one for each year, and she dances on them as on lanes.
+
+## What it needs
+
+| Tool or model | What it does here | Licence |
+| --- | --- | --- |
+| MiniMax H3-Image | draws the dancer and the start pictures of the close views | MiniMax H3-Image Community License |
+| MiniMax H3 with motion transfer | films her dances and the close views | MiniMax H3 Community License |
+| BEN3 | cuts her out of each clip | MIT |
+| three.js, with code of our own | draws the wood, the lamps, the ferns and the tree of light | MIT |
+| the song visualizer of `mvs-sp` | reads the song and draws the video frame by frame | in its repository |
+
+## Steps
+
+1. **Make her small.** A trunk is as wide as a house beside her, and its crown is outside of the picture.
+2. **Close the wood with mist** between the trunks, so that the far ones are only shades.
+3. **Give every lamp ribs and veins.** A plain glowing ball looks like a street light.
+4. **Unroll the ferns** from a coil to an arch as the light reaches them.
+5. **Let the shadow grow.** Each branch knows when it is born, from the root to the last twig. First it is dark, then it is light with leaves.
+6. **Turn the pool into a trunk.** At the end the rings of a tree run over the water, and she dances on each lane.
+
+## The parts of the song
+
+| Seconds of the song | What one sees |
+| --- | --- |
+| 0 to 22 | the dark wood, and she is an outline on the water |
+| 22 to 33 | near, while the first lamps light up |
+| 33 to 63 | amber light under the leaves, then the pool from above |
+| **63 to 101** | she kneels, her shadow takes root and grows into a tree of light |
+| 113 to 127 | the long solo |
+| 127 to 134 | three of her in different depths of the wood |
+| 134 to 159 | the hush: one fern in the dark |
+| **159 to 171** | the year rings of a tree, with her on every lane |
+| 171 to 176 | the artist's name grows in the bark |
+
+## Values that worked
+
+| Setting | Value |
+| --- | --- |
+| Length of one move | 14 to 16 beats, forward and back |
+| Pale mushrooms that play the pitches | 64, on a fallen trunk |
+| Lanes of the year rings | four of her on the inner one, eight on the outer one, turning against each other |
+| Close views | nine in three minutes, about 3.3 seconds each |
