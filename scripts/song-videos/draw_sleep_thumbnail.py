@@ -1,66 +1,56 @@
-"""Draws the thumbnail of a sleep video: a picture of a sleeping baby with letters Z that rise from its mouth, each larger than the one before.
+"""Draws the thumbnail of a sleep video: one moment of the video itself, lit up a little, since the video is darkened for a bedroom and a thumbnail is seen small.
 
 Usage, from the program folder:
-  .venv/bin/python scripts/song-videos/draw_sleep_thumbnail.py <looks.json> <name> <out.jpg>
-looks.json holds for each name a `thumbnail`: its `picture`, and `zzz`, a list of [x, y, height, turn in degrees] with the middle of each letter, its places
-and heights as shares of the picture. Put them into the dark free part of the picture, never over the face.
+  .venv/bin/python scripts/song-videos/draw_sleep_thumbnail.py <loop.mp4> <out.jpg> [--at 20]
+`--at`: the second of the loop. Take one in which the rain falls or the star travels, when the video has them. It needs ffmpeg.
 """
 
 import argparse
-import json
+import io
+import subprocess
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image
 
-FONT_PATH = Path(__file__).resolve().parents[2] / "assets" / "downloaded" / "fonts" / "LilitaOne-Regular.ttf"
 SIZE = (1280, 720)
-LETTER_COLOUR = (255, 244, 214)
-GLOW_COLOUR = (255, 196, 110)
+BRIGHT_LEVEL = 235        # what the brightest hundredth of the picture is lifted to
+MOST_LIFT = 1.7           # more than this and the noise of the dark parts shows
 
 
-def draw_letter(height: int,
-                turn: float) -> Image.Image:
-    """Give me one letter Z, turned, alone on a clear picture."""
+def find_lift(picture: Image.Image) -> float:
+    """Give me how many times brighter the picture may become until its brightest hundredth reaches BRIGHT_LEVEL."""
 
-    font = ImageFont.truetype(font=str(FONT_PATH), size=int(height * 1.45))
-    side = height * 3
-    letter = Image.new(mode="L", size=(side, side), color=0)
-    ImageDraw.Draw(im=letter).text(xy=(side / 2, side / 2), text="Z", font=font, fill=255, anchor="mm")
+    count_list = picture.convert("L").histogram()
+    left = sum(count_list) / 100
+    level = 255
+    while level > 1 and left > count_list[level]:
+        left -= count_list[level]
+        level -= 1
 
-    return letter.rotate(angle=turn, resample=Image.Resampling.BICUBIC)
+    return min(MOST_LIFT, max(1.0, BRIGHT_LEVEL / level))
 
 
-def lay_letters(picture: Image.Image,
-                zzz_list: list[list[float]]) -> Image.Image:
-    """Give me the picture with the letters on it, each with a soft shadow and a warm glow."""
+def light_up(picture: Image.Image) -> Image.Image:
+    """Give me the picture in the size of a thumbnail, lifted so that it is seen beside bright ones."""
 
-    laid = picture.convert("RGB")
-    for x, y, share, turn in zzz_list:
-        letter = draw_letter(height=int(share * SIZE[1]), turn=turn)
-        corner = (int(x * SIZE[0] - letter.width / 2), int(y * SIZE[1] - letter.height / 2))
-        mask = Image.new(mode="L", size=SIZE, color=0)
-        mask.paste(im=letter, box=corner)
-        glow = mask.filter(ImageFilter.GaussianBlur(radius=share * 110)).point(lambda value: int(value * 0.8))
-        laid.paste(im=GLOW_COLOUR, box=(0, 0, *SIZE), mask=glow)
-        laid.paste(im=LETTER_COLOUR, box=(0, 0, *SIZE), mask=mask)
+    lift = find_lift(picture=picture)
 
-    return laid
+    return picture.convert("RGB").resize(size=SIZE, resample=Image.Resampling.LANCZOS).point(lambda value: min(255, round(value * lift)))
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("looks", type=Path)
-    parser.add_argument("name")
-    parser.add_argument("out", type=Path)
-    options = parser.parse_args()
-    thumbnail = json.loads(options.looks.read_text(encoding="utf-8"))[options.name]["thumbnail"]
+    """Draw the thumbnail that the command names."""
 
-    picture = Image.open(options.looks.parent / thumbnail["picture"]).convert("RGB")
-    # The picture fills the frame; what is too much of it goes at the top and the bottom, or at the sides
-    scale = max(SIZE[0] / picture.width, SIZE[1] / picture.height)
-    large = picture.resize(size=(round(picture.width * scale), round(picture.height * scale)), resample=Image.Resampling.LANCZOS)
-    left, top = (large.width - SIZE[0]) // 2, (large.height - SIZE[1]) // 2
-    lay_letters(picture=large.crop((left, top, left + SIZE[0], top + SIZE[1])), zzz_list=thumbnail["zzz"]).save(options.out, quality=93)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("loop", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--at", type=float, default=20.0)
+    options = parser.parse_args()
+    command = ["ffmpeg", "-nostdin", "-v", "error", "-ss", str(options.at), "-i", str(options.loop), "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"]
+    shot = subprocess.run(command, check=True, capture_output=True).stdout
+    if not shot:
+        raise SystemExit(f"STOPPED: {options.loop} has no picture at second {options.at}")
+    light_up(picture=Image.open(io.BytesIO(shot))).save(options.out, quality=93)
     print(f"THUMBNAIL DRAWN {options.out}")
 
 

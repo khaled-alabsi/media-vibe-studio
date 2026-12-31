@@ -15,10 +15,10 @@ Sleep loop is the style, whose steps are in [its own file](../agent-context/styl
 
 | Tool or model | What it does here | Licence |
 | --- | --- | --- |
-| MiniMax H3-Image | draws the picture and the sleeping baby of the thumbnail, 2720 x 1536 | MiniMax H3-Image Community License |
+| MiniMax H3-Image | draws the picture, 2720 x 1536 | MiniMax H3-Image Community License |
 | `scripts/song-videos/picture_loop_page.html`, code of our own | lays the slow life over the picture | in this repository |
 | `scripts/song-making/make_sleep_sounds.py`, code of our own | makes the noise and calms the songs | in this repository |
-| Lilita One | the letters ZZZ | SIL Open Font License |
+| `scripts/song-videos/draw_sleep_thumbnail.py`, code of our own | takes the thumbnail from the loop and lights it up | in this repository |
 
 ## Steps
 
@@ -32,6 +32,7 @@ Sleep loop is the style, whose steps are in [its own file](../agent-context/styl
 7. **Let each lamp glow and fade** at a pace of its own.
 8. **Move the eye** on a small circle, 3 thousandths of the picture wide.
 9. **Encode the minute with one key picture** and join it to itself for five hours without encoding it again.
+10. **Take the thumbnail from the loop,** lit up until its brightest hundredth is nearly white, at most 1.7 times.
 
 ## Faults it had
 

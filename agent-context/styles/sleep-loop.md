@@ -15,7 +15,8 @@ it to its last line before the first step.
    a window, something quiet travels through it: a far flying star or a small cloud. After one minute the picture is back at its start, and nobody
    can say where.
 3. **A sound that never surprises:** as loud after four hours as after one minute.
-4. **A thumbnail with a sleeper and ZZZ:** a sleeping baby for baby sleep music, a sleeping adult for sleep music for adults.
+4. **The video's own picture as its thumbnail,** a little brighter, with no words and no letters over it: never another picture, such as a sleeping
+   baby with ZZZ.
 
 ## What to avoid
 
@@ -49,11 +50,11 @@ Every command runs from the folder of Media Vibe Studio: `.venv/bin/python scrip
    Adults get a wide, lonely, quiet place, such as a cabin on a moon.
 2. Ask the picture model for a wide picture, seen from far, dark, with one low warm light and a large calm part (sky, sea, clouds). Name what
    shall not be there. When rain shall fall, ask for clear air: the loop brings the rain.
-3. Ask for the thumbnail's picture apart: the sleeper near, the whole face in the picture, dressed, eyes closed, in one lower corner, and the
-   opposite upper corner dark and empty for the ZZZ. Nothing hot, sharp or heavy lies on a baby or beside its face.
-4. Look at both at full size: hands, fingers, face, closed eyes, no letters, nothing that belongs to no part of the picture.
+3. Look at it at full size: face, paws, closed eyes, no letters, nothing that belongs to no part of the picture.
+4. Look at it 320 pixels wide, since it is the thumbnail too: the sleeper or the main thing must be seen at once. When it is lost in the night, ask
+   for it larger or with a clearer light.
 
-**Go on when** both pictures would hang on a bedroom wall.
+**Go on when** the picture would hang on a bedroom wall and is understood at 320 pixels.
 
 ## Picture loop
 
@@ -75,9 +76,10 @@ third and fourth.
 
 ## Sleep video
 
-1. Write the places of the three letters Z into the look (`thumbnail`), rising from the sleeper's mouth, small to large, never over the face.
-2. Make everything with one command: `bash scripts/song-videos/make_sleep_video.sh <looks.json> <name> <sound.wav> <mvs-sp folder>`. It draws the loop, checks
-   every picture of it for a line, a jump and a seam, refuses a starry sky through which nothing travels, draws the thumbnail, makes one minute with sound, and joins the five hours.
+1. Make everything with one command: `bash scripts/song-videos/make_sleep_video.sh <looks.json> <name> <sound.wav> <mvs-sp folder>`. It draws the loop, checks
+   every picture of it for a line, a jump and a seam, refuses a starry sky through which nothing travels, takes the thumbnail from the loop, makes one
+   minute with sound, and joins the five hours.
+2. Look at the thumbnail. For another moment of the loop: `.venv/bin/python scripts/song-videos/draw_sleep_thumbnail.py <loop.mp4> <out.jpg> --at <second>`.
 3. Watch the whole minute with sound, and look at one picture from the first, the third and the last hour of the finished file.
 4. Name in the title the piece, the length, what one hears and its use: "Warm White Noise: 5 Hours of Even, Dark Noise for Baby Sleep". The
    description says what one hears, what the picture shows, and that the sound fades out at the end. For babies it also asks to set the sound low
