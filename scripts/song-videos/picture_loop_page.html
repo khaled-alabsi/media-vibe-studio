@@ -7,7 +7,7 @@
 const MOST = 6;             // breathing places, lights and moving boxes a picture can have
 const SHADER = `#version 300 es
 precision highp float;
-uniform sampler2D picture; uniform vec2 screen, whole; uniform float share, dark; uniform vec3 push;
+uniform sampler2D picture, letters; uniform vec2 screen, whole; uniform float share, dark; uniform vec3 push;
 uniform vec4 breathList[${MOST}], lightList[${MOST}], lightTurn[${MOST}], flowBox[${MOST}], flowWay[${MOST}], mistBox[${MOST}], mistLook[${MOST}], waterBox, starBox, rainBox, mote; uniform vec3 mistColour, moteColour; uniform float waterMuch, starMuch, rainMuch;
 in vec2 at; out vec4 seen;
 const float TURN = 6.2831853;
@@ -47,6 +47,7 @@ void main() {
     colour += moteColour * mote.w * exp(-dot(off, off) / (mote.z * mote.z * (0.4 + hash(vec2(n, 5.0))))) * (0.5 + 0.5 * sin(share * TURN * floor(3.0 + 5.0 * hash(vec2(n, 6.0))) + n * 3.0));
   }
   vec2 edge = at - 0.5; colour *= dark * (1.0 - 0.55 * dot(edge, edge) * 2.0); colour += (hash(gl_FragCoord.xy) - 0.5) / 255.0;          // no steps in the dark sky; the same grain in every picture, since a moving one eats the video's bits
+  colour += texture(letters, at).a * (dot(colour, vec3(0.33)) > 0.49 ? -0.10 : 0.10);          // a little lighter than a dark picture, a little darker than a light one
   seen = vec4(max(colour, 0.0), 1.0);
 }`;
 const view = document.getElementById("view"), gl = view.getContext("webgl2", {preserveDrawingBuffer: true, antialias: false});
@@ -54,7 +55,8 @@ let places = {};
 const fill = (list, empty) => Array.from({length: MOST}, (_, number) => list?.[number] ?? empty).flat();
 window.loop = {
   // `look`: {push, dark, breath: [[x, y, radius, breaths in the loop]], lights: [[x, y, radius, swells in the loop, red, green, blue, strength]], flow: [{box, way, turns, soft}],
-  // mist: [{box, much, turns, size, soft}], mistColour, water: {box, much}, stars: {box, much}, rain: {box, much}, motes: [count, swing, size, strength], moteColour}. Places run from 0 to 1, from the top left
+  // mist: [{box, much, turns, size, soft}], mistColour, water: {box, much}, stars: {box, much}, rain: {box, much}, motes: [count, swing, size, strength], moteColour,
+  // mark: [x, y] of the small letters MVS, away from the sleeper and from every light}. Places run from 0 to 1, from the top left
   async load(address, look, width, height) {
     view.width = width;
     view.height = height;
@@ -78,6 +80,16 @@ window.loop = {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.MIRRORED_REPEAT);
     const set = (name, value) => { const place = gl.getUniformLocation(program, name), list = [value].flat(); gl[`uniform${name.endsWith("List") || ["lightTurn", "flowBox", "flowWay", "mistBox", "mistLook"].includes(name) ? 4 : list.length}fv`](place, list); };
+    // the channel's letters stand still on the screen, in one place for the whole video
+    const font = new FontFace("Inter", "url(../../assets/downloaded/fonts/Inter-SemiBold.ttf)"), sheet = Object.assign(document.createElement("canvas"), {width, height}), pen = sheet.getContext("2d"), [markX, markY] = look.mark ?? [0.79, 0.80];
+    document.fonts.add(await font.load());
+    Object.assign(pen, {font: `${Math.round(height * 0.018)}px Inter`, textAlign: "center", textBaseline: "middle", fillStyle: "#fff"});
+    pen.fillText("MVS", markX * width, markY * height);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
+    for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, side, gl.LINEAR);
+    gl.uniform1i(gl.getUniformLocation(program, "letters"), 1);
     set("screen", [width, height]);
     set("whole", [image.width, image.height]);
     set("push", look.push ?? [0.004, 0.003, 0.015]);

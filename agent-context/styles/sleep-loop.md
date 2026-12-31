@@ -21,7 +21,7 @@ it to its last line before the first step.
 | Never | Because |
 | --- | --- |
 | A second louder than those just before it, a drum, a high sharp tone | it wakes the sleeper |
-| A cut, a change of picture, text in the video, an artist's name | a new thing on the screen wakes the eye |
+| A cut, a change of picture, a word that comes or goes | a new thing on the screen wakes the eye: only the small faint letters MVS stand in one place all the time |
 | White or bright blue areas, flicker, fast movement | the sleeper's room gets bright |
 | Three minutes of noise repeated for hours | the ear finds the repeat: make noise ten minutes long |
 | A short tall version, a video on TikTok | nobody falls asleep in one minute |
@@ -34,7 +34,8 @@ Every command runs from the folder of Media Vibe Studio: `.venv/bin/python scrip
 1. Choose one kind:
    - **Noise alone:** `noise <kind> <out.wav> --seconds 600`.
    - **Two noises over each other**, such as rain and a heartbeat: `layer <noise> <noise> <out.wav> --second-below 4 --seconds 600`.
-   - **A song:** `calm <song.wav> <out.wav>` takes its sharp heights off and holds its loud parts back. `mix` lays a noise under it.
+   - **A song:** `calm <song.wav> <out.wav>` takes its sharp heights off and holds its loud parts back. For adults add `--speed 0.8`, which plays it
+     slower and deeper. `mix` lays a noise under it. Then join it with itself, `join <calm.wav> <calm.wav> <out.wav>`, or silence comes at each repeat.
    - **Several pieces as one long sound:** `join <pieces> <out.wav> --over 8`, each piece calmed before. Begin with the livelier pieces and end on noise.
 2. Ask the music model for a song of this style without drums, without a voice in front and without sudden parts, "the same gentle loudness from
    the first second to the last".
@@ -56,7 +57,8 @@ Every command runs from the folder of Media Vibe Studio: `.venv/bin/python scrip
 ## Picture loop
 
 1. Write the look of the picture into a JSON file. `scripts/song-videos/picture_loop_page.html` says what a look can hold: `breath`, `lights`, `stars`,
-   `flow` (clouds of the picture that drift), `mist`, `water`, `rain`, `motes`, `push` (the eye's own small way) and `dark`. Places run from 0 to 1.
+   `flow` (clouds of the picture that drift), `mist`, `water`, `rain`, `motes`, `push` (the eye's own small way), `dark` and `mark`. Places run from 0 to 1.
+   `mark` is the place of the letters MVS: a fifth of the picture away from its edges, never on the sleeper or on a light.
 2. Let everything move by whole turns within the minute: 12 to 16 breaths for a sleeper, about 3 turns for a cloud that drifts 2 hundredths of the
    picture. A longer way shows each cloud twice.
 3. Draw four moments and look at them at full size:
