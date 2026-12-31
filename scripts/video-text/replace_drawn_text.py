@@ -24,9 +24,12 @@ import cv2
 import imageio_ffmpeg
 import matplotlib
 import numpy as np
+from fontTools import ttLib
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()                          # this build draws .ass files, Homebrew's does not
 FONT_DIR = Path(matplotlib.get_data_path()) / "fonts" / "ttf"     # holds DejaVu Sans
+FONT_NAME_ID_LIST = (1, 4, 6, 16)                                 # family, full name, PostScript name, typographic family: an .ass file may name any
+LIGHTEST_BOLD = 600
 EXACT_COLOURS = "flags=accurate_rnd+full_chroma_int+full_chroma_inp+bicubic"   # without these flags ffmpeg makes the picture darker and greener
 COVER_FOR_ALL_OF_IT = 0.6                                       # above this, too little of the picture is left to calculate it back
 COVER_THAT_LEAVES_A_TRACE = 0.03                                  # from here on a pixel calculated back is no true colour for another frame
@@ -62,6 +65,51 @@ def build_ass_filter(subtitle_file: Path, font_dir: Path) -> str:
             raise SystemExit(f"ffmpeg cannot take a path with {letter} in it: {subtitle_file}")
 
     return f"ass={subtitle_file}:fontsdir={font_dir}"
+
+
+def load_font_weights(font_dir: Path) -> dict[str, int]:
+    """Give me every name of the fonts in a folder, in small letters, with the weight of the boldest file that has it."""
+
+    weight_dict = {}
+    for font_file in sorted([*font_dir.glob("*.ttf"), *font_dir.glob("*.otf")]):
+        font = ttLib.TTFont(file=font_file, lazy=True)
+        weight = font["OS/2"].usWeightClass
+        for record in font["name"].names:
+            if record.nameID in FONT_NAME_ID_LIST:
+                name = record.toUnicode().lower()
+                weight_dict[name] = max(weight_dict.get(name, 0), weight)
+        font.close()
+
+    return weight_dict
+
+
+def find_missing_fonts(subtitle_file: Path, font_dir: Path) -> list[str]:
+    """Give me each font that a subtitle file's events are drawn in and the folder does not hold: ffmpeg draws no letter of it."""
+
+    # 1. Read which font each event is drawn in: its style's, or the one its own tag names.
+    style_dict = {}
+    wanted_set = set()
+    for line in subtitle_file.read_text(encoding="utf-8-sig").splitlines():
+        if line.startswith("Style:"):
+            field_list = [field.strip() for field in line.removeprefix("Style:").split(",")]
+            style_dict[field_list[0]] = (field_list[1], field_list[7] not in ("0", ""))
+        elif line.startswith("Dialogue:"):
+            field_list = line.split(",", 9)
+            font_name, is_bold = style_dict[field_list[3].strip()]
+            wanted_set.add((font_name, is_bold))
+            wanted_set.update((tag_font.strip(), False) for tag_font in re.findall(pattern=r"\\fn([^\\}]+)", string=field_list[9]))
+
+    # 2. Look for each, and for its bold file when it is drawn bold.
+    weight_dict = load_font_weights(font_dir)
+    missing_list = []
+    for font_name, is_bold in sorted(wanted_set):
+        weight = weight_dict.get(font_name.lower())
+        if weight is None:
+            missing_list.append(font_name)
+        elif is_bold and weight < LIGHTEST_BOLD:
+            missing_list.append(f"{font_name}, bold")
+
+    return missing_list
 
 
 def read_cover_room(subtitle_file: Path) -> int:
@@ -395,6 +443,11 @@ def replace_drawn_text(video: Path,
                        first_second: float = 0.0,
                        length: float | None = None) -> int:
     """Write the video with its drawn words taken off and the new ones in their place, and give me the count of frames."""
+
+    for subtitle_file in [drawn_text, new_text]:
+        missing_list = find_missing_fonts(subtitle_file=subtitle_file, font_dir=font_dir) if subtitle_file else []
+        if missing_list:
+            raise SystemExit(f"{subtitle_file} is drawn in fonts that {font_dir} does not hold: {'; '.join(missing_list)}")
 
     width, height, frame_rate = read_video_shape(video)
     words = build_ass_filter(subtitle_file=drawn_text, font_dir=font_dir)

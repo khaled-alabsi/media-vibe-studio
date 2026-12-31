@@ -138,6 +138,41 @@ def test_a_video_s_own_subtitle_file_asks_for_no_room():
     harness.check("the hand-written file asks for 6 pixels", script.read_cover_room(hand_file) == 6, str(script.read_cover_room(hand_file)))
 
 
+def test_words_in_a_font_nobody_has_stayed_on_the_video_defect():
+    # The defect: a subtitle file named a font that the font folder did not hold, ffmpeg drew nothing for it, and the video was written
+    # with its English words still on it and no new ones.
+    # The fix: every font an event uses is looked for first, its bold too, and a missing one stops the run with its name.
+    script = _load_script()
+    subtitle_file = Path(tempfile.mkdtemp()) / "words.ass"
+    subtitle_file.write_text("[V4+ Styles]\n"
+                             "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold\n"
+                             "Style: Speech,DejaVu Sans,56,&H0,&H0,&H0,&H0,-1\n"
+                             "Style: Label,Nowhere Sans,56,&H0,&H0,&H0,&H0,0\n"
+                             "Style: Unused,Other Sans,56,&H0,&H0,&H0,&H0,0\n"
+                             "Style: Thin,STIXNonUnicode,56,&H0,&H0,&H0,&H0,-1\n"
+                             "[Events]\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Speech,,0,0,0,,One\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Label,,0,0,0,,Two, three\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Speech,,0,0,0,,{\\fnThird Sans\\fs20}Four\n", encoding="utf-8")
+
+    missing_list = script.find_missing_fonts(subtitle_file=subtitle_file, font_dir=script.FONT_DIR)
+
+    harness.check("the two missing fonts in use are named", missing_list == ["Nowhere Sans", "Third Sans"], str(missing_list))
+
+
+def test_a_bold_word_needs_a_bold_font_file():
+    script = _load_script()
+    folder = Path(tempfile.mkdtemp())
+    (folder / "DejaVuSans.ttf").write_bytes((script.FONT_DIR / "DejaVuSans.ttf").read_bytes())
+    subtitle_file = folder / "words.ass"
+    subtitle_file.write_text("Style: Speech,DejaVu Sans,56,&H0,&H0,&H0,&H0,-1\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Speech,,0,0,0,,One\n", encoding="utf-8")
+
+    missing_list = script.find_missing_fonts(subtitle_file=subtitle_file, font_dir=folder)
+
+    harness.check("the bold file is asked for", missing_list == ["DejaVu Sans, bold"], str(missing_list))
+
+
 def test_a_cut_between_two_dark_shots_begins_a_shot_and_a_moving_camera_does_not():
     script = _load_script()
     dark, less_dark = np.full((HEIGHT, WIDTH, 3), 20, np.uint8), np.full((HEIGHT, WIDTH, 3), 28, np.uint8)
