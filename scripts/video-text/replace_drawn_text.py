@@ -24,7 +24,11 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()                          # this build d
 FONT_DIR = Path(matplotlib.get_data_path()) / "fonts" / "ttf"     # holds DejaVu Sans
 EXACT_COLOURS = "flags=accurate_rnd+full_chroma_int+full_chroma_inp+bicubic"   # without these flags ffmpeg makes the picture darker and greener
 COVER_FOR_ALL_OF_IT = 0.6                                       # above this, too little of the picture is left to calculate it back
-FRAMES_AHEAD = 60                                                 # how far a covered pixel is looked for in later frames
+COVER_THAT_LEAVES_A_TRACE = 0.03                                  # from here on a pixel calculated back is no true colour for another frame
+COVER_OF_A_WHOLE_WORD = 0.9                                       # a word whose darkest part covers less than this is fading in or out
+LONGEST_FADE = 14                                                 # frames
+NEW_SHOT_CHANGE = 12.0                                           # mean colour change from one frame to the next that says another shot begins
+FRAMES_AHEAD = 60                                                # how far a covered pixel is looked for in later frames
 LARGEST_CHANGE_AROUND = 7.0                                       # mean colour difference around a pixel up to which another frame may fill it
 AROUND_SIZE = 41                                                  # the pixels around it that are compared, in width and height
 
@@ -82,8 +86,8 @@ def read_frame(stream: subprocess.Popen,
 
 def uncover_frame(frame: np.ndarray,
                   words_on_black: np.ndarray,
-                  words_on_white: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Give me the frame with every partly covered pixel calculated back, and which pixels the words cover whole."""
+                  words_on_white: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Give me the frame with every partly covered pixel calculated back, which pixels the words cover whole, and how much they cover of each."""
 
     on_black = words_on_black.astype(np.float32)
     cover = 1 - (words_on_white.astype(np.float32) - on_black) / 255   # 0 where there are no words, 1 where nothing of the picture is left
@@ -91,13 +95,14 @@ def uncover_frame(frame: np.ndarray,
     most_cover = cover.max(axis=2)
     is_touched = most_cover > 0.004
     if not is_touched.any():
-        return frame, np.zeros(frame.shape[:2], bool)
+        return frame, np.zeros(frame.shape[:2], bool), np.zeros(frame.shape[:2], np.float32)
 
     behind = (frame.astype(np.float32) - on_black) / (1 - cover).clip(1 - COVER_FOR_ALL_OF_IT, 1)   # picture = (frame - words) / (1 - cover)
     uncovered = np.where(is_touched[..., None], behind.clip(0, 255), frame).astype(np.uint8)
-    is_covered = cv2.dilate((most_cover > COVER_FOR_ALL_OF_IT).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    cover_around = cv2.dilate(most_cover, np.ones((5, 5), np.uint8))
+    is_covered = cover_around > COVER_FOR_ALL_OF_IT
 
-    return uncovered, is_covered
+    return uncovered, is_covered, cover_around
 
 
 def fill_from_other_frame(picture: np.ndarray,
@@ -129,38 +134,98 @@ def find_text_box(is_covered: np.ndarray) -> tuple[slice, slice]:
     return rows, columns
 
 
-def clean_frame(frame_queue: collections.deque,
-                last_picture: np.ndarray,
-                is_last_known: np.ndarray) -> np.ndarray:
+class KnownPicture:
+    """The newest colour of each pixel that no word touched, and beside it the least covered one since then, calculated back.
+
+    A colour calculated back from under a half faded word still carries a trace of it, so it is used only where no untouched one is found.
+    """
+
+    def __init__(self, width: int, height: int) -> None:
+        self.picture = np.zeros((height, width, 3), np.uint8)
+        self.is_known = np.zeros((height, width), bool)
+        self.guess = np.zeros((height, width, 3), np.uint8)
+        self.guess_cover = np.ones((height, width), np.float32)
+        self.frames_since_covered = np.full((height, width), LONGEST_FADE, np.uint8)
+        self.last_small = None
+
+    def remember_frame(self,
+                       picture: np.ndarray,
+                       is_covered: np.ndarray,
+                       cover: np.ndarray) -> None:
+        """Take what a frame shows by itself."""
+
+        self.frames_since_covered = np.minimum(self.frames_since_covered + 1, LONGEST_FADE).astype(np.uint8)
+        self.frames_since_covered[is_covered] = 0
+        small = cv2.resize(picture, (64, 64), interpolation=cv2.INTER_AREA).astype(np.float32)
+        if self.last_small is not None and np.abs(small - self.last_small).mean() > NEW_SHOT_CHANGE:
+            self.guess_cover[:] = 1                         # another shot: what was behind the words in the last one says nothing here
+        self.last_small = small
+
+        is_untouched = cover < COVER_THAT_LEAVES_A_TRACE
+        self.picture[is_untouched] = picture[is_untouched]
+        self.is_known |= is_untouched
+        self.guess_cover[is_untouched] = 1
+
+        is_better = ~is_untouched & (cover < COVER_FOR_ALL_OF_IT) & (cover < self.guess_cover)
+        self.guess[is_better] = picture[is_better]
+        self.guess_cover[is_better] = cover[is_better]
+
+
+def find_fading_pixels(frame_queue: collections.deque, frames_since_covered: np.ndarray) -> np.ndarray:
+    """Give me the pixels of the queue's first frame that lie under a word on its way in or out."""
+
+    _, is_covered, cover = frame_queue[0]
+    is_half_covered = (cover > COVER_THAT_LEAVES_A_TRACE) & ~is_covered
+    if not is_half_covered.any():
+        return is_half_covered
+
+    is_covered_soon = frames_since_covered < LONGEST_FADE
+    for step in range(1, min(LONGEST_FADE, len(frame_queue)), 2):
+        is_covered_soon = is_covered_soon | frame_queue[step][1]
+    most_cover_near = cv2.dilate(cover, np.ones((AROUND_SIZE, AROUND_SIZE), np.uint8))
+
+    return is_half_covered & is_covered_soon & (most_cover_near < COVER_OF_A_WHOLE_WORD)
+
+
+def clean_frame(frame_queue: collections.deque, known: KnownPicture) -> np.ndarray:
     """Give me the queue's first frame with nothing of the words left on it."""
 
-    picture, is_covered = frame_queue[0]
-    if not is_covered.any():
+    picture, is_covered, _ = frame_queue[0]
+    is_fading = find_fading_pixels(frame_queue=frame_queue, frames_since_covered=known.frames_since_covered)
+    is_unsure = is_covered | is_fading
+    if not is_unsure.any():
         return picture
 
     # 1. Work only on the part that holds the words.
-    box = find_text_box(is_covered)
+    box = find_text_box(is_unsure)
     part = picture[box].copy()
-    is_part_covered = is_covered[box]
+    is_part_covered = is_unsure[box]
     is_missing = is_part_covered.copy()
 
     # 2. Take the covered pixels from the last frame that showed them, then from the next ones.
     fill_from_other_frame(picture=part,
                           is_missing=is_missing,
                           is_covered=is_part_covered,
-                          other_picture=last_picture[box],
-                          is_other_known=is_last_known[box])
+                          other_picture=known.picture[box],
+                          is_other_known=known.is_known[box])
     for step in range(4, len(frame_queue), 4):
         if not is_missing.any():
             break
-        later_picture, is_later_covered = frame_queue[step]
+        later_picture, _, later_cover = frame_queue[step]
         fill_from_other_frame(picture=part,
                               is_missing=is_missing,
                               is_covered=is_part_covered,
                               other_picture=later_picture[box],
-                              is_other_known=~is_later_covered[box])
+                              is_other_known=later_cover[box] < COVER_THAT_LEAVES_A_TRACE)
 
-    # 3. Paint what no other frame shows.
+    # 3. Take the rest from the moment the words covered least, and paint what no frame shows; a fading pixel keeps its calculated colour.
+    is_missing &= is_covered[box]
+    if is_missing.any():
+        fill_from_other_frame(picture=part,
+                              is_missing=is_missing,
+                              is_covered=is_part_covered,
+                              other_picture=known.guess[box],
+                              is_other_known=known.guess_cover[box] < COVER_FOR_ALL_OF_IT)
     if is_missing.any():
         part = cv2.inpaint(part, is_missing.astype(np.uint8), 5, cv2.INPAINT_TELEA)
     cleaned = picture.copy()
@@ -221,8 +286,7 @@ def replace_drawn_text(video: Path,
                          first_second=first_second)
 
     frame_queue: collections.deque = collections.deque()
-    last_picture = np.zeros((height, width, 3), np.uint8)   # the newest known colour of each pixel
-    is_last_known = np.zeros((height, width), bool)
+    known = KnownPicture(width=width, height=height)
     frame_count = 0
     has_more = True
     while has_more or frame_queue:
@@ -237,21 +301,13 @@ def replace_drawn_text(video: Path,
             break
 
         # 2. Clean the first frame and write it.
-        cleaned = clean_frame(frame_queue=frame_queue,
-                              last_picture=last_picture,
-                              is_last_known=is_last_known)
+        cleaned = clean_frame(frame_queue=frame_queue, known=known)
         writer.stdin.write(cleaned.tobytes())
         frame_count += 1
 
         # 3. Remember what this frame shows by itself.
-        picture, is_covered = frame_queue.popleft()
-        if is_covered.any():
-            is_shown = ~is_covered
-            last_picture[is_shown] = picture[is_shown]
-            is_last_known |= is_shown
-        else:
-            last_picture = picture.copy()
-            is_last_known = np.ones((height, width), bool)
+        picture, is_covered, cover = frame_queue.popleft()
+        known.remember_frame(picture=picture, is_covered=is_covered, cover=cover)
 
     writer.stdin.close()
     if writer.wait() != 0:
