@@ -159,7 +159,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    Move the camera when only the view shall change. The same holds for each of her copies in a ring or a row: turn the camera round them, never
    them round the middle.
 8. Test it: `node scripts/song-videos/check_dancer_places.mjs ~/projects/mvs-sp <effect> <song>` draws the whole song small, wide and tall, and names
-   each part in which a dancer is pushed over the ground with her feet in the picture, and each clip the scene asks for that is not packed.
+   each part in which a dancer is pushed over the ground with her feet in the picture, each living plant that stands behind her head, and each clip the
+   scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
 
 **Go on when** the check says `RIGHT`, nobody sees where a move begins again, and her feet stand on the ground in every view.
 
