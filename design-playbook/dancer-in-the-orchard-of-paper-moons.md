@@ -34,18 +34,25 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 2. **Unfold the moons** from a flat bud to a ribbed ball. Each one lights the grass under its tree.
 3. **Set the trees in arms of a spiral** round a pool. From the side this is an orchard, and from above it is a wheel.
 4. **Bend two boughs into a gate** round her, with moons along it.
-5. **Film her gesture:** she reaches up, closes her hand, looks at it, opens both hands and lets it fly.
-6. **Let the whole orchard go** at the end of the song. Two thirds of the light then moves over the valley, and the morning comes.
+5. **Plant the four [flowers and trees](effects/flowers-and-trees.md)** round the pool, each kind on its own side, and give each a part without her.
+6. **Film her gesture:** she reaches up, closes her hand, looks at it, opens both hands and lets it fly.
+7. **Let the whole orchard go** at the end of the song. Two thirds of the light then moves over the valley, and the morning comes.
 
 ## The parts of the song
 
 | Seconds of the song | What one sees |
 | --- | --- |
-| 0 to 22 | buds on dark boughs, and she comes to the pool |
-| 22 to 66 | the moons open, near and far, then from above |
+| 0 to 16 | buds on dark boughs, and she comes to the pool |
+| **16 to 22** | golden spider lilies open on the bank, alone |
+| 22 to 43 | the moons open, near and far |
+| **43 to 50** | the magnolia opens from its crown down, alone |
+| 50 to 60 | she dances, seen from above |
+| **60 to 66** | the irises, with the magnolia behind them |
 | 66 to 79 | the violet night, near |
 | **79 to 92** | she lets a moon go, and the camera follows it over the roofs |
-| **92 to 109** | the gate of moons |
+| 92 to 101 | the gate of moons |
+| **101 to 108** | moonflowers beside the foot of the gate |
+| 109 to 114 | all lamps are out, and only one moon and the moonflowers shine |
 | 114 to 130 | the long solo |
 | 130 to 140 | three of her in different depths of the orchard |
 | **140 to 153** | the orchard from above, and the moons let go |

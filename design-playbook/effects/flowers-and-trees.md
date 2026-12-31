@@ -17,6 +17,10 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Glass bell](#glass-bell) | nine bells that hang on threads from an arching stem | The Forest Learned My Name |
 | [Orchid with a dotted lip](#orchid-with-a-dotted-lip) | three narrow petals, two wide ones and a frilled lip | The Forest Learned My Name |
 | [Ball of stars](#ball-of-stars) | 110 small six-pointed stars on thin rays | The Forest Learned My Name |
+| [Moonflower on a vine](#moonflower-on-a-vine) | one round sheet that untwists from a bud like an umbrella | Orchard of Paper Moons |
+| [Spider lily](#spider-lily) | a wheel of seven flowers with narrow petals and long threads | Orchard of Paper Moons |
+| [Iris](#iris) | three domed petals, three hanging ones and a golden beard | Orchard of Paper Moons |
+| [Magnolia tree](#magnolia-tree) | five bare silver stems with a large cup on the tip of each twig | Orchard of Paper Moons |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -139,6 +143,50 @@ vec3 way = vec3(cos(round_) * flat_, high, sin(round_) * flat_);      // evenly 
 
 **File:** `kit/mosslight-flowers.js`, the kind `star`
 
+## Moonflower on a vine
+
+A vine winds up a crooked old stick, higher than the dancer. Heart-shaped leaves hang from it, and seven buds stand on it in two rows, twisted like
+a shut umbrella. Each one untwists into a round white disc with a pale green star of five rays, a little larger than a head. In the quiet part of the
+song they are the only things that shine.
+
+The whole flower is one sheet: its first part is the tube, the rest the disc. The twist is a turn round the axis that goes back to nothing as it opens:
+
+```glsl
+float turn = a + (1.0 - ripe) * w * 3.2;      // w runs from 0 at the tube to 1 at the rim, ripe from bud to open flower
+```
+
+**File:** `kit/papermoon-flowers.js`, the kind `moonflower`
+
+## Spider lily
+
+A bare stem carries a wheel of seven golden flowers. Six narrow petals of each one curl back, and six threads with a grain at the end reach far out
+and up. A patch of 34 in front of dark trees looks like small fireworks that stand still.
+
+Let the petals curl by a different amount each, and never until their tips touch the stem. When all of them close to a ring, a flower looks like a
+cage of wire.
+
+**File:** `kit/papermoon-flowers.js`, the kind `spider`
+
+## Iris
+
+Sword-shaped leaves stand in a fan, and three flowers open on each stem from the top down. Three pale violet petals stand up and close to a dome, three
+deep violet ones hang and carry a golden beard, and veins fork from the middle of every petal to its waved edge.
+
+**File:** `kit/papermoon-flowers.js`, the kind `iris`
+
+## Magnolia tree
+
+Five silver stems come out of one root, lean out and turn upright again. The tree has no leaf at all, so that one sees every twig, and a pink and cream
+cup as large as two hands stands on each of its 205 tips. The cups open from the crown down.
+
+1. **Pull each twig upright on its way.** One number says how strongly, and it is largest for the thin ones:
+   `heading.lerp(V(0, 1, 0), lift * share)`.
+2. **Set a flower on the last point of every stem, bough and twig,** and give it a moment of its own to open, later the lower it stands.
+3. **Light the wood from one side.** With the same light all round it, the tree looks cut out of paper.
+4. **Let the fine lines on the petals fade with the distance.** From afar they read as stripes.
+
+**Files:** `kit/papermoon-magnolia.js`, and the kind `magnolia` in `kit/papermoon-flowers.js`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -163,7 +211,8 @@ vec3 way = vec3(cos(round_) * flat_, high, sin(round_) * flat_);      // evenly 
 - **The bark has patches with hard edges:** count its ridges once for each bough, and not anew from its thickness at every point.
 - **A flower on a long stalk looks like a palm tree:** let its arms stand up like a goblet, with only the tips rolled outward.
 - **A stem or a pad stands before the dancer's face:** keep the camera's way free of plants, and look at the picture every second there.
-- **White blossoms burn out:** give them two thirds of their brightness, and make them darker where they sit on the cluster.
+- **White blossoms burn out:** give them two thirds of their brightness, and make them darker where they sit on the cluster. In a morning scene
+  they need a third.
 
 ## Where it is used
 
@@ -171,4 +220,6 @@ vec3 way = vec3(cos(round_) * flat_, high, sin(round_) * flat_);      // evenly 
   flowers belong to the dive, and the tree to the flight of the lanterns.
 - [Dancer in the wood of green lamps](../dancer-in-the-wood-of-green-lamps.md): the bells have the golden hour, the orchids the dark one, and the
   balls of stars the return of the light.
+- [Dancer in the orchard of paper moons](../dancer-in-the-orchard-of-paper-moons.md): the spider lilies, the magnolia, the irises and the moonflowers
+  have a part each, about seven seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.
