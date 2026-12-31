@@ -67,15 +67,15 @@ float seaAt(vec2 p) {
 | Seconds of the song | What one sees |
 | --- | --- |
 | **0 to 11** | ears of wheat out of the white of noon, along the flooded track |
-| 11 to 24 | she dances in the track |
-| 24 to 34 | near: she turns in the sun |
-| **34 to 41** | from high up: the name in green wheat, and the shadow of a whale that swims over it |
+| 11 to 24 | she dances in the track, and a tall ear with two eyes and a wreath of golden rays stands in the wheat |
+| 24 to 34 | near: she turns in the sun; at 30 two ears of wheat lean together as if they told a secret |
+| **34 to 41** | from high up: the name in green wheat, and the shadow of a whale that swims over it; then five straw bells stop swinging and look up |
 | **41 to 45** | the wind stops, and the first whale passes over the camera |
 | 45 to 58 | she dances under three whales |
 | **58 to 68** | cornflowers and vetch |
 | 68 to 80 | a calf circles her |
 | 80 to 90 | near: she looks up |
-| **90 to 101** | the great head comes close, and its eye looks back |
+| **90 to 101** | the great head comes close, its eye looks back, and a blue thistle with one eye like a moon answers it |
 | 101 to 112 | she lifts her arms under the whales |
 | **112 to 123** | the old oak before a thunder sky, with a whale behind it |
 | 123 to 133 | the long solo, in which a whale dives into the field |
@@ -85,7 +85,8 @@ float seaAt(vec2 p) {
 | **161 to 170** | golden poppies shut at dusk |
 | 170 to 179 | the last whale carries the stars home |
 
-In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
@@ -93,7 +94,7 @@ In the parts in bold letters nobody dances. How the plants are built stands in t
 | --- | --- |
 | Slow beat | every measured beat, 0.70 seconds |
 | Length of one move | 13 slow beats, forward and back |
-| Close views | six in three minutes, about 3.4 seconds each |
+| Close views | nine in three minutes, 3.2 to 4.2 seconds each |
 | Length of a whale | 24 to 74 units, where she is 7.5 high; the calf 9.5 |
 | Speed of a whale | 1 to 6 units a second, and 11.5 for the shadow over the name |
 | Camera over the name | 34 units high, with letters 13 deep |
