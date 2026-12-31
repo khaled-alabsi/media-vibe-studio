@@ -22,8 +22,9 @@ again_on_pc() {
   return 1
 }
 
-# Usage: start_on_pc <file for its words> <command> [<argument> ...], for the filming and the drawing, which must never run twice at once.
-# Their programs say "starts" as their first word. A command that said nothing at all never began, since the PC refused its login: only then it is asked again.
+# Usage: start_on_pc <file for its words> <command> [<argument> ...], for the work itself (filming, drawing, cutting out), which must never run twice at once.
+# Each program says something in any case, the filming and the drawing "starts" as their first word. A command that said nothing at all never began,
+# since the PC refused its login: only then it is asked again.
 start_on_pc() {
   local said=$1 try
   shift

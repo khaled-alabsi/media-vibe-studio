@@ -13,7 +13,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 source "$here/again_on_pc.sh"
 again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist D:\\mvs-cut-out\\$id mkdir D:\\mvs-cut-out\\$id" || { echo "STOPPED: the PC does not answer"; exit 1; }
 again_on_pc scp -q "$here/cut_out_dancer_pc.py" "$folder/$id.mp4" "pc:D:/mvs-cut-out/" || { echo "STOPPED: the PC took no file"; exit 1; }
-answer=$(ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d D:\\mvs-cut-out & del /q $id\\*.png 2>nul & C:\\Users\\Khale\\mvs-server\\.venv\\Scripts\\python cut_out_dancer_pc.py $id.mp4 $id \"$card\" 2>&1 & tar -cf $id.tar -C $id ." | tr -d '\r')
+answer=$(start_on_pc "$(mktemp)" ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d D:\\mvs-cut-out & del /q $id\\*.png 2>nul & C:\\Users\\Khale\\mvs-server\\.venv\\Scripts\\python cut_out_dancer_pc.py $id.mp4 $id \"$card\" 2>&1 & tar -cf $id.tar -C $id .")
 printf '%s\n' "$answer" | tail -4
 case "$answer" in *"MASKS DONE"*) ;; *) echo "STOPPED: the PC made no masks"; exit 1 ;; esac
 
