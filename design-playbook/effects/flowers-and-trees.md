@@ -455,7 +455,8 @@ Tall spikes stand over a rosette of soft leaves. The bells hang to one side, and
 
 A round cushion of leaves as thin as grass. Nine bare stalks stand out of it, and each carries half a ball of 30 papery flowers.
 
-1. **Give each flower five notched lobes,** and set the flowers on half a ball in a spiral.
+1. **Give each flower five notched lobes,** and set the flowers on half a ball in a spiral. Paint each one dark magenta or red in its depth and nearly
+   white at its rim: in one even pink the whole head looks like a plastic ball.
 2. **Put a brown paper collar under the head.**
 3. **Let the stalks sway more than the cushion.** The wind then shows even from far away.
 
