@@ -21,7 +21,8 @@ import torch
 
 WANGP_DIR = Path(r"C:\Users\Khale\Wan2GP")
 MODEL_DIR = Path(r"D:\models\video\flashvsr")      # huggingface.co/DeepBeepMeep/Wan2.1, folder FlashVSR, 3.5 GB
-DECODER_TILE = 768                                 # pixels: the picture is put together in squares of this size, so that it fits a card of 12 GB
+ON_CARD_MB = 4000                                  # how much of the model stays on the card: all of it
+DECODER_TILE = 768                                # pixels: the picture is put together in squares of this size, so that it fits a card of 12 GB
 QUALITY = "8"                                      # x264's scale, where 0 loses nothing: the clip is packed into picture sheets afterwards
 
 
@@ -52,14 +53,18 @@ def _write_clip(frames: torch.Tensor,
     subprocess.run(command, input=data, check=True)
 
 
-def _hold_little_on_the_card(pipe: dict,
+def _hold_all_on_the_card(pipe: dict,
                              kwargs: dict,
                              profile: int) -> int:
-    """Tell WanGP to keep on the card only the parts of the model that work now."""
+    """Tell WanGP to keep the model and what it remembers of the frames before on the card.
+
+    In its smallest mode it keeps that memory in locked main memory. Windows lets all programs together lock about half of it, and a
+    film model on the other card locks nearly all of that, so the enlarger stopped with "out of memory" on an empty card.
+    """
 
     from postprocessing import memory  # noqa: PLC0415  (WanGP's folder is on the search path only now)
 
-    return memory.init_pipe(pipe, kwargs, profile, server_config={memory.MODE_KEY: "minimum"})
+    return memory.init_pipe(pipe, kwargs, profile, server_config={memory.MODE_KEY: "manual", memory.PRELOAD_KEY: ON_CARD_MB})
 
 
 def main() -> None:
@@ -76,7 +81,7 @@ def main() -> None:
                                   posi_prompt=str(MODEL_DIR / "FlashVSR_v1.1_posi_prompt_bf16.safetensors"),
                                   tcdecoder=str(MODEL_DIR / "FlashVSR_v1.1_tcdecoder_bf16.safetensors"),
                                   vae=None)
-    runtime.load_models(paths, variant=runtime.FLASHVSR_VARIANT_TINY, init_pipe=_hold_little_on_the_card, profile=0, model=runtime.FLASHVSR_MODEL_V11)
+    runtime.load_models(paths, variant=runtime.FLASHVSR_VARIANT_TINY, init_pipe=_hold_all_on_the_card, profile=0, model=runtime.FLASHVSR_MODEL_V11)
     large_frames, _ = runtime.upscale_video(frames, times, vae_tile_size=DECODER_TILE)
     if large_frames is None or large_frames.shape[1] != frames.shape[1]:
         raise SystemExit("STOPPED: the model gave back no clip, or one of another length")
