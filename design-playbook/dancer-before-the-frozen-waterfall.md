@@ -39,7 +39,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 5. **Let light climb inside the fall** only in its thin, clear parts. An even glow turns the ice into brown wood.
 6. **Wind feathers of frost round her,** and keep them clear where they pass in front of her.
 7. **Open one giant flower of frost** on the ice, seen from above, with her in each petal.
-8. **Give the four living plants a part each,** in which nobody dances. How they are built stands in the effect
+8. **Give each of the four flowers and shrubs a part,** in which nobody dances. How they are built stands in the effect
    [flowers and trees](effects/flowers-and-trees.md).
 
 ## The parts of the song
@@ -47,21 +47,28 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | Seconds of the song | What one sees |
 | --- | --- |
 | 0 to 17 | blue night, falling snow, and she comes over the ice |
-| 17 to 26 | near: she warms her hands with her breath |
-| 26 to 33 | white blue light, the frost grows and the flowers of ice open |
-| **33 to 41** | snowdrops part, from near |
-| 41 to 54 | the pool from above |
-| 54 to 62 | near, with northern lights |
-| **62 to 70** | winter roses in the snow |
-| 70 to 78 | dark, one flower alone |
-| **78 to 86** | light climbs inside the fall |
-| **86 to 98** | the ribbons of the witch hazel unroll |
-| **98 to 106** | feathers of frost wind round her |
-| **106 to 115** | silver thistles open |
-| 115 to 130 | three of her on the ice |
-| 130 to 148 | the long solo |
-| **148 to 161** | the giant flower of frost from above |
+| **17 to 26** | snowdrops part, from near |
+| 26 to 40 | white blue light, the frost grows and the flowers of ice open |
+| **33 to 37** | filmed, at "The whitest silence": five cups of lichen breathe in the snow |
+| 40 to 54 | near: she warms her hands with her breath |
+| 54 to 63 | the pool from above |
+| **63 to 70** | winter roses in the snow |
+| 70 to 76 | near, with northern lights |
+| **73 to 77** | filmed, at "Just be warm, and watch it glow": a tiny old tree turns its felt discs to the light |
+| 76 to 84 | dark, one flower alone |
+| **84 to 97** | feathers of frost wind round her |
+| **97 to 102** | filmed, at "It opened up like a tiny hand": five blue velvet petals open round an orange heart |
+| **102 to 109** | the ribbons of the witch hazel unroll |
+| **109 to 119** | light climbs inside the fall |
+| **119 to 125** | silver thistles open |
+| 125 to 132 | three of her on the ice |
+| 132 to 145 | the long solo |
+| **145 to 157** | the giant flower of frost from above |
+| 157 to 170 | the last chorus, near |
+| **166 to 170** | filmed, at the last "Every flower knows": two flowers in hoods of fur look at the viewer |
 | 170 to 177 | the first sun shines through the ice, with the artist's name in it |
+
+From 27 seconds on, three [living plants](effects/living-plants.md) stand in the snow behind the pool: the cups, the tree and a flower in a hood.
 
 ## Values that worked
 
@@ -70,4 +77,4 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | Slow beat | every second measured beat, 0.81 seconds |
 | Length of one move | 11 to 14 slow beats, forward and back |
 | Icicles that play the pitches | 64, under an arch of ice |
-| Close views | nine in three minutes, about 3.3 seconds each |
+| Close views | 13 in three minutes, about 3.5 seconds each |

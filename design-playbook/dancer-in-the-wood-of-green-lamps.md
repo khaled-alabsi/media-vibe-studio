@@ -44,17 +44,25 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | --- | --- |
 | 0 to 22 | the dark wood, and she is an outline on the water |
 | 22 to 33 | near, while the first lamps light up |
-| 33 to 45 | amber light under the leaves |
+| **33 to 38** | filmed, at "A hundred green lamps began to blink": nine round buds of felt open and close their one eye |
+| 38 to 45 | amber light under the leaves |
 | **45 to 55** | [glass bells](effects/flowers-and-trees.md#glass-bell) swing beside the pool, without her |
 | 55 to 63 | the pool from above |
-| **63 to 101** | she kneels, her shadow takes root and grows into a tree of light |
+| **63 to 101** | her shadow takes root and grows into a tree of light |
 | 113 to 127 | the long solo |
 | 127 to 134 | three of her in different depths of the wood |
-| **134 to 146** | the hush: orchids open on a fallen trunk in the dark |
-| 146 to 152 | balls of stars, while the light comes back |
-| 152 to 159 | near, with the lamps burning again |
+| 134 to 137 | the hush: she is alone, and one lamp burns |
+| **137 to 141** | filmed, at "Hush, said the fern": a small red fern lifts its two leaves and shuts its eyes |
+| 141 to 143 | orchids open on a fallen trunk in the dark |
+| **143 to 147** | filmed, at "Wait, said the stone": a stone of lichen opens its heavy lids |
+| 147 to 149 | balls of stars, while the light comes back |
+| **149 to 153** | filmed, at "Nobody here is growing alone": three buds lean on each other |
+| 153 to 159 | near, with the lamps burning again |
 | **159 to 171** | the year rings of a tree, with her on every lane |
 | 171 to 176 | the artist's name grows in the bark |
+
+From 25 seconds on, three [living plants](effects/living-plants.md) come out of the bank behind her: the red fern, five buds with
+one eye each, and a velvet cup.
 
 ## Values that worked
 
@@ -63,4 +71,4 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | Length of one move | 14 to 16 beats, forward and back |
 | Pale mushrooms that play the pitches | 64, on a fallen trunk |
 | Lanes of the year rings | four of her on the inner one, eight on the outer one, turning against each other |
-| Close views | nine in three minutes, about 3.3 seconds each |
+| Close views | 13 in three minutes, about 3.6 seconds each |
