@@ -1,8 +1,12 @@
 """Makes the sounds of a baby's sleep music: noise that never changes suddenly, alone or under a quiet song.
 
 Usage, from the program folder:
-  .venv/bin/python scripts/song-making/make_sleep_sounds.py noise <white|rain|womb|fan|heartbeat> <out.wav> [--seconds 180]
+  .venv/bin/python scripts/song-making/make_sleep_sounds.py noise <white|rain|waves|womb|fan|heartbeat> <out.wav> [--seconds 180]
       Makes one noise. Its end flows into its beginning, so it can be played in a loop with no seam.
+  .venv/bin/python scripts/song-making/make_sleep_sounds.py layer <noise> <noise> <out.wav> [--second-below 4] [--seconds 180]
+      Lays two noises over each other, the second so many decibels quieter. The result loops with no seam too.
+  .venv/bin/python scripts/song-making/make_sleep_sounds.py join <piece.wav> <piece.wav> ... <out.wav> [--over 8]
+      Joins pieces into one long sound: each flows into the next one within so many seconds, and the last one into the first.
   .venv/bin/python scripts/song-making/make_sleep_sounds.py calm <song.wav> <out.wav>
       Calms a song for sleep: takes the sharp heights off, holds back every loud moment, and fades it in and out.
   .venv/bin/python scripts/song-making/make_sleep_sounds.py mix <song.wav> <noise> <out.wav> [--noise-below 6]
@@ -140,7 +144,59 @@ def make_fan(seconds: float,
     return air * turning[:, None] + hum[:, None]
 
 
-NOISE_DICT = {"white": make_white, "rain": make_rain, "womb": make_womb, "fan": make_fan, "heartbeat": make_heartbeat}
+def make_waves(seconds: float,
+               generator: np.random.Generator) -> np.ndarray:
+    """A calm sea on a flat beach: long waves that come and run back, one about every nine seconds, over a rush that never stops."""
+
+    bed = shape_noise(seconds=seconds,
+                      find_strength=lambda pitch: pitch ** -0.65 * fall_above(pitch=pitch, corner=1500, steepness=2.2),
+                      generator=generator)
+    foam = shape_noise(seconds=seconds,
+                       find_strength=lambda pitch: pitch ** -0.40 * rise_above(pitch=pitch, corner=220, steepness=2) * fall_above(pitch=pitch, corner=3600, steepness=2.2),
+                       generator=generator)
+    swell_array = np.zeros((len(bed), 1))
+    wave_count = round(seconds / 9.0)
+    for wave in range(wave_count):
+        rising, falling = generator.uniform(3.4, 4.6), generator.uniform(5.5, 7.5)
+        up = np.sin(np.linspace(0, np.pi / 2, int(rising * RATE))) ** 2
+        down = np.cos(np.linspace(0, np.pi / 2, int(falling * RATE))) ** 2
+        start = int((wave + generator.uniform(-0.12, 0.12)) / wave_count * len(bed))
+        add_round(sound=swell_array, start=start, piece=np.concatenate([up, down])[:, None] * generator.uniform(0.65, 1.0))
+
+    return 0.62 * bed + 0.95 * foam * swell_array
+
+
+NOISE_DICT = {"white": make_white, "rain": make_rain, "waves": make_waves, "womb": make_womb, "fan": make_fan, "heartbeat": make_heartbeat}
+
+
+def lay_together(first: np.ndarray,
+                 second: np.ndarray,
+                 second_below: float) -> np.ndarray:
+    """Give me both sounds at once, the second so many decibels quieter than the first."""
+
+    level = np.sqrt(np.mean(first ** 2)) / np.sqrt(np.mean(second ** 2)) * 10 ** (-second_below / 20)
+
+    return first + second[:len(first)] * level
+
+
+def join_pieces(piece_list: list[np.ndarray],
+                over_seconds: float) -> np.ndarray:
+    """Give me the pieces one after the other, each flowing into the next one, and the last one into the first."""
+
+    count = int(over_seconds * RATE)
+    if any(len(piece) < 3 * count for piece in piece_list):
+        raise SystemExit(f"STOPPED: a piece is shorter than three times the {over_seconds:.0f} seconds in which it flows into the next one")
+    ramp = np.sin(np.linspace(0, np.pi / 2, count))[:, None]
+    joined = np.zeros((sum(len(piece) - count for piece in piece_list), 2))
+    start = 0
+    for piece in piece_list:
+        soft = piece.copy()
+        soft[:count] *= ramp
+        soft[-count:] *= ramp[::-1]
+        add_round(sound=joined, start=start, piece=soft)
+        start += len(piece) - count
+
+    return joined
 
 
 def calm_song(song: np.ndarray) -> np.ndarray:
@@ -230,11 +286,29 @@ def main() -> None:
     mix_parser.add_argument("noise", choices=list(NOISE_DICT))
     mix_parser.add_argument("out", type=Path)
     mix_parser.add_argument("--noise-below", type=float, default=6)
+    layer_parser = command_parsers.add_parser("layer")
+    layer_parser.add_argument("first", choices=list(NOISE_DICT))
+    layer_parser.add_argument("second", choices=list(NOISE_DICT))
+    layer_parser.add_argument("out", type=Path)
+    layer_parser.add_argument("--second-below", type=float, default=4)
+    layer_parser.add_argument("--seconds", type=float, default=180)
+    join_parser = command_parsers.add_parser("join")
+    join_parser.add_argument("pieces", type=Path, nargs="+")
+    join_parser.add_argument("out", type=Path)
+    join_parser.add_argument("--over", type=float, default=8)
     options = parser.parse_args()
     generator = np.random.default_rng(seed=7)            # the same noise comes out every time
 
     if options.command == "noise":
         save_sound(sound=NOISE_DICT[options.noise](seconds=options.seconds, generator=generator), out_path=options.out)
+        return
+    if options.command == "layer":
+        first, second = [NOISE_DICT[noise](seconds=options.seconds, generator=generator) for noise in (options.first, options.second)]
+        save_sound(sound=lay_together(first=first, second=second, second_below=options.second_below), out_path=options.out)
+        return
+    if options.command == "join":
+        piece_list = [read_song(song_path=piece_path) for piece_path in options.pieces]
+        save_sound(sound=join_pieces(piece_list=piece_list, over_seconds=options.over), out_path=options.out)
         return
     song = calm_song(song=read_song(song_path=options.song))
     if options.command == "mix":
