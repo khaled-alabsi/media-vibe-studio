@@ -74,6 +74,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 2. Choose guides of slow dances from a free library: long arms, slow turns, a bend like a stem in the wind. For a whole song film at least six of
    about five seconds and one solo of 12 to 14 seconds without a cut. Use none that an earlier video had. The guide's dancer wears loose or long
    clothes too.
+   Give at least three of the six her whole body down to the shoes: a dance filmed down to the hips fits only a near shot.
+   Film one or two as a gesture from the song's words (she kneels and touches the water, warms her hands with her breath), with no guide clip.
 3. Film them, and check them, as `agent-context/styles/dancing-music.md`, "Dances", says.
 4. Look at both sleeves in every frame of a turn: the video model can lose the far one. Leave out frames in which one looks under the dress, with
    `keep` in the list, before the clip is packed.
@@ -102,6 +104,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 3. Lay the strongest point of each move on a slow beat. A move lasts 8 to 20 slow beats, and comes in at most three parts of the song.
 4. Begin and end a move played forward and back at frames that show her face.
 5. Place her on the mirroring ground, with her picture in it, and let the light of the world lie on the edge of her body.
+6. Show a dance filmed down to the hips only in a shot whose lower edge cuts her above the clip's own end (`findNearView` and `NEAR_BODY` in
+   `kit/dream-stage.js`), never in a wide view, from above, or with a mirror image: half a body would stand in the world.
 
 **Go on when** nobody sees where a move begins again, and her feet stand on the ground in every view.
 
