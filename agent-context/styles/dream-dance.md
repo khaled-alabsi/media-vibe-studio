@@ -91,8 +91,14 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    or far behind.
 7. Look at these plant parts and at her near dances through the lens of a macro photo (`design-playbook/effects/lens-of-a-macro-photo.md`). Set the
    sharp layer on the flower that is largest in the picture, and look at a still of the beginning and the end of each way, wide and tall.
+8. Before you film anything, look at the whole song on one sheet, a still every five seconds, with any dancer standing in. Mend each fault you see
+   only there:
+   - two neighbouring parts under the same sky: give each part another hour, weather or colour of the light;
+   - more than ten seconds of a picture that holds only her on an empty ground: let something of the world open there from the first bars on;
+   - a bare lawn, wall or sky that fills a third of the picture: fill it with small things that differ in size, tilt and shade;
+   - grey, pale or plastic plants: give them the colours and the material that "What every video of this style keeps" names.
 
-**Go on when** stills of all parts look like different hours of one world, and a strip of 12 stills over 6 seconds shows growth in every still.
+**Go on when** the stills of that sheet look like different hours of one world, none of them could stand for its neighbour, and a strip of 12 stills over 6 seconds shows growth in every still.
 
 ## Dances
 
