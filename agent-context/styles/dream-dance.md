@@ -94,9 +94,14 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    clothes too. Take guides who dance on the spot, or film the steps that carry her on.
    Give at least three of the six her whole body down to the shoes: a dance filmed down to the hips fits only a near shot.
    Film one or two as a gesture from the song's words (she kneels and touches the water, warms her hands with her breath), with no guide clip.
+   Write there only what her body does. A comparison with a thing that is not in the studio ("as if she draws a plant out of the ground", "as if
+   something light lands on her hand") makes the video model draw that thing, or a magic light on her clothes.
 3. Film them, and check them, as `agent-context/styles/dancing-music.md`, "Dances", says.
 4. Look at both sleeves in every frame of a turn: the video model can lose the far one. Leave out frames in which one looks under the dress, with
    `keep` in the list, before the clip is packed.
+
+5. Look at a sheet of four frames a second of each dance before it is packed. Film it again when a light, a spark or a thing is in it that the studio
+   does not have: the check for flashes finds only light that jumps, never a glow that stays.
 
 **Go on when** each dance has at least 3 seconds without a fault, and the solo has 8 seconds or more.
 
