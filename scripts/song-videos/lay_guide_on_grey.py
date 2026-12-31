@@ -31,6 +31,7 @@ WAIST_SIZE = (768, 768)                                        # a near view wit
 WAIST_HEIGHT, WAIST_FOOT = 0.84, 1.01                          # the same for it, whose clip ends at the lower edge
 SIDE_MARGIN = 0.03                                            # share of the width that stays free beside the widest pose
 SMOOTH_FRAMES = 25                                           # how slowly the picture follows a dancer who wanders: about a second
+SIZE_FRAMES = 49                                               # over how many frames the dancer's size is measured
 FFMPEG = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"  # Homebrew's folder is not on the path of a background shell
 
 
@@ -85,10 +86,18 @@ def smooth_middles(middle_list: list[float]) -> np.ndarray:
 def find_growth(mask_list: list[np.ndarray]) -> np.ndarray:
     """Give me for every frame how many times larger the dancer must be shown so that the size stays the largest one of the clip."""
 
-    size_array = np.sqrt([np.count_nonzero(mask > 127) for mask in mask_list])
-    frame_array = np.arange(len(size_array))
-    # a skirt that opens changes the area quickly, a walk to the camera slowly: only the slow part counts
-    slow_size_array = np.polyval(np.polyfit(frame_array, size_array, deg=2), frame_array)
+    high_list = []
+    for mask in mask_list:
+        box = find_dancer(mask=mask)
+        middle = int(box.middle)
+        # the height above the body's own middle: an arm held out to the side does not count
+        row_list = np.nonzero(mask[:, max(0, middle - 2):middle + 3].max(axis=1) > 127)[0]
+        high_list.append(float(box.bottom - row_list.min()))
+    # the middle value of two seconds leaves out the moments with both arms above the head, and a bent knee
+    half = SIZE_FRAMES // 2
+    padded = np.pad(np.asarray(high_list), half, mode="edge")
+    steady_list = [float(np.median(padded[number:number + SIZE_FRAMES])) for number in range(len(high_list))]
+    slow_size_array = smooth_middles(middle_list=steady_list)
 
     return slow_size_array.max() / slow_size_array
 
