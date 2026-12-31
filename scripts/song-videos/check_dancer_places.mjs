@@ -2,6 +2,7 @@
 // somebody picked her up and moved her. A dancer who appears in a new place at once is right, and so is one whose feet the picture does not show.
 // node scripts/song-videos/check_dancer_places.mjs <mvs-sp folder> <effect> <song> [--only=wide|tall] [--from=0] [--to=180]
 // It draws the whole song in small pictures, ten a second, wide and then tall, on this machine's graphics card, and ends with RIGHT or the list of the parts.
+// It also names each clip the scene asks for that is not packed, since the scene leaves such a clip out without a word.
 // The song's measured beats are read from <mvs-sp folder>/temp/loved/<song>.json.
 import {mkdir, readFile, writeFile} from "node:fs/promises";
 import {createRequire} from "node:module";
@@ -31,7 +32,10 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.NeutralToneMapping;
 document.body.prepend(renderer.domElement);
 let scene, song;
+const missingSet = new Set();
+globalThis.watchMissingClip = (name) => missingSet.add(name);
 window.places = {
+  listMissingClips: () => [...missingSet],
   async load(features) {
     song = new Song(features);
     const build = Object.values(await import("../../song_visualizer/scenes/${effect}.js")).find((one) => typeof one === "function");
@@ -54,6 +58,7 @@ await writeFile(pageFile, pageText);
 
 const browser = await chromium.launch({args: ["--allow-file-access-from-files", `--use-angle=${process.platform === "win32" ? "d3d11" : "metal"}`, "--enable-gpu", "--ignore-gpu-blocklist"]});
 let faultCount = 0;
+const missingSet = new Set();
 for (const [shape, [width, height]] of Object.entries(SIZE_DICT)) {
   if ((readWord("only") ?? shape) !== shape) continue;
   const page = await browser.newPage({viewport: {width, height}});
@@ -66,6 +71,7 @@ for (const [shape, [width, height]] of Object.entries(SIZE_DICT)) {
   if (errorList.length) { console.error(`STOPPED: ${errorList[0]}`); await browser.close(); process.exit(1); }
   const secondList = Array.from({length: Math.floor((to - from) / STEP)}, (_, number) => Math.round((from + number * STEP) * 1000) / 1000), pictureList = [];
   for (let first = 0; first < secondList.length; first += AT_ONCE) pictureList.push(...await page.evaluate((part) => window.places.read(part), secondList.slice(first, first + AT_ONCE)));
+  for (const name of await page.evaluate(() => window.places.listMissingClips())) missingSet.add(name);
   await page.close();
   const seenCount = pictureList.filter(({dancers}) => dancers.length).length, pushedList = findPushedParts(pictureList);
   faultCount += pushedList.length;
@@ -73,5 +79,6 @@ for (const [shape, [width, height]] of Object.entries(SIZE_DICT)) {
   for (const part of pushedList) console.log(`  PUSHED ${part.from.toFixed(1)} to ${part.to.toFixed(1)} s: ${part.dancers} dancer${part.dancers > 1 ? "s" : ""}, up to ${part.way.toFixed(2)} of her height far, ${part.pace.toFixed(2)} a second`);
 }
 await browser.close();
-console.log(faultCount ? `${faultCount} parts to change: hide her feet, let her appear in the new place, or lay an effect over the change` : "RIGHT");
-process.exitCode = faultCount ? 1 : 0;
+console.log(faultCount ? `${faultCount} parts to change: hide her feet, let her appear in the new place, or lay an effect over the change` : missingSet.size ? "her places are right" : "RIGHT");
+if (missingSet.size) console.log(`MISSING CLIPS, the video leaves them out: ${[...missingSet].join(" ")}. Film and pack them, or mend their names in the scene`);
+process.exitCode = faultCount || missingSet.size ? 1 : 0;
