@@ -89,6 +89,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 5. Let the camera flow. It takes at least 8 seconds for one way, and never turns round on it.
 6. Give the flowers and trees ways of the camera of their own: along a bough, into a cup that opens, over a field of one kind. She is not in them,
    or far behind.
+7. Look at these plant parts and at her near dances through the lens of a macro photo (`design-playbook/effects/lens-of-a-macro-photo.md`). Set the
+   sharp layer on the flower that is largest in the picture, and look at a still of the beginning and the end of each way, wide and tall.
 
 **Go on when** stills of all parts look like different hours of one world, and a strip of 12 stills over 6 seconds shows growth in every still.
 
@@ -125,7 +127,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    ```
 
 5. Film the living plants in two ways: from near before blurred mist, as close views at the sung lines that speak of them, and whole and alone before a
-   plain grey wall in a tall clip. Cut the second kind out like a dancer, and set it on the ground beside her (`kit/living-plants.js`), larger than she
+   plain grey wall in a tall clip. Write for the second kind that its head tilts a little and its face stays towards us all the time: a plant that
+   turns round comes back with other eyes. Cut it out like a dancer, and set it on the ground beside her (`kit/living-plants.js`), larger than she
    is. Leave it out of every view from above, where it looks flat.
 6. Enlarge each close view before you pack it, since it fills a 4K picture and is filmed much smaller:
 
@@ -186,7 +189,7 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 - Time the long solo: one dance of 12 seconds or more, with no cut and no second dancer.
 - Look for a thing that a stranger takes for flesh, and for an eye or an animal that is not one of the living plants of the plan.
 - Look at each plant enlarged: one sees fibres, hair or scales on it, its colours glow, and the mist behind it is cold and blurred. Send the draft
-  back for a smooth, plain or grey one, and when no plant is alive.
+  back for a smooth, plain or grey one, when the largest flower of a part is the blurred one, and when no plant is alive or its eyes change.
 - Add up the seconds in which the dancer is the main thing. When they are more than half of the video, give parts to the world.
 - Write the kinds of flowers and trees down, with the second at which each fills the screen. Send the draft back when there are fewer than three
   flowers or no tree, when two of them are the same shape, or when one of them looks flat, drawn or copied beside itself.
