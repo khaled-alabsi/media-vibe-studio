@@ -24,7 +24,9 @@ TEXT_FIELD = 9                                          # the text is the tenth 
 TAG_PATTERN = re.compile(r"\{[^}]*\}")
 NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)*")
 SHAPE_PATTERN = re.compile(r"\\p[1-9]")
-SENTENCE_END_LIST = (".", "?", "!", ":")
+SPACING_PATTERN = re.compile(r"\\fsp-?[\d.]+")
+RIGHT_TO_LEFT_LIST = ("arabic",)
+SENTENCE_END_LIST =(".", "?", "!", ":")
 ASS_FONT_SHARE = 0.86                                   # DejaVu Sans is drawn at this share of the size an .ass file names
 WIDEST_LINE = 1000                                      # in a picture 1080 wide
 
@@ -101,6 +103,16 @@ def find_font_size(line_text: str, wanted_size: float) -> float:
     return size
 
 
+def make_style_right_to_left(style_line: str) -> str:
+    """Give me a style for a language written from the right: no space between its letters, which must join, and the text's own direction."""
+
+    field_list = style_line.split(",")
+    field_list[13] = "0"        # Spacing: any other value tears joined letters apart
+    field_list[22] = "-1"       # Encoding: -1 takes the direction from the text, so a full stop stands at the left end
+
+    return ",".join(field_list)
+
+
 def translate_event_text(text: str,
                          translated: str,
                          style_size: float) -> str:
@@ -161,6 +173,8 @@ def translate_subtitles(english_file: Path,
         if line.startswith("Style:"):
             field_list = line.removeprefix("Style:").split(",")
             style_size_dict[field_list[0].strip()] = float(field_list[2])
+            if language in RIGHT_TO_LEFT_LIST:
+                line = make_style_right_to_left(style_line=line)
         if not line.startswith(EVENT_START):
             line_list.append(line)
             continue
@@ -183,6 +197,8 @@ def translate_subtitles(english_file: Path,
         field_list[TEXT_FIELD] = translate_event_text(text=text,
                                                       translated=translated,
                                                       style_size=style_size_dict[style])
+        if language in RIGHT_TO_LEFT_LIST:
+            field_list[TEXT_FIELD] = SPACING_PATTERN.sub("", field_list[TEXT_FIELD])
         line_list.append(",".join(field_list))
         if style in voice_style_list:
             spoken = voice_text_dict.get(english) or translated

@@ -5,7 +5,7 @@ For each folder it is given it reads `sound.wav`, and writes what is missing of:
   voice.wav and rest.wav    the voice alone, and everything else (Demucs htdemucs)
   turkish-00.wav, ...       one file for each sentence of `turkish.json`, when that file is there (Pocket TTS Turkish)
 
-  python split_and_speak.py <folder> [<folder> ...] [--voice female_1]
+  python split_and_speak.py <folder> [<folder> ...] [--turkish-model <folder of wite-tech/pocket-tts-turkish>] [--voice female_1]
 """
 import argparse
 import json
@@ -60,12 +60,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path, nargs="+")
     parser.add_argument("--voice", default="female_1")
-    parser.add_argument("--split-only", action="store_true", help="speak nothing, so the voice model is not needed")
+    parser.add_argument("--turkish-model", help="the folder of the Turkish voice model; without it nothing is spoken")
     arguments = parser.parse_args()
 
     split_model = get_model(name=CHECKPOINT_NAME, repo=Path(torch.hub.get_dir()).parent / "checkpoints")
     split_model.eval()
-    speaker = None if arguments.split_only else TurkishTTS.from_pretrained(device="cpu")
+    speaker = None
+    if arguments.turkish_model:
+        speaker = TurkishTTS.from_pretrained(arguments.turkish_model, device="cpu")
     for folder in arguments.folder:
         started = time.time()
         if not (folder / "rest.wav").exists():
