@@ -82,7 +82,7 @@ for (const [shape, [width, height]] of Object.entries(SIZE_DICT)) {
   hiddenCount += hiddenList.length;
   console.log(`${effect} ${shape}: ${pictureList.length} pictures, a dancer in ${seenCount} of them`);
   for (const part of pushedList) console.log(`  PUSHED ${part.from.toFixed(1)} to ${part.to.toFixed(1)} s: ${part.dancers} dancer${part.dancers > 1 ? "s" : ""}, up to ${part.way.toFixed(2)} of her height far, ${part.pace.toFixed(2)} a second`);
-  for (const part of hiddenList) console.log(`  BEHIND HER ${part.from.toFixed(1)} to ${part.to.toFixed(1)} s: ${part.clip}`);
+  for (const part of hiddenList) console.log(`  BEHIND HER ${part.from.toFixed(1)} to ${part.to.toFixed(1)} s: ${part.clip}, in the shot from ${part.shot.from.toFixed(1)} to ${part.shot.to.toFixed(1)} s; ${part.freeX === null ? "no place at this distance is free" : `free at x ${part.freeX}`}`);
 }
 await browser.close();
 if (faultCount) console.log(`${faultCount} parts to change: hide her feet, let her appear in the new place, or lay an effect over the change`);

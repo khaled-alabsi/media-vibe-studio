@@ -44,19 +44,38 @@ export function findPushedParts(pictureList) {
 const BODY = 0.10;           // of her height: half as wide as she looks from the front, without her arms
 const PLANT = 0.06;          // of the height of a plant's frame: half as wide as the middle of a plant
 const LONGEST_BEHIND = 3;    // seconds: the camera may pass a plant behind her, but none stays there
+const CUT = 1.5;             // units the camera moves from one picture to the next: more is a change of picture
+const ROOM = 1.2;            // a new place leaves a little more air between them than the least
 
 // `pictureList`: as above, with `eye` {x, z} where the camera stands, `isCovered` when a filmed close view hides the world, and
-// `plants` [{clip, x, z, high}], the living plants that have grown. Gives [{clip, from, to}]: the parts in which a plant stands behind a dancer
+// `plants` [{clip, x, z, high}], the living plants that have grown. Gives [{clip, from, to, shot, freeX}]: the parts in which a plant stands behind a dancer,
+// `shot` {from, to} from one change of picture to the next, and `freeX`, the `x` nearest to its own at which it is free of her through that whole shot, or null
 export function findHiddenPlants(pictureList) {
-  const isBehind = (plant, {x, z, tall}, eye) => {
+  // `room`: how much wider than she and the plant are the gap must be
+  const isBehind = (plant, {x, z, tall}, eye, room = 1) => {
     const near = Math.hypot(x - eye.x, z - eye.z), far = Math.hypot(plant.x - eye.x, plant.z - eye.z);
     const turn = Math.atan2(plant.x - eye.x, plant.z - eye.z) - Math.atan2(x - eye.x, z - eye.z), apart = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
-    return far > near && apart < BODY * tall / near + PLANT * plant.high / far;
+    return far > near && apart < room * (BODY * tall / near + PLANT * plant.high / far);
+  };
+  const listSeen = ({isCovered, dancers}) => isCovered ? [] : dancers.filter(({feet, size, whole}) => whole > 0.25 && Math.abs(feet[0]) < 1 && feet[2] < 1 && size > SMALLEST);
+  const findShot = (at) => {
+    const isCut = (number) => Math.hypot(pictureList[number].eye.x - pictureList[number - 1].eye.x, pictureList[number].eye.z - pictureList[number - 1].eye.z) > CUT;
+    let first = at, last = at;
+    while (first > 0 && !isCut(first)) first -= 1;
+    while (last < pictureList.length - 1 && !isCut(last + 1)) last += 1;
+    return pictureList.slice(first, last + 1);
+  };
+  const findFreePlace = (plant, shotList) => {
+    const outward = plant.x < 0 ? -0.5 : 0.5;                       // of two places as near as each other the one further from the middle comes first
+    for (let step = 1; step <= 40; step += 1) for (const x of [plant.x + outward * step, plant.x - outward * step]) {
+      if (!shotList.some((picture) => listSeen(picture).some((dancer) => isBehind({...plant, x}, dancer, picture.eye, ROOM)))) return x;
+    }
+    return null;
   };
 
   const partList = [], openMap = new Map();
-  for (const {t, eye, isCovered, dancers, plants} of pictureList) {
-    const seenList = isCovered ? [] : dancers.filter(({feet, size, whole}) => whole > 0.25 && Math.abs(feet[0]) < 1 && feet[2] < 1 && size > SMALLEST);
+  for (const picture of pictureList) {
+    const {t, eye, plants} = picture, seenList = listSeen(picture);
     const behindSet = new Set(plants.filter((plant) => seenList.some((dancer) => isBehind(plant, dancer, eye))).map(({clip}) => clip));
     for (const clip of openMap.keys()) if (!behindSet.has(clip)) openMap.delete(clip);
     for (const clip of behindSet) {
@@ -65,5 +84,8 @@ export function findHiddenPlants(pictureList) {
     }
   }
 
-  return partList.filter(({from, to}) => to - from >= LONGEST_BEHIND);
+  return partList.filter(({from, to}) => to - from >= LONGEST_BEHIND).map((part) => {
+    const at = pictureList.findIndex(({t}) => t >= (part.from + part.to) / 2), shotList = findShot(at), plant = pictureList[at].plants.find(({clip}) => clip === part.clip);
+    return {...part, shot: {from: shotList[0].t, to: shotList.at(-1).t}, freeX: findFreePlace(plant, shotList)};
+  });
 }

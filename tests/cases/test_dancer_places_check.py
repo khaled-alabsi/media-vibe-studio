@@ -75,6 +75,17 @@ def test_a_plant_that_stays_behind_the_dancer_is_named_defect() -> None:
     harness.check("the lamp is named with its seconds", value_list == [["lamp", 0, 8]], str(part_list))
 
 
+def test_a_named_plant_comes_with_its_shot_and_a_free_place() -> None:
+    show = "watchFrom((t) => t < 2 ? [14, 14] : [0, 20])"
+    part_list = _run_in_node(call=show)
+    shot_list = [[part["shot"]["from"], part["shot"]["to"]] for part in part_list]
+    harness.check("the shot begins at the change of picture and lasts to the end", shot_list == [[2, 8]], str(part_list))
+    free_x = part_list[0]["freeX"]
+    moved_list = _run_in_node(call=show[:-1] + f", {{plants: [{{...lamp, x: {free_x}}}]}})")
+    harness.check("the place it names is the nearest one, to the half unit", abs(free_x) == 2.5, str(free_x))
+    harness.check("no plant stands behind her from there", moved_list == [], str(moved_list))
+
+
 def test_a_plant_beside_her_or_passed_quickly_or_not_seen_is_right() -> None:
     for name, call in {
         "a plant beside her": "watchFrom(() => [12, 16])",
