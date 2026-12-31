@@ -63,22 +63,24 @@ def find_faults(picture_list: list[np.ndarray] | object,
     """Give me each fault of the pictures of a loop, in words. `drawing` is the still picture the loop was made from."""
 
     strongest_allowed_line = find_strongest_allowed_line(drawing=drawing)
-    fault_list, step_list = [], []
-    first = before = None
+    fault_list, step_list, square_step_list = [], [], []
+    first = before = squares_before = None
     for number, picture in enumerate(picture_list):
         line = measure_line(picture=picture)
         if line > strongest_allowed_line:
             fault_list.append(f"second {number / FPS:.2f}: a line crosses the picture, {line:.1f} steps strong")
+        squares = average_squares(picture=picture)
         if first is None:
             first = picture
         else:
             step_list.append(float(np.mean(np.abs(picture - before))))
-        before = picture
+            square_step_list.append(float(np.mean(np.abs(squares - squares_before))))
+        before, squares_before = picture, squares
     if len(step_list) < 2:
         return [*fault_list, "the loop holds no pictures"]
-    usual = float(np.median(step_list))
-    for number, step in enumerate(step_list, start=1):
-        if step > max(usual * LARGEST_JUMP, 0.2):
+    usual, usual_square_step = float(np.median(step_list)), float(np.median(square_step_list))
+    for number, (step, square_step) in enumerate(zip(step_list, square_step_list, strict=True), start=1):
+        if step > max(usual * LARGEST_JUMP, 0.2) and square_step > usual_square_step * LARGEST_JUMP:
             fault_list.append(f"the picture jumps at second {number / FPS:.2f}: {step:.2f}, usual {usual:.2f}")
     seam = float(np.mean(np.abs(average_squares(picture=first) - average_squares(picture=before))))
     if seam > max(usual * LARGEST_JUMP, LARGEST_SEAM):

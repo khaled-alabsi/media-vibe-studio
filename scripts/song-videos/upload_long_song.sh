@@ -105,19 +105,31 @@ read_text() { if [ "$3" = sleeploop ]; then cat "$texts/$name.txt"; else .venv/b
 read_text "$@" | .venv/bin/python internal/works/song-library/style_search_words.py text "$song_title" | adapt_text > "$text_file" || stop "the text of $name was not read"
 
 # 2. The video, at the time it was given, else on the next free day for a long song video
-public_at="${PUBLIC_AT:-}"
-if [ -z "$public_at" ]; then
+wait_for_allowance() { .venv/bin/python scripts/song-videos/wait_for_youtube_allowance.py "$@"; }
+find_day() {
+  public_at="${PUBLIC_AT:-}"
+  [ -z "$public_at" ] || return 0
   days="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind long "${place[@]}" --plan "$channel:0")"
   printf '%s\n' "$days"
   public_at="$(printf '%s\n' "$days" | grep "^$channel" | grep -oE '20[0-9-]+T[0-9:]+Z')"
   [ -n "$public_at" ] || stop "no free day for the long video"
+}
+# Sends the video for that day: `answer` holds what YouTube said, `video_id` is empty when it refused
+send_video() {
+  if [ "$public_at" = now ]; then when=(public); else when=(private "$public_at"); fi
+  answer="$(.venv/bin/python scripts/youtube_upload.py upload "pc:$upload_video" "$title" "$text_file" "${when[@]}" 2>&1)"
+  video_id="$(printf '%s\n' "$answer" | grep -oE '(watch\?v=|youtu\.be/|shorts/)[A-Za-z0-9_-]{11}' | tail -1 | tail -c 12)"
+}
+wait_for_allowance || stop "YouTube does not answer"
+find_day
+send_video
+if [ -z "$video_id" ] && printf '%s\n' "$answer" | grep -q quotaExceeded; then
+  wait_for_allowance --refused && find_day && send_video
 fi
-if [ "$public_at" = now ]; then when=(public); else when=(private "$public_at"); fi
-answer="$(.venv/bin/python scripts/youtube_upload.py upload "pc:$upload_video" "$title" "$text_file" "${when[@]}" 2>&1)"
-video_id="$(printf '%s\n' "$answer" | grep -oE '(watch\?v=|youtu\.be/|shorts/)[A-Za-z0-9_-]{11}' | tail -1 | tail -c 12)"
 [ -n "$video_id" ] || { printf '%s\n' "$answer" | tail -15; stop "no video id for $name"; }
 echo "LONG https://www.youtube.com/watch?v=$video_id at $public_at $title"
 [ "$watermark" = no ] || ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $video-mvs.mp4 $video-mvs.txt" || echo "WARNING: $marked_video is still on the PC"
+wait_for_allowance || echo "WARNING: $video_id may be without its thumbnail and its playlists"
 .venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$thumbnail"
 .venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" long --channel "$channel"
 
