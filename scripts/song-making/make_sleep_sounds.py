@@ -1,0 +1,248 @@
+"""Makes the sounds of a baby's sleep music: noise that never changes suddenly, alone or under a quiet song.
+
+Usage, from the program folder:
+  .venv/bin/python scripts/song-making/make_sleep_sounds.py noise <white|rain|womb|fan|heartbeat> <out.wav> [--seconds 180]
+      Makes one noise. Its end flows into its beginning, so it can be played in a loop with no seam.
+  .venv/bin/python scripts/song-making/make_sleep_sounds.py calm <song.wav> <out.wav>
+      Calms a song for sleep: takes the sharp heights off, holds back every loud moment, and fades it in and out.
+  .venv/bin/python scripts/song-making/make_sleep_sounds.py mix <song.wav> <noise> <out.wav> [--noise-below 6]
+      Lays a noise under a calmed song, so many decibels quieter than the song.
+Every output has the same low loudness, and the last line says it with the largest rise from one second to the next: a rise of
+more than 6 decibels wakes a child, and such a piece is made again.
+"""
+
+import argparse
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import soundfile
+from scipy import signal
+
+RATE = 48000
+TARGET_LOUDNESS = -24.0                                  # LUFS: about half as loud as a song on YouTube
+FADE_SECONDS = 6.0
+LARGEST_RISE = 6.0                                       # decibels from one second to the next
+HEART_BEATS_PER_MINUTE = 60
+
+
+def shape_noise(seconds: float,
+                find_strength,
+                generator: np.random.Generator) -> np.ndarray:
+    """Give me stereo noise whose strength at each pitch is `find_strength(pitch in Hz)`, and whose end flows into its beginning."""
+
+    count = int(seconds * RATE)
+    pitch_array = np.fft.rfftfreq(n=count, d=1 / RATE)
+    strength_array = find_strength(np.maximum(pitch_array, 1.0))
+    strength_array[pitch_array < 25] = 0                 # no speaker plays it, and it only takes room
+    channel_list = []
+    shared = np.exp(2j * np.pi * generator.random(len(pitch_array)))
+    for _ in range(2):
+        own = np.exp(2j * np.pi * generator.random(len(pitch_array)))
+        channel_list.append(np.fft.irfft(strength_array * (0.7 * shared + 0.7 * own), n=count))
+    noise = np.stack(channel_list, axis=1)
+
+    return noise / np.sqrt(np.mean(noise ** 2))
+
+
+def fall_above(pitch: np.ndarray,
+               corner: float,
+               steepness: float) -> np.ndarray:
+    return 1 / (1 + (pitch / corner) ** steepness)
+
+
+def rise_above(pitch: np.ndarray,
+               corner: float,
+               steepness: float) -> np.ndarray:
+    return 1 - fall_above(pitch=pitch, corner=corner, steepness=steepness)
+
+
+def add_round(sound: np.ndarray,
+              start: int,
+              piece: np.ndarray) -> None:
+    """Add a short sound at a place; what runs over the end goes on at the beginning."""
+
+    place_array = (start + np.arange(len(piece))) % len(sound)
+    np.add.at(sound, place_array, piece)
+
+
+def make_white(seconds: float,
+               generator: np.random.Generator) -> np.ndarray:
+    """Even, warm noise: every pitch, with the sharp ones held back."""
+
+    return shape_noise(seconds=seconds,
+                       find_strength=lambda pitch: pitch ** -0.35 * fall_above(pitch=pitch, corner=5200, steepness=2.2),
+                       generator=generator)
+
+
+def make_rain(seconds: float,
+              generator: np.random.Generator) -> np.ndarray:
+    """Rain on a roof: a soft even bed, and many small drops at places of their own."""
+
+    bed = shape_noise(seconds=seconds,
+                      find_strength=lambda pitch: pitch ** -0.45 * rise_above(pitch=pitch, corner=180, steepness=2) * fall_above(pitch=pitch, corner=4200, steepness=2.4),
+                      generator=generator)
+    drops = np.zeros_like(bed)
+    for _ in range(int(seconds * 34)):
+        pitch = generator.uniform(320, 1900)
+        length = int(generator.uniform(0.012, 0.045) * RATE)
+        time_array = np.arange(length) / RATE
+        swell = np.minimum(time_array / 0.002, 1) * np.exp(-time_array * generator.uniform(90, 240))
+        drop = np.sin(2 * np.pi * pitch * time_array * (1 - 1.6 * time_array)) * swell * generator.uniform(0.15, 1.0) ** 2
+        side = generator.uniform(0.2, 0.8)
+        add_round(sound=drops, start=int(generator.integers(len(bed))), piece=np.stack([drop * (1 - side), drop * side], axis=1))
+
+    return bed + 12.0 * drops                             # the bed's own peaks lie near 4: only the largest drops stand out
+
+
+def make_heartbeat(seconds: float,
+                   generator: np.random.Generator) -> np.ndarray:
+    """A calm heart heard through a body: two soft low thumps for each beat, with enough upper sound for a phone's speaker."""
+
+    count = int(seconds * RATE)
+    heart = np.zeros((count, 2))
+    beat_count = round(seconds * HEART_BEATS_PER_MINUTE / 60)
+    for beat in range(beat_count):
+        strength = generator.uniform(0.92, 1.0)
+        for late, pitch, loud in [(0.0, 58, 1.0), (0.31, 74, 0.62)]:
+            time_array = np.arange(int(0.34 * RATE)) / RATE
+            swell = np.sin(np.minimum(time_array / 0.045, 1) * np.pi / 2) ** 2 * np.exp(-time_array * 15)
+            thump = sum(part * np.sin(2 * np.pi * pitch * times * time_array) for times, part in [(1, 1.0), (2, 0.42), (3, 0.16)]) * swell
+            add_round(sound=heart, start=int((beat / beat_count * seconds + late) * RATE), piece=np.stack([thump, thump], axis=1) * loud * strength)
+
+    return heart / np.max(np.abs(heart))
+
+
+def make_womb(seconds: float,
+              generator: np.random.Generator) -> np.ndarray:
+    """What a child hears before its birth: a deep rush that swells after each beat of a heart."""
+
+    rush = shape_noise(seconds=seconds,
+                       find_strength=lambda pitch: pitch ** -0.55 * fall_above(pitch=pitch, corner=620, steepness=2.6),  # a phone plays nothing below about 200 Hz
+                       generator=generator)
+    phase_array = (np.arange(len(rush)) / RATE * HEART_BEATS_PER_MINUTE / 60) % 1
+    swell_array = 0.72 + 0.28 * np.cos(2 * np.pi * (phase_array - 0.30))
+
+    return rush * swell_array[:, None] + 1.7 * make_heartbeat(seconds=seconds, generator=generator)
+
+
+def make_fan(seconds: float,
+             generator: np.random.Generator) -> np.ndarray:
+    """A small fan in the corner: soft air and a low hum of its motor."""
+
+    air = shape_noise(seconds=seconds,
+                      find_strength=lambda pitch: pitch ** -0.7 * fall_above(pitch=pitch, corner=2600, steepness=2.4),
+                      generator=generator)
+    time_array = np.arange(len(air)) / RATE
+    hum = sum(part * np.sin(2 * np.pi * pitch * time_array) for pitch, part in [(100, 0.10), (150, 0.05), (200, 0.045)])
+    turning = 1 + 0.05 * np.sin(2 * np.pi * 7 * time_array)
+
+    return air * turning[:, None] + hum[:, None]
+
+
+NOISE_DICT = {"white": make_white, "rain": make_rain, "womb": make_womb, "fan": make_fan, "heartbeat": make_heartbeat}
+
+
+def calm_song(song: np.ndarray) -> np.ndarray:
+    """Give me the song with its sharp heights off and its loud moments held back, faded in and out."""
+
+    # 1. Nothing sharp, nothing that only shakes the speaker
+    soft = signal.sosfiltfilt(signal.butter(N=1, Wn=5200, btype="lowpass", fs=RATE, output="sos"), song, axis=0)
+    soft = signal.sosfiltfilt(signal.butter(N=2, Wn=45, btype="highpass", fs=RATE, output="sos"), soft, axis=0)
+
+    # 2. What is louder than the song's usual loudness comes down to a third of the way, slowly
+    window = signal.windows.hann(int(0.8 * RATE))
+    loud_array = np.sqrt(np.maximum(signal.fftconvolve(np.mean(soft ** 2, axis=1), window / window.sum(), mode="same"), 1e-12))
+    usual = np.percentile(loud_array, 55)
+    gain_array = np.where(loud_array > usual, (usual / loud_array) ** 0.67, 1.0)
+    soft = soft * gain_array[:, None]
+
+    # 3. Silence, sound, silence
+    return fade_ends(sound=soft)
+
+
+def fade_ends(sound: np.ndarray) -> np.ndarray:
+    count = int(FADE_SECONDS * RATE)
+    ramp = np.sin(np.linspace(0, np.pi / 2, count)) ** 2
+    faded = sound.copy()
+    faded[:count] *= ramp[:, None]
+    faded[-count:] *= ramp[::-1, None]
+
+    return faded
+
+
+def measure_loudness(sound_path: Path) -> float:
+    answer = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", str(sound_path), "-af", "ebur128", "-f", "null", "-"],
+                            capture_output=True,
+                            text=True,
+                            check=True)
+    line_list = [line for line in answer.stderr.splitlines() if line.strip().startswith("I:")]
+
+    return float(line_list[-1].split()[1])
+
+
+def find_largest_rise(sound: np.ndarray) -> float:
+    """The largest rise in decibels from one second to the next, leaving out the fades."""
+
+    first, last = int(FADE_SECONDS + 1), int(len(sound) / RATE - FADE_SECONDS - 1)
+    loud_list = [10 * np.log10(np.mean(sound[second * RATE:(second + 1) * RATE] ** 2) + 1e-7) for second in range(first, last)]
+
+    return float(np.max(np.diff(loud_list)))
+
+
+def save_sound(sound: np.ndarray,
+               out_path: Path) -> None:
+    """Write the sound at the loudness all pieces have, and say how loud and how even it is."""
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sound = sound / np.max(np.abs(sound)) * 0.5
+    soundfile.write(file=out_path, data=sound, samplerate=RATE, subtype="PCM_24")
+    sound = sound * 10 ** ((TARGET_LOUDNESS - measure_loudness(sound_path=out_path)) / 20)
+    peak = float(np.max(np.abs(sound)))
+    if peak > 0.9:
+        raise SystemExit(f"STOPPED: {out_path.name} has single moments far louder than the rest (peak {peak:.2f})")
+    soundfile.write(file=out_path, data=sound, samplerate=RATE, subtype="PCM_24")
+    rise = find_largest_rise(sound=sound)
+    state = "EVEN" if rise <= LARGEST_RISE else "NOT EVEN, make it again"
+    print(f"{state}: {out_path.name}, {len(sound) / RATE:.0f} s, {measure_loudness(sound_path=out_path):.1f} LUFS, peak {peak:.2f}, largest rise {rise:.1f} dB")
+
+
+def read_song(song_path: Path) -> np.ndarray:
+    song, rate = soundfile.read(file=song_path, always_2d=True)
+    if rate != RATE:
+        song = signal.resample_poly(song, up=RATE, down=rate, axis=0)
+
+    return song if song.shape[1] == 2 else np.repeat(song[:, :1], repeats=2, axis=1)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    command_parsers = parser.add_subparsers(dest="command", required=True)
+    noise_parser = command_parsers.add_parser("noise")
+    noise_parser.add_argument("noise", choices=list(NOISE_DICT))
+    noise_parser.add_argument("out", type=Path)
+    noise_parser.add_argument("--seconds", type=float, default=180)
+    calm_parser = command_parsers.add_parser("calm")
+    calm_parser.add_argument("song", type=Path)
+    calm_parser.add_argument("out", type=Path)
+    mix_parser = command_parsers.add_parser("mix")
+    mix_parser.add_argument("song", type=Path)
+    mix_parser.add_argument("noise", choices=list(NOISE_DICT))
+    mix_parser.add_argument("out", type=Path)
+    mix_parser.add_argument("--noise-below", type=float, default=6)
+    options = parser.parse_args()
+    generator = np.random.default_rng(seed=7)            # the same noise comes out every time
+
+    if options.command == "noise":
+        save_sound(sound=NOISE_DICT[options.noise](seconds=options.seconds, generator=generator), out_path=options.out)
+        return
+    song = calm_song(song=read_song(song_path=options.song))
+    if options.command == "mix":
+        noise = NOISE_DICT[options.noise](seconds=len(song) / RATE, generator=generator)[:len(song)]
+        level = np.sqrt(np.mean(song ** 2)) / np.sqrt(np.mean(noise ** 2)) * 10 ** (-options.noise_below / 20)
+        song = song + fade_ends(sound=noise * level)
+    save_sound(sound=song, out_path=options.out)
+
+
+if __name__ == "__main__":
+    main()
