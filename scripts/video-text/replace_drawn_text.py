@@ -51,7 +51,8 @@ FEWEST_POINTS = 12                                                # that must be
 AGREED_SHARE_TO_FILL = 0.3                                        # of these points that must move alike; things may move beside the camera
 AGREED_SHARE_FOR_NO_CUT = 0.5                                     # of these points, to say that two frames show one scene
 FEWEST_PIXELS_WORTH_A_MOVE = 30
-SCENE_SHRINK = 2                                                  # two frames are compared for a cut at a half of their size
+LONGEST_WAIT_FOR_SOUND = "1"                                      # seconds of raw pictures the encoder may hold; its own 10 fill a gigabyte
+SCENE_SHRINK = 2                                                 # two frames are compared for a cut at a half of their size
 
 
 def read_video_shape(video: Path) -> tuple[int, int, float]:
@@ -580,7 +581,8 @@ def open_writer(out: Path,
                "-map", "0:v", "-map", "1:a:0", "-vf", ",".join(filter_list),
                "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-threads", "4",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-               "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)]
+               "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+               "-shortest", "-shortest_buf_duration", LONGEST_WAIT_FOR_SOUND, str(out)]
 
     return subprocess.Popen(command, stdin=subprocess.PIPE)
 
