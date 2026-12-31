@@ -57,6 +57,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
+from collections.abc import Callable
 from pathlib import Path
 
 from google.auth.transport.requests import Request
@@ -64,7 +66,7 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import Resource, build
 from googleapiclient.errors import HttpError
-from googleapiclient.http import MediaFileUpload, MediaIoBaseUpload
+from googleapiclient.http import HttpRequest, MediaFileUpload, MediaIoBaseUpload
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -702,6 +704,37 @@ def find_shorts_playlist(channel: str,
     return playlist_name_dict.get(style, "")
 
 
+MOMENTARY_STATUS_LIST = [500, 502, 503, 504]   # YouTube's answers that say "try again", never a refusal
+MOST_TRIES_IN_A_ROW = 10                       # with the waits below about half an hour with no byte taken
+FIRST_WAIT_SECONDS = 5
+LONGEST_WAIT_SECONDS = 300
+
+
+def send_in_pieces(request: HttpRequest,
+                   wait: Callable[[float], None] = time.sleep) -> dict:
+    """Send the video piece by piece and give me YouTube's answer about it. When YouTube or the line breaks off for a moment, wait and go on
+    where it stopped; a refusal ends the upload at once."""
+
+    response, tries = None, 0
+    while response is None:
+        try:
+            status, response = request.next_chunk()        # after an error it asks YouTube first how much it has
+        except (HttpError, ConnectionError, TimeoutError) as error:
+            is_refusal = isinstance(error, HttpError) and error.resp.status not in MOMENTARY_STATUS_LIST
+            if is_refusal or tries == MOST_TRIES_IN_A_ROW:
+                raise
+            seconds = min(FIRST_WAIT_SECONDS * 2 ** tries, LONGEST_WAIT_SECONDS)
+            tries += 1
+            print(f"the upload was interrupted ({type(error).__name__}); it goes on in {seconds} s")
+            wait(seconds)
+            continue
+        tries = 0
+        if status:
+            print(f"uploaded {int(status.progress() * 100)} %")
+
+    return response
+
+
 def upload(video: Path | remote_file.RemoteFile, title: str, description: str, privacy: str, publish_at: str = "") -> None:
     """With `publish_at` (an ISO time in UTC, "2026-12-07T17:00:00Z") the video stays private and YouTube makes it
     public at that time by itself."""
@@ -768,11 +801,7 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
     else:
         media = MediaFileUpload(str(video), resumable=True)
     request = youtube.videos().insert(part=parts, body=body, media_body=media)
-    response = None
-    while response is None:
-        status, response = request.next_chunk()
-        if status:
-            print(f"uploaded {int(status.progress() * 100)} %")
+    response = send_in_pieces(request=request)
     print(f"https://www.youtube.com/watch?v={response['id']}")
     if series_playlist_name:
         link_file = series_links.save_link(channel=CHANNEL or FIRST_CHANNEL_NAME,
