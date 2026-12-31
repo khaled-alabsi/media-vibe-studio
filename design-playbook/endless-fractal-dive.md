@@ -77,6 +77,7 @@ them has. The last column names the scene in `mvs-sp`, `song_visualizer/scenes/<
 | Eclipse | bodies as black as ink, each before a sun of its own | `coronarings` |
 | Dead Stars | stars that are cuts through a form of four dimensions | `juliastar` |
 | Mirror | a hall of true mirrors with a flower of glass blades, which holds the same hall again | `kaleidohall` |
+| Moon in a Mirror | a night of round old mirrors in silver frames, each with a moon that shines to its own sound; a great mirror ringed with pearls of light is the gate into the next night | `moonglass` |
 | One Long Ah | a dark hall of arches with pointed windows of coloured glass | `glasshall` |
 | Catch Me Glowing | rings of thick glass with a string of glowing beads in each | `glassrings` |
 | Quick Ghosts | phantoms of thin shells of light, one seen through the other | `ghostshells` |
@@ -182,6 +183,7 @@ from its song: in Nobody Behind the Eyes it is a great eye, one flies through it
 - **Black Honey:** `mvs-sp`, `song_visualizer/scenes/darkamber.js`, `kit/foldworld-gates.js`
 - **Liquid Stairs:** `mvs-sp`, `song_visualizer/scenes/wellstairs.js`, `kit/foldworld-gates.js`
 - **The Room Breathes:** `mvs-sp`, `song_visualizer/scenes/quiltcell.js`, `kit/foldworld-gates.js`
+- **Moon in a Mirror:** `mvs-sp`, `song_visualizer/scenes/moonglass.js`, `kit/foldworld-gates.js`
 
 ## Ideas for the next video in it
 
