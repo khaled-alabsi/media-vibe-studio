@@ -1,0 +1,131 @@
+"""Lay a new voice over a video's own sound effects and music.
+
+Where the first voice speaks, the sound comes from the split without that voice; everywhere else the video's own sound stays untouched. Each new
+sentence starts where the first one started, is spoken faster (at most 1.25 times) when it would run into the next one, and gets the loudness
+of the first voice.
+
+Run from the program folder:
+  .venv/bin/python scripts/video-text/mix_new_voice.py <folder> <language> <out.wav>
+The folder holds sound.wav, voice.wav, rest.wav, <language>.json (the sentences with their times) and <language>-00.wav, -01.wav, ...
+"""
+import argparse
+import json
+import subprocess
+from pathlib import Path
+
+import imageio_ffmpeg
+import numpy as np
+import soundfile
+
+FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+LARGEST_SPEED = 1.25
+GAP_BEFORE_NEXT = 0.12       # seconds of quiet between two sentences
+ROOM_BEFORE = 0.15           # seconds before a subtitle in which the first voice may already speak
+ROOM_AFTER = 0.35            # seconds after a subtitle in which it may still speak
+FADE = 0.08                  # seconds of the change between the two sounds
+SILENCE = 0.004              # quieter samples at a spoken file's ends are cut
+
+
+def load_line(path: Path,
+              sample_rate: int,
+              speed: float) -> np.ndarray:
+    """Give me a spoken line as mono samples, played at a speed with its pitch kept."""
+
+    command = [FFMPEG, "-v", "error", "-i", str(path), "-af", f"atempo={speed:.4f}", "-ac", "1", "-ar", str(sample_rate), "-f", "f32le", "-"]
+    raw = subprocess.run(command, capture_output=True, check=True).stdout
+    samples = np.frombuffer(raw, np.float32)
+    loud_list = np.where(np.abs(samples) > SILENCE)[0]
+    if not len(loud_list):
+        raise SystemExit(f"{path} is silent")
+    first = max(loud_list[0] - int(0.02 * sample_rate), 0)
+    last = loud_list[-1] + int(0.08 * sample_rate)
+
+    return samples[first:last]
+
+
+def measure_loudness(samples: np.ndarray) -> float:
+    """Give me the loudness of the parts of a sound where somebody speaks."""
+
+    size = 1024
+    count = len(samples) // size
+    if not count:
+        return 0.0
+    power_array = (samples[:count * size].reshape(count, size) ** 2).mean(axis=1)
+    loud_power_list = power_array[power_array > power_array.max() * 0.05]
+
+    return float(np.sqrt(loud_power_list.mean()))
+
+
+def build_voice_share(sentence_list: list[dict],
+                      sample_count: int,
+                      sample_rate: int) -> np.ndarray:
+    """Give me 1 for each sample where the first voice may speak and 0 elsewhere, with a short fade between."""
+
+    share = np.zeros(sample_count, np.float32)
+    for sentence in sentence_list:
+        first = max(int((sentence["start"] - ROOM_BEFORE) * sample_rate), 0)
+        last = int((sentence["end"] + ROOM_AFTER) * sample_rate)
+        share[first:last] = 1
+    fade_size = int(FADE * sample_rate)
+    fade = np.ones(fade_size, np.float32) / fade_size
+
+    return np.convolve(share, fade, mode="same")
+
+
+def mix_new_voice(folder: Path,
+                  language: str,
+                  out: Path) -> list[str]:
+    """Write the new sound, and give me a line for each sentence that had to be spoken faster or does not fit."""
+
+    sound, sample_rate = soundfile.read(folder / "sound.wav", dtype="float32", always_2d=True)
+    first_voice, _ = soundfile.read(folder / "voice.wav", dtype="float32", always_2d=True)
+    rest, _ = soundfile.read(folder / "rest.wav", dtype="float32", always_2d=True)
+    sentence_list = json.loads((folder / f"{language}.json").read_text(encoding="utf-8"))
+
+    # 1. Take the first voice out where it speaks.
+    share = build_voice_share(sentence_list=sentence_list, sample_count=len(sound), sample_rate=sample_rate)
+    mixed = sound * (1 - share[:, None]) + rest * share[:, None]
+
+    # 2. Lay each new sentence at its place.
+    first_loudness = measure_loudness(first_voice.mean(axis=1))
+    note_list = []
+    for index, sentence in enumerate(sentence_list):
+        path = folder / f"{language}-{index:02d}.wav"
+        room = sentence["next_start"] - sentence["start"] - GAP_BEFORE_NEXT
+        line = load_line(path=path, sample_rate=sample_rate, speed=1.0)
+        seconds = len(line) / sample_rate
+        if seconds > room:
+            speed = min(seconds / room, LARGEST_SPEED)
+            line = load_line(path=path, sample_rate=sample_rate, speed=speed)
+            left_over = len(line) / sample_rate - room
+            word = f"TOO LONG by {left_over:.2f} s" if left_over > 0.05 else "fits"
+            note_list.append(f"{folder.name} {language} {index:02d}: {seconds:.2f} s in {room:.2f} s, speed {speed:.2f}, {word}: {sentence['text']}")
+        line = line * (first_loudness / max(measure_loudness(line), 1e-6))
+        first = int(sentence["start"] * sample_rate)
+        line = line[:len(mixed) - first]
+        mixed[first:first + len(line)] += line[:, None]
+
+    # 3. Keep the loudest sample inside the file.
+    loudest = float(np.abs(mixed).max())
+    if loudest > 0.98:
+        mixed *= 0.98 / loudest
+    soundfile.write(out, mixed, sample_rate, subtype="PCM_16")
+
+    return note_list
+
+
+def main() -> None:
+    """Read the command line and mix."""
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("language", help="turkish or arabic")
+    parser.add_argument("out", type=Path)
+    arguments = parser.parse_args()
+
+    note_list = mix_new_voice(folder=arguments.folder, language=arguments.language, out=arguments.out)
+    print("\n".join(note_list + [f"{arguments.out}: written, {len(note_list)} sentences spoken faster"]))
+
+
+if __name__ == "__main__":
+    main()

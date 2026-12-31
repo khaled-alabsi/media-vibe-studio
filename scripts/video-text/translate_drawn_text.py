@@ -1,0 +1,206 @@
+"""Write a video's subtitle file (.ass) in another language, and list the sentences a voice has to speak, with their times.
+
+The translations stand in a table (.tsv) whose first row names its columns: `english`, then one column for each language. A row holds the
+English text as the subtitle file has it, its line breaks (\\N) included and without its {tags}, and its translation. A text with a
+number that runs ("18.4 m ABOVE") needs one row with # for each number ("# m ABOVE"). Shapes and tags stay as they are.
+
+Run from the program folder:
+  .venv/bin/python scripts/video-text/translate_drawn_text.py <english.ass> <table.tsv> <language column> <out.ass> <sentences.json>
+      --voice-styles Speech[,Caption]
+"""
+import argparse
+import csv
+import json
+import re
+from pathlib import Path
+
+import matplotlib
+from PIL import ImageFont
+
+FONT_FILE = Path(matplotlib.get_data_path()) / "fonts" / "ttf" / "DejaVuSans-Bold.ttf"
+EVENT_START = "Dialogue:"
+TEXT_FIELD = 9                                          # the text is the tenth field of an event and may hold commas
+TAG_PATTERN = re.compile(r"\{[^}]*\}")
+NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)*")
+SHAPE_PATTERN = re.compile(r"\\p[1-9]")
+SENTENCE_END_LIST = (".", "?", "!", ":")
+ASS_FONT_SHARE = 0.86                                   # DejaVu Sans is drawn at this share of the size an .ass file names
+WIDEST_LINE = 1000                                      # in a picture 1080 wide
+
+
+def read_seconds(ass_time: str) -> float:
+    """Give me an .ass time (0:01:02.34) in seconds."""
+
+    hours, minutes, seconds = ass_time.strip().split(":")
+
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+
+
+def load_translations(table: Path, language: str) -> dict[str, str]:
+    """Give me each English text of the table with its translation."""
+
+    with table.open(encoding="utf-8", newline="") as lines:
+        row_list = list(csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE))
+    translation_dict = {}
+    for row in row_list:
+        if not row.get(language):
+            raise SystemExit(f"{table}: no {language} text for {row['english']!r}")
+        translation_dict[row["english"]] = row[language]
+
+    return translation_dict
+
+
+def write_number(number: str, language: str) -> str:
+    """Give me a number the way the language writes it: Turkish has a comma where English has a point."""
+
+    if language == "turkish":
+        return number.translate(str.maketrans(".,", ",."))
+
+    return number
+
+
+def find_translation(english: str,
+                     translation_dict: dict[str, str],
+                     language: str) -> str | None:
+    """Give me the translation of a text, by its own row or by the row that holds # for its numbers."""
+
+    if english in translation_dict:
+        return translation_dict[english]
+
+    number_list = NUMBER_PATTERN.findall(english)
+    pattern = NUMBER_PATTERN.sub("#", english)
+    if pattern not in translation_dict:
+        return None
+    translated = translation_dict[pattern]
+    for number in number_list:
+        translated = translated.replace("#", write_number(number=number, language=language), 1)
+
+    return translated
+
+
+def find_font_size(line_text: str, wanted_size: float) -> float:
+    """Give me the largest size up to the wanted one at which each line of a text fits the picture's width."""
+
+    size = wanted_size
+    for line in line_text.split("\\N"):
+        font = ImageFont.truetype(str(FONT_FILE), 100)
+        width = font.getlength(line) * wanted_size * ASS_FONT_SHARE / 100
+        if width > WIDEST_LINE:
+            size = min(size, wanted_size * WIDEST_LINE / width)
+
+    return size
+
+
+def translate_event_text(text: str,
+                         translated: str,
+                         style_size: float) -> str:
+    """Put a translation into an event's text and keep the tags that stand before the words."""
+
+    first_tags = TAG_PATTERN.match(text)
+    tags = first_tags.group(0) if first_tags else ""
+    size_tag = re.search(r"\\fs(\d+(?:\.\d+)?)", tags)
+    wanted_size = float(size_tag.group(1)) if size_tag else style_size
+    size = find_font_size(line_text=translated, wanted_size=wanted_size)
+    if size < wanted_size:
+        translated = f"{{\\fs{size:.0f}}}{translated}"
+
+    return tags + translated
+
+
+def build_sentences(spoken_list: list[dict], end_second: float) -> list[dict]:
+    """Join the subtitles of one sentence, and give each sentence the time until the next one starts."""
+
+    sentence_list = []
+    open_sentence = None
+    for spoken in sorted(spoken_list, key=lambda spoken: spoken["start"]):
+        if open_sentence is None:
+            open_sentence = {"start": spoken["start"], "end": spoken["end"], "english": [], "text": []}
+        open_sentence["english"].append(spoken["english"].replace("\\N", " "))
+        open_sentence["text"].append(spoken["text"].replace("\\N", " "))
+        open_sentence["end"] = spoken["end"]
+        if spoken["english"].rstrip('"”’').endswith(SENTENCE_END_LIST):
+            sentence_list.append(open_sentence)
+            open_sentence = None
+    if open_sentence:
+        sentence_list.append(open_sentence)
+
+    for index, sentence in enumerate(sentence_list):
+        is_last = index == len(sentence_list) - 1
+        sentence["next_start"] = end_second if is_last else sentence_list[index + 1]["start"]
+        sentence["english"] = " ".join(sentence["english"])
+        sentence["text"] = " ".join(sentence["text"])
+
+    return sentence_list
+
+
+def translate_subtitles(english_file: Path,
+                        table: Path,
+                        language: str,
+                        voice_style_list: list[str]) -> tuple[str, list[dict]]:
+    """Give me the subtitle file in the language, and the sentences to speak."""
+
+    translation_dict = load_translations(table=table, language=language)
+    style_size_dict = {}
+    line_list = []
+    spoken_list = []
+    missing_list = []
+    last_end = 0.0
+    for line in english_file.read_text(encoding="utf-8-sig").splitlines():
+        if line.startswith("Style:"):
+            field_list = line.removeprefix("Style:").split(",")
+            style_size_dict[field_list[0].strip()] = float(field_list[2])
+        if not line.startswith(EVENT_START):
+            line_list.append(line)
+            continue
+
+        # 1. Read the event; a shape stays as it is.
+        field_list = line.split(",", TEXT_FIELD)
+        start, end, style, text = field_list[1], field_list[2], field_list[3].strip(), field_list[TEXT_FIELD]
+        last_end = max(last_end, read_seconds(end))
+        if SHAPE_PATTERN.search(text):
+            line_list.append(line)
+            continue
+
+        # 2. Translate its words.
+        english = TAG_PATTERN.sub("", text).strip()
+        translated = find_translation(english=english, translation_dict=translation_dict, language=language)
+        if translated is None:
+            if NUMBER_PATTERN.sub("#", english) not in missing_list:
+                missing_list.append(NUMBER_PATTERN.sub("#", english))
+            continue
+        field_list[TEXT_FIELD] = translate_event_text(text=text,
+                                                      translated=translated,
+                                                      style_size=style_size_dict[style])
+        line_list.append(",".join(field_list))
+        if style in voice_style_list:
+            spoken_list.append({"start": read_seconds(start), "end": read_seconds(end), "english": english, "text": translated})
+
+    if missing_list:
+        raise SystemExit(f"{table} has no row for:\n" + "\n".join(missing_list))
+
+    return "\n".join(line_list) + "\n", build_sentences(spoken_list=spoken_list, end_second=last_end)
+
+
+def main() -> None:
+    """Read the command line and write both files."""
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("english_file", type=Path)
+    parser.add_argument("table", type=Path)
+    parser.add_argument("language", help="the table's column: turkish or arabic")
+    parser.add_argument("out", type=Path)
+    parser.add_argument("sentences", type=Path)
+    parser.add_argument("--voice-styles", required=True, help="the styles whose texts the voice speaks, with commas between them")
+    arguments = parser.parse_args()
+
+    subtitles, sentence_list = translate_subtitles(english_file=arguments.english_file,
+                                                   table=arguments.table,
+                                                   language=arguments.language,
+                                                   voice_style_list=arguments.voice_styles.split(","))
+    arguments.out.write_text(subtitles, encoding="utf-8")
+    arguments.sentences.write_text(json.dumps(sentence_list, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{arguments.out}: {len(sentence_list)} sentences to speak")
+
+
+if __name__ == "__main__":
+    main()
