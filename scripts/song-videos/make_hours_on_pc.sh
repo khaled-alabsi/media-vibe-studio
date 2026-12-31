@@ -21,7 +21,7 @@ free_gb="$(on_pc 'powershell -NoProfile -Command "[math]::Floor((Get-PSDrive D).
 scp -q "$loop" "pc:D:/sleep-videos/$name-loop.mp4" && scp -q "$sound" "pc:D:/sleep-videos/$name-sound.wav" || { echo "STOPPED: loop and sound were not copied"; exit 1; }
 
 echo "makes $hours hours of $name since $(date +%H:%M)"
-on_pc "$tools\\ffmpeg.exe -nostdin -v error -y -stream_loop -1 -i $folder\\$name-loop.mp4 -stream_loop -1 -i $folder\\$name-sound.wav -map 0:v -map 1:a -t $seconds -c:v copy -af afade=t=in:d=8,afade=t=out:st=$((seconds - 90)):d=90 -c:a aac -b:a 192k -movflags +faststart $folder\\$name.mp4"
+on_pc "$tools\\ffmpeg.exe -nostdin -v error -y -stream_loop -1 -i $folder\\$name-loop.mp4 -stream_loop -1 -i $folder\\$name-sound.wav -map 0:v -map 1:a -t $seconds -c:v copy -af afade=t=in:d=8,afade=t=out:st=$((seconds - 90)):d=90 -c:a aac -b:a 192k $folder\\$name.mp4"
 length="$(on_pc "$tools\\ffprobe.exe -v error -show_entries format=duration,size -of csv=p=0 $folder\\$name.mp4")"
 if ! awk -F, -v seconds="$seconds" 'BEGIN { is_right = 0 } { if ($1 > seconds - 2 && $1 < seconds + 2) is_right = 1 } END { exit !is_right }' <<< "$length"; then
   echo "FAILED: $name should last $seconds s, the PC says: ${length:-nothing}"; exit 1
