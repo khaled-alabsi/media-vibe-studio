@@ -2,7 +2,8 @@
 
 The plain studio wall is drawn out at both sides; the dancer stays as she is. Film the dance from it with "picture": "<id>-wide" and "size": "832x1024".
 
-Usage: .venv/bin/python scripts/song-videos/widen_start_picture.py <folder of the film> <id of the picture> [--shape 832x1024]
+Usage: .venv/bin/python scripts/song-videos/widen_start_picture.py <folder of the film> <id of the picture> [--shape 832x1024] [--above 0.16]
+--above adds room over her head, as a share of the picture's height, for a dance in which a hand reaches up. The file is then <id>-wide-high.png.
 It writes <id>-wide.png beside <id>.png and prints WIDER <file> <width>x<height>. It stops when the picture is as wide as that shape already.
 """
 
@@ -53,6 +54,20 @@ def widen_picture(picture: Image.Image,
     return wide_picture
 
 
+def add_room_above(picture: Image.Image,
+                   share: float) -> Image.Image:
+    """Give me the picture with more of the same wall over it, so much higher as `share` of its height says."""
+
+    turned_picture = picture.transpose(Image.Transpose.ROTATE_90)      # the wall over her head is now at the left
+    room = round(picture.height * share)
+    wall = build_wall(strip=turned_picture.crop(box=(0, 0, EDGE_STRIP, turned_picture.height)), width=room)
+    high_picture = Image.new(mode="RGB", size=(turned_picture.width + room, turned_picture.height))
+    high_picture.paste(im=wall, box=(0, 0))
+    high_picture.paste(im=turned_picture, box=(room, 0))
+
+    return high_picture.transpose(Image.Transpose.ROTATE_270)
+
+
 def main() -> None:
     """Widen the picture that the command names."""
 
@@ -60,11 +75,14 @@ def main() -> None:
     parser.add_argument("folder", type=Path)
     parser.add_argument("picture_id")
     parser.add_argument("--shape", default="832x1024")
+    parser.add_argument("--above", type=float, default=0.0)
     options = parser.parse_args()
     shape_width, shape_height = (int(part) for part in options.shape.split("x"))
-    source_path = options.folder / f"{options.picture_id}.png"
-    wide_picture = widen_picture(picture=Image.open(source_path).convert("RGB"), shape=(shape_width, shape_height))
-    target_path = options.folder / f"{options.picture_id}-wide.png"
+    picture = Image.open(options.folder / f"{options.picture_id}.png").convert("RGB")
+    if options.above > 0:
+        picture = add_room_above(picture=picture, share=options.above)
+    wide_picture = widen_picture(picture=picture, shape=(shape_width, shape_height))
+    target_path = options.folder / f"{options.picture_id}-wide{'-high' if options.above > 0 else ''}.png"
     wide_picture.save(target_path)
     print(f"WIDER {target_path} {wide_picture.width}x{wide_picture.height}")
 

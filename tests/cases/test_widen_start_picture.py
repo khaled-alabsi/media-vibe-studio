@@ -34,6 +34,14 @@ def test_no_line_stands_where_the_picture_ended():
     harness.check("neighbours differ by one shade at most", step <= 1, str(step))
 
 
+def test_room_above_moves_the_dancer_down_and_turns_nothing_round():
+    high = widen_start_picture.add_room_above(picture=_draw_dancer(), share=0.25)
+    harness.check("it is a quarter higher", high.size == (576, 1280), str(high.size))
+    harness.check("the wall stands over her", high.getpixel((288, 340)) == WALL, str(high.getpixel((288, 340))))
+    harness.check("she begins lower by the added room", high.getpixel((288, 360)) == DRESS and high.getpixel((205, 1250)) == DRESS, "")
+    harness.check("her side stays her side", high.getpixel((190, 700)) == WALL and high.getpixel((380, 700)) == WALL, "")
+
+
 def test_a_picture_that_is_wide_enough_is_refused():
     try:
         widen_start_picture.widen_picture(picture=Image.new(mode="RGB", size=(900, 1024), color=WALL), shape=(832, 1024))
