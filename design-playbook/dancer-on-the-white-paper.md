@@ -1,8 +1,8 @@
 # Dancer on the white paper
 
 The whole land is one white sheet of paper. A drop of ink falls on it, runs as a river, and the river draws mountains, a plum tree, a heron,
-bamboo and a garden. A young woman in vermilion red dances on the wet paper with two ribbons of black silk, and her dress is the only colour until
-a red sun rises.
+bamboo and a garden. A young woman in vermilion red dances on the wet paper with two ribbons of black silk. Large flowers of wet colour open on the
+empty sheet behind her, and the river carries the colours into everything it draws.
 
 Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancer is filmed, cut out and
 lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-clip.md).
@@ -40,12 +40,16 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 6. **Turn rings and sparks into ink.** On white paper light cannot be seen, so they darken the sheet instead. In the black flood they shine.
 7. **Flood the sheet with black for the solo,** and draw the whole land again out of it in one breath, white on black.
 8. **Bring gold leaf and one red sun at the end,** and nothing gold before it.
+9. **Let flowers of wet colour bleed open on the empty sheet.** Each spreads quickly at first and then ever slower, with a darker rim, fine veins and
+   dots round its heart. The song's first line, "White was the morning", washes them away.
+10. **Dye what the ink draws, and keep its black lines.** Take the pigment's opposite light away from the colour below it, in uneven pools: far mountains
+    violet, near ones jade, the river blue and violet, leaves and bamboo jade, each kind of flower its own colour.
 
 ## The parts of the song
 
 | Seconds of the song | What one sees |
 | --- | --- |
-| 0 to 17 | white paper, the first drop, and she draws her first strokes |
+| 0 to 17 | white paper on which six large flowers of wet colour open one after the other, and she draws her first strokes |
 | 17 to 22 | near: her ribbons circle round her head |
 | 22 to 36 | she bows and paints a half circle on the floor |
 | **36 to 45** | the river runs |
@@ -81,4 +85,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 - **A mirror floor hides the plants on it** when it is drawn as a see-through sheet after them. Draw it with the solid things and mix its colour by hand.
 - **The peony looks like dark metal** when its folds are shaded. Leave the inside white and give only the edge a thin line.
 - **The heron hides behind the dancer** when it starts in the middle. It rises at the side and crosses the sky above her.
+- **An empty sheet is boring for longer than about ten seconds.** Without the flowers of colour, the first 36 seconds held one small dancer on grey.
+- **Large flat flowers in the sky look like stickers** once mountains stand below them. They belong to the empty sheet and to the black flood.
+- **Thick ink swallows every pigment.** Make the river's black about 60 percent thinner where the colour runs, or it stays grey.
 - **From above, the plants cover the round flower.** Hide all of them in that part.
