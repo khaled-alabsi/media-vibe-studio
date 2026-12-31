@@ -13,7 +13,8 @@ stop() { echo "STOPPED: $1"; exit 1; }
 here="$(cd "$(dirname "$0")" && pwd)"
 tool='C:/Users/Khale/song-visualizer/music_channel_version.py'
 python='C:\Users\Khale\AppData\Local\Programs\Python\Python312\python.exe'
-on_pc() { ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "set PATH=%PATH%;C:\\Users\\Khale\\AppData\\Local\\Microsoft\\WinGet\\Links& $1" 2>&1 | tr -d '\r'; }
+. "$here/ask_pc.sh"
+on_pc() { ask_pc "set PATH=%PATH%;C:\\Users\\Khale\\AppData\\Local\\Microsoft\\WinGet\\Links& $1 2>&1"; }
 # make <what the tool shall do, its last word the finished path>: the version gets its name only once it is whole, so a broken one is never taken for ready
 make() {
   local answer
@@ -22,8 +23,7 @@ make() {
   printf '%s\n' "$answer"
 }
 
-bash "$here/wait_for_pc.sh" || exit 1
-scp -q -o BatchMode=yes -o ConnectTimeout=20 "$here/music_channel_version.py" "pc:$tool" || stop "the PC does not answer"
+send_to_pc "$here/music_channel_version.py" "pc:$tool" || stop "the PC does not answer"
 case "$1" in
   song)
     name="$(basename "$2" .mp4)"

@@ -2,6 +2,9 @@
 and both scripts that upload sleep videos ask it before the upload and before what follows it."""
 
 import importlib.util
+import os
+import subprocess
+import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -74,10 +77,41 @@ def test_one_answer_among_refusals_is_no_open_allowance_defect() -> None:
         harness.check(name=f"{name}: open is {is_open}", is_ok=script.has_answered_each_time(ask=ask) is is_open, detail=str(reply_list))
 
 
+def _run_step(fault_list: list[str]) -> tuple[int, str, int]:
+    """Run a small YouTube step that fails with these faults, one each time, and then works. Give me how it ended, what was printed, and how often somebody waited."""
+
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        fault_path, wait_path = folder / "faults.txt", folder / "waits.txt"
+        fault_path.write_text(data="".join(f"{fault}\n" for fault in fault_list), encoding="utf-8")
+        wait_path.write_text(data="", encoding="utf-8")
+        waiter_path, step_path = folder / "waiter.sh", folder / "step.sh"
+        waiter_path.write_text(data=f"echo waited >> {wait_path}\n", encoding="utf-8")
+        step_path.write_text(data=f"fault=$(head -1 {fault_path}); tail -n +2 {fault_path} > {folder}/left; mv {folder}/left {fault_path}; [ -z \"$fault\" ] && echo \"thumbnail set\" || {{ echo \"$fault\"; exit 1; }}\n", encoding="utf-8")
+        run = subprocess.run(args=["bash", str(SCRIPT_FOLDER / "when_youtube_allows.sh"), "bash", str(step_path)],
+                             env={**os.environ, "YOUTUBE_WAITER": f"bash {waiter_path}"},
+                             capture_output=True,
+                             text=True,
+                             check=False)
+        wait_count = len(wait_path.read_text(encoding="utf-8").splitlines())
+
+    return run.returncode, run.stdout, wait_count
+
+
+def test_a_refused_thumbnail_is_set_after_midnight_defect() -> None:
+    # The defect: a little of the allowance was left, the small questions passed, and the thumbnail behind them was refused: the row ended with "ALL UPLOADED" and
+    # the video had no thumbnail and no playlist.
+    # The fix: a refused step waits until the allowance opens again and runs once more (when_youtube_allows.sh).
+    for fault_list, wanted in (([], (0, "thumbnail set", 0)), (["quotaExceeded"], (0, "thumbnail set", 1)), (["quotaExceeded", "quotaExceeded"], (1, "WARNING", 1)), (["no such video"], (1, "WARNING", 0))):
+        code, printed, wait_count = _run_step(fault_list=fault_list)
+        is_ok = code == wanted[0] and wanted[1] in printed and wait_count == wanted[2]
+        harness.check(name=f"faults {fault_list} end with {wanted[1]}", is_ok=is_ok, detail=f"{code}, {printed}, {wait_count}")
+
+
 def test_both_sleep_upload_scripts_wait_before_the_upload_and_after_it() -> None:
     for name in ("upload_long_song.sh", "upload_arabic_sleep_video.sh"):
         text = (SCRIPT_FOLDER / name).read_text(encoding="utf-8")
-        upload, thumbnail = text.index("youtube_upload.py upload"), text.index("youtube_upload.py thumbnail")
-        place_list = [place for place in range(len(text)) if text.startswith("wait_for_allowance", place)]
-        is_before, is_after = any(place < upload for place in place_list), any(upload < place < thumbnail for place in place_list)
-        harness.check(name=f"{name} waits before the upload and before the thumbnail", is_ok=is_before and is_after, detail=str((place_list, upload, thumbnail)))
+        is_before = 0 < text.index("wait_for_allowance") < text.index("youtube_upload.py upload")
+        step_list = [line.strip() for line in text.splitlines() if any(step in line for step in ("youtube_upload.py thumbnail", "youtube_upload.py playlist", "song_playlists.py place", "upload_schedule.py refresh"))]
+        is_after = len(step_list) == 3 and all(line.startswith('bash "$folder/when_youtube_allows.sh"') for line in step_list)
+        harness.check(name=f"{name} waits before the upload and repeats each step after it", is_ok=is_before and is_after, detail=str(step_list))

@@ -129,12 +129,11 @@ fi
 [ -n "$video_id" ] || { printf '%s\n' "$answer" | tail -15; stop "no video id for $name"; }
 echo "LONG https://www.youtube.com/watch?v=$video_id at $public_at $title"
 [ "$watermark" = no ] || ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "del $video-mvs.mp4 $video-mvs.txt" || echo "WARNING: $marked_video is still on the PC"
-wait_for_allowance || echo "WARNING: $video_id may be without its thumbnail and its playlists"
-.venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$thumbnail"
-.venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" long --channel "$channel"
+bash "$folder/when_youtube_allows.sh" .venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$thumbnail"
+bash "$folder/when_youtube_allows.sh" .venv/bin/python internal/works/song-library/song_playlists.py place "$video_id" "$song_title" long --channel "$channel"
 
 # 3. The raw copy and the calendar
 [ "${RAW_COPY:-now}" = later ] || .venv/bin/python internal/works/home-share-copy/store_copy.py "pc:$raw_video"
-.venv/bin/python internal/works/upload-schedule/upload_schedule.py refresh
+bash "$folder/when_youtube_allows.sh" .venv/bin/python internal/works/upload-schedule/upload_schedule.py refresh
 date
 echo "UPLOAD ENDED"

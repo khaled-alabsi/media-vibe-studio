@@ -49,10 +49,49 @@ def test_a_pc_that_is_busy_for_a_while_is_no_full_drive_defect() -> None:
     code, call_count, _ = _ask(answers_from=3, time_count=5)
 
     harness.check(name="the script asks until it answers", is_ok=(code, call_count) == (0, 3), detail=f"{code}, {call_count}")
-    for script_name in ("make_hours_on_pc.sh", "make_music_channel_version.sh"):
-        script = (SCRIPT_FOLDER / script_name).read_text(encoding="utf-8")
-        is_ok = 0 < script.find("/wait_for_pc.sh") < script.find("free_gb=")
-        harness.check(name=f"{script_name} waits before it asks for the free space", is_ok=is_ok)
+
+
+# A PC that refuses the logins whose numbers stand in REFUSED: it writes each command it took into TAKEN_FILE and gives the sizes and lengths that the script asks for
+BUSY_PC = """#!/bin/bash
+echo call >> "$CALL_FILE"
+case " $REFUSED " in *" $(grep -c call "$CALL_FILE") "*) echo "Connection timed out during banner exchange" >&2; exit 255 ;; esac
+last="${@: -1}"
+case "$last" in "echo ANSWERS") echo ANSWERS; exit 0 ;; esac
+echo "$(basename "$0") $last" >> "$TAKEN_FILE"
+case "$last" in *Get-PSDrive*) echo 200 ;; *ffprobe*) echo "18000.0,9000000000" ;; *) ;; esac
+"""
+
+
+def _make_hours(refused: str) -> tuple[int, str, str]:
+    """Give me how the making of a sleep video ended, what it printed, and the commands that the PC took."""
+
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        for tool_name in ("ssh", "scp"):
+            (folder / tool_name).write_text(data=BUSY_PC, encoding="utf-8")
+            (folder / tool_name).chmod(0o755)
+        for file_name in ("loop.mp4", "sound.wav"):
+            (folder / file_name).write_text(data="something", encoding="utf-8")
+        taken_path = folder / "taken.txt"
+        environment = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "CALL_FILE": str(folder / "calls.txt"), "TAKEN_FILE": str(taken_path), "REFUSED": refused}
+        run = subprocess.run(args=["bash", str(SCRIPT_FOLDER / "make_hours_on_pc.sh"), str(folder / "loop.mp4"), str(folder / "sound.wav"), "a-video"],
+                             env=environment,
+                             capture_output=True,
+                             text=True,
+                             check=False)
+        taken = taken_path.read_text(encoding="utf-8")
+
+    return run.returncode, run.stdout, taken
+
+
+def test_a_pc_that_gets_busy_in_the_middle_loses_no_video_defect() -> None:
+    # The defect: the PC answered the first logins of a sleep video and refused the one that makes the hours; the script asked no second time and gave the
+    # video up with "should last 18000 s, the PC says: nothing".
+    # The fix: each command and each copy is sent again once the PC answers (ask_pc.sh).
+    for refused, what in (("", "a free PC"), ("5", "a PC that refuses the making"), ("3", "a PC that refuses the copy"), ("6", "a PC that refuses the measuring")):
+        code, printed, taken = _make_hours(refused=refused)
+        is_ok = code == 0 and "HOURS MADE a-video" in printed and taken.count("ffmpeg.exe -nostdin") == 1 and taken.count("scp ") == 2
+        harness.check(name=f"{what} makes the video", is_ok=is_ok, detail=f"{code}, {printed}, {taken}")
 
 
 def test_a_pause_of_the_drawings_waits_for_a_busy_pc_defect() -> None:
