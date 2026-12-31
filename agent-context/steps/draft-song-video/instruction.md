@@ -10,7 +10,8 @@
 
 3. Look at the two sheets with one picture for each second, then do the checks your style names for this step.
 4. Look for what a stranger could read into it: a religious or political sign, a letter nobody meant, a part of a body, a rat.
-5. Compare the picture with the song: the hits land on the beat, and a drop changes the picture on its first beat.
+5. Compare the picture with the song: the hits land on the beat, and a drop changes the picture on its first beat. Lay the second of each part's
+   change beside the seconds of the sung lines (`find_sung_lines.py`, "Measure the song"): send the draft back when one lies more than a second off.
 6. Mend what you found and draw the draft again. Then send it, with its music, to the user.
 
 **Go on when** the user accepts the draft. Write each remark into the style as a rule for every later video. Unless the remark asks for a

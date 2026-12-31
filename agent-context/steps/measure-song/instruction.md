@@ -8,5 +8,11 @@
    ```
 
 3. Read the printed pace against the score. A fast song is easily heard a third too slow.
+4. Take the second of each part from the sung lines, never from the score: a song can have a bar or a whole part more or less than its score, and
+   every later picture then comes seconds too early or too late. Listen yourself to each line the tool marks with `?`:
 
-**Go on when** the pace is right and you have the time of each drop and of each quiet part, with the words sung there.
+   ```bash
+   .venv/bin/python scripts/song-videos/find_sung_lines.py internal/works/song-library/<song>/<song>.flac internal/works/song-library/<song>/lyrics.txt
+   ```
+
+**Go on when** the pace is right and you have the second of each part, each drop and each quiet part, with the words sung there.

@@ -112,6 +112,12 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    .venv/bin/python -u scripts/song-videos/film_listed_scenes.py --card 0
    ```
 
+5. Enlarge each close view before you pack it, since it fills a 4K picture and is filmed much smaller:
+
+   ```bash
+   bash scripts/song-videos/enlarge_clip.sh <film folder> <scene> 1.5 1
+   ```
+
 **Go on when** a still of the drawn world and the close view beside it have the same colours and the same kind of thing.
 
 ## Loops
