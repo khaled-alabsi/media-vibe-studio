@@ -75,6 +75,30 @@ def test_a_long_reach_to_one_side_moves_the_dancer_and_keeps_the_size():
     harness.check("both hands are in the picture", left_hand >= margin - 0.01 and right_hand <= width - margin + 0.01, f"{left_hand} {right_hand}")
 
 
+def test_a_dancer_who_comes_nearer_keeps_one_size():
+    mask_list = []
+    for frame in range(50):
+        mask = np.zeros((400, 400), dtype=np.uint8)
+        mask[380 - 100 - 4 * frame:380, 190 - frame // 5:210 + frame // 5] = 255
+        mask_list.append(mask)
+    growth_array = lay_guide_on_grey.find_growth(mask_list=mask_list)
+    box_list = [lay_guide_on_grey.grow_box(box=lay_guide_on_grey.find_dancer(mask=mask), middle=200.0, growth=growth) for mask, growth in zip(mask_list, growth_array)]
+    harness.check("the last and largest frame stays as it is", abs(growth_array[-1] - 1) < 0.03, str(growth_array[-1]))
+    harness.check("the first and smallest one grows", growth_array[0] > 1.8, str(growth_array[0]))
+    harness.check("the shoes stay where they were", {box.bottom for box in box_list} == {379})
+
+
+def test_a_clip_that_ends_at_the_hips_reaches_the_lower_edge_defect():
+    # a near view was laid into the tall picture so small that a half body hung in the middle of the grey
+    frame = np.full((200, 400, 3), 30, dtype=np.uint8)
+    mask = np.zeros((200, 400), dtype=np.uint8)
+    mask[40:, 280:320] = 255
+    size = lay_guide_on_grey.WAIST_SIZE
+    near = lay_guide_on_grey.lay_on_grey(frame=frame, mask=mask, scale=3.0, middle=300.0, ground=199.0, foot=lay_guide_on_grey.WAIST_FOOT, size=size)
+    harness.check("the picture is a square", near.shape == (size[1], size[0], 3))
+    harness.check("the dancer goes on to the lower edge", near[-1, size[0] // 2].max() < 60, str(near[-1, size[0] // 2]))
+
+
 def test_black_clothes_become_light_for_a_dancer_in_white_defect():
     # a dancer in a white dress came back in the black dress of the guide's dancer
     # the guide can now show dark clothes light, their folds kept, on a darker wall
