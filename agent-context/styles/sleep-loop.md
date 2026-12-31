@@ -73,8 +73,9 @@ Every command runs from the folder of Media Vibe Studio: `.venv/bin/python scrip
 2. Make everything with one command: `bash scripts/song-videos/make_sleep_video.sh <looks.json> <name> <sound.wav> <mvs-sp folder>`. It draws the loop, checks
    every picture of it for a line, a jump and a seam, draws the thumbnail, makes one minute with sound, and joins the five hours.
 3. Watch the whole minute with sound, and look at one picture from the first, the third and the last hour of the finished file.
-4. Name in the title what one hears, its use and the length: "Warm White Noise for Baby Sleep, 5 Hours". The description says what one hears, for
-   whom it is, and that the sound fades out at the end. Promise no effect on health.
-5. Upload the long video only, into the playlist of its kind.
+4. Name in the title the piece, the length, what one hears and its use: "Warm White Noise: 5 Hours of Even, Dark Noise for Baby Sleep". The
+   description says what one hears, what the picture shows, and that the sound fades out at the end. For babies it also asks to set the sound low
+   and far from the crib. Promise no effect on health.
+5. Upload the long video only, into the playlist of its kind. Declare a video for babies as made for kids (`YT_MADE_FOR_KIDS=yes`).
 
 **Go on when** the minute shows no fault and the finished file has its full length.
