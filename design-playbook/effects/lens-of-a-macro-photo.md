@@ -65,6 +65,8 @@ stage.render(t);
 - **Living plants beside the dancer become blurred:** they write no distance, so take the lens off every shot that shows them beside her.
 - **A chequered pattern lies on sharp things in 4K:** a point of the sharp layer must send no light to its neighbours. Let its share begin only
   above a very small disc, `smoothstep(0.0006, 0.0020, wide)`.
+- **Single points stay like a chequer on petals that are only a little soft:** their disc is so small that hardly one of the 90 places lies in it.
+  Give each such point the middle of two rings of neighbours, 1.6 and 3.1 points away from it.
 - **Hair before the soft wood has a toothed edge:** step 5 is missing, or it runs before the last blur.
 - **A hard dark bar lies on a petal:** the shadow of a wall or a post looks like a fault from near. Let the open sky fill it.
 
