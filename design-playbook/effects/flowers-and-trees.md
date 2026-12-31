@@ -50,6 +50,10 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Sweet pea](#sweet-pea) | a climbing vine whose flowers have a wavy sail, two pale wings and a keel | Slow Train Across the Water |
 | [Sea lavender](#sea-lavender) | flat sprays of forked twigs with 336 tiny paper cups | Slow Train Across the Water |
 | [Mangrove](#mangrove) | a tree that stands in the sea on slanting, forked roots, with long hanging seedlings | Slow Train Across the Water |
+| [Gentian](#gentian) | a deep blue trumpet that turns open like a screw, pale and dotted with green inside | The Mountain Turns in Its Sleep |
+| [Edelweiss](#edelweiss) | a star of 15 woolly rays round seven small yellow heads | The Mountain Turns in Its Sleep |
+| [Pasque flower](#pasque-flower) | a furry violet bell that becomes a ball of 96 silver plumes | The Mountain Turns in Its Sleep |
+| [Larch](#larch) | a straight trunk with hanging twigs, whose soft tufts turn from green to gold | The Mountain Turns in Its Sleep |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -515,6 +519,41 @@ The tree stands above the water on its roots, and it is the only tree here whose
 
 **Files:** `kit/seawagon-plants.js`
 
+## Gentian
+
+A flat cushion of 14 pointed leaves, and three trumpets on short stems that look at the sky.
+
+1. **Build the trumpet as one round sheet** that widens slowly, with five pointed lobes at its edge and a small tooth between each two.
+2. **Twist it shut from the edge down,** `twist = a + (1.0 - ripe) * 2.6 * u * u`, and draw the edge together to a point.
+3. **Paint five green stripes on the outside,** and inside a pale throat with rows of green dots.
+
+## Edelweiss
+
+Three stems full of felt, each with a star that looks a little to the side.
+
+1. **Lay the rays in two rows,** nine long ones below and six short ones above, each with a length of its own. Even rays make a daisy.
+2. **Give the rays thick round edges** and a felt of two fine noises.
+3. **Set seven small heads in the middle,** one inside and six round it, yellow with brown grains.
+
+## Pasque flower
+
+Furry stems over feathered leaves, and on each a violet bell round a golden middle. Half of the plants go on to a silver head of seeds.
+
+1. **Let the flower nod while it blooms** and stand up when it has faded.
+2. **Draw the petals back to nothing,** and only then let the plumes grow out from the same place over a whole ball.
+3. **Cut each plume into fine hairs** along its length, with air between them.
+4. **Add 70 short hairs along each stem.** Against the light they make the flower.
+
+## Larch
+
+A straight trunk, level boughs that lift at their ends, and thin twigs that hang from them.
+
+1. **Set soft needles in small round tufts** along the twigs, with free air between the boughs.
+2. **Let the gold run through all larches as one wave:** each tuft subtracts its distance from the stage from the time since the wave began.
+3. **Let snow lie on some tufts and not on others,** by a chance number in each, so that the tree frees itself bit by bit.
+
+**File of all four:** `kit/stonesleeper-plants.js`. The larches far away are cones in nine layers, from `kit/stonesleeper-land.js`.
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -567,4 +606,6 @@ The tree stands above the water on its roots, and it is the only tree here whose
   7 to 11 seconds long, in which nobody dances.
 - [Dancers beside a train across the water](../dancers-beside-a-train-across-the-water.md): the hydrangeas, the sweet peas, the mangroves and the sea
   lavender have a part each, 9 to 11 seconds long, in which nobody dances.
+- [Dancer in the giant's hand](../dancer-in-the-giants-hand.md): the edelweiss, the gentians, the larches and the pasque flowers have a part each, 10
+  to 11 seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.
