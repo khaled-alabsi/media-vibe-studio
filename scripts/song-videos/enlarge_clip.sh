@@ -14,7 +14,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 source "$here/again_on_pc.sh"
 again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist D:\\mvs-cut-out mkdir D:\\mvs-cut-out" || { echo "STOPPED: the PC does not answer"; exit 1; }
 again_on_pc scp -q "$here/enlarge_clip_pc.py" "$folder/$id-as-filmed.mp4" "pc:D:/mvs-cut-out/" || { echo "STOPPED: the PC took no file"; exit 1; }
-answer=$(ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d D:\\mvs-cut-out & set CUDA_VISIBLE_DEVICES=$card& C:\\Users\\Khale\\Wan2GP\\.venv\\Scripts\\python enlarge_clip_pc.py $id-as-filmed.mp4 $id-large.mp4 $times 2>&1" | tr -d '\r')
+answer=$(ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "cd /d D:\\mvs-cut-out & set CUDA_DEVICE_ORDER=PCI_BUS_ID& set CUDA_VISIBLE_DEVICES=$card&C:\\Users\\Khale\\Wan2GP\\.venv\\Scripts\\python enlarge_clip_pc.py $id-as-filmed.mp4 $id-large.mp4 $times 2>&1" | tr -d '\r')
 printf '%s\n' "$answer" | tail -4
 case "$answer" in *"CLIP ENLARGED"*) ;; *) echo "STOPPED: the PC made no enlarged clip"; exit 1 ;; esac
 again_on_pc scp -q "pc:D:/mvs-cut-out/$id-large.mp4" "$folder/$id.mp4" || { echo "STOPPED: the clip did not come back"; exit 1; }
