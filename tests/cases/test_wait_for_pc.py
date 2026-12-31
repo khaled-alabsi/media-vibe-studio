@@ -55,6 +55,15 @@ def test_a_pc_that_is_busy_for_a_while_is_no_full_drive_defect() -> None:
         harness.check(name=f"{script_name} waits before it asks for the free space", is_ok=is_ok)
 
 
+def test_a_pause_of_the_drawings_waits_for_a_busy_pc_defect() -> None:
+    # The defect: the drawings on the PC were to stand still while a dancer was cut out of a clip, the PC answered no login just then, and nothing was paused.
+    # The fix: the script waits until the PC answers before it sends anything.
+    script = (SCRIPT_FOLDER / "pause_drawing.sh").read_text(encoding="utf-8")
+
+    is_ok = 0 < script.find("/wait_for_pc.sh") < script.find("scp -q")
+    harness.check(name="pause_drawing.sh waits before it sends its script", is_ok=is_ok)
+
+
 def test_a_pc_that_never_answers_stops_the_script() -> None:
     code, call_count, printed = _ask(answers_from=99, time_count=4)
 
