@@ -27,12 +27,13 @@ void main() {
   for (int n = 0; n < ${MOST}; n++) { vec4 one = breathList[n]; if (one.z <= 0.0) continue; vec2 off = (p - one.xy) * square; float swell = 0.5 - 0.5 * cos(share * TURN * floor(abs(one.w)) + float(n)); p -= (p - one.xy) * exp(-dot(off, off) / (one.z * one.z)) * 0.030 * swell; }
   float wet = inside(waterBox, p, 0.03) * waterMuch;
   if (wet > 0.0) { vec2 ways = twoWays(6.0), q = p * vec2(26.0, 90.0); float one = noise(q + vec2(ways.x * 5.0, ways.x * 9.0)), two = noise(q + 17.0 + vec2(ways.y * 5.0, ways.y * 9.0)); p += vec2(1.0, 0.35) * (mix(two, one, firstShare(ways)) - 0.5) * 0.010 * wet * smoothstep(waterBox.y, waterBox.y + 0.25, p.y); }
-  vec3 colour = texture(picture, p).rgb;
+  // read at a fixed sharpness: beside a branch the card guesses it, and drew a dark line across the whole picture at the edge of a drifting box
+  float sharp = max(0.0, log2(whole.y / screen.y)); vec3 colour = textureLod(picture, p, sharp).rgb;
   // clouds of the picture itself drift
-  for (int n = 0; n < ${MOST}; n++) { float much = inside(flowBox[n], p, flowWay[n].w); if (much <= 0.0) continue; vec2 ways = twoWays(flowWay[n].z); float first = firstShare(ways); vec2 way = flowWay[n].xy * much; colour = texture(picture, p + way * ways.x).rgb * first + texture(picture, p + way * ways.y).rgb * (1.0 - first); }
-  // stars: what is brighter than the picture round it sparkles
+  for (int n = 0; n < ${MOST}; n++) { float much = inside(flowBox[n], p, flowWay[n].w); if (much <= 0.0) continue; vec2 ways = twoWays(flowWay[n].z); float first = firstShare(ways); vec2 way = flowWay[n].xy * much; colour = textureLod(picture, p + way * ways.x, sharp).rgb * first + textureLod(picture, p + way * ways.y, sharp).rgb * (1.0 - first); }
+  // stars: what is brighter than the dark picture round it sparkles, never the edge of a moon or a lamp
   float starry = inside(starBox, p, 0.04) * starMuch;
-  if (starry > 0.0) { float light = dot(colour, vec3(0.33)), round_ = dot(textureLod(picture, p, 6.0).rgb, vec3(0.33)), spark = smoothstep(0.05, 0.20, light - round_); vec2 cell = floor(p * vec2(64.0, 36.0)); colour *= 1.0 + starry * spark * 0.75 * sin(share * TURN * floor(6.0 + 14.0 * hash(cell)) + hash(cell + 5.0) * TURN); }
+  if (starry > 0.0) { float light = dot(colour, vec3(0.33)), round_ = dot(textureLod(picture, p, 6.0).rgb, vec3(0.33)), spark = smoothstep(0.05, 0.20, light - round_) * (1.0 - smoothstep(0.08, 0.15, max(round_, dot(textureLod(picture, p, 7.0).rgb, vec3(0.33))))); vec2 cell = floor(p * vec2(64.0, 36.0)); colour *= 1.0 + starry * spark * 0.75 * sin(share * TURN * floor(6.0 + 14.0 * hash(cell)) + hash(cell + 5.0) * TURN); }
   for (int n = 0; n < ${MOST}; n++) { float much = inside(mistBox[n], p, mistLook[n].w); if (much <= 0.0) continue; vec2 ways = twoWays(mistLook[n].y), q = p * square * mistLook[n].z; float first = firstShare(ways), one = cloud(q + vec2(ways.x * 1.6, 0.1 * ways.x)), two = cloud(q + 31.0 + vec2(ways.y * 1.6, 0.1 * ways.y)); colour = mix(colour, mistColour, much * mistLook[n].x * smoothstep(0.35, 0.75, mix(two, one, first))); }
   for (int n = 0; n < ${MOST}; n++) { vec4 one = lightList[n]; if (one.z <= 0.0) continue; vec2 off = (p - one.xy) * square; float swell = 0.5 + 0.5 * sin(share * TURN * floor(one.w) + float(n) * 1.7); colour += (colour * 0.8 + 0.10) * lightTurn[n].rgb * lightTurn[n].w * exp(-dot(off, off) / (one.z * one.z)) * swell; }
   // thin threads of rain, three rows behind each other, soft as behind glass
