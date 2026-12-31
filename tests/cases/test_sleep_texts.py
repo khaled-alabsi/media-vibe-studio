@@ -1,0 +1,34 @@
+"""The YouTube text of a sleep video names what is in it and nothing else, in English and in Arabic."""
+
+import sys
+from pathlib import Path
+
+from support import harness
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "song-videos"))
+
+import write_sleep_texts
+
+
+def test_a_noise_alone_names_no_music():
+    text = write_sleep_texts.build_english_text(entry={"for": "baby", "opening": "Soft rain.", "tag": "#rainsounds", "own_sound": "rain", "moves": "rain and its light"})
+    harness.check("the sound's line is there", "Sound: rain made with code of our own." in text, text)
+    harness.check("no music model is named", "ACE Music" not in text and "AI music model" not in text, text)
+    harness.check("the narrator's line is there", "Narrator voice: none." in text, text)
+
+
+def test_one_moving_thing_is_named_in_the_singular():
+    text = write_sleep_texts.build_english_text(entry={"for": "baby", "opening": "A piano.", "tag": "#lullaby", "music": "Music", "moves": "light"})
+    harness.check("one thing is moved", "Its light is moved" in text, text)
+
+
+def test_a_sleeping_person_is_called_invented_only_when_one_is_seen():
+    entry = {"for": "adult", "opening": "An organ.", "moves": "stars and its light"}
+    harness.check("nobody is named", "invented" not in write_sleep_texts.build_english_text(entry=entry), "")
+    harness.check("the sleeper is named", "invented" in write_sleep_texts.build_english_text(entry={**entry, "has_person": True}), "")
+
+
+def test_the_arabic_text_keeps_the_line_the_upload_looks_for():
+    text = write_sleep_texts.build_arabic_text(entry={"for": "baby", "opening": "بيانو هادئ.", "tags": "#نوم_الأطفال", "music": "Music", "own_sound": "أمواج", "moves": "النجوم والضوء"})
+    harness.check("the narrator's line is there", "Narrator voice: none." in text, text)
+    harness.check("music and sound are both named", "ACE Music" in text and "أمواج" in text, text)
