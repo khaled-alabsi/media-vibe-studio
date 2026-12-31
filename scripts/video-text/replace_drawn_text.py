@@ -79,20 +79,20 @@ def build_ass_filter(subtitle_file: Path, font_dir: Path) -> str:
     return f"ass={subtitle_file}:fontsdir={font_dir}"
 
 
-def load_font_weights(font_dir: Path) -> dict[str, int]:
-    """Give me every name of the fonts in a folder, in small letters, with the weight of the boldest file that has it."""
+def load_font_files(font_dir: Path) -> dict[str, set[tuple[bool, bool]]]:
+    """Give me every name of the fonts in a folder, in small letters, with whether each file that has it is bold and whether it is italic."""
 
-    weight_dict = {}
+    file_dict = collections.defaultdict(set)
     for font_file in sorted([*font_dir.glob("*.ttf"), *font_dir.glob("*.otf")]):
         font = ttLib.TTFont(file=font_file, lazy=True)
-        weight = font["OS/2"].usWeightClass
+        is_bold = font["OS/2"].usWeightClass >= LIGHTEST_BOLD
+        is_italic = font["post"].italicAngle != 0
         for record in font["name"].names:
             if record.nameID in FONT_NAME_ID_LIST:
-                name = record.toUnicode().lower()
-                weight_dict[name] = max(weight_dict.get(name, 0), weight)
+                file_dict[record.toUnicode().lower()].add((is_bold, is_italic))
         font.close()
 
-    return weight_dict
+    return file_dict
 
 
 def find_missing_fonts(subtitle_file: Path, font_dir: Path) -> list[str]:
@@ -104,22 +104,25 @@ def find_missing_fonts(subtitle_file: Path, font_dir: Path) -> list[str]:
     for line in subtitle_file.read_text(encoding="utf-8-sig").splitlines():
         if line.startswith("Style:"):
             field_list = [field.strip() for field in line.removeprefix("Style:").split(",")]
-            style_dict[field_list[0]] = (field_list[1], field_list[7] not in ("0", ""))
+            is_italic = len(field_list) > 8 and field_list[8] not in ("0", "")
+            style_dict[field_list[0]] = (field_list[1], field_list[7] not in ("0", ""), is_italic)
         elif line.startswith("Dialogue:"):
             field_list = line.split(",", 9)
-            font_name, is_bold = style_dict[field_list[3].strip()]
-            wanted_set.add((font_name, is_bold))
-            wanted_set.update((tag_font.strip(), False) for tag_font in re.findall(pattern=r"\\fn([^\\}]+)", string=field_list[9]))
+            wanted_set.add(style_dict[field_list[3].strip()])
+            wanted_set.update((tag_font.strip(), False, False) for tag_font in re.findall(pattern=r"\\fn([^\\}]+)", string=field_list[9]))
 
-    # 2. Look for each, and for its bold file when it is drawn bold.
-    weight_dict = load_font_weights(font_dir)
+    # 2. Look for each, and for its bold or italic file when it is drawn so: ffmpeg would thicken or slant another file, with other letter widths.
+    file_dict = load_font_files(font_dir)
     missing_list = []
-    for font_name, is_bold in sorted(wanted_set):
-        weight = weight_dict.get(font_name.lower())
-        if weight is None:
+    for font_name, is_bold, is_italic in sorted(wanted_set):
+        kind_set = file_dict.get(font_name.lower())
+        if kind_set is None:
             missing_list.append(font_name)
-        elif is_bold and weight < LIGHTEST_BOLD:
-            missing_list.append(f"{font_name}, bold")
+            continue
+        has_file = any((has_bold or not is_bold) and (has_italic or not is_italic) for has_bold, has_italic in kind_set)
+        if not has_file:
+            kind = " ".join(word for word, is_wanted in [("bold", is_bold), ("italic", is_italic)] if is_wanted)
+            missing_list.append(f"{font_name}, {kind}")
 
     return missing_list
 

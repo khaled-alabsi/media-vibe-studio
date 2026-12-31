@@ -212,6 +212,29 @@ def test_a_bold_word_needs_a_bold_font_file():
     harness.check("the bold file is asked for", missing_list == ["DejaVu Sans, bold"], str(missing_list))
 
 
+def test_an_english_title_in_italics_shone_through_the_new_one_defect():
+    # Defect: a title was drawn in Noto Serif Italic, the font folder held the upright file only, and ffmpeg slanted that one with other letter
+    # widths, so the letters it covered were not the ones on the video and half of the English title stayed.
+    # Fix: a word in italics asks for the italic file of its font, and the run stops with its name when it is missing.
+    script = _load_script()
+    folder = Path(tempfile.mkdtemp())
+    subtitle_file = folder / "words.ass"
+    subtitle_file.write_text("Style: Title,DejaVu Sans,56,&H0,&H0,&H0,&H0,0,-1\n"
+                             "Style: Loud,DejaVu Sans,56,&H0,&H0,&H0,&H0,-1,-1\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Title,,0,0,0,,One\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Loud,,0,0,0,,Two\n", encoding="utf-8")
+
+    missing_list_dict = {}
+    for font_file in ["DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "DejaVuSans-Oblique.ttf", "DejaVuSans-BoldOblique.ttf"]:
+        (folder / font_file).write_bytes((script.FONT_DIR / font_file).read_bytes())
+        missing_list_dict[font_file] = script.find_missing_fonts(subtitle_file=subtitle_file, font_dir=folder)
+
+    both_missing = ["DejaVu Sans, italic", "DejaVu Sans, bold italic"]
+    harness.check("upright files alone are not enough", missing_list_dict["DejaVuSans-Bold.ttf"] == both_missing, str(missing_list_dict))
+    harness.check("the italic file is enough for the title", missing_list_dict["DejaVuSans-Oblique.ttf"] == both_missing[1:], str(missing_list_dict))
+    harness.check("with all four files nothing is missing", missing_list_dict["DejaVuSans-BoldOblique.ttf"] == [], str(missing_list_dict))
+
+
 def test_a_cut_between_two_dark_shots_begins_a_shot_and_a_moving_camera_does_not():
     script = _load_script()
     dark, less_dark = np.full((HEIGHT, WIDTH, 3), 20, np.uint8), np.full((HEIGHT, WIDTH, 3), 28, np.uint8)
