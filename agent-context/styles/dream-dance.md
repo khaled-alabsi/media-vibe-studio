@@ -196,7 +196,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 - **Size:** draw it in 4K, the long video 3840 x 2160 and the Short 2160 x 3840. Look at three stills in full size first: the filmed dances and
   close views are smaller than that, so enlarge a soft one before it is packed.
-- **Texts:** write the three upload texts by hand, in the shape of another song's. The credits say "an AI picture model" and "an AI video model",
+- **Texts:** write what one hears and sees, the chapters and one line for TikTok into `internal/works/song-visualizer/dream-dance-texts.json`, then let
+  `.venv/bin/python scripts/song-videos/write_dream_dance_texts.py <song>` make the three upload texts. Name only what the finished video shows. The credits say "an AI picture model" and "an AI video model",
   and hold no line on how the dancer was cut out of her clips. The title, the description, the tags and the playlist's name also say what people
   play such slow songs for: working music, focus and productivity music ("Rain Remembers Me - <artist> | Working Music, Focus & Productivity Music").
 - **Label:** the video goes up with the label for AI-generated content on every channel, since the dancer looks real.
