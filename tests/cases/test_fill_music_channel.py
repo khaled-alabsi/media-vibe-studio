@@ -381,6 +381,29 @@ def test_a_song_whose_file_is_still_drawn_waits_and_the_next_song_goes_up_defect
                   str(found_dict))
 
 
+def test_a_video_deleted_on_the_channel_waits_again_and_the_others_stay():
+    script = _load_script()
+    if script is None:
+        return
+    done = {"has_thumbnail": True, "has_playlists": True, "public_at": "2026-12-29T17:40:22Z"}
+    row_list = [{"video": "a", "video_id": "gone", **done}, {"video": "b", "video_id": "there", **done}, {"video": "c", "video_id": None, "public_at": None}]
+
+    new_row_list = script.forget_deleted_videos(row_list=row_list, channel_id_list=["there"])
+
+    harness.check("the deleted one has no link, no day, no thumbnail and no playlist",
+                  new_row_list[0] == {"video": "a", "video_id": None, "public_at": None, "has_thumbnail": False, "has_playlists": False}, str(new_row_list[0]))
+    harness.check("the one on the channel and the waiting one stay as they are", new_row_list[1:] == row_list[1:], str(new_row_list))
+
+
+def test_the_path_of_the_channels_own_version_is_read_only_when_it_is_ready():
+    script = _load_script()
+    if script is None:
+        return
+    ready = script.read_version_path(answer="colours: sea\nVERSION MADE D:\\a-begun.mp4 163.6 s\nVERSION READY D:/music-channel-versions/a.mp4\n")
+    harness.check("the ready version's path is found", ready == "D:/music-channel-versions/a.mp4", str(ready))
+    harness.check("a version that was not finished is none", script.read_version_path(answer="VERSION MADE D:\\a-begun.mp4\nSTOPPED: no name\n") is None, "")
+
+
 def test_a_song_named_with_now_goes_public_at_once_and_no_other():
     script = _load_script()
     if script is None:

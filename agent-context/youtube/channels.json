@@ -53,6 +53,7 @@
       "short": "works/arabic-atlas-end-logo/arabic-atlas-end-logo-short.mp4",
       "tool": "works/atlas-end-logo/append_end_logo.py"
     },
+    "no_end_logo_styles": ["sleep-loop"],
     "video_locations": [
       "Damascus, Syria",
       "Cairo, Egypt",

@@ -32,3 +32,21 @@ def test_the_arabic_text_keeps_the_line_the_upload_looks_for():
     text = write_sleep_texts.build_arabic_text(entry={"for": "baby", "opening": "بيانو هادئ.", "tags": "#نوم_الأطفال", "music": "Music", "own_sound": "أمواج", "moves": "النجوم والضوء"})
     harness.check("the narrator's line is there", "Narrator voice: none." in text, text)
     harness.check("music and sound are both named", "ACE Music" in text and "أمواج" in text, text)
+    harness.check("the credits' line begins with the word the upload looks for", "\nCREDITS " in text, text)
+    harness.check("the upload adds no English disclaimer behind the Arabic one", "DISCLAIMER" in text, text)
+
+
+def test_the_upload_words_belong_to_an_arabic_video_alone():
+    baby = {"for": "baby", "language": "ar", "title": "قمر الواحة: 5 ساعات بيانو هادئ لنوم الأطفال"}
+    shown_dict = {wanted: write_sleep_texts.find_upload_word(name="x", entry=baby, wanted=wanted) for wanted in ("title", "tags", "playlist", "playlist-text", "kids")}
+    harness.check("the title is the video's own", shown_dict["title"] == baby["title"], str(shown_dict))
+    harness.check("a baby's video is made for children", shown_dict["kids"] == "yes", str(shown_dict))
+    harness.check("nothing is empty", all(shown_dict.values()), str(shown_dict))
+    harness.check("an adult's video is not made for children", write_sleep_texts.find_upload_word(name="x", entry={**baby, "for": "adult"}, wanted="kids") == "no", "")
+    for entry, reason in (({"for": "baby", "title": "Rain"}, "not an Arabic video"), ({"for": "baby", "language": "ar"}, "no title")):
+        try:
+            write_sleep_texts.find_upload_word(name="x", entry=entry, wanted="title")
+            refusal = ""
+        except SystemExit as stop:
+            refusal = str(stop)
+        harness.check(f"refused: {reason}", reason in refusal, refusal)

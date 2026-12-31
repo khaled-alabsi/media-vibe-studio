@@ -2,6 +2,8 @@
 back to the start with no gap, by the script `scripts/song-making/make_sleep_sounds.py`."""
 
 import importlib.util
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -74,6 +76,19 @@ def test_a_note_after_a_short_pause_is_no_jump_defect() -> None:
 
     harness.check(name="the same loudness after three quiet seconds is no jump", is_ok=pause_rise < 1.0, detail=f"found {pause_rise:.1f} dB")
     harness.check(name="a second four times as loud as those before it is a jump of 12 dB", is_ok=abs(loud_rise - 12.0) < 0.5, detail=f"found {loud_rise:.1f}")
+
+
+def test_another_seed_makes_another_noise_and_the_same_seed_the_same() -> None:
+    folder = Path(tempfile.mkdtemp())
+    sound_dict = {}
+    for name, seed_list in {"plain": [], "seven": ["--seed", "7"], "eight": ["--seed", "8"]}.items():
+        sound_path = folder / f"{name}.wav"
+        subprocess.run(args=[sys.executable, str(SCRIPT_PATH), "noise", "rain", str(sound_path), "--seconds", "20", *seed_list], check=True, capture_output=True)
+        sound_dict[name] = soundfile.read(file=sound_path)[0]
+
+    likeness = float(np.corrcoef(sound_dict["plain"][:, 0], sound_dict["eight"][:, 0])[0, 1])
+    harness.check(name="with no seed the noise is the one of seed 7", is_ok=np.array_equal(sound_dict["plain"], sound_dict["seven"]))
+    harness.check(name="seed 8 makes another noise", is_ok=abs(likeness) < 0.05, detail=f"they are alike by {likeness:.3f}")
 
 
 def test_a_slower_song_is_longer_and_deeper() -> None:

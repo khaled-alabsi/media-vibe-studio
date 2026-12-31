@@ -11,6 +11,7 @@ Usage, from the program folder:
       Calms a song for sleep: takes the sharp heights off, holds back every loud moment, and fades it in and out. A speed of 0.8 makes it slower and deeper.
   .venv/bin/python scripts/song-making/make_sleep_sounds.py mix <song.wav> <noise> <out.wav> [--noise-below 6]
       Lays a noise under a calmed song, so many decibels quieter than the song.
+`noise`, `layer` and `mix` take --seed <number>: another number makes another noise, for a video that must not sound like an earlier one.
 Every output has the same low loudness, and the last line says it with the largest rise of a second above the loudest of the ten
 seconds before it: a rise of more than 6 decibels wakes a child, and such a piece is made again.
 """
@@ -315,8 +316,10 @@ def main() -> None:
     join_parser.add_argument("pieces", type=Path, nargs="+")
     join_parser.add_argument("out", type=Path)
     join_parser.add_argument("--over", type=float, default=8)
+    for noisy_parser in (noise_parser, mix_parser, layer_parser):
+        noisy_parser.add_argument("--seed", type=int, default=7, help="another number makes another noise of the same kind")
     options = parser.parse_args()
-    generator = np.random.default_rng(seed=7)            # the same noise comes out every time
+    generator = np.random.default_rng(seed=getattr(options, "seed", 7))      # the same number gives the same noise every time
 
     if options.command == "noise":
         save_sound(sound=NOISE_DICT[options.noise](seconds=options.seconds, generator=generator), out_path=options.out)

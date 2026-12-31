@@ -25,11 +25,14 @@ Usage, from the program folder:
   .venv/bin/python scripts/song-videos/fill_music_channel.py advertise
       Makes every song video already on another YouTube channel advertise this one: the first line of its text becomes this
       channel's name and address. It changes nothing else, and nothing on TikTok.
+  .venv/bin/python scripts/song-videos/fill_music_channel.py forget
+      Reads which videos are on the channel, and lets each one that was deleted there wait for its upload again.
   .venv/bin/python scripts/song-videos/fill_music_channel.py list
       Prints the list and writes the progress file anew.
 The progress file the owner follows is output/ready-to-upload/pj-absi-music-channel/TASK.md; each upload writes it anew.
 The list is internal/works/song-visualizer/music-channel-uploads.json. The videos go up without a watermark: the one they have
-on the PC names another channel.
+on the PC names another channel. Each goes up as this channel's own version, 1.1 times as fast and in other colours
+(make_music_channel_version.sh): the PC makes it right before the upload, and it is deleted there after it.
 """
 
 import argparse
@@ -49,7 +52,8 @@ PROGRAM_FOLDER = next(folder for folder in Path(__file__).resolve().parents if (
 WORKS_FOLDER = PROGRAM_FOLDER / "internal" / "works"
 sys.path[:0] = [str(PROGRAM_FOLDER / "scripts" / "song-videos"), str(WORKS_FOLDER / "song-library"), str(WORKS_FOLDER / "upload-schedule")]
 
-import song_playlists  # noqa: E402  (its folder is on the search path only now)
+import music_channel_version  # noqa: E402  (its folder is on the search path only now)
+import song_playlists  # noqa: E402
 import song_watermark  # noqa: E402
 import style_search_words  # noqa: E402
 import upload_schedule  # noqa: E402
@@ -427,14 +431,46 @@ def build_publish_arguments(public_at: str) -> list[str]:
     return ["public"] if public_at == AT_ONCE else ["private", public_at]
 
 
+def read_version_path(answer: str) -> str | None:
+    """The path on the PC of the finished version, or nothing when the PC made none."""
+
+    match = re.search(r"^VERSION READY (\S+)$", answer, flags=re.MULTILINE)
+
+    return match.group(1) if match else None
+
+
+def make_own_version(row: dict) -> str:
+    """Let the PC make this channel's own version of the video, and give its path there."""
+
+    answer = subprocess.run(["bash", "scripts/song-videos/make_music_channel_version.sh", "song", row["file"]],
+                            cwd=PROGRAM_FOLDER,
+                            capture_output=True,
+                            text=True,
+                            check=False)
+    version_path = read_version_path(answer=answer.stdout)
+    if version_path is None:
+        raise SystemExit(f"STOPPED at {row['video']} ({row['shape']}): {(answer.stdout + answer.stderr)[-900:]}")
+
+    return version_path
+
+
+def delete_version(version_path: str) -> None:
+    windows_path = version_path.replace("/", "\\")
+    answer = subprocess.run(["ssh", "-n", "-o", "ConnectTimeout=15", "pc", f"del {windows_path}"], capture_output=True, text=True, check=False)
+    if answer.returncode != 0:
+        print(f"WARNING: {version_path} is still on the PC", flush=True)
+
+
 def upload_row(row: dict,
                public_at: str,
                song_type_dict: dict[str, str]) -> str:
-    """Upload one video and give its id; stop the program with YouTube's own words when it gave none."""
+    """Upload this channel's own version of one video and give its id; stop the program with YouTube's own words when it gave none."""
 
+    version_path = make_own_version(row=row)
+    description = music_channel_version.adapt_text(text=build_description(row=row))
     setting_list = [f"YT_CHANNEL={CHANNEL_NAME}", "YT_STYLE=song", "YT_CHECKED=yes", "YT_ARCHIVE=no",
                     f"YT_TAGS={build_tag_text(row=row, song_type_dict=song_type_dict)}"]
-    argument_list = [f"pc:{row['file']}", build_title(row=row), build_description(row=row), *build_publish_arguments(public_at=public_at)]
+    argument_list = [f"pc:{version_path}", build_title(row=row), description, *build_publish_arguments(public_at=public_at)]
     answer = subprocess.run(["env", *setting_list, "bash", "-c", UPLOAD_SHELL_LINE, "upload", *argument_list],
                             cwd=PROGRAM_FOLDER,
                             capture_output=True,
@@ -443,6 +479,7 @@ def upload_row(row: dict,
     match = VIDEO_ID_PATTERN.search(answer.stdout)
     if match is None:
         raise SystemExit(f"STOPPED at {row['video']} ({row['shape']}): {(answer.stdout + answer.stderr)[-900:]}")
+    delete_version(version_path=version_path)                # after a refusal it stays, so that the next try needs no new one
 
     return match.group(1)
 
@@ -543,6 +580,15 @@ def finish_rows() -> None:
     print(f"FINISHED: {done_count} of {len(row_list)} videos have their thumbnail and playlists")
 
 
+def forget_deleted_videos(row_list: list[dict],
+                          channel_id_list: list[str]) -> list[dict]:
+    """The list with every video that was deleted on the channel waiting again: with no link, no day, no thumbnail and no playlist."""
+
+    nothing_done = {"video_id": None, "public_at": None, "has_thumbnail": False, "has_playlists": False}
+
+    return [{**row, **nothing_done} if row["video_id"] and row["video_id"] not in channel_id_list else row for row in row_list]
+
+
 def find_song_videos(row_list: list[dict],
                      entry_list: list[dict]) -> list[dict]:
     """The public and planned videos of the list's songs on other channels, the one viewers see first at the start."""
@@ -595,6 +641,7 @@ def main() -> None:
     upload_parser.add_argument("--now", default="", metavar="SONG", help="the title of a song: only its waiting videos go up, public at once")
     command_parsers.add_parser("finish")
     command_parsers.add_parser("advertise")
+    command_parsers.add_parser("forget")
     command_parsers.add_parser("list")
     arguments = parser.parse_args()
 
@@ -621,6 +668,11 @@ def main() -> None:
     elif arguments.command == "advertise":
         advertise_on_other_channels()
         return
+    elif arguments.command == "forget":
+        video_list = upload_schedule.read_youtube_videos(channel_name=CHANNEL_NAME, program_folder=PROGRAM_FOLDER)
+        channel_id_list = [video["id"] for video in video_list]
+        change_list(change=lambda row_list: forget_deleted_videos(row_list=row_list, channel_id_list=channel_id_list))
+        print(f"{len(channel_id_list)} videos are on the channel")
     row_list = load_rows()
     save_progress(row_list=row_list)
     for number, row in enumerate(row_list, start=1):

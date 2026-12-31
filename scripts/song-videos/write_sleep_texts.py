@@ -6,8 +6,10 @@ internal/works/song-visualizer/sleep-video-texts.json says what belongs to each 
   {"rain-and-a-music-box": {"for": "baby" or "adult", "opening": "what one hears, then what one sees", "tag": "#musicbox",
    "music": "Music" or "Music and hum" (left out: no song in it), "own_sound": "rain" (made with our own code, left out: none),
    "moves": "rain and its light" (what moves in the picture), "has_person": true (somebody is seen), "language": "ar" (left out: English)}}
-An Arabic video gives "opening", "own_sound" and "moves" in Arabic, and "tags" with all of its hashtags.
-It writes internal/works/song-visualizer/youtube/<name>-sleeploop.txt. The line with the length and the fading end is added at the upload.
+An Arabic video gives "opening", "own_sound" and "moves" in Arabic, "tags" with all of its hashtags, and "title", its whole title on YouTube.
+  .venv/bin/python scripts/song-videos/write_sleep_texts.py --show title|tags|playlist|playlist-text|kids <name>
+      Prints what the upload of an Arabic video needs beside its text (upload_arabic_sleep_video.sh); kids is yes or no.
+Without --show it writes internal/works/song-visualizer/youtube/<name>-sleeploop.txt. The line with the length and the fading end is added at the upload.
 """
 
 from __future__ import annotations
@@ -25,6 +27,17 @@ ADVICE_DICT = {
 ARABIC_ADVICE_DICT = {
     "baby": "اخفضوا إضاءة الشاشة، واجعلوا الصوت منخفضًا، وضعوا الجهاز بعيدًا عن سرير الطفل.",
     "adult": "لا غناء في هذا الفيديو. اخفض إضاءة الشاشة، واجعل الصوت منخفضًا كما تحب، ودعه يعمل.",
+}
+ARABIC_LENGTH_LINE = "مدة الفيديو خمس ساعات، والصوت هادئ من أوله إلى آخره بلا مفاجآت، ويخفت شيئًا فشيئًا في آخر 90 ثانية."
+ARABIC_UPLOAD_DICT = {
+    "baby": {"tags": "نوم الأطفال, موسيقى نوم الأطفال, تهويدة, موسيقى هادئة للأطفال, أصوات للنوم, نوم الرضع, 5 ساعات نوم",
+             "playlist": "موسيقى وأصوات لنوم الأطفال: 5 ساعات",
+             "playlist-text": "موسيقى هادئة وأصوات ناعمة لنوم الأطفال، كل فيديو خمس ساعات.",
+             "kids": "yes"},
+    "adult": {"tags": "موسيقى للنوم, موسيقى هادئة, نوم عميق, موسيقى الفضاء, استرخاء, أصوات للنوم, 5 ساعات نوم",
+              "playlist": "موسيقى هادئة للنوم: 5 ساعات",
+              "playlist-text": "موسيقى هادئة وبطيئة لنوم الكبار، كل فيديو خمس ساعات.",
+              "kids": "no"},
 }
 
 
@@ -49,7 +62,7 @@ def build_english_text(entry: dict) -> str:
 
 
 def build_arabic_text(entry: dict) -> str:
-    """Give me the text of a video for the Arabic channel. The line "Narrator voice: none." stays as the upload script looks for it."""
+    """Give me the text of a video for the Arabic channel. "Narrator voice: none.", CREDITS and DISCLAIMER stay, as the upload script looks for them."""
 
     credit_list = []
     if entry.get("music"):
@@ -61,20 +74,39 @@ def build_arabic_text(entry: dict) -> str:
     made = "صُنعت الموسيقى والصورة بنماذج ذكاء اصطناعي." if entry.get("music") else "صُنعت الصورة بنموذج ذكاء اصطناعي."
     credit_text = "\n".join(credit_list)
 
-    return f"{entry['opening']}\n\n{ARABIC_ADVICE_DICT[entry['for']]}\n\n{entry['tags']}\n\nالمصادر\n{credit_text}\n\nتنويه\n{made} الصورة لا تُظهر مكانًا حقيقيًا. هذا الفيديو للراحة فقط، وليس نصيحة طبية ولا علاجًا.\n"
+    return f"{entry['opening']}\n\n{ARABIC_LENGTH_LINE}\n\n{ARABIC_ADVICE_DICT[entry['for']]}\n\n{entry['tags']}\n\nCREDITS المصادر\n{credit_text}\n\nDISCLAIMER تنويه\n{made} الصورة لا تُظهر مكانًا حقيقيًا. هذا الفيديو للراحة فقط، وليس نصيحة طبية ولا علاجًا.\n"
+
+
+def find_upload_word(name: str,
+                     entry: dict,
+                     wanted: str) -> str:
+    """Give me the title, tags, playlist, playlist-text or kids of an Arabic video, and refuse a video in another language."""
+
+    if entry.get("language") != "ar":
+        raise SystemExit(f"STOPPED: {name} is not an Arabic video")
+    if wanted == "title":
+        if not entry.get("title"):
+            raise SystemExit(f"STOPPED: {name} has no title")
+        return entry["title"]
+
+    return ARABIC_UPLOAD_DICT[entry["for"]][wanted]
 
 
 def main() -> None:
-    """Write the texts of the videos that the command names."""
+    """Write the texts of the videos that the command names, or show one thing of them."""
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("names", nargs="+", metavar="name")
-    wanted_list = parser.parse_args().names
+    parser.add_argument("--show", choices=["title", "tags", "playlist", "playlist-text", "kids"])
+    options = parser.parse_args()
     entry_dict = json.loads(LIST_PATH.read_text(encoding="utf-8"))
-    for name in entry_dict if wanted_list == ["all"] else wanted_list:
+    for name in entry_dict if options.names == ["all"] else options.names:
         if name not in entry_dict:
             raise SystemExit(f"STOPPED: {name} is not in {LIST_PATH}")
         entry = entry_dict[name]
+        if options.show:
+            print(find_upload_word(name=name, entry=entry, wanted=options.show))
+            continue
         text = build_arabic_text(entry=entry) if entry.get("language") == "ar" else build_english_text(entry=entry)
         (TEXT_FOLDER / f"{name}-sleeploop.txt").write_text(text, encoding="utf-8")
         print(f"TEXT WRITTEN {name}")

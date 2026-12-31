@@ -476,8 +476,9 @@ def require_channel_accepts(channel: str,
                             channel_file: Path = CHANNEL_LIST_FILE) -> None:
     """Refuse a video the channel does not take: a channel missing from the list, one with a language or styles that
     the video's language or style is not among, or one that ends every video with its logo when this video was not
-    given it (`end_logo` is "yes" once the logo was added). `is_asked_for` says that the owner asked for this very video on
-    this channel: then its style may be another one, and all the rest still holds."""
+    given it (`end_logo` is "yes" once the logo was added; a style in `no_end_logo_styles` goes without, since a logo with its
+    sound would wake somebody who sleeps). `is_asked_for` says that the owner asked for this very video on this channel: then
+    its style may be another one, and all the rest still holds."""
 
     channel_dict = json.loads(channel_file.read_text(encoding="utf-8"))
     if channel not in channel_dict:
@@ -493,7 +494,7 @@ def require_channel_accepts(channel: str,
                          f'and this video is {style!r}; give its style as YT_STYLE="<style>", or YT_ASKED_FOR="yes" when the '
                          "owner asked for this very video on this channel")
     end_logo_rule = channel_dict[channel]["end_logo"]
-    if end_logo_rule and end_logo != "yes":
+    if end_logo_rule and end_logo != "yes" and style not in channel_dict[channel].get("no_end_logo_styles", []):
         raise SystemExit(f"refused: every video of the channel {channel!r} ends with its end logo "
                          f"({end_logo_rule['wide']} for a long video, {end_logo_rule['short']} for a Short, added with "
                          f'{end_logo_rule["tool"]}); add it, then give YT_END_LOGO="yes"')
