@@ -3,12 +3,15 @@
 # Usage: bash make_moving_scenes.sh <list.json> [--card <0 = RTX 5060 Ti, 1 = RTX 3060>] [<scene id> ...]
 # The list's `scenes` part holds {"id", "picture", "prompt", "seconds", "seed"}; with no id given, all of them are made. Ends with SCENES MADE or STOPPED.
 # A scene with "guide", the name of a clip beside the pictures, lets the person of its picture do what the person of that clip does.
+# A "picture" named "<id>-wide" or "<id>-wide-high" is made out of <id>.png when it is not there yet: more wall beside the dancer, and over her head
+# (widen_start_picture.py). Give such a scene the size 832x1024.
 set -u
 list=${1:?the list of the film}
 shift
 card=1
 if [ "${1:-}" = "--card" ]; then card=${2:?the number of the card}; shift 2; fi
 here=$(cd "$(dirname "$0")" && pwd)
+widen_python="$here/../../.venv/bin/python"
 effect=$(basename "$list" .json)
 folder=$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["ref_dir"])' "$list") || exit 1
 pick='import json,sys; print(json.dumps([s for s in json.load(open(sys.argv[1]))["scenes"] if len(sys.argv) < 3 or s["id"] in sys.argv[2:]]))'
@@ -27,6 +30,12 @@ work=$(mktemp -d)
 printf '%s' "$scenes" > "$work/scenes.json"
 again_on_pc scp -q "$here/make_moving_scenes_pc.py" "$work/scenes.json" "$worker:$there/" || { echo "STOPPED: the PC took no file"; exit 1; }
 for name in $inputs; do
+  if [ ! -e "$folder/$name" ]; then
+    case "$name" in
+      *-wide-high.png) "$widen_python" "$here/widen_start_picture.py" "$folder" "${name%-wide-high.png}" --above 0.16 || { echo "STOPPED: $name was not made"; exit 1; } ;;
+      *-wide.png) "$widen_python" "$here/widen_start_picture.py" "$folder" "${name%-wide.png}" || { echo "STOPPED: $name was not made"; exit 1; } ;;
+    esac
+  fi
   again_on_pc scp -q "$folder/$name" "$worker:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }
 done
 again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes "$worker" "ver > nul" || { echo "STOPPED: the PC does not answer"; exit 1; }
