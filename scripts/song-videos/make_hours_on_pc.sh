@@ -15,7 +15,8 @@ tools='C:\Users\Khale\AppData\Local\Microsoft\WinGet\Links'
 on_pc() { ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "$1" | tr -d '\r'; }
 
 for file in "$loop" "$sound"; do [ -s "$file" ] || { echo "STOPPED: there is no $file"; exit 1; }; done
-on_pc "if not exist $folder mkdir $folder" || { echo "STOPPED: the PC does not answer"; exit 1; }
+bash "$(dirname "$0")/wait_for_pc.sh" || exit 1
+on_pc "if not exist $folder mkdir $folder"
 free_gb="$(on_pc 'powershell -NoProfile -Command "[math]::Floor((Get-PSDrive D).Free / 1GB)"')"
 [ "${free_gb:-0}" -ge 60 ] || { echo "STOPPED: drive D: has only ${free_gb:-an unknown number of} GB free"; exit 1; }
 scp -q "$loop" "pc:D:/sleep-videos/$name-loop.mp4" && scp -q "$sound" "pc:D:/sleep-videos/$name-sound.wav" || { echo "STOPPED: loop and sound were not copied"; exit 1; }
