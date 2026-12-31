@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 from unittest import mock
 
+from PIL import Image
 from support import harness
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "song-videos"))
@@ -143,13 +144,14 @@ def test_a_long_film_may_be_silent_for_longer_than_a_short_one():
     harness.check("three times the frames, three times the silence", "nothing new for 2 s" in spoken_words, spoken_words)
 
 
-def _film_with_a_pc_that_says(words: str) -> tuple[str, int]:
+def _film_with_a_pc_that_says(words: str,
+                              picture: str = "run") -> tuple[str, int]:
     """Give me what make_moving_scenes.sh printed with a stand-in for the PC that says these words, and how often it asked for the clip."""
 
     with tempfile.TemporaryDirectory() as folder_name:
         folder = Path(folder_name)
-        (folder / "run.png").write_bytes(b"picture")
-        (folder / "film.json").write_text(json.dumps({"ref_dir": folder_name, "scenes": [SCENE]}), encoding="utf-8")
+        Image.new(mode="RGB", size=(288, 512), color=(190, 195, 200)).save(folder / "run.png")
+        (folder / "film.json").write_text(json.dumps({"ref_dir": folder_name, "scenes": [{**SCENE, "picture": picture}]}), encoding="utf-8")
         ssh_text = f'#!/bin/bash\ncase "$*" in *make_moving_scenes_pc.py*) echo "{words}" ;; esac\n'
         scp_text = f'#!/bin/bash\ncase "$*" in *h3-run.mp4*) echo asked >> "{folder}/asked.txt"; exit 1 ;; esac\n'
         for name, text in {"ssh": ssh_text, "scp": scp_text}.items():
@@ -170,6 +172,14 @@ def test_a_scene_the_pc_did_not_make_is_not_asked_for_defect():
     said, asked_count = _film_with_a_pc_that_says(words="FAILED h3-run in 1300 s")
     harness.check("no copy was tried", asked_count == 0, str(asked_count))
     harness.check("the scene is named", "STOPPED: the PC did not make h3-run" in said, said)
+
+
+def test_a_wider_start_picture_is_made_when_it_is_not_there():
+    for picture, size in (("run-wide", "416x512"), ("run-wide-high", "483x594")):
+        said, _ = _film_with_a_pc_that_says(words="FAILED h3-run in 1300 s", picture=picture)
+        harness.check(f"{picture} is made before the filming", f"{picture}.png {size}" in said, said)
+    said, _ = _film_with_a_pc_that_says(words="FAILED h3-run in 1300 s")
+    harness.check("a picture as it is stays as it is", "WIDER" not in said, said)
 
 
 def test_a_made_clip_that_does_not_come_back_is_asked_for_again():
