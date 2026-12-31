@@ -1,8 +1,8 @@
 # Dancer on the white paper
 
 The whole land is one white sheet of paper. A drop of ink falls on it, runs as a river, and the river draws mountains, a plum tree, a heron,
-bamboo and a garden. A young woman in vermilion red dances on the wet paper with two ribbons of black silk, and her dress is the only colour until
-a red sun rises.
+bamboo and a garden. A young woman in vermilion red dances on the wet paper with two ribbons of black silk. Large flowers of wet colour open on the
+empty sheet behind her, and the river carries the colours into everything it draws.
 
 Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancer is filmed, cut out and
 lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-clip.md).
@@ -40,20 +40,24 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 6. **Turn rings and sparks into ink.** On white paper light cannot be seen, so they darken the sheet instead. In the black flood they shine.
 7. **Flood the sheet with black for the solo,** and draw the whole land again out of it in one breath, white on black.
 8. **Bring gold leaf and one red sun at the end,** and nothing gold before it.
+9. **Let flowers of wet colour bleed open on the empty sheet.** Each spreads quickly at first and then ever slower, with a darker rim, fine veins and
+   dots round its heart. The song's first line, "White was the morning", washes them away.
+10. **Dye what the ink draws, and keep its black lines.** Take the pigment's opposite light away from the colour below it, in uneven pools: far mountains
+    violet, near ones jade, the river blue and violet, leaves and bamboo jade, each kind of flower its own colour.
 
 ## The parts of the song
 
 | Seconds of the song | What one sees |
 | --- | --- |
-| 0 to 17 | white paper, the first drop, and she draws her first strokes |
+| 0 to 17 | white paper on which six large flowers of wet colour open one after the other, and she draws her first strokes |
 | 17 to 22 | near: her ribbons circle round her head |
 | 22 to 36 | she bows and paints a half circle on the floor |
 | **36 to 45** | the river runs |
-| 45 to 56 | mountains stand up behind her, one row after the other |
-| **56 to 67** | the plum tree is drawn, and its blossoms open |
-| 67 to 75 | a heron rises from the paper, and she spreads her arms like it |
-| **75 to 81** | narcissus open by the river |
-| 81 to 89 | near: she looks at us between two ribbons |
+| 45 to 56 | mountains stand up behind her, one row after the other, and two living plants beside the river: a head of black hair and a ball of white paper |
+| **56 to 67** | the plum tree is drawn, and its blossoms open; at 60 a white ball of paper with one eye looks at us |
+| 67 to 74 | a heron rises from the paper, and she spreads her arms like it |
+| **74 to 83** | a black felt bell with two eyes swings, narcissus open by the river, and a small red plant turns round to look |
+| 83 to 89 | near: she looks at us between two ribbons |
 | 89 to 98 | 64 stalks of bamboo play the pitches behind her |
 | 98 to 103 | nearly everything is washed out |
 | **103 to 112** | peonies draw themselves on the empty sheet |
@@ -63,7 +67,8 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | **145 to 156** | chrysanthemums |
 | 156 to 177 | the red sun, and the paper turns white again |
 
-In the parts in bold letters nobody dances. How their plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How their plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
@@ -71,12 +76,16 @@ In the parts in bold letters nobody dances. How their plants are built stands in
 | --- | --- |
 | Slow beat | every second measured beat, 0.70 seconds |
 | Length of one move | 13 or 14 slow beats, forward and back |
-| Close views | six in three minutes, about 3.3 seconds each |
+| Close views | nine in three minutes, 3.3 to 4 seconds each |
 | Bamboo | 64 stalks, one for each pitch |
+| Camera over the round flower | 23 units away and 16.5 high, 46 degrees wide; from a steeper view the dancers look pressed flat |
 
 ## What to look out for
 
 - **A mirror floor hides the plants on it** when it is drawn as a see-through sheet after them. Draw it with the solid things and mix its colour by hand.
 - **The peony looks like dark metal** when its folds are shaded. Leave the inside white and give only the edge a thin line.
 - **The heron hides behind the dancer** when it starts in the middle. It rises at the side and crosses the sky above her.
+- **An empty sheet is boring for longer than about ten seconds.** Without the flowers of colour, the first 36 seconds held one small dancer on grey.
+- **Large flat flowers in the sky look like stickers** once mountains stand below them. They belong to the empty sheet and to the black flood.
+- **Thick ink swallows every pigment.** Make the river's black about 60 percent thinner where the colour runs, or it stays grey.
 - **From above, the plants cover the round flower.** Hide all of them in that part.

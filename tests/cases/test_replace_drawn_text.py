@@ -5,6 +5,7 @@ import importlib.util
 import tempfile
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from support import harness
@@ -24,7 +25,18 @@ def _load_script():
     return script
 
 
-def _clean_frames(script, picture_list: list, has_word_list: list) -> list:
+class _FlatPainter:
+    """Stands in for the picture model: paints every hole black and remembers how many pixels it was asked for."""
+
+    def __init__(self) -> None:
+        self.pixel_count_list = []
+
+    def fill(self, picture: np.ndarray, is_missing: np.ndarray) -> None:
+        picture[is_missing] = 0
+        self.pixel_count_list.append(int(is_missing.sum()))
+
+
+def _clean_frames(script, picture_list: list, has_word_list: list, filler: _FlatPainter | None = None) -> list:
     """Give me every frame without its words, cleaned in the order and with the queue the script itself uses."""
 
     words_on_black = np.zeros((HEIGHT, WIDTH, 3), np.uint8)
@@ -49,7 +61,7 @@ def _clean_frames(script, picture_list: list, has_word_list: list) -> list:
     cleaned_list = []
     while frame_queue:
         known.start_shot(shot_number=frame_queue[0][3])
-        cleaned_list.append(script.clean_frame(frame_queue=frame_queue, known=known))
+        cleaned_list.append(script.clean_frame(frame_queue=frame_queue, known=known, filler=filler))
         picture, is_covered, cover, _ = frame_queue.popleft()
         known.remember_frame(picture=picture, is_covered=is_covered, cover=cover)
 
@@ -107,6 +119,89 @@ def test_a_wall_whose_light_changes_kept_pale_blocks_behind_a_subtitle_defect():
         harness.check(f"frame {number} has the light of its own moment", difference <= 1, f"{difference} colour steps away")
 
 
+def test_a_moving_camera_left_a_smeared_band_under_the_words_defect():
+    # The defect: while the camera moves, no other frame shows the same thing at the same place, so all that stood under a subtitle was
+    # painted from its neighbours: a smeared band across marbles, a railing or a machine.
+    # The fix: the camera's move to a near frame is measured beside the words, and that frame, shifted by it, gives what the words hide.
+    script = _load_script()
+    noise = np.random.default_rng(seed=5).integers(low=0, high=256, size=(HEIGHT + 200, WIDTH, 3), dtype=np.uint8)
+    scene = cv2.normalize(cv2.GaussianBlur(noise, (0, 0), 3), None, 80, 170, cv2.NORM_MINMAX)
+    picture_list = [scene[3 * step:3 * step + HEIGHT].copy() for step in range(16)]
+
+    cleaned_list = _clean_frames(script=script, picture_list=picture_list, has_word_list=[True] * 16)
+
+    for number in (0, 8, 15):
+        difference = float(np.abs(cleaned_list[number][WORD].astype(int) - picture_list[number][WORD]).mean())
+        harness.check(f"frame {number} shows the scene under the word", difference < 3, f"{difference:.1f} colour steps away")
+
+
+def test_patches_stood_where_a_subtitle_always_covers_a_moving_picture_defect():
+    # Defect: where the camera moves and one subtitle follows the other, no frame shows what is behind them, and the video showed torn patches
+    # put together from other frames.
+    # Fix: with a picture model at hand, all that the words cover there is painted by it; a picture that stands still never needs it.
+    script = _load_script()
+    noise = np.random.default_rng(seed=5).integers(low=0, high=256, size=(HEIGHT + 200, WIDTH, 3), dtype=np.uint8)
+    scene = cv2.normalize(cv2.GaussianBlur(noise, (0, 0), 3), None, 80, 170, cv2.NORM_MINMAX)
+    moving_list = [scene[3 * step:3 * step + HEIGHT].copy() for step in range(10)]
+    still_list = [scene[:HEIGHT].copy() for _ in range(10)]
+    word_size = scene[WORD][..., 0].size
+
+    moving_painter, still_painter = _FlatPainter(), _FlatPainter()
+    moving_cleaned_list = _clean_frames(script=script, picture_list=moving_list, has_word_list=[True] * 10, filler=moving_painter)
+    still_cleaned_list = _clean_frames(script=script, picture_list=still_list, has_word_list=[False] * 3 + [True] * 7, filler=still_painter)
+
+    fewest = min(moving_painter.pixel_count_list, default=0)
+    difference = int(np.abs(still_cleaned_list[5].astype(int) - still_list[5]).max())
+    harness.check("each frame of the moving picture is painted once", len(moving_painter.pixel_count_list) == 10, str(moving_painter.pixel_count_list))
+    harness.check("the whole word is painted", fewest >= word_size, f"{fewest} of {word_size} pixels")
+    harness.check("what the painter made is in the video", moving_cleaned_list[5][WORD].max() == 0, str(moving_cleaned_list[5][WORD].max()))
+    harness.check("the picture beside the word stays", np.array_equal(moving_cleaned_list[5][:40], moving_list[5][:40]), "it was changed")
+    harness.check("a still picture is not painted", still_painter.pixel_count_list == [], str(still_painter.pixel_count_list))
+    harness.check("a still picture comes from its own frames", difference <= 1, f"{difference} colour steps away")
+
+
+def test_thin_lines_of_the_old_letters_stayed_around_the_painted_place_defect():
+    # Defect: the see-through outline and shadow of the letters were calculated back, not painted, and the video's compression left thin dark
+    # lines in the shape of the old words.
+    # Fix: the painted place takes the outline and the shadow in, and leaves a wide see-through plate behind the words as it is.
+    script = _load_script()
+    is_covered = np.zeros((HEIGHT, WIDTH), bool)
+    is_covered[WORD] = True
+    outline = (slice(44, 68), slice(34, 126))
+    cover = np.zeros((HEIGHT, WIDTH), np.uint8)
+    cover[outline] = 120
+    plate = np.full((HEIGHT, WIDTH), 120, np.uint8)
+
+    is_painted = script.find_letters_with_outline(is_covered=is_covered, cover=cover)
+    is_painted_on_plate = script.find_letters_with_outline(is_covered=is_covered, cover=plate)
+
+    harness.check("the whole outline is painted", bool(is_painted[outline].all()), f"{int(is_painted[outline].sum())} pixels")
+    harness.check("nothing beside the outline is painted", int(is_painted.sum()) == is_painted[outline].size, f"{int(is_painted.sum())} pixels")
+    harness.check("a plate far from the words stays", not is_painted_on_plate[:30].any(), f"{int(is_painted_on_plate[:30].sum())} pixels")
+
+
+def test_three_drawings_side_by_side_ran_out_of_memory_defect():
+    # Defect: three videos drawn side by side needed more than 6 GB, and the system stopped them half drawn.
+    # Fix: each of the 60 frames held in memory keeps its cover in one byte a pixel, where it took four.
+    script = _load_script()
+    picture = np.full((HEIGHT, WIDTH, 3), 100, np.uint8)
+    word_on_black = np.zeros((HEIGHT, WIDTH, 3), np.uint8)
+    word_on_white = np.full((HEIGHT, WIDTH, 3), 255, np.uint8)
+    word_on_white[WORD] = 128                                       # a shadow that covers about half
+    shadowed = picture.copy()
+    shadowed[WORD] = 50
+
+    frame_list = [[shadowed, word_on_black, word_on_white], [picture, word_on_black, np.full_like(picture, 255)]]
+    own_list = list(script.uncover_all_frames(frame_list_stream=iter(frame_list), cover_room=0))
+    hand_list = list(script.uncover_all_frames(frame_list_stream=iter(frame_list), cover_room=5))
+    byte_list = [cover.nbytes for _, _, cover in own_list + hand_list]
+    difference = int(np.abs(own_list[0][0].astype(int) - picture).max())
+
+    harness.check("a frame's cover takes one byte a pixel", byte_list == [HEIGHT * WIDTH] * 4, str(byte_list))
+    harness.check("half a cover is kept as half of the steps", own_list[0][2][WORD].max() == 127, str(own_list[0][2][WORD].max()))
+    harness.check("the picture under the shadow is calculated back", difference <= 1, f"{difference} colour steps away")
+
+
 def test_words_written_by_hand_cover_the_room_and_the_frame_around_them():
     script = _load_script()
     shot = np.full((HEIGHT, WIDTH, 3), 60, np.uint8)
@@ -138,6 +233,64 @@ def test_a_video_s_own_subtitle_file_asks_for_no_room():
     harness.check("the hand-written file asks for 6 pixels", script.read_cover_room(hand_file) == 6, str(script.read_cover_room(hand_file)))
 
 
+def test_words_in_a_font_nobody_has_stayed_on_the_video_defect():
+    # The defect: a subtitle file named a font that the font folder did not hold, ffmpeg drew nothing for it, and the video was written
+    # with its English words still on it and no new ones.
+    # The fix: every font an event uses is looked for first, its bold too, and a missing one stops the run with its name.
+    script = _load_script()
+    subtitle_file = Path(tempfile.mkdtemp()) / "words.ass"
+    subtitle_file.write_text("[V4+ Styles]\n"
+                             "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold\n"
+                             "Style: Speech,DejaVu Sans,56,&H0,&H0,&H0,&H0,-1\n"
+                             "Style: Label,Nowhere Sans,56,&H0,&H0,&H0,&H0,0\n"
+                             "Style: Unused,Other Sans,56,&H0,&H0,&H0,&H0,0\n"
+                             "Style: Thin,STIXNonUnicode,56,&H0,&H0,&H0,&H0,-1\n"
+                             "[Events]\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Speech,,0,0,0,,One\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Label,,0,0,0,,Two, three\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Speech,,0,0,0,,{\\fnThird Sans\\fs20}Four\n", encoding="utf-8")
+
+    missing_list = script.find_missing_fonts(subtitle_file=subtitle_file, font_dir=script.FONT_DIR)
+
+    harness.check("the two missing fonts in use are named", missing_list == ["Nowhere Sans", "Third Sans"], str(missing_list))
+
+
+def test_a_bold_word_needs_a_bold_font_file():
+    script = _load_script()
+    folder = Path(tempfile.mkdtemp())
+    (folder / "DejaVuSans.ttf").write_bytes((script.FONT_DIR / "DejaVuSans.ttf").read_bytes())
+    subtitle_file = folder / "words.ass"
+    subtitle_file.write_text("Style: Speech,DejaVu Sans,56,&H0,&H0,&H0,&H0,-1\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Speech,,0,0,0,,One\n", encoding="utf-8")
+
+    missing_list = script.find_missing_fonts(subtitle_file=subtitle_file, font_dir=folder)
+
+    harness.check("the bold file is asked for", missing_list == ["DejaVu Sans, bold"], str(missing_list))
+
+
+def test_an_english_title_in_italics_shone_through_the_new_one_defect():
+    # Defect: a title was drawn in Noto Serif Italic, the font folder held the upright file only, and ffmpeg slanted that one with other letter
+    # widths, so the letters it covered were not the ones on the video and half of the English title stayed.
+    # Fix: a word in italics asks for the italic file of its font, and the run stops with its name when it is missing.
+    script = _load_script()
+    folder = Path(tempfile.mkdtemp())
+    subtitle_file = folder / "words.ass"
+    subtitle_file.write_text("Style: Title,DejaVu Sans,56,&H0,&H0,&H0,&H0,0,-1\n"
+                             "Style: Loud,DejaVu Sans,56,&H0,&H0,&H0,&H0,-1,-1\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Title,,0,0,0,,One\n"
+                             "Dialogue: 0,0:00:00.00,0:00:01.00,Loud,,0,0,0,,Two\n", encoding="utf-8")
+
+    missing_list_dict = {}
+    for font_file in ["DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "DejaVuSans-Oblique.ttf", "DejaVuSans-BoldOblique.ttf"]:
+        (folder / font_file).write_bytes((script.FONT_DIR / font_file).read_bytes())
+        missing_list_dict[font_file] = script.find_missing_fonts(subtitle_file=subtitle_file, font_dir=folder)
+
+    both_missing = ["DejaVu Sans, italic", "DejaVu Sans, bold italic"]
+    harness.check("upright files alone are not enough", missing_list_dict["DejaVuSans-Bold.ttf"] == both_missing, str(missing_list_dict))
+    harness.check("the italic file is enough for the title", missing_list_dict["DejaVuSans-Oblique.ttf"] == both_missing[1:], str(missing_list_dict))
+    harness.check("with all four files nothing is missing", missing_list_dict["DejaVuSans-BoldOblique.ttf"] == [], str(missing_list_dict))
+
+
 def test_a_cut_between_two_dark_shots_begins_a_shot_and_a_moving_camera_does_not():
     script = _load_script()
     dark, less_dark = np.full((HEIGHT, WIDTH, 3), 20, np.uint8), np.full((HEIGHT, WIDTH, 3), 28, np.uint8)
@@ -149,5 +302,13 @@ def test_a_cut_between_two_dark_shots_begins_a_shot_and_a_moving_camera_does_not
     moving_picture_list = [np.full((HEIGHT, WIDTH, 3), 20 + 3 * step, np.uint8) for step in range(12)]
     moving_number_list = [moving_counter.count_frame(picture=picture, is_covered=no_word) for picture in moving_picture_list]
 
+    noise = np.random.default_rng(seed=7).integers(low=0, high=256, size=(HEIGHT * 8, WIDTH * 4, 3), dtype=np.uint8)
+    scene = cv2.normalize(cv2.GaussianBlur(noise, (0, 0), 9), None, 0, 255, cv2.NORM_MINMAX)
+    fast_counter = script.ShotCounter()
+    is_shown = np.zeros((HEIGHT * 4, WIDTH * 4), bool)
+    fast_picture_list = [scene[12 * step:12 * step + HEIGHT * 4].copy() for step in range(6)] + [scene[::-1][:HEIGHT * 4].copy()]
+    fast_number_list = [fast_counter.count_frame(picture=picture, is_covered=is_shown) for picture in fast_picture_list]
+
+    harness.check("a fast camera over a rough scene stays in one shot, and the cut after it is seen", fast_number_list == [0] * 6 + [1], str(fast_number_list))
     harness.check("the cut begins shot 1", cut_number_list == [0, 0, 1, 1], str(cut_number_list))
     harness.check("the moving camera stays in one shot", moving_number_list == [0] * 12, str(moving_number_list))

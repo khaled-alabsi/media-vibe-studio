@@ -89,8 +89,16 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 5. Let the camera flow. It takes at least 8 seconds for one way, and never turns round on it.
 6. Give the flowers and trees ways of the camera of their own: along a bough, into a cup that opens, over a field of one kind. She is not in them,
    or far behind.
+7. Look at these plant parts and at her near dances through the lens of a macro photo (`design-playbook/effects/lens-of-a-macro-photo.md`). Set the
+   sharp layer on the flower that is largest in the picture, and look at a still of the beginning and the end of each way, wide and tall.
+8. Before you film anything, look at the whole song on one sheet, a still every five seconds, with any dancer standing in. Mend each fault you see
+   only there:
+   - two neighbouring parts under the same sky: give each part another hour, weather or colour of the light;
+   - more than ten seconds of a picture that holds only her on an empty ground: let something of the world open there from the first bars on;
+   - a bare lawn, wall or sky that fills a third of the picture: fill it with small things that differ in size, tilt and shade;
+   - grey, pale or plastic plants: give them the colours and the material that "What every video of this style keeps" names.
 
-**Go on when** stills of all parts look like different hours of one world, and a strip of 12 stills over 6 seconds shows growth in every still.
+**Go on when** the stills of that sheet look like different hours of one world, none of them could stand for its neighbour, and a strip of 12 stills over 6 seconds shows growth in every still.
 
 ## Dances
 
@@ -125,13 +133,17 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    ```
 
 5. Film the living plants in two ways: from near before blurred mist, as close views at the sung lines that speak of them, and whole and alone before a
-   plain grey wall in a tall clip. Cut the second kind out like a dancer, and set it on the ground beside her (`kit/living-plants.js`), larger than she
+   plain grey wall in a tall clip. Write for the second kind that its head tilts a little and its face stays towards us all the time: a plant that
+   turns round comes back with other eyes. Cut it out like a dancer, and set it on the ground beside her (`kit/living-plants.js`), larger than she
    is. Leave it out of every view from above, where it looks flat.
 6. Enlarge each close view before you pack it, since it fills a 4K picture and is filmed much smaller:
 
    ```bash
    bash scripts/song-videos/enlarge_clip.sh <film folder> <scene> 1.5 1
    ```
+
+7. Look at each close view in the tall shape too, where only a third of a wide clip is seen. When its main thing is cut at one side, move the part
+   that is seen with `heart` in the scene's `FILM_LIST`.
 
 **Go on when** a still of the drawn world and the close view beside it have the same colours and the same kind of thing.
 
@@ -156,7 +168,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    Move the camera when only the view shall change. The same holds for each of her copies in a ring or a row: turn the camera round them, never
    them round the middle.
 8. Test it: `node scripts/song-videos/check_dancer_places.mjs ~/projects/mvs-sp <effect> <song>` draws the whole song small, wide and tall, and names
-   each part in which a dancer is pushed over the ground with her feet in the picture, and each clip the scene asks for that is not packed.
+   each part in which a dancer is pushed over the ground with her feet in the picture, each part in which the camera looks down on her so steeply that
+   she looks pressed flat, each living plant that stands behind her head, and each clip the scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
 
 **Go on when** the check says `RIGHT`, nobody sees where a move begins again, and her feet stand on the ground in every view.
 
@@ -173,7 +186,10 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 1. Let each one grow for a bar before it opens. It lasts 8 seconds or longer, is large and gentle, and has no flash.
 2. Take one from above, one in which something winds round her, and one in which the whole world changes its light.
-3. After each, go back to her alone.
+3. Look down on dancers at 50 degrees at most. Each of them is a flat, upright picture filmed from the front, and from a steeper view she looks
+   pressed flat. Go farther away and look through a longer lens until the whole flower, ring or wheel is in the picture. To look straight down on
+   the world, let her fade out before the camera is steeper than that.
+4. After each, go back to her alone.
 
 **Go on when** each great moment stands out beside five calm stills at the size of a thumbnail.
 
@@ -186,7 +202,7 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 - Time the long solo: one dance of 12 seconds or more, with no cut and no second dancer.
 - Look for a thing that a stranger takes for flesh, and for an eye or an animal that is not one of the living plants of the plan.
 - Look at each plant enlarged: one sees fibres, hair or scales on it, its colours glow, and the mist behind it is cold and blurred. Send the draft
-  back for a smooth, plain or grey one, and when no plant is alive.
+  back for a smooth, plain or grey one, when the largest flower of a part is the blurred one, and when no plant is alive or its eyes change.
 - Add up the seconds in which the dancer is the main thing. When they are more than half of the video, give parts to the world.
 - Write the kinds of flowers and trees down, with the second at which each fills the screen. Send the draft back when there are fewer than three
   flowers or no tree, when two of them are the same shape, or when one of them looks flat, drawn or copied beside itself.
@@ -196,7 +212,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 - **Size:** draw it in 4K, the long video 3840 x 2160 and the Short 2160 x 3840. Look at three stills in full size first: the filmed dances and
   close views are smaller than that, so enlarge a soft one before it is packed.
-- **Texts:** write the three upload texts by hand, in the shape of another song's. The credits say "an AI picture model" and "an AI video model",
+- **Texts:** write what one hears and sees, the chapters and one line for TikTok into `internal/works/song-visualizer/dream-dance-texts.json`, then let
+  `.venv/bin/python scripts/song-videos/write_dream_dance_texts.py <song>` make the three upload texts. Name only what the finished video shows. The credits say "an AI picture model" and "an AI video model",
   and hold no line on how the dancer was cut out of her clips. The title, the description, the tags and the playlist's name also say what people
   play such slow songs for: working music, focus and productivity music ("Rain Remembers Me - <artist> | Working Music, Focus & Productivity Music").
 - **Label:** the video goes up with the label for AI-generated content on every channel, since the dancer looks real.

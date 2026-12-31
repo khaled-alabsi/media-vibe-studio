@@ -69,14 +69,14 @@ vec2 handAt(vec2 p, float turn, float length_) {
 | --- | --- |
 | **0 to 11** | the pendulum swings slower and stops |
 | **11 to 24** | the brass wheels in the meadow |
-| 24 to 35 | she dances on the glass dial |
-| **35 to 47** | a shoot grows between two wheels and holds them |
-| 47 to 59 | near: she dances |
-| **59 to 70** | dandelions fill a fallen dial |
+| 24 to 35 | she dances on the glass dial, and a living flower on a stalk wound like a watch spring grows in the meadow |
+| **35 to 47** | near: a velvet seed between two cogs opens its eye; a shoot grows between two wheels and holds them |
+| 47 to 59 | near: she dances, and behind her a living tuft of long grass looks out from under its fringe |
+| **59 to 70** | dandelions fill a fallen dial; near: in a ring of twelve felt shoots one eye after the other opens |
 | 70 to 76 | she dances in the honey light |
 | **76 to 87** | passion flowers, whose dark hands turn |
 | **87 to 93** | the name on the great wheel |
-| 93 to 105 | near: she dances |
+| 93 to 105 | near: she dances; a pillow of yellow moss falls asleep |
 | **105 to 111** | bindweed climbs the hands of the clock |
 | **111 to 115** | the last tick, and one seed in the air |
 | **115 to 124** | the apple tree grows through the great wheel |
@@ -86,7 +86,8 @@ vec2 handAt(vec2 p, float turn, float length_) {
 | **158 to 167** | a thousand seeds fly |
 | 167 to 180 | she dances alone among fireflies, and the camera rises |
 
-In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
@@ -94,7 +95,7 @@ In the parts in bold letters nobody dances. How the plants are built stands in t
 | --- | --- |
 | Slow beat | every second measured beat, 0.72 seconds |
 | Length of one move | 13 slow beats, forward and back |
-| Close views | eight in three minutes, 3.0 to 3.5 seconds each |
+| Close views | eleven in three minutes, 3.0 to 3.6 seconds each |
 | Half width of the dial | 15 units, where the dancer is 7.5 high |
 | Half width of the great wheel | 11 units, its plate a little under half of that |
 | Plants of one garden | up to 52 |

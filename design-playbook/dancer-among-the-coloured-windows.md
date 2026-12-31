@@ -42,6 +42,10 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 6. **Lay rain on the tiles,** so that the windows stand in the floor a second time.
 7. **Take the sun away once.** A cloud comes, all colours go out, and one single golden wing is left with her.
 8. **Let all windows go at once** in the solo, and wind the wings round her as a scarf of colour.
+9. **Let one whole day pass over the meadow:** a rose dawn, morning, noon, an afternoon like honey, rain, a violet sky after the storm, evening. Each
+   light gives the same windows other colours.
+10. **Sow wild flowers in drifts** of one or two kinds round the tiles: 5,200 small heads, each with its own size, tilt and shade, moved by the
+    same wind as the grass.
 
 ### The code
 
@@ -66,14 +70,14 @@ vec3 sunAt(vec3 world) {
 | --- | --- |
 | **0 to 14** | the windows in the morning meadow, and the first pane that comes loose from the round one |
 | 14 to 21 | she stands on the wet tiles |
-| 21 to 31 | near: the colours lie on her face and her blouse |
+| 21 to 31 | near: the colours lie on her face and her blouse; at 26 five coloured beads of felt open one eye each |
 | **31 to 41** | coloured patches wander over the floor |
-| 41 to 52 | the first flight of many wings |
-| **52 to 63** | columbines, which hang like lamps |
+| 41 to 52 | the first flight of many wings, and behind her two living plants: a bunch of beads and a head with four patterned leaves |
+| **52 to 63** | an ivory plant opens its five leaves round a golden eye, then columbines, which hang like lamps |
 | **63 to 69** | 64 small panes on wires play the pitches |
 | 69 to 75 | she dances under them |
 | 75 to 86 | near: she looks after a wing |
-| **86 to 96** | scabious, each in a ring of lace |
+| **86 to 96** | scabious, each in a ring of lace, and a blue plant that lifts two felt leaves like wings |
 | 96 to 107 | more panes fly |
 | **107 to 118** | the ginkgo, whose leaves are fans and fly too |
 | 118 to 125 | grey rain, no colour, and one golden wing before her |
@@ -83,7 +87,8 @@ vec3 sunAt(vec3 world) {
 | **157 to 167** | hibiscus in late gold |
 | 167 to 179 | the wings come home |
 
-In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
@@ -91,12 +96,15 @@ In the parts in bold letters nobody dances. How the plants are built stands in t
 | --- | --- |
 | Slow beat | every measured beat, 0.65 seconds |
 | Length of one move | 14 slow beats, forward and back |
-| Close views | six in three minutes, about 3.3 seconds each |
+| Close views | nine in three minutes, 3.2 to 4 seconds each |
 | Share of panes gone | 6% before the first chorus, 34% before the second verse, 52% before the solo, all of them 4 seconds into it |
 | Haze, for each metre | 0.0022 |
+| Camera over the round window | 23 units away and 16.5 high, 46 degrees wide; from a steeper view the dancers look pressed flat |
 
 ## What to look out for
 
+- **A bare lawn under a noon sky looks like a computer game,** and all shots look alike. The course of the day and the wild flowers cure it.
+- **Wild flowers of one size that all face us look like paper.** Let their size, tilt and shade differ, and darken their hearts.
 - **A pale pane looks as if it had flown.** Keep the light through glass under 0.98, and only open air at 1.
 - **The sun's disc burns a white hole into the glass.** Leave the disc out of the sky behind the windows.
 - **The shadow of the lead looks like cracks on a petal** once the panes are gone. Let it fade with them.

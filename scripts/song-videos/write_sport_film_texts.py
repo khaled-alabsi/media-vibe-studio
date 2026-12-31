@@ -58,9 +58,9 @@ def _load_turns(effect: str) -> dict[str, float]:
     return {name: float(second) for name, second in turn_list}
 
 
-def _build_chapters(chapter_list: list[list[str]],
-                    turn_dict: dict[str, float],
-                    effect: str) -> str:
+def build_chapters(chapter_list: list[list[str]],
+                   turn_dict: dict[str, float],
+                   effect: str) -> str:
     """Give me the lines YouTube reads as chapters."""
 
     second_list = [int(turn_dict[turn]) if turn else 0 for turn, _ in chapter_list]
@@ -84,7 +84,7 @@ def write_texts(song: str,
     picture_credit, picture_models = PICTURE_CREDIT_DICT[text_dict.get("pictures", "h3-image")]
     picture_credit = picture_credit.format(person=text_dict["person"])
     ending = f"{tags}\n\n{CREDITS.format(pictures=picture_credit, person=text_dict['person'], lights=text_dict['lights'])}\n"
-    chapters = _build_chapters(chapter_list=text_dict["chapters"], turn_dict=_load_turns(effect), effect=effect)
+    chapters = build_chapters(chapter_list=text_dict["chapters"], turn_dict=_load_turns(effect), effect=effect)
 
     name = f"{song}-{effect}"
     content_dict = {

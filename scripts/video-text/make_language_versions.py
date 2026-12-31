@@ -6,6 +6,7 @@ pocket-tts-turkish, opencv, imageio-ffmpeg and matplotlib:
   python tools/make_language_versions.py <step> <language> <video>:<spoken styles> [<video>:<spoken styles> ...]
       [--turkish-model <folder>] [--speech-server https://host/v1]
 A caption file that names another font than DejaVu Sans needs a folder fonts/ beside them with every font the files name, DejaVu Sans too.
+With the picture model at models/big-lama.pt (see picture_filler.py) the words are taken off cleanly where the camera moves too.
 The steps, in order: words (subtitles, sentences and the split of the sound), speak, mix, draw. `all` does the four.
 Results: work/<video>/ holds every part, finished/<video>-<language>.mp4 the video, finished/<video>-<language>.jpg a sheet of it.
 """
@@ -18,6 +19,7 @@ import imageio_ffmpeg
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 TOOL_DIR = Path(__file__).resolve().parent
+FILL_MODEL = Path("models/big-lama.pt")
 STEP_LIST = ("words", "speak", "mix", "draw")
 ARABIC_VOICE = ("higgs", "arabic-thaddeus", "ar")
 
@@ -54,8 +56,9 @@ def draw_video(video: str, language: str) -> None:
     if not out.exists():
         part = out.with_suffix(".part.mp4")
         font_argument_list = ["--fonts", "fonts"] if Path("fonts").is_dir() else []
+        filler_argument_list = ["--fill-model", FILL_MODEL, "--fill-shrink", "2"] if FILL_MODEL.is_file() else []
         run_tool("replace_drawn_text.py", f"english/{video}.mp4", f"captions/{video}.ass", part,
-                 "--new-text", folder / f"{language}.ass", "--sound", folder / f"{language}-mix.wav", *font_argument_list)
+                 "--new-text", folder / f"{language}.ass", "--sound", folder / f"{language}-mix.wav", *font_argument_list, *filler_argument_list)
         part.rename(out)
     subprocess.run([FFMPEG, "-v", "error", "-y", "-ss", "1.5", "-i", str(out), "-vf", "fps=1/4,scale=270:-1,tile=8x4",
                     "-frames:v", "1", str(out.with_suffix(".jpg"))], check=True)

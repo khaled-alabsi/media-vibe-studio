@@ -156,6 +156,11 @@ the open window of one house.
 5. Draw the stills with `--facts` and read `faults`: it names the same side twice in a row, a thing that comes twice, and more than 35 seconds without a dive to a new place.
 6. Look at a still every half second from 9 seconds before each dive to 2 seconds after it.
 
+Three things stand ready in `kit/visit-things.js`, looked at in both shapes: `window`, the open window of a narrow old house; `hollow`, a round stone broken
+open, with bands of agate and crystals round the break; and `eye`, a large calm eye between lids of fine scales, with the next world in its pupil. See each one with
+`--study left-<thing>` in the stills of `scenes/litwindow.js`. When you draw a new thing, build its opening from circles and straight lines: a curve that gets
+endlessly steep at its ends tears the surface there.
+
 Ideas for things, each for one dive of a video. Take one that belongs to the world the camera is in:
 
 | In a world of | The next world lies in |

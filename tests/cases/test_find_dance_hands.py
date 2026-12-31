@@ -68,6 +68,83 @@ def test_arms_close_to_the_body_give_no_hand_defect():
     _check_place(label="the right hand", found=hands[2:], pixel=(230, 190))
 
 
+SKIN, HAIR, SILK, WALL = (170, 195, 235), (150, 200, 225), (20, 80, 170), (150, 145, 145)          # blue, green, red
+
+
+def _paint_dancer(hand_list: list[tuple[int, int]], hair: tuple[int, int, int] = HAIR) -> tuple[np.ndarray, np.ndarray]:
+    """Give the mask and the picture of a dancer in a copper dress with long sleeves, with hair, face, neck, feet and the given bare hands."""
+
+    mask = _draw_dancer(left_hand=(60, 260), right_hand=(240, 150))
+    picture = np.full((HEIGHT, WIDTH, 3), WALL, dtype=np.uint8)
+    picture[mask > 0] = SILK
+    cv2.circle(picture, (150, 116), 18, hair, -1)
+    cv2.circle(picture, (150, 120), 11, SKIN, -1)
+    cv2.rectangle(picture, (142, 137), (158, 148), SKIN, -1)
+    for place in [*hand_list, (140, 474), (160, 474)]:
+        cv2.circle(mask, place, 9, 255, -1)
+        cv2.circle(picture, place, 9, SKIN, -1)
+
+    return mask, picture
+
+
+def test_a_hand_that_hangs_low_out_of_a_wide_sleeve_is_found_defect():
+    # Defect: a dancer filmed down to the hips had her hands lower than the upper body that was searched, so the sparks lay on her shoulders.
+    # Fix: with the picture beside the mask the hands are the bare skin outside of her face.
+    for hair in (HAIR, (30, 30, 35)):
+        mask, picture = _paint_dancer(hand_list=[(60, 260), (240, 150)], hair=hair)
+        hands = find_dance_hands.find_hands(mask=mask, picture=picture)
+        _check_place(label="the low left hand", found=hands[:2], pixel=(57, 262))
+        _check_place(label="the right hand", found=hands[2:], pixel=(243, 150))
+
+
+def test_a_hidden_hand_gives_no_place_and_a_hand_before_the_body_does_defect():
+    # Defect: a hand on her stomach lies inside the outline, and her shoulder was taken for it.
+    # Fix: skin is found inside the outline too, and a hand nobody sees stands as null, never as her face or neck.
+    mask, picture = _paint_dancer(hand_list=[(140, 230)])
+    hands = find_dance_hands.find_hands(mask=mask, picture=picture)
+    _check_place(label="the hand on her stomach", found=hands[:2], pixel=(138, 232))
+    harness.check("the right hand is hidden", hands[2:] == [None, None], str(hands))
+    mask, picture = _paint_dancer(hand_list=[])
+    hands = find_dance_hands.find_hands(mask=mask, picture=picture)
+    harness.check("nothing but her face and neck", hands == [None] * 4, str(hands))
+
+
+def test_a_bent_arm_ends_at_the_fingers_and_not_at_the_elbow_defect():
+    # Defect: with raised forearms her elbows lay further from her shoulders than her fingers, and the sparks came out of the sleeves' edges.
+    # Fix: a hand ends where the bare skin is furthest from the cloth.
+    mask, picture = _paint_dancer(hand_list=[])
+    cv2.line(mask, (240, 150), (205, 100), 255, 14)
+    cv2.line(picture, (240, 150), (205, 100), SKIN, 14)
+    cv2.circle(picture, (240, 150), 12, SILK, -1)
+    cv2.circle(mask, (240, 150), 12, 255, -1)
+    hands = find_dance_hands.find_hands(mask=mask, picture=picture)
+    _check_place(label="the raised right hand", found=hands[2:], pixel=(204, 98))
+
+
+def test_one_hand_seen_in_two_pieces_is_not_both_hands_defect():
+    # Defect: fingers in a shadow parted a hand into two places, and both hands lay on the same one while the other hand had no sparks.
+    # Fix: the second hand is looked for on her other side, and on the same side only a hand's length away from the first.
+    for finger_place in ((62, 262), (75, 200)):
+        mask, picture = _paint_dancer(hand_list=[(40, 262), finger_place, (225, 160)])
+        hands = find_dance_hands.find_hands(mask=mask, picture=picture)
+        _check_place(label="the left hand", found=hands[:2], pixel=(38, 262))
+        _check_place(label="the right hand", found=hands[2:], pixel=(227, 160))
+    mask, picture = _paint_dancer(hand_list=[(40, 262), (62, 262)])
+    hands = find_dance_hands.find_hands(mask=mask, picture=picture)
+    harness.check("one hand in two pieces is one hand", hands[2:] == [None, None], str(hands))
+
+
+def test_a_place_that_is_a_hand_for_a_moment_only_is_forgotten_defect():
+    # Defect: her cheek counted as a hand for three points while hair covered the rest of her face, and sparks flew across her face.
+    # Fix: a way of a hand that lasts less than half a second is taken out.
+    hand_way = [[round(0.2 + 0.02 * number, 3), 0.5] for number in range(12)]
+    cheek_way = [[None, None]] * 3 + [[0.5, 0.8]] * 3 + [[0.8, 0.6]] * 6
+    track_list = [left + right for left, right in zip(hand_way, cheek_way)]
+    clean_list = find_dance_hands.forget_short_ways(track_list=track_list)
+    harness.check("the left hand stays", [hands[:2] for hands in clean_list] == hand_way, str(clean_list))
+    harness.check("the cheek is gone", [hands[2:] for hands in clean_list] == [[None, None]] * 6 + [[0.8, 0.6]] * 6, str(clean_list))
+
+
 def test_every_third_frame_gives_hands_and_an_empty_one_keeps_the_last():
     with tempfile.TemporaryDirectory() as folder_name:
         mask_folder = Path(folder_name) / "rise-masks"

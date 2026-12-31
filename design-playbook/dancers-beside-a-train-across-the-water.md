@@ -1,7 +1,7 @@
 # Dancers beside a train across the water
 
 A train of open wooden wagons with a garden on every roof rolls over rails that lie a hand's breadth under a calm sea. A man in a dark waistcoat and
-a woman in a long tangerine dress dance ankle deep before it, from a silver noon through a night with a moon into the next morning, when the train
+a woman in a long tangerine dress dance ankle deep before it, from a rose morning through a night with a moon into the next morning, when the train
 leaves the water and climbs into the sky.
 
 Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancers are filmed, cut out and
@@ -43,7 +43,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 5. **Plant the roofs with the same trick.** Every flower holds the number of its wagon, and is carried along after it has been bent by the wind.
 6. **Hang 64 round lamps along each side,** one for each pitch of the song. They are the notes one sees.
 7. **Let the wheels part the water:** short waves run away beside the train, white foam stands at the wheels, and at night small lights wake there.
-8. **Change the hour with the song:** silver noon, amber evening, violet dusk with a moon, blue night, rose morning.
+8. **Change the hour with the song:** rose morning, amber evening, violet dusk with a moon, blue night, golden morning.
 9. **Put the train somewhere else between two parts.** It is out of sight at every cut, so that each part shows the piece of it that suits.
 10. **Stop everything once.** In the breath the train stands, all lamps go out but one, and that one swings.
 11. **End with the way that leaves the water.** The rails rise in a soft bend and go on straight, and the wagons follow them into the morning.
@@ -68,14 +68,14 @@ function trackAt(s) {
 | --- | --- |
 | **0 to 12** | the rails under the clear water, and the first far sight of the train |
 | **12 to 22** | the train comes over the sea with its mirror image |
-| 22 to 33 | he dances before the rolling wagons |
+| 22 to 33 | he dances before the rolling wagons, and a living plume of teal and orange felt grows out of the water on an island of moss |
 | **33 to 44** | a ride along the roofs, whose hydrangeas open |
-| 44 to 55 | near: she dances in the amber evening |
+| 44 to 55 | near: she dances in the amber evening; three buds in a row, like passengers, turn from the wind to the moon |
 | **55 to 65** | sweet peas climb the posts between the lamps |
-| 65 to 76 | both dance under the first moon |
+| 65 to 76 | both dance under the first moon, between the plume and a living ball of white salt lace |
 | **76 to 87** | the wagon with the name glides past |
-| 87 to 97 | near: he dances |
-| **97 to 108** | two mangroves at night, with the train behind them |
+| 87 to 97 | a small orange plant waves from a roof; near: he dances |
+| **97 to 108** | two mangroves at night, with the train behind them; near: a ball of salt lace looks after somebody and closes its eye |
 | 108 to 118 | both dance as if they held each other |
 | **118 to 122** | the train stands still, and one lamp burns |
 | 122 to 133 | the long solo of both, with petals from the roofs |
@@ -85,7 +85,8 @@ function trackAt(s) {
 | 160 to 170 | both stand and look, and the train leaves the water |
 | **170 to 180** | the train climbs into the sky |
 
-In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
@@ -93,12 +94,12 @@ In the parts in bold letters nobody dances. How the plants are built stands in t
 | --- | --- |
 | Slow beat | 0.67 seconds |
 | Length of one move | 13 slow beats, forward and back |
-| Close views | eight in three minutes, 3.0 to 3.6 seconds each |
+| Close views | eleven in three minutes, 3.0 to 3.6 seconds each |
 | Length of a wagon | 20 units, where the dancers are 7.5 high |
 | Height of a roof garden | 13 units |
 | Speed of the train behind a dance | 3 units a second, and 9 when it arrives |
 | Distance of the rails behind the dancers | 21 units |
-| Haze at noon | half as thick as in the evening |
+| Haze in the first morning | half as thick as in the evening |
 
 ## What to look out for
 

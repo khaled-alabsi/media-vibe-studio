@@ -43,7 +43,9 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 7. **Hang the rope from saddle to saddle** and share the 64 bells evenly over all bows. Each bell has one pitch of the song.
 8. **Let the caravan walk along the crest of the dune before the sinking sun.** Keep the dunes behind it lower, or the camels lose their sky.
 9. **Lift its way off the crest at the last chorus.** The camels turn with the slope of the way, and the river of stars grows brighter behind them.
-10. **Take the bodies away in the morning** and leave the stars and lines, which fade into the blue.
+10. **Give the long night a colour for each part:** violet when both dance first, jade for the aloes, black for the breath, rose for the second chorus,
+    sapphire for the two solos. Under one sky, a hundred seconds of night look like one picture.
+11. **Take the bodies away in the morning** and leave the stars and lines, which fade into the blue.
 
 ### The code
 
@@ -61,10 +63,10 @@ float hip = 0.33 * sin(ph) * (1.0 - fold) + 1.22 * fold, knee = 0.62 * max(cos(p
 | --- | --- |
 | **0 to 11** | the caravan passes close by, bell after bell, in the copper dusk |
 | **11 to 22** | the row walks along the crest of a dune before the low sun |
-| 22 to 33 | he dances at the well |
-| **33 to 44** | date palms against the first stars |
-| 44 to 55 | she dances, and camels of stars kneel at the pool |
-| **55 to 64** | desert roses |
+| 22 to 33 | he dances at the well, and an old living cactus with woolly brows grows behind the pool |
+| **33 to 44** | date palms against the first stars; near: a small old cactus looks up to them |
+| 44 to 55 | she dances, a living blue ball with copper stars comes up, and camels of stars kneel at the pool |
+| **55 to 64** | desert roses; near: small copper stars light up on a blue cushion, and it opens its eyes |
 | 64 to 76 | both dance, and the four camels get up |
 | **76 to 85** | the name, written in small stars over the caravan |
 | 85 to 91 | near: he dances |
@@ -76,17 +78,19 @@ float hip = 0.33 * sin(ph) * (1.0 - fold) + 1.22 * fold, knee = 0.62 * max(cos(p
 | 122 to 131 | her solo |
 | 131 to 139 | his solo |
 | 139 to 144 | from above: eight camels stand round the pool like the rays of a star |
-| 144 to 158 | the caravan walks up into the air while both dance |
+| 144 to 158 | the caravan walks up into the air while both dance; near: two small cactus balls lean against each other |
 | **158 to 166** | the caravan before the river of stars |
 | 166 to 179 | both dance in the silver morning |
 
-In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
 | Setting | Value |
 | --- | --- |
 | Slow beat | every measured beat, 0.69 seconds |
+| Close views | eleven in three minutes, 3.0 to 3.4 seconds each |
 | Height of a camel at the pool | 9 units, where a dancer is 7.5 high |
 | Camels on the crest | 13, 1.45 times as large as those at the pool |
 | Distance of the crest | 88 units behind the stage |

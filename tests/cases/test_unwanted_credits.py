@@ -5,6 +5,7 @@ import importlib.util
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from unittest import mock
@@ -91,3 +92,24 @@ def test_the_credits_the_program_writes_for_a_sport_film_name_no_unwanted_maker_
         for name, text in (("description", description), ("caption", caption)):
             refusal = _find_refusal(upload_script.require_no_unwanted_credit, text=text)
             harness.check(f"the {name} of a film with {picture_name} pictures goes through", refusal == "", refusal)
+
+
+def test_the_texts_the_program_writes_for_a_dream_dance_name_no_unwanted_maker_and_speak_of_one_or_two_dancers():
+    upload_script = _load_script("youtube_upload")
+    with mock.patch.object(sys, "path", [str(SCRIPTS_DIR / "song-videos"), *sys.path]):
+        text_script = _load_script("song-videos/write_dream_dance_texts")
+    film = {"title": "A Song", "kind": "a slow song", "beat": "a bell", "story": "Snow falls.", "tiktok": "a young woman dances in the snow",
+            "near": "the snow", "world": "The snow", "quote": ["One", "Two"], "chapters": [["", "Snow"], ["bell", "A bell"], ["out", "Morning"]]}
+    turn_dict = {"bell": 12.4, "out": 60.0}
+
+    alone_dict = text_script.build_texts(name="a-song-snow", text_dict=film, turn_dict=turn_dict)
+    duet_dict = text_script.build_texts(name="a-song-snow", text_dict={**film, "is_duet": True}, turn_dict=turn_dict)
+    for file_name, text in [*alone_dict.items(), *duet_dict.items()]:
+        refusal = _find_refusal(upload_script.require_no_unwanted_credit, text=text)
+        harness.check(f"{file_name} goes through", refusal == "", refusal)
+    harness.check("the chapters carry the scene's times", "0:00 Snow\n0:12 A bell\n1:00 Morning\n" in alone_dict["a-song-snow.txt"])
+    harness.check("one dancer has her dances", "the dancer and her dances" in alone_dict["a-song-snow-tiktok.txt"])
+    harness.check("two dancers have theirs", "the dancers and their dances" in duet_dict["a-song-snow-tiktok.txt"])
+
+    refusal = _find_refusal(text_script.build_texts, name="a-song-snow", text_dict={**film, "tiktok": "snow falls"}, turn_dict=turn_dict)
+    harness.check("a TikTok line that does not begin with the dance is refused", "a young woman dances" in refusal, refusal)

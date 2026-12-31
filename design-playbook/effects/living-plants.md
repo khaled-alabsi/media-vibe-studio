@@ -17,8 +17,8 @@ Small plants with calm eyes, which look like close-up photos of felt, moss and l
    rays or rings.
 3. **Draw it twice.** Once from near, wide, before cold blurred mist with the lights of the world far behind. Once whole and alone, tall, on its
    cushion of moss before a plain grey wall.
-4. **Film one slow deed in each.** The near one does what the line says. The tall one turns its head from the left to the right and
-   blinks, while its foot stays in its place.
+4. **Film one slow deed in each.** The near one does what the line says. The tall one tilts its head a hand's width to
+   the left and to the right and blinks, while its face stays towards us and its foot stays in its place.
 5. **Show the near one as a close view** at its line of the song.
 6. **Cut the tall one out** and set it on the ground behind the dancer, larger than she is.
 
@@ -55,7 +55,7 @@ return mix(from, to, smooth(REST, 1 - REST, share));
 | --- | --- |
 | a line that speaks of a plant | that plant fills the screen and does what the line says |
 | the first word of a new part | the next plant comes out of the ground |
-| the quietest part | the light on the plants sinks to about two thirds, and they are still seen |
+| the quietest part | the light on the plants sinks to less than half, and they are still seen |
 
 ## Values that worked
 
@@ -70,6 +70,10 @@ return mix(from, to, smooth(REST, 1 - REST, share));
 
 - **A plant looks flat from above:** show none while the camera looks down.
 - **The head of a tall plant comes out ragged and small:** draw it again with the good near picture as the reference.
+- **The plant turns right round and comes back with other eyes:** write that its face stays towards us all the time, and film it again.
+- **It stands right behind the dancer's head, like feelers:** the camera looks past her at it from the side. Give it another place for that one
+  shot, `moved: [{from: 33.1, to: 45.2, aside: [12.0, 0]}]`. Both seconds lie on a change of picture, so nobody sees it jump. Look at every shot
+  in both shapes, since a tall picture brings the two closer together.
 - **Flowers stand before its face:** keep a circle of 4 units round it free of them.
 - **It looks like an animal in a costume:** stalk, petals and moss take most of the picture, and it has no mouth.
 - **Something looks like flesh:** ask for dry material, and for no wet red or pink.

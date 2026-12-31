@@ -27,6 +27,7 @@ TAG_PATTERN = re.compile(r"\{[^}]*\}")
 NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)*")
 SHAPE_PATTERN = re.compile(r"\\p[1-9]")
 SPACING_PATTERN = re.compile(r"\\fsp-?[\d.]+")
+ARABIC_LETTER_PATTERN = re.compile(r"[\u0600-\u06ff]")
 RIGHT_TO_LEFT_LIST = ("arabic",)
 RIGHT_TO_LEFT_FONT = "DejaVu Sans"
 NOT_SPOKEN = "-"
@@ -52,6 +53,8 @@ def load_translations(table: Path, language: str) -> dict[str, list[tuple[str, s
     for row in row_list:
         if not row.get(language):
             raise SystemExit(f"{table}: no {language} text for {row['english']!r}")
+        if language not in RIGHT_TO_LEFT_LIST and ARABIC_LETTER_PATTERN.search(row[language]):
+            raise SystemExit(f"{table}: the {language} text for {row['english']!r} holds Arabic letters, so a tab is missing in its row")
         translation_dict.setdefault(row["english"], []).append((row[language], row.get(f"{language}_voice") or ""))
 
     return translation_dict
