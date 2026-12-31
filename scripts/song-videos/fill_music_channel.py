@@ -51,6 +51,7 @@ sys.path[:0] = [str(PROGRAM_FOLDER / "scripts" / "song-videos"), str(WORKS_FOLDE
 
 import song_playlists  # noqa: E402  (its folder is on the search path only now)
 import song_watermark  # noqa: E402
+import style_search_words  # noqa: E402
 import upload_schedule  # noqa: E402
 
 CHANNEL_NAME = "pj-absi"
@@ -236,13 +237,21 @@ def find_next_public_time(row_list: list[dict],
     return upload_schedule.format_utc(moment=slot_time)
 
 
+def read_search_words(row: dict) -> dict | None:
+    """The words people search for that every video of this song's style carries, or nothing."""
+
+    return style_search_words.find_words(song_title=row["song"], style_dict=song_playlists.load_styles())
+
+
 def build_description(row: dict) -> str:
     """The video's own text without the credit of the watermark's font, since this copy has no watermark."""
 
     ending = "-short.txt" if row["shape"] == "short" else ".txt"
     text = (TEXT_FOLDER / f"{row['video']}{ending}").read_text(encoding="utf-8")
 
-    return song_watermark.remove_watermark_credit(text=text)
+    return style_search_words.add_to_text(text=song_watermark.remove_watermark_credit(text=text),
+                                          song_title=row["song"],
+                                          words=read_search_words(row=row))
 
 
 def is_8k_file(row: dict) -> bool:
@@ -250,9 +259,11 @@ def is_8k_file(row: dict) -> bool:
 
 
 def build_title(row: dict) -> str:
-    """The song and the artist, and 8K for an 8K file, since people search for it."""
+    """The song and the artist, the search words of its style, and 8K for an 8K file, since people search for it."""
 
-    return f"{row['song']} - PJ ABSI (8K)" if is_8k_file(row=row) else f"{row['song']} - PJ ABSI"
+    title = f"{row['song']} - PJ ABSI (8K)" if is_8k_file(row=row) else f"{row['song']} - PJ ABSI"
+
+    return style_search_words.add_to_title(title=title, words=read_search_words(row=row))
 
 
 def build_tag_text(row: dict,
@@ -261,7 +272,7 @@ def build_tag_text(row: dict,
     if is_8k_file(row=row):
         tag_list.append("8K")
 
-    return ", ".join(tag_list)
+    return ", ".join(style_search_words.add_to_tags(tag_list=tag_list, words=read_search_words(row=row)))
 
 
 def read_pc_paths() -> list[str]:

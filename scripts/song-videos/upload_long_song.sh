@@ -32,6 +32,8 @@ cd "$HOME/projects/media-vibe-studio" || exit 1
 
 # 1. Everything it needs is there before anything goes out
 title="$(bash "$folder/build_song_video_title.sh" "$song" "$song_title")" || stop "$title"
+search_tags="$(.venv/bin/python internal/works/song-library/style_search_words.py tags "$song_title")" || stop "the search words of $song_title were not read"
+YT_TAGS="$YT_TAGS$search_tags"
 for file in "$texts/$name.txt" "$texts/$name-thumbnail.jpg"; do [ -s "$file" ] || stop "$file is missing"; done
 grep -qF "\"$song_title\":" internal/works/song-library/song-types.json || stop "$song_title has no music type: add its line to internal/works/song-library/song-types.json"
 watermark="$(.venv/bin/python scripts/song-videos/song_watermark.py needed "$3")" || stop "it is not clear whether $3 needs a watermark"
@@ -66,7 +68,7 @@ is_on_pc "$upload_video" || stop "$upload_video is not on the PC"
 text_folder="$(mktemp -d "${TMPDIR:-/tmp}/song-text.XXXXXX")" || stop "no folder for the text"
 text_file="$text_folder/$name.txt"      # youtube_upload.py opens only a name that ends in .txt, and takes any other as the description itself
 trap 'rm -f "$text_file"; rmdir "$text_folder"' EXIT
-.venv/bin/python scripts/song-videos/song_watermark.py text "$3" "$texts/$name.txt" > "$text_file" || stop "the text of $name was not read"
+.venv/bin/python scripts/song-videos/song_watermark.py text "$3" "$texts/$name.txt" | .venv/bin/python internal/works/song-library/style_search_words.py text "$song_title" > "$text_file" || stop "the text of $name was not read"
 
 # 2. The video, at the time it was given, else on the next free day for a long song video
 public_at="${PUBLIC_AT:-}"

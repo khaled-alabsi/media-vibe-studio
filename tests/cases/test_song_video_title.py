@@ -23,6 +23,13 @@ def test_a_title_with_an_abbreviation_is_taken_defect():
     harness.check("the title is printed with its full stops", (exit_status, line) == (0, "Four A.M. Animal - PJ ABSI"), line)
 
 
+def test_a_song_of_a_style_with_search_words_gets_them_behind_its_artist():
+    exit_status, line = _run_title_script(song="rain-remembers-me", song_title="Rain Remembers Me")
+    has_words = (TITLE_SCRIPT.parents[2] / "internal" / "works" / "song-library" / "style_search_words.py").is_file()
+    wanted_line = "Rain Remembers Me - PJ ABSI | Working Music, Focus & Productivity Music" if has_words else "Rain Remembers Me - PJ ABSI"
+    harness.check("the title ends on the style's search words", (exit_status, line) == (0, wanted_line), line)
+
+
 def test_words_that_explain_the_video_are_refused():
     exit_status, line = _run_title_script(song="quit-tomorrow", song_title="Quit Tomorrow. A run at night")
     harness.check("more words than the song has are refused", exit_status == 1, line)

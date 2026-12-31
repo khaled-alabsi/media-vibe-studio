@@ -1,6 +1,8 @@
 #!/bin/bash
 # Prints the YouTube title of a song's video, long or short: "<song title> - PJ ABSI", with no words that explain the video.
 # Usage: bash build_song_video_title.sh <song> "<song title>"      (dead-or-free "Dead or Free" prints: Dead or Free - PJ ABSI)
+# Only a style whose songs people search for by their use gets search words behind it: "Rain Remembers Me - PJ ABSI | Working Music, ..."
+# (style_search_words.py, from style-playlists.json).
 # It refuses, with the reason and exit status 1, a title that holds any word the song's folder name does not have. The folder name may say
 # more than the title in one way only: the version of a song made again (gasoline-summer-woman "Gasoline Summer").
 set -u
@@ -14,4 +16,7 @@ if [ -z "$song_title" ] || { [ "$title_as_folder_name" != "$song" ] && [ "$title
   echo "\"$song_title\" is not the title of the song $song alone: give the song's title, with no artist and no text about the video"
   exit 1
 fi
-echo "$song_title - PJ ABSI"
+program="$(cd "$(dirname "$0")/../.." && pwd)"
+search_words="$program/internal/works/song-library/style_search_words.py"
+[ -f "$search_words" ] || { echo "$song_title - PJ ABSI"; exit 0; }
+"$program/.venv/bin/python" "$search_words" title "$song_title - PJ ABSI" "$song_title"

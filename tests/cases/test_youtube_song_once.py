@@ -124,6 +124,14 @@ def test_a_song_the_channel_already_has_is_refused_defect():
     harness.check("a planned song", _is_refused(video=planned_video, title="Dead or Free - PJ ABSI"))
 
 
+def test_a_title_with_search_words_is_the_same_song():
+    word_title = "Scream - PJ ABSI | Working Music, Focus & Productivity Music"
+    plain_video = _build_video(title="Scream - PJ ABSI")
+    harness.check("a song that is there with no search words", _is_refused(video=plain_video, title=word_title))
+    harness.check("a song that is there with them", _is_refused(video=_build_video(title=word_title), title="Scream - PJ ABSI (8K)"))
+    harness.check("a song the channel's own list names", "watch?v=first" in _read_refusal_from_list(title=word_title))
+
+
 def test_the_channels_own_list_decides_when_youtubes_reading_allowance_is_used_up_defect():
     # Defect: YouTube still took uploads, and every song was stopped, since the check could not read the channel's videos.
     # Fix: the channel's own list, which holds every video with its link, is read then.

@@ -593,8 +593,10 @@ def require_song_new_on_channel(youtube: Resource,
     asked for 8k videos, i never asked for remake". To replace a video he wants made again, set the first one private.
     YouTube still takes uploads once its daily allowance for reading is used up: the channel's own list is read then."""
 
-    # 1. "Dead or Free - PJ ABSI (8K)" is the same song as "Dead or Free - PJ ABSI" and "Dead or Free by PJ ABSI: marbles race"
-    song_name, _, artist_name = title.lower().removesuffix(" (8k)").rpartition(" - ")
+    # 1. "Dead or Free - PJ ABSI (8K)" is the same song as "Dead or Free - PJ ABSI", "Dead or Free by PJ ABSI: marbles race"
+    #    and "Dead or Free - PJ ABSI | Working Music", whose search words stand behind the line
+    plain_title = title.lower().removesuffix(" (8k)").partition(" | ")[0]
+    song_name, _, artist_name = plain_title.rpartition(" - ")
     same_title_tuple = (f"{song_name} - {artist_name}", f"{song_name} by {artist_name}")
     try:
         upload_list = _list_uploads(youtube=youtube)

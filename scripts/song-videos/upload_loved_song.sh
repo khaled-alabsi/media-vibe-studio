@@ -38,6 +38,8 @@ upload() {
 
 # 1. Everything it needs is there before anything goes out
 title="$(bash "$folder/build_song_video_title.sh" "$song" "$song_title")" || stop "$title"
+search_tags="$(.venv/bin/python internal/works/song-library/style_search_words.py tags "$song_title")" || stop "the search words of $song_title were not read"
+YT_TAGS="$YT_TAGS$search_tags"
 [ "$which_videos" = short ] || stop "say short, not \"$which_videos\": the long video goes up with upload_long_song.sh"
 for file in "$name.txt" "$name-short.txt" "$name-thumbnail.jpg" "$name-tall-cover.png"; do
   [ -s "$texts/$file" ] || stop "youtube/$file is missing"
@@ -57,7 +59,7 @@ echo "$$" > "$lock/pid"
 text_folder="$(mktemp -d "${TMPDIR:-/tmp}/song-text.XXXXXX")" || { rm -f "$lock/pid"; rmdir "$lock"; stop "no folder for the text"; }
 text_file="$text_folder/$name-short.txt"      # youtube_upload.py opens only a name that ends in .txt, and takes any other as the description itself
 trap 'rm -f "$lock/pid" "$text_file"; rmdir "$lock" "$text_folder"' EXIT
-.venv/bin/python scripts/song-videos/song_watermark.py text "$2" "$texts/$name-short.txt" > "$text_file" || stop "the text of $name was not read"
+.venv/bin/python scripts/song-videos/song_watermark.py text "$2" "$texts/$name-short.txt" | .venv/bin/python internal/works/song-library/style_search_words.py text "$song_title" > "$text_file" || stop "the text of $name was not read"
 bash "$folder/wait_for_other_videos.sh" || stop "another video still goes up first"
 prepare_pc_reader || stop "the PC does not answer"
 is_on_pc "$videos/$name-tall.mp4" || stop "$name-tall.mp4 is not on the PC"
