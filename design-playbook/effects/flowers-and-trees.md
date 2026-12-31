@@ -30,6 +30,10 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Hibiscus](#hibiscus) | five wide sheets, each over the next, round a long column of pollen | Glass Butterflies |
 | [Scabious](#scabious) | a cushion with 70 pins in a ring of ruffled lace | Glass Butterflies |
 | [Ginkgo](#ginkgo) | a slender tree whose fan leaves come loose and fly | Glass Butterflies |
+| [Cornflower](#cornflower) | a wheel of ten ragged funnels round a dark middle | Whales Over the Wheat |
+| [Golden poppy](#golden-poppy) | four silk sheets that unroll by day and shut at dusk | Whales Over the Wheat |
+| [Vetch](#vetch) | a vine with curled leaf tips and spikes of small keeled blossoms | Whales Over the Wheat |
+| [Oak](#oak) | a short mighty trunk, crooked boughs, lobed leaves and acorns | Whales Over the Wheat |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -309,6 +313,47 @@ yellow later, and in the song's last part of the tree they come loose one after 
 
 **File of all four:** `kit/windowmeadow-plants.js`
 
+## Cornflower
+
+Three grey green stems with narrow leaves. Each head is an egg of dark scales, out of which come ten blue funnels in an outer ring, nine smaller ones
+inside it, and 30 thin violet tubes with pale tips.
+
+1. **Roll a sheet into a funnel** that is narrow at its foot and wide at its mouth, and tear the mouth into six long teeth by shortening the sheet
+   between them: `run_ = u * (1.0 - 0.36 * pow(1.0 - tooth, 0.8) * smoothstep(0.50, 1.0, u))`.
+2. **Let the outer ring lie nearly flat** and the inner one stand up, or the flower looks like a brush.
+3. **Give each kind of part both ends of its number** when you choose its colour. With only the upper one, the blue ring takes the violet of the
+   middle.
+
+## Golden poppy
+
+Blue green leaves cut into fine fingers, and cups of four sheets on bare stalks. A pointed cap slips off the bud, and the sheets unroll one round the
+other until they lie open like a bowl. At the end of the song all of them roll up again.
+
+1. **Wind the sheets round each other as a bud,** each further the nearer a point lies to its tip, `wind = (1.0 - ripe) * (0.5 + 2.2 * u)`.
+2. **Let one number shut them,** a little earlier for one flower than for the next: `ripe = came * (1.0 - shut * (0.90 + 0.10 * chance))`.
+3. **Make the silk thin,** so that the low sun shines through it, with fine rays from the root to the edge.
+
+## Vetch
+
+A thin stem winds up a dry stalk of wheat. Its leaves carry 18 leaflets and end in a curl that looks for a hold, and on each of three spikes hang 16
+narrow violet blossoms, all to one side.
+
+1. **Build a blossom from three parts:** a sail that stands up, two wings laid together like hands, and the green cup that holds them.
+2. **Open the spike from below,** and keep its tip in bud.
+3. **Give it a stalk to climb.** Without one, the vine seems to stand in the air.
+
+## Oak
+
+A short trunk with roots that grip the ground, eleven boughs, and a wide round crown of lobed leaves with acorns under it.
+
+1. **Let a bough turn and then turn back.** Each step adds a little chance to its turn and keeps 72% of the turn before, which gives the crooked
+   growth of an oak.
+2. **Keep the lowest boughs off the ground:** below a third of the height, a bough climbs.
+3. **Give the leaf round lobes** by letting its width swell and shrink along the way, widest beyond the middle.
+4. **Hang the acorns in cups of scales** on a tenth of the twigs, and let them swing.
+
+**Files:** `kit/wheatwhales-plants.js` for the three flowers, and `kit/wheatwhales-oak.js`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -351,4 +396,6 @@ yellow later, and in the song's last part of the tree they come loose one after 
   to 11 seconds long, in which nobody dances.
 - [Dancer among the coloured windows](../dancer-among-the-coloured-windows.md): the columbines, the scabious, the ginkgo and the hibiscus have a part
   each, about 10 seconds long, in which nobody dances.
+- [Dancer under the whales](../dancer-under-the-whales.md): the cornflowers with the vetch, the oak and the golden poppies have a part each, 9 to 11
+  seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.
