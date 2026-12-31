@@ -24,6 +24,7 @@
   // events: show (a photo: the camera goes over the seam to it), sew (an item), tear (a `tear` item), shake (a `line` item), fill (a `heart` item).
   // Places are shares of the frame, read on the photo as it stands there. The first photo is on screen from the scene's start.
   const K = ThreadKit;
+  let isRightToLeft = null;                // of `right_to_left.mjs`, read before the first scene is built
   const MOVE_SECONDS = 0.95;               // the camera's way from one photo to the next
   const MOVE_LEAD_SECONDS = 0.4;           // it starts this long before the word of its `show`
   const SEW_PX_PER_SECOND = 420;           // slow enough to see each pull of the needle leave its stitch
@@ -98,7 +99,7 @@
   // A band of linen with a word or two stitched on it, wider than the frame; {canvas, middleX, middleY}.
   function buildBand(text, frameWidth) {
     const pen = document.createElement("canvas").getContext("2d");
-    const toFont = (size) => `italic 700 ${size}px Georgia, serif`;
+    const toFont = (size) => `${isRightToLeft(text) ? "" : "italic "}700 ${size}px ${K.LETTERS}`;   // Arabic letters have no italic
     const setRows = (size) => {
       pen.font = toFont(size);
       const rows = [""];
@@ -122,7 +123,7 @@
     if (isTooWide()) {
       throw new Error(`thread_cloth: "${text}" is too long for a band: at most ${BAND_PX.rows} rows fit on it. Make it shorter`);
     }
-    const font = toFont(letterPx), linePx = Math.round(letterPx * 1.08), edgePx = 46;
+    const font = toFont(letterPx), linePx = Math.round(letterPx * (isRightToLeft(text) ? 1.5 : 1.08)), edgePx = 46;
     const canvas = Object.assign(document.createElement("canvas"), {width: frameWidth + 200, height: rowList.length * linePx + 2 * edgePx + 90});
     const cloth = canvas.getContext("2d");
     const top = 40, clothHeight = canvas.height - 90;
@@ -164,6 +165,11 @@
     const textsBlock = document.getElementById("texts");
     const hasWriting = data.photos.some((photo) => (photo.items || []).some((item) => item.kind === "written"));
     const script = hasWriting ? await K.loadScript() : null;
+    ({isRightToLeft} = await import("../kit/right_to_left.mjs"));
+    const arabicText = data.photos.flatMap((photo) => photo.items || []).map((item) => item.text || "").filter(isRightToLeft).join(" ");
+    if (arabicText) {
+      await K.loadLetters(arabicText);
+    }
     const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
     const findStart = (action, id) => eventList.find((entry) => entry.event.action === action && entry.event.targets[0] === id)?.start;
 
@@ -245,20 +251,23 @@
       };
       if (spec.kind === "stitched") {
         const pen = document.createElement("canvas").getContext("2d");
-        pen.font = "700 100px Georgia, serif";
+        pen.font = `700 100px ${K.LETTERS}`;
         const widthAt100 = pen.measureText(needText()).width;
         const size = spec.width ? Math.min(STITCHED_PX.most, 100 * spec.width * width / widthAt100) : Math.min(STITCHED_PX.usual, 100 * (SAFE.right - SAFE.left) / widthAt100);
         if (size < STITCHED_PX.least) {
           throw new Error(`thread_cloth: "${spec.text}" would be stitched ${Math.round(size)} pixels high, too small for a phone: make it wider or shorter`);
         }
-        const font = `700 ${size}px Georgia, serif`;
+        const font = `700 ${size}px ${K.LETTERS}`;
         item.word = K.stitchWord(spec.text, font, colour, index + 3);
         item.left = middleX - item.word.width / 2;
         item.baseline = middleY + item.word.ascent / 2;
         item.box = {left: item.left, right: item.left + item.word.width, top: item.baseline - item.word.ascent, bottom: item.baseline + item.word.descent};
         addText(item, spec.text, font, item.left, item.baseline, size * 0.86, field);
       } else if (spec.kind === "written") {
-        const probe = findBox(K.writeText(script, needText(), 0, 0, 100).strokes);
+        if (isRightToLeft(needText())) {
+          throw new Error(`thread_cloth: the item "${spec.id}" is written, and the one-line script has no Arabic letters: make its \`kind\` "stitched"`);
+        }
+        const probe = findBox(K.writeText(script, spec.text, 0, 0, 100).strokes);
         const size = Math.min(WRITTEN_PX.most, 100 * (spec.width ?? 0.74) * width / (probe.right - probe.left));
         if (size < WRITTEN_PX.least) {
           throw new Error(`thread_cloth: "${spec.text}" would be written too small for a phone: make it wider or shorter`);
@@ -376,7 +385,7 @@
         item.shakeAt = item.kind === "line" ? findStart("shake", spec.id) ?? Infinity : null;
         item.isCord = item.shakeAt !== null && item.shakeAt !== Infinity;
         item.rows = item.word ? K.planRows([{x: item.left, y: item.baseline, width: item.word.width, ascent: item.word.ascent, colour: item.colour, row: 0,
-                                             from: item.from + Math.min(K.PULL_SECONDS, 0.4 * (item.to - item.from)), to: item.to}], photo.faceBoxList) : null;   // the needle comes up first
+                                             from: item.from + Math.min(K.PULL_SECONDS, 0.4 * (item.to - item.from)), to: item.to}], photo.faceBoxList, isRightToLeft(spec.text) ? width : 0) : null;  // the needle comes up first
         item.fillAt = item.kind === "heart" ? findStart("fill", spec.id) ?? Infinity : null;
         if (item.textList.length === 0) {
           const figure = Object.assign(document.createElement("div"), {className: "figure"});
@@ -442,7 +451,7 @@
         return;
       }
       if (item.word) {
-        K.drawStitched(pen, item.word, item.left, item.baseline, K.share(K.findRowFront(item.rows.rowList[0], time), item.left, item.left + item.word.width));
+        K.drawStitched(pen, item.word, item.left, item.baseline, K.findSewnShare(item.rows, 0, time, {x: item.left, width: item.word.width}), item.rows.mirrorWidth > 0);
         if (hasNeedle && time < item.to) {
           K.drawRowNeedle(pen, time, item.rows);
         }

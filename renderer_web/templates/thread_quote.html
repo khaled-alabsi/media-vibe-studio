@@ -29,9 +29,11 @@
   const FADE_PX = 150;                     // the photo runs out into linen over this height
   const WORDS_PX = {most: 86, least: 50};  // the words' size, as large as the linen allows
   const LINE_STEP = 1.25;                  // room for the line under a word
-  const CAPITAL_SHARE = 0.76;              // a capital's height, of the letters' size
+  const ARABIC_LINE_STEP = 1.65;           // room for the vowel marks over and under the letters
+  const CAPITAL_SHARE = 0.76;             // a capital's height, of the letters' size
   const LINEN = "#ece2cf";
   const UNDERLINE_DROP_PX = 17;
+  const ARABIC_DEPTH_SHARE = 0.2;          // how much lower the line under an Arabic word lies, of the letters' size
   const HELD_LINE_SECONDS = 1.7;           // the line that holds is sewn in this long
   const TEAR_AFTER_SECONDS = 0.45;        // the line under the torn word gives way this long after the word is said
   const toBareWord = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}'’-]/gu, "");
@@ -47,12 +49,17 @@
     const photo = await K.printPhoto({kit, data, src: data.src, aim: data.aim, lowestChinY: LOWEST_CHIN_Y, width, height});
     const chin = photo.faceBoxList[0] ? Math.max(...photo.faceBoxList.map((box) => box.bottom)) : NO_FACE_LINEN_TOP - 30;
 
-    // 1. The words in lines, as large as the linen under the chin allows.
+    // 1. The words in lines, as large as the linen under the chin allows. Arabic lines begin at the right, and are sewn from there.
     const textList = String(data.words).trim().split(/\s+/);
+    const {isRightToLeft, mirrorRow} = await import("../kit/right_to_left.mjs");
+    const isFromRight = isRightToLeft(data.words);
+    if (isFromRight) {
+      await K.loadLetters(data.words);
+    }
     const pen = document.createElement("canvas").getContext("2d");
     const highest = chin + LINE_UNDER_CHIN_PX;
     const setLines = (size) => {
-      pen.font = `700 ${size}px Georgia, serif`;
+      pen.font = `700 ${size}px ${K.LETTERS}`;
       const gap = pen.measureText(" ").width;
       const lineList = [[]];
       let x = 0;
@@ -68,7 +75,8 @@
 
       return lineList;
     };
-    const findTop = (size, lineCount) => WORDS_BOTTOM_PX - (lineCount - 1) * size * LINE_STEP - size * CAPITAL_SHARE;
+    const lineStep = isFromRight ? ARABIC_LINE_STEP : LINE_STEP;
+    const findTop = (size, lineCount) => WORDS_BOTTOM_PX - (lineCount - 1) * size * lineStep - size * CAPITAL_SHARE;
     let size = WORDS_PX.most;
     let lineList = setLines(size);
     while (size > WORDS_PX.least && findTop(size, lineList.length) < highest) {
@@ -76,11 +84,19 @@
       lineList = setLines(size);
     }
     if (findTop(size, lineList.length) < highest) {
-      const lineCount = Math.max(0, Math.floor((WORDS_BOTTOM_PX - size * CAPITAL_SHARE - highest) / (size * LINE_STEP)) + 1);
+      const lineCount = Math.max(0, Math.floor((WORDS_BOTTOM_PX - size * CAPITAL_SHARE - highest) / (size * lineStep)) + 1);
       throw new Error(`“The person's words” are too long for the linen under the face: they take ${lineList.length} lines and ${lineCount} fit there. `
         + "Cut the quotation to its strongest sentence, or choose a photo with the head higher up.");
     }
-    const face = `700 ${size}px Georgia, serif`;
+    if (isFromRight) {
+      // a line that is not full ends at the left, so its first word is moved to the right side of the linen
+      lineList.forEach((line) => {
+        mirrorRow(line);
+        const shift = width - SIDE_PX - line[0].x - line[0].width;
+        line.forEach((word) => { word.x += shift; });
+      });
+    }
+    const face = `700 ${size}px ${K.LETTERS}`;
     const tornIndex = data.torn_word ? textList.findIndex((text) => toBareWord(text) === toBareWord(data.torn_word)) : -1;
     const heldIndex = data.held_word ? textList.findLastIndex((text) => toBareWord(text) === toBareWord(data.held_word)) : -1;
     for (const [name, index] of [["torn_word", tornIndex], ["held_word", heldIndex]]) {
@@ -89,7 +105,7 @@
       }
     }
     const wordsBlock = document.getElementById("words");
-    const wordList = lineList.flatMap((line, row) => line.map((word) => ({...word, y: WORDS_BOTTOM_PX - (lineList.length - 1 - row) * size * LINE_STEP, row})))
+    const wordList = lineList.flatMap((line, row) => line.map((word) => ({...word, y: WORDS_BOTTOM_PX - (lineList.length - 1 - row) * size * lineStep, row})))
       .map((word, index) => {
         const colour = index === tornIndex || index === heldIndex ? K.RED : K.NAVY;
         const element = K.makeUnseenText({parent: wordsBlock, text: `${word.text} `, font: face, left: word.x, baseline: word.y, ascentPx: size * 0.86});
@@ -125,9 +141,13 @@
     const torn = tornIndex >= 0 ? wordList[tornIndex] : null;
     const held = heldIndex >= 0 ? wordList[heldIndex] : null;
     // the line that holds runs on out of the picture, to the story; under a word with other lines below it, it stays
-    const rows = K.planRows(wordList.map((word) => ({...word, ascent: size * CAPITAL_SHARE})), photo.faceBoxList);
-    const heldLine = held && [K.curve([[held.x - 12, held.y + UNDERLINE_DROP_PX], [held.x + held.width * 0.5, held.y + UNDERLINE_DROP_PX + 4], [held.x + held.width + 14, held.y + UNDERLINE_DROP_PX - 2],
-      ...(held.row === lineList.length - 1 && heldIndex === wordList.length - 1 ? [[K.mix(held.x + held.width, width, 0.5), held.y + 58], [width + 60, held.y - 40]] : [])])];
+    const rows = K.planRows(wordList.map((word) => ({...word, ascent: size * CAPITAL_SHARE})), photo.faceBoxList, isFromRight ? width : 0);
+    const toSide = ([x, y]) => [isFromRight ? width - x : x, y];     // the lines under the words are laid out from the left, and mirrored for Arabic
+    const heldX = held && (isFromRight ? width - held.x - held.width : held.x);
+    // an Arabic letter reaches lower than a Latin one, so its line lies lower too
+    const dropPx = UNDERLINE_DROP_PX + (isFromRight ? size * ARABIC_DEPTH_SHARE : 0);
+    const heldLine = held && [K.curve([[heldX - 12, held.y + dropPx], [heldX + held.width * 0.5, held.y + dropPx + 4], [heldX + held.width + 14, held.y + dropPx - 2],
+      ...(held.row === lineList.length - 1 && heldIndex === wordList.length - 1 ? [[K.mix(heldX + held.width, width, 0.5), held.y + 58], [width + 60, held.y - 40]] : [])].map(toSide))];
 
     // 4. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
     const drawMoment = (time) => {
@@ -137,12 +157,12 @@
       context.drawImage(photo.canvas, 0, 0);
       context.drawImage(linen, 0, 0);
       wordList.forEach((word) => {
-        const shown = K.share(K.findRowFront(rows.rowList[word.row], now), word.x, word.x + word.width);
-        K.drawStitched(context, word.stitched, word.x, word.y, shown);
+        const shown = K.findSewnShare(rows, word.row, now, word);
+        K.drawStitched(context, word.stitched, word.x, word.y, shown, isFromRight);
         word.element.style.visibility = shown >= 0.5 ? "visible" : "hidden";
       });
       if (torn && now > torn.to - 0.6) {
-        K.drawTearing(context, now, {x0: torn.x - 12, x1: torn.x + torn.width + 12, y: torn.y + UNDERLINE_DROP_PX, x: torn.x + torn.width * 0.56, from: torn.to - 0.6,
+        K.drawTearing(context, now, {x0: torn.x - 12, x1: torn.x + torn.width + 12, y: torn.y + dropPx, x: torn.x + torn.width * 0.56, from: torn.to - 0.6,
                                      tear: torn.to + TEAR_AFTER_SECONDS, width: 7, tremble: 3, fall: 5});
       }
       // a line under a word is sewn once the needle has nothing left to sew above it

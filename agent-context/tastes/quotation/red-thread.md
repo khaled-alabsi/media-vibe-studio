@@ -38,6 +38,8 @@ needle comes up through the cloth, dives into the next hole and pulls the thread
 - The thread means one thing in the whole video: whole and tied, somebody is helped or loved or something goes well; torn, something
   failed or was lost. It never does a thing the sentence does not say, and it never decorates.
 - Nothing is sewn over a face.
+- In an Arabic version both tools sew from right to left. The one-line script has no Arabic letters: change each `written` thing to
+  `stitched`.
 
 ## Scene plan
 

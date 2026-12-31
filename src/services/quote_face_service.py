@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import re
 import textwrap
+import unicodedata
 from pathlib import Path
 
 from PIL import Image
 
 from services import photo_face_service
+from services import subtitle_image_service
 
 UNDER_CHIN_TOOLS = ("transcript_quote", "set_take")   # the tools that place a card or a board under the chin of `face`
 CHIN_TOLERANCE_SHARE = 0.1               # a box may end this share of the face's height above the found chin: the found chin of a portrait whose card stood clear lay 0.054 too low
@@ -25,7 +27,7 @@ MAX_FILL_SCALE = 2.0                     # page_kit.js MAX_FILL_SCALE: the most 
 BOARD_TOOL = "set_take"                  # the tool whose clapperboard comes up under the chin
 SHORT_SAFE_BOTTOM_PX = 420               # set_take.html SAFE.bottom: a Short's safe frame ends this far above the frame's lower edge
 BOARD_BELOW_SAFE_PX = 30                 # set_take.html BORDER_BELOW_SAFE_PX
-LEAST_BOARD_ROOM_PX = 330                # set_take.html MIN_BOARD_ROOM_PX
+LEAST_BOARD_ROOM_PX = 330               # set_take.html MIN_BOARD_ROOM_PX
 BOARD_CHIN_GAP_PX = 24                   # set_take.html CHIN_GAP_PX
 HAIR_ROOM_SHARE = 0.6                    # photo_camera_kit.js HAIR_ROOM_SHARE
 FACE_SIDE_ROOM_SHARE = 0.3               # photo_camera_kit.js FACE_SIDE_ROOM_SHARE
@@ -60,7 +62,8 @@ LINEN_LOWEST_CHIN_PX = 830               # thread_quote.html LOWEST_CHIN_Y: the 
 LINEN_CHIN_GAP_PX = 120                  # thread_quote.html LINE_UNDER_CHIN_PX
 LINEN_LEAST_WORDS_PX = 50                # thread_quote.html WORDS_PX.least
 LINEN_LINE_STEP = 1.25                  # thread_quote.html LINE_STEP
-LINEN_CAPITAL_SHARE = 0.76               # thread_quote.html CAPITAL_SHARE
+LINEN_ARABIC_LINE_STEP = 1.65            # thread_quote.html ARABIC_LINE_STEP
+LINEN_CAPITAL_SHARE = 0.76              # thread_quote.html CAPITAL_SHARE
 LINEN_LETTER_WIDTH_PX = 27               # measured: a line of 22 letters of the 68 px words took 806 px, so a letter of the smallest words takes 27
 MEMORIAL_TOOL = "memorial_fade"         # the tool whose paper comes up over the photo's lower part, under the name
 MEMORIAL_FACE_MIDDLE_SHARE = 0.26        # memorial_fade.html FACE_MIDDLE_Y_SHARE: where the face's middle rests in the frame
@@ -218,7 +221,7 @@ def list_quotation_room_refusals(scene_list: list[dict],
         shown_height = height * fill_scale
         chin = (frame_height - shown_height) / 2 + (box["y"] + box["h"]) * shown_height
         room = card_bottom - chin - QUOTATION_CHIN_GAP_PX
-        line_count = len(textwrap.wrap(text=str(data.get("words") or ""), width=letters_per_line))
+        line_count = len(textwrap.wrap(text=_drop_letter_marks(str(data.get("words") or "")), width=letters_per_line))
         needed_room = QUOTATION_PADDING_HEIGHT_PX + line_count * QUOTATION_LEAST_WORDS_PX * QUOTATION_LINE_HEIGHT
         if needed_room > room:
             refusal_list.append(f"the scene {scene.get('id')!r}: the quotation needs {round(needed_room)} pixels of height under the chin "
@@ -228,6 +231,18 @@ def list_quotation_room_refusals(scene_list: list[dict],
     return refusal_list
 
 
+def _drop_letter_marks(words: str) -> str:
+    """Give me the words without the vowel marks over and under their letters, which take no width in a line."""
+
+    return "".join(letter for letter in words if not unicodedata.combining(letter))
+
+
+def count_linen_lines(words: str, frame_width: int) -> int:
+    """Give me how many lines the words take when they are stitched at their smallest size."""
+
+    return len(textwrap.wrap(text=_drop_letter_marks(words), width=(frame_width - 2 * LINEN_SIDE_PX) // LINEN_LETTER_WIDTH_PX))
+
+
 def list_linen_room_refusals(scene_list: list[dict],
                              media_dir: Path,
                              frame_width: int,
@@ -235,7 +250,6 @@ def list_linen_room_refusals(scene_list: list[dict],
     """Give me every `thread_quote` scene whose words are too long for the linen under the chin the program finds on its photo, one
     sentence each. A photo on which it finds no face is left to the page."""
 
-    letters_per_line = (frame_width - 2 * LINEN_SIDE_PX) // LINEN_LETTER_WIDTH_PX
     refusal_list = []
     for scene in scene_list:
         data = scene.get("data") or {}
@@ -259,8 +273,10 @@ def list_linen_room_refusals(scene_list: list[dict],
         shown_height = height * max(fill_scale, min(needed_scale, MAX_FILL_SCALE, head_scale))
         photo_top = min((frame_height - shown_height) / 2, max(frame_height - shown_height, LINEN_LOWEST_CHIN_PX - chin_share * shown_height))
         room = LINEN_WORDS_BOTTOM_PX - LINEN_CHIN_GAP_PX - photo_top - chin_share * shown_height
-        line_count = len(textwrap.wrap(text=str(data.get("words") or ""), width=letters_per_line))
-        needed_room = ((line_count - 1) * LINEN_LINE_STEP + LINEN_CAPITAL_SHARE) * LINEN_LEAST_WORDS_PX
+        words = str(data.get("words") or "")
+        line_count = count_linen_lines(words=words, frame_width=frame_width)
+        line_step = LINEN_ARABIC_LINE_STEP if subtitle_image_service.ARABIC_LETTER_PATTERN.search(words) else LINEN_LINE_STEP
+        needed_room = ((line_count - 1) * line_step +LINEN_CAPITAL_SHARE) * LINEN_LEAST_WORDS_PX
         if needed_room > room:
             refusal_list.append(f"the scene {scene.get('id')!r}: the stitched quotation needs {round(needed_room)} pixels of linen under the "
                                 f"chin on {name!r} and has {max(round(room), 0)}: choose a photo with the head higher up or a wider cut of "
