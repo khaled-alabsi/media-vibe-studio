@@ -111,8 +111,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    Write there only what her body does, with no comparison ("as if she draws a plant out of the ground"), and only in matt clothes. In clothes of
    shining cloth give such a dance a guide clip too: without one, the video model lays glowing lines or smoke round her in take after take, and
    other words do not stop it.
-3. Film them, and check them, as `agent-context/styles/dancing-music.md`, "Dances", says. Film a turn in a wide skirt, or one with open arms, in a
-   clip of 832 x 1024 from a start picture as wide: in 576 x 1024 the clip's edge cuts skirt and hands, and one sees a straight edge in the world.
+3. Film them, and check them, as `agent-context/styles/dancing-music.md`, "Dances", says. A dance with no guide is filmed by
+   itself with more wall beside her and over her head. Choose a guide in which hands and skirt stay well inside the clip: where its edge cuts them,
+   one sees a straight edge in the world.
 4. Look at both sleeves in every frame of a turn: the video model can lose the far one. Leave out frames in which one looks under the dress, with
    `keep` in the list, before the clip is packed.
 

@@ -145,13 +145,15 @@ def test_a_long_film_may_be_silent_for_longer_than_a_short_one():
 
 
 def _film_with_a_pc_that_says(words: str,
-                              picture: str = "run") -> tuple[str, int]:
+                              picture: str = "run",
+                              **more: object) -> tuple[str, int]:
     """Give me what make_moving_scenes.sh printed with a stand-in for the PC that says these words, and how often it asked for the clip."""
 
     with tempfile.TemporaryDirectory() as folder_name:
         folder = Path(folder_name)
         Image.new(mode="RGB", size=(288, 512), color=(190, 195, 200)).save(folder / "run.png")
-        (folder / "film.json").write_text(json.dumps({"ref_dir": folder_name, "scenes": [{**SCENE, "picture": picture}]}), encoding="utf-8")
+        (folder / "film.json").write_text(json.dumps({"ref_dir": folder_name, "scenes": [{**SCENE, "picture": picture, **more}]}), encoding="utf-8")
+        (folder / "punches.mp4").write_bytes(b"clip")
         ssh_text = f'#!/bin/bash\ncase "$*" in *make_moving_scenes_pc.py*) echo "{words}" ;; esac\n'
         scp_text = f'#!/bin/bash\ncase "$*" in *h3-run.mp4*) echo asked >> "{folder}/asked.txt"; exit 1 ;; esac\n'
         for name, text in {"ssh": ssh_text, "scp": scp_text}.items():
@@ -180,6 +182,17 @@ def test_a_wider_start_picture_is_made_when_it_is_not_there():
         harness.check(f"{picture} is made before the filming", f"{picture}.png {size}" in said, said)
     said, _ = _film_with_a_pc_that_says(words="FAILED h3-run in 1300 s")
     harness.check("a picture as it is stays as it is", "WIDER" not in said, said)
+
+
+def test_a_raised_hand_of_a_dancer_with_no_guide_stays_in_the_clip_defect():
+    # Defect: a dancer who reached for a fruit lost her hand at the clip's upper edge, and a turn lost its skirt at both sides.
+    # Fix: a dance with no guide is filmed from a picture with more wall over and beside her, whatever narrow size its entry gives.
+    narrow = {"size": "576x1024", "cut_out": True}
+    said, _ = _film_with_a_pc_that_says(words="FAILED h3-run in 1300 s", **narrow)
+    harness.check("the picture with room is made", "run-wide-high.png" in said, said)
+    for name, more in (("a guided dance", {**narrow, "guide": "punches"}), ("a scene that is not cut out", {"size": "576x1024"}), ("a near dance", {**narrow, "size": "768x768"})):
+        said, _ = _film_with_a_pc_that_says(words="FAILED h3-run in 1300 s", **more)
+        harness.check(f"{name} keeps its picture", "WIDER" not in said and "did not make" in said, said)
 
 
 def test_a_made_clip_that_does_not_come_back_is_asked_for_again():
