@@ -132,6 +132,15 @@ def test_a_title_with_search_words_is_the_same_song():
     harness.check("a song the channel's own list names", "watch?v=first" in _read_refusal_from_list(title=word_title))
 
 
+def test_a_title_with_no_artist_is_refused_the_second_time_defect():
+    # Defect: a sleep video is called by what one hears, with no artist behind it, and the check found no song in such a title.
+    # Fix: the whole title is compared then.
+    sleep_title = "Rain on the Roof: 5 Hours of Soft Rain for Baby Sleep"
+    sleep_video = _build_video(title=sleep_title)
+    harness.check("the same sleep video again", _is_refused(video=sleep_video, title=sleep_title))
+    harness.check("another sleep video", not _is_refused(video=sleep_video, title="Warm White Noise: 5 Hours of Even Noise for Baby Sleep"))
+
+
 def test_the_channels_own_list_decides_when_youtubes_reading_allowance_is_used_up_defect():
     # Defect: YouTube still took uploads, and every song was stopped, since the check could not read the channel's videos.
     # Fix: the channel's own list, which holds every video with its link, is read then.

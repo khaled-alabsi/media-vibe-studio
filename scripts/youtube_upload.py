@@ -38,6 +38,7 @@ An 8K video is refused when its title or its tags do not say 8K ("Endless Door -
 A sport film, a song's video of generated pictures that look like photos, goes up with YouTube's label for AI-generated content on
   every channel: it is known by the picture's name in its file name ("<song>-nightsprint-tall-mvs.mp4").
   `youtube_upload.py is-sport-film <file name>` says yes or no, for the script that posts on TikTok.
+A video made for children is declared as one with YT_MADE_FOR_KIDS="yes".
 An upload or an update is refused when its credits hold a name of agent-context/youtube/never-credited.json.
 A list of chapters is refused when YouTube would not show it: not from 0:00 on, a chapter under 10 seconds, fewer than three.
 An upload or an update is refused when its title or description holds "#Shorts" or its tags hold "Shorts". The owner:
@@ -98,6 +99,7 @@ VIDEO_STYLE = os.environ.get("YT_STYLE", "")                        # the video'
 VIDEO_LOCATION = os.environ.get("YT_LOCATION", "")                  # the place the video is tagged with; empty means one of the channel's `video_locations`, picked at random
 VIDEO_END_LOGO = os.environ.get("YT_END_LOGO", "")                 # "yes" once the channel's end logo was added to the video
 IS_ASKED_FOR = os.environ.get("YT_ASKED_FOR", "") == "yes"          # the owner asked for this very video on a channel that does not take its style by itself
+IS_MADE_FOR_KIDS = os.environ.get("YT_MADE_FOR_KIDS", "") == "yes"  # the video is made for children, which YouTube asks every uploader to say
 SPORT_FILM_FOLDER = Path(__file__).resolve().parent.parent / "internal/works/song-visualizer"  # its folders sport-style and sport-giant hold the picture lists of the sport films
 
 
@@ -594,10 +596,15 @@ def require_song_new_on_channel(youtube: Resource,
     YouTube still takes uploads once its daily allowance for reading is used up: the channel's own list is read then."""
 
     # 1. "Dead or Free - PJ ABSI (8K)" is the same song as "Dead or Free - PJ ABSI", "Dead or Free by PJ ABSI: marbles race"
-    #    and "Dead or Free - PJ ABSI | Working Music", whose search words stand behind the line
+    #    and "Dead or Free - PJ ABSI | Working Music", whose search words stand behind the line.
+    #    A title with no artist ("Rain on the Roof: 5 Hours of Soft Rain for Baby Sleep") is compared whole
     plain_title = title.lower().removesuffix(" (8k)").partition(" | ")[0]
-    song_name, _, artist_name = plain_title.rpartition(" - ")
-    same_title_tuple = (f"{song_name} - {artist_name}", f"{song_name} by {artist_name}")
+    song_name, dash, artist_name = plain_title.rpartition(" - ")
+    if dash:
+        same_title_tuple = (f"{song_name} - {artist_name}", f"{song_name} by {artist_name}")
+    else:
+        song_name = plain_title
+        same_title_tuple = (plain_title,)
     try:
         upload_list = _list_uploads(youtube=youtube)
     except HttpError as error:
@@ -662,12 +669,16 @@ def is_sport_film(video_name: str,
 
 def build_upload_status(privacy: str,
                         publish_at: str,
-                        has_ai_label: bool) -> dict:
-    """Give me the status a video goes up with: its privacy or its publish time, and the label for AI-generated content."""
+                        has_ai_label: bool,
+                        is_made_for_kids: bool = False) -> dict:
+    """Give me the status a video goes up with: its privacy or its publish time, the label for AI-generated content, and
+    that it is made for children."""
 
     status = {"privacyStatus": "private", "publishAt": publish_at} if publish_at else {"privacyStatus": privacy}
     if has_ai_label:
         status["containsSyntheticMedia"] = True
+    if is_made_for_kids:
+        status["selfDeclaredMadeForKids"] = True
 
     return status
 
@@ -742,9 +753,12 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
     has_ai_label = is_sport_film(video_name=video.name)
     status = build_upload_status(privacy=privacy,
                                  publish_at=publish_at,
-                                 has_ai_label=has_ai_label)
+                                 has_ai_label=has_ai_label,
+                                 is_made_for_kids=IS_MADE_FOR_KIDS)
     if has_ai_label:
         print("the label for AI-generated content: on")
+    if IS_MADE_FOR_KIDS:
+        print("made for kids: yes")
     location = choose_video_location(channel=CHANNEL or FIRST_CHANNEL_NAME, requested=VIDEO_LOCATION)
     parts, body = build_upload_body(title=title, description=description, tag_list=TAGS, status=status, location=location)
     if location:

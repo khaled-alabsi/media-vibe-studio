@@ -66,6 +66,14 @@ def test_youtube_gets_the_label_in_the_videos_status():
     harness.check("moving the video to another day keeps the label", moved["containsSyntheticMedia"] is True, str(moved))
 
 
+def test_a_video_for_children_is_declared_as_one():
+    upload = _load_upload_script()
+
+    status = upload.build_upload_status(privacy="public", publish_at="", has_ai_label=False, is_made_for_kids=True)
+
+    harness.check("YouTube is told that it is made for kids", status == {"privacyStatus": "public", "selfDeclaredMadeForKids": True}, str(status))
+
+
 def test_the_tiktok_script_switches_the_label_on_for_a_sport_film():
     script = (REPOSITORY / "scripts/song-videos/post_song_on_tiktok.sh").read_text(encoding="utf-8")
 

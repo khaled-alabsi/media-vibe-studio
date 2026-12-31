@@ -36,6 +36,8 @@ cd "$HOME/projects/media-vibe-studio" || exit 1
 title="$(bash "$folder/build_song_video_title.sh" "$song" "$song_title")" || stop "$title"
 search_tags="$(.venv/bin/python internal/works/song-library/style_search_words.py tags "$song_title")" || stop "the search words of $song_title were not read"
 YT_TAGS="$YT_TAGS$search_tags"
+YT_MADE_FOR_KIDS="$(.venv/bin/python internal/works/song-library/style_search_words.py kids "$song_title")" || stop "it is not clear whether $song_title is made for children"
+export YT_MADE_FOR_KIDS
 for file in "$texts/$name.txt" "$texts/$name-thumbnail.jpg"; do [ -s "$file" ] || stop "$file is missing"; done
 grep -qF "\"$song_title\":" internal/works/song-library/song-types.json || stop "$song_title has no music type: add its line to internal/works/song-library/song-types.json"
 accepted="$visualizer/accepted-songs-8k.txt"
