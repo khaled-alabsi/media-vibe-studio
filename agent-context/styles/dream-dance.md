@@ -100,12 +100,14 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 1. Cut her out of every clip, so that the world shows through between arm and body.
 2. Play each clip once, or once forward and once back, at 0.5 to 0.8 of its own speed. The cloth floats, and one clip fills a longer part of
-   the song. Draw frames in between for it (`scripts/song-videos/add_between_frames.sh`).
+   the song. Draw frames in between for it (`scripts/song-videos/add_between_frames.sh`), and draw them a second time for a move under 0.6 of its
+   speed: a fast hand shows double there.
 3. Lay the strongest point of each move on a slow beat. A move lasts 8 to 20 slow beats, and comes in at most three parts of the song.
 4. Begin and end a move played forward and back at frames that show her face.
 5. Place her on the mirroring ground, with her picture in it, and let the light of the world lie on the edge of her body.
 6. Show a dance filmed down to the hips only in a shot whose lower edge cuts her above the clip's own end (`findNearView` and `NEAR_BODY` in
-   `kit/dream-stage.js`), never in a wide view, from above, or with a mirror image: half a body would stand in the world.
+   `kit/dream-stage.js`), never in a wide view, from above, or with a mirror image: half a body would stand in the world. Take the seconds in which her face is free
+   and her hands stay inside the clip.
 
 **Go on when** nobody sees where a move begins again, and her feet stand on the ground in every view.
 
