@@ -46,6 +46,10 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Passion flower](#passion-flower) | ten petals under 150 banded threads, with three dark hands that turn | Grass in the Clocks |
 | [Bindweed](#bindweed) | a striped funnel that turns open like a screw, on a climbing vine | Grass in the Clocks |
 | [Apple tree](#apple-tree) | a crooked trunk that grows through a wheel, with blossoms pink outside and white inside | Grass in the Clocks |
+| [Hydrangea](#hydrangea) | a ball of 90 flowers with four round petals, from green to blue or rose | Slow Train Across the Water |
+| [Sweet pea](#sweet-pea) | a climbing vine whose flowers have a wavy sail, two pale wings and a keel | Slow Train Across the Water |
+| [Sea lavender](#sea-lavender) | flat sprays of forked twigs with 336 tiny paper cups | Slow Train Across the Water |
+| [Mangrove](#mangrove) | a tree that stands in the sea on slanting, forked roots, with long hanging seedlings | Slow Train Across the Water |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -472,6 +476,45 @@ It comes up behind a brass wheel, goes through between two spokes and spreads be
 
 **Files:** `kit/clockmeadow-plants.js` for the three flowers and the vine, and `kit/clockmeadow-tree.js`
 
+## Hydrangea
+
+Five stiff stalks with broad sawed leaves, each with a round head as large as a football. The heads begin green and take their colour from the edge
+upward.
+
+1. **Set 90 flowers in a spiral on a ball** that is a little flat on top and leaves its lowest fifth bare.
+2. **Give each flower four round petals** and turn it by a chance of its own, so that the petals of neighbours lie into each other.
+3. **Let the colour run through the whole garden:** one roof is blue, the next violet, the next rose, with a little chance in each plant.
+4. **Draw the far ones with 64 flowers and fewer corners,** but never with fewer than twelve corners round a flower, or it turns into a thin ring.
+
+## Sweet pea
+
+Three twining stems climb a post, with leaves in pairs and curls that hold on. Two or three flowers sit on each stalk.
+
+1. **Shape the sail wide and not high:** narrow at its foot, broad in its upper half, with a notch in the middle and a wavy edge.
+2. **Stand it upright and let only its top lean back.** A sail that closes over the flower makes a tulip of it.
+3. **Put two wings before it, almost white,** and a small pale keel between them. The two tones make the flower.
+4. **Shut, fold the sail forward over the wings.** It then opens like a shell.
+
+## Sea lavender
+
+A rosette of spoon-shaped leaves lies on the sand. Three stalks fork into flat sprays, and from far away the plant is a violet mist.
+
+1. **Let seven twigs leave each stalk to both sides,** the lowest ones longest, each bent up at its end.
+2. **Set 16 cups on the upper side of each twig in two rows,** pale at the heart and violet at the rim.
+3. **Keep the cups small and many.** The mist comes from the air between them.
+
+## Mangrove
+
+The tree stands above the water on its roots, and it is the only tree here whose foot is the most beautiful part.
+
+1. **Let 17 roots leave the trunk at different heights,** the higher ones reaching farther. Each gets its own slant, thickness and turn.
+2. **Let most of them fork once or twice,** each time to another side.
+3. **Paint the lower part of the roots dark and wet,** with green growth and small pale shells where the tide reaches.
+4. **Give the leaves a strong shine** and set them in rosettes of nine at the ends of the twigs.
+5. **Hang a long green seedling from every third rosette.** Their mirror images reach up to meet them.
+
+**Files:** `kit/seawagon-plants.js`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -522,4 +565,6 @@ It comes up behind a brass wheel, goes through between two spokes and spreads be
   7 to 12 seconds long, in which nobody dances.
 - [Dancer on the glass dial](../dancer-on-the-glass-dial.md): the dandelions, the passion flowers, the bindweed and the apple tree have a part each,
   7 to 11 seconds long, in which nobody dances.
+- [Dancers beside a train across the water](../dancers-beside-a-train-across-the-water.md): the hydrangeas, the sweet peas, the mangroves and the sea
+  lavender have a part each, 9 to 11 seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.
