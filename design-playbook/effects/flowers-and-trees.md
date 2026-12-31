@@ -188,13 +188,17 @@ vec3 way = vec3(cos(round_) * flat_, high, sin(round_) * flat_);      // evenly 
 
 ## Tree of light
 
-A seedling becomes a tree beside the dancer, with light running up in the grooves of its trunk.
+A seedling becomes a tree beside the dancer, with a faint light running up in the furrows of its bark.
 
 1. **Let every bough leave the trunk in a curve.** It leans out over its first part, climbs, and sinks a little at its end. A straight bough set at
    an angle looks like a rod.
 2. **Wind the trunk out of strands,** with 44 steps along it and 32 sides round it, so that no flat side shows when it stands near. It carries 10
    boughs, each with 8 branches and 6 twigs on each branch.
 3. **Begin each shoot as a fine point that thickens as it grows,** and keep the leaves small, darker in one clump and lighter in the next.
+4. **Write beside each point how far round and how far along its branch it lies,** and draw the bark from these two numbers: plates with dark
+   furrows between them that run along the wood, fork and close, finer cracks inside a plate, and moss on what looks up. Let the noise repeat
+   after a whole number of furrows, so that no seam runs down the branch.
+5. **Let the roots leave the trunk downwards, wander and dive into the water,** each thinner towards its end.
 
 **File:** `kit/mosslight-plants.js`, the function `buildShadowTree`
 
@@ -672,6 +676,9 @@ A shoot winds round a post, and on short stalks sit flowers as full as a cabbage
 - **A field looks like a pattern:** leave open water or ground between patches, and let a third of the pads carry no flower.
 - **Drops on a pad show up in the mirror image as bubbles:** draw none there.
 - **The bark has patches with hard edges:** count its ridges once for each bough, and not anew from its thickness at every point.
+- **The bark shines like poured metal, with dotted seams:** its pattern follows the direction of the surface, which hardly changes on a flat side.
+  Let it follow the place on the branch.
+- **A cut stem hangs in the mirror image:** the plant stands on a bank above the water. Let its mirrored stem run on to the waterline.
 - **A flower on a long stalk looks like a palm tree:** let its arms stand up like a goblet, with only the tips rolled outward.
 - **A stem or a pad stands before the dancer's face:** keep the camera's way free of plants, and look at the picture every second there.
 - **White blossoms burn out:** give them two thirds of their brightness, and make them darker where they sit on the cluster. In a morning scene
