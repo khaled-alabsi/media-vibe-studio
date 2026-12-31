@@ -18,12 +18,16 @@
           color: var(--accent, #e11d2a); pointer-events: none; }
   #words { display: block; font: italic 600 64px/1.2 Georgia, "Times New Roman", serif; color: #1d2024; overflow-wrap: break-word; }
   #words .word { transition: none; }
+  /* Arabic words: they start at the right, under a mark at the right, upright, in the Arabic font of page_kit.css (its family is Inter), whose
+     letters reach further over and under the line than Georgia's */
+  #card.right-to-left #mark { left: auto; right: 18px; }
+  #card.right-to-left #words { font: normal 700 64px/1.5 Inter, serif; }
 </style>
 </head>
 <body>
 <div id="stage"><div id="room">
   <canvas id="photoCanvas"></canvas>
-  <div id="card"><span id="mark">&ldquo;</span><span id="words"></span></div>
+  <div id="card"><span id="mark">&ldquo;</span><span id="words" dir="auto"></span></div>
 </div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
@@ -113,6 +117,12 @@
 
       return word;
     });
+    // the browser finds the direction in the words themselves (`dir="auto"`), and the card's mark and letters follow it
+    if (getComputedStyle(wordsBlock).direction === "rtl") {
+      card.classList.add("right-to-left");
+      document.getElementById("mark").textContent = "”";
+      await document.fonts.load("700 64px Inter", String(data.words));
+    }
     await document.fonts.ready;
     let size = WORDS_PX.most;
     wordsBlock.style.fontSize = `${size}px`;
