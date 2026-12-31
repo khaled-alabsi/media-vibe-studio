@@ -84,6 +84,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Dancers beside a train across the water](dancers-beside-a-train-across-the-water.md) | A man and a woman dance ankle deep in a calm sea before a train of open wagons with gardens on their roofs, whose rails lie under the water, until it climbs into the morning sky | Slow Train Across the Water, in work |
 | [Dancer in the giant's hand](dancer-in-the-giants-hand.md) | She dances in marigold yellow on a round mountain lake before a ridge that breathes, until one sees from above that the lake lies in a giant's open hand, and he rolls over and lets the sun come out | The Mountain Turns in Its Sleep, in work |
 | [Dancers and the caravan of stars](dancers-and-the-caravan-of-stars.md) | A man in a white desert shirt and a woman in magenta dance on the pool of an oasis, while a caravan with 64 bells turns into stars and walks off a dune into the sky | Caravan of Stars, in work |
+| [Dancer on the old carousel](dancer-on-the-old-carousel.md) | She dances in apricot on the wet floor of a forgotten carousel by the sea, while its roof opens like a rose and its horses walk up the night | Old Carousel, Slow Stars, in work |
 | [Dancer in the garden of embers](dancer-in-the-garden-of-embers.md) | She dances slowly on a dark pond, in a night garden whose flowers of clear fire open round her, and filmed close views show the same garden from very near | Slow Fire Garden, a draft of 60 seconds |
 
 #### 3D world

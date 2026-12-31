@@ -58,6 +58,10 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Desert rose](#desert-rose) | a grey swollen foot with short boughs and flowers of five petals, white with a rose edge | Caravan of Stars |
 | [Aloe](#aloe) | a wheel of toothed leaves and a torch of 190 hanging tubes, yellow below and red above | Caravan of Stars |
 | [Date palm](#date-palm) | a scaled trunk with 34 feathered leaves and four hanging bunches of fruit | Caravan of Stars |
+| [Climbing rose](#climbing-rose) | a roll of 34 petals that comes loose from outside and turns as it opens, on a winding shoot | Old Carousel, Slow Stars |
+| [Hollyhock](#hollyhock) | a straight stem with 20 saucers of five crumpled petals, open below and in bud above | Old Carousel, Slow Stars |
+| [Ivy](#ivy) | strands that climb or hang, with leaves of five points and balls of 46 tiny green flowers | Old Carousel, Slow Stars |
+| [Horse chestnut](#horse-chestnut) | a broad tree with leaves like hands and candles of 64 white flowers | Old Carousel, Slow Stars |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -595,6 +599,38 @@ Thick leaves with red teeth stand in a wheel, and a stem rises out of their midd
 
 **File of all four:** `kit/starcaravan-plants.js`
 
+## Climbing rose
+
+A shoot winds round a post, and on short stalks sit flowers as full as a cabbage.
+
+1. **Give each petal a rank from the middle outward** and set the next one 137.5 degrees further round.
+2. **Roll the shut petals round the bud like a scroll.** Each lets go when its turn comes, the outer ones first.
+3. **Turn the inner petals round the axis while the flower opens.** This is what makes the bud unwind in a spiral.
+4. **Roll the outer edge back** and make the petal darker at its root, so that the layers are seen.
+
+## Hollyhock
+
+1. **Set 20 flowers round one straight stem in a spiral,** each smaller than the one below it.
+2. **Let them open from below.** The highest stay green buds.
+3. **Crumple the petals at the edge with two waves of different length,** a wide one and a narrow one.
+4. **Paint a dark eye and fine veins** that run from it to the edge, and set a pale column into the middle.
+
+## Ivy
+
+1. **Draw the leaf from its middle:** its reach grows and shrinks five times in one round, with a notch where the stalk begins.
+2. **Let the tip hang down and the face look outward,** and paint pale veins into the five points.
+3. **Make young leaves lighter and smaller** than the old ones at the foot of the strand.
+4. **Use one plant for both ways:** a number in it says whether the strand climbs a post or hangs from the edge of a roof.
+
+## Horse chestnut
+
+1. **Let the boughs sink first and rise again at their ends.**
+2. **Build the leaf from seven long leaflets** that spread from one point, widest near their tips.
+3. **Set the candles only on the ends of the twigs,** upright, 64 flowers on a cone, the lowest open first.
+4. **Give each flower a yellow or a pink spot** and long bent threads.
+
+**File of all four:** `kit/ivyhorses-plants.js`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -651,4 +687,6 @@ Thick leaves with red teeth stand in a wheel, and a stem rises out of their midd
   to 11 seconds long, in which nobody dances.
 - [Dancers and the caravan of stars](../dancers-and-the-caravan-of-stars.md): the date palms, the desert roses, the aloes and the queens of the night
   have a part each, 5 to 11 seconds long, in which nobody dances.
+- [Dancer on the old carousel](../dancer-on-the-old-carousel.md): the ivy, the hollyhocks, the climbing roses and the horse chestnut have a part each, 9
+  to 12 seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.
