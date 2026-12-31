@@ -2,7 +2,8 @@
 
 The translations stand in a table (.tsv) whose first row names its columns: `english`, then one column for each language. A row holds the
 English text as the subtitle file has it, its line breaks (\\N) included and without its {tags}, and its translation. A text with a
-number that runs ("18.4 m ABOVE") needs one row with # for each number ("# m ABOVE"). Shapes and tags stay as they are.
+number that runs ("18.4 m ABOVE") needs one row with # for each number ("# m ABOVE"). A column `<language>_voice` may hold the form a voice
+speaks (Arabic with its vowel marks); the picture never shows it. Shapes and tags stay as they are.
 
 Run from the program folder:
   .venv/bin/python scripts/video-text/translate_drawn_text.py <english.ass> <table.tsv> <language column> <out.ass> <sentences.json>
@@ -48,6 +49,15 @@ def load_translations(table: Path, language: str) -> dict[str, str]:
         translation_dict[row["english"]] = row[language]
 
     return translation_dict
+
+
+def load_voice_texts(table: Path, language: str) -> dict[str, str]:
+    """Give me each English text whose spoken form the table writes in a column of its own (`arabic_voice`, with its vowel marks)."""
+
+    with table.open(encoding="utf-8", newline="") as lines:
+        row_list = list(csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE))
+
+    return {row["english"]: row[f"{language}_voice"] for row in row_list if row.get(f"{language}_voice")}
 
 
 def write_number(number: str, language: str) -> str:
@@ -140,6 +150,7 @@ def translate_subtitles(english_file: Path,
     """Give me the subtitle file in the language, and the sentences to speak."""
 
     translation_dict = load_translations(table=table, language=language)
+    voice_text_dict = load_voice_texts(table=table, language=language)
     style_size_dict = {}
     line_list = []
     spoken_list = []
@@ -173,7 +184,8 @@ def translate_subtitles(english_file: Path,
                                                       style_size=style_size_dict[style])
         line_list.append(",".join(field_list))
         if style in voice_style_list:
-            spoken_list.append({"start": read_seconds(start), "end": read_seconds(end), "english": english, "text": translated})
+            spoken = voice_text_dict.get(english) or translated
+            spoken_list.append({"start": read_seconds(start), "end": read_seconds(end), "english": english, "text": spoken})
 
     if missing_list:
         raise SystemExit(f"{table} has no row for:\n" + "\n".join(missing_list))

@@ -60,18 +60,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path, nargs="+")
     parser.add_argument("--voice", default="female_1")
+    parser.add_argument("--split-only", action="store_true", help="speak nothing, so the voice model is not needed")
     arguments = parser.parse_args()
 
     split_model = get_model(name=CHECKPOINT_NAME, repo=Path(torch.hub.get_dir()).parent / "checkpoints")
     split_model.eval()
-    speaker = TurkishTTS.from_pretrained(device="cpu")
+    speaker = None if arguments.split_only else TurkishTTS.from_pretrained(device="cpu")
     for folder in arguments.folder:
         started = time.time()
         if not (folder / "rest.wav").exists():
             split_sound(model=split_model, folder=folder)
         split_seconds = time.time() - started
         sentence_count = 0
-        if (folder / "turkish.json").exists():
+        if speaker and (folder / "turkish.json").exists():
             sentence_count = speak_sentences(speaker=speaker, folder=folder, voice=arguments.voice)
         print(f"{folder.name}: split in {split_seconds:.0f} s, {sentence_count} sentences, {time.time() - started:.0f} s in all", flush=True)
 
