@@ -3,7 +3,7 @@
 Usage: .venv/bin/python scripts/song-videos/find_dance_hands.py <folder> <clip id> [<clip id> ...] [--into <kit file>]
 It reads the masks cut_out_dancer.sh made in <folder>/<id>-masks, and prints one line for each clip, ready for a scene's HAND_DICT:
   "<id>": [[left x, left y, right x, right y], ...],
-one entry for every third frame, eight a second. A hand is the outermost point of the upper body on its side, or the highest one when both arms are up.
+eight entries a second, whatever the clip's own frames a second are. A hand is the outermost point of the upper body on its side, or the highest one when both arms are up.
 All four numbers are shares of the picture, x from its left edge and y from its lower edge.
 """
 
@@ -16,14 +16,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-FRAME_STEP = 3           # of the clip's 24 frames a second, so eight points a second
+POINTS_PER_SECOND = 8    # what the scene reads; a clip shows 24 frames a second, or 48 after add_between_frames.sh
 UPPER_BODY = 0.45      # share of the dancer's height, from the top: below it a wide skirt reaches farther out than a hand
 SHOULDER_PLACE = 0.2     # share of the dancer's height, from the top
 UP_WEIGHT, DOWN_WEIGHT = 0.8, 0.3 # how much a way up or down counts beside a way out to the side
 HAND_ROWS = 0.02        # share of the picture over which the outermost points are averaged
 MASK_LIMIT = 127         # a pixel above it belongs to the dancer
 KIT_HEAD = """// Written by media-vibe-studio's scripts/song-videos/find_dance_hands.py: where the dancer's hands are in each filmed dance, for sparks that trail behind them.
-// For every third frame of a clip (eight a second) the outermost point of the outline on the left and on the right, [left x, left y, right x, right y],
+// Eight times a second of a clip the outermost point of the outline on the left and on the right, [left x, left y, right x, right y],
 // in shares of the clip's frame, x from its left edge and y from its lower edge
 export const HAND_DICT = {"""
 
@@ -53,10 +53,21 @@ def find_hands(mask: np.ndarray) -> list[float] | None:
     return [round(share, 3) for share in hand_list]
 
 
-def follow_hands(folder: Path, clip_id: str) -> list[list[float]]:
-    """Give me both hands in every third frame of a clip; a frame without a dancer keeps the hands of the one before."""
+def read_fps(clip_path: Path) -> float:
+    """Give me how many frames the clip shows a second."""
 
-    mask_path_list = sorted((folder / f"{clip_id}-masks").glob("*.png"))[::FRAME_STEP]
+    fps = cv2.VideoCapture(str(clip_path)).get(cv2.CAP_PROP_FPS)
+    if not fps:
+        raise SystemExit(f"STOPPED: {clip_path} is no clip")
+
+    return fps
+
+
+def follow_hands(folder: Path, clip_id: str) -> list[list[float]]:
+    """Give me both hands eight times a second of a clip; a frame without a dancer keeps the hands of the one before."""
+
+    frame_step = round(read_fps(clip_path=folder / f"{clip_id}.mp4") / POINTS_PER_SECOND)
+    mask_path_list = sorted((folder / f"{clip_id}-masks").glob("*.png"))[::frame_step]
     if not mask_path_list:
         raise SystemExit(f"STOPPED: no masks for {clip_id} in {folder}; cut_out_dancer.sh makes them")
     track_list: list[list[float]] = []
