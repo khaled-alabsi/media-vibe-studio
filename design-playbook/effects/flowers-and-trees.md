@@ -42,6 +42,10 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Foxglove](#foxglove) | three spikes with 24 hanging bells each, pale and dotted inside | Two Lighthouses |
 | [Sea pink](#sea-pink) | a cushion of 130 thin leaves with papery round heads on bare stalks | Two Lighthouses |
 | [Pine in the wind](#pine-in-the-wind) | a bent trunk with flat layers of boughs, needles in tufts and cones | Two Lighthouses |
+| [Dandelion](#dandelion) | a wheel of 120 yellow rays that shuts and opens again as a ball of 110 seeds | Grass in the Clocks |
+| [Passion flower](#passion-flower) | ten petals under 150 banded threads, with three dark hands that turn | Grass in the Clocks |
+| [Bindweed](#bindweed) | a striped funnel that turns open like a screw, on a climbing vine | Grass in the Clocks |
+| [Apple tree](#apple-tree) | a crooked trunk that grows through a wheel, with blossoms pink outside and white inside | Grass in the Clocks |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -431,6 +435,43 @@ An old tree that the wind has combed to one side for a hundred years.
 
 **Files:** `kit/cloudlamps-plants.js` for the three flowers, and `kit/cloudlamps-pine.js`
 
+## Dandelion
+
+One plant shows a flower's whole life: a yellow wheel, a shut green bud, and a ball of seeds.
+
+1. **Lay out the rays in a spiral of growing width.** The outer ones lie flat, the inner ones still stand.
+2. **Draw the rays back into the green cup,** and only then let the ball open from the same place.
+3. **Set the seeds on a ball in even steps,** each a thin thread with a small umbrella at its end.
+4. **Give every umbrella nine fine rays with air between them,** wider apart from far away, or the ball turns into a white blob.
+5. **Keep two of five plants yellow,** so that a field shows both ages.
+
+## Passion flower
+
+Seen from the front it is the face of a clock: a ring of threads as the minutes and three dark tips as the hands.
+
+1. **Lay ten pale petals flat** and set three rings of threads over them, two long ones and a short one that stands.
+2. **Paint each thread in bands:** dark violet at its root, then white, then blue. The bands of all threads together make the rings.
+3. **Raise a column in the middle** with five yellow bars, and above them three dark hands that go round slowly.
+4. **Give the plant leaves like hands with five fingers,** and thin curls that hold on.
+
+## Bindweed
+
+A funnel striped in white that opens by turning.
+
+1. **Build the funnel as one round sheet.** Shut, it is a narrow screw of five folds. As it opens, the twist goes out of it and its edge lies down.
+2. **Paint a white star with five arms from the throat to the edge.**
+3. **Wind the vine round the thing it climbs,** let it grow from its root to its tip, and open each flower when the tip has passed it.
+
+## Apple tree
+
+It comes up behind a brass wheel, goes through between two spokes and spreads before it.
+
+1. **Give the trunk its way as a line of points,** so that it really passes through the wheel, and let nine boughs start in its upper third.
+2. **Paint the petals pink on their backs and white inside.** The tree then changes its colour as the camera moves round it.
+3. **Let the blossoms follow the wood:** each opens a moment after its own twig has arrived.
+
+**Files:** `kit/clockmeadow-plants.js` for the three flowers and the vine, and `kit/clockmeadow-tree.js`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -479,4 +520,6 @@ An old tree that the wind has combed to one side for a hundred years.
   5 to 14 seconds long, in which nobody dances.
 - [Dancers between two lighthouses](../dancers-between-two-lighthouses.md): the sea holly, the pine, the foxgloves and the sea pinks have a part each,
   7 to 12 seconds long, in which nobody dances.
+- [Dancer on the glass dial](../dancer-on-the-glass-dial.md): the dandelions, the passion flowers, the bindweed and the apple tree have a part each,
+  7 to 11 seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.
