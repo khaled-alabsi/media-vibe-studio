@@ -556,6 +556,16 @@ def shrink_picture(picture_path: Path,
     return small_path
 
 
+def make_channel_picture(picture_path: Path,
+                         folder: Path) -> Path:
+    """The thumbnail in the look of this channel's own version, in the folder and small enough for YouTube; the picture it is made from stays as it is."""
+
+    own_path = folder / f"{picture_path.stem}-own.jpg"
+    music_channel_version.make_picture(picture_path=picture_path, out_path=own_path)
+
+    return shrink_picture(picture_path=own_path, folder=folder)
+
+
 def finish_rows() -> None:
     row_list = [row for row in load_rows() if is_for_this_channel(row=row)]
     youtube = upload_schedule.open_youtube(channel_name=CHANNEL_NAME, program_folder=PROGRAM_FOLDER)
@@ -569,8 +579,9 @@ def finish_rows() -> None:
         picture_path = TEXT_FOLDER / f"{row['video']}{ending}"
         if not row["has_thumbnail"] and picture_path.is_file():
             with tempfile.TemporaryDirectory() as folder:
+                own_path = make_channel_picture(picture_path=picture_path, folder=Path(folder))
                 subprocess.run(["env", f"YT_CHANNEL={CHANNEL_NAME}", ".venv/bin/python", "scripts/youtube_upload.py",
-                                "thumbnail", row["video_id"], str(shrink_picture(picture_path=picture_path, folder=Path(folder)))],
+                                "thumbnail", row["video_id"], str(own_path)],
                                cwd=PROGRAM_FOLDER,
                                check=True)
             update_row(row=row, change_dict={"has_thumbnail": True})

@@ -67,6 +67,20 @@ def test_a_thumbnail_goes_through_no_speed_filter_defect():
     harness.check("it gets the same colours", music_channel_version.SHADE_DICT["sea"] in picture_filter, picture_filter)
 
 
+def test_the_colours_of_a_jpg_are_read_without_a_jump_defect():
+    # The defect: a JPG thumbnail stopped the program, since ffmpeg reads nothing from a JPG when it is told to jump to second 0.
+    # The fix: a single picture is read with no jump, and a file with no picture in it is named.
+    command_list = []
+    old_run = music_channel_version._run
+    music_channel_version._run = lambda argument_list: command_list.append(argument_list) or bytes([90, 40, 40])
+    try:
+        shade = music_channel_version.read_shade(video_path=Path("cover.jpg"), is_picture=True)
+    finally:
+        music_channel_version._run = old_run
+    harness.check("its colours are read", shade == "sea", shade)
+    harness.check("one picture is read, with no jump", len(command_list) == 1 and "-ss" not in command_list[0], str(command_list))
+
+
 def test_the_hours_keep_their_length_and_fade_at_their_end():
     command = music_channel_version.build_hours_command(loop_path=Path("l.mp4"), sound_path=Path("s.wav"), out_path=Path("o.mp4"), seconds=18000)
     harness.check("they last five hours", command[command.index("-t") + 1] == "18000", str(command))

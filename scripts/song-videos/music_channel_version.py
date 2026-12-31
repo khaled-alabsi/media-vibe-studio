@@ -106,11 +106,16 @@ def read_shade(video_path: Path,
                is_picture: bool = False) -> str:
     """Give me the colours for this video, from ten of its pictures, or for a single picture."""
 
-    second_list = [0.0] if is_picture else [read_length(video_path=video_path) * (number + 0.5) / 10 for number in range(10)]
+    jump_list = [[]]                                     # a jump, even to second 0, finds nothing in a JPG
+    if not is_picture:
+        length = read_length(video_path=video_path)
+        jump_list = [["-ss", f"{length * (number + 0.5) / 10:.2f}"] for number in range(10)]
     pixel_list = []
-    for second in second_list:
-        pixel = _run(["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{second:.2f}", "-i", str(video_path),
+    for jump in jump_list:
+        pixel = _run(["ffmpeg", "-nostdin", "-v", "error", *jump, "-i", str(video_path),
                       "-frames:v", "1", "-vf", "scale=1:1:flags=area,format=rgb24", "-f", "rawvideo", "-"])
+        if len(pixel) < 3:
+            raise SystemExit(f"VERSION FAILED: no picture could be read from {video_path}")
         pixel_list.append(pixel[:3])
 
     return pick_shade(red=sum(pixel[0] for pixel in pixel_list), green=sum(pixel[1] for pixel in pixel_list))
@@ -155,6 +160,20 @@ def build_hours_command(loop_path: Path,
             "-map", "0:v", "-map", "1:a", "-t", str(seconds), "-c:v", "copy", "-af", sound_filter, "-c:a", "aac", "-b:a", "192k", str(out_path)]
 
 
+def make_picture(picture_path: Path,
+                 out_path: Path) -> str:
+    """Make the thumbnail in this channel's look, and give me the name of its colours."""
+
+    shade = read_shade(video_path=picture_path, is_picture=True)
+    out_path.unlink(missing_ok=True)                     # ffmpeg ends well also when it wrote nothing, and an old picture would then pass for the new one
+    _run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(picture_path),
+          "-filter_complex", build_picture_filter(shade=shade, speed=None), "-map", "[picture]", "-frames:v", "1", "-q:v", "2", str(out_path)])
+    if not out_path.is_file():
+        raise SystemExit(f"VERSION FAILED: no picture came out of {picture_path}")
+
+    return shade
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     command_parsers = parser.add_subparsers(dest="command", required=True)
@@ -174,12 +193,7 @@ def main() -> None:
         sys.stdout.write(adapt_text(text=sys.stdin.read(), is_sleep=options.sleep))
         return
     if options.command == "picture":
-        shade = read_shade(video_path=options.video, is_picture=True)
-        options.out.unlink(missing_ok=True)              # ffmpeg ends well also when it wrote nothing, and an old picture would then pass for the new one
-        _run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(options.video),
-              "-filter_complex", build_picture_filter(shade=shade, speed=None), "-map", "[picture]", "-frames:v", "1", "-q:v", "2", str(options.out)])
-        if not options.out.is_file():
-            raise SystemExit(f"VERSION FAILED: no picture came out of {options.video}")
+        shade = make_picture(picture_path=options.video, out_path=options.out)
         print(f"VERSION MADE {options.out} in the colours {shade}")
         return
     if options.command == "hours":
