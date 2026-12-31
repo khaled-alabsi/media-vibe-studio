@@ -64,24 +64,24 @@ vec3 sunAt(vec3 world) {
 
 | Seconds of the song | What one sees |
 | --- | --- |
-| **0 to 16** | the windows in the morning meadow, and the first pane that comes loose from the round one |
-| 16 to 24 | she stands on the wet tiles |
-| 24 to 34 | near: the colours lie on her face and her blouse |
-| **34 to 44** | coloured patches wander over the floor |
-| 44 to 56 | the first flight of many wings |
-| **56 to 67** | columbines, which hang like lamps |
-| **67 to 72** | 64 small panes on wires play the pitches |
-| 72 to 78 | she dances under them |
-| 78 to 89 | near: she looks after a wing |
-| **89 to 99** | scabious, each in a ring of lace |
-| 99 to 111 | more panes fly |
-| **111 to 120** | the ginkgo, whose leaves are fans and fly too |
-| 120 to 128 | grey rain, no colour, and one golden wing before her |
-| 128 to 141 | all windows let go, and the long solo in a scarf of wings |
-| 141 to 149 | from above: the wings lie down as one great round window, with her in its fields |
-| 149 to 159 | three of her |
-| **159 to 170** | hibiscus in late gold |
-| 170 to 179 | the wings come home |
+| **0 to 14** | the windows in the morning meadow, and the first pane that comes loose from the round one |
+| 14 to 21 | she stands on the wet tiles |
+| 21 to 31 | near: the colours lie on her face and her blouse |
+| **31 to 41** | coloured patches wander over the floor |
+| 41 to 52 | the first flight of many wings |
+| **52 to 63** | columbines, which hang like lamps |
+| **63 to 69** | 64 small panes on wires play the pitches |
+| 69 to 75 | she dances under them |
+| 75 to 86 | near: she looks after a wing |
+| **86 to 96** | scabious, each in a ring of lace |
+| 96 to 107 | more panes fly |
+| **107 to 118** | the ginkgo, whose leaves are fans and fly too |
+| 118 to 125 | grey rain, no colour, and one golden wing before her |
+| 125 to 138 | all windows let go, and the long solo in a scarf of wings |
+| 138 to 146 | from above: the wings lie down as one great round window, with her in its fields |
+| 146 to 157 | three of her |
+| **157 to 167** | hibiscus in late gold |
+| 167 to 179 | the wings come home |
 
 In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
 

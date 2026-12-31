@@ -70,19 +70,20 @@ float seaAt(vec2 p) {
 | 11 to 24 | she dances in the track |
 | 24 to 34 | near: she turns in the sun |
 | **34 to 41** | from high up: the name in green wheat, and the shadow of a whale that swims over it |
-| **41 to 47** | the wind stops, and the first whale passes over the camera |
-| 47 to 58 | she dances under three whales |
-| **58 to 69** | cornflowers and vetch |
-| 69 to 79 | near: she looks up |
-| **79 to 91** | the great head comes close, and its eye looks back |
-| 91 to 102 | a calf circles her |
-| **102 to 113** | the old oak before a thunder sky, with a whale behind it |
-| 113 to 125 | the long solo, in which a whale dives into the field |
-| 125 to 136 | from above: seven whales turn round her as a wheel |
-| 136 to 147 | three of her, and the whole field is a sea |
-| **147 to 158** | the school swims into the evening |
-| **158 to 167** | golden poppies shut at dusk |
-| 167 to 179 | the last whale carries the stars home |
+| **41 to 45** | the wind stops, and the first whale passes over the camera |
+| 45 to 58 | she dances under three whales |
+| **58 to 68** | cornflowers and vetch |
+| 68 to 80 | a calf circles her |
+| 80 to 90 | near: she looks up |
+| **90 to 101** | the great head comes close, and its eye looks back |
+| 101 to 112 | she lifts her arms under the whales |
+| **112 to 123** | the old oak before a thunder sky, with a whale behind it |
+| 123 to 133 | the long solo, in which a whale dives into the field |
+| 133 to 145 | from above: seven whales turn round her as a wheel |
+| 145 to 154 | three of her, and the whole field is a sea |
+| **154 to 161** | the school swims into the evening |
+| **161 to 170** | golden poppies shut at dusk |
+| 170 to 179 | the last whale carries the stars home |
 
 In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
 
