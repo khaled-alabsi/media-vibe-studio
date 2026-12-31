@@ -124,6 +124,28 @@ def test_a_moving_camera_left_a_smeared_band_under_the_words_defect():
         harness.check(f"frame {number} shows the scene under the word", difference < 3, f"{difference:.1f} colour steps away")
 
 
+def test_three_drawings_side_by_side_ran_out_of_memory_defect():
+    # Defect: three videos drawn side by side needed more than 6 GB, and the system stopped them half drawn.
+    # Fix: each of the 60 frames held in memory keeps its cover in one byte a pixel, where it took four.
+    script = _load_script()
+    picture = np.full((HEIGHT, WIDTH, 3), 100, np.uint8)
+    word_on_black = np.zeros((HEIGHT, WIDTH, 3), np.uint8)
+    word_on_white = np.full((HEIGHT, WIDTH, 3), 255, np.uint8)
+    word_on_white[WORD] = 128                                       # a shadow that covers about half
+    shadowed = picture.copy()
+    shadowed[WORD] = 50
+
+    frame_list = [[shadowed, word_on_black, word_on_white], [picture, word_on_black, np.full_like(picture, 255)]]
+    own_list = list(script.uncover_all_frames(frame_list_stream=iter(frame_list), cover_room=0))
+    hand_list = list(script.uncover_all_frames(frame_list_stream=iter(frame_list), cover_room=5))
+    byte_list = [cover.nbytes for _, _, cover in own_list + hand_list]
+    difference = int(np.abs(own_list[0][0].astype(int) - picture).max())
+
+    harness.check("a frame's cover takes one byte a pixel", byte_list == [HEIGHT * WIDTH] * 4, str(byte_list))
+    harness.check("half a cover is kept as half of the steps", own_list[0][2][WORD].max() == 127, str(own_list[0][2][WORD].max()))
+    harness.check("the picture under the shadow is calculated back", difference <= 1, f"{difference} colour steps away")
+
+
 def test_words_written_by_hand_cover_the_room_and_the_frame_around_them():
     script = _load_script()
     shot = np.full((HEIGHT, WIDTH, 3), 60, np.uint8)

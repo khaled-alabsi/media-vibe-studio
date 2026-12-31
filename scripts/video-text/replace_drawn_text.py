@@ -33,9 +33,10 @@ FONT_DIR = Path(matplotlib.get_data_path()) / "fonts" / "ttf"     # holds DejaVu
 FONT_NAME_ID_LIST = (1, 4, 6, 16)                                 # family, full name, PostScript name, typographic family: an .ass file may name any
 LIGHTEST_BOLD = 600
 EXACT_COLOURS = "flags=accurate_rnd+full_chroma_int+full_chroma_inp+bicubic"   # without these flags ffmpeg makes the picture darker and greener
-COVER_FOR_ALL_OF_IT = 0.6                                       # above this, too little of the picture is left to calculate it back
-COVER_THAT_LEAVES_A_TRACE = 0.03                                  # from here on a pixel calculated back is no true colour for another frame
-COVER_OF_A_WHOLE_WORD = 0.9                                       # a word whose darkest part covers less than this is fading in or out
+FULL_COVER = 255                                                  # how much the words cover of a pixel is kept in steps from 0 to this
+COVER_FOR_ALL_OF_IT = 153                                       # above this, too little of the picture is left to calculate it back
+COVER_THAT_LEAVES_A_TRACE = 8                                     # from here on a pixel calculated back is no true colour for another frame
+COVER_OF_A_WHOLE_WORD = 230                                       # a word whose darkest part covers less than this is fading in or out
 LONGEST_FADE = 14                                                 # frames
 NEW_SHOT_CHANGE = 12.0                                           # mean colour change from one frame to the next that says another shot begins
 SMALL_NEW_SHOT_CHANGE = 4.0                                       # in a dark video this much says it too, when it is a jump against the frame before
@@ -162,15 +163,16 @@ def uncover_frame(frame: np.ndarray,
                   words_on_white: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Give me the frame with every partly covered pixel calculated back, which pixels the words cover whole, and how much they cover of each."""
 
-    on_black = words_on_black.astype(np.float32)
-    cover = 1 - (words_on_white.astype(np.float32) - on_black) / 255   # 0 where there are no words, 1 where nothing of the picture is left
-    cover = cover.clip(0, 1)
+    cover = FULL_COVER - (words_on_white.astype(np.int16) - words_on_black)   # 0 where there are no words, all where nothing of the picture is left
+    cover = cover.clip(0, FULL_COVER).astype(np.uint8)
     most_cover = cover.max(axis=2)
-    is_touched = most_cover > 0.004
+    is_touched = most_cover > 1
     if not is_touched.any():
-        return frame, np.zeros(frame.shape[:2], bool), np.zeros(frame.shape[:2], np.float32)
+        return frame, np.zeros(frame.shape[:2], bool), most_cover
 
-    behind = (frame.astype(np.float32) - on_black) / (1 - cover).clip(1 - COVER_FOR_ALL_OF_IT, 1)   # picture = (frame - words) / (1 - cover)
+    left_share = 1 - cover.astype(np.float32) / FULL_COVER
+    smallest_share = 1 - COVER_FOR_ALL_OF_IT / FULL_COVER
+    behind = (frame.astype(np.float32) - words_on_black) / left_share.clip(smallest_share, 1)   # picture = (frame - words) / (1 - cover)
     uncovered = np.where(is_touched[..., None], behind.clip(0, 255), frame).astype(np.uint8)
     cover_around = cv2.dilate(most_cover, np.ones((5, 5), np.uint8))
     is_covered = cover_around > COVER_FOR_ALL_OF_IT
@@ -204,12 +206,12 @@ def uncover_all_frames(frame_list_stream: Iterator[list[np.ndarray]],
         words = find_words_with_room(words_on_black=words_on_black, words_on_white=words_on_white, cover_room=cover_room)
         if waiting_frame is not None:
             is_covered = earlier_words | waiting_words | words
-            yield waiting_frame, is_covered, is_covered.astype(np.float32)
+            yield waiting_frame, is_covered, is_covered * np.uint8(FULL_COVER)
         earlier_words = words if waiting_words is None else waiting_words
         waiting_frame, waiting_words = frame, words
     if waiting_frame is not None:
         is_covered = earlier_words | waiting_words
-        yield waiting_frame, is_covered, is_covered.astype(np.float32)
+        yield waiting_frame, is_covered, is_covered * np.uint8(FULL_COVER)
 
 
 def fill_from_other_frame(picture: np.ndarray,
@@ -412,7 +414,7 @@ class KnownPicture:
         self.last_picture = None
         self.was_untouched = np.zeros((height, width), bool)
         self.guess = np.zeros((height, width, 3), np.float32)
-        self.guess_cover = np.ones((height, width), np.float32)
+        self.guess_cover = np.full((height, width), FULL_COVER, np.uint8)
         self.frames_since_covered = np.full((height, width), LONGEST_FADE, np.uint8)
         self.shot_number = 0
         self.earlier_frames: collections.deque = collections.deque(maxlen=MOVE_FRAMES)   # every third one, with the pixels no word touched
@@ -423,7 +425,7 @@ class KnownPicture:
 
         if shot_number != self.shot_number:
             self.is_known[:] = False
-            self.guess_cover[:] = 1
+            self.guess_cover[:] = FULL_COVER
             self.frames_since_covered[:] = LONGEST_FADE
             self.last_picture = None
             self.earlier_frames.clear()
@@ -432,7 +434,7 @@ class KnownPicture:
     def follow_light(self, picture: np.ndarray, is_untouched: np.ndarray) -> None:
         """Move every colour that lies under a word now by the mean change around it since the last frame, as the wall's light changes."""
 
-        is_hidden = ~is_untouched & (self.is_known | (self.guess_cover < 1))
+        is_hidden = ~is_untouched & (self.is_known | (self.guess_cover < FULL_COVER))
         if self.last_picture is None or not is_hidden.any():
             return
 
@@ -467,7 +469,7 @@ class KnownPicture:
         self.frame_count += 1
         np.copyto(self.picture, picture, where=is_untouched[..., None])
         self.is_known |= is_untouched
-        self.guess_cover[is_untouched] = 1
+        self.guess_cover[is_untouched] = FULL_COVER
 
         is_better = ~is_untouched & (cover < COVER_FOR_ALL_OF_IT) & (cover < self.guess_cover)
         self.guess[is_better] = picture[is_better]
