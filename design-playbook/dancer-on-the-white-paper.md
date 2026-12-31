@@ -49,11 +49,11 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | 17 to 22 | near: her ribbons circle round her head |
 | 22 to 36 | she bows and paints a half circle on the floor |
 | **36 to 45** | the river runs |
-| 45 to 56 | mountains stand up behind her, one row after the other |
-| **56 to 67** | the plum tree is drawn, and its blossoms open |
-| 67 to 75 | a heron rises from the paper, and she spreads her arms like it |
-| **75 to 81** | narcissus open by the river |
-| 81 to 89 | near: she looks at us between two ribbons |
+| 45 to 56 | mountains stand up behind her, one row after the other, and two living plants beside the river: a head of black hair and a ball of white paper |
+| **56 to 67** | the plum tree is drawn, and its blossoms open; at 60 a white ball of paper with one eye looks at us |
+| 67 to 74 | a heron rises from the paper, and she spreads her arms like it |
+| **74 to 83** | a black felt bell with two eyes swings, narcissus open by the river, and a small red plant turns round to look |
+| 83 to 89 | near: she looks at us between two ribbons |
 | 89 to 98 | 64 stalks of bamboo play the pitches behind her |
 | 98 to 103 | nearly everything is washed out |
 | **103 to 112** | peonies draw themselves on the empty sheet |
@@ -63,7 +63,8 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | **145 to 156** | chrysanthemums |
 | 156 to 177 | the red sun, and the paper turns white again |
 
-In the parts in bold letters nobody dances. How their plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How their plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
@@ -71,7 +72,7 @@ In the parts in bold letters nobody dances. How their plants are built stands in
 | --- | --- |
 | Slow beat | every second measured beat, 0.70 seconds |
 | Length of one move | 13 or 14 slow beats, forward and back |
-| Close views | six in three minutes, about 3.3 seconds each |
+| Close views | nine in three minutes, 3.3 to 4 seconds each |
 | Bamboo | 64 stalks, one for each pitch |
 
 ## What to look out for
