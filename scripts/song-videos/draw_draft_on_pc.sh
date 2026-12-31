@@ -16,20 +16,20 @@ studies_copy="pc:C:/Users/Khale/song-studies"
 videos='C:\Users\Khale\song-visualizer'
 ffmpeg='C:\Users\Khale\AppData\Local\Microsoft\WinGet\Links\ffmpeg.exe'
 source "$here/again_on_pc.sh"
+source "$here/imported_files.sh"
 cd ~/projects/mvs-sp || exit 1
 grep -q "scenes/$effect.js" song_visualizer/visualizer_page.html || { echo "STOPPED: the page does not name $effect"; exit 1; }
 
-# 1. The files: the effect with the shared kits, the page, and the code of every other scene the page names and the folder lacks
+# 1. The files: the effect with everything it imports, the page, and the code of every other scene the page names and the folder lacks
 on_pc=$(again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "dir /b $studies\\song_visualizer\\scenes\\*.js" | tr -d '\r')
 printf '%s\n' "$on_pc" | grep -q '\.js$' || { echo "STOPPED: the PC did not name its scenes"; exit 1; }
 files=()
-while IFS= read -r file; do files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f \( -name 'foldworld-*.js' -o -name 'sportfilm-*.js' -o -name 'dancing-*.js' -o -name song.js -o -name stage.js -o -name "$effect*.js" \))
+imported_files "song_visualizer/scenes/$effect.js" > /dev/null || exit 1
+while IFS= read -r file; do files+=("$file"); done < <(imported_files "song_visualizer/scenes/$effect.js")
 while IFS= read -r file; do files+=("$file"); done < <(find song_visualizer/assets -maxdepth 1 -type f -name "$effect*")
-files+=("song_visualizer/scenes/$effect.js")
 while IFS= read -r named; do
   [ "$named" = "$effect" ] || printf '%s\n' "$on_pc" | grep -qxF "$named.js" && continue
-  files+=("song_visualizer/scenes/$named.js")
-  while IFS= read -r file; do files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f -name "$named*.js")
+  while IFS= read -r file; do files+=("$file"); done < <(imported_files "song_visualizer/scenes/$named.js")
 done < <(grep -oE 'scenes/[A-Za-z0-9_-]+\.js' song_visualizer/visualizer_page.html | sed 's|scenes/||; s|\.js$||' | sort -u)
 files+=(song_visualizer/held_pictures.mjs song_visualizer/render_visualizer.mjs song_visualizer/visualizer_page.html)
 # One login for each folder: a login for each of eighty files took two minutes, and the PC refuses new logins after too many

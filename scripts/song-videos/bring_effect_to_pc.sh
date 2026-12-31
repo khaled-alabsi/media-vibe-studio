@@ -1,5 +1,5 @@
 #!/bin/bash
-# Brings a finished effect to the PC's drawing folder (its kit files, its own pictures `assets/<effect>*`, the shared kits of folded worlds, sport films and dancing videos, its scene, the program that draws, and the page that names it), compares each
+# Brings a finished effect to the PC's drawing folder (its scene and every file that imports, its own pictures `assets/<effect>*`, the program that draws, and the page that names it), compares each
 # file on both sides, and then brings the list of videos to draw.
 # The page names every effect, and no video starts while one named scene is missing: a scene the PC lacks, of an effect still in work too, is brought with its files.
 # Usage: bash bring_effect_to_pc.sh <effect>
@@ -20,11 +20,9 @@ done < <(grep -oE 'scenes/[A-Za-z0-9_-]+\.js' visualizer_page.html | sed 's|scen
 
 # 2. Their files, and the page last: a video that starts now must find what the page names
 files=()
-while IFS= read -r file; do files+=("$file"); done < <(find kit -maxdepth 1 -type f \( -name 'foldworld-*.js' -o -name 'sportfilm-*.js' -o -name 'dancing-*.js' -o -name song.js -o -name stage.js \))
-for name in "${effects[@]}"; do
-  while IFS= read -r file; do files+=("$file"); done < <(find kit -maxdepth 1 -type f -name "$name*.js"; find assets -maxdepth 1 -type f -name "$name*")
-  files+=("scenes/$name.js")
-done
+source ~/projects/media-vibe-studio/scripts/song-videos/imported_files.sh
+for name in "${effects[@]}"; do imported_files "scenes/$name.js" > /dev/null || exit 1; done
+while IFS= read -r file; do files+=("$file"); done < <(for name in "${effects[@]}"; do find assets -maxdepth 1 -type f -name "$name*"; imported_files "scenes/$name.js"; done | sort -u)
 files+=(held_pictures.mjs render_visualizer.mjs visualizer_page.html)
 # A copy of them as they are now is what is sent and compared, so that work on another film never stops this one
 snapshot=$(mktemp -d) || exit 1

@@ -14,7 +14,7 @@ pc_copy="pc:C:/Users/Khale/song-studies"
 node='C:\Users\Khale\song-visualizer\node\node.exe'
 cd "$repo" || exit 1
 
-# 1. Copy what the effect's page loads; a kit file of its own starts with the effect's name, and the kits `foldworld`, `sportfilm` and `dancing` serve many effects
+# 1. Copy what the effect's page loads: its scene and every file that imports, its own pictures and the still page
 ssh -n pc "if not exist $pc_dir\\temp\\$effect mkdir $pc_dir\\temp\\$effect" >/dev/null
 shared=~/projects/media-vibe-studio/scripts/song-videos/effect-stills      # the still page most effects use: an effect with none of its own gets it
 mkdir -p "temp/$effect"
@@ -22,10 +22,13 @@ for file in stills.mjs page.html; do [ -f "temp/$effect/$file" ] || cp "$shared/
 own_files=()
 while IFS= read -r file; do own_files+=("$file"); done < <(find "temp/$effect" -maxdepth 1 -type f \( -name '*.mjs' -o -name '*.js' -o -name '*.html' \) ! -name '*.built.html')
 scp -q "${own_files[@]}" "$pc_copy/temp/$effect/" || exit 1
-kit_files=()
-while IFS= read -r file; do kit_files+=("$file"); done < <(find song_visualizer/kit -maxdepth 1 -type f \( -name "$effect*.js" -o -name 'foldworld-*.js' -o -name 'sportfilm-*.js' -o -name 'dancing-*.js' -o -name song.js -o -name stage.js \))
+kit_files=() scene_files=()
+source ~/projects/media-vibe-studio/scripts/song-videos/imported_files.sh
+[ -f "song_visualizer/scenes/$effect.js" ] && while IFS= read -r file; do
+  case "$file" in */kit/*) kit_files+=("$file") ;; *) scene_files+=("$file") ;; esac
+done < <(imported_files "song_visualizer/scenes/$effect.js")
 [ "${#kit_files[@]}" -gt 0 ] && { scp -q "${kit_files[@]}" "$pc_copy/song_visualizer/kit/" || exit 1; }
-[ -f "song_visualizer/scenes/$effect.js" ] && { scp -q "song_visualizer/scenes/$effect.js" "$pc_copy/song_visualizer/scenes/" || exit 1; }
+[ "${#scene_files[@]}" -gt 0 ] && { scp -q "${scene_files[@]}" "$pc_copy/song_visualizer/scenes/" || exit 1; }
 asset_files=()      # pictures of the effect's own, such as a cut-out figure
 while IFS= read -r file; do asset_files+=("$file"); done < <(find song_visualizer/assets -maxdepth 1 -type f -name "$effect*")
 if [ "${#asset_files[@]}" -gt 0 ]; then
