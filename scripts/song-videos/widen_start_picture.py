@@ -12,9 +12,10 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image
 
 EDGE_STRIP = 24     # so many columns at each side say what the wall looks like there
+WALL_ROWS = 24      # the drawn-out wall changes its light in so many soft steps from top to bottom
 SOFT_EDGE = 120     # over so many columns the picture goes over into the drawn-out wall
 
 
@@ -22,11 +23,10 @@ def build_wall(strip: Image.Image,
                width: int) -> Image.Image:
     """Give me a piece of plain wall of this width that is as light in each row as the strip."""
 
-    height = strip.height
-    row_picture = strip.resize(size=(1, height), resample=Image.Resampling.BOX).resize(size=(9, height))
-    soft_picture = row_picture.filter(ImageFilter.GaussianBlur(radius=4)).crop(box=(4, 0, 5, height))
+    # Few rows, drawn large again: a wall with fine stripes looks to the video model like something that moves fast, and it draws streaks beside her hands
+    few_rows_picture = strip.resize(size=(1, WALL_ROWS), resample=Image.Resampling.BOX)
 
-    return soft_picture.resize(size=(width, height))
+    return few_rows_picture.resize(size=(1, strip.height), resample=Image.Resampling.BICUBIC).resize(size=(width, strip.height))
 
 
 def widen_picture(picture: Image.Image,
