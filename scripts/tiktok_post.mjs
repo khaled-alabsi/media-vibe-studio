@@ -27,7 +27,10 @@ const LOGIN_WAIT_MS = 10 * 60 * 1000;                              // our choice
 const PAGE_WAIT_MS = 2 * 60 * 1000;                                // our choice: half a minute was too short while a large film went up beside it
 const UPLOAD_WAIT_MS = 20 * 60 * 1000;                            // our choice: a large film on a slow line
 const POST_WAIT_MS = 2 * 60 * 1000;                                // our choice: TikTok needed seconds
-const REFUSAL_SHOWN_MS = 2000;                                     // our choice: a refusal's line is on the page by then
+const LOOK_AGAIN_MS = 1000;                                        // our choice: the time between two looks at a pressed post button
+const FREE_LOOKS = 5;                                              // our choice: a button free for so many looks in a row is given back for good
+const MOST_LETTERS_OF_A_LINE = 200;                                // our choice: enough of a line to know what TikTok says
+const LIST_ADDRESS = /\/tiktokstudio\/content/;                    // TikTok Studio's list of posts, which opens once a post is taken
 const LIST_WAIT_MS = 15 * 1000;                                   // our choice: the list came within seconds
 const LIST_TRIES = 3;                                              // our choice: a list without the new post showed it on the next look
 const CAPTION_START_LETTERS = 40;                                  // our choice: enough of a caption to know its post by
@@ -294,15 +297,41 @@ export async function isInList(page, captionStart, { waitMs = LIST_WAIT_MS } = {
   return false;
 }
 
+/** Runs in the page: keeps every line that comes into it from now on, since TikTok takes the line with its reason away after some seconds. */
+function keepNewLines() {
+  window.newLineList = [];
+  const keep = (node) => { const line = (node.innerText ?? node.textContent ?? "").trim(); if (line && !window.newLineList.includes(line)) window.newLineList.push(line); };
+  new MutationObserver((changeList) => { for (const { addedNodes, target, type } of changeList) type === "characterData" ? keep(target) : addedNodes.forEach(keep); })
+    .observe(document.body, { childList: true, characterData: true, subtree: true });
+}
+
+/** Wait until TikTok Studio's list opens after the post button was pressed. When TikTok does not take the post, stop and name every line it showed. */
+export async function waitUntilTaken(page, button, { waitMs = POST_WAIT_MS, lookMs = LOOK_AGAIN_MS, pressPicture } = {}) {
+  const mostLooks = Math.ceil(waitMs / lookMs);
+  let lineList = [], freeLooks = 0;
+  for (let look = 1; look <= mostLooks; look += 1) {
+    await page.waitForTimeout(lookMs);
+    if (LIST_ADDRESS.test(page.url())) return;
+    // the page can be on its way to the list just now, and then answers neither question
+    lineList = await page.evaluate(() => window.newLineList).catch(() => lineList);
+    freeLooks = await button.isEnabled({ timeout: lookMs }).catch(() => false) ? freeLooks + 1 : 0;
+    const isPlanFull = lineList.some((line) => line.includes(WORDS.planFull)), isGivenBack = freeLooks >= FREE_LOOKS;
+    if (!isPlanFull && !isGivenBack && look < mostLooks) continue;
+    if (pressPicture) await page.screenshot({ path: pressPicture });
+    if (isPlanFull) throw new TikTokPostError("TikTok holds 30 planned posts and takes no more: nothing was planned; plan this one again once one of them is public");
+    const why = isGivenBack ? "TikTok gave the button back and did not take the post" : `TikTok's list did not open within ${Math.round(waitMs / 1000)} s`;
+    throw new TikTokPostError(`${why}. What it showed: ${lineList.map((line) => line.slice(0, MOST_LETTERS_OF_A_LINE)).join(" | ") || "nothing"}`);
+  }
+}
+
 /** Press the post button once, and wait for TikTok Studio's list. It gives no link: a new post has none in the list
  * while TikTok reviews it, so the first link there is an older post's. */
 export async function publish(page, { isScheduled = false, pressPicture } = {}) {
-  await page.getByRole("button", { name: isScheduled ? WORDS.plan : WORDS.publish, exact: true }).click();
-  // TikTok says why it refuses a post in a line that is gone after some seconds, long before the wait below gives up
-  const isPlanFull = await page.getByText(WORDS.planFull).first().waitFor({ timeout: REFUSAL_SHOWN_MS }).then(() => true, () => false);
-  if (pressPicture) await page.screenshot({ path: pressPicture });
-  if (isPlanFull) throw new TikTokPostError("TikTok holds 30 planned posts and takes no more: nothing was planned; plan this one again once one of them is public");
-  await page.waitForURL(/\/tiktokstudio\/content/, { timeout: POST_WAIT_MS });
+  await page.evaluate(keepNewLines);
+  // found by its place, since its word is gone while it is busy
+  const button = await page.getByRole("button", { name: isScheduled ? WORDS.plan : WORDS.publish, exact: true }).elementHandle();
+  await button.click();
+  await waitUntilTaken(page, button, { pressPicture });
   if (isScheduled) {
     // the post is planned by now; the list is only waited for so the picture of the page shows the time in it, so a
     // list that does not come is no failure, which would invite a second post
