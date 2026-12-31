@@ -332,6 +332,7 @@ spur with a hook at its end. A bundle of golden threads hangs out of the middle.
    lip passes into the dark one of the spur without a seam.
 2. **Let the fork arch over before the lamp hangs,** and turn the lamp a little to the eye, or one sees only its back.
 3. **Keep the cups darker than cream.** Under a high sun they burn out to white paper.
+4. **Build the bundle in the middle from twelve single threads.** One sheet for all of them turns into a trumpet in a close view.
 
 ## Hibiscus
 
@@ -598,7 +599,8 @@ Flat stems with notched edges arch over the ground. From one of them a scaled tu
 
 It keeps its water in a foot like a flask, and seems far too thick for its flowers.
 
-1. **Swell the foot at the ground and draw it in quickly,** with a few slow folds, and run six short boughs out of its top.
+1. **Swell the foot at the ground and let it rise into six short boughs.** Start each bough deep inside the foot and flare it there, since
+   boughs that begin at its top sit on it like flowers in a vase. Give foot and boughs one smooth grey bark with fine creases across.
 2. **Give the boughs very different lengths.** With even ones the flowers lie in one flat plate.
 3. **Turn each petal a little like the wing of a wheel** and let its edge run in waves.
 4. **Paint the petal white at its root and deep rose at its edge,** with a golden throat.
@@ -649,7 +651,9 @@ A shoot winds round a post, and on short stalks sit flowers as full as a cabbage
 
 1. **Let the boughs sink first and rise again at their ends.**
 2. **Build the leaf from seven long leaflets** that spread from one point, widest near their tips.
-3. **Set the candles only on the ends of the twigs,** upright, 64 flowers on a cone, the lowest open first.
+3. **Set the candles only on the ends of the twigs,** upright, 64 flowers round a stem, the lowest open first.
+   Make the candle widest a third of the way up, for a straight cone of white flowers looks like a paper triangle from afar. Shade each flower
+   towards its throat, and make some cream and some rose.
 4. **Give each flower a yellow or a pink spot** and long bent threads.
 
 **File of all four:** `kit/ivyhorses-plants.js`
@@ -679,6 +683,12 @@ A shoot winds round a post, and on short stalks sit flowers as full as a cabbage
 - **The bark shines like poured metal, with dotted seams:** its pattern follows the direction of the surface, which hardly changes on a flat side.
   Let it follow the place on the branch.
 - **A cut stem hangs in the mirror image:** the plant stands on a bank above the water. Let its mirrored stem run on to the waterline.
+- **White petals or bark look woven in 4K:** the fine fibres that make a dark petal velvet are too coarse and too dark there. Draw them thinner
+  and fainter on pale petals, and leave them out on bark.
+- **Grass ends in hard dark steps on the ground:** sink the foot of each blade into the ground, let its lowest part take the colour of the
+  ground, and darken the ground between the tufts. Set the tufts so close that no pale ground shows between them.
+- **Feathery leaves look like a torn web:** build them from a rib and many narrow fingers, never from one sheet with notches.
+- **Shadows on the ground have saw teeth:** blur them more the farther they lie from what throws them.
 - **A flower on a long stalk looks like a palm tree:** let its arms stand up like a goblet, with only the tips rolled outward.
 - **A stem or a pad stands before the dancer's face:** keep the camera's way free of plants, and look at the picture every second there.
 - **White blossoms burn out:** give them two thirds of their brightness, and make them darker where they sit on the cluster. In a morning scene

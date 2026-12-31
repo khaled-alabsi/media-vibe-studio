@@ -107,6 +107,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 - **A low camera stands inside the wheat.** Let the stalks part within six units of it.
 - **A whale that comes tail first is not understood.** Let the head enter the picture first.
 - **A regular pattern of foam looks like cloth.** Bend the waves with a slow noise.
+- **The stalks at the water seem to end in the air.** Give the bank dark wet earth with straw in it and a low fringe of grass.
 - **A diving whale shines through the water of the track.** Leave out every part of it that lies under the ground.
 - **Whales look wet and glassy at once.** Keep the skin dull and grey blue, and give only the eye a gloss.
 - **An orange evening makes the wheat look burnt.** Use a rosy sun and a violet haze.
