@@ -98,6 +98,19 @@ def test_a_song_loses_its_long_silent_end() -> None:
     harness.check(name="the song ends where its sound ends", is_ok=44 * RATE < len(calm) < 47 * RATE, detail=f"after {len(calm) / RATE:.1f} s")
 
 
+def test_a_song_ends_before_the_rest_that_a_last_note_follows_defect() -> None:
+    # The defect: a song with a rest of three seconds before its last note kept both, and a hole came back at every repeat of a video of hours.
+    # The fix: a song ends before a long rest in its last part; a rest in its middle stays.
+    script = _load_script()
+    song = _make_noise(seconds=60, seed=1)
+    song[20 * RATE:24 * RATE] *= 0.001
+    song[53 * RATE:57 * RATE] *= 0.001
+
+    calm = script.calm_song(song=song)
+
+    harness.check(name="the song ends where the rest before its last note begins", is_ok=52 * RATE < len(calm) < 54 * RATE, detail=f"after {len(calm) / RATE:.1f} s")
+
+
 def test_a_piece_too_short_to_flow_into_the_next_is_refused() -> None:
     script = _load_script()
     message = ""

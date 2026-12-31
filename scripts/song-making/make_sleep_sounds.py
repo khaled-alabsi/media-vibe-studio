@@ -29,6 +29,8 @@ FADE_SECONDS = 6.0
 LARGEST_RISE = 6.0                                       # decibels above the loudest of the seconds just before
 KNOWN_SECONDS = 10                                       # how long the ear stays used to a loudness
 QUIETEST_END = 15.0                                      # decibels under a song's usual loudness: an end quieter than that is cut off
+LONGEST_REST = 1.5                                       # seconds of almost nothing in the last part of a song, before which the song ends
+LAST_PART = 0.2                                          # share of the song that counts as its last part
 HEART_BEATS_PER_MINUTE = 60
 
 
@@ -217,7 +219,10 @@ def calm_song(song: np.ndarray) -> np.ndarray:
 
     # 3. Many songs end on a long rest of almost nothing, which would be a hole between two pieces of a long video
     heard_array = np.flatnonzero(loud_array > usual * 10 ** (-QUIETEST_END / 20))
-    soft = soft[:heard_array[-1] + 1]
+    rest_place_array = np.flatnonzero(np.diff(heard_array) > LONGEST_REST * RATE)
+    late_rest_list = [place for place in rest_place_array if heard_array[place] > len(soft) * (1 - LAST_PART)]
+    last_heard = heard_array[late_rest_list[0]] if late_rest_list else heard_array[-1]    # a last note after a long rest goes too
+    soft = soft[:last_heard + 1]
 
     # 4. Silence, sound, silence
     return fade_ends(sound=soft)
