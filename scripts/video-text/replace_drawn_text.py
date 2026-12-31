@@ -1,0 +1,290 @@
+"""Take the words that are drawn into a finished video off its picture, and draw other words in their place.
+
+It needs the subtitle file (.ass) the words were drawn from. That file is drawn once on black and once on white, which gives
+for every pixel how much of the picture the words cover:
+  - a pixel the words cover in part (a shadow, a soft edge) is calculated back,
+  - a pixel they cover whole comes from the nearest frame that shows it, where the picture around it did not change,
+  - any other pixel is painted from its neighbours.
+
+Run from the program folder:
+  .venv/bin/python scripts/video-text/replace_drawn_text.py <video.mp4> <drawn.ass> <out.mp4> [--new-text <new.ass>] [--sound <sound.wav>]
+      [--from <second>] [--seconds <length>]
+"""
+import argparse
+import collections
+import subprocess
+from pathlib import Path
+
+import cv2
+import imageio_ffmpeg
+import matplotlib
+import numpy as np
+
+FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()                          # this build draws .ass files, Homebrew's does not
+FONT_DIR = Path(matplotlib.get_data_path()) / "fonts" / "ttf"     # holds DejaVu Sans
+EXACT_COLOURS = "flags=accurate_rnd+full_chroma_int+full_chroma_inp+bicubic"   # without these flags ffmpeg makes the picture darker and greener
+COVER_FOR_ALL_OF_IT = 0.6                                       # above this, too little of the picture is left to calculate it back
+FRAMES_AHEAD = 60                                                 # how far a covered pixel is looked for in later frames
+LARGEST_CHANGE_AROUND = 7.0                                       # mean colour difference around a pixel up to which another frame may fill it
+AROUND_SIZE = 41                                                  # the pixels around it that are compared, in width and height
+
+
+def read_video_shape(video: Path) -> tuple[int, int, float]:
+    """Give me the width, the height and the frames a second of a video."""
+
+    capture = cv2.VideoCapture(str(video))
+    width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    frame_rate = capture.get(cv2.CAP_PROP_FPS)
+    capture.release()
+    if not width or not height or not frame_rate:
+        raise SystemExit(f"cannot read the video {video}")
+
+    return width, height, frame_rate
+
+
+def build_ass_filter(subtitle_file: Path) -> str:
+    """Give me the ffmpeg filter that draws a subtitle file."""
+
+    for letter in "':,;[]\\":
+        if letter in str(subtitle_file) or letter in str(FONT_DIR):
+            raise SystemExit(f"ffmpeg cannot take a path with {letter} in it: {subtitle_file}")
+
+    return f"ass={subtitle_file}:fontsdir={FONT_DIR}"
+
+
+def open_frame_stream(video: Path,
+                      picture_filter: str,
+                      first_second: float,
+                      length: float | None) -> subprocess.Popen:
+    """Open a stream of a video's frames as raw pixels, drawn through a filter, with the video's own times kept."""
+
+    # The cut stands behind the filter, so the words are drawn at their time in the whole video.
+    end = f":end={first_second + length}" if length else ""
+    command = [FFMPEG, "-v", "error", "-threads", "2", "-i", str(video),
+               "-vf", f"{picture_filter},trim=start={first_second}{end}",
+               "-an", "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
+
+    return subprocess.Popen(command, stdout=subprocess.PIPE)
+
+
+def read_frame(stream: subprocess.Popen,
+               width: int,
+               height: int) -> np.ndarray | None:
+    """Give me the next frame of a stream, or None when it has ended."""
+
+    raw = stream.stdout.read(width * height * 3)
+    if len(raw) < width * height * 3:
+        return None
+
+    return np.frombuffer(raw, np.uint8).reshape(height, width, 3)
+
+
+def uncover_frame(frame: np.ndarray,
+                  words_on_black: np.ndarray,
+                  words_on_white: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Give me the frame with every partly covered pixel calculated back, and which pixels the words cover whole."""
+
+    on_black = words_on_black.astype(np.float32)
+    cover = 1 - (words_on_white.astype(np.float32) - on_black) / 255   # 0 where there are no words, 1 where nothing of the picture is left
+    cover = cover.clip(0, 1)
+    most_cover = cover.max(axis=2)
+    is_touched = most_cover > 0.004
+    if not is_touched.any():
+        return frame, np.zeros(frame.shape[:2], bool)
+
+    behind = (frame.astype(np.float32) - on_black) / (1 - cover).clip(1 - COVER_FOR_ALL_OF_IT, 1)   # picture = (frame - words) / (1 - cover)
+    uncovered = np.where(is_touched[..., None], behind.clip(0, 255), frame).astype(np.uint8)
+    is_covered = cv2.dilate((most_cover > COVER_FOR_ALL_OF_IT).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+
+    return uncovered, is_covered
+
+
+def fill_from_other_frame(picture: np.ndarray,
+                          is_missing: np.ndarray,
+                          is_covered: np.ndarray,
+                          other_picture: np.ndarray,
+                          is_other_known: np.ndarray) -> None:
+    """Fill the missing pixels from another frame, in place, where the picture around them is the same in both."""
+
+    can_compare = (~is_covered & is_other_known).astype(np.float32)
+    difference = np.abs(picture.astype(np.float32) - other_picture.astype(np.float32)).mean(axis=2)
+    size = (AROUND_SIZE, AROUND_SIZE)
+    compared_share = cv2.boxFilter(can_compare, -1, size)
+    change_around = cv2.boxFilter(difference * can_compare, -1, size) / np.maximum(compared_share, 1e-6)
+    is_filled = is_missing & is_other_known & (compared_share > 0.08) & (change_around < LARGEST_CHANGE_AROUND)
+    picture[is_filled] = other_picture[is_filled]
+    is_missing[is_filled] = False
+
+
+def find_text_box(is_covered: np.ndarray) -> tuple[slice, slice]:
+    """Give me the part of the frame that holds all covered pixels, with room around it."""
+
+    room = AROUND_SIZE
+    row_list = np.where(is_covered.any(axis=1))[0]
+    column_list = np.where(is_covered.any(axis=0))[0]
+    rows = slice(max(row_list[0] - room, 0), row_list[-1] + room)
+    columns = slice(max(column_list[0] - room, 0), column_list[-1] + room)
+
+    return rows, columns
+
+
+def clean_frame(frame_queue: collections.deque,
+                last_picture: np.ndarray,
+                is_last_known: np.ndarray) -> np.ndarray:
+    """Give me the queue's first frame with nothing of the words left on it."""
+
+    picture, is_covered = frame_queue[0]
+    if not is_covered.any():
+        return picture
+
+    # 1. Work only on the part that holds the words.
+    box = find_text_box(is_covered)
+    part = picture[box].copy()
+    is_part_covered = is_covered[box]
+    is_missing = is_part_covered.copy()
+
+    # 2. Take the covered pixels from the last frame that showed them, then from the next ones.
+    fill_from_other_frame(picture=part,
+                          is_missing=is_missing,
+                          is_covered=is_part_covered,
+                          other_picture=last_picture[box],
+                          is_other_known=is_last_known[box])
+    for step in range(4, len(frame_queue), 4):
+        if not is_missing.any():
+            break
+        later_picture, is_later_covered = frame_queue[step]
+        fill_from_other_frame(picture=part,
+                              is_missing=is_missing,
+                              is_covered=is_part_covered,
+                              other_picture=later_picture[box],
+                              is_other_known=~is_later_covered[box])
+
+    # 3. Paint what no other frame shows.
+    if is_missing.any():
+        part = cv2.inpaint(part, is_missing.astype(np.uint8), 5, cv2.INPAINT_TELEA)
+    cleaned = picture.copy()
+    cleaned[box] = part
+
+    return cleaned
+
+
+def open_writer(out: Path,
+                width: int,
+                height: int,
+                frame_rate: float,
+                new_text: Path | None,
+                sound: Path,
+                first_second: float) -> subprocess.Popen:
+    """Open the encoder that draws the new words on the cleaned frames and adds the sound."""
+
+    filter_list = [f"scale=out_color_matrix=bt709:out_range=tv:{EXACT_COLOURS}", "format=yuv420p"]
+    if new_text:
+        filter_list = [f"setpts=PTS+{first_second}/TB", build_ass_filter(new_text), "setpts=PTS-STARTPTS", *filter_list]
+    command = [FFMPEG, "-v", "error", "-y",
+               "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{width}x{height}", "-r", f"{frame_rate}", "-i", "-",
+               "-ss", str(first_second), "-i", str(sound),
+               "-map", "0:v", "-map", "1:a:0", "-vf", ",".join(filter_list),
+               "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-threads", "4",
+               "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+               "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)]
+
+    return subprocess.Popen(command, stdin=subprocess.PIPE)
+
+
+def replace_drawn_text(video: Path,
+                       drawn_text: Path,
+                       out: Path,
+                       new_text: Path | None = None,
+                       sound: Path | None = None,
+                       first_second: float = 0.0,
+                       length: float | None = None) -> int:
+    """Write the video with its drawn words taken off and the new ones in their place, and give me the count of frames."""
+
+    width, height, frame_rate = read_video_shape(video)
+    words = build_ass_filter(drawn_text)
+    filter_list = [f"scale={EXACT_COLOURS},format=bgr24",
+                   f"format=gbrp,lutrgb=r=0:g=0:b=0,{words}",
+                   f"format=gbrp,lutrgb=r=255:g=255:b=255,{words}"]
+    stream_list = []
+    for picture_filter in filter_list:
+        stream_list.append(open_frame_stream(video=video,
+                                             picture_filter=picture_filter,
+                                             first_second=first_second,
+                                             length=length))
+    writer = open_writer(out=out,
+                         width=width,
+                         height=height,
+                         frame_rate=frame_rate,
+                         new_text=new_text,
+                         sound=sound or video,
+                         first_second=first_second)
+
+    frame_queue: collections.deque = collections.deque()
+    last_picture = np.zeros((height, width, 3), np.uint8)   # the newest known colour of each pixel
+    is_last_known = np.zeros((height, width), bool)
+    frame_count = 0
+    has_more = True
+    while has_more or frame_queue:
+        # 1. Keep the queue full, so a covered pixel can be found in later frames.
+        while has_more and len(frame_queue) < FRAMES_AHEAD:
+            frame_list = [read_frame(stream=stream, width=width, height=height) for stream in stream_list]
+            if any(frame is None for frame in frame_list):
+                has_more = False
+            else:
+                frame_queue.append(uncover_frame(*frame_list))
+        if not frame_queue:
+            break
+
+        # 2. Clean the first frame and write it.
+        cleaned = clean_frame(frame_queue=frame_queue,
+                              last_picture=last_picture,
+                              is_last_known=is_last_known)
+        writer.stdin.write(cleaned.tobytes())
+        frame_count += 1
+
+        # 3. Remember what this frame shows by itself.
+        picture, is_covered = frame_queue.popleft()
+        if is_covered.any():
+            is_shown = ~is_covered
+            last_picture[is_shown] = picture[is_shown]
+            is_last_known |= is_shown
+        else:
+            last_picture = picture.copy()
+            is_last_known = np.ones((height, width), bool)
+
+    writer.stdin.close()
+    if writer.wait() != 0:
+        raise SystemExit(f"the encoder failed on {out}")
+    for stream in stream_list:
+        if stream.wait() != 0:
+            raise SystemExit(f"a stream of {video} failed")
+
+    return frame_count
+
+
+def main() -> None:
+    """Read the command line and replace the words."""
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("video", type=Path)
+    parser.add_argument("drawn_text", type=Path, help="the .ass file the video's words were drawn from")
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--new-text", type=Path, help="the .ass file with the words to draw instead")
+    parser.add_argument("--sound", type=Path, help="the new sound; without it the video keeps its own")
+    parser.add_argument("--from", dest="first_second", type=float, default=0.0, help="start at this second, for a short test")
+    parser.add_argument("--seconds", type=float, help="stop after this many seconds, for a short test")
+    arguments = parser.parse_args()
+
+    frame_count = replace_drawn_text(video=arguments.video,
+                                     drawn_text=arguments.drawn_text,
+                                     out=arguments.out,
+                                     new_text=arguments.new_text,
+                                     sound=arguments.sound,
+                                     first_second=arguments.first_second,
+                                     length=arguments.seconds)
+    print(f"{arguments.out}: {frame_count} frames")
+
+
+if __name__ == "__main__":
+    main()
