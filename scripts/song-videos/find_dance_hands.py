@@ -3,8 +3,8 @@
 Usage: .venv/bin/python scripts/song-videos/find_dance_hands.py <folder> <clip id> [<clip id> ...] [--into <kit file>]
 It reads the masks cut_out_dancer.sh made in <folder>/<id>-masks, and prints one line for each clip, ready for a scene's HAND_DICT:
   "<id>": [[left x, left y, right x, right y], ...],
-eight entries a second, whatever the clip's own frames a second are. A hand is the outermost point of the upper body on its side, or the highest one when both arms are up.
-All four numbers are shares of the picture, x from its left edge and y from its lower edge. A hand that hangs close to her body stands as null, null: no sparks come from it.
+eight entries a second, whatever the clip's own frames a second are. A hand is the bare skin outside of her face, read from the clip beside the masks.
+All four numbers are shares of the picture, x from its left edge and y from its lower edge. A hand nobody sees stands as null, null: no sparks come from it.
 """
 
 from __future__ import annotations
@@ -23,20 +23,100 @@ UP_WEIGHT, DOWN_WEIGHT = 0.8, 0.3 # how much a way up or down counts beside a wa
 HAIR_REACH = 0.10       # share of the dancer's height: a point over the shoulders and so close to her middle is her hair, no hand
 HAND_ROWS = 0.02        # share of the picture over which the outermost points are averaged
 MASK_LIMIT = 127         # a pixel above it belongs to the dancer
+SMALLEST_HAND = 0.02     # share of the dancer's height: a smaller bare place is a fold of the cloth
+LOWEST_HAND = 0.62       # share of the dancer's height, from the top: lower down are her legs and feet
+HAND_LENGTH = 0.12       # share of the dancer's height, from the wrist to the finger tips
+HEAD_LENGTH = 0.15       # share of the dancer's height: pieces of hair so close together are one head
+THROAT_REACH = 0.12      # share of the dancer's height: bare skin so close to the lower end of her hair is her throat
+HAIR_GAP = 0.06        # share of the dancer's height: hair on both sides of a face so wide is one head
+HEAD_EDGE, NECK_LENGTH = 0.05, 0.10 # shares of the dancer's height: how far beside and below her hair the bare skin is still her face and neck
 KIT_HEAD = """// Written by media-vibe-studio's scripts/song-videos/find_dance_hands.py: where the dancer's hands are in each filmed dance, for sparks that trail behind them.
-// Eight times a second of a clip the outermost point of the outline on the left and on the right, [left x, left y, right x, right y],
+// Eight times a second of a clip where her left and her right hand end, [left x, left y, right x, right y], null for a hand nobody sees,
 // in shares of the clip's frame, x from its left edge and y from its lower edge
 export const HAND_DICT = {"""
 
 
-def find_hands(mask: np.ndarray) -> list[float | None] | None:
-    """Give me the left and the right hand in one mask, two times None for a hand that hangs close to her body, or None when nobody is in it."""
+def find_places(is_part: np.ndarray, tall: int) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Give me the rows and columns of each connected place that is at least as large as a small hand, the largest first."""
+
+    piece = max(3, round(SMALLEST_HAND * tall / 3))
+    part = cv2.morphologyEx(is_part.astype(np.uint8), cv2.MORPH_OPEN, np.ones((piece, piece), np.uint8))
+    count, label_array, stat_array, _ = cv2.connectedComponentsWithStats(part)
+    number_list = [number for number in range(1, count) if stat_array[number, cv2.CC_STAT_AREA] >= (SMALLEST_HAND * tall) ** 2]
+    number_list.sort(key=lambda number: -stat_array[number, cv2.CC_STAT_AREA])
+
+    return [np.nonzero(label_array == number) for number in number_list]
+
+
+def find_bare_hands(mask: np.ndarray, picture: np.ndarray, top: int, bottom: int) -> list[float | None]:
+    """Give me both hands as the bare skin outside of the head, the left one first, two times None for a hand nobody sees."""
+
+    height, width = mask.shape
+    tall = bottom - top
+    hue, saturation, value = cv2.split(cv2.cvtColor(picture, cv2.COLOR_BGR2HSV))
+    is_dancer = cv2.erode((mask > MASK_LIMIT).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    is_pale = is_dancer & (value > 110) & (saturation > 30) & (saturation < 130)
+    is_skin = is_pale & ((hue < 14) | (hue > 172))
+    middle = float(np.median(np.nonzero(mask > MASK_LIMIT)[1]))
+
+    # 1. Take her head out: her pale hair, or with dark hair the largest bare place over her middle, and the neck below it
+    gap = max(3, round(HAIR_GAP * tall))
+    hair = cv2.morphologyEx((is_pale & (hue >= 14) & (hue < 32)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((gap, gap), np.uint8))
+    head_list = find_places(is_part=hair, tall=tall)
+    if not head_list:
+        head_list = [(rows, columns) for rows, columns in find_places(is_part=is_skin, tall=tall)
+                     if rows.mean() < top + 0.5 * tall and abs(columns.mean() - middle) < HAIR_REACH * tall]
+    if head_list:
+        first_rows, first_columns = head_list[0]
+        near_list = [(rows, columns) for rows, columns in head_list
+                     if np.hypot(rows.mean() - first_rows.mean(), columns.mean() - first_columns.mean()) < HEAD_LENGTH * tall]
+        rows, columns = np.concatenate([rows for rows, _ in near_list]), np.concatenate([columns for _, columns in near_list])
+        beside, below = round(HEAD_EDGE * tall), round(NECK_LENGTH * tall)
+        is_skin[rows.min():rows.max() + below, max(0, columns.min() - beside):columns.max() + beside] = False
+        throat = (float(columns.mean()), float(rows.max()))
+    else:
+        throat = None
+
+    # 2. Where each bare place ends, seen from her shoulders; the legs and feet of a dancer who is seen whole are left out
+    lowest = top + LOWEST_HAND * tall if bottom < 0.98 * height else height
+    end_list = []
+    for rows, columns in find_places(is_part=is_skin, tall=tall):
+        if rows.mean() > lowest:
+            continue
+        far_array = np.hypot(columns - middle, rows - (top + SHOULDER_PLACE * tall))
+        is_end = far_array >= far_array.max() - HAND_ROWS * height
+        column, row = float(columns[is_end].mean()), float(rows[is_end].mean())
+        if throat is None or np.hypot(column - throat[0], row - throat[1]) > THROAT_REACH * tall:
+            end_list.append((float(far_array.max()), column, row))
+
+    # 3. Her hands are the two that reach furthest; a place less than a hand away from the first is a finger of the same hand
+    point_list: list[tuple[float, float] | None] = []
+    for _, column, row in sorted(end_list, reverse=True):
+        if not point_list or (len(point_list) == 1 and np.hypot(column - point_list[0][0], row - point_list[0][1]) > HAND_LENGTH * tall):
+            point_list.append((column, row))
+    point_list.sort()
+    if len(point_list) == 1:
+        point_list = [point_list[0], None] if point_list[0][0] < middle else [None, point_list[0]]
+    hand_list: list[float | None] = []
+    for point in point_list or [None, None]:
+        hand_list += [None, None] if point is None else [round(point[0] / width, 3), round(1 - point[1] / height, 3)]
+
+    return hand_list
+
+
+def find_hands(mask: np.ndarray, picture: np.ndarray | None = None) -> list[float | None] | None:
+    """Give me the left and the right hand in one mask, two times None for a hand that hangs close to her body, or None when nobody is in it.
+
+    With the filmed `picture` the hands are her bare skin, without it the outermost points of her outline.
+    """
 
     height, width = mask.shape
     row_array, column_array = np.nonzero(mask > MASK_LIMIT)
     if not len(row_array):
         return None
     top, bottom = int(row_array.min()), int(row_array.max())
+    if picture is not None:
+        return find_bare_hands(mask=mask, picture=picture, top=top, bottom=bottom)
     is_upper = row_array <= top + UPPER_BODY * (bottom - top)
     row_array, column_array = row_array[is_upper], column_array[is_upper]
     middle = float(np.median(column_array))
@@ -72,13 +152,17 @@ def read_fps(clip_path: Path) -> float:
 def follow_hands(folder: Path, clip_id: str) -> list[list[float | None]]:
     """Give me both hands eight times a second of a clip; a frame without a dancer keeps the hands of the one before."""
 
+    clip = cv2.VideoCapture(str(folder / f"{clip_id}.mp4"))
     frame_step = round(read_fps(clip_path=folder / f"{clip_id}.mp4") / POINTS_PER_SECOND)
     mask_path_list = sorted((folder / f"{clip_id}-masks").glob("*.png"))[::frame_step]
     if not mask_path_list:
         raise SystemExit(f"STOPPED: no masks for {clip_id} in {folder}; cut_out_dancer.sh makes them")
     track_list: list[list[float | None]] = []
-    for mask_path in mask_path_list:
-        hands = find_hands(mask=cv2.imread(str(mask_path), cv2.IMREAD_GRAYSCALE))
+    for number, mask_path in enumerate(mask_path_list):
+        mask = cv2.imread(str(mask_path), cv2.IMREAD_GRAYSCALE)
+        clip.set(cv2.CAP_PROP_POS_FRAMES, number * frame_step)
+        is_read, picture = clip.read()
+        hands = find_hands(mask=mask, picture=cv2.resize(picture, (mask.shape[1], mask.shape[0])) if is_read else None)
         if hands is None and not track_list:
             raise SystemExit(f"STOPPED: nobody is in {mask_path}")
         track_list.append(hands if hands is not None else track_list[-1])
