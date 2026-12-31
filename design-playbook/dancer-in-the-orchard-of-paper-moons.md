@@ -10,7 +10,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Orchard of Paper Moons | 3:00, 1920 x 1080, and a Short 1080 x 1920 | in work |
+| Orchard of Paper Moons | 3:00, 3840 x 2160, and a Short 2160 x 3840 | in work |
 
 ## Inspiration
 
@@ -31,6 +31,8 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 ## Steps
 
 1. **Grow one old fruit tree** with a short leaning trunk and boughs that hang a little, and note every place where a moon can hang.
+   Give it roots that run into the grass, furrowed bark and a full crown, since a smooth trunk that ends on the ground looks like a pipe in 4K. Lay
+   mossy stones and wet earth round the pool instead of a painted rim.
 2. **Unfold the moons** from a flat bud to a ribbed ball. Each one lights the grass under its tree.
 3. **Set the trees in arms of a spiral** round a pool. From the side this is an orchard, and from above it is a wheel.
 4. **Bend two boughs into a gate** round her, with moons along it.
