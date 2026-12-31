@@ -22,6 +22,7 @@ make() {
   printf '%s\n' "$answer"
 }
 
+bash "$here/wait_for_pc.sh" || exit 1
 scp -q -o BatchMode=yes -o ConnectTimeout=20 "$here/music_channel_version.py" "pc:$tool" || stop "the PC does not answer"
 case "$1" in
   song)

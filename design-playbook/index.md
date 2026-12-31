@@ -81,6 +81,7 @@ workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](..
 | [Dancers between two suns](dancers-between-two-suns.md) | A man and a woman dance on a wide shallow river between a red sun and a golden one, whose colours run into the water until it shines by itself | Two Suns, One River, in work |
 | [Dancers between two lighthouses](dancers-between-two-lighthouses.md) | A woman and a man dance on rocks above a sea of clouds, each before a lighthouse, whose golden and silver beams speak with each other until a bridge of light joins them | Two Lighthouses, in work |
 | [Dancer on the glass dial](dancer-on-the-glass-dial.md) | She dances in sky blue on the wet glass dial of a fallen clock tower, while grass, flowers and an apple tree take its brass wheels apart, until a thousand dandelion seeds fly up | Grass in the Clocks, in work |
+| [Dancers beside a train across the water](dancers-beside-a-train-across-the-water.md) | A man and a woman dance ankle deep in a calm sea before a train of open wagons with gardens on their roofs, whose rails lie under the water, until it climbs into the morning sky | Slow Train Across the Water, in work |
 | [Dancer in the garden of embers](dancer-in-the-garden-of-embers.md) | She dances slowly on a dark pond, in a night garden whose flowers of clear fire open round her, and filmed close views show the same garden from very near | Slow Fire Garden, a draft of 60 seconds |
 
 #### 3D world

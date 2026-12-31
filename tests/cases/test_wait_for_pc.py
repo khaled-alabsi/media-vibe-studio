@@ -1,0 +1,62 @@
+"""The scripts that make hours of video on the PC wait while it answers nobody, by `scripts/song-videos/wait_for_pc.sh`."""
+
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+from support import harness
+
+SCRIPT_FOLDER = Path(__file__).resolve().parents[2] / "scripts" / "song-videos"
+# A stand-in for ssh: it counts its calls in a file, and answers from the call on that ANSWERS_FROM names
+STAND_IN = """#!/bin/bash
+echo call >> "$CALL_FILE"
+[ "$(grep -c call "$CALL_FILE")" -ge "$ANSWERS_FROM" ] || { echo "Connection timed out during banner exchange" >&2; exit 255; }
+printf 'ANSWERS \\r\\n'
+"""
+
+
+def _ask(answers_from: int, time_count: int) -> tuple[int, int, str]:
+    """Give me how the script ended, how often it asked the PC, and what it printed."""
+
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        stand_in_path = folder / "ssh"
+        stand_in_path.write_text(data=STAND_IN, encoding="utf-8")
+        stand_in_path.chmod(0o755)
+        call_path = folder / "calls.txt"
+        environment = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "CALL_FILE": str(call_path), "ANSWERS_FROM": str(answers_from)}
+        run = subprocess.run(args=["bash", str(SCRIPT_FOLDER / "wait_for_pc.sh"), str(time_count), "0"],
+                             env=environment,
+                             capture_output=True,
+                             text=True,
+                             check=False)
+        call_count = len(call_path.read_text(encoding="utf-8").splitlines())
+
+    return run.returncode, call_count, run.stdout
+
+
+def test_a_pc_that_answers_holds_nothing() -> None:
+    code, call_count, printed = _ask(answers_from=1, time_count=5)
+
+    harness.check(name="the script goes on at once and says nothing", is_ok=(code, call_count, printed) == (0, 1, ""), detail=f"{code}, {call_count}, {printed}")
+
+
+def test_a_pc_that_is_busy_for_a_while_is_no_full_drive_defect() -> None:
+    # The defect: the PC answered no login for some minutes while a film's model filled its memory, and two sleep videos were given up with "drive D: has only
+    # an unknown number of GB free".
+    # The fix: both scripts wait until the PC answers before they ask it for its free space.
+    code, call_count, _ = _ask(answers_from=3, time_count=5)
+
+    harness.check(name="the script asks until it answers", is_ok=(code, call_count) == (0, 3), detail=f"{code}, {call_count}")
+    for script_name in ("make_hours_on_pc.sh", "make_music_channel_version.sh"):
+        script = (SCRIPT_FOLDER / script_name).read_text(encoding="utf-8")
+        is_ok = 0 < script.find("/wait_for_pc.sh") < script.find("free_gb=")
+        harness.check(name=f"{script_name} waits before it asks for the free space", is_ok=is_ok)
+
+
+def test_a_pc_that_never_answers_stops_the_script() -> None:
+    code, call_count, printed = _ask(answers_from=99, time_count=4)
+
+    is_ok = code == 1 and call_count == 4 and "STOPPED: the PC did not answer 4 times" in printed
+    harness.check(name="it stops and says so", is_ok=is_ok, detail=f"{code}, {call_count}, {printed}")
