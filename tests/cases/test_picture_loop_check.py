@@ -130,6 +130,22 @@ def test_a_first_picture_with_finer_grain_flows_on_defect() -> None:
     harness.check(name="grain alone is no jump at the seam", is_ok=seam_list == [], detail=str(seam_list))
 
 
+def test_finer_grain_inside_a_dark_loop_is_no_jump_defect() -> None:
+    # The defect: a dark night loop was refused for two jumps, although nothing had moved there: the encoding had kept a little more grain in one picture.
+    # The fix: a jump counts only when the small squares show it too, where grain is gone. A picture that really moves is still named.
+    grained, moved = _make_loop(), _make_loop()
+    grained[50] = (grained[50] + np.random.default_rng(seed=2).normal(loc=0, scale=1.4, size=grained[50].shape)).astype(np.float32)
+    moved[50] = np.roll(moved[50], shift=1, axis=1)
+    script = _load_script()
+
+    fault_list = script.find_faults(picture_list=grained)
+    harness.check(name="grain alone is no jump inside the loop", is_ok=fault_list == [], detail=str(fault_list))
+
+    fault_list = script.find_faults(picture_list=moved)
+    is_named = any("jumps at second 1.67" in fault for fault in fault_list)
+    harness.check(name="a picture that is moved by one point is named", is_ok=is_named, detail=str(fault_list))
+
+
 def test_a_small_step_in_brightness_at_the_seam_is_named() -> None:
     still = _make_loop()[0]
 

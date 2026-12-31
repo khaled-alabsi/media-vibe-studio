@@ -21,6 +21,18 @@ visualizer="internal/works/song-visualizer"
 . "$folder/use_pc_videos.sh"
 export YT_CHANNEL=arabic-atlas YT_LANGUAGE=ar YT_STYLE=sleep-loop YT_ASKED_FOR=yes YT_CHECKED=yes YT_ARCHIVE=no
 show() { .venv/bin/python scripts/song-videos/write_sleep_texts.py --show "$1" "$2"; }
+wait_for_allowance() { .venv/bin/python scripts/song-videos/wait_for_youtube_allowance.py "$@"; }
+# The next day of the channel with no sleep video, as `public_at`
+find_day() {
+  days="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind long --sleep --plan arabic-atlas:0)"
+  public_at="$(printf '%s\n' "$days" | grep '^arabic-atlas' | grep -oE '20[0-9-]+T[0-9:]+Z')"
+  [ -n "$public_at" ] || { printf '%s\n' "$days"; stop "no free day for $name"; }
+}
+# Sends the video for that day: `answer` holds what YouTube said, `video_id` is empty when it refused
+send_video() {
+  answer="$(.venv/bin/python scripts/youtube_upload.py upload "pc:$video" "$title" "$text" private "$public_at" 2>&1)"
+  video_id="$(printf '%s\n' "$answer" | grep -oE '(watch\?v=|youtu\.be/)[A-Za-z0-9_-]{11}' | tail -1 | tail -c 12)"
+}
 prepare_pc_reader || stop "the PC does not answer"
 
 for name in "$@"; do
@@ -40,20 +52,22 @@ for name in "$@"; do
 
   # 2. The day, then the video
   [ "$job" = try ] || bash "$folder/wait_for_other_videos.sh" || stop "another video still goes up first"
-  days="$(.venv/bin/python internal/works/upload-schedule/upload_schedule.py free-day --kind long --sleep --plan arabic-atlas:0)"
-  public_at="$(printf '%s\n' "$days" | grep '^arabic-atlas' | grep -oE '20[0-9-]+T[0-9:]+Z')"
-  [ -n "$public_at" ] || { printf '%s\n' "$days"; stop "no free day for $name"; }
+  [ "$job" = try ] || wait_for_allowance || stop "YouTube does not answer"
+  find_day
   if [ "$job" = try ]; then
     printf 'READY %s at %s\n %s\n %s\n for children: %s\n %s\n' "$name" "$public_at" "$title" "$YT_TAGS" "$YT_MADE_FOR_KIDS" "$playlist"
     continue
   fi
-  answer="$(.venv/bin/python scripts/youtube_upload.py upload "pc:$video" "$title" "$text" private "$public_at" 2>&1)"
-  video_id="$(printf '%s\n' "$answer" | grep -oE '(watch\?v=|youtu\.be/)[A-Za-z0-9_-]{11}' | tail -1 | tail -c 12)"
+  send_video
+  if [ -z "$video_id" ] && printf '%s\n' "$answer" | grep -q quotaExceeded; then
+    wait_for_allowance --refused && find_day && send_video
+  fi
   [ -n "$video_id" ] || { printf '%s\n' "$answer" | tail -15; stop "no video id for $name"; }
   echo "LONG https://www.youtube.com/watch?v=$video_id at $public_at $title"
   printf '%s\n' "$answer" | grep "location"
 
   # 3. Its thumbnail, its playlist and the calendar
+  wait_for_allowance || echo "WARNING: $video_id may be without its thumbnail and its playlist"
   .venv/bin/python scripts/youtube_upload.py thumbnail "$video_id" "$thumbnail"
   .venv/bin/python scripts/youtube_upload.py playlist "$video_id" "$playlist" "$playlist_text"
   .venv/bin/python internal/works/upload-schedule/upload_schedule.py refresh
