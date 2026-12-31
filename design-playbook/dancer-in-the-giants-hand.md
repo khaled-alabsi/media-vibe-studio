@@ -110,5 +110,9 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 - **Mist that begins at the hand drowns the fingers.** Let it begin a finger's length further out.
 - **The mirror image shows the bare side of the bank,** which one does not see from above. Cover it with grass, or a pale plate lies on the water.
 - **Cracks drawn from soft noise turn into curly loops.** Let them follow the layers of the rock.
+- **Stone of one grey looks like a model without paint.** Give its beds two colours, blue slate and rose, let grass grow on the ledges, and lay
+  drifts of violet heather over the slopes once the snow has gone.
+- **Drifts of flowers on steep rock run down in red streaks like wounds.** Measure their pattern along the slope and up it, never on the flat map, and
+  choose a violet and no red.
 - **The larch needs its snow,** or nothing can slide from it in the quiet part.
 - **A flock that keeps close together looks like one dark thing.** Give the birds very different distances from their middle.
