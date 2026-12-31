@@ -4,6 +4,7 @@ It needs the subtitle file (.ass) the words were drawn from. That file is drawn 
 for every pixel how much of the picture the words cover:
   - a pixel the words cover in part (a shadow, a soft edge) is calculated back,
   - a pixel they cover whole comes from the nearest frame that shows it, where the picture around it did not change,
+  - where the camera moves, it comes from a near frame that is shifted by the camera's move,
   - any other pixel is painted from its neighbours.
 
 When the video's own subtitle file is lost, write one by hand from its frames and put the line "CoverRoom: 5" under its [Script Info]: every pixel
@@ -15,6 +16,7 @@ Run from the program folder:
 """
 import argparse
 import collections
+import itertools
 import re
 import subprocess
 from collections.abc import Iterator
@@ -41,6 +43,14 @@ JUMP_AGAINST_LAST_CHANGE = 4.0                                    # so many time
 FRAMES_AHEAD = 60                                                # how far a covered pixel is looked for in later frames
 LARGEST_CHANGE_AROUND = 7.0                                       # mean colour difference around a pixel up to which another frame may fill it
 AROUND_SIZE = 41                                                  # the pixels around it that are compared, in width and height
+MOVE_ROOM = 120                                                   # pixels around the words in which the camera's move is read
+MOVE_STEP = 3                                                     # every third frame before and after is tried as a moved one
+MOVE_FRAMES = 15                                                  # so many of them on each side
+FEWEST_POINTS = 12                                                # that must be followed from one frame to the other
+AGREED_SHARE_TO_FILL = 0.3                                        # of these points that must move alike; things may move beside the camera
+AGREED_SHARE_FOR_NO_CUT = 0.5                                     # of these points, to say that two frames show one scene
+FEWEST_PIXELS_WORTH_A_MOVE = 30
+SCENE_SHRINK = 2                                                  # two frames are compared for a cut at a half of their size
 
 
 def read_video_shape(video: Path) -> tuple[int, int, float]:
@@ -226,6 +236,107 @@ def fill_from_other_frame(picture: np.ndarray,
     is_missing[is_filled] = False
 
 
+def find_camera_move(grey: np.ndarray,
+                     point_array: np.ndarray,
+                     other_picture: np.ndarray,
+                     is_other_hidden: np.ndarray,
+                     guessed_move: np.ndarray,
+                     smallest_agreed_share: float) -> np.ndarray | None:
+    """Give me how the camera moved from a grey picture to another one of the same shot, as the matrix that takes a point of it to the other, or None."""
+
+    # 1. Follow the picture's clear points to the other one, from where the guess puts them.
+    other_grey = cv2.cvtColor(other_picture, cv2.COLOR_BGR2GRAY)
+    first_guess = cv2.perspectiveTransform(point_array, guessed_move).astype(np.float32)
+    found_array, is_found, _ = cv2.calcOpticalFlowPyrLK(grey, other_grey, point_array, first_guess,
+                                                        winSize=(21, 21), maxLevel=3, flags=cv2.OPTFLOW_USE_INITIAL_FLOW)
+
+    # 2. Leave out a point that was lost or landed on a word.
+    column_array, row_array = found_array[:, 0].round().astype(int).T
+    height, width = grey.shape
+    is_good = (is_found[:, 0] == 1) & (row_array >= 0) & (row_array < height) & (column_array >= 0) & (column_array < width)
+    is_good[is_good] &= ~is_other_hidden[row_array[is_good], column_array[is_good]]
+    if is_good.sum() < FEWEST_POINTS:
+        return None
+
+    # 3. Take the one move that most points agree on.
+    move, is_agreed = cv2.findHomography(point_array[is_good], found_array[is_good], cv2.USAC_FAST, 1.5, maxIters=500, confidence=0.99)
+    if move is None or is_agreed.sum() < FEWEST_POINTS or is_agreed.mean() < smallest_agreed_share:
+        return None
+
+    return move
+
+
+def split_into_lines(is_missing: np.ndarray) -> list[tuple[slice, slice]]:
+    """Give me one box for each group of missing pixels that stands apart from the others in height, with the room the camera's move is read in."""
+
+    row_list = np.where(is_missing.any(axis=1))[0]
+    group_list = np.split(row_list, np.where(np.diff(row_list) > MOVE_ROOM)[0] + 1)
+    box_list = []
+    for group in group_list:
+        column_list = np.where(is_missing[group[0]:group[-1] + 1].any(axis=0))[0]
+        rows = slice(max(group[0] - MOVE_ROOM, 0), group[-1] + MOVE_ROOM)
+        columns = slice(max(column_list[0] - MOVE_ROOM, 0), column_list[-1] + MOVE_ROOM)
+        box_list.append((rows, columns))
+
+    return box_list
+
+
+def fill_from_moved_frames(picture: np.ndarray,
+                           is_missing: np.ndarray,
+                           is_covered: np.ndarray,
+                           near_list: list[tuple[int, np.ndarray, np.ndarray]]) -> None:
+    """Fill the missing pixels, in place, from the frames near this one, each shifted by the camera's move to it.
+
+    Each near frame comes with its side, -1 for an earlier and 1 for a later one, its picture and the pixels no word touched.
+    """
+
+    warp = cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP
+    for box in split_into_lines(is_missing):
+        # 1. Find the clear points beside the words.
+        part, is_part_missing, is_part_covered = picture[box], is_missing[box], is_covered[box]
+        grey = cv2.cvtColor(part, cv2.COLOR_BGR2GRAY)
+        may_look = cv2.erode((~is_part_covered).astype(np.uint8), np.ones((9, 9), np.uint8))
+        point_array = cv2.goodFeaturesToTrack(grey, maxCorners=200, qualityLevel=0.01, minDistance=7, mask=may_look)
+        if point_array is None or len(point_array) < FEWEST_POINTS:
+            continue
+
+        # 2. Go outwards on both sides, until nothing is missing. The camera is guessed to go on as it went from the last frame to this one.
+        last_move_dict = {-1: np.eye(3), 1: np.eye(3)}
+        step_dict = {-1: np.eye(3), 1: np.eye(3)}
+        for side, near_picture, is_near_untouched in near_list:
+            if is_part_missing.sum() < FEWEST_PIXELS_WORTH_A_MOVE:
+                break
+            other_part, is_other_known = near_picture[box], is_near_untouched[box]
+            guessed_move = step_dict[side] @ last_move_dict[side]
+            move = find_camera_move(grey=grey,
+                                    point_array=point_array,
+                                    other_picture=other_part,
+                                    is_other_hidden=~is_other_known,
+                                    guessed_move=guessed_move,
+                                    smallest_agreed_share=AGREED_SHARE_TO_FILL)
+            if move is None:
+                last_move_dict[side] = guessed_move
+                continue
+            step_dict[side] = move @ np.linalg.inv(last_move_dict[side])
+            is_first = np.array_equal(step_dict[-side], np.eye(3))
+            if is_first:
+                step_dict[-side] = np.linalg.inv(step_dict[side])
+            last_move_dict[side] = move
+
+            # 3. Shift the other frame, only when it shows something that is missing, and only around that.
+            size = (part.shape[1], part.shape[0])
+            is_moved_known = cv2.warpPerspective(is_other_known.astype(np.uint8) * 255, move, size, flags=warp) > 252
+            if (is_part_missing & is_moved_known).sum() < FEWEST_PIXELS_WORTH_A_MOVE:
+                continue
+            around = find_text_box(is_part_missing)
+            moved_part = cv2.warpPerspective(other_part, move, size, flags=warp)
+            fill_from_other_frame(picture=part[around],
+                                  is_missing=is_part_missing[around],
+                                  is_covered=is_part_covered[around],
+                                  other_picture=moved_part[around],
+                                  is_other_known=is_moved_known[around])
+
+
 def find_text_box(is_covered: np.ndarray) -> tuple[slice, slice]:
     """Give me the part of the frame that holds all covered pixels, with room around it."""
 
@@ -245,7 +356,29 @@ class ShotCounter:
         self.shot_number = 0
         self.last_small = None
         self.last_is_shown = None
-        self.last_change = 0.0
+        self.last_picture = None
+        self.last_is_covered = None
+        self.last_change = float("inf")          # the first change has none before it, so a camera that moves from the start is no jump
+
+    def is_same_scene(self, picture: np.ndarray, is_covered: np.ndarray) -> bool:
+        """Tell me whether a camera's move joins this frame to the last one, which no cut has."""
+
+        size = (picture.shape[1] // SCENE_SHRINK, picture.shape[0] // SCENE_SHRINK)
+        hidden_list = [cv2.resize(mask.astype(np.uint8), size, interpolation=cv2.INTER_AREA) > 0 for mask in [self.last_is_covered, is_covered]]
+        last_part, part = [cv2.resize(whole, size, interpolation=cv2.INTER_AREA) for whole in [self.last_picture, picture]]
+        grey = cv2.cvtColor(last_part, cv2.COLOR_BGR2GRAY)
+        may_look = (~hidden_list[0]).astype(np.uint8)
+        point_array = cv2.goodFeaturesToTrack(grey, maxCorners=200, qualityLevel=0.01, minDistance=7, mask=may_look)
+        if point_array is None or len(point_array) < FEWEST_POINTS:
+            return False
+        move = find_camera_move(grey=grey,
+                                point_array=point_array,
+                                other_picture=part,
+                                is_other_hidden=hidden_list[1],
+                                guessed_move=np.eye(3),
+                                smallest_agreed_share=AGREED_SHARE_FOR_NO_CUT)
+
+        return move is not None
 
     def count_frame(self, picture: np.ndarray, is_covered: np.ndarray) -> int:
         """Give me the number of the shot this frame belongs to, judged by what no word covers, so a word that appears is no cut."""
@@ -255,11 +388,13 @@ class ShotCounter:
         if self.last_small is not None and (is_shown & self.last_is_shown).any():
             change = float(np.abs(small - self.last_small)[is_shown & self.last_is_shown].mean())
             is_jump = change > SMALL_NEW_SHOT_CHANGE and change > JUMP_AGAINST_LAST_CHANGE * self.last_change
-            if change > NEW_SHOT_CHANGE or is_jump:
+            if (change > NEW_SHOT_CHANGE or is_jump) and not self.is_same_scene(picture=picture, is_covered=is_covered):
                 self.shot_number += 1
             self.last_change = change
         self.last_small = small
         self.last_is_shown = is_shown
+        self.last_picture = picture
+        self.last_is_covered = is_covered
 
         return self.shot_number
 
@@ -280,6 +415,8 @@ class KnownPicture:
         self.guess_cover = np.ones((height, width), np.float32)
         self.frames_since_covered = np.full((height, width), LONGEST_FADE, np.uint8)
         self.shot_number = 0
+        self.earlier_frames: collections.deque = collections.deque(maxlen=MOVE_FRAMES)   # every third one, with the pixels no word touched
+        self.frame_count = 0
 
     def start_shot(self, shot_number: int) -> None:
         """Forget what the last shot showed when another one begins."""
@@ -289,6 +426,7 @@ class KnownPicture:
             self.guess_cover[:] = 1
             self.frames_since_covered[:] = LONGEST_FADE
             self.last_picture = None
+            self.earlier_frames.clear()
             self.shot_number = shot_number
 
     def follow_light(self, picture: np.ndarray, is_untouched: np.ndarray) -> None:
@@ -324,7 +462,10 @@ class KnownPicture:
         self.follow_light(picture=picture, is_untouched=is_untouched)
         self.last_picture = picture
         self.was_untouched = is_untouched
-        self.picture[is_untouched] = picture[is_untouched]
+        if self.frame_count % MOVE_STEP == 0:
+            self.earlier_frames.append((picture, is_untouched))
+        self.frame_count += 1
+        np.copyto(self.picture, picture, where=is_untouched[..., None])
         self.is_known |= is_untouched
         self.guess_cover[is_untouched] = 1
 
@@ -382,8 +523,28 @@ def clean_frame(frame_queue: collections.deque, known: KnownPicture) -> np.ndarr
                               other_picture=later_picture[box],
                               is_other_known=later_cover[box] < COVER_THAT_LEAVES_A_TRACE)
 
-    # 3. Take the rest from the moment the words covered least, and paint what no frame shows; a fading pixel keeps its calculated colour.
-    is_missing &= is_covered[box]
+    # 3. Where the camera moves, take the rest from the frames near this one, shifted by its move, the nearest first.
+    is_missing &= is_covered[box]            # a fading pixel keeps its calculated colour
+    if is_missing.any():
+        whole = picture.copy()
+        whole[box] = part
+        is_whole_missing = np.zeros(is_covered.shape, bool)
+        is_whole_missing[box] = is_missing
+        later_list = []
+        for step in range(MOVE_STEP, min(MOVE_STEP * MOVE_FRAMES + 1, len(frame_queue)), MOVE_STEP):
+            later_picture, _, later_cover, later_shot_number = frame_queue[step]
+            if later_shot_number != shot_number:
+                break
+            later_list.append((1, later_picture, later_cover < COVER_THAT_LEAVES_A_TRACE))
+        earlier_list = [(-1, earlier_picture, is_untouched) for earlier_picture, is_untouched in reversed(known.earlier_frames)]
+        near_list = [near for pair in itertools.zip_longest(earlier_list, later_list) for near in pair if near is not None]
+        fill_from_moved_frames(picture=whole,
+                               is_missing=is_whole_missing,
+                               is_covered=is_unsure,
+                               near_list=near_list)
+        part, is_missing = whole[box], is_whole_missing[box]
+
+    # 4. Take the rest from the moment the words covered least, and paint what no frame shows.
     if is_missing.any():
         fill_from_other_frame(picture=part,
                               is_missing=is_missing,

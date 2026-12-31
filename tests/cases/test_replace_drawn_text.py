@@ -5,6 +5,7 @@ import importlib.util
 import tempfile
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from support import harness
@@ -107,6 +108,22 @@ def test_a_wall_whose_light_changes_kept_pale_blocks_behind_a_subtitle_defect():
         harness.check(f"frame {number} has the light of its own moment", difference <= 1, f"{difference} colour steps away")
 
 
+def test_a_moving_camera_left_a_smeared_band_under_the_words_defect():
+    # The defect: while the camera moves, no other frame shows the same thing at the same place, so all that stood under a subtitle was
+    # painted from its neighbours: a smeared band across marbles, a railing or a machine.
+    # The fix: the camera's move to a near frame is measured beside the words, and that frame, shifted by it, gives what the words hide.
+    script = _load_script()
+    noise = np.random.default_rng(seed=5).integers(low=0, high=256, size=(HEIGHT + 200, WIDTH, 3), dtype=np.uint8)
+    scene = cv2.normalize(cv2.GaussianBlur(noise, (0, 0), 3), None, 80, 170, cv2.NORM_MINMAX)
+    picture_list = [scene[3 * step:3 * step + HEIGHT].copy() for step in range(16)]
+
+    cleaned_list = _clean_frames(script=script, picture_list=picture_list, has_word_list=[True] * 16)
+
+    for number in (0, 8, 15):
+        difference = float(np.abs(cleaned_list[number][WORD].astype(int) - picture_list[number][WORD]).mean())
+        harness.check(f"frame {number} shows the scene under the word", difference < 3, f"{difference:.1f} colour steps away")
+
+
 def test_words_written_by_hand_cover_the_room_and_the_frame_around_them():
     script = _load_script()
     shot = np.full((HEIGHT, WIDTH, 3), 60, np.uint8)
@@ -184,5 +201,13 @@ def test_a_cut_between_two_dark_shots_begins_a_shot_and_a_moving_camera_does_not
     moving_picture_list = [np.full((HEIGHT, WIDTH, 3), 20 + 3 * step, np.uint8) for step in range(12)]
     moving_number_list = [moving_counter.count_frame(picture=picture, is_covered=no_word) for picture in moving_picture_list]
 
+    noise = np.random.default_rng(seed=7).integers(low=0, high=256, size=(HEIGHT * 8, WIDTH * 4, 3), dtype=np.uint8)
+    scene = cv2.normalize(cv2.GaussianBlur(noise, (0, 0), 9), None, 0, 255, cv2.NORM_MINMAX)
+    fast_counter = script.ShotCounter()
+    is_shown = np.zeros((HEIGHT * 4, WIDTH * 4), bool)
+    fast_picture_list = [scene[12 * step:12 * step + HEIGHT * 4].copy() for step in range(6)] + [scene[::-1][:HEIGHT * 4].copy()]
+    fast_number_list = [fast_counter.count_frame(picture=picture, is_covered=is_shown) for picture in fast_picture_list]
+
+    harness.check("a fast camera over a rough scene stays in one shot, and the cut after it is seen", fast_number_list == [0] * 6 + [1], str(fast_number_list))
     harness.check("the cut begins shot 1", cut_number_list == [0, 0, 1, 1], str(cut_number_list))
     harness.check("the moving camera stays in one shot", moving_number_list == [0] * 12, str(moving_number_list))
