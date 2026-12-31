@@ -10,12 +10,20 @@ SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "video-text" / "
 STYLE = "Style: {name},{font},57.6,&H00F5F6F2,&H00F5F6F2,&H00201A14,&H80201A14,{bold},0,0,0,100,100,2,0,1,3,2,5,60,60,0,1"
 
 
-def _translate(language: str) -> tuple[list[str], list[dict]]:
-    """Give me the lines of a small subtitle file in the language, and its sentences."""
+def _load_script():
+    """Give me the script as a module."""
 
     spec = importlib.util.spec_from_file_location("translate_drawn_text_under_test", SCRIPT_PATH)
     script = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(script)
+
+    return script
+
+
+def _translate(language: str) -> tuple[list[str], list[dict]]:
+    """Give me the lines of a small subtitle file in the language, and its sentences."""
+
+    script = _load_script()
     folder = Path(tempfile.mkdtemp())
     line_list = [STYLE.format(name="Caption", font="Fira Sans SemiBold", bold="0"),
                  STYLE.format(name="Speech", font="DejaVu Sans", bold="0"),
@@ -40,6 +48,26 @@ def test_arabic_words_take_a_font_that_holds_arabic_letters():
     harness.check("no space tears the letters apart", caption_field_list[13] == "0", line_list[0])
     harness.check("the picture shows the words without vowel marks", line_list[2].endswith(r"{\pos(512,1450)}القضيبان يرتفعان."), line_list[2])
     harness.check("the voice gets them with vowel marks", sentence_list[0]["text"] == "الْقَضِيبَانِ يَرْتَفِعَانْ.", sentence_list[0]["text"])
+
+
+def test_a_lost_tab_put_arabic_words_into_a_turkish_sentence_defect():
+    # Defect: an edit of the table lost the tab after a Turkish sentence, and the Turkish voice was given the Arabic sentence too.
+    # Fix: a text of a language written from left to right that holds Arabic letters stops the run with its row.
+    script = _load_script()
+    table = Path(tempfile.mkdtemp()) / "table.tsv"
+    table.write_text("english\tturkish\tarabic\tarabic_voice\n"
+                     "Slow.\tYavaş.\tبطيء.\n"
+                     "There's one now.\tİşte biri!ها هو.\tهَا هُوَ.\n", encoding="utf-8")
+
+    refusal = ""
+    try:
+        script.load_translations(table=table, language="turkish")
+    except SystemExit as error:
+        refusal = str(error)
+    arabic_count = len(script.load_translations(table=table, language="arabic"))
+
+    harness.check("the broken row is named", "There's one now." in refusal and "Slow." not in refusal, refusal or "it was taken")
+    harness.check("Arabic letters are right in the Arabic column", arabic_count == 2, str(arabic_count))
 
 
 def test_turkish_words_keep_the_font_of_the_video():
