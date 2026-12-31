@@ -69,23 +69,24 @@ vec2 dyeAt(vec2 p, float mid, float half_) {
 | --- | --- |
 | **0 to 12** | the red sun comes up behind the river |
 | **12 to 22** | papyrus opens its balls of threads against the red sun; near: two inks meet in water |
-| 22 to 32 | he dances in the red light |
-| **32 to 43** | the golden sun rises on the other side |
-| 43 to 54 | near: she dances in the gold |
+| 22 to 32 | he dances in the red light, beside a living plant like a small red sun |
+| **32 to 43** | the golden sun rises on the other side; near: a red and a golden felt flower see each other |
+| 43 to 54 | near: she dances in the gold, and a plant like a golden sun with one eye comes out of the water |
 | **54 to 60** | from high up: the name in golden water between the red |
 | **60 to 65** | water hyacinths on their floats |
 | 65 to 81 | both dance side by side |
 | 81 to 92 | near: the two of them |
 | **92 to 102** | the old baobab, whose white blossoms open |
-| 102 to 113 | both, closer to each other |
+| 102 to 113 | both, closer to each other; near: colours wander up a velvet reed to its eyes |
 | **113 to 119** | the suns sink, one drop falls, the river begins to shine |
 | 119 to 132 | the long solo of both, while the suns pass before each other |
 | 132 to 145 | ribbons of water wind round them; from above the river is a flower |
 | **145 to 155** | birds of paradise lift their orange crests |
-| 155 to 168 | both dance on the shining river; near: their hands in the water |
+| 155 to 168 | both dance on the shining river; near: seven seeds light up one after the other, then their hands in the water |
 | 168 to 180 | the eye rises and leaves them |
 
-In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
@@ -94,7 +95,7 @@ In the parts in bold letters nobody dances. How the plants are built stands in t
 | Slow beat | 0.67 seconds |
 | Length of one move | 13 slow beats, forward and back; 20 for the solo |
 | Way between the two dancers | 5 to 7 units, where each is 7.5 high, and a fifth less in the tall picture |
-| Close views | six in three minutes, 3.0 to 4.0 seconds each |
+| Close views | nine in three minutes, 3.0 to 4.0 seconds each |
 | Half width of the river | 24 units where they dance |
 | Camera over the name | 31 to 35 units high |
 

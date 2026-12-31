@@ -71,23 +71,24 @@ float fanAt(vec3 p, vec3 lamp, vec2 aim, float power) {
 | --- | --- |
 | **0 to 12** | her lamp from near, which starts to turn above the clouds |
 | **12 to 24** | sea holly at the water's edge, in the passing beam |
-| 24 to 35 | she dances before her tower |
+| 24 to 35 | she dances before her tower, and behind her a living plant like a small golden lighthouse turns its head |
 | **35 to 47** | the gold beam runs over the clouds to the other cliff |
 | 47 to 59 | near: she dances |
 | **59 to 70** | both cliffs at night, and the two beams cross |
-| 70 to 76 | he dances before his tower |
+| 70 to 76 | he dances before his tower, with a silver plant behind him; near: a golden and a silver bud blink at each other |
 | **76 to 86** | the old pine beside his tower |
 | **86 to 93** | from above: the name shines out of the clouds |
-| 93 to 104 | near: he dances |
+| 93 to 104 | near: he dances; a plant with a wick of felt lights up |
 | **104 to 117** | foxgloves light up from inside whenever the beam passes |
-| **117 to 127** | all is dark; the silver lamp comes on and the golden one answers |
+| **117 to 127** | all is dark; the silver lamp comes on and the golden one answers; near: nine eyes open in white cotton grass |
 | 127 to 140 | the long solo of both, while the beams weave a ring round the rock |
 | 140 to 150 | from above: the clouds open as a flower, half gold and half silver |
 | 150 to 161 | both dance as the morning comes |
 | **161 to 168** | sea pinks in the first sun |
 | 168 to 180 | both dance, and the camera rises until the two cliffs are small |
 
-In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md), and how
+the plants with eyes are made in [living plants](effects/living-plants.md).
 
 ## Values that worked
 
@@ -95,7 +96,7 @@ In the parts in bold letters nobody dances. How the plants are built stands in t
 | --- | --- |
 | Slow beat | every second measured beat, 0.72 seconds |
 | Length of one move | 13 slow beats, forward and back |
-| Close views | eight in three minutes, 3.0 to 3.6 seconds each |
+| Close views | eleven in three minutes, 3.0 to 3.6 seconds each |
 | Height of a tower | 25 units, where the dancers are 7.5 high |
 | Tops of the clouds | 13 units under the water of the rock |
 | Distance of the two cliffs | 68 units in the shared stage, about 220 when one is far away |
