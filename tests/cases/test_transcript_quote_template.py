@@ -30,7 +30,8 @@ LOW_FACE = {"x": 0.4, "y": 0.45, "w": 0.2, "h": 0.3}          # a chin at 75% of
 TIGHT_FACE = {"x": 0.4, "y": 0.45, "w": 0.2, "h": 0.2}        # a chin at 65% of the height: room for a short quotation only
 SAFE_TOP_PX = 240                                             # and this far under its top
 WORDS = "It's too late for me. Don't let it happen to anyone else."
-TOO_LONG_WORDS = " ".join(["I kept hearing her voice every night, and I could not stop it."] * 3)[:159]
+ARABIC_WORDS = "السماء جميلة جدًّا ... يكفي أن ترفع عينيك"
+TOO_LONG_WORDS =" ".join(["I kept hearing her voice every night, and I could not stop it."] * 3)[:159]
 ANIMATION_SECONDS = 3.0
 READ_SCRIPT = """
 const card = document.getElementById("card");
@@ -80,8 +81,9 @@ def _read_pages(face: dict | None,
                 time_list: list[float],
                 animation_list: list[dict] | None = None,
                 mark_share: float = 0.0,
-                is_still: bool = False) -> list[dict]:
-    """Open the page on a scene with `face` and `words`, seek to each of `time_list` and give me what it drew, or the page's error."""
+                is_still: bool = False,
+                script: str = READ_SCRIPT) -> list[dict]:
+    """Open the page on a scene with `face` and `words`, seek to each of `time_list` and give me what `script` reads there, or the page's error."""
 
     timeline, report = _compile(face=face, words=words, animation_list=animation_list, mark_share=mark_share, is_still=is_still)
     harness.check("the scene compiles", report.ok and timeline is not None, str([finding.as_dict() for finding in report.findings]))
@@ -91,7 +93,7 @@ def _read_pages(face: dict | None,
     look["NAME"] = page_probe.STYLE_NAME
     look["HEADER"] = page_probe.theme.find_header_colour()
     case_list = [{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
-                  "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list]
+                  "expression": f"async () => {{{script}}}"} for time in time_list]
 
     return page_probe.probe_results(case_list)
 
@@ -188,6 +190,29 @@ def test_the_still_card_of_the_ending_stands_whole_from_the_first_moment_and_the
                   and first_state["shownCount"] == first_state["wordCount"], str(first_state))
     harness.check("the card and the photo stay where they were to the end", last["value"]["card"] == first["value"]["card"]
                   and last["value"]["state"]["scaleNow"] == first_state["scaleNow"], str(last["value"])[:400])
+
+
+def test_arabic_words_stand_right_to_left_on_the_card_with_their_mark_at_the_right_defect():
+    # Defect: an Arabic quotation could not be written on this card, since its words and its mark stood as English ones do: from the left, in
+    # slanted letters. Fix: the card takes its direction from its words, so Arabic ones start at the right, upright, under a mark at the right.
+    script = """
+    const box = (element) => element.getBoundingClientRect();
+    const wordList = [...document.querySelectorAll("#words .word")], card = box(document.getElementById("card")), mark = box(document.getElementById("mark"));
+    return {first: box(wordList[0]).left, second: box(wordList[1]).left, slant: getComputedStyle(wordList[0]).fontStyle,
+            markGap: {left: mark.left - card.left, right: card.right - mark.right},
+            isInside: wordList.every((word) => box(word).left >= card.left && box(word).right <= card.right && box(word).bottom <= card.bottom)};
+    """
+    for words, is_right_to_left in ((ARABIC_WORDS, True), (WORDS, False)):
+        drawn = _read_pages(face=FACE, words=words, time_list=[5.9], script=script)[0]
+        harness.check("the scene is drawn", "value" in drawn, str(drawn)[:400])
+        value = drawn["value"]
+        harness.check(f"{words[:12]}: the second word stands on the side the language reads to",
+                      (value["second"] < value["first"]) is is_right_to_left, str(value))
+        harness.check(f"{words[:12]}: the mark stands at the side the words start from",
+                      (value["markGap"]["right"] < value["markGap"]["left"]) is is_right_to_left, str(value))
+        harness.check(f"{words[:12]}: the letters are upright in Arabic, slanted in English",
+                      value["slant"] == ("normal" if is_right_to_left else "italic"), str(value))
+        harness.check(f"{words[:12]}: every word stands inside the card", value["isInside"], str(value))
 
 
 def test_a_quote_too_long_for_the_room_under_the_chin_is_refused_by_name():
