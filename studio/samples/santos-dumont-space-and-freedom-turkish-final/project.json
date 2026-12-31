@@ -1,0 +1,1083 @@
+{
+ "name": "Santos-Dumont Space and Freedom Turkish final",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "tr",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "pocket:female_3",
+ "voiceSpeed": 1.0,
+ "music": "santos-dumont-freedom-strings-guitar",
+ "thread": "İnsan uçar dediği için gülünen bir çocuk, herkes onunla aynı şeyi söyleyene kadar vazgeçmedi; bir kaza neredeyse her şeyi bitiriyordu, hakemler de önce hayır dedi.",
+ "taste": "cinema",
+ "tasteReason": "A proud, restless man with a crash, a risk and a comeback, filmed in 1901 over his own drawings: photos that fill the screen, a film reel and old film carry his fight with the sky.",
+ "openingMeaning": "A fresh reader: the man in the portrait praises the sky of Brazil, and wants to be up there and free.",
+ "pictures": [
+  {
+   "file": "p01-portrait-1902.jpg",
+   "credit": "Alberto Santos-Dumont, 1902, Zaida Ben-Yusuf, public domain, https://commons.wikimedia.org/wiki/File:Alberto_Santos-Dumont_portrait.jpg"
+  },
+  {
+   "file": "p02-nadar-1900.jpg",
+   "credit": "Alberto Santos-Dumont, about 1900, Nadar studio, public domain, https://commons.wikimedia.org/wiki/File:Alberto_Santos-Dumont_by_Nadar.jpg"
+  },
+  {
+   "file": "p02b-nadar-close.jpg",
+   "credit": "Alberto Santos-Dumont, about 1900 (cut), Nadar studio, public domain, https://commons.wikimedia.org/wiki/File:Alberto_Santos-Dumont_by_Nadar.jpg"
+  },
+  {
+   "file": "p03-portrait-1898.jpg",
+   "credit": "Alberto Santos-Dumont, 1898 (cut), unknown photographer, Museu Paulista, public domain, https://commons.wikimedia.org/wiki/File:Alberto_Santos_Dumont_-_1-13669-0000-0000,_Acervo_do_Museu_Paulista_da_USP.jpg"
+  },
+  {
+   "file": "p04-youth-1890s.jpg",
+   "credit": "Alberto Santos-Dumont as a youth, 1890s (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Santos_Dumont_Adolesc%C3%AAncia.jpg"
+  },
+  {
+   "file": "p04b-youth-close.jpg",
+   "credit": "Alberto Santos-Dumont as a youth, 1890s (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Santos_Dumont_Adolesc%C3%AAncia.jpg"
+  },
+  {
+   "file": "p05-profile-1898.jpg",
+   "credit": "Alberto Santos-Dumont, L'Aerophile, 1898 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Aerophile_ann%C3%A9e_6_-_p132_-_Santos-Dumont.jpg"
+  },
+  {
+   "file": "p07b-portrait-1920-clean.jpg",
+   "credit": "Alberto Santos-Dumont (cut, three dust spots cleaned), H. Manuel, Bain News Service, public domain, Library of Congress LCCN2014714401, https://commons.wikimedia.org/wiki/File:A._Santos_Dumont_LCCN2014714401.jpg"
+  },
+  {
+   "file": "p08-demoiselle-1908.jpg",
+   "credit": "Alberto Santos-Dumont beside his Demoiselle, 1908 (cut), Agence Rol, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_et_sa_Demoiselle_%C3%A0_courroie.tif"
+  },
+  {
+   "file": "a01d-man-under-gas-room.jpg",
+   "credit": "Airship No. 1, 1898 (cut, empty background added below, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_No1.jpg"
+  },
+  {
+   "file": "a02-crowd-airship-6.jpg",
+   "credit": "Airship No. 6 at Longchamp, postcard of 1901 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), ND Phot, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_dirigeable_1901.jpg"
+  },
+  {
+   "file": "a03-round-the-tower.jpg",
+   "credit": "Airship No. 5 at the Eiffel Tower, July 1901 (cut), unknown photographer, no known restrictions, https://commons.wikimedia.org/wiki/File:Santos-Dumont_flight_around_the_Eiffel_Tower.jpg"
+  },
+  {
+   "file": "a04-tower-tall.jpg",
+   "credit": "Airship No. 6 at the Eiffel Tower, October 1901 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Luftschiff_von_Santos_Dumont_umkreist_Eiffelturm.jpg"
+  },
+  {
+   "file": "a05b-steep-1901-clean.jpg",
+   "credit": "Trials of airship No. 5, 1901 (cut, specks cleaned, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Jules Beau, public domain, https://commons.wikimedia.org/wiki/File:Btv1b84333389-p049.jpg"
+  },
+  {
+   "file": "a06-rescue.jpg",
+   "credit": "The rescue at the Trocadero hotels, 1901 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), P. Raffaele, public domain, https://commons.wikimedia.org/wiki/File:Sauvetage_du_Santos_N6_au_Trocad%C3%A9ro,_photo_P._Raffaele.jpg"
+  },
+  {
+   "file": "a07-keel-1900.jpg",
+   "credit": "Alberto Santos-Dumont on the keel of an airship, 1900 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Atelier Nadar, public domain, https://commons.wikimedia.org/wiki/File:M._Santos-Dumont_-_btv1b53267275x.jpg"
+  },
+  {
+   "file": "a01c-airship-1898-room.jpg",
+   "credit": "Airship No. 1, 1898 (cut, empty background added below), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_No1.jpg"
+  },
+  {
+   "file": "a09-at-the-wheel.jpg",
+   "credit": "Alberto Santos-Dumont in airship No. 6, postcard of 1901 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), ND Phot, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_dirigeable_1901.jpg"
+  },
+  {
+   "file": "a11-crowd-1901.jpg",
+   "credit": "The crowd under airship No. 6, postcard of 1901 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), ND Phot, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_dirigeable_1901.jpg"
+  },
+  {
+   "file": "a13-tilted-over-people.jpg",
+   "credit": "Airship No. 9, from My Airships, 1904 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:No._9_(My_Airships_p297).png"
+  },
+  {
+   "file": "a14-over-the-hills.jpg",
+   "credit": "Trials of airship No. 5, 1901 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Jules Beau, public domain, https://commons.wikimedia.org/wiki/File:Btv1b84333389-p049.jpg"
+  },
+  {
+   "file": "a15-landed.jpg",
+   "credit": "An airship of Santos-Dumont at Neuilly, 1903 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Jules Beau, public domain, https://commons.wikimedia.org/wiki/File:Btv1b84333530-p047.jpg"
+  },
+  {
+   "file": "a17-monaco-1902.jpg",
+   "credit": "Airship No. 6 at Monaco, 1902 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Otto Barea, public domain, https://commons.wikimedia.org/wiki/File:Alberto_Santos_Dumont_Monaco_1902.jpg"
+  },
+  {
+   "file": "c01-film-1901.mp4",
+   "credit": "Alberto Santos-Dumont explaining his airship to C. S. Rolls, film of 1901 (cut), American Mutoscope and Biograph Company, Museu Paulista, public domain, https://commons.wikimedia.org/wiki/File:Explaining_His_Air_Ship_to_the_Hon._C.S._Rolls,_Acervo_do_Museu_Paulista_da_USP.webm"
+  },
+  {
+   "file": "o02b-farm-close.jpg",
+   "credit": "A coffee farm in Brazil, about 1902 (cut), Guilherme Gaensly, public domain, https://commons.wikimedia.org/wiki/File:Fazenda_de_Caf%C3%A9.jpg"
+  },
+  {
+   "file": "o02c-farm-sky.jpg",
+   "credit": "A coffee farm in Brazil, about 1902 (cut), Guilherme Gaensly, public domain, https://commons.wikimedia.org/wiki/File:Fazenda_de_Caf%C3%A9.jpg"
+  },
+  {
+   "file": "o03-boys.jpg",
+   "credit": "Boys playing marbles in Sao Paulo, about 1910 (cut), Vincenzo Pastore, public domain, https://commons.wikimedia.org/wiki/File:Pequenos_prestadores_de_servi%C3%A7o_jogando_bola_de_gude,_em_frente_%C3%A0_esta%C3%A7%C3%A3o_da_Luz_-_Vincenzo_Pastore.jpg"
+  },
+  {
+   "file": "o03b-boys-close.jpg",
+   "credit": "Boys playing marbles in Sao Paulo, about 1910 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Vincenzo Pastore, public domain, https://commons.wikimedia.org/wiki/File:Pequenos_prestadores_de_servi%C3%A7o_jogando_bola_de_gude,_em_frente_%C3%A0_esta%C3%A7%C3%A3o_da_Luz_-_Vincenzo_Pastore.jpg"
+  },
+  {
+   "file": "o04-deutsch.jpg",
+   "credit": "Henry Deutsch de la Meurthe, 1912 (cut), Agence Meurisse, public domain, https://commons.wikimedia.org/wiki/File:Henry_Deutsch_de_la_Meurthe_1912.jpg"
+  },
+  {
+   "file": "o06-dog.jpg",
+   "credit": "A police dog on a wall, Paris, 24 April 1910 (cut), Agence Rol, public domain, https://commons.wikimedia.org/wiki/File:24-4-1910,_chiens_policiers_%C3%A0_Buffalo,_saut_en_hauteur,_2_m%C3%A8tre_50_(mur_de_planches)_-_btv1b69140879.jpg"
+  },
+  {
+   "file": "o07-drawing-airship-6.jpg",
+   "credit": "Drawing of airship No. 6 in a newspaper of 1901, unknown author, public domain, https://commons.wikimedia.org/wiki/File:Le_no_6.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Santos-Dumont's words over his portrait, before anything is said about them.",
+   "turn": "adsız bir sesten, gökyüzünü seven birine",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-portrait-1902.jpg",
+    "face": {
+     "x": 0.3206,
+     "y": 0.0851,
+     "w": 0.2423,
+     "h": 0.2641
+    },
+    "words": "Brezilya'da ... gökyüzü öyle güzeldir ki ... enginliğe ve özgürlüğe âşık olmak için gözlerinizi kaldırmanız yeter."
+   },
+   "animations": [
+    {
+     "words": "\"Brezilya'da ... gökyüzü öyle güzeldir ki ... enginliğe ve özgürlüğe âşık olmak için gözlerinizi kaldırmanız yeter.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and the bridge",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them and when, what he built, and the boy they laughed at.",
+   "turn": "bilinmeyen bir addan, kimsenin inanmadığı bir çocuğa",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p02-nadar-1900.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:a01c-airship-1898-room.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p08-demoiselle-1908.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:o02c-farm-sky.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:p04-youth-1890s.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "name",
+      "x": 0.3126,
+      "y": 0.1858,
+      "w": 0.3359,
+      "h": 0.3177,
+      "person": true,
+      "note": "Alberto Santos-Dumont"
+     },
+     {
+      "id": "year",
+      "x": 0.3126,
+      "y": 0.1858,
+      "w": 0.3359,
+      "h": 0.3177,
+      "person": true,
+      "note": "1902"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Bu sözleri mucit Alberto Santos-Dumont bin dokuz yüz ikide yazdı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "gökyüzü öyle güzeldir"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "name"
+       ],
+       "at": 0.16
+      },
+      {
+       "action": "label",
+       "targets": [
+        "year"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "Motorlu uzun balonlar, yani zeplinler yaptı ve onlarla Paris'in üstünde uçtu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "mucit"
+     },
+     "events": []
+    },
+    {
+     "words": "Kalabalıklar onu izledi, küçük uçağını başkaları da yaptı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Paris'in üstünde uçtu"
+     },
+     "events": []
+    },
+    {
+     "words": "Ama Brezilya'da çocukken, insan uçar dediği için ona güldüler.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Kalabalıklar onu izledi"
+     },
+     "events": []
+    },
+    {
+     "words": "Daha hiçbir uçak uçmamıştı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "insan uçar"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-game",
+   "title": "The game",
+   "titleIsDefault": true,
+   "context": "They laughed at the boy for believing that man flies; now the game in which he said so, and what he kept to himself.",
+   "turn": "bir oyundan bir sırra",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "boys",
+      "src": "resource:o03-boys.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.4,
+       "w": 0.53,
+       "h": 0.45
+      }
+     },
+     {
+      "id": "dog",
+      "src": "resource:o06-dog.jpg",
+      "keep": {
+       "x": 0.27,
+       "y": 0.13,
+       "w": 0.35,
+       "h": 0.33
+      }
+     },
+     {
+      "id": "profile",
+      "src": "resource:p05-profile-1898.jpg",
+      "keep": {
+       "x": 0.3,
+       "y": 0.12,
+       "w": 0.5,
+       "h": 0.4
+      }
+     },
+     {
+      "id": "near",
+      "src": "resource:o03b-boys-close.jpg"
+     },
+     {
+      "id": "face",
+      "src": "resource:p03-portrait-1898.jpg",
+      "keep": {
+       "x": 0.25,
+       "y": 0.04,
+       "w": 0.52,
+       "h": 0.52
+      }
+     },
+     {
+      "id": "secret",
+      "src": "resource:p04b-youth-close.jpg",
+      "keep": {
+       "x": 0.19,
+       "y": 0.08,
+       "w": 0.56,
+       "h": 0.56
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Arkadaşları \"Güvercin uçar\" oyununda, uçan her şey için parmak kaldırırdı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "uçmamıştı"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "boys"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Ama köpek için parmak kaldıran ceza öderdi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "uçan her şey için"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "dog"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "\"İnsan uçar\" denince Alberto hiç şüphe etmeden parmağını kaldırırdı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "parmak kaldıran"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "profile"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Gülerlerdi. Yıllar sonra bunu yazdı. \"Bana ne kadar çok gülerlerse, o kadar mutlu olurdum.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "parmağını kaldırırdı"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "near"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "face"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "Ama uçan makine icat etmek delilik sayılırdı. O da fikirlerini sakladı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "mutlu olurdum"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "secret"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-fall",
+   "title": "The fall",
+   "titleIsDefault": true,
+   "context": "He hid his ideas for flying machines; now Paris, where he builds one, and what the first try for a prize does to him.",
+   "turn": "bir fikirden, onun yüzünden ölümden dönen bir adama",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "film",
+      "kind": "clip",
+      "src": "resource:c01-film-1901.mp4",
+      "clip_start": 45.0,
+      "as": "film_strip"
+     },
+     {
+      "id": "gas",
+      "kind": "photo",
+      "src": "resource:a01d-man-under-gas-room.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "up",
+      "kind": "photo",
+      "src": "resource:a07-keel-1900.jpg",
+      "move": "push_in",
+      "x": 0.27,
+      "y": 0.5
+     },
+     {
+      "id": "tower",
+      "kind": "photo",
+      "src": "resource:a03-round-the-tower.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.35
+     },
+     {
+      "id": "steep",
+      "kind": "photo",
+      "src": "resource:a05b-steep-1901-clean.jpg",
+      "move": "push_in",
+      "x": 0.38,
+      "y": 0.65
+     },
+     {
+      "id": "rescue",
+      "kind": "photo",
+      "src": "resource:a06-rescue.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.6
+     },
+     {
+      "id": "drawing",
+      "kind": "photo",
+      "src": "resource:o07-drawing-airship-6.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Sonra Paris'te okudu. Orada, gaz dolu bir balonun altına motor takmayı düşündü.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "fikirlerini sakladı"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Gaz patlayabilirdi. Arkadaşları, yanan puroyla barutun üstüne oturmak gibi, dedi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "gaz dolu bir balonun"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gas"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Yine de uçtu. Sonra bir ödül için yarıştı: Eyfel Kulesi'nin etrafından dönüp geri gelmek.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "barutun üstüne"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "up"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "tower"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "Zeplini gaz kaybetti ve bir çatının üstünde patladı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "bir ödül için"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "steep"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "İtfaiyeciler onu çekene kadar, bir otelin avlusunda asılı kaldı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "bir çatının üstünde patladı"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rescue"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Aynı akşam yeni bir zeplin ısmarladı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asılı kaldı"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "drawing"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-flight",
+   "title": "The prize flight",
+   "titleIsDefault": true,
+   "context": "He ordered a new airship the evening of the crash; now that airship, the thirty minutes and the motor.",
+   "turn": "yeni bir zeplinden, denetimden çıkan bir zepline",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:a02-crowd-airship-6.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:a04-tower-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:a09-at-the-wheel.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:a13-tilted-over-people.jpg",
+      "from_animation": 4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Haftalar sonra yeni zeplin havalandı. Otuz dakikada dönmesi gerekiyordu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "yeni bir zeplin"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Kulenin etrafından döndü. Dönüş yolunda motor neredeyse durdu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "dönmesi gerekiyordu"
+     },
+     "events": []
+    },
+    {
+     "words": "Motorun kollarına uzanmak için direksiyonu bıraktı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "motor neredeyse durdu"
+     },
+     "events": []
+    },
+    {
+     "words": "Motor öyle güçlü döndü ki zeplin dikildi. İnsanlar çığlık attı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Motorun kollarına"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-won",
+   "title": "Have I won?",
+   "titleIsDefault": true,
+   "context": "The airship tipped up and people cried out; now whether he comes down in time, and what the judges say.",
+   "turn": "korkudan ödüle",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "landed",
+      "kind": "photo",
+      "src": "resource:a15-landed.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.55
+     },
+     {
+      "id": "crowd",
+      "kind": "photo",
+      "src": "resource:a11-crowd-1901.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.6
+     },
+     {
+      "id": "serious",
+      "kind": "photo",
+      "src": "resource:p02b-nadar-close.jpg",
+      "move": "push_in",
+      "x": 0.48,
+      "y": 0.4
+     },
+     {
+      "id": "deutsch",
+      "kind": "photo",
+      "src": "resource:o04-deutsch.jpg",
+      "move": "push_in",
+      "x": 0.56,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "giver",
+      "text": "Henry Deutsch, ödülü koyan",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Hakemlerin üstünden geçti, indi ve kalabalığa seslendi. \"Kazandım mı?\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "İnsanlar çığlık attı"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "landed"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Kalabalık bağırdı. \"Evet!\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Kazandım mı"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crowd"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Ama hakemler hayır dedi. Kırk saniye geç kalmıştı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Evet"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "serious"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Paris öfkelendi. Sonunda hakemler ödülü ona verdi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "hayır dedi"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "deutsch"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "text",
+       "targets": [
+        "giver"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-letter",
+   "title": "The letter",
+   "titleIsDefault": true,
+   "context": "The prize is his; now what they say at home, where they had laughed at him.",
+   "turn": "gülünen bir çocuktan, haklı çıkan bir çocuğa",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "home",
+      "src": "resource:o02b-farm-close.jpg"
+     },
+     {
+      "id": "boys",
+      "src": "resource:o03-boys.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.4,
+       "w": 0.53,
+       "h": 0.45
+      }
+     },
+     {
+      "id": "near",
+      "src": "resource:o03b-boys-close.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Brezilya'dan bir çocukluk arkadaşı ona yazdı. \"Parmağını kaldırmakta haklıydın.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ödülü ona verdi"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "home"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Oyunun adı da artık \"İnsan uçar\" olmuştu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Parmağını kaldırmakta"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "boys"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Şimdi parmağını kaldırmayan ceza ödüyordu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Oyunun adı"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "near"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why the words were said",
+   "titleIsDefault": true,
+   "context": "The game at home has his answer for its name; now where his words about the sky come from.",
+   "turn": "ünlü bir adamdan, bir zamanlar olduğu çocuğa",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "sky",
+      "src": "resource:a14-over-the-hills.jpg",
+      "year": 1901
+     },
+     {
+      "id": "sea",
+      "src": "resource:a17-monaco-1902.jpg",
+      "year": 1902
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Gökyüzü ve özgürlük üstüne sözleri, parmağı havada duran o çocuktan geliyor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "parmağını"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sky"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "sea"
+       ],
+       "at": 0.45
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said where the words come from; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as praise of a sky, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-portrait-1902.jpg",
+    "face": {
+     "x": 0.3206,
+     "y": 0.0851,
+     "w": 0.2423,
+     "h": 0.2641
+    },
+    "words": "Brezilya'da ... gökyüzü öyle güzeldir ki ... enginliğe ve özgürlüğe âşık olmak için gözlerinizi kaldırmanız yeter.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 6.0,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the screen once more; now one question to the viewer about the thing they would say though everybody laughs.",
+   "turn": "from his life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:p07b-portrait-1920-clean.jpg",
+    "face": {
+     "x": 0.3865,
+     "y": 0.1652,
+     "w": 0.2755,
+     "h": 0.307
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Herkes gülse bile, siz ne için parmak kaldırırdınız?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
