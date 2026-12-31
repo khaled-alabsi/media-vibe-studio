@@ -115,6 +115,15 @@ point 4.
    no letters, no stranger in the background. Follow the way of each runner with the eye: where would the next twenty steps lead? Compare
    each exercise with how a coach shows it, at its lowest and its highest point. In a close picture of feet, hands or legs, stand the same way
    yourself and compare: both feet point forward, side by side, seen from where a person could stand. Leave the picture out when it differs.
+   Enlarge the vest, the shorts, the gloves and the shoes until each fills the screen, since a small mark is lost at full size: a company's
+   sign, a label or a letter goes through the whole filmed scene. Paint it out and look at the place enlarged again:
+
+   ```bash
+   .venv/bin/python scripts/song-videos/paint_marks_out.py <picture> <left,top,right,bottom in shares of the picture>
+   ```
+
+   For a run seen from the side, take a wall or a fence that runs along with the runner. When the street or the room goes away into the
+   depth there, the runner is filmed running on the spot.
 6. Choose the pictures yourself, and film as soon as they pass point 5: the user sees the whole draft, never the pictures before it. Draw a
    picture with a fault again before you film from it: that takes about a minute, and a filmed scene costs about seven.
 
