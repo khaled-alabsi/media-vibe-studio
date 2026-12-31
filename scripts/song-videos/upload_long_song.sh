@@ -11,6 +11,8 @@
 # A video whose picture shows PJ ABSI goes up as it is, with no watermark (song_watermark.py says which). Only for a video that shows the name nowhere, a
 # copy with the text MVS is made on the PC right before the upload and deleted there once the video is up (8K: about 3 GB, 5 to 10 minutes).
 #   `mark` in place of `upload` only makes that copy, so that the next video of a row is ready when its turn comes; it ends with MARKED.
+# A sleep video of hours has the effect `sleeploop`: it lies on the PC as D:\sleep-videos\<song>.mp4, holds the letters MVS already, and needs the line
+# "<song> sleeploop" in accepted-sleep-videos.txt, the list of those that may go up. Only its raw copy goes to the video drive, since both files are the same.
 # RAW_COPY=later leaves the raw copy out, which takes longer than the upload: upload_songs_to_studio.py stores those after its uploads.
 # PUBLIC_AT=now makes the video public at once, PUBLIC_AT=2026-12-28T15:00:00Z at that time; without it the video takes the next free day.
 # It ends with UPLOAD ENDED, or STOPPED and the reason.
@@ -36,13 +38,20 @@ search_tags="$(.venv/bin/python internal/works/song-library/style_search_words.p
 YT_TAGS="$YT_TAGS$search_tags"
 for file in "$texts/$name.txt" "$texts/$name-thumbnail.jpg"; do [ -s "$file" ] || stop "$file is missing"; done
 grep -qF "\"$song_title\":" internal/works/song-library/song-types.json || stop "$song_title has no music type: add its line to internal/works/song-library/song-types.json"
-watermark="$(.venv/bin/python scripts/song-videos/song_watermark.py needed "$3")" || stop "it is not clear whether $3 needs a watermark"
+accepted="$visualizer/accepted-songs-8k.txt"
+if [ "$3" = sleeploop ]; then
+  accepted="$visualizer/accepted-sleep-videos.txt"
+  watermark=no
+  export YT_ARCHIVE=no
+else
+  watermark="$(.venv/bin/python scripts/song-videos/song_watermark.py needed "$3")" || stop "it is not clear whether $3 needs a watermark"
+fi
 echo "WATERMARK: $watermark"
 [ "$1" = mark ] && [ "$watermark" = no ] && { echo "MARKED $name (it needs no watermark)"; exit 0; }
 prepare_pc_reader || stop "the PC does not answer"
 
 # The best finished file of the video, its path without .mp4. ASKED says that the PC answered: a login that broke off must never read as "no 8K file".
-found="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "(for %f in (E:\\media-vibe-studio\\waiting-for-upload\\song-videos-8k\\$name-8k D:\\song-videos-8k\\$name-8k D:\\song-visualizer-out\\$name D:\\song-visualizer-films\\$name) do @if exist %f.mp4 echo FOUND %f) & echo ASKED" 2>/dev/null | tr -d '\r')"
+found="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "(for %f in (E:\\media-vibe-studio\\waiting-for-upload\\song-videos-8k\\$name-8k D:\\song-videos-8k\\$name-8k D:\\song-visualizer-out\\$name D:\\song-visualizer-films\\$name$([ "$3" = sleeploop ] && printf ' %s' "D:\\sleep-videos\\$song")) do @if exist %f.mp4 echo FOUND %f) & echo ASKED" 2>/dev/null | tr -d '\r')"
 printf '%s\n' "$found" | grep -q "^ASKED" || stop "the PC broke off while it looked for $name"
 video="$(printf '%s\n' "$found" | grep '^FOUND ' | head -1 | sed 's/^FOUND //; s/ *$//')"
 [ -n "$video" ] || stop "$name.mp4 is not on the PC"
@@ -50,7 +59,7 @@ raw_video="${video//\\//}.mp4"
 marked_video="${video//\\//}-mvs.mp4"
 case "$video" in
   *-8k) title="$title (8K)"; YT_TAGS="$YT_TAGS, 8K" ;;      # people search for 8K videos, and youtube_upload.py refuses an 8K video that does not say it
-  *) grep -qx "$song $3" "$visualizer/accepted-songs-8k.txt" || stop "\"$song $3\" is not in accepted-songs-8k.txt: its videos are not finished" ;;
+  *) grep -qx "$song $3" "$accepted" || stop "\"$song $3\" is not in $(basename "$accepted"): its videos are not finished" ;;
 esac
 echo "FILE $raw_video"
 
@@ -68,7 +77,8 @@ is_on_pc "$upload_video" || stop "$upload_video is not on the PC"
 text_folder="$(mktemp -d "${TMPDIR:-/tmp}/song-text.XXXXXX")" || stop "no folder for the text"
 text_file="$text_folder/$name.txt"      # youtube_upload.py opens only a name that ends in .txt, and takes any other as the description itself
 trap 'rm -f "$text_file"; rmdir "$text_folder"' EXIT
-.venv/bin/python scripts/song-videos/song_watermark.py text "$3" "$texts/$name.txt" | .venv/bin/python internal/works/song-library/style_search_words.py text "$song_title" > "$text_file" || stop "the text of $name was not read"
+read_text() { if [ "$3" = sleeploop ]; then cat "$texts/$name.txt"; else .venv/bin/python scripts/song-videos/song_watermark.py text "$3" "$texts/$name.txt"; fi; }
+read_text "$@" | .venv/bin/python internal/works/song-library/style_search_words.py text "$song_title" > "$text_file" || stop "the text of $name was not read"
 
 # 2. The video, at the time it was given, else on the next free day for a long song video
 public_at="${PUBLIC_AT:-}"
