@@ -35,6 +35,30 @@ def test_the_mark_is_gone_and_the_rest_stays():
     harness.check("the skin is as before", np.array_equal(clean[:, 150:], picture[:, 150:]))
 
 
+def _draw_wrist() -> tuple[np.ndarray, np.ndarray]:
+    """Give me skin that is warm on the left and cool on the right with fine lines, clean and with a soft dark patch on it."""
+
+    share_array = np.linspace(start=0, stop=1, num=300)[None, :, None]
+    clean = np.repeat(np.array(SKIN) * (1 - share_array) + np.array((170, 150, 150)) * share_array, repeats=200, axis=0)
+    clean[::8] -= 10
+    row_array, column_array = np.mgrid[0:200, 0:300]
+    patch = np.exp(-(((column_array - 150) / 22) ** 2 + ((row_array - 100) / 18) ** 2) ** 2)[:, :, None]
+
+    return clean.astype(np.uint8), (clean * (1 - 0.5 * patch)).astype(np.uint8)
+
+
+def test_a_dark_patch_on_skin_is_lifted_with_no_hard_edge_defect():
+    # A shadow like a bruise on a wrist was painted out in hard triangles where warm skin met cool skin.
+    # With is_skin the colour now runs softly from one side to the other, and the skin keeps its fine lines.
+    clean, picture = _draw_wrist()
+    lifted = paint_marks_out.lift_patches_on_skin(picture=picture, box_list=[(0.35, 0.28, 0.65, 0.72)])
+    distance = np.abs(lifted.astype(int) - clean).max()
+    harness.check("the patch has the colour of the skin round it, lines included", distance <= 14, str(distance))
+    step = np.abs(np.diff(lifted[100].astype(int), axis=0)).max()
+    harness.check("no hard edge runs through it", step <= 4, str(step))
+    harness.check("the skin outside the box is as before", np.array_equal(lifted[:, :100], picture[:, :100]))
+
+
 def test_the_picture_of_before_stays_and_a_second_run_starts_from_it():
     with tempfile.TemporaryDirectory() as folder:
         picture_path = Path(folder) / "shorts.png"
