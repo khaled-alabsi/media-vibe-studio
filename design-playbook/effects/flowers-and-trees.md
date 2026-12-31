@@ -26,6 +26,10 @@ Shaders of our own, run by three.js. No model and no bought 3D object is used. E
 | [Silver thistle](#silver-thistle) | a blue cone of 124 spikes in a collar of barbed leaves | Warm Hands, White Winter |
 | [Witch hazel](#witch-hazel) | bare snowy stems with golden ribbons that unroll at each knot | Warm Hands, White Winter |
 | [Flowers of ink](#flowers-of-ink) | a chrysanthemum of 150 curled petals, a peony of 46 torn sheets, a narcissus and a plum tree, all in black lines on white | Ink River |
+| [Columbine](#columbine) | a hanging lamp of five cups, each drawn out backwards into a hooked spur | Glass Butterflies |
+| [Hibiscus](#hibiscus) | five wide sheets, each over the next, round a long column of pollen | Glass Butterflies |
+| [Scabious](#scabious) | a cushion with 70 pins in a ring of ruffled lace | Glass Butterflies |
+| [Ginkgo](#ginkgo) | a slender tree whose fan leaves come loose and fly | Glass Butterflies |
 | Desert cup, daisy and tower of bells | five wide petals, 26 narrow rays, 38 bells on one stem | Rain Remembers Me, `desertbloom-flowers.js` |
 
 Take none of them for a new video. Read how they are made, and build a kind with another shape.
@@ -265,6 +269,46 @@ blossoms on bare wood.
 
 **Files:** `kit/inkpaper-flowers.js` and `kit/inkpaper-plum.js`
 
+## Columbine
+
+A thin stem forks four times, and on each fork hangs a lamp: five pointed petals like a star, inside them five pale cups, and behind each cup a long
+spur with a hook at its end. A bundle of golden threads hangs out of the middle.
+
+1. **Make cup and spur one tube,** wide at the mouth and thin at the back. `u` runs from the mouth to the hooked tip, so that the light colour of the
+   lip passes into the dark one of the spur without a seam.
+2. **Let the fork arch over before the lamp hangs,** and turn the lamp a little to the eye, or one sees only its back.
+3. **Keep the cups darker than cream.** Under a high sun they burn out to white paper.
+
+## Hibiscus
+
+A shrub with broad, toothed leaves and three flowers. Each bud is rolled up like an umbrella, and five sheets as wide as a hand unroll from it round
+a column that carries 51 grains of pollen on fine hairs and five red dots at its tip.
+
+1. **Wind the bud round its column** by turning each sheet further the nearer a point lies to its tip, `wind = (1.0 - ripe) * (0.6 + 2.6 * u)`.
+2. **Tilt each sheet across its width,** so that one side lies over the next sheet and the other under the last one. Sheets that all lie flat cut
+   through each other.
+3. **Let the ruffle grow towards the edge** from two waves of different length, and leave the middle smooth.
+
+## Scabious
+
+Three bare stalks, and on each a cushion of small buds with 70 pins in it, inside a ring of 26 ruffled petals like lace.
+
+1. **Build the lace in two rings,** every second petal shorter and standing up more.
+2. **Give each petal three soft lobes.** Deep ones turn the lace into spikes.
+3. **Set the pins by the golden angle** over the cushion, and let them grow last.
+
+## Ginkgo
+
+A straight, slender tree with boughs that rise at a steep angle. Tufts of four fan leaves sit on short knots along all of them, green at first and
+yellow later, and in the song's last part of the tree they come loose one after the other and beat their two halves like wings.
+
+1. **Split the fan in its middle,** and run fine ribs out from the stalk like rays.
+2. **Let one number carry the flight:** how long ago the first leaf came loose. Each leaf subtracts its own chance number, and flies once the rest is
+   over zero.
+3. **Bend the fan at its split** to beat, so that a leaf and a butterfly move the same way.
+
+**File of all four:** `kit/windowmeadow-plants.js`
+
 ## How they follow the sound
 
 | Sound | What changes |
@@ -305,4 +349,6 @@ blossoms on bare wood.
   thistles have a part each, 7 to 11 seconds long, in which nobody dances.
 - [Dancer on the white paper](../dancer-on-the-white-paper.md): the plum tree, the narcissus, the peonies and the chrysanthemums have a part each, 6
   to 11 seconds long, in which nobody dances.
+- [Dancer among the coloured windows](../dancer-among-the-coloured-windows.md): the columbines, the scabious, the ginkgo and the hibiscus have a part
+  each, about 10 seconds long, in which nobody dances.
 - [Dancer in the desert after rain](../dancer-in-the-desert-after-rain.md): its three desert flowers.

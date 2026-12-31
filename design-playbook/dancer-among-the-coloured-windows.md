@@ -1,0 +1,104 @@
+# Dancer among the coloured windows
+
+Five old coloured windows stand alone in a summer meadow, and the sun behind them throws their colours over grass, tiles, flowers and a young woman
+in ivory. One pane after the other comes loose, folds into two wings and flies away as a glass butterfly, until all windows let go at once. At the
+end the wings come home, and the windows are whole again.
+
+Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancer is filmed, cut out and
+lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-clip.md).
+
+## Videos in this design
+
+| Video | Length and size | Link |
+| --- | --- | --- |
+| Glass Butterflies | 3:00, 3840 x 2160, and a Short 2160 x 3840 | in work |
+
+## Inspiration
+
+- **Sun through church glass:** nobody looks at the window alone, but at the red and blue patches that wander over the floor.
+- **A butterfly's wing:** its dark veins hold clear coloured fields, as lead holds glass.
+- **A ruin whose walls are gone:** the windows are all that is left of a building, so the meadow has become its hall.
+
+## What it needs
+
+| Tool or model | What it does here | Licence |
+| --- | --- | --- |
+| MiniMax H3-Image | draws the dancer and the start pictures of the close views | MiniMax H3-Image Community License |
+| MiniMax H3 with motion transfer | films her dances and the close views | MiniMax H3 Community License |
+| BEN3 | cuts her out of each clip | MIT |
+| FlashVSR 1.1 | enlarges the close views for 4K | Apache 2.0 |
+| three.js, with code of our own | draws the windows, the coloured light, the meadow, the wings and the plants | MIT |
+| the song visualizer of `mvs-sp` | reads the song and draws the video frame by frame | in its repository |
+
+## Steps
+
+1. **Draw the windows first, as pictures of light.** Each point of a window says which colour it lets through: stone and lead none, open air all.
+2. **Follow the sunlight back** from every point of the grass, the tiles, the plants and the wings through the windows, and give the point the colour
+   it meets there. One rule paints the whole land, and the patches lie right on everything that stands in them.
+3. **Give each pane a number in a row** that says when it flies. Its place in the window lets white light through from then on, so that the coloured
+   patch on the ground goes out as the butterfly leaves.
+4. **Let the wing be the pane.** It keeps its colour and its dark edge, hangs still for a moment, unfolds and then beats its wings.
+5. **Dress her in ivory,** which takes on every colour that falls on it, and light her with the mean colour of the light at her place.
+6. **Lay rain on the tiles,** so that the windows stand in the floor a second time.
+7. **Take the sun away once.** A cloud comes, all colours go out, and one single golden wing is left with her.
+8. **Let all windows go at once** in the solo, and wind the wings round her as a scarf of colour.
+
+### The code
+
+From `kit/windowmeadow-land.js`, the light that reaches a point:
+
+```glsl
+vec3 sunAt(vec3 world) {
+  vec3 light = vec3(1.0);
+  for (int number = 0; number < 5; number++) {
+    vec4 one = windows[number]; vec3 face = vec3(sin(one.z), 0.0, cos(one.z));
+    float away = dot(vec3(one.x, 0.0, one.y) - world, face) / dot(sunWay, face); if (away < 0.02) continue;   // the window stands behind the point
+    vec3 hit = world + sunWay * away; vec2 at = vec2(dot(hit - vec3(one.x, 0.0, one.y), vec3(cos(one.z), 0.0, -sin(one.z))), hit.y);
+    light *= glassAt(number, at);
+  }
+  return sunColour * mix(vec3(0.35), light, thrown) * (1.0 - 0.80 * clouds);
+}
+```
+
+## The parts of the song
+
+| Seconds of the song | What one sees |
+| --- | --- |
+| **0 to 16** | the windows in the morning meadow, and the first pane that comes loose from the round one |
+| 16 to 24 | she stands on the wet tiles |
+| 24 to 34 | near: the colours lie on her face and her blouse |
+| **34 to 44** | coloured patches wander over the floor |
+| 44 to 56 | the first flight of many wings |
+| **56 to 67** | columbines, which hang like lamps |
+| **67 to 72** | 64 small panes on wires play the pitches |
+| 72 to 78 | she dances under them |
+| 78 to 89 | near: she looks after a wing |
+| **89 to 99** | scabious, each in a ring of lace |
+| 99 to 111 | more panes fly |
+| **111 to 120** | the ginkgo, whose leaves are fans and fly too |
+| 120 to 128 | grey rain, no colour, and one golden wing before her |
+| 128 to 141 | all windows let go, and the long solo in a scarf of wings |
+| 141 to 149 | from above: the wings lie down as one great round window, with her in its fields |
+| 149 to 159 | three of her |
+| **159 to 170** | hibiscus in late gold |
+| 170 to 179 | the wings come home |
+
+In the parts in bold letters nobody dances. How the plants are built stands in the effect [flowers and trees](effects/flowers-and-trees.md).
+
+## Values that worked
+
+| Setting | Value |
+| --- | --- |
+| Slow beat | every measured beat, 0.65 seconds |
+| Length of one move | 14 slow beats, forward and back |
+| Close views | six in three minutes, about 3.3 seconds each |
+| Share of panes gone | 6% before the first chorus, 34% before the second verse, 52% before the solo, all of them 4 seconds into it |
+| Haze, for each metre | 0.0022 |
+
+## What to look out for
+
+- **A pale pane looks as if it had flown.** Keep the light through glass under 0.98, and only open air at 1.
+- **The sun's disc burns a white hole into the glass.** Leave the disc out of the sky behind the windows.
+- **The shadow of the lead looks like cracks on a petal** once the panes are gone. Let it fade with them.
+- **Haze takes the colour out of the meadow.** Use just enough to set the hills apart.
+- **Wings that fly between the eye and the dancer** hide her face. Make each one small as it comes near that line.
