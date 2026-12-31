@@ -1,0 +1,1113 @@
+{
+ "name": "Santos-Dumont Space and Freedom in Arabic",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "santos-dumont-freedom-strings-guitar",
+ "thread": "صبي ضحكوا منه لأنه آمن بأن الإنسان يطير، فمضى حتى قالها الجميع معه؛ كاد حادث ينهي كل شيء، وقالت لجنة الحكام لا في البداية.",
+ "taste": "cinema",
+ "tasteReason": "A proud, restless man with a crash, a risk and a comeback, filmed in 1901 over his own drawings: photos that fill the screen, a film reel and old film carry his fight with the sky.",
+ "openingMeaning": "A fresh reader: the man in the portrait praises the sky of Brazil, and wants to be up there and free.",
+ "pictures": [
+  {
+   "file": "p01-portrait-1902.jpg",
+   "credit": "Alberto Santos-Dumont, 1902, Zaida Ben-Yusuf, public domain, https://commons.wikimedia.org/wiki/File:Alberto_Santos-Dumont_portrait.jpg"
+  },
+  {
+   "file": "p02-nadar-1900.jpg",
+   "credit": "Alberto Santos-Dumont, about 1900, Nadar studio, public domain, https://commons.wikimedia.org/wiki/File:Alberto_Santos-Dumont_by_Nadar.jpg"
+  },
+  {
+   "file": "p02b-nadar-close.jpg",
+   "credit": "Alberto Santos-Dumont, about 1900 (cut), Nadar studio, public domain, https://commons.wikimedia.org/wiki/File:Alberto_Santos-Dumont_by_Nadar.jpg"
+  },
+  {
+   "file": "p03-portrait-1898.jpg",
+   "credit": "Alberto Santos-Dumont, 1898 (cut), unknown photographer, Museu Paulista, public domain, https://commons.wikimedia.org/wiki/File:Alberto_Santos_Dumont_-_1-13669-0000-0000,_Acervo_do_Museu_Paulista_da_USP.jpg"
+  },
+  {
+   "file": "p04-youth-1890s.jpg",
+   "credit": "Alberto Santos-Dumont as a youth, 1890s (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Santos_Dumont_Adolesc%C3%AAncia.jpg"
+  },
+  {
+   "file": "p04b-youth-close.jpg",
+   "credit": "Alberto Santos-Dumont as a youth, 1890s (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Santos_Dumont_Adolesc%C3%AAncia.jpg"
+  },
+  {
+   "file": "p05-profile-1898.jpg",
+   "credit": "Alberto Santos-Dumont, L'Aerophile, 1898 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Aerophile_ann%C3%A9e_6_-_p132_-_Santos-Dumont.jpg"
+  },
+  {
+   "file": "p07b-portrait-1920-clean.jpg",
+   "credit": "Alberto Santos-Dumont (cut, three dust spots cleaned), H. Manuel, Bain News Service, public domain, Library of Congress LCCN2014714401, https://commons.wikimedia.org/wiki/File:A._Santos_Dumont_LCCN2014714401.jpg"
+  },
+  {
+   "file": "p08-demoiselle-1908.jpg",
+   "credit": "Alberto Santos-Dumont beside his Demoiselle, 1908 (cut), Agence Rol, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_et_sa_Demoiselle_%C3%A0_courroie.tif"
+  },
+  {
+   "file": "a01d-man-under-gas-room.jpg",
+   "credit": "Airship No. 1, 1898 (cut, empty background added below, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_No1.jpg"
+  },
+  {
+   "file": "a02-crowd-airship-6.jpg",
+   "credit": "Airship No. 6 at Longchamp, postcard of 1901 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), ND Phot, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_dirigeable_1901.jpg"
+  },
+  {
+   "file": "a03-round-the-tower.jpg",
+   "credit": "Airship No. 5 at the Eiffel Tower, July 1901 (cut), unknown photographer, no known restrictions, https://commons.wikimedia.org/wiki/File:Santos-Dumont_flight_around_the_Eiffel_Tower.jpg"
+  },
+  {
+   "file": "a04-tower-tall.jpg",
+   "credit": "Airship No. 6 at the Eiffel Tower, October 1901 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Luftschiff_von_Santos_Dumont_umkreist_Eiffelturm.jpg"
+  },
+  {
+   "file": "a05b-steep-1901-clean.jpg",
+   "credit": "Trials of airship No. 5, 1901 (cut, specks cleaned, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Jules Beau, public domain, https://commons.wikimedia.org/wiki/File:Btv1b84333389-p049.jpg"
+  },
+  {
+   "file": "a06-rescue.jpg",
+   "credit": "The rescue at the Trocadero hotels, 1901 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), P. Raffaele, public domain, https://commons.wikimedia.org/wiki/File:Sauvetage_du_Santos_N6_au_Trocad%C3%A9ro,_photo_P._Raffaele.jpg"
+  },
+  {
+   "file": "a07-keel-1900.jpg",
+   "credit": "Alberto Santos-Dumont on the keel of an airship, 1900 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Atelier Nadar, public domain, https://commons.wikimedia.org/wiki/File:M._Santos-Dumont_-_btv1b53267275x.jpg"
+  },
+  {
+   "file": "a01c-airship-1898-room.jpg",
+   "credit": "Airship No. 1, 1898 (cut, empty background added below), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_No1.jpg"
+  },
+  {
+   "file": "a09-at-the-wheel.jpg",
+   "credit": "Alberto Santos-Dumont in airship No. 6, postcard of 1901 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), ND Phot, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_dirigeable_1901.jpg"
+  },
+  {
+   "file": "a11-crowd-1901.jpg",
+   "credit": "The crowd under airship No. 6, postcard of 1901 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), ND Phot, public domain, https://commons.wikimedia.org/wiki/File:Santos-Dumont_dirigeable_1901.jpg"
+  },
+  {
+   "file": "a13-tilted-over-people.jpg",
+   "credit": "Airship No. 9, from My Airships, 1904 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:No._9_(My_Airships_p297).png"
+  },
+  {
+   "file": "a14-over-the-hills.jpg",
+   "credit": "Trials of airship No. 5, 1901 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Jules Beau, public domain, https://commons.wikimedia.org/wiki/File:Btv1b84333389-p049.jpg"
+  },
+  {
+   "file": "a15-landed.jpg",
+   "credit": "An airship of Santos-Dumont at Neuilly, 1903 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Jules Beau, public domain, https://commons.wikimedia.org/wiki/File:Btv1b84333530-p047.jpg"
+  },
+  {
+   "file": "a17-monaco-1902.jpg",
+   "credit": "Airship No. 6 at Monaco, 1902 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Otto Barea, public domain, https://commons.wikimedia.org/wiki/File:Alberto_Santos_Dumont_Monaco_1902.jpg"
+  },
+  {
+   "file": "c01-film-1901.mp4",
+   "credit": "Alberto Santos-Dumont explaining his airship to C. S. Rolls, film of 1901 (cut), American Mutoscope and Biograph Company, Museu Paulista, public domain, https://commons.wikimedia.org/wiki/File:Explaining_His_Air_Ship_to_the_Hon._C.S._Rolls,_Acervo_do_Museu_Paulista_da_USP.webm"
+  },
+  {
+   "file": "o02b-farm-close.jpg",
+   "credit": "A coffee farm in Brazil, about 1902 (cut), Guilherme Gaensly, public domain, https://commons.wikimedia.org/wiki/File:Fazenda_de_Caf%C3%A9.jpg"
+  },
+  {
+   "file": "o02c-farm-sky.jpg",
+   "credit": "A coffee farm in Brazil, about 1902 (cut), Guilherme Gaensly, public domain, https://commons.wikimedia.org/wiki/File:Fazenda_de_Caf%C3%A9.jpg"
+  },
+  {
+   "file": "o03-boys.jpg",
+   "credit": "Boys playing marbles in Sao Paulo, about 1910 (cut), Vincenzo Pastore, public domain, https://commons.wikimedia.org/wiki/File:Pequenos_prestadores_de_servi%C3%A7o_jogando_bola_de_gude,_em_frente_%C3%A0_esta%C3%A7%C3%A3o_da_Luz_-_Vincenzo_Pastore.jpg"
+  },
+  {
+   "file": "o03b-boys-close.jpg",
+   "credit": "Boys playing marbles in Sao Paulo, about 1910 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Vincenzo Pastore, public domain, https://commons.wikimedia.org/wiki/File:Pequenos_prestadores_de_servi%C3%A7o_jogando_bola_de_gude,_em_frente_%C3%A0_esta%C3%A7%C3%A3o_da_Luz_-_Vincenzo_Pastore.jpg"
+  },
+  {
+   "file": "o04-deutsch.jpg",
+   "credit": "Henry Deutsch de la Meurthe, 1912 (cut), Agence Meurisse, public domain, https://commons.wikimedia.org/wiki/File:Henry_Deutsch_de_la_Meurthe_1912.jpg"
+  },
+  {
+   "file": "o06-dog.jpg",
+   "credit": "A police dog on a wall, Paris, 24 April 1910 (cut), Agence Rol, public domain, https://commons.wikimedia.org/wiki/File:24-4-1910,_chiens_policiers_%C3%A0_Buffalo,_saut_en_hauteur,_2_m%C3%A8tre_50_(mur_de_planches)_-_btv1b69140879.jpg"
+  },
+  {
+   "file": "o07-drawing-airship-6.jpg",
+   "credit": "Drawing of airship No. 6 in a newspaper of 1901, unknown author, public domain, https://commons.wikimedia.org/wiki/File:Le_no_6.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Santos-Dumont's words over his portrait, before anything is said about them.",
+   "turn": "من صوت بلا اسم إلى إنسان يحب السماء",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-portrait-1902.jpg",
+    "face": {
+     "x": 0.3206,
+     "y": 0.0851,
+     "w": 0.2423,
+     "h": 0.2641
+    },
+    "words": "في البرازيل ... السماء جميلة جدًّا ... يكفي أن ترفع عينيك لتقع في حب الفضاء الرحب والحرية."
+   },
+   "animations": [
+    {
+     "words": "\"فِي البَرَازِيلِ ... السَّمَاءُ جَمِيلَةٌ جِدًّا ... يَكْفِي أَنْ تَرْفَعَ عَيْنَيْكَ لِتَقَعَ فِي حُبِّ الفَضَاءِ الرَّحْبِ وَالحُرِّيَّة.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ],
+     "subtitle": "\"في البرازيل ... السماء جميلة جدا ... يكفي أن ترفع عينيك لتقع في حب الفضاء الرحب والحرية.\""
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and the bridge",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them and when, what he built, and the boy they laughed at.",
+   "turn": "من اسم مجهول إلى صبي لم يصدقه أحد",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p02-nadar-1900.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:a01c-airship-1898-room.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p08-demoiselle-1908.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:o02c-farm-sky.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:p04-youth-1890s.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "name",
+      "x": 0.3126,
+      "y": 0.1858,
+      "w": 0.3359,
+      "h": 0.3177,
+      "person": true,
+      "note": "ألبرتو سانتوس دومون"
+     },
+     {
+      "id": "year",
+      "x": 0.3126,
+      "y": 0.1858,
+      "w": 0.3359,
+      "h": 0.3177,
+      "person": true,
+      "note": "1902"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "كَتَبَ المُخْتَرِعُ أَلْبِرْتُو سَانْتُوس دُومُون هَذَا سَنَةَ أَلْفٍ وَتِسْعِمِئَةٍ وَاثْنَتَيْن.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "فِي البَرَازِيلِ"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "name"
+       ],
+       "at": 0.16
+      },
+      {
+       "action": "label",
+       "targets": [
+        "year"
+       ],
+       "at": 0.8
+      }
+     ],
+     "subtitle": "كتب المخترع ألبرتو سانتوس دومون هذا سنة ألف وتسعمئة واثنتين."
+    },
+    {
+     "words": "صَنَعَ مَنَاطِيدَ لَهَا مُحَرِّك، وَقَادَهَا فَوْقَ بَارِيس.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "المُخْتَرِعُ"
+     },
+     "events": [],
+     "subtitle": "صنع مناطيد لها محرك، وقادها فوق باريس."
+    },
+    {
+     "words": "شَاهَدَتْهُ الحُشُود، وَقَلَّدَ آخَرُونَ طَائِرَتَهُ الصَّغِيرَة.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "فَوْقَ بَارِيس"
+     },
+     "events": [],
+     "subtitle": "شاهدته الحشود، وقلد آخرون طائرته الصغيرة."
+    },
+    {
+     "words": "لَكِنَّهُمْ ضَحِكُوا مِنْهُ صَبِيًّا فِي البَرَازِيل: آمَنَ بِأَنَّ الإِنْسَانَ يَطِير.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "شَاهَدَتْهُ الحُشُود"
+     },
+     "events": [],
+     "subtitle": "لكنهم ضحكوا منه صبيا في البرازيل: آمن بأن الإنسان يطير."
+    },
+    {
+     "words": "وَلَمْ تَكُنْ هُنَاكَ أَيُّ طَائِرَة.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "الإِنْسَانَ يَطِير"
+     },
+     "events": [],
+     "subtitle": "ولم تكن هناك أي طائرة."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-game",
+   "title": "The game",
+   "titleIsDefault": true,
+   "context": "They laughed at the boy for believing that man flies; now the game in which he said so, and what he kept to himself.",
+   "turn": "من لعبة إلى سر",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "boys",
+      "src": "resource:o03-boys.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.4,
+       "w": 0.53,
+       "h": 0.45
+      }
+     },
+     {
+      "id": "dog",
+      "src": "resource:o06-dog.jpg",
+      "keep": {
+       "x": 0.27,
+       "y": 0.13,
+       "w": 0.35,
+       "h": 0.33
+      }
+     },
+     {
+      "id": "profile",
+      "src": "resource:p05-profile-1898.jpg",
+      "keep": {
+       "x": 0.3,
+       "y": 0.12,
+       "w": 0.5,
+       "h": 0.4
+      }
+     },
+     {
+      "id": "near",
+      "src": "resource:o03b-boys-close.jpg"
+     },
+     {
+      "id": "face",
+      "src": "resource:p03-portrait-1898.jpg",
+      "keep": {
+       "x": 0.25,
+       "y": 0.04,
+       "w": 0.52,
+       "h": 0.52
+      }
+     },
+     {
+      "id": "secret",
+      "src": "resource:p04b-youth-close.jpg",
+      "keep": {
+       "x": 0.19,
+       "y": 0.08,
+       "w": 0.56,
+       "h": 0.56
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "فِي لُعْبَةِ «الحَمَامَةُ تَطِير»، تُرْفَعُ الإِصْبَعُ لِكُلِّ مَا يَطِير.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "طَائِرَة"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "boys"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "في لعبة «الحمامة تطير»، ترفع الإصبع لكل ما يطير."
+    },
+    {
+     "words": "لَكِنَّ مَنْ يَرْفَعُهَا لِلْكَلْبِ يَدْفَعُ غَرَامَة.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "لِكُلِّ مَا يَطِير"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "dog"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "لكن من يرفعها للكلب يدفع غرامة."
+    },
+    {
+     "words": "وَعِنْدَ «الإِنْسَانُ يَطِير»، يَرْفَعُ أَلْبِرْتُو إِصْبَعَهُ وَاثِقًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "يَرْفَعُهَا"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "profile"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "وعند «الإنسان يطير»، يرفع ألبرتو إصبعه واثقا."
+    },
+    {
+     "words": "فَيَضْحَكُون. وَكَتَبَ بَعْدَ سِنِين: «كُلَّمَا ضَحِكُوا أَكْثَر، زَادَتْ سَعَادَتِي.»",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "إِصْبَعَهُ وَاثِقًا"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "near"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "face"
+       ],
+       "at": 0.2
+      }
+     ],
+     "subtitle": "فيضحكون. وكتب بعد سنين: «كلما ضحكوا أكثر، زادت سعادتي.»"
+    },
+    {
+     "words": "لَكِنَّ اخْتِرَاعَ آلَةٍ تَطِيرُ بَدَا جُنُونًا. فَأَخْفَى أَفْكَارَه.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "زَادَتْ سَعَادَتِي"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "secret"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "لكن اختراع آلة تطير بدا جنونا. فأخفى أفكاره."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-fall",
+   "title": "The fall",
+   "titleIsDefault": true,
+   "context": "He hid his ideas for flying machines; now Paris, where he builds one, and what the first try for a prize does to him.",
+   "turn": "من فكرة إلى رجل كاد يموت بسببها",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "film",
+      "kind": "clip",
+      "src": "resource:c01-film-1901.mp4",
+      "clip_start": 45.0,
+      "as": "film_strip"
+     },
+     {
+      "id": "gas",
+      "kind": "photo",
+      "src": "resource:a01d-man-under-gas-room.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "up",
+      "kind": "photo",
+      "src": "resource:a07-keel-1900.jpg",
+      "move": "push_in",
+      "x": 0.27,
+      "y": 0.5
+     },
+     {
+      "id": "tower",
+      "kind": "photo",
+      "src": "resource:a03-round-the-tower.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.35
+     },
+     {
+      "id": "steep",
+      "kind": "photo",
+      "src": "resource:a05b-steep-1901-clean.jpg",
+      "move": "push_in",
+      "x": 0.38,
+      "y": 0.65
+     },
+     {
+      "id": "rescue",
+      "kind": "photo",
+      "src": "resource:a06-rescue.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.6
+     },
+     {
+      "id": "drawing",
+      "kind": "photo",
+      "src": "resource:o07-drawing-airship-6.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "وَفِي بَارِيسَ فَكَّرَ فِي مُحَرِّكٍ تَحْتَ مُنْطَادِ غَاز.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "فَأَخْفَى أَفْكَارَه"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وفي باريس فكر في محرك تحت منطاد غاز."
+    },
+    {
+     "words": "قَدْ يَنْفَجِرُ الغَاز. قَالَ أَصْدِقَاؤُهُ إِنَّهُ كَمَنْ يُدَخِّنُ فَوْقَ البَارُود.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "مُنْطَادِ غَاز"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gas"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "قد ينفجر الغاز. قال أصدقاؤه إنه كمن يدخن فوق البارود."
+    },
+    {
+     "words": "لَكِنَّهُ طَار. ثُمَّ أَرَادَ جَائِزَةَ الدَّوَرَانِ حَوْلَ بُرْجِ إِيفِل وَالعَوْدَة.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "البَارُود"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "up"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "tower"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "لكنه طار. ثم أراد جائزة الدوران حول برج إيفل والعودة."
+    },
+    {
+     "words": "فَقَدَ مُنْطَادُهُ الغَاز، وَانْفَجَرَ فَوْقَ سَطْح.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "أَرَادَ جَائِزَةَ"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "steep"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "فقد منطاده الغاز، وانفجر فوق سطح."
+    },
+    {
+     "words": "فَتَعَلَّقَ فِي فِنَاءِ فُنْدُق، حَتَّى رَفَعَهُ رِجَالُ الإِطْفَاء.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "فَوْقَ سَطْح"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rescue"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "فتعلق في فناء فندق، حتى رفعه رجال الإطفاء."
+    },
+    {
+     "words": "وَفِي المَسَاءِ نَفْسِهِ طَلَبَ مُنْطَادًا جَدِيدًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "رَفَعَهُ رِجَالُ الإِطْفَاء"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "drawing"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وفي المساء نفسه طلب منطادا جديدا."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-flight",
+   "title": "The prize flight",
+   "titleIsDefault": true,
+   "context": "He ordered a new airship the evening of the crash; now that airship, the thirty minutes and the motor.",
+   "turn": "من منطاد جديد إلى منطاد فقد السيطرة",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:a02-crowd-airship-6.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:a04-tower-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:a09-at-the-wheel.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:a13-tilted-over-people.jpg",
+      "from_animation": 4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "بَعْدَ أَسَابِيعَ طَارَ بِه. وَعَلَيْهِ أَنْ يَعُودَ فِي نِصْفِ سَاعَة.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "مُنْطَادًا جَدِيدًا"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "بعد أسابيع طار به. وعليه أن يعود في نصف ساعة."
+    },
+    {
+     "words": "دَارَ حَوْلَ البُرْج. وَفِي طَرِيقِ العَوْدَة، كَادَ المُحَرِّكُ يَتَوَقَّف.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "أَنْ يَعُودَ"
+     },
+     "events": [],
+     "subtitle": "دار حول البرج. وفي طريق العودة، كاد المحرك يتوقف."
+    },
+    {
+     "words": "فَتَرَكَ عَجَلَةَ القِيَادَةِ لِيُصْلِحَ المُحَرِّك.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "كَادَ المُحَرِّكُ يَتَوَقَّف"
+     },
+     "events": [],
+     "subtitle": "فترك عجلة القيادة ليصلح المحرك."
+    },
+    {
+     "words": "فَعَادَ بِقُوَّةٍ رَفَعَتِ المُنْطَاد. وَصَرَخَ النَّاس.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "لِيُصْلِحَ المُحَرِّك"
+     },
+     "events": [],
+     "subtitle": "فعاد بقوة رفعت المنطاد. وصرخ الناس."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-won",
+   "title": "Have I won?",
+   "titleIsDefault": true,
+   "context": "The airship tipped up and people cried out; now whether he comes down in time, and what the judges say.",
+   "turn": "من الخوف إلى الجائزة",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "landed",
+      "kind": "photo",
+      "src": "resource:a15-landed.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.55
+     },
+     {
+      "id": "crowd",
+      "kind": "photo",
+      "src": "resource:a11-crowd-1901.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.6
+     },
+     {
+      "id": "serious",
+      "kind": "photo",
+      "src": "resource:p02b-nadar-close.jpg",
+      "move": "push_in",
+      "x": 0.48,
+      "y": 0.4
+     },
+     {
+      "id": "deutsch",
+      "kind": "photo",
+      "src": "resource:o04-deutsch.jpg",
+      "move": "push_in",
+      "x": 0.56,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "giver",
+      "text": "هنري دويتش، مانح الجائزة",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "مَرَّ فَوْقَ الحُكَّام، وَهَبَطَ، وَنَادَى الحَشْد: «هَلْ فُزْت؟»",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "وَصَرَخَ النَّاس"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "landed"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "مر فوق الحكام، وهبط، ونادى الحشد: «هل فزت؟»"
+    },
+    {
+     "words": "فَصَاحَ الحَشْد: «نَعَم!»",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "هَلْ فُزْت"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crowd"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "فصاح الحشد: «نعم!»"
+    },
+    {
+     "words": "لَكِنَّ الحُكَّامَ قَالُوا لَا. تَأَخَّرَ أَرْبَعِينَ ثَانِيَة.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "نَعَم"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "serious"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "لكن الحكام قالوا لا. تأخر أربعين ثانية."
+    },
+    {
+     "words": "غَضِبَتْ بَارِيس. وَأَخِيرًا مَنَحَهُ الحُكَّامُ الجَائِزَة.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "قَالُوا لَا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "deutsch"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "text",
+       "targets": [
+        "giver"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "غضبت باريس. وأخيرا منحه الحكام الجائزة."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-letter",
+   "title": "The letter",
+   "titleIsDefault": true,
+   "context": "The prize is his; now what they say at home, where they had laughed at him.",
+   "turn": "من صبي ضحكوا منه إلى صبي كان على حق",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "home",
+      "src": "resource:o02b-farm-close.jpg"
+     },
+     {
+      "id": "boys",
+      "src": "resource:o03-boys.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.4,
+       "w": 0.53,
+       "h": 0.45
+      }
+     },
+     {
+      "id": "near",
+      "src": "resource:o03b-boys-close.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "كَتَبَ لَهُ صَدِيقُ طُفُولَتِه: «كُنْتَ مُحِقًّا حِينَ رَفَعْتَ إِصْبَعَك.»",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "مَنَحَهُ الحُكَّامُ الجَائِزَة"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "home"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "كتب له صديق طفولته: «كنت محقا حين رفعت إصبعك.»"
+    },
+    {
+     "words": "وَصَارَ اسْمُ اللُّعْبَةِ «الإِنْسَانُ يَطِير».",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "رَفَعْتَ إِصْبَعَك"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "boys"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وصار اسم اللعبة «الإنسان يطير»."
+    },
+    {
+     "words": "وَمَنْ لَا يَرْفَعُ إِصْبَعَهُ يَدْفَعُ الغَرَامَة.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "اللُّعْبَةِ"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "near"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "ومن لا يرفع إصبعه يدفع الغرامة."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why the words were said",
+   "titleIsDefault": true,
+   "context": "The game at home has his answer for its name; now where his words about the sky come from.",
+   "turn": "من رجل مشهور إلى الصبي الذي كانه",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "sky",
+      "src": "resource:a14-over-the-hills.jpg",
+      "year": 1901
+     },
+     {
+      "id": "sea",
+      "src": "resource:a17-monaco-1902.jpg",
+      "year": 1902
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "فَكَلِمَاتُهُ عَنِ السَّمَاءِ جَاءَتْ مِنْ صَبِيٍّ رَفَعَ إِصْبَعَه.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "إِصْبَعَهُ"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sky"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "sea"
+       ],
+       "at": 0.45
+      }
+     ],
+     "subtitle": "فكلماته عن السماء جاءت من صبي رفع إصبعه."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said where the words come from; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as praise of a sky, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-portrait-1902.jpg",
+    "face": {
+     "x": 0.3206,
+     "y": 0.0851,
+     "w": 0.2423,
+     "h": 0.2641
+    },
+    "words": "في البرازيل ... السماء جميلة جدًّا ... يكفي أن ترفع عينيك لتقع في حب الفضاء الرحب والحرية.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 6.0,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the screen once more; now one question to the viewer about the thing they would say though everybody laughs.",
+   "turn": "from his life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:p07b-portrait-1920-clean.jpg",
+    "face": {
+     "x": 0.3865,
+     "y": 0.1652,
+     "w": 0.2755,
+     "h": 0.307
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "مَتَى تَرْفَعُ أَنْتَ إِصْبَعَك، حَتَّى لَوْ ضَحِكَ الجَمِيع؟",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "متى ترفع أنت إصبعك، حتى لو ضحك الجميع؟"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
