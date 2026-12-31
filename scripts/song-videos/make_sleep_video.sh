@@ -18,7 +18,7 @@ folder="temp/baby-sleep/video"
 mkdir -p "$folder"
 
 nice -n 15 node "$here/draw_picture_loop.mjs" "$sp_folder" "$looks" "$name" "$folder/$name-loop.mp4" | tail -2 | grep -A 1 "last to first" | grep "LOOP DRAWN" || { echo "STOPPED: the loop of $name was not drawn"; exit 1; }
-nice -n 15 .venv/bin/python "$here/check_picture_loop.py" "$folder/$name-loop.mp4" || { echo "STOPPED: mend the look of $name first"; exit 1; }
+nice -n 15 .venv/bin/python "$here/check_picture_loop.py" "$folder/$name-loop.mp4" --look "$looks" "$name" || { echo "STOPPED: mend the look of $name first"; exit 1; }
 left=""
 if .venv/bin/python -c 'import json, sys; sys.exit("thumbnail" not in json.load(open(sys.argv[1], encoding="utf-8"))[sys.argv[2]])' "$looks" "$name"; then
   .venv/bin/python "$here/draw_sleep_thumbnail.py" "$looks" "$name" "$folder/$name-thumbnail.jpg" || { echo "STOPPED: $name has no thumbnail"; exit 1; }

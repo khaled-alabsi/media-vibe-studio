@@ -55,6 +55,44 @@ def test_a_dark_line_across_a_picture_is_named_defect() -> None:
     harness.check(name="the line in the eleventh picture is named", is_ok=is_named, detail=str(fault_list))
 
 
+def test_a_line_that_the_drawing_itself_holds_is_no_fault_defect() -> None:
+    # The defect: a loop was refused for a line across its pictures, although the still drawing it was made from holds that very line (the edge of a wall).
+    # The fix: the check is given the drawing, and a line counts only when it is clearly stronger than the strongest one of the drawing.
+    picture_list = _make_loop()
+    drawing = picture_list[0].copy()
+    drawing[44] -= 5
+    for picture in picture_list:
+        picture[44] -= 5
+
+    fault_list = _load_script().find_faults(picture_list=picture_list, drawing=drawing)
+
+    harness.check(name="the drawing's own line is no fault", is_ok=fault_list == [], detail=str(fault_list))
+
+
+def test_a_line_stronger_than_the_drawing_holds_is_named() -> None:
+    picture_list = _make_loop()
+    drawing = picture_list[0].copy()
+    drawing[44] -= 5
+    picture_list[10][60] -= 20
+
+    fault_list = _load_script().find_faults(picture_list=picture_list, drawing=drawing)
+
+    is_named = any("line" in fault and "0.33" in fault for fault in fault_list)
+    harness.check(name="a new and stronger line is named beside the drawing's own", is_ok=is_named, detail=str(fault_list))
+
+
+def test_the_border_of_the_drawing_does_not_hide_a_line() -> None:
+    picture_list = _make_loop()
+    drawing = picture_list[0].copy()
+    drawing[1] -= 60
+    picture_list[10][44] -= 20
+
+    fault_list = _load_script().find_faults(picture_list=picture_list, drawing=drawing)
+
+    is_named = any("line" in fault and "0.33" in fault for fault in fault_list)
+    harness.check(name="a dark border of the drawing, outside the loop's view, allows no line", is_ok=is_named, detail=str(fault_list))
+
+
 def test_an_end_that_does_not_flow_into_the_start_is_named() -> None:
     seam_list = _find_seam_faults(picture_list=_make_loop()[:300])
 

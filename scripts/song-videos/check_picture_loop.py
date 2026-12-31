@@ -2,20 +2,25 @@
 flows into the first.
 
 Usage, from the program folder:
-  .venv/bin/python scripts/song-videos/check_picture_loop.py <loop.mp4>
-It reads every picture and ends with RIGHT, or names each fault with its second.
+  .venv/bin/python scripts/song-videos/check_picture_loop.py <loop.mp4> [--look <looks.json> <name>]
+It reads every picture and ends with RIGHT, or names each fault with its second. With --look it knows the still drawing of the loop, and allows the lines that
+the drawing itself holds, such as the edge of a wall.
 """
 
 import argparse
+import json
 import subprocess
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 SIZE = (1920, 1080)
 FPS = 30
 STRONGEST_LINE = 2.0                                     # brightness steps of 255 between a line and its neighbours, over the whole width
-LARGEST_JUMP = 2.5                                       # times the usual difference between two pictures
+LINE_OVER_DRAWING = 1.3                                  # times the strongest line of the still drawing that a line of the loop may have
+DRAWING_BORDER = 0.02                                    # share of the drawing on each side that the loop never shows
+LARGEST_JUMP = 2.5                                     # times the usual difference between two pictures
 SQUARE = 8                                               # points to a side; the encoding gives the first picture alone its fine grain, which a square's average leaves out
 LARGEST_SEAM = 0.5                                       # steps of 255 between the squares of the last picture and the first; right loops measured 0.22 to 0.32
 
@@ -31,6 +36,17 @@ def measure_line(picture: np.ndarray) -> float:
     return max(strength_list)
 
 
+def find_strongest_allowed_line(drawing: np.ndarray | None) -> float:
+    """Give me how strong a line across the loop may be: more when the still drawing holds a line of its own."""
+
+    if drawing is None:
+        return STRONGEST_LINE
+    down, across = (max(2, round(side * DRAWING_BORDER)) for side in drawing.shape)
+    seen_part = drawing[down:-down, across:-across]
+
+    return max(STRONGEST_LINE, measure_line(picture=seen_part) * LINE_OVER_DRAWING)
+
+
 def average_squares(picture: np.ndarray) -> np.ndarray:
     """Give me the picture as small squares, each averaged to one value."""
 
@@ -39,14 +55,16 @@ def average_squares(picture: np.ndarray) -> np.ndarray:
     return picture[:rows * SQUARE, :columns * SQUARE].reshape(rows, SQUARE, columns, SQUARE).mean(axis=(1, 3))
 
 
-def find_faults(picture_list: list[np.ndarray] | object) -> list[str]:
-    """Give me each fault of the pictures of a loop, in words."""
+def find_faults(picture_list: list[np.ndarray] | object,
+                drawing: np.ndarray | None = None) -> list[str]:
+    """Give me each fault of the pictures of a loop, in words. `drawing` is the still picture the loop was made from."""
 
+    strongest_allowed_line = find_strongest_allowed_line(drawing=drawing)
     fault_list, step_list = [], []
     first = before = None
     for number, picture in enumerate(picture_list):
         line = measure_line(picture=picture)
-        if line > STRONGEST_LINE:
+        if line > strongest_allowed_line:
             fault_list.append(f"second {number / FPS:.2f}: a line crosses the picture, {line:.1f} steps strong")
         if first is None:
             first = picture
@@ -75,11 +93,21 @@ def read_pictures(loop_path: Path) -> object:
             yield np.frombuffer(data, dtype=np.uint8).reshape(SIZE[1], SIZE[0]).astype(np.float32)
 
 
+def read_drawing(looks_path: Path, name: str) -> np.ndarray:
+    """Give me the still drawing of a look, in grey and as large as the loop."""
+
+    drawing_path = json.loads(looks_path.read_text(encoding="utf-8"))[name]["picture"]
+    with Image.open(drawing_path) as drawing:
+        return np.asarray(drawing.convert("L").resize(SIZE), dtype=np.float32)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("loop", type=Path)
+    parser.add_argument("--look", nargs=2, metavar=("LOOKS", "NAME"), help="the file of the looks and the name of this loop's look")
     options = parser.parse_args()
-    fault_list = find_faults(picture_list=read_pictures(loop_path=options.loop))
+    drawing = read_drawing(looks_path=Path(options.look[0]), name=options.look[1]) if options.look else None
+    fault_list = find_faults(picture_list=read_pictures(loop_path=options.loop), drawing=drawing)
     for fault in fault_list[:20]:
         print(fault)
     if fault_list:
