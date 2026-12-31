@@ -79,7 +79,7 @@
       "hint": "The book is turned to this page",
       "targets": "one page id",
       "target_ids": "page",
-      "does": "the page before is lifted, bends and falls over in 1.75 seconds, starting a second before the word, so the named page lies nearly open when its word is said. Put it on the first word of the page. At least two seconds between two turns. The first page is open from the scene's start; name it in a `turn` of the first animation, since a scene's first animation needs an action"
+      "does": "the page before is lifted, bends and falls over in 1.75 seconds, starting a second before the word, so the named page lies nearly open when its word is said. Put it on the first word of the page. Leave three seconds or more between two turns: with two, the page between them lies still for less than a second and nobody sees it, so put two such short sentences on one page. The first page is open from the scene's start; name it in a `turn` of the first animation, since a scene's first animation needs an action"
     },
     "tear": {
       "hint": "The page is torn in two",
