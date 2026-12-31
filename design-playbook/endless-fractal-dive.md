@@ -129,11 +129,25 @@ No picture model and no video model takes part.
 7. **Add two or three great moments** that happen on the way, while the flight goes on.
 8. **Check** single stills at full size for sand and flicker, then three stills 0.2 seconds apart at every change.
 
-## Gates into other worlds
+## Worlds inside things
 
-A dive that goes round one world shows the same body in the middle for three minutes. With gates, something round opens far ahead, grows, and one flies through it
-into a world of another build. The flight has no cut: the next world is seen through the gate long before one is in it. Give each dive a gate of its own that comes
-from its song: in Nobody Behind the Eyes it is a great eye, one flies through its pupil, and its iris is the equalizer.
+A dive that falls straight ahead into one world shows the same body in the middle for three minutes. Let the camera travel instead: it swings to a thing at the
+side, flies up to it, and goes into it. In the thing lies the next world, with a design of its own, and one sees it glow in there long before one is in it. The
+flight has no cut.
+
+1. **Choose the thing out of this very world,** and another kind each time. In a town: the lit window of one house. In a cave of honey: a drop. In a wood: a knothole.
+   In a night of mirrors: a cracked one. In a body: a pore that opens.
+2. **Let it be seen early:** small, at the side, with a light or a colour that belongs to nothing round it.
+3. **Turn, then fly:** the eye leaves the middle in one slow curve of about three seconds until the thing stands in the middle, and flies to it at a speed at which the
+   thing grows evenly. The world round it slides past to the other side.
+4. **The edge stays a thing:** the window keeps its frame, its sill and its bars until they pass the eye, the drop bends what lies behind it.
+5. **The world behind has another matter, another form and other colours.** Calm it for some seconds after one has come in, so the eye can look round.
+6. **Change the side, the speed and the size of the thing** from one dive to the next.
+
+## Gates into other worlds: only for videos that have them
+
+The dives of the lists above with a gate stay as they are. Build no new one: a round gate in the middle, seen again and again, is a pattern one gets tired of. A
+world still comes on the first beat of a louder part, as the points below say.
 
 1. Draw one sheet of stills for each world you think of (`--study <circle>`), and take five or six that a stranger tells apart at the size of a thumbnail: a ball, a
    swarm of rings, the inside of a hollow, a tower of blocks, a chain of balls. Leave out a world that looks torn or leaves half of the picture empty.
@@ -155,7 +169,8 @@ from its song: in Nobody Behind the Eyes it is a great eye, one flies through it
 
 ## Values that worked
 
-- **The eye turns at most about 0.35 to a side,** slowly. All camera numbers come from smooth functions of the time.
+- **The eye is calm between two dives into a thing,** at most about 0.35 to a side, and swings far over when it goes to one. All camera numbers come from smooth
+  functions of the time.
 - **A form takes 24 beats** to grow into the next one.
 - **Under 90 milliseconds a picture** at 1920 x 1080 on the RTX 3060, since four moments are drawn for each picture of the video.
 - **The name stands once,** small, in the last seconds.
@@ -168,7 +183,9 @@ from its song: in Nobody Behind the Eyes it is a great eye, one flies through it
 | The artist's name came several times and distracted | it comes once, at the end |
 | Fine sand that flickers | the detail ends at the size of a pixel |
 | Far forms became brown mud | glowing veins on forms too small for their pattern |
-| The same ball stood at the same place for three minutes | gates into other worlds, about every 28 seconds |
+| The same ball stood at the same place for three minutes | worlds inside things, about every 25 seconds |
+| The camera hardly left the middle, and each new world came through a round gate | it swings to a thing at the side and goes into it, another thing each time |
+| All worlds of one video had one matter in other colours | each world has a design of its own |
 | Half of the picture was empty mist beside the bodies | the mist became a wall of the same material: a square shaft without end that runs past towards the goal (`sky` draws it, `hasWallBehind: true` keeps it from showing through far bodies) |
 | The first 25 seconds hardly changed | the dive starts in a world whose forms pass the eye within ten seconds; stills of the seconds 1, 5, 9 and 13 side by side show it |
 | The quiet beginning and the end were nearly black | the material carries light of its own there (`hush_`), and the whole form is a quarter brighter |

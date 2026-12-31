@@ -9,18 +9,24 @@ Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none y
 This style has no template, since each song gets a fractal of its own. Its example is `design-playbook/endless-fractal-dive.md`: read it to
 its last line before the first step. It lists every dive that exists, and holds the steps for a fractal with a formula of its own.
 
+**The goal:** the viewer never gets bored and always wants to see more: new colours, a new design, a new world.
+
 ## What the viewer sees
 
 1. **One unbroken dive** from the first to the last second.
-2. **A place nobody can name:** skin, bone, shells or glass of no known creature, mostly in deep shadow and coloured mist.
-3. **Something half seen ahead,** which the dive then reaches and which is new when it comes.
-4. **Colours that slide into each other** as on oil or on the wing of a beetle.
-5. **Two or three great moments on the way:** the world changes its matter, while the flight goes on.
-6. **The artist's name once,** small, in the last seconds.
+2. **Several worlds, each with a design of its own:** another matter, another form and other colours, as if each were another video. Each is a place
+   nobody can name, mostly in deep shadow and coloured mist.
+3. **Something half seen at the side,** to which the camera swings over and into which it dives. It is new when it comes.
+4. **The next world inside a thing of this world:** behind the lit window of one house, in a drop of honey, in the pupil of a small creature. Each
+   dive goes into another kind of thing.
+5. **Colours that slide into each other** as on oil or on the wing of a beetle.
+6. **Two or three great moments on the way:** the world changes its matter, while the flight goes on.
+7. **The artist's name once,** small, in the last seconds.
 
 ## What works
 
-- The eye turns little and slowly, at most about 0.35 to a side, so the viewer can sink in and discover.
+- The flight travels: it leaves the middle, swings in one slow curve to a place far to the left, the right, above or below, and dives into that place.
+- Between two such dives the eye is calm and turns at most about 0.35 to a side, so the viewer can sink in and discover.
 - A form takes 24 beats to grow into the next one.
 - Light comes from inside the forms, and pulses of it run through them on the beat.
 - One thing of known size is met again and again, so one feels how large the world is.
@@ -33,6 +39,9 @@ its last line before the first step. It lists every dive that exists, and holds 
 | The artist's name during the dive, or more than once | it distracts |
 | Things of home: a flower, a rope, a jewel | the world shall stay alien |
 | The same view for three minutes | nobody waits for what comes next |
+| One design for the whole video, in which only the colours change | the next world is no surprise |
+| A camera that only falls straight ahead into the middle | it stands almost still from left to right, and one place is all one ever sees |
+| A round gate that opens in the middle and is flown through, or one same way into every new world | the viewer knows the pattern after the second time, and it gets boring |
 | Fine sand, flicker or brown mud far away | the detail must end at the size of a pixel, and far forms get glowing veins |
 | Fourfold forms seen straight from the front | they read as a cross |
 | A fractal an earlier video used | each song has a kind of its own |
@@ -52,8 +61,14 @@ the dive, and your file brings the matter, the light and the great moments.
 4. Choose five sets of colours, one for each part of the song, and one light that comes from inside the forms.
 5. Choose three great moments in which the whole world changes: the liquid turns to copper, all lids open, the walls catch fire.
 6. Choose the thing of known size that comes again and again.
+7. Give the video several worlds, at least four for a song of three minutes, and do the points 1 to 4 for each of them: its own matter, form, colours and
+   light. ❌ One town in five colours. ✅ A town of houses at night, then a world of glass, then one of living skin.
+8. Choose the place through which the camera goes into each next world, one about every 25 seconds. Write for each: the thing of this very world that holds the
+   next one, where it stands (left, right, above, below), and what one sees in it from afar. Take each kind of thing once. In a world of
+   towns: the lit window of one house, the mouth of a chimney, a puddle that mirrors another sky, the glow of one street lamp.
 
-**Go on when** nobody could take the sentence for a dive that exists.
+**Go on when** nobody could take a sentence for a dive that exists, a stranger would take the worlds for different videos, no thing stands twice in the list
+of places, and none of them is a gate that belongs to nothing.
 
 ## Fractal world
 
@@ -109,16 +124,19 @@ world begins again.
 2. Change the whole world for 8 seconds or longer while the dive goes on: no cut, no stop, no look back.
 3. Close it as softly as it opens.
 4. Show the artist's name once, small, in the last seconds.
-5. When the draft shows one same form in the middle for longer than half a minute, lead the dive through gates into other worlds:
-   `design-playbook/endless-fractal-dive.md`, "Gates into other worlds", says how.
+5. Lead the camera into each place of the list from "Song idea": `design-playbook/endless-fractal-dive.md`, "Worlds inside things", says how.
 
-**Go on when** a still from the middle of each moment stands out beside five calm stills at the size of a thumbnail.
+**Go on when** a still from the middle of each moment stands out beside five calm stills at the size of a thumbnail, and a stranger who sees six stills of one
+dive into a place names the thing the camera goes into ("a window").
 
 ## Song draft
 
 - Before the draft, measure one picture with the stills' `--time`: under 90 milliseconds at 1920 x 1080 on the RTX 3060.
 - Lay two frames a second of the whole draft on sheets, about 240 pixels wide each. Send the draft back when a third of the picture stays empty for more
   than 5 seconds, or when ten frames beside each other look the same.
+- Write beside each dive into a place: its second, the side it lay on, the thing, and the design of the world behind it. Send the draft back when the camera goes
+  to the same side three times in a row, a thing comes twice, two worlds share a design, a new world comes through a round gate in the middle, or
+  more than 35 seconds pass with no dive to a new place. Watch it once as a viewer, and send it back at the first moment you would switch off.
 - Look at 10 frames a second of every change. Look for a cut, a jump, an empty picture, and a view that stays the same for longer than half a
   minute.
 

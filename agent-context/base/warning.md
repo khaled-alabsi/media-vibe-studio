@@ -583,6 +583,10 @@ when it is relevant to your work. The constitution's opening says what this file
   clip every 2 seconds for a room behind her, and show those seconds only through a tinted screen, a mask or an effect.
   It also changes her clothes (a beige top, a brown outfit), mostly in parts with no words; there `mouth --score` lays
   her listening clip over it, so look at the mouth-closed clip at those seconds, not only the raw one.
+- A remark against too much camera movement was written into a style as a small number ("at most 0.35 to a side"), and the videos after it fell straight ahead
+  with a camera that hardly left the middle; a gate to fly through, added against that sameness, became the next pattern, and the user called both boring.
+  Write such a remark with the moment it holds for (calm between the moves), never as a limit for the whole video, and look through a whole
+  finished video for the one trick that each change uses.
 - Light that a program lays over a photo in straight parts moves with the music, so its maker checks the movement and passes it, while a
   viewer sees lamps cut in half and light where no lamp shines. Look at one still frame at full size and follow each patch of light to the
   thing it comes from.

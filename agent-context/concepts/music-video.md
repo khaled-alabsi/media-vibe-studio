@@ -11,6 +11,9 @@ Every video of this concept:
 - Has a picture of its own that comes from the song's words, and that no other video has.
 - Cuts and moves on the song's beats and loud parts, and gives the song's drops and hits an effect of their own, so
   the clip feels live.
+- Brings in something new in more than one way, so that the viewer always wants to see more. When the same device opens each new part (a gate one flies
+  through, a flash, one same move of the camera), the viewer knows the pattern after the second time and gets bored. Take the way to the next part
+  from a thing of the picture itself, and another thing each time. A reviewer refuses a third use of one device.
 - Is carried by design rendered by the program. A video model makes only short scenes
   that are cut into that video, never the whole clip and never most of it. The owner, of a clip joined from
   fifteen video model shots: "Stop it / It is failure / So we use the model for only short scenes to be merged in
