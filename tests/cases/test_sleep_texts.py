@@ -36,6 +36,23 @@ def test_the_arabic_text_keeps_the_line_the_upload_looks_for():
     harness.check("the upload adds no English disclaimer behind the Arabic one", "DISCLAIMER" in text, text)
 
 
+def test_the_turkish_text_keeps_the_line_the_upload_looks_for():
+    entry = {"for": "adult", "language": "tr", "opening": "Yavaş bir org.", "tags": "#uykumüziği", "music": "Music", "own_sound": "dalga sesi", "moves": "yıldızlar ve ışık"}
+    text = write_sleep_texts.build_text(entry=entry)
+    harness.check("the narrator's line is there", "Narrator voice: none." in text, text)
+    harness.check("music and sound are both named", "ACE Music" in text and "dalga sesi" in text, text)
+    harness.check("the credits and the disclaimer begin with the words the upload looks for", "\nCREDITS " in text and "\nDISCLAIMER " in text, text)
+    harness.check("it is Turkish, not English", "Turn your screen dark" not in text and "beş saat" in text, text)
+
+
+def test_each_language_goes_to_its_own_channel():
+    for language, channel in (("ar", "arabic-atlas"), ("tr", "media-vibe-studios-tr")):
+        entry = {"for": "baby", "language": language, "title": "x"}
+        shown_dict = {wanted: write_sleep_texts.find_upload_word(name="x", entry=entry, wanted=wanted) for wanted in ("channel", "language", "tags", "playlist", "playlist-text", "kids")}
+        harness.check(f"{language} goes to {channel}", shown_dict["channel"] == channel and shown_dict["language"] == language, str(shown_dict))
+        harness.check("a baby's video is made for children, and nothing is empty", shown_dict["kids"] == "yes" and all(shown_dict.values()), str(shown_dict))
+
+
 def test_the_upload_words_belong_to_an_arabic_video_alone():
     baby = {"for": "baby", "language": "ar", "title": "قمر الواحة: 5 ساعات بيانو هادئ لنوم الأطفال"}
     shown_dict = {wanted: write_sleep_texts.find_upload_word(name="x", entry=baby, wanted=wanted) for wanted in ("title", "tags", "playlist", "playlist-text", "kids")}
@@ -43,7 +60,7 @@ def test_the_upload_words_belong_to_an_arabic_video_alone():
     harness.check("a baby's video is made for children", shown_dict["kids"] == "yes", str(shown_dict))
     harness.check("nothing is empty", all(shown_dict.values()), str(shown_dict))
     harness.check("an adult's video is not made for children", write_sleep_texts.find_upload_word(name="x", entry={**baby, "for": "adult"}, wanted="kids") == "no", "")
-    for entry, reason in (({"for": "baby", "title": "Rain"}, "not an Arabic video"), ({"for": "baby", "language": "ar"}, "no title")):
+    for entry, reason in (({"for": "baby", "title": "Rain"}, "no Arabic or Turkish video"), ({"for": "baby", "language": "ar"}, "no title")):
         try:
             write_sleep_texts.find_upload_word(name="x", entry=entry, wanted="title")
             refusal = ""

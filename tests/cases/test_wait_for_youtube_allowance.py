@@ -109,7 +109,7 @@ def test_a_refused_thumbnail_is_set_after_midnight_defect() -> None:
 
 
 def test_both_sleep_upload_scripts_wait_before_the_upload_and_after_it() -> None:
-    for name in ("upload_long_song.sh", "upload_arabic_sleep_video.sh"):
+    for name in ("upload_long_song.sh", "upload_translated_sleep_video.sh"):
         text = (SCRIPT_FOLDER / name).read_text(encoding="utf-8")
         is_before = 0 < text.index("wait_for_allowance") < text.index("youtube_upload.py upload")
         step_list = [line.strip() for line in text.splitlines() if any(step in line for step in ("youtube_upload.py thumbnail", "youtube_upload.py playlist", "song_playlists.py place", "upload_schedule.py refresh"))]
