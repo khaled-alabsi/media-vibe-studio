@@ -1,7 +1,9 @@
 """A sign that the picture model painted wrong behind a subtitle gets its own letters back from a moment when no word covered it."""
 
 import importlib.util
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import cv2
@@ -120,6 +122,42 @@ def test_a_dark_piece_of_a_falling_disc_stood_on_a_plain_wall_behind_a_subtitle_
     largest_difference = int(np.abs(painted.astype(int) - wall).max())
     harness.check("the wall is whole again", largest_difference < 8, f"{largest_difference} colour steps away")
     harness.check("the wall beside the place is untouched", np.array_equal(painted[~is_place], wall[~is_place]), "it was changed")
+
+
+def test_a_bright_sign_without_a_word_on_it_was_refused_as_covered_defect():
+    # Defect: small bright letters on a coloured plate ("PENDULUM WAVE") were refused as covered by a word, though none stood there. The tool read
+    # the video with other colours than its clean copy was made with.
+    # Fix: it reads the video with the same exact colours, so only a word makes the two differ.
+    script = _load_script()
+    drawing = script.replace_drawn_text
+    folder = Path(tempfile.mkdtemp())
+    video, clean_copy, out = folder / "video.mp4", folder / "clean.mkv", folder / "mended.mkv"
+    plate = _make_scene()[:HEIGHT].copy()                 # the camera is followed by what stands around the plate
+    plate[50:140, 110:235] = (110, 105, 40)
+    cv2.putText(plate, "PENDULUM", (124, 82), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (200, 230, 255), 1)
+    cv2.putText(plate, "WAVE", (124, 130), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 1)
+    subprocess.run([drawing.FFMPEG, "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{WIDTH}x{HEIGHT}", "-r", "10", "-i", "-",
+                    "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "12", str(video)], input=plate.tobytes() * 6, check=True)
+    stream = drawing.open_frame_stream(video=video, picture_filter=f"scale={drawing.EXACT_COLOURS},format=bgr24", first_second=0.0, length=None)
+    clean_list = [frame.copy() for [frame] in drawing.read_frame_lists(stream_list=[stream], width=WIDTH, height=HEIGHT)]
+    stream.wait()
+    clean_list[1][60:90, 120:220] = 0                     # where the picture model had painted something else behind a word
+    list(drawing.keep_clean_copy(cleaned_frames=iter(clean_list), clean_copy=clean_copy, width=WIDTH, height=HEIGHT, frame_rate=10.0))
+
+    refusal, frame_count = "", 0
+    try:
+        frame_count = script.mend_clean_copy(video=video,
+                                             clean_copy=clean_copy,
+                                             out=out,
+                                             corner_array=np.array([[118, 60], [225, 60], [225, 135], [118, 135]]),
+                                             frame_range=range(1, 5),
+                                             is_free_at_start=False,
+                                             is_plain=False)
+    except SystemExit as error:
+        refusal = str(error)
+
+    harness.check("the free sign is not refused", refusal == "", refusal)
+    harness.check("every frame is written", frame_count == 6, str(frame_count))
 
 
 def test_a_sign_that_a_word_still_covers_at_the_chosen_moment_is_refused():
