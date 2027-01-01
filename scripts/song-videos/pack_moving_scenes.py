@@ -55,7 +55,8 @@ GRASS_SMALLEST = 0.0015                                       # of the frame: a 
 SOLID_MASK = 242                                              # of 255: from here on a pixel is all person and shows no ground; to be read off Eva's first clip
 EDGE_REACHES = (2, 6, 18)                                     # pixels from which an edge pixel takes its colour, the nearest that hold some first
 EDGE_WEIGHT = 0.01                                            # so much of a solid person must lie within that reach
-COLOUR_REACH = 4                                              # frames before and after one that are measured with it when the colours are held
+HAIR_EDGE = 4                                                 # pixels round a far hair that take its colour too: the graphics card mixes neighbours
+COLOUR_REACH = 4                                             # frames before and after one that are measured with it when the colours are held
 CUT_SHARE = 0.01                                              # of the clip's height: a longer straight edge is seen; the lichen cups of the winter had 1.2 to 4.8 percent
 CORD_WIDEST = 5                                               # pixels: the cord at her back in the winter's solo was 1 to 3 wide
 CORD_SHORTEST = 14                                            # pixels: a shorter thin piece is an edge of the cloth
@@ -296,6 +297,15 @@ def cut_out_person(frame: np.ndarray,
         is_new = (weight > EDGE_WEIGHT) & ~is_found
         colour[is_new] = spread[is_new] / weight[is_new][:, None]
         is_found |= is_new
+    # a long hair reaches farther still: there each pixel takes the colour of the nearest one that has one, or the hair would turn black
+    near_hair = cv2.dilate(src=(mask > 0).astype(np.uint8), kernel=np.ones((2 * HAIR_EDGE + 1, 2 * HAIR_EDGE + 1), dtype=np.uint8))
+    is_far = (near_hair > 0) & ~is_found
+    if is_far.any() and is_found.any():
+        is_missing = (~is_found).astype(np.uint8)
+        _, nearest = cv2.distanceTransformWithLabels(src=is_missing, distanceType=cv2.DIST_L2, maskSize=5, labelType=cv2.DIST_LABEL_PIXEL)
+        colour_of_label = np.zeros((nearest.max() + 1, 3), dtype=np.float32)
+        colour_of_label[nearest[is_found]] = colour[is_found]
+        colour[is_far] = colour_of_label[nearest[is_far]]
     colour[is_solid > 0] = frame[is_solid > 0]
     colour = np.clip(np.rint(colour), 0, 255).astype(np.uint8)
 

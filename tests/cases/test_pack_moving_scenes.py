@@ -67,6 +67,22 @@ def test_a_cut_out_dancer_keeps_no_grey_of_the_studio_at_the_edge():
     harness.check(f"no wall lies just outside the edge, it has {cut[20, 17, 0]}", abs(int(cut[20, 17, 0]) - 200) <= 3)
 
 
+def test_a_long_thin_hair_keeps_its_colour_to_its_tip_defect():
+    # The golden hairs of an ear of wheat turned black along an oval line, about 50 pixels from its head.
+    # A pixel far from every solid part now takes the colour of the nearest pixel that has one.
+    frame = np.full((60, 400, 3), 230, dtype=np.uint8)
+    frame[:, :100] = (210, 150, 40)
+    frame[29:31, 100:380] = (200, 160, 60)
+    mask = np.zeros((60, 400), dtype=np.uint8)
+    mask[:, :100] = 255
+    mask[29:31, 100:380] = 120
+    cut = pack_moving_scenes.cut_out_person(frame=frame, mask=mask)
+    for column in (130, 200, 300, 379):
+        colour = cut[30, column, :3].astype(int)
+        harness.check(f"the hair is golden {column - 100} pixels from the head, it is {colour}", np.abs(colour - (210, 150, 40)).max() <= 3)
+    harness.check(f"no dark pixel lies beside the hair's tip, it is {cut[27, 379, :3]}", cut[27, 379, 0] > 200)
+
+
 def test_the_record_says_how_tall_the_dancer_stands_and_a_near_view_says_nothing():
     whole = np.zeros((400, 200), dtype=np.uint8)
     whole[80:360, 80:120] = 255
