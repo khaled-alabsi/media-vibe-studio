@@ -12,6 +12,13 @@ times=${4:-2}
 case "$times" in 2|4) ;; *) echo "STOPPED: $times times as many frames is not known, name 2 or 4"; exit 1 ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
 [ -s "$folder/$id.mp4" ] || { echo "STOPPED: there is no clip $folder/$id.mp4"; exit 1; }
+# A scene filmed a second time has the camera's own number of frames a second again, which the clip made here never has.
+rate_of() { ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$1"; }
+if [ -s "$folder/$id-as-filmed.mp4" ] && ! cmp -s "$folder/$id.mp4" "$folder/$id-as-filmed.mp4"; then
+  rate=$(rate_of "$folder/$id.mp4")
+  [ -n "$rate" ] || { echo "STOPPED: the frames a second of $folder/$id.mp4 cannot be read"; exit 1; }
+  [ "$rate" != "$(rate_of "$folder/$id-as-filmed.mp4")" ] || { cp "$folder/$id.mp4" "$folder/$id-as-filmed.mp4"; echo "a new take of $id"; }
+fi
 [ -s "$folder/$id-as-filmed.mp4" ] || cp "$folder/$id.mp4" "$folder/$id-as-filmed.mp4"
 
 source "$here/again_on_pc.sh"

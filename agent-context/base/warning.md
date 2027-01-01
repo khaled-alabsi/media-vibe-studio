@@ -97,7 +97,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - A remark that something is missing turns into a rule that everything of its kind has to be there: a video told too little about an animal, and
   the first rule written for it wanted every question of a viewer answered and stopped the video until none was left. The user: "No black white
   thinking", which he had said before of a hint that became a rule. Write such a rule as a choice: when the thing helps the story, when it stays
-  out, and who weighs it.
+  out, and who weighs it. It came back with a remark on too much of the same: a music video felt stuck on one dancer, one outfit and one dance, and the
+  rule written for it allowed each dance once, a largest share for each dancer and a smallest number of outfits. The user: the opposite of stuck is not
+  "never". Before you send or save such a rule, look in it for "each", "no", "never" and a number, and ask whether the user said that word.
 - A thing a famous story is about (a coat, a guitar, a cabin) has several copies in museums, parks and films, and each free photo is
   named after the true one. A plan that takes "a photo of the coat" for each sentence ends with three different coats, and every
   check of one sentence and its picture passes. Lay all pictures of the thing side by side before the build.
