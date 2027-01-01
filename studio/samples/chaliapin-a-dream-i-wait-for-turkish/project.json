@@ -12,7 +12,7 @@
  "videoStyle": "quotation",
  "videoType": "gramophone",
  "videoTypeReason": "He was a singer whose own records of 1921 and 1923 are free to use: his song stops when hunger has made his dream fade, and plays on when a teacher tells him that he must sing.",
- "voice": "pocket:female_3",
+ "voice": "ema:lightning",
  "voiceSpeed": 1.0,
  "music": "",
  "musicRecordings": [
@@ -891,7 +891,8 @@
    },
    "animations": [
     {
-     "words": "Dokuz yıl sonra Milano'nun büyük operası La Scala'da söyledi. Artık şeytan oydu.",
+     "words": "Dokuz yıl sonra Milano'nun büyük operası La Skala'da söyledi. Artık şeytan oydu.",
+     "subtitle": "Dokuz yıl sonra Milano'nun büyük operası La Scala'da söyledi. Artık şeytan oydu.",
      "mood": "neutral",
      "link": {
       "kind": "question",
