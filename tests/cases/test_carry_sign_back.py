@@ -105,6 +105,23 @@ def test_a_rail_above_a_slanted_sign_was_torn_when_the_sign_was_carried_defect()
     harness.check("the ground below the slanted sign is left out", not is_sign[118:128, 170:195].any(), "it was taken")
 
 
+def test_a_dark_piece_of_a_falling_disc_stood_on_a_plain_wall_behind_a_subtitle_defect():
+    # Defect: a disc fell past just before a subtitle came, and a dark piece of it stood on the plain wall for two seconds.
+    # Fix: the place is painted from the wall around it, and the wall beside it stays as it is.
+    script = _load_script()
+    wall = np.repeat(np.linspace(start=30, stop=90, num=WIDTH).astype(np.uint8)[None, :, None], HEIGHT, axis=0).repeat(3, axis=2)
+    dirty = wall.copy()
+    dirty[80:95, 150:190] = 5
+    is_place = np.zeros((HEIGHT, WIDTH), bool)
+    is_place[74:101, 144:196] = True
+
+    [painted] = script.paint_plain_place(clean_list=[dirty], is_place=is_place)
+
+    largest_difference = int(np.abs(painted.astype(int) - wall).max())
+    harness.check("the wall is whole again", largest_difference < 8, f"{largest_difference} colour steps away")
+    harness.check("the wall beside the place is untouched", np.array_equal(painted[~is_place], wall[~is_place]), "it was changed")
+
+
 def test_a_sign_that_a_word_still_covers_at_the_chosen_moment_is_refused():
     script = _load_script()
     picture = _make_scene()[:HEIGHT]

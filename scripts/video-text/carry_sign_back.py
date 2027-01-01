@@ -7,7 +7,8 @@ where the subtitle had been. Afterwards, draw every language again on the mended
   python carry_sign_back.py <video.mp4> <clean.mkv> <mended.mkv> --corners <x> <y> <x> <y> <x> <y> ... --from <second> --to <second>
 The corners go round the sign in the frame at --to, where it must be free of words. Leave out what stands nearer or farther than the sign (a rail
 above it): it moves another way, and would be torn. All frames from --from to --to must be one shot.
-It mends a plain place the same way, where something that passed behind the words was kept. A plain wall gives nothing to follow: widen --room then.
+A plain wall gives nothing to follow. Where something that passed behind the words was kept on it, use --plain: the place inside the corners is painted
+from the wall around it in every frame from --from to --to, and nothing is carried.
 With --free-at-start the sign is free at --from instead, and is carried forward; the corners then go round it in that frame.
 Look at the mended copy, then put it in the place of the clean copy.
 """
@@ -23,6 +24,7 @@ CHANGE_OF_A_WORD = 8            # colour steps between the video and its clean c
 ROOM_AROUND_A_WORD = 9          # pixels, for the soft edge of its shadow
 ROOM_AROUND_THE_SIGN = 200      # pixels that are looked at beside the sign, to follow the camera
 SMALLEST_AGREED_SHARE = 0.3     # of the followed points that must move alike
+PAINT_RADIUS = 5                # pixels around a plain place that its paint is taken from
 
 
 def find_word_area(frame: np.ndarray, clean: np.ndarray) -> np.ndarray:
@@ -104,18 +106,24 @@ def carry_sign(clean_list: list[np.ndarray],
     return carried_list[::-1]
 
 
+def paint_plain_place(clean_list: list[np.ndarray], is_place: np.ndarray) -> list[np.ndarray]:
+    """Give me all pictures with a place on a plain wall painted from the wall around it."""
+
+    return [cv2.inpaint(clean, is_place.astype(np.uint8), PAINT_RADIUS, cv2.INPAINT_NS) for clean in clean_list]
+
+
 def mend_clean_copy(video: Path,
                     clean_copy: Path,
                     out: Path,
                     corner_array: np.ndarray,
                     frame_range: range,
                     is_free_at_start: bool,
-                    room: int) -> int:
+                    is_plain: bool) -> int:
     """Write the clean copy again with the sign mended, and give me the number of its frames."""
 
     width, height, frame_rate = replace_drawn_text.read_video_shape(video)
-    left, top = np.maximum(corner_array.min(axis=0) - room, 0)
-    right, bottom = np.minimum(corner_array.max(axis=0) + room, (width, height))
+    left, top = np.maximum(corner_array.min(axis=0) - ROOM_AROUND_THE_SIGN, 0)
+    right, bottom = np.minimum(corner_array.max(axis=0) + ROOM_AROUND_THE_SIGN, (width, height))
     region = (slice(top, bottom), slice(left, right))
     is_sign = find_sign_area(corner_array=corner_array, height=height, width=width)[region]
 
@@ -130,10 +138,13 @@ def mend_clean_copy(video: Path,
     stream.wait()
     if len(clean_list) != len(frame_range):
         raise SystemExit("the video ends before --to")
-    carried_list = carry_sign(clean_list=clean_list,
-                              word_area_list=word_area_list,
-                              is_sign=is_sign,
-                              is_free_at_start=is_free_at_start)
+    if is_plain:
+        carried_list = paint_plain_place(clean_list=clean_list, is_place=is_sign)
+    else:
+        carried_list = carry_sign(clean_list=clean_list,
+                                  word_area_list=word_area_list,
+                                  is_sign=is_sign,
+                                  is_free_at_start=is_free_at_start)
 
     # 2. Write every frame, the mended ones with their new part.
     def give_frames():
@@ -161,7 +172,7 @@ def main() -> None:
     parser.add_argument("--from", dest="first_second", type=float, required=True)
     parser.add_argument("--to", dest="last_second", type=float, required=True)
     parser.add_argument("--free-at-start", action="store_true", help="the sign is free of words at --from, not at --to")
-    parser.add_argument("--room", type=int, default=ROOM_AROUND_THE_SIGN, help="pixels beside the sign that are looked at to follow the camera")
+    parser.add_argument("--plain", action="store_true", help="paint the place from the plain wall around it, and carry nothing")
     arguments = parser.parse_args()
     if arguments.out.resolve() == arguments.clean_copy.resolve():
         raise SystemExit("write the mended copy to another file, and look at it before it takes the clean copy's place")
@@ -176,7 +187,7 @@ def main() -> None:
                                   corner_array=np.array(arguments.corners).reshape(-1, 2),
                                   frame_range=frame_range,
                                   is_free_at_start=arguments.free_at_start,
-                                  room=arguments.room)
+                                  is_plain=arguments.plain)
     print(f"{arguments.out}: {frame_count} frames, {len(frame_range)} with the sign mended")
 
 
