@@ -1,0 +1,144 @@
+{
+  "template": "chalk_drawing",
+  "hint": "Simple pictures drawn in chalk on a blackboard, whose parts can move, be ringed or be wiped away",
+  "use_for": "the one idea behind something, explained with shapes: things are drawn in chalk on a blackboard as the voice names them, moved to another place, ringed, or wiped away with a felt eraser. Each thing is a small drawing of its own, and one drawing can stand there many times (twenty teeth, twelve coins). Choose it when a change of shapes explains the idea better than words: what is there, what is missing, what goes where. For words, formulas and diagrams of words use `chalkboard`; for the real thing use a photo or a film; never for a person's face",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["drawings"],
+    "properties": {
+      "drawings": {
+        "title": "The drawings",
+        "item_name": {"word": "Drawing", "boxes": ["id"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 12,
+        "description": "the things on the board. One that no `draw` names stands there from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "strokes", "x", "y", "size"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "strokes": {
+              "title": "The chalk strokes",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 30,
+              "hint": "Each one is an SVG path in a box of 100 by 100",
+              "description": "the lines of the drawing in the order the hand draws them, each an SVG path in a box of 100 by 100 (0 0 is its top left corner): `M 10 90 C 10 20, 90 20, 90 90`. A few sure lines, the outline first, so that anybody names the thing at once",
+              "items": {"type": "string", "pattern": "^\\s*M[-+0-9.,eE\\sMmLlHhVvCcSsQqTtAaZz]+$", "maxLength": 1200}
+            },
+            "x": {"title": "Place from left to right", "type": "number", "minimum": 0, "maximum": 100, "description": "the middle of the drawing: 0 is the left edge of the part a phone shows, 100 the right one"},
+            "y": {"title": "Place from top to bottom", "type": "number", "minimum": 0, "maximum": 100, "description": "the middle of the drawing: 0 is the top, 100 the line over the subtitles"},
+            "size": {"title": "How large it is", "type": "number", "minimum": 4, "maximum": 130, "description": "the side of its box of 100 by 100, in hundredths of the board's width"},
+            "colour": {"title": "Chalk", "type": "string", "enum": ["white", "yellow", "pink", "blue", "green", "orange"], "default": "white", "description": "white when left out; one other colour for the one thing that matters"},
+            "shaded": {"title": "Shaded with chalk", "type": "boolean", "default": false, "description": "true hatches the inside of the first stroke, which must be a closed shape (ends with Z)"},
+            "copies": {
+              "title": "The same drawing many times",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["count", "columns"],
+              "description": "the drawing stands there `count` times, in rows of `columns`, the whole block round x and y. An action can name single ones by their `numbers`, counted from 1, row by row",
+              "properties": {
+                "count": {"title": "How many", "type": "integer", "minimum": 2, "maximum": 40},
+                "columns": {"title": "How many in a row", "type": "integer", "minimum": 1, "maximum": 12},
+                "gap": {"title": "Room between them", "type": "number", "minimum": 0.9, "maximum": 3, "description": "from the middle of one to the middle of the next, in sizes of the drawing; 1.15 when left out"}
+              }
+            }
+          }
+        }
+      },
+      "words": {
+        "title": "The words",
+        "item_name": {"word": "Word", "boxes": ["text"]},
+        "type": "array",
+        "maxItems": 6,
+        "description": "a few words beside the drawings, in any language; Arabic is written from the right",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "text", "x", "y"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "text": {"title": "The word", "type": "string", "minLength": 1, "maxLength": 24},
+            "x": {"title": "Place from left to right", "type": "number", "minimum": 0, "maximum": 100, "description": "its middle"},
+            "y": {"title": "Place from top to bottom", "type": "number", "minimum": 0, "maximum": 100, "description": "its middle"},
+            "size": {"title": "How large it is", "type": "number", "minimum": 6, "maximum": 30, "default": 10, "description": "the height of its letters, in hundredths of the board's width"},
+            "colour": {"title": "Chalk", "type": "string", "enum": ["white", "yellow", "pink", "blue", "green", "orange"], "default": "white"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"drawing": "drawings[].id", "word": "words[].id"},
+  "actions": {
+    "draw": {
+      "menu_title": "Draw it",
+      "hint": "These are drawn in chalk, one after the other",
+      "targets": "ids of drawings and words, in the order they are drawn",
+      "target_ids": ["drawing", "word"],
+      "ordered_targets": true,
+      "does": "the chalk draws each one stroke by stroke; the copies of a drawing come one after the other, row by row",
+      "event_fields": {
+        "numbers": {"title": "Which of the copies", "type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 40}, "minItems": 1, "maxItems": 40, "description": "only these copies; all of them when left out"},
+        "seconds": {"title": "How long it takes in all", "type": "number", "minimum": 0.2, "maximum": 12, "description": "the whole action; 1.2 seconds for one thing, up to 4 for many, when left out"}
+      }
+    },
+    "erase": {
+      "menu_title": "Wipe it away",
+      "hint": "These are wiped off the board",
+      "targets": "ids of drawings and words",
+      "target_ids": ["drawing", "word"],
+      "does": "a felt eraser goes over each one and wipes it off; a pale smear stays, as on a real board",
+      "event_fields": {
+        "numbers": {"title": "Which of the copies", "type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 40}, "minItems": 1, "maxItems": 40, "description": "only these copies; all of them when left out"},
+        "seconds": {"title": "How long it takes in all", "type": "number", "minimum": 0.3, "maximum": 8, "description": "1 second when left out"}
+      }
+    },
+    "move": {
+      "menu_title": "Move it",
+      "hint": "These go to another place on the board",
+      "targets": "ids of drawings and words",
+      "target_ids": ["drawing", "word"],
+      "does": "each one slides to `x` and `y`, both always given, and stays there; several targets keep their places to each other",
+      "event_fields": {
+        "numbers": {"title": "Which of the copies", "type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 40}, "minItems": 1, "maxItems": 40, "description": "only these copies; all of them when left out"},
+        "x": {"title": "To the place from left to right", "type": "number", "minimum": 0, "maximum": 100, "description": "where the middle of what moves comes to stand"},
+        "y": {"title": "To the place from top to bottom", "type": "number", "minimum": 0, "maximum": 100, "description": "where the middle of what moves comes to stand"},
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 6, "description": "1.2 seconds when left out"}
+      }
+    },
+    "ring": {
+      "menu_title": "Ring it",
+      "hint": "A chalk ring is drawn round these",
+      "targets": "ids of drawings and words",
+      "target_ids": ["drawing", "word"],
+      "does": "one chalk ring is drawn round all of them together, and stays",
+      "event_fields": {
+        "numbers": {"title": "Which of the copies", "type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 40}, "minItems": 1, "maxItems": 40, "description": "only these copies; all of them when left out"},
+        "colour": {"title": "Chalk", "type": "string", "enum": ["white", "yellow", "pink", "blue", "green", "orange"], "default": "yellow"}
+      }
+    }
+  },
+  "design_notes": [
+    "Draw a thing at the word that names it, and let something change at least every 8 seconds: a new drawing, a move, a ring or a wipe.",
+    "Explain with the shapes. A word stands there only when nobody could name the thing without it.",
+    "Fill the board: the drawing that matters is at least a third of its width, and nothing covers anything else.",
+    "Look at the drawings with no words: when somebody cannot name one of them, draw it anew with its outline alone."
+  ],
+  "example": {
+    "data": {
+      "drawings": [
+        {"id": "coins", "strokes": ["M 50 8 C 76 8, 92 26, 92 50 C 92 76, 74 92, 50 92 C 24 92, 8 74, 8 50 C 8 24, 26 8, 50 8 Z", "M 50 22 C 66 22, 78 34, 78 50 C 78 66, 66 78, 50 78 C 34 78, 22 66, 22 50 C 22 34, 34 22, 50 22"], "x": 50, "y": 40, "size": 17, "copies": {"count": 12, "columns": 4}}
+      ],
+      "words": [{"id": "lost", "text": "Spent", "x": 50, "y": 84, "size": 14, "colour": "yellow"}]
+    },
+    "events": [
+      {"animation": 1, "action": "draw", "targets": ["coins"], "seconds": 2.5},
+      {"animation": 2, "action": "ring", "targets": ["coins"], "numbers": [9, 10, 11, 12]},
+      {"animation": 2, "action": "erase", "targets": ["coins"], "numbers": [1, 2, 3, 4], "at": 0.6},
+      {"animation": 3, "action": "draw", "targets": ["lost"]}
+    ]
+  }
+}

@@ -144,6 +144,7 @@ MARKED_AT_THE_END = {
     "boardgame_trip": ["figure"],
     "medal_quote": ["src", "words"],
     "medal_case": ["medals"],
+    "chalk_drawing": ["drawings.0", "words.0"],
     "hands_quote": ["src", "words"],
     "hands_wall": ["photos"],
     "workshop_quote": ["src", "words"],
@@ -324,9 +325,9 @@ def test_no_tool_leaves_its_picture_without_marks_defect():
             continue
         page = (TEMPLATES / contract_path.name.replace(".contract.json", ".html")).read_text(encoding="utf-8")
         # `definePhotoRun`, `defineBeachRun`, `openHighway`, `openPokerScene` and `openWindowsScene` are the whole page of some tools and mark what they draw; the march's signs mark
-        # themselves, and `addPageTexts` marks each text it lays over a canvas
+        # themselves, and `addPageTexts` marks each text it lays over a canvas; `buildPieces` marks each chalk drawing
         if not any(call in page for call in ("kit.markField(", "kit.makeMarkLayer(", "data-piece", "PosterKit.definePhotoRun(", "SeaKit.defineBeachRun(",
-                                             "makePhotoSign(", "openHighway(", "openPokerScene(", "openWindowsScene(", "addPageTexts(")):
+                                             "makePhotoSign(", "openHighway(", "openPokerScene(", "openWindowsScene(", "addPageTexts(", "buildPieces(")):
             unmarked_list.append(contract_path.name.split(".")[0])
     harness.check("every tool marks the things on its picture", not unmarked_list, f"these mark nothing: {unmarked_list}")
 

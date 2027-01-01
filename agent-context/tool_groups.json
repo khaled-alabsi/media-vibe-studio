@@ -162,7 +162,8 @@
       "when": "The video teaches a science idea: atoms, forces and motion, the cycles of nature, the earth, a measured value over time.",
       "tools": [
         {"tool": "atom", "line": "An atom in the shell model: the nucleus of protons and neutrons, electrons circling on shells, an atom gaining or losing an electron to become an ion."},
-        {"tool": "physics", "line": "Real motion worked out by a physics engine: balls and boxes that fall, roll down ramps, collide and swing on strings. Better than `motion` when the motion must obey physics."}
+        {"tool": "physics", "line": "Real motion worked out by a physics engine: balls and boxes that fall, roll down ramps, collide and swing on strings. Better than `motion` when the motion must obey physics."},
+        {"tool": "chalk_drawing", "line": "The one idea behind something, drawn in chalk on a blackboard with simple pictures: one thing or the same one up to forty times (twenty teeth), which are drawn at their words, moved, ringed, or wiped away with a felt eraser. For what is there, what is missing and what goes where. Words and formulas go on `chalkboard`."}
       ],
       "also": [
         {"tool": "cycle", "line": "A process that repeats: the water cycle, the carbon cycle, a life cycle."},
@@ -378,7 +379,8 @@
         {"tool": "table", "line": "Several things against several attributes in rows and columns."},
         {"tool": "layer_stack", "line": "Layers on one another: a stack of concepts, the layers of the Earth."},
         {"tool": "text_card", "line": "A definition, a myth and its correction, or a quiz question revealed."},
-        {"tool": "cycle", "line": "An idea that goes round: stages that repeat."}
+        {"tool": "cycle", "line": "An idea that goes round: stages that repeat."},
+        {"tool": "chalk_drawing", "line": "An idea shown with chalk pictures that are moved, ringed or wiped away."}
       ]
     },
     {

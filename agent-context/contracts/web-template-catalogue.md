@@ -260,7 +260,7 @@ Ids:
 - page: pages[].id
 
 Actions:
-- `turn` (targets: one page id): the page before is lifted, bends and falls over in 1.75 seconds, starting a second before the word, so the named page lies nearly open when its word is said. Put it on the first word of the page. At least two seconds between two turns. The first page is open from the scene's start; name it in a `turn` of the first animation, since a scene's first animation needs an action
+- `turn` (targets: one page id): the page before is lifted, bends and falls over in 1.75 seconds, starting a second before the word, so the named page lies nearly open when its word is said. Put it on the first word of the page. Leave three seconds or more between two turns: with two, the page between them lies still for less than a second and nobody sees it, so put two such short sentences on one page. The first page is open from the scene's start; name it in a `turn` of the first animation, since a scene's first animation needs an action
 - `tear` (targets: one page id): the outer half of the open page is torn off from the top to the foot in 1.7 seconds and taken away; the next page shows under it. Put it on the word that says who parted or what was lost, at least a second after the page's `turn` and 2.7 seconds before the next one
 
 ```json
@@ -482,6 +482,30 @@ Actions:
 
 ```json
 {"template":"cell_wall","header":"Cell wall","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","title":"Home Again","others":[{"src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"name","targets":[]},{"action":"title","targets":[],"at":0.5}]},{"animation":3,"events":[{"action":"leave","targets":[]}]}]}
+```
+
+## `chalk_drawing`
+
+Use for: the one idea behind something, explained with shapes: things are drawn in chalk on a blackboard as the voice names them, moved to another place, ringed, or wiped away with a felt eraser. Each thing is a small drawing of its own, and one drawing can stand there many times (twenty teeth, twelve coins). Choose it when a change of shapes explains the idea better than words: what is there, what is missing, what goes where. For words, formulas and diagrams of words use `chalkboard`; for the real thing use a photo or a film; never for a person's face.
+
+`web_data` shape:
+
+```json
+{"required":["drawings"],"properties":{"drawings":{"type":"array","minItems":1,"maxItems":12,"description":"the things on the board. One that no `draw` names stands there from the scene's start","items":{"required":["id","strokes","x","y","size"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"strokes":{"type":"array","minItems":1,"maxItems":30,"description":"the lines of the drawing in the order the hand draws them, each an SVG path in a box of 100 by 100 (0 0 is its top left corner): `M 10 90 C 10 20, 90 20, 90 90`. A few sure lines, the outline first, so that anybody names the thing at once","items":{"type":"string","pattern":"^\\s*M[-+0-9.,eE\\sMmLlHhVvCcSsQqTtAaZz]+$","maxLength":1200}},"x":{"type":"number","minimum":0,"maximum":100,"description":"the middle of the drawing: 0 is the left edge of the part a phone shows, 100 the right one"},"y":{"type":"number","minimum":0,"maximum":100,"description":"the middle of the drawing: 0 is the top, 100 the line over the subtitles"},"size":{"type":"number","minimum":4,"maximum":130,"description":"the side of its box of 100 by 100, in hundredths of the board's width"},"colour":{"type":"string","enum":["white","yellow","pink","blue","green","orange"],"description":"white when left out; one other colour for the one thing that matters"},"shaded":{"type":"boolean","description":"true hatches the inside of the first stroke, which must be a closed shape (ends with Z)"},"copies":{"required":["count","columns"],"description":"the drawing stands there `count` times, in rows of `columns`, the whole block round x and y. An action can name single ones by their `numbers`, counted from 1, row by row","properties":{"count":{"type":"integer","minimum":2,"maximum":40},"columns":{"type":"integer","minimum":1,"maximum":12},"gap":{"type":"number","minimum":0.9,"maximum":3,"description":"from the middle of one to the middle of the next, in sizes of the drawing; 1.15 when left out"}}}}}},"words":{"type":"array","maxItems":6,"description":"a few words beside the drawings, in any language; Arabic is written from the right","items":{"required":["id","text","x","y"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"text":{"type":"string","minLength":1,"maxLength":24},"x":{"type":"number","minimum":0,"maximum":100,"description":"its middle"},"y":{"type":"number","minimum":0,"maximum":100,"description":"its middle"},"size":{"type":"number","minimum":6,"maximum":30,"description":"the height of its letters, in hundredths of the board's width"},"colour":{"type":"string","enum":["white","yellow","pink","blue","green","orange"]}}}}}}
+```
+
+Ids:
+- drawing: drawings[].id
+- word: words[].id
+
+Actions:
+- `draw` (targets: ids of drawings and words, in the order they are drawn): the chalk draws each one stroke by stroke; the copies of a drawing come one after the other, row by row
+- `erase` (targets: ids of drawings and words): a felt eraser goes over each one and wipes it off; a pale smear stays, as on a real board
+- `move` (targets: ids of drawings and words): each one slides to `x` and `y`, both always given, and stays there; several targets keep their places to each other
+- `ring` (targets: ids of drawings and words): one chalk ring is drawn round all of them together, and stays
+
+```json
+{"template":"chalk_drawing","header":"Chalk drawing","web_data":{"drawings":[{"id":"coins","strokes":["M 50 8 C 76 8, 92 26, 92 50 C 92 76, 74 92, 50 92 C 24 92, 8 74, 8 50 C 8 24, 26 8, 50 8 Z","M 50 22 C 66 22, 78 34, 78 50 C 78 66, 66 78, 50 78 C 34 78, 22 66, 22 50 C 22 34, 34 22, 50 22"],"x":50,"y":40,"size":17,"copies":{"count":12,"columns":4}}],"words":[{"id":"lost","text":"Spent","x":50,"y":84,"size":14,"colour":"yellow"}]},"animations":[{"animation":1,"events":[{"action":"draw","targets":["coins"],"seconds":2.5}]},{"animation":2,"events":[{"action":"ring","targets":["coins"],"numbers":[9,10,11,12]},{"action":"erase","targets":["coins"],"numbers":[1,2,3,4],"at":0.6}]},{"animation":3,"events":[{"action":"draw","targets":["lost"]}]}]}
 ```
 
 ## `chalkboard`

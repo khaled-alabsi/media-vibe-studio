@@ -82,6 +82,13 @@ class SpecEvent(BaseModel):
                                   "turns it on its top left corner (a mouth that bites); left out, wiggle")
     times: int | None = Field(default=None, ge=1, le=8, description="svg_drawing `move`: how often the part moves; "
                                                                     "left out, twice")
+    numbers: list[int] | None = Field(default=None, min_length=1, max_length=40,
+                                      description="chalk_drawing: which copies of a drawing the action names, counted from 1, row by row; "
+                                                  "left out, all of them")
+    x: float | None = Field(default=None, ge=0, le=100, description="chalk_drawing `move`: the place it goes to from left to right, 0 to 100")
+    y: float | None = Field(default=None, ge=0, le=100, description="chalk_drawing `move`: the place it goes to from top to bottom, 0 to 100")
+    colour: Literal["white", "yellow", "pink", "blue", "green", "orange"] | None = Field(
+        default=None, description="chalk_drawing `ring`: the colour of the ring's chalk; left out, yellow")
     should_keep: bool | None = Field(default=None, alias="keep",
                                      description="screen_recording `point`: true leaves the places pointed at before on "
                                                  "screen beside the new one; left out, they go")

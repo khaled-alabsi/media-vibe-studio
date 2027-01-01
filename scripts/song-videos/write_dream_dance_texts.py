@@ -4,8 +4,8 @@ Usage, from the program folder:
   .venv/bin/python scripts/song-videos/write_dream_dance_texts.py <song> [<song> ...]
 internal/works/song-visualizer/dream-dance-texts.json says what belongs to each film alone; the credits and the disclaimer are the same for every film:
   {"ink-river": {"title": "Ink River", "kind": "a quiet psychedelic rock song", "beat": "what one hears", "story": "what one sees, in full sentences",
-   "tiktok": "a young woman dances ..., in one line without a full stop", "near": "what the close views show", "world": "what is animated, with a capital",
-   "is_duet": true (only when two dance), "quote": ["line", "line"], "chapters": [["", "The first one, at 0:00"], ["river", "one that begins at the scene's time `river`"]]}}
+   "tiktok": "a young woman dances ... (or: two young women dance ...), in one line without a full stop", "near": "what the close views show", "world": "what is animated, with a capital",
+   "dancer_count": 2 (only when two or three dance), "quote": ["line", "line"], "chapters": [["", "The first one, at 0:00"], ["river", "one that begins at the scene's time `river`"]]}}
 A chapter takes its time from the list AT of the film's scene in ~/projects/mvs-sp, so change the scene and write the texts again.
 It writes into internal/works/song-visualizer/youtube/: <song>-<effect>.txt, -short.txt and -tiktok.txt. The upload scripts add the words on working music by themselves.
 """
@@ -18,7 +18,8 @@ import re
 
 import write_sport_film_texts as sport_film_texts
 
-CAPTION_OPENING = "a young woman dances"                                      # TikTok's dancing videos are found by these words
+CAPTION_OPENING_LIST = ["a young woman dances", "two young women dance", "three young women dance"]     # TikTok's dancing videos are found by these words
+COUNT_WORD_DICT = {2: "two", 3: "three"}
 CREDITS = """CREDITS
 Song, music and singing voices: made with ACE Music V1 Flash, ACE Music (https://acemusic.ai). Lyrics written for this song.
 {dancer} and the close views of {near}: drawn with an AI picture model and set in motion with an AI video model.
@@ -49,11 +50,12 @@ def build_texts(name: str,
     """Give me the three upload texts of this film, by the names of their files."""
 
     title, kind, tiktok = text_dict["title"], text_dict["kind"], text_dict["tiktok"]
-    if not tiktok.startswith(CAPTION_OPENING):
-        raise SystemExit(f"{name}: the line for TikTok must begin with \"{CAPTION_OPENING}\"")
+    if not tiktok.startswith(tuple(CAPTION_OPENING_LIST)):
+        raise SystemExit(f"{name}: the line for TikTok must begin with one of these: {', '.join(CAPTION_OPENING_LIST)}")
 
-    if text_dict.get("is_duet", False):
-        dancer, people, invented = "The two dancers", "dancers and their dances", "The dancers are invented and show no real person"
+    dancer_count = text_dict.get("dancer_count", 1)
+    if dancer_count > 1:
+        dancer, people, invented = f"The {COUNT_WORD_DICT[dancer_count]} dancers", "dancers and their dances", "The dancers are invented and show no real person"
     else:
         dancer, people, invented = "The dancer", "dancer and her dances", "The dancer is invented and shows no real person"
     credit_text = CREDITS.format(dancer=dancer, near=text_dict["near"], world=text_dict["world"], people=people, invented=invented)

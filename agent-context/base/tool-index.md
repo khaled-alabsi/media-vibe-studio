@@ -132,6 +132,7 @@ When a video needs it: The video teaches a science idea: atoms, forces and motio
 
 - `atom`: An atom in the shell model: the nucleus of protons and neutrons, electrons circling on shells, an atom gaining or losing an electron to become an ion. Actions: show, highlight, add, remove, nucleus. [entry](../contracts/web-template-catalogue.md#atom)
 - `physics`: Real motion worked out by a physics engine: balls and boxes that fall, roll down ramps, collide and swing on strings. Better than `motion` when the motion must obey physics. Actions: release, push, highlight. [entry](../contracts/web-template-catalogue.md#physics)
+- `chalk_drawing`: The one idea behind something, drawn in chalk on a blackboard with simple pictures: one thing or the same one up to forty times (twenty teeth), which are drawn at their words, moved, ringed, or wiped away with a felt eraser. For what is there, what is missing and what goes where. Words and formulas go on `chalkboard`. Actions: draw, erase, move, ring. [entry](../contracts/web-template-catalogue.md#chalk_drawing)
 - `cycle`: A process that repeats: the water cycle, the carbon cycle, a life cycle.
 - `globe`: The earth from space turning to a place, arcs between places: climate, migration, time zones.
 - `function_plot`: A physics graph drawn from its formula: position against time, a decay, a wave; the tangent as speed.
@@ -331,6 +332,7 @@ When a video needs it: The video explains a concept by how its parts relate: wha
 - `layer_stack`: Layers on one another: a stack of concepts, the layers of the Earth.
 - `text_card`: A definition, a myth and its correction, or a quiz question revealed.
 - `cycle`: An idea that goes round: stages that repeat.
+- `chalk_drawing`: An idea shown with chalk pictures that are moved, ringed or wiped away.
 
 ## Words and language lessons
 

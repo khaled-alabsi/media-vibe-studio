@@ -149,6 +149,7 @@ const TOOL_ACTION_WORDS = {
   boardgame_trip: {hop: "Hop to a field", rival: "Move the other player", storm: "Let a storm come", calm: "End the storm", show_board: "Show the whole board", show_figure: "Go near to the figure"},
   medal_quote: {write: "Bring the words up on the card"},
   medal_case: {hang: "Hang up medals", melt: "Melt the medals", coins: "Let coins fall"},
+  chalk_drawing: {draw: "Draw in chalk", erase: "Wipe away", move: "Move to another place", ring: "Draw a ring round"},
   hands_quote: {write: "Bring the words up under the photo"},
   verse_quote: {write: "Bring the words up on the paper"},
   verse_desk: {write: "Write the lines", look: "Go close to the paper", back: "Go back to the desk", face: "Look up from the desk", say: "Let the words rise"},
@@ -225,6 +226,7 @@ export function sayAction(toolName, actionName, action) {
 // an action whose menu words speak of several things ("Light some nodes"), said of the one thing picked on the picture
 const WORDS_FOR_ONE = {
   arcade_machine: {judge: "Mark it good or bad"},
+  chalk_drawing: {draw: "Draw it in chalk", erase: "Wipe it away", move: "Move it", ring: "Draw a ring round it"},
   function_plot: {draw: "Draw it", formula: "Write its formula", roots: "Ring its roots", maxima: "Ring its tops", minima: "Ring its bottoms"},
   gantt: {grow: "Grow its bar", highlight: "Light it up"},
   geometry: {place: "Show it", draw: "Draw it", label: "Write its name", measure: "Write how large it is"},
