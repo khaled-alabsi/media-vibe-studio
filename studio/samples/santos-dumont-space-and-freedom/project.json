@@ -8,15 +8,15 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 43,
  "voiceSpeed": 1.0,
  "music": "santos-dumont-freedom-strings-guitar",
  "thread": "A boy who was laughed at for believing that man flies went on until everybody said it with him; a crash nearly ended it, and the judges first said no.",
- "taste": "cinema",
- "tasteReason": "A proud, restless man with a crash, a risk and a comeback, filmed in 1901 over his own drawings: photos that fill the screen, a film reel and old film carry his fight with the sky.",
+ "videoType": "cinema",
+ "videoTypeReason": "A proud, restless man with a crash, a risk and a comeback, filmed in 1901 over his own drawings: photos that fill the screen, a film reel and old film carry his fight with the sky.",
  "openingMeaning": "A fresh reader: the man in the portrait praises the sky of Brazil, and wants to be up there and free.",
  "pictures": [
   {

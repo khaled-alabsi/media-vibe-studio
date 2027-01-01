@@ -2817,9 +2817,9 @@
   }
  ],
  "voice": "higgs:arabic-thaddeus",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "who-is-place_long_15",
- "taste": "horror",
+ "videoType": "horror",
  "music": "bikini-atoll-dark-pacific",
  "voiceSpeed": 1.1,
  "pictures": [

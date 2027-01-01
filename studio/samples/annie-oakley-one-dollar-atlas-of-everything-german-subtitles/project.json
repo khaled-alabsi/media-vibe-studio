@@ -8,15 +8,15 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceSpeed": 1.1,
  "voiceTake": 42,
  "music": "annie-oakley-tender-guitar",
  "thread": "A child is promised school and pay, and gets work and beatings; once she has money, she cannot spend it on herself and pays for other children.",
- "taste": "medals",
- "tasteReason": "She was a champion with a rifle who gave her money away in secret, and in her last years she had her own gold medals melted down for charity: the medals hang one by one as she wins, and at the end they melt and become coins.",
+ "videoType": "medals",
+ "videoTypeReason": "She was a champion with a rifle who gave her money away in secret, and in her last years she had her own gold medals melted down for charity: the medals hang one by one as she wins, and at the end they melt and become coins.",
  "scenes": [
   {
    "id": "s01-words",

@@ -8,9 +8,9 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
- "taste": "",
+ "videoType": "",
  "voice": "velvet:jane",
  "music": "slow-cinematic-piano",
  "pictures": [

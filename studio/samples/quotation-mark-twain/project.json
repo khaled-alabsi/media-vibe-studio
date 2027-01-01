@@ -1,7 +1,7 @@
 {
  "name": "Mark Twain: how poor I am",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "openingMeaning": "The opening has no design: a portrait of Mark Twain from the winter after his daughter's death fills the screen, his eyes look past us, and his words stand on the card under his face. A fresh reader of the finished picture saw an old man in a white suit who mourns, felt it as sober and gloomy, and asked: \"What did he lose: money, or someone he loved?\", the question the video answers. The hidden globe comes only at the words that tell of the closet (scene 9).",
  "language": "en",
@@ -1074,6 +1074,6 @@
    ]
   }
  ],
- "taste": "hidden-globe",
- "tasteReason": "Mark Twain's daughter Jean had hidden a globe for him in a closet and died before she could give it; the names of his family leave that globe one by one, two dead, one across the sea, then Jean, as he counted them himself that day."
+ "videoType": "hidden-globe",
+ "videoTypeReason": "Mark Twain's daughter Jean had hidden a globe for him in a closet and died before she could give it; the names of his family leave that globe one by one, two dead, one across the sea, then Jean, as he counted them himself that day."
 }

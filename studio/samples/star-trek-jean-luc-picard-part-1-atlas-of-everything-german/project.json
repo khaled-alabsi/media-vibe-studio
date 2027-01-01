@@ -1,7 +1,7 @@
 {
  "name": "Star Trek: Jean-Luc Picard part 1, Atlas of Everything, German subtitles",
  "kind": "short",
- "concept": "film-and-series-character",
+ "playbook": "film-and-series-character",
  "videoStyle": "star-trek",
  "drawingLook": "picture-book",
  "language": "en",

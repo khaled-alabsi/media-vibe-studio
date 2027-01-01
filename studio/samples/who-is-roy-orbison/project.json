@@ -1,7 +1,7 @@
 {
  "name": "Who is Roy Orbison",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "who-is-singer",
  "language": "en",
  "style": "black",
@@ -1043,6 +1043,6 @@
    "credit": "RockLobster | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Backstage_Photo_with_Bruce_Johnston_%26_Carl_Wilson_with_Roy_Orbison_1979.jpg"
   }
  ],
- "taste": "stage-and-records",
- "tasteReason": "His story is great loss, empty halls, a comeback and a death at its height, and this design is a concert evening about what the fame cost and a death that ends a great career"
+ "videoType": "stage-and-records",
+ "videoTypeReason": "His story is great loss, empty halls, a comeback and a death at its height, and this design is a concert evening about what the fame cost and a death that ends a great career"
 }

@@ -1,7 +1,7 @@
 {
  "name": "Stargate ONeil part one Arabic version",
  "kind": "short",
- "concept": "film-and-series-character",
+ "playbook": "film-and-series-character",
  "videoStyle": "stargate",
  "drawingLook": "picture-book",
  "language": "ar",

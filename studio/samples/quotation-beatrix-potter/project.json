@@ -1,7 +1,7 @@
 {
  "name": "Beatrix Potter: stronger at thirty",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "openingMeaning": "The opening has no design: the studio portrait of Beatrix Potter at twenty-six, who looks at us, fills the screen, and her own words on growing older stand on the card under her face. The stone comes at the words of her diary from the years at home (scene 3).",
  "language": "en",
@@ -1064,6 +1064,6 @@
    ]
   }
  ],
- "taste": "mushroom-stone",
- "tasteReason": "Beatrix Potter was kept at a house and turned away at Kew while she drew and studied mushrooms almost unseen: a mushroom nobody notices lifts the stone that lies on it, and she bought her own farm."
+ "videoType": "mushroom-stone",
+ "videoTypeReason": "Beatrix Potter was kept at a house and turned away at Kew while she drew and studied mushrooms almost unseen: a mushroom nobody notices lifts the stone that lies on it, and she bought her own farm."
 }

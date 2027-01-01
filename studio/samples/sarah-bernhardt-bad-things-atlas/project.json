@@ -8,7 +8,7 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 42,
@@ -1066,6 +1066,6 @@
    "credit": "Le Duel d'Hamlet, 1900 (cut), Clement Maurice, public domain, https://archive.org/details/le-duel-d-hamlet-1900-directed-by-clement-maurice."
   }
  ],
- "taste": "cinema",
- "tasteReason": "A proud woman of the stage, larger than life, who laughed at the lies told about her: photos that fill the screen, a film reel and the real film of her duel as Hamlet carry it."
+ "videoType": "cinema",
+ "videoTypeReason": "A proud woman of the stage, larger than life, who laughed at the lies told about her: photos that fill the screen, a film reel and the real film of her duel as Hamlet carry it."
 }

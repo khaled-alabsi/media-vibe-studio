@@ -8,7 +8,7 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 43,
@@ -19,8 +19,8 @@
   "resource:1917-danny-boy.mp3"
  ],
  "thread": "She wanted the big parts to feed her children; the men who gave them out said no; a poor neighbor believed in her.",
- "taste": "gramophone",
- "tasteReason": "Her record stops when the director says she will never be a first contralto, and plays on when she sings in Berlin.",
+ "videoType": "gramophone",
+ "videoTypeReason": "Her record stops when the director says she will never be a first contralto, and plays on when she sings in Berlin.",
  "openingMeaning": "A fresh reader: the woman is a singer, and the gramophone stands for her recorded voice, the contralto the words boast about.",
  "pictures": [
   {

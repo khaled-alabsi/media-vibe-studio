@@ -8,7 +8,7 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 43,
@@ -855,6 +855,6 @@
    }
   }
  ],
- "taste": "gramophone",
- "tasteReason": "He was a singer whose own record of 1917 is free to use: his song stops when his son dies, and plays on in the night he goes back to the stage."
+ "videoType": "gramophone",
+ "videoTypeReason": "He was a singer whose own record of 1917 is free to use: his song stops when his son dies, and plays on in the night he goes back to the stage."
 }

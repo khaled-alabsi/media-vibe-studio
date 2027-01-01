@@ -8,7 +8,7 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 43,
@@ -946,6 +946,6 @@
    "credit": "Ellen Terry, \"The Quality of Mercy\", Victor record, 1911, public domain, https://archive.org/details/78_merchant-of-venice-mercy-speech_ellen-terry-shakespeare_gbia0181396a"
   }
  ],
- "taste": "book",
- "tasteReason": "She wrote the words in her own memoirs, an honest look back at a life that swung between joy and misery, and her story is told by still photos of before 1930: the book is read on, and a page is torn where she and a man part."
+ "videoType": "book",
+ "videoTypeReason": "She wrote the words in her own memoirs, an honest look back at a life that swung between joy and misery, and her story is told by still photos of before 1930: the book is read on, and a page is torn where she and a man part."
 }

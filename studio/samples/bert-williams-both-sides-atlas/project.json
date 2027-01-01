@@ -8,14 +8,14 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 42,
  "voiceSpeed": 1.1,
  "music": "bert-williams-wistful-stage-piano",
- "taste": "cinema",
- "tasteReason": "A man of the stage with his own voice on a record, proud and restless, whose story ends in an illness on the stage: film reel, old newspapers and photos that fill the screen carry it.",
+ "videoType": "cinema",
+ "videoTypeReason": "A man of the stage with his own voice on a record, proud and restless, whose story ends in an illness on the stage: film reel, old newspapers and photos that fill the screen carry it.",
  "thread": "He wanted to make people cry as well as laugh, but the public knew him only for jokes; so his sad song made them roar, serious roles never came, and when he said on the stage that he was ill, they took it for one of his lines.",
  "scenes": [
   {

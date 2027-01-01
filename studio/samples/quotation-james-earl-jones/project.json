@@ -1,10 +1,10 @@
 {
  "name": "James Earl Jones: just to speak at all",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
- "taste": "words-in-the-air",
- "tasteReason": "He was a boy who stopped speaking and only wrote, until a teacher made him say his own poem aloud: so what is only written lies grey on a school desk, what he says rises red and stays, and the poems his blind teacher knows by heart shine on in the dark.",
+ "videoType": "words-in-the-air",
+ "videoTypeReason": "He was a boy who stopped speaking and only wrote, until a teacher made him say his own poem aloud: so what is only written lies grey on a school desk, what he says rises red and stays, and the poems his blind teacher knows by heart shine on in the dark.",
  "language": "en",
  "style": "whiteboard",
  "resolution": [

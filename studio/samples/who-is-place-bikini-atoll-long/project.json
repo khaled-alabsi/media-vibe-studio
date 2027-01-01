@@ -2311,9 +2311,9 @@
   }
  ],
  "voice": "zonos3:default_de4d191ca7574982",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "who-is-place_long_15",
- "taste": "horror",
+ "videoType": "horror",
  "music": "bikini-atoll-dark-pacific",
  "voiceTake": 43,
  "voiceSpeed": 1.1,

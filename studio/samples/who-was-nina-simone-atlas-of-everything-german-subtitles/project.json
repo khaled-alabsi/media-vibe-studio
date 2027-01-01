@@ -1,10 +1,10 @@
 {
  "name": "Who was Nina Simone: Atlas of Everything, German subtitles",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "who-is-singer",
- "taste": "front-row",
- "tasteReason": "She was a child pianist who stopped her first recital until her parents had their front seats back, so two seats of a small recital room are taken away and given back, and the closing question asks who gets the front row.",
+ "videoType": "front-row",
+ "videoTypeReason": "She was a child pianist who stopped her first recital until her parents had their front seats back, so two seats of a small recital room are taken away and given back, and the closing question asks who gets the front row.",
  "language": "en",
  "style": "black",
  "resolution": [

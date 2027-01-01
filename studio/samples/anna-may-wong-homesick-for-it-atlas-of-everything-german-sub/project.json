@@ -1,10 +1,10 @@
 {
  "name": "Anna May Wong, homesick for it: Atlas of Everything, German subtitles",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
- "taste": "clothes-rail",
- "tasteReason": "She wore what others saw in her: six coats against a schoolboy's pins, then the costumes of film villains; in Peking she chose a cloth nobody wore, and gave all her American clothes away. So the clothes on the rail tell who she was made to be, and who she became.",
+ "videoType": "clothes-rail",
+ "videoTypeReason": "She wore what others saw in her: six coats against a schoolboy's pins, then the costumes of film villains; in Peking she chose a cloth nobody wore, and gave all her American clothes away. So the clothes on the rail tell who she was made to be, and who she became.",
  "openingMeaning": "No design stands in the opening: her portrait of 1937 fills the screen. A fresh reader said that she wears a Chinese collar, which fits the words on China. The clothes come in at the sentence on her school, where the boy's pins and her coats are told.",
  "language": "en",
  "style": "whiteboard",

@@ -1,7 +1,7 @@
 {
  "name": "Lillian Gish: the high mark, Atlas of Everything, German subtitles",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "openingMeaning": "The opening has no design: the photo of Mary Gish, who looks at us while her daughter Lillian leans on her, fills the screen, and Mary's words stand on the card under the two faces. The room comes at the words that tell of the furniture (scene 3).",
  "language": "en",
@@ -16,8 +16,8 @@
  "voiceSpeed": 1.1,
  "music": "lillian-gish-lamplight-tenderness",
  "thread": "A mother who asks her famous daughter how she will live up to a high mark had lived up to one herself, every night, and the daughter knew it.",
- "taste": "lamplight",
- "tasteReason": "Mary Gish lost her furniture and fed two girls alone, and Lillian remembered the light under which her mother sewed at night: the room loses its things, and by one lamp two dresses are sewn.",
+ "videoType": "lamplight",
+ "videoTypeReason": "Mary Gish lost her furniture and fed two girls alone, and Lillian remembered the light under which her mother sewed at night: the room loses its things, and by one lamp two dresses are sewn.",
  "pictures": [
   {
    "file": "1922-mary-gish-and-lillian-movie-weekly-tall.png",

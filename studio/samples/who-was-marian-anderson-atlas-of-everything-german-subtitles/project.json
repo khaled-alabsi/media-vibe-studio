@@ -1,10 +1,10 @@
 {
  "name": "Who was Marian Anderson, Atlas of Everything, German subtitles",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "who-is-singer",
- "taste": "open-hall",
- "tasteReason": "She was a singer whom a music school and Washington's Constitution Hall refused because she was black. She sang outdoors instead, and at last the hall that had refused her invited her, so her picture stands before shut doors that stand open at the end.",
+ "videoType": "open-hall",
+ "videoTypeReason": "She was a singer whom a music school and Washington's Constitution Hall refused because she was black. She sang outdoors instead, and at last the hall that had refused her invited her, so her picture stands before shut doors that stand open at the end.",
  "language": "en",
  "style": "black",
  "resolution": [

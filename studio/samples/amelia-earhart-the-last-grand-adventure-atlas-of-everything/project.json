@@ -1,7 +1,7 @@
 {
  "name": "Amelia Earhart: the last grand adventure, Atlas of Everything, German subtitles",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "openingMeaning": "The opening has no design: her portrait in the flying cap fills the screen, and her words stand on the card under her chin. The letter comes at the words that are read from it (scene 4), where the ink writes them.",
  "language": "en",
@@ -1067,7 +1067,7 @@
    ]
   }
  ],
- "taste": "flying-letter",
- "tasteReason": "She wrote her father a goodbye letter before a dangerous flight over the ocean, flew again although she knew the danger, and was lost at sea while the letter was kept.",
+ "videoType": "flying-letter",
+ "videoTypeReason": "She wrote her father a goodbye letter before a dangerous flight over the ocean, flew again although she knew the danger, and was lost at sea while the letter was kept.",
  "burnSubtitles": true
 }

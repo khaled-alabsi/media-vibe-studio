@@ -1,7 +1,7 @@
 {
  "name": "Anna Pavlova: the empty light",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "openingMeaning": "The opening has no design: her portrait fills the screen, and her words stand on the card under her chin. The design comes at the words on teaching somebody else (scene 4), where the filmed dancer leaves her steps on the stage.",
  "language": "en",
@@ -992,6 +992,6 @@
    ]
   }
  ],
- "taste": "empty-light",
- "tasteReason": "Her art lived only while she danced it, and she knew it. Two nights after her death, a theatre in London lit an empty stage for her while her music played: a dancer who is gone, her steps in the dust and a light with nobody in it are what her words say."
+ "videoType": "empty-light",
+ "videoTypeReason": "Her art lived only while she danced it, and she knew it. Two nights after her death, a theatre in London lit an empty stage for her while her music played: a dancer who is gone, her steps in the dust and a light with nobody in it are what her words say."
 }

@@ -8,7 +8,7 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 42,
@@ -921,6 +921,6 @@
    }
   }
  ],
- "taste": "board-game",
- "tasteReason": "She was a reporter who raced against the calendar to keep a promise, and in 1890 a board game of that race was sold: her figure goes from day to day, the storm holds it, and it reaches the middle in time."
+ "videoType": "board-game",
+ "videoTypeReason": "She was a reporter who raced against the calendar to keep a promise, and in 1890 a board game of that race was sold: her figure goes from day to day, the storm holds it, and it reaches the middle in time."
 }
