@@ -64,7 +64,8 @@ CORD_WARMTH = 24                                              # so much more red
 BLACK_WHOLE = 35                                              # of 255: the black ribbons of Ink River are darker than this in nine of ten pixels
 BLACK_GONE = 70                                               # and the grey wall behind them, its shadows too, is lighter than this
 BLACK_SMALLEST = 0.0005                                       # of the frame: a smaller black spot is none of the dancer's cloth
-GRASS_STREAK = 6                                         # how much lighter or darker (of 255) the grass's own streaks stay
+BLACK_EDGE = 6                                                # pixels from black cloth in which its soft edge lies, in clips of 768 x 768
+GRASS_STREAK = 6                                        # how much lighter or darker (of 255) the grass's own streaks stay
 
 
 def _read_frames(clip_path: Path,
@@ -267,11 +268,16 @@ def keep_black(frame: np.ndarray,
                mask: np.ndarray) -> np.ndarray:
     """Give me the mask with all black cloth in it that stands before the grey wall, such as a ribbon the mask lost while it flew fast."""
 
+    # 1. the cloth itself
     brightness = frame.max(axis=2)
-    count, label_array, stats, _ = cv2.connectedComponentsWithStats((brightness < BLACK_GONE).astype(np.uint8))
+    count, label_array, stats, _ = cv2.connectedComponentsWithStats((brightness < BLACK_WHOLE).astype(np.uint8))
     cloth_list = [number for number in range(1, count) if stats[number, cv2.CC_STAT_AREA] > BLACK_SMALLEST * mask.size]
+    cloth = np.isin(label_array, cloth_list).astype(np.uint8)
+
+    # 2. its soft edge, and only that: a dark corner of the wall and a shadow on the floor are as dark as such an edge
+    near = cv2.dilate(src=cloth, kernel=np.ones((2 * BLACK_EDGE + 1, 2 * BLACK_EDGE + 1), dtype=np.uint8))
     blackness = np.clip((BLACK_GONE - brightness.astype(np.float32)) / (BLACK_GONE - BLACK_WHOLE), 0, 1) * 255
-    black = np.where(np.isin(label_array, cloth_list), blackness, 0).astype(np.uint8)
+    black = np.where(near > 0, blackness, 0).astype(np.uint8)
 
     return np.maximum(mask, black)
 

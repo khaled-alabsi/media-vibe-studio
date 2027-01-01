@@ -46,16 +46,25 @@ def _clean_frames(script, picture_list: list, has_word_list: list, filler: _Flat
     word_on_black[WORD] = 240
     word_on_white[WORD] = 240
 
-    shot_counter = script.ShotCounter()
-    place_counter = script.PlaceCounter()
-    frame_queue = collections.deque()
+    uncovered_list = []
     for picture, has_word in zip(picture_list, has_word_list):
         frame = picture.copy()
         if has_word:
             frame[WORD] = 240
-        uncovered, is_covered, cover = script.uncover_frame(frame=frame,
-                                                            words_on_black=word_on_black if has_word else words_on_black,
-                                                            words_on_white=word_on_white if has_word else words_on_white)
+        uncovered_list.append(script.uncover_frame(frame=frame,
+                                                   words_on_black=word_on_black if has_word else words_on_black,
+                                                   words_on_white=word_on_white if has_word else words_on_white))
+
+    return _clean_uncovered_frames(script=script, uncovered_list=uncovered_list, filler=filler)
+
+
+def _clean_uncovered_frames(script, uncovered_list: list, filler: _FlatPainter | None = None) -> list:
+    """Give me every uncovered frame cleaned, in the order and with the queue the script itself uses."""
+
+    shot_counter = script.ShotCounter()
+    place_counter = script.PlaceCounter()
+    frame_queue = collections.deque()
+    for uncovered, is_covered, cover in uncovered_list:
         shot_number = shot_counter.count_frame(picture=uncovered, is_covered=is_covered)
         place_number = place_counter.count_frame(picture=uncovered, cover=cover, shot_number=shot_number)
         frame_queue.append((uncovered, is_covered, cover, shot_number, place_number))
@@ -282,6 +291,35 @@ def test_words_written_by_hand_cover_the_room_and_the_frame_around_them():
     harness.check("one frame before and after counts too", has_cover_list == [False, False, True, True, True, True, False, False], str(has_cover_list))
     harness.check("5 pixels around the word are covered", box == (45, 66, 35, 124), str(box))
     harness.check("the picture itself stays as it is", np.array_equal(uncovered_list[3][0], shot), "it was changed")
+
+
+def test_a_subtitle_shown_a_frame_too_early_or_late_stayed_under_the_new_words_defect():
+    # Defect: a video showed a subtitle two frames before its file says so, or one frame after its end. That frame passed for a clean one, and its
+    # letters were copied over the whole subtitle, so "That's one of our loops." stood under the Arabic words for a second.
+    # Fix: two frames around the moment a word comes or goes, its place counts as covered whole, so such a frame is cleaned and never copied from.
+    script = _load_script()
+    wall = np.full((HEIGHT, WIDTH, 3), 60, np.uint8)
+    black, white = np.zeros_like(wall), np.full_like(wall, 255)
+    word_on_black, word_on_white = black.copy(), white.copy()
+    word_on_black[WORD] = 240
+    word_on_white[WORD] = 240
+    with_word = wall.copy()
+    with_word[WORD] = 240
+    shown_list = [4, *range(6, 11), 12, 13]               # the file says 6 to 12; the picture shows the word at 4 and 13 too, and not at 11
+    frame_list = []
+    for number in range(20):
+        frame = with_word if number in shown_list else wall
+        words = [word_on_black, word_on_white] if 6 <= number <= 12 else [black, white]
+        frame_list.append([frame.copy(), *words])
+
+    uncovered_list = list(script.uncover_all_frames(frame_list_stream=iter(frame_list), cover_room=0))
+    has_cover_list = [number for number, (_, is_covered, _) in enumerate(uncovered_list) if is_covered.any()]
+    cleaned_list = _clean_uncovered_frames(script=script, uncovered_list=uncovered_list)
+    farthest_list = [int(np.abs(cleaned.astype(int) - wall).max()) for cleaned in cleaned_list]
+
+    harness.check("no frame is lost", len(cleaned_list) == 20, str(len(cleaned_list)))
+    harness.check("two frames before and after count as covered", has_cover_list == list(range(4, 15)), str(has_cover_list))
+    harness.check("no frame shows a letter", max(farthest_list) <= 1, str(farthest_list))
 
 
 def test_a_video_s_own_subtitle_file_asks_for_no_room():

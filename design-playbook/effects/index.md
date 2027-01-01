@@ -62,6 +62,7 @@ The song visualizer of `mvs-sp` reads the song first. It gives each effect the l
 | Effect | What the viewer sees | Program |
 | --- | --- | --- |
 | [Flowers and trees](flowers-and-trees.md) | Water lilies with a light in their heart, feather flowers under water and a tree of hanging blossoms open with the song | Shader |
+| [Bed of flowers round a dancer](bed-of-flowers-round-a-dancer.md) | Large glowing flowers that look like photos grow close round the dancer on the slow beat | Picture model, three.js and shader |
 | [Lens of a macro photo](lens-of-a-macro-photo.md) | One flower is sharp down to its fibres, and everything before and behind it melts into soft discs of light | Shader |
 | [Living plants](living-plants.md) | Small plants of felt, moss and lichen with calm eyes turn their heads and blink beside the dancer | Picture model, video model and three.js |
 
