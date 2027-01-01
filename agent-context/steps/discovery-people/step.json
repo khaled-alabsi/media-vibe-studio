@@ -1,0 +1,9 @@
+{
+  "short": "who made the discovery, and the story of how it happened",
+  "does": "Researches the people behind the discovery: their background, what they were looking for, what stood in the way, what went wrong and the moment it turned, each event with its year, place and source.",
+  "runner": "tools",
+  "tools": ["web-search", "write-file"],
+  "reads": ["chosen-discovery", "research-note"],
+  "writes": ["people-note"],
+  "parts": ["Discovery people"]
+}

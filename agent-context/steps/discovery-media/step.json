@@ -1,0 +1,9 @@
+{
+  "short": "every free picture, film, sound and 3D model of the discovery, and what has none",
+  "does": "Collects the free photos, films, sounds and 3D models of the thing, the place, the people and their tools, each with its licence, and lists which parts of the story have no picture.",
+  "runner": "tools",
+  "tools": ["web-search", "image-search", "write-file"],
+  "reads": ["chosen-discovery", "research-note", "people-note", "effect-note"],
+  "writes": ["media-list", "usable-media", "gap-list"],
+  "parts": ["Discovery media"]
+}

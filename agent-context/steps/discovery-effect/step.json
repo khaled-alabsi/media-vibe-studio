@@ -1,0 +1,9 @@
+{
+  "short": "what the discovery changed in life, good and bad, and what it leads to",
+  "does": "Researches what the discovery did or can do to life, the good and the bad, each with an example an average person can feel, and what is built or tested next because of it.",
+  "runner": "tools",
+  "tools": ["web-search", "write-file"],
+  "reads": ["chosen-discovery", "research-note"],
+  "writes": ["effect-note"],
+  "parts": ["Discovery effect"]
+}

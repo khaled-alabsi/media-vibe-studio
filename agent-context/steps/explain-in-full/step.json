@@ -1,0 +1,8 @@
+{
+  "short": "the whole discovery explained in one file, the truth the script is checked against",
+  "does": "Explains the discovery completely in one file, part by part, each with the facts it rests on, and has a fresh subagent list every sentence that says more than its source.",
+  "runner": "worker",
+  "reads": ["research-note", "people-note", "effect-note"],
+  "writes": ["explanation"],
+  "parts": ["Explain in full"]
+}

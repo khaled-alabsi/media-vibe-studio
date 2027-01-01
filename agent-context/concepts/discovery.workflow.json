@@ -1,0 +1,41 @@
+{
+  "steps": [
+    {"add": "choose-discovery", "before": "enumerate"},
+    {"add": "discovery-facts", "after": "choose-discovery"},
+    {"add": "discovery-people", "after": "discovery-facts"},
+    {"add": "discovery-effect", "after": "discovery-people"},
+    {"add": "discovery-media", "after": "discovery-effect"},
+    {"add": "explain-in-full", "after": "discovery-media"},
+    {"add": "explain-simply", "after": "explain-in-full"},
+    {"add": "score-parts", "after": "explain-simply"},
+    {"add": "share-time", "after": "score-parts"},
+    {"add": "one-or-several", "after": "share-time"},
+    {"add": "choose-opening", "after": "one-or-several"},
+    {"replace": "enumerate", "with": "order-ideas"},
+    {"add": "validate-script", "after": "script"},
+    {"add": "set-level", "after": "validate-script"},
+    {"add": "level-gate", "after": "set-level"},
+    {"add": "script-facts", "after": "level-gate"},
+    {"add": "script-quality-gate", "after": "script-facts"},
+    {"add": "script-entertainment", "after": "script-quality-gate"},
+    {"add": "words-rule-check", "after": "script-entertainment"},
+    {"add": "check-again", "after": "words-rule-check"},
+    {"replace": "direct", "with": "scene-plan"},
+    {"add": "main-scene", "after": "scene-plan"},
+    {"add": "own-look", "before": "finalize"},
+    {"add": "fresh-viewer", "after": "finalize"}
+  ],
+  "reads": {
+    "script": ["simple-explanation", "explanation"],
+    "script-facts": ["people-note", "effect-note"],
+    "words-rule-check": ["script-validation", "script-entertainment"],
+    "narrate": ["script-recheck"],
+    "work": ["main-scene", "usable-media"],
+    "finalize": ["own-look"]
+  },
+  "settings": {
+    "design": {"background_music_required": true, "narrator_without_moods": true, "no_sound_effects": true,
+               "closing_question_scene": true, "video_style_named": true, "no_scene_titles": true,
+               "script_validated": true, "step_files_kept": true, "longest_video_seconds": 178}
+  }
+}

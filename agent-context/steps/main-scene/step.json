@@ -1,0 +1,9 @@
+{
+  "short": "the scene that carries the video designed first, and read by a fresh viewer without words",
+  "does": "Designs the scene that explains or shows the heart of the discovery as plain stills, and has a fresh subagent say what they show without any words, until it is what the scene has to say.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["script", "direction", "simple-explanation"],
+  "writes": ["main-scene"],
+  "parts": ["Main scene"]
+}

@@ -1,0 +1,8 @@
+{
+  "short": "the seconds of the video shared out by interest",
+  "does": "Gives each part its seconds by its interest score, leaves out the parts that earn none, and adds the seconds up.",
+  "runner": "worker",
+  "reads": ["part-scores"],
+  "writes": ["time-shares"],
+  "parts": ["Share the time"]
+}

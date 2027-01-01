@@ -1,0 +1,8 @@
+{
+  "short": "what the world would be like without the discovery, argued step by step from facts",
+  "does": "Argues what would follow if the discovery had never been made or had come at another time, one step after the other, each from a sourced fact, and has a fresh subagent name every step no fact carries.",
+  "runner": "worker",
+  "reads": ["explanation", "effect-note"],
+  "writes": ["what-if"],
+  "parts": ["Argue the what if"]
+}

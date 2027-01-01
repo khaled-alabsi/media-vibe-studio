@@ -1,0 +1,9 @@
+{
+  "short": "one discovery is taken, and it is decided whether it is recent or known",
+  "does": "Takes the discovery the request names, or the next one of the pending list, and decides whether it is recent or known, since the flow and the design of the video follow from it.",
+  "runner": "tools",
+  "tools": ["web-search", "write-file"],
+  "reads": ["request"],
+  "writes": ["chosen-discovery"],
+  "parts": ["Choose the discovery"]
+}

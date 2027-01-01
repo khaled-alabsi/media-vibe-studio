@@ -1,0 +1,8 @@
+{
+  "short": "the facts and the level checked once more on the lines that changed",
+  "does": "Sends the script back to the subagents that passed its level and its facts, with every line named that changed since, and lets the voice be made only when both count 0 again.",
+  "runner": "worker",
+  "reads": ["script", "explanation", "level-gate", "script-facts", "script-quality-gate", "words-rule-check"],
+  "writes": ["script-recheck"],
+  "parts": ["Check again"]
+}

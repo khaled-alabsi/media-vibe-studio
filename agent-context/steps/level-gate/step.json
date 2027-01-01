@@ -1,0 +1,8 @@
+{
+  "short": "a fresh subagent hears the script as an average person: nothing too hard, nothing that talks down",
+  "does": "Has a fresh subagent hear the bare spoken words as an average person and mark every line that needs expert knowledge and every line that talks down to the viewer, until none is left.",
+  "runner": "worker",
+  "reads": ["script", "level-changes"],
+  "writes": ["level-gate"],
+  "parts": ["Level gate"]
+}
