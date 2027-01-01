@@ -6,6 +6,7 @@ KOKORO_ENGINE = "kokoro"
 PIPER_ENGINE = "piper"
 CHATTERBOX_ENGINE = "chatterbox"
 POCKET_TURKISH_ENGINE = "pocket"
+EMA_ENGINE = "ema"                                            # its one voice is named with the engine: `ema:lightning`
 POCKET_ENGLISH_ENGINE = "pocket_en"
 TINY_VOCA_ENGINE = "tiny-voca"
 MING_ENGINE = "ming"
@@ -13,8 +14,8 @@ NANO_ENGINE = "nano"
 HIGGS_ENGINE = "higgs"                                        # its voices are named with the engine: `higgs:arabic-thaddeus`
 ZONOS3_ENGINE = "zonos3"
 VELVET_ENGINE = "velvet"                                      # its voices are named with the engine: `velvet:alba`
-ENGINE_NAMES = frozenset({KOKORO_ENGINE, PIPER_ENGINE, CHATTERBOX_ENGINE, POCKET_TURKISH_ENGINE, POCKET_ENGLISH_ENGINE,
-                          TINY_VOCA_ENGINE, MING_ENGINE, NANO_ENGINE, HIGGS_ENGINE, ZONOS3_ENGINE, VELVET_ENGINE})
+ENGINE_NAMES = frozenset({KOKORO_ENGINE, PIPER_ENGINE, CHATTERBOX_ENGINE, POCKET_TURKISH_ENGINE, EMA_ENGINE,
+                          POCKET_ENGLISH_ENGINE, TINY_VOCA_ENGINE, MING_ENGINE, NANO_ENGINE, HIGGS_ENGINE, ZONOS3_ENGINE, VELVET_ENGINE})
 
 # the engines whose sound changes with an animation's mood
 MOOD_ENGINES = frozenset({CHATTERBOX_ENGINE, POCKET_TURKISH_ENGINE, ZONOS3_ENGINE})

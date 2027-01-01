@@ -149,7 +149,7 @@ A narrated video has a voice for each language, and `--language` picks it.
 | -------- | --------------------------------------------------------------------------- |
 | `en`     | Chatterbox, copying the British woman `bf_emma`, with a mood for each sentence |
 | `de`     | Piper, `de_DE-thorsten-medium`                                              |
-| `tr`     | Pocket TTS, `female_1`, with a mood for each sentence                       |
+| `tr`     | EMA Lightning; its characters and new terms speak in Pocket TTS voices      |
 
 English is the default, and `--language` takes `en`, `de`, or `tr`. A new hard term is said in a second
 voice after a short pause. The people of a script can speak in their own voices when you name them

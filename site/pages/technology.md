@@ -28,7 +28,8 @@ from scratch for that reason.
 | Graphviz `dot` (EPL-1.0)                                           | The layout of every diagram, its node positions and edge paths                |
 | FFmpeg with libx264 (GPL, the Homebrew build includes x264)        | Joining clips and audio, the H.264 encode, subtitles, and probing             |
 | Chatterbox (MIT)                                                   | The English voice, copying Kokoro's `bf_emma`                                 |
-| Pocket TTS Turkish (CC-BY-4.0, credit wite-tech)                   | The Turkish voice, with an emotion tag for each animation                     |
+| EMA Lightning (Apache-2.0)                                         | The Turkish voice                                                             |
+| Pocket TTS Turkish (CC-BY-4.0, credit wite-tech)                   | The second voices of a Turkish video, with an emotion tag for each animation  |
 | ZONOS3-Mini (Apache-2.0), Zyphra's MLX server                      | A voice the Studio can choose on a Mac, with 27 voices, voice copying and a mood given as numbers |
 | faster-whisper (MIT)                                               | Voice-to-text, on a model server                                              |
 | Kokoro-82M through kokoro-onnx (Apache-2.0 weights, MIT code)      | The English voices that the settings can choose, like `af_heart`, on onnxruntime without PyTorch |
