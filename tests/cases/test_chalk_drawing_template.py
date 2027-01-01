@@ -67,6 +67,17 @@ def test_only_the_named_copies_are_wiped_defect():
     harness.check("the two named copies are gone and the six others stay", gone_list == [2, 7], str(gone_list))
 
 
+def test_a_wiped_thing_can_be_drawn_again_defect():
+    # Defect: a sign that was wiped off the board never came back when a later sentence drew it again.
+    # Fix: a `draw` of a wiped thing draws it anew over its ghost.
+    event_list = [_event(1, "erase", "boxes", numbers=[2, 7]), _event(2, "draw", "boxes", numbers=[2], seconds=1)]
+    wiped, drawn_anew = _read(event_list, 2.9, page_probe.LATE)
+    for name, state, expected_list in (("before the second drawing", wiped, [2, 7]), ("after it", drawn_anew, [7])):
+        gone_list = [piece["number"] for piece in _pick(state, "boxes") if piece["shown"] < 0.1]
+        harness.check(f"the right copies are gone {name}", gone_list == expected_list, str(gone_list))
+    harness.check("the copy drawn again is whole", _pick(drawn_anew, "boxes")[1]["drawn"] == 1)
+
+
 def test_a_moved_thing_stands_at_its_new_place_and_a_wiped_one_is_wiped_there_defect():
     # Defect: the place of a move reached the page as no number, and the thing left the board at its top left corner.
     # Fix: the event's schema holds `x` and `y`.

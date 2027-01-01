@@ -131,7 +131,8 @@ export function sayToolName(name) {
 }
 
 // a tool that draws two different things is called by the one its content draws, as on that thing's card
-const TOOL_NAMES_BY_CONTENT = {unit_chart: (data) => ((data?.items || []).length > 0 ? "room for things" : "counted dots")};
+const sayCountedThings = (data) => (data?.icon === "coin" ? "tossed coins" : "counted dots");
+const TOOL_NAMES_BY_CONTENT = {unit_chart: (data) => ((data?.items || []).length > 0 ? "room for things" : sayCountedThings(data))};
 
 // Give me the name of the tool of a scene as its card, its form and the scene list show it.
 export function saySceneTool(scene) {

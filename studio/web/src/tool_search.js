@@ -38,7 +38,7 @@ const SEARCH_WORDS = {
   chalk_drawing: "chalk drawing, blackboard picture, sketch",
   stage_3d: "3d model, 3d scan, stl, glb, cut open, cross section, fossil, skull, planet",
   pixel_fx: "pixel fx, pixel effects, countdown",
-  unit_chart: "unit chart, 1 in 3, counted dots, room for things, share, dots",
+  unit_chart: "unit chart, 1 in 3, counted dots, room for things, share, dots, coin toss, tossed coins, chance, luck",
 };
 
 export const searchWordsOf = (toolName) => SEARCH_WORDS[toolName] ?? "";

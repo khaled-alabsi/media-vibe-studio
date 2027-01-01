@@ -123,6 +123,32 @@ def test_a_group_without_a_name_is_picked_by_its_number():
     harness.check("its dots open the number of dots", found["marks"][0] == ["groups.0", "groups.0.count"], str(found["marks"][0]))
 
 
+COIN_SCRIPT = """
+  const sideOf = (coin) => (Number(getComputedStyle(coin.querySelector(".unit-coin-heads")).opacity) > 0.5 ? "heads" : "tails");
+  const coins = [...document.querySelectorAll("#stage .unit-coin")];
+  const boxes = coins.map((coin) => coin.querySelector(".unit-coin-heads").getBoundingClientRect());
+  return {sides: coins.map(sideOf), width: Math.round(Math.min(...boxes.map((box) => box.width))), height: Math.round(Math.min(...boxes.map((box) => box.height))),
+          left: Math.min(...boxes.map((box) => box.left)), right: Math.max(...boxes.map((box) => box.right)),
+          caption: Number(getComputedStyle(document.querySelector(".unit-caption")).opacity)};
+"""
+
+
+def test_every_tossed_coin_lands_on_heads():
+    data = {"total": 20, "icon": "coin", "caption": "**1 in a million**", "groups": [{"id": "heads", "count": 18}]}
+    event_list = SHOW + [(2, {"action": "fill", "targets": ["heads"]}), (3, {"action": "caption"})]
+    moment_list = [("before the toss", 2.9, ["tails"] * 20), ("once the animation is over", 6.0, ["heads"] * 18 + ["tails"] * 2), ("at the end", 8.7, ["heads"] * 18 + ["tails"] * 2)]
+    for frame_name, frame in FRAMES:
+        found_list = probe([make_case("unit_chart", data, event_list, COIN_SCRIPT, time=moment, resolution=frame) for _, moment, _ in moment_list])
+        for (name, moment, expected), found in zip(moment_list, found_list):
+            if not found:
+                continue
+            harness.check(f"the coins show the right side {name}, {frame_name}", found["sides"] == expected, str(found["sides"]))
+            harness.check(f"no coin stands on its edge {name}, {frame_name}", abs(found["width"] - found["height"]) <= 1, str(found))
+            side = 90 if frame == TALL else 60                # a phone cuts a tall frame's sides, never a wide one's
+            harness.check(f"the coins stay in the safe part {name}, {frame_name}", found["left"] >= side and found["right"] <= frame[0] - side, str(found))
+            harness.check(f"the caption waits for its words {name}, {frame_name}", found["caption"] == (1 if moment > 8 else 0), str(found["caption"]))
+
+
 SIZE_SCRIPT = """
   const boxes = [...document.querySelectorAll("#stage svg circle")].map((one) => one.getBoundingClientRect());
   const rows = new Map();

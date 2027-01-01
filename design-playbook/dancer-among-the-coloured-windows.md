@@ -46,6 +46,8 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
    light gives the same windows other colours.
 10. **Sow wild flowers in drifts** of one or two kinds round the tiles: 5,200 small heads, each with its own size, tilt and shade, moved by the
     same wind as the grass.
+11. **Set large flowers close round her** ([bed of flowers round a dancer](effects/bed-of-flowers-round-a-dancer.md)). Their colours are those of
+    the windows, and the grey rain takes them away until the solo brings them back.
 
 ### The code
 
@@ -71,8 +73,8 @@ vec3 sunAt(vec3 world) {
 | **0 to 14** | the windows in the morning meadow, and the first pane that comes loose from the round one |
 | 14 to 21 | she stands on the wet tiles |
 | 21 to 31 | near: the colours lie on her face and her blouse; at 26 five coloured beads of felt open one eye each |
-| **31 to 41** | coloured patches wander over the floor |
-| 41 to 52 | the first flight of many wings, and behind her two living plants: a bunch of beads and a head with four patterned leaves |
+| **31 to 41** | coloured patches wander over the floor, and a pane unfolds into a wing |
+| 41 to 52 | the first flight of many wings, and behind her two living plants: a bunch of beads and a head with four patterned leaves; at 47 a coloured drop |
 | **52 to 63** | an ivory plant opens its five leaves round a golden eye, then columbines, which hang like lamps |
 | **63 to 69** | 64 small panes on wires play the pitches |
 | 69 to 75 | she dances under them |
@@ -95,8 +97,9 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 | Setting | Value |
 | --- | --- |
 | Slow beat | every measured beat, 0.65 seconds |
-| Length of one move | 14 slow beats, forward and back |
+| Length of one move | once and forwards, slowed down until it ends with its scene |
 | Close views | nine in three minutes, 3.2 to 4 seconds each |
+| Bed of flowers | seven kinds round her, from second 9 to 109 and again from the solo on |
 | Share of panes gone | 6% before the first chorus, 34% before the second verse, 52% before the solo, all of them 4 seconds into it |
 | Haze, for each metre | 0.0022 |
 | Camera over the round window | 23 units away and 16.5 high, 46 degrees wide; from a steeper view the dancers look pressed flat |
@@ -109,4 +112,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 - **The sun's disc burns a white hole into the glass.** Leave the disc out of the sky behind the windows.
 - **The shadow of the lead looks like cracks on a petal** once the panes are gone. Let it fade with them.
 - **Haze takes the colour out of the meadow.** Use just enough to set the hills apart.
+- **Arms spread wide before the round window read as a cross.** Start that dance after the spread, or leave it out.
+- **Coloured light on her lips and cheeks looks like a disease of the skin.** Show the part of the clip in which the patches lie on her hair and
+  forehead.
 - **Wings that fly between the eye and the dancer** hide her face. Make each one small as it comes near that line.

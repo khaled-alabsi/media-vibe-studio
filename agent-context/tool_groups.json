@@ -47,7 +47,7 @@
       "when": "The lesson is about data and chance: how two quantities go together, how values spread, how likely something is, what a share of a group means. Plain figures (a ranking, a budget, a total) are in Numbers, shares and rankings.",
       "tools": [
         {"tool": "scatter", "line": "Dots on two axes with a trend line (how one quantity goes with another), grouped and named dots, or a bell curve (how values spread); a note rings one dot. The first choice for correlation, regression, outliers and a distribution."},
-        {"tool": "unit_chart", "line": "A count as a grid of dots or squares with some coloured: '1 in 3 people', a risk, a proportion. Better than `pie` when the viewer must count units, not read an angle."},
+        {"tool": "unit_chart", "line": "A count as a grid of dots or squares with some coloured: '1 in 3 people', a risk, a proportion. Better than `pie` when the viewer must count units, not read an angle. With `icon` `coin`, real coins are tossed and land on heads: how unlikely a run of luck is."},
         {"tool": "heat_map", "line": "A grid of two categories coloured by value (counts by weekday and hour, errors by service and day); a row, a column or a cell framed. For a table of frequencies or a correlation grid."}
       ],
       "also": [

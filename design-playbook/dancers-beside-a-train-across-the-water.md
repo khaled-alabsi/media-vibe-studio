@@ -93,7 +93,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 | Setting | Value |
 | --- | --- |
 | Slow beat | 0.67 seconds |
-| Length of one move | 13 slow beats, forward and back |
+| Length of one move | once and forwards, slowed down until it ends with its scene |
 | Close views | eleven in three minutes, 3.0 to 3.6 seconds each |
 | Length of a wagon | 20 units, where the dancers are 7.5 high |
 | Height of a roof garden | 13 units |

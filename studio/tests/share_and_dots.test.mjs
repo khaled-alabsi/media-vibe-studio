@@ -75,7 +75,7 @@ test("a group larger than the chart says how many fit, and one press makes room 
 test("the card, the form and the scene list call counted dots by one name defect", () => {
   // Defect: the card said "1 in 3", the form "counted things", and a scene of 6 in 10 was still called "1 in 3". Fix: one name for each of the tool's two pictures.
   const cardList = listCardEntries(chart);
-  assert.deepEqual(cardList.map((card) => card.title), ["Room for things", "Counted dots"]);
+  assert.deepEqual(cardList.map((card) => card.title), ["Room for things", "Counted dots", "Tossed coins"]);
   assert.deepEqual(cardList.map((card) => saySceneTool({template: "unit_chart", data: card.entry.example.data}).toLowerCase()), cardList.map((card) => card.title.toLowerCase()));
   assert.equal(saySceneTool({template: "gantt", data: {}}), "schedule");
 });

@@ -59,6 +59,18 @@ def test_a_video_with_every_step_passes():
     harness.check("nothing is refused", refusal_list == [], str(refusal_list))
 
 
+def test_a_step_may_leave_the_file_its_text_names_defect():
+    # Defect: the steps of a discovery video say which file to write (`chosen-discovery.md`), and the build refused all of them, since it
+    # looked only for files named after the steps (`choose-discovery.md`).
+    step_list = ("quote-note", "select-quotation", "timeline-research", "ranked-events", "research-enhancement", "outline", "script",
+                 "script-validation", "script-quality-gate", "script-entertainment", "words-rule-check")
+    refusal_list = _list_refusals(_write_step_files(step_list), is_voice_only=True)
+    harness.check("a file the workflow says the step writes counts", refusal_list == [], str(refusal_list))
+    shared_list = _list_refusals(_write_step_files(STEPS_BEFORE_THE_VOICE + ("direction", "usable-media")))
+    harness.check("a file that several steps write proves none of them", len(shared_list) == 1 and "scene-plan" in shared_list[0]
+                  and "words-against-plan" in shared_list[0], str(shared_list))
+
+
 def test_the_voice_needs_only_the_steps_before_it():
     project_dir = _write_step_files(STEPS_BEFORE_THE_VOICE)
     harness.check("the voice may be made before the scene plan", _list_refusals(project_dir, is_voice_only=True) == [])

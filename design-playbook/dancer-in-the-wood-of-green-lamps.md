@@ -70,7 +70,7 @@ one eye each, and a velvet cup.
 
 | Setting | Value |
 | --- | --- |
-| Length of one move | 14 to 16 beats, forward and back |
+| Length of one move | 14 to 16 beats; play it once and forwards in its scene, never back again |
 | Pale mushrooms that play the pitches | 64, on a fallen trunk |
 | Lanes of the year rings | four of her on the inner one, eight on the outer one, turning against each other |
 | Camera over the year rings | 23 units away and 15.5 high, 45 degrees wide; from a steeper view the dancers look pressed flat |

@@ -49,6 +49,13 @@ Take none of these again for another world. The last two of each world are the l
 | Paper moons | Blue tower | towers of open round blossoms, turquoise blue |
 | Paper moons | Primrose cushion | about thirty round flowers over a flat rosette of wrinkled leaves |
 | Paper moons | Water cup | four deep cups of about twenty pointed petals, close over the ground |
+| Coloured windows | Chequered bell | four large hanging bells with a fine pattern of squares, ruby red and cobalt blue |
+| Coloured windows | Fire wreath | wreaths of about thirty curved tubes, scarlet and magenta |
+| Coloured windows | Skirted cone | long petals that hang like a skirt round a high orange red dome, emerald to golden yellow |
+| Coloured windows | Long trumpet | seven hanging trumpets with curled tips, golden yellow to deep orange |
+| Coloured windows | Ringed candle | candles of small plump blossoms in even rings, violet, cobalt blue and turquoise |
+| Coloured windows | Sun ray | twelve open flat flowers with a dark stripe down each petal, close over the ground |
+| Coloured windows | Flame flower | about twenty flowers with petals swept back, over leaves like marble, magenta and white |
 
 ## The code
 
@@ -151,3 +158,4 @@ Raise `foot` until the moss at the plant's root, which the clip cuts off at its 
 - [Dancer before the frozen waterfall](../dancer-before-the-frozen-waterfall.md), `scenes/icebloom.js`: torches, veils and star flowers on the ice
 - [Dancer in the orchard of paper moons](../dancer-in-the-orchard-of-paper-moons.md), `scenes/papermoon.js`: globes, towers and water cups
   round the pond
+- [Dancer among the coloured windows](../dancer-among-the-coloured-windows.md), `scenes/windowmeadow.js`: flowers in the colours of the glass

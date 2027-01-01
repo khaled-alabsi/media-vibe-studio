@@ -87,3 +87,5 @@ return mix(from, to, smooth(REST, 1 - REST, share));
   five buds and a meadow of tiny stalks.
 - [Dancer before the frozen waterfall](../dancer-before-the-frozen-waterfall.md): cups of lichen, a tiny old tree, a flower that opens like a
   hand and two flowers in hoods of fur.
+- [Dancer among the coloured windows](../dancer-among-the-coloured-windows.md): five beads of felt with one eye each, an ivory flower with a
+  golden eye, and a blue plant that lifts two patterned leaves like wings.

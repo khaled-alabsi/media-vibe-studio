@@ -99,6 +99,33 @@
       "licence": "CC0 1.0",
       "used_by": "the same templates: the laths the signs are stapled to",
       "made": "a strip of one board, 1024 x 68 px of the 1024 x 1024 colour map, turned upright, JPEG quality 88"
+    },
+    {
+      "file": "coin/quarter-heads.jpg",
+      "what": "the heads side of a real United States quarter of 1994, George Washington in profile, seen straight from above",
+      "source_url": "https://commons.wikimedia.org/wiki/File:1994-P_Washington_quarter_obverse.jpg",
+      "author": "Numismatic Guaranty Corporation (coin design: John Flanagan)",
+      "licence": "Public domain (United States money)",
+      "used_by": "the `unit_chart` web template with `icon` `coin`: the side a tossed coin lands on",
+      "made": "the 750 x 750 original scaled to 600 x 600; the page cuts it round"
+    },
+    {
+      "file": "coin/quarter-tails.jpg",
+      "what": "the tails side of a real United States quarter of 1944, an eagle with spread wings, seen straight from above",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Washington_Quarter_Silver_1944S_Reverse.png",
+      "author": "Brandon Grossardt (coin design: John Flanagan)",
+      "licence": "Public domain",
+      "used_by": "the same template: the side a coin lies on before it is tossed",
+      "made": "the 750 x 749 original laid on grey and scaled to 600 x 600; the page cuts it round"
+    },
+    {
+      "file": "coin/table-top.jpg",
+      "what": "the top of a dark varnished wooden table, 1.5 metres wide, photographed from above",
+      "source_url": "https://polyhaven.com/a/wood_table_001",
+      "author": "Dimitrios Savva and Rico Cilliers (Poly Haven)",
+      "licence": "CC0 1.0",
+      "used_by": "the same template: the table the coins lie on",
+      "made": "the 1024 x 1024 colour map, saved as JPEG; the page darkens its edges"
     }
   ]
 }

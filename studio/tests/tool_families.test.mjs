@@ -22,7 +22,7 @@ function readEntry(name) {
 test("a tool that draws two things is two cards, each with its own name, example and scene defect", () => {
   // Defect: the picker promised "1 in 3 people" and the scene was a room of four things; the bell curve hid behind the dots. Fix: a card for each.
   const chartList = listCardEntries(readEntry("unit_chart"));
-  assert.deepEqual(chartList.map((card) => card.title), ["Room for things", "Counted dots"]);
+  assert.deepEqual(chartList.map((card) => card.title), ["Room for things", "Counted dots", "Tossed coins"]);
   const project = {resolution: [1920, 1080], scenes: []};
   const {scenes: [scene]} = addScene(project, chartList[1].entry, -1).project;
   assert.deepEqual([scene.title, scene.data.total, scene.data.groups[0].count, scene.data.items], ["Counted dots", 3, 1, undefined]);
