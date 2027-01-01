@@ -56,8 +56,9 @@ def test_the_letters_of_a_sign_were_broken_behind_a_subtitle_while_the_camera_mo
         clean_list.append(broken)
         word_area_list.append(word_area)
 
-    last_box = (slice(SIGN[0].start - 18, SIGN[0].stop - 18), SIGN[1])
-    carried_list = script.carry_sign(clean_list=clean_list, word_area_list=word_area_list, box=last_box)
+    is_sign = np.zeros((HEIGHT, WIDTH), bool)
+    is_sign[SIGN[0].start - 18:SIGN[0].stop - 18, SIGN[1]] = True
+    carried_list = script.carry_sign(clean_list=clean_list, word_area_list=word_area_list, is_sign=is_sign)
 
     for number in (0, 4, 8):
         sign_here = (slice(SIGN[0].start - STEP * number, SIGN[0].stop - STEP * number), SIGN[1])
@@ -71,15 +72,30 @@ def test_the_letters_of_a_sign_were_broken_behind_a_subtitle_while_the_camera_mo
                       np.array_equal(carried_list[number][is_beside], clean_list[number][is_beside]), "it was changed")
 
 
+def test_a_rail_above_a_slanted_sign_was_torn_when_the_sign_was_carried_defect():
+    # Defect: a slanted sign was taken with a rectangle, so a rail above it, at another depth, was moved with the sign and torn.
+    # Fix: the sign is taken by its corners, and what lies outside them stays as it is.
+    script = _load_script()
+    corner_array = np.array([[100, 100], [200, 60], [200, 90], [100, 130]])
+
+    is_sign = script.find_sign_area(corner_array=corner_array, height=HEIGHT, width=WIDTH)
+
+    harness.check("the middle of the sign is taken", bool(is_sign[95, 150]), "it was left out")
+    harness.check("the rail above the slanted sign is left out", not is_sign[65:75, 105:130].any(), "it was taken")
+    harness.check("the ground below the slanted sign is left out", not is_sign[118:128, 170:195].any(), "it was taken")
+
+
 def test_a_sign_that_a_word_still_covers_at_the_chosen_moment_is_refused():
     script = _load_script()
     picture = _make_scene()[:HEIGHT]
     word_area = np.zeros((HEIGHT, WIDTH), bool)
     word_area[70:80, 130:150] = True
+    is_sign = np.zeros((HEIGHT, WIDTH), bool)
+    is_sign[SIGN] = True
 
     message = ""
     try:
-        script.carry_sign(clean_list=[picture, picture], word_area_list=[word_area, word_area], box=SIGN)
+        script.carry_sign(clean_list=[picture, picture], word_area_list=[word_area, word_area], is_sign=is_sign)
     except SystemExit as refusal:
         message = str(refusal)
 

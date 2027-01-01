@@ -4,8 +4,9 @@ replace_drawn_text.py paints what an old subtitle hid while the camera moved, an
 comes out as broken shapes. This tool takes the sign from a later moment, when no word covers it any more, moves it as the camera moved and lays it only
 where the subtitle had been. Afterwards, draw every language again on the mended clean copy.
 
-  python carry_sign_back.py <video.mp4> <clean.mkv> <mended.mkv> --box <x> <y> <width> <height> --from <second> --to <second>
-The box holds the sign in the frame at --to, where it must be free of words. All frames from --from to --to must be one shot.
+  python carry_sign_back.py <video.mp4> <clean.mkv> <mended.mkv> --corners <x> <y> <x> <y> <x> <y> ... --from <second> --to <second>
+The corners go round the sign in the frame at --to, where it must be free of words. Leave out what stands nearer or farther than the sign (a rail
+above it): it moves another way, and would be torn. All frames from --from to --to must be one shot.
 Look at the mended copy, then put it in the place of the clean copy.
 """
 import argparse
@@ -18,7 +19,7 @@ import replace_drawn_text
 
 CHANGE_OF_A_WORD = 8            # colour steps between the video and its clean copy; less is the compression
 ROOM_AROUND_A_WORD = 9          # pixels, for the soft edge of its shadow
-ROOM_AROUND_THE_SIGN = 200      # pixels that are looked at beside the box, to follow the camera
+ROOM_AROUND_THE_SIGN = 200      # pixels that are looked at beside the sign, to follow the camera
 SMALLEST_AGREED_SHARE = 0.3     # of the followed points that must move alike
 
 
@@ -28,6 +29,15 @@ def find_word_area(frame: np.ndarray, clean: np.ndarray) -> np.ndarray:
     is_changed = cv2.absdiff(frame, clean).max(axis=2) > CHANGE_OF_A_WORD
 
     return cv2.dilate(is_changed.astype(np.uint8), np.ones((ROOM_AROUND_A_WORD, ROOM_AROUND_A_WORD), np.uint8)).astype(bool)
+
+
+def find_sign_area(corner_array: np.ndarray, height: int, width: int) -> np.ndarray:
+    """Give me the pixels inside the sign's corners."""
+
+    area = np.zeros((height, width), np.uint8)
+    cv2.fillPoly(area, [corner_array.astype(np.int32)], 1)
+
+    return area.astype(bool)
 
 
 def lay_sign(picture: np.ndarray,
@@ -52,15 +62,13 @@ def lay_sign(picture: np.ndarray,
 
 def carry_sign(clean_list: list[np.ndarray],
                word_area_list: list[np.ndarray],
-               box: tuple[slice, slice]) -> list[np.ndarray]:
-    """Give me all pictures with the sign that stands in the box of the last one laid where words had covered it."""
+               is_sign: np.ndarray) -> list[np.ndarray]:
+    """Give me all pictures with the sign of the last one laid where words had covered it."""
 
     # 1. Take the sign and the clear points around it from the last picture.
     sign_picture, last_word_area = clean_list[-1], word_area_list[-1]
-    if last_word_area[box].any():
-        raise SystemExit("a word covers the sign at the chosen moment: choose a later --to or a smaller box")
-    is_sign = np.zeros(last_word_area.shape, bool)
-    is_sign[box] = True
+    if last_word_area[is_sign].any():
+        raise SystemExit("a word covers the sign at the chosen moment: choose a later --to or closer corners")
     grey = cv2.cvtColor(sign_picture, cv2.COLOR_BGR2GRAY)
     may_look = cv2.erode((~last_word_area).astype(np.uint8), np.ones((9, 9), np.uint8))
     point_array = cv2.goodFeaturesToTrack(grey, maxCorners=400, qualityLevel=0.005, minDistance=7, mask=may_look)
@@ -92,16 +100,15 @@ def carry_sign(clean_list: list[np.ndarray],
 def mend_clean_copy(video: Path,
                     clean_copy: Path,
                     out: Path,
-                    box: tuple[slice, slice],
+                    corner_array: np.ndarray,
                     frame_range: range) -> int:
     """Write the clean copy again with the sign mended, and give me the number of its frames."""
 
     width, height, frame_rate = replace_drawn_text.read_video_shape(video)
-    rows, columns = box
-    region = (slice(max(rows.start - ROOM_AROUND_THE_SIGN, 0), rows.stop + ROOM_AROUND_THE_SIGN),
-              slice(max(columns.start - ROOM_AROUND_THE_SIGN, 0), columns.stop + ROOM_AROUND_THE_SIGN))
-    box_in_region = (slice(rows.start - region[0].start, rows.stop - region[0].start),
-                     slice(columns.start - region[1].start, columns.stop - region[1].start))
+    left, top = np.maximum(corner_array.min(axis=0) - ROOM_AROUND_THE_SIGN, 0)
+    right, bottom = np.minimum(corner_array.max(axis=0) + ROOM_AROUND_THE_SIGN, (width, height))
+    region = (slice(top, bottom), slice(left, right))
+    is_sign = find_sign_area(corner_array=corner_array, height=height, width=width)[region]
 
     # 1. Read the pictures around the sign, and mend them.
     clean_list, word_area_list = [], []
@@ -114,7 +121,7 @@ def mend_clean_copy(video: Path,
     stream.wait()
     if len(clean_list) != len(frame_range):
         raise SystemExit("the video ends before --to")
-    carried_list = carry_sign(clean_list=clean_list, word_area_list=word_area_list, box=box_in_region)
+    carried_list = carry_sign(clean_list=clean_list, word_area_list=word_area_list, is_sign=is_sign)
 
     # 2. Write every frame, the mended ones with their new part.
     def give_frames():
@@ -138,20 +145,21 @@ def main() -> None:
     parser.add_argument("video", type=Path)
     parser.add_argument("clean_copy", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--box", type=int, nargs=4, required=True, metavar=("X", "Y", "WIDTH", "HEIGHT"))
+    parser.add_argument("--corners", type=int, nargs="+", required=True, help="x y x y x y ..., three corners or more, in order round the sign")
     parser.add_argument("--from", dest="first_second", type=float, required=True)
     parser.add_argument("--to", dest="last_second", type=float, required=True)
     arguments = parser.parse_args()
     if arguments.out.resolve() == arguments.clean_copy.resolve():
         raise SystemExit("write the mended copy to another file, and look at it before it takes the clean copy's place")
+    if len(arguments.corners) < 6 or len(arguments.corners) % 2:
+        raise SystemExit("--corners takes an x and a y for each corner, and at least three corners")
 
     _, _, frame_rate = replace_drawn_text.read_video_shape(arguments.video)
-    left, top, box_width, box_height = arguments.box
     frame_range = range(round(arguments.first_second * frame_rate), round(arguments.last_second * frame_rate) + 1)
     frame_count = mend_clean_copy(video=arguments.video,
                                   clean_copy=arguments.clean_copy,
                                   out=arguments.out,
-                                  box=(slice(top, top + box_height), slice(left, left + box_width)),
+                                  corner_array=np.array(arguments.corners).reshape(-1, 2),
                                   frame_range=frame_range)
     print(f"{arguments.out}: {frame_count} frames, {len(frame_range)} with the sign mended")
 
