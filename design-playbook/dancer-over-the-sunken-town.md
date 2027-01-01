@@ -63,6 +63,6 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 | Setting | Value |
 | --- | --- |
 | One beat of the song | 0.69 seconds |
-| Length of one move | 12 to 15 beats, forward and back |
+| Length of one move | 12 to 15 beats; play it once and forwards in its scene, never back again |
 | Lanterns that play the pitches | 64 |
 | Close views | nine in three minutes, about 3.3 seconds each |

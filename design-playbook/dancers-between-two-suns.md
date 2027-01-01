@@ -93,7 +93,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 | Setting | Value |
 | --- | --- |
 | Slow beat | 0.67 seconds |
-| Length of one move | 13 slow beats, forward and back; 20 for the solo |
+| Length of one move | once and forwards, slowed down until it ends with its scene |
 | Way between the two dancers | 5 to 7 units, where each is 7.5 high, and a fifth less in the tall picture |
 | Close views | nine in three minutes, 3.0 to 4.0 seconds each |
 | Half width of the river | 24 units where they dance |

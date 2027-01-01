@@ -78,7 +78,7 @@ From 27 seconds on, three [living plants](effects/living-plants.md) stand in the
 | Setting | Value |
 | --- | --- |
 | Slow beat | every second measured beat, 0.81 seconds |
-| Length of one move | 11 to 14 slow beats, forward and back |
+| Length of one move | once and forwards, slowed down until it ends with its scene |
 | Icicles that play the pitches | 64, under an arch of ice, among 266 that stay quiet |
 | Camera over the flower of frost | 23 units away and 16.5 high, 46 degrees wide; from a steeper view the dancers look pressed flat |
 | Close views | 13 in three minutes, about 3.5 seconds each |

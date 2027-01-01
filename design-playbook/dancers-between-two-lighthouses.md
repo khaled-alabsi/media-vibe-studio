@@ -96,7 +96,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 | Setting | Value |
 | --- | --- |
 | Slow beat | every second measured beat, 0.72 seconds |
-| Length of one move | 13 slow beats, forward and back |
+| Length of one move | once and forwards, slowed down until it ends with its scene |
 | Close views | eleven in three minutes, 3.0 to 3.6 seconds each |
 | Height of a tower | 25 units, where the dancers are 7.5 high |
 | Tops of the clouds | 13 units under the water of the rock |

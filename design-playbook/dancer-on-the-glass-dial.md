@@ -94,7 +94,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 | Setting | Value |
 | --- | --- |
 | Slow beat | every second measured beat, 0.72 seconds |
-| Length of one move | 13 slow beats, forward and back |
+| Length of one move | once and forwards, slowed down until it ends with its scene |
 | Close views | eleven in three minutes, 3.0 to 3.6 seconds each |
 | Half width of the dial | 15 units, where the dancer is 7.5 high |
 | Half width of the great wheel | 11 units, its plate a little under half of that |

@@ -93,7 +93,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 | Setting | Value |
 | --- | --- |
 | Slow beat | every measured beat, 0.70 seconds |
-| Length of one move | 13 slow beats, forward and back |
+| Length of one move | once and forwards, slowed down until it ends with its scene |
 | Close views | nine in three minutes, 3.2 to 4.2 seconds each |
 | Length of a whale | 24 to 74 units, where she is 7.5 high; the calf 9.5 |
 | Speed of a whale | 1 to 6 units a second, and 11.5 for the shadow over the name |

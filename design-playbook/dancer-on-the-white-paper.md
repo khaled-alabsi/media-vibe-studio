@@ -75,7 +75,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 | Setting | Value |
 | --- | --- |
 | Slow beat | every second measured beat, 0.70 seconds |
-| Length of one move | 13 or 14 slow beats, forward and back |
+| Length of one move | once and forwards, slowed down until it ends with its scene |
 | Close views | nine in three minutes, 3.3 to 4 seconds each |
 | Bamboo | 64 stalks, one for each pitch |
 | Camera over the round flower | 23 units away and 16.5 high, 46 degrees wide; from a steeper view the dancers look pressed flat |
