@@ -110,4 +110,7 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 - **The stalks at the water seem to end in the air.** Give the bank dark wet earth with straw in it and a low fringe of grass.
 - **A diving whale shines through the water of the track.** Leave out every part of it that lies under the ground.
 - **Whales look wet and glassy at once.** Keep the skin dull and grey blue, and give only the eye a gloss.
+- **The great eye has a small ring in its middle, or the skin round it breaks into steps.** All lines of a ball meet in one point there, so take its
+  light from a little beside it, and let the finer patch of skin lie a hair's breadth over the coarse one.
+- **An arm crosses the picture of the eye like a blade.** Lower both arms while the camera is close to the head.
 - **An orange evening makes the wheat look burnt.** Use a rosy sun and a violet haze.

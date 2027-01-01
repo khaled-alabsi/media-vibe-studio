@@ -2,6 +2,7 @@
 
 import collections
 import importlib.util
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -328,6 +329,55 @@ def test_an_english_title_in_italics_shone_through_the_new_one_defect():
     harness.check("upright files alone are not enough", missing_list_dict["DejaVuSans-Bold.ttf"] == both_missing, str(missing_list_dict))
     harness.check("the italic file is enough for the title", missing_list_dict["DejaVuSans-Oblique.ttf"] == both_missing[1:], str(missing_list_dict))
     harness.check("with all four files nothing is missing", missing_list_dict["DejaVuSans-BoldOblique.ttf"] == [], str(missing_list_dict))
+
+
+def _write_plates(subtitle_file: Path, colour_list: list[tuple[int, int, int]]) -> None:
+    """Write a subtitle file that draws one plate of 40 x 120 pixels for each colour (red, green, blue), side by side."""
+
+    line_list = [f"[Script Info]\nPlayResX: {WIDTH}\nPlayResY: {HEIGHT}\n\n[V4+ Styles]",
+                 "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, "
+                 "MarginV",
+                 "Style: Plate,DejaVu Sans,20,&H0,&H0,&H0,0,0,1,0,0,7,0,0,0\n\n[Events]",
+                 "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
+    for number, (red, green, blue) in enumerate(colour_list):
+        tags = f"\\pos({40 * number},0)\\1c&H{blue:02X}{green:02X}{red:02X}&\\p1"
+        line_list.append(f"Dialogue: 0,0:00:00.00,0:00:09.00,Plate,,0,0,0,,{{{tags}}}m 0 0 l 40 0 40 120 0 120")
+    subtitle_file.write_text("\n".join(line_list) + "\n", encoding="utf-8")
+
+
+def test_white_words_came_out_grey_and_their_shadows_left_dark_shapes_defect():
+    # Defect: ffmpeg draws words on a red-green-blue picture 16 steps too light in the dark and 20 too dark in the light. The new white words were
+    # grey, black ones too. The old words were drawn the same way to calculate the picture behind them, so behind a see-through shadow it came
+    # out 18 steps too dark, in the shape of the old letters.
+    # Fix: words are drawn on a picture in the form a video has, where ffmpeg gives them their own colour.
+    script = _load_script()
+    folder = Path(tempfile.mkdtemp())
+    colour_list = [(255, 255, 255), (0, 0, 0), (244, 218, 188), (110, 120, 128)]      # no strong red: see TO_VIDEO_COLOURS
+    subtitle_file = folder / "plates.ass"
+    video = folder / "grey.mp4"
+    subprocess.run([script.FFMPEG, "-v", "error", "-f", "lavfi", "-i", f"color=c=0x282828:s={WIDTH}x{HEIGHT}:r=10:d=0.5", "-f", "lavfi", "-i",
+                    "anullsrc=d=0.5", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(video)], check=True)
+
+    # 1. The colours of the words that are written.
+    _write_plates(subtitle_file=subtitle_file, colour_list=colour_list)
+    writer = script.open_writer(out=folder / "out.mp4", width=WIDTH, height=HEIGHT, frame_rate=10.0, new_text=subtitle_file,
+                                font_dir=script.FONT_DIR, sound=video, first_second=0.0)
+    for _ in range(5):
+        writer.stdin.write(np.full((HEIGHT, WIDTH, 3), 40, np.uint8).tobytes())
+    writer.stdin.close()
+    writer.wait()
+    written = next(script.read_clean_copy(clean_copy=folder / "out.mp4", width=WIDTH, height=HEIGHT))
+
+    # 2. The colours of the words that are taken off.
+    streams = [script.open_frame_stream(video=video, picture_filter=picture_filter, first_second=0.0, length=None)
+               for picture_filter in script.build_words_alone_filters(subtitle_file=subtitle_file, font_dir=script.FONT_DIR)]
+    on_black, on_white = next(script.read_frame_lists(stream_list=streams, width=WIDTH, height=HEIGHT))
+
+    for number, colour in enumerate(colour_list):
+        place = (60, 40 * number + 20)
+        for name, picture in [("written", written), ("taken off on black", on_black), ("taken off on white", on_white)]:
+            difference = int(np.abs(picture[place].astype(int) - colour[::-1]).max())
+            harness.check(f"the plate {colour} {name} has its own colour", difference <= 4, f"{difference} colour steps away")
 
 
 def test_a_cut_between_two_dark_shots_begins_a_shot_and_a_moving_camera_does_not():

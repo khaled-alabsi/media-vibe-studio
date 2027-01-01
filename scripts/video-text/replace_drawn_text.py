@@ -44,7 +44,12 @@ FONT_DIR = Path(matplotlib.get_data_path()) / "fonts" / "ttf"     # holds DejaVu
 FONT_NAME_ID_LIST = (1, 4, 6, 16)                                 # family, full name, PostScript name, typographic family: an .ass file may name any
 LIGHTEST_BOLD = 600
 EXACT_COLOURS = "flags=accurate_rnd+full_chroma_int+full_chroma_inp+bicubic"   # without these flags ffmpeg makes the picture darker and greener
-FULL_COVER = 255                                                  # how much the words cover of a pixel is kept in steps from 0 to this
+# Words are drawn between these two: on a red-green-blue picture ffmpeg's ass filter draws white as 235 and black as 16. A strong red or blue still
+# differs a little from the .ass file's, since ffmpeg draws a file without a "YCbCr Matrix" line by the older standard bt601. The words on the video
+# were drawn in the same way, so leave it.
+TO_VIDEO_COLOURS = f"scale=out_color_matrix=bt709:out_range=tv:{EXACT_COLOURS}"
+FROM_VIDEO_COLOURS = f"scale=in_color_matrix=bt709:in_range=tv:out_range=pc:{EXACT_COLOURS}"
+FULL_COVER = 255                                             # how much the words cover of a pixel is kept in steps from 0 to this
 COVER_FOR_ALL_OF_IT = 153                                       # above this, too little of the picture is left to calculate it back
 COVER_THAT_LEAVES_A_TRACE = 8                                     # from here on a pixel calculated back is no true colour for another frame
 COVER_OF_A_WHOLE_WORD = 230                                       # a word whose darkest part covers less than this is fading in or out
@@ -92,6 +97,17 @@ def build_ass_filter(subtitle_file: Path, font_dir: Path) -> str:
             raise SystemExit(f"ffmpeg cannot take a path with {letter} in it: {subtitle_file}")
 
     return f"ass={subtitle_file}:fontsdir={font_dir}"
+
+
+def build_words_alone_filters(subtitle_file: Path, font_dir: Path) -> list[str]:
+    """Give me the two filters that draw a subtitle file once on black and once on white, in the video's size and at its times."""
+
+    words = build_ass_filter(subtitle_file=subtitle_file, font_dir=font_dir)
+    filter_list = []
+    for ground in (0, 255):
+        filter_list.append(f"format=gbrp,lutrgb=r={ground}:g={ground}:b={ground},{TO_VIDEO_COLOURS},format=yuv444p,{words},{FROM_VIDEO_COLOURS},format=bgr24")
+
+    return filter_list
 
 
 def load_font_files(font_dir: Path) -> dict[str, set[tuple[bool, bool]]]:
@@ -637,9 +653,10 @@ def open_writer(out: Path,
                 first_second: float) -> subprocess.Popen:
     """Open the encoder that draws the new words on the cleaned frames and adds the sound."""
 
-    filter_list = [f"scale=out_color_matrix=bt709:out_range=tv:{EXACT_COLOURS}", "format=yuv420p"]
+    filter_list = [TO_VIDEO_COLOURS, "format=yuv420p"]
     if new_text:
-        filter_list = [f"setpts=PTS+{first_second}/TB", build_ass_filter(subtitle_file=new_text, font_dir=font_dir), "setpts=PTS-STARTPTS", *filter_list]
+        words = build_ass_filter(subtitle_file=new_text, font_dir=font_dir)
+        filter_list.extend([f"setpts=PTS+{first_second}/TB", words, "setpts=PTS-STARTPTS"])
     command = [FFMPEG, "-v", "error", "-y",
                "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{width}x{height}", "-r", f"{frame_rate}", "-i", "-",
                "-ss", str(first_second), "-i", str(sound),
@@ -674,10 +691,7 @@ def clean_all_frames(video: Path,
                      filler: PictureFiller | None) -> Iterator[np.ndarray]:
     """Give me every frame of the video with its drawn words taken off."""
 
-    words = build_ass_filter(subtitle_file=drawn_text, font_dir=font_dir)
-    filter_list = [f"scale={EXACT_COLOURS},format=bgr24",
-                   f"format=gbrp,lutrgb=r=0:g=0:b=0,{words}",
-                   f"format=gbrp,lutrgb=r=255:g=255:b=255,{words}"]
+    filter_list = [f"scale={EXACT_COLOURS},format=bgr24", *build_words_alone_filters(subtitle_file=drawn_text, font_dir=font_dir)]
     stream_list = []
     for picture_filter in filter_list:
         stream_list.append(open_frame_stream(video=video,
