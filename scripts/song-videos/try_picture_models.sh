@@ -50,6 +50,18 @@ again_on_pc scp -q "$here/make_moving_scenes_pc.py" "$here/try_picture_models_pc
 for name in $references; do
   again_on_pc scp -q "$folder/$name" "$worker:$there/" || { echo "STOPPED: $name was not copied"; exit 1; }
 done
+# A 4K film and a picture model do not fit on the RTX 3060 together: its memory overflows, and neither of them gets a picture done
+if [ "$worker" = pc ] && [ "$card" = 1 ]; then
+  said_waiting=""
+  while :; do
+    used=$(again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes "$worker" "nvidia-smi -i 1 --query-gpu=memory.used --format=csv,noheader,nounits" | tr -dc '0-9')
+    [ -n "$used" ] || { echo "STOPPED: the PC did not say how full the card is"; exit 1; }
+    [ "$used" -ge 3000 ] || break
+    [ -n "$said_waiting" ] || echo "waits: other work holds $used MiB of the RTX 3060"
+    said_waiting=yes
+    sleep 30
+  done
+fi
 start_on_pc "$work/said.txt" ssh -n -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes "$worker" \
   "cd /d ${there//\//\\} & $worker_python try_picture_models_pc.py . $model $card 2>&1" | grep -v "SDNQ:"
 [ -s "$work/said.txt" ] || { echo "STOPPED: the PC never began to draw"; exit 1; }
