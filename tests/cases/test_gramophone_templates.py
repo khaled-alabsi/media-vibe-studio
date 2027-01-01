@@ -114,6 +114,18 @@ def test_the_words_come_up_on_the_sleeve_while_they_are_spoken():
     harness.check("the letters are large enough to read", all(row["size"] >= 40 for row in last["rowList"]), str(last["rowList"]))
 
 
+def test_the_longest_line_stays_inside_a_phones_picture_after_the_view_drifted_closer_defect():
+    # Defect: a line as wide as the sleeve ended at x 994 at the end of Chaliapin's opening, where a phone shows nothing after 960: the view
+    # drifts closer while it holds, and the turned sleeve's words stood right of the middle, so the build refused the scene.
+    # Fix: the view stands a little further back and in the middle of the words (`CLOSER` in `gramophone_quote.html`).
+    words = "The curtain fell, and I still stood, spellbound by a waking dream I'd never seen, but always waited for, and wait for to this day."
+    data = {"src": _write_photo(), "words": words, "record": RECORD}
+    state_list = page_probe.probe([_make_case("gramophone_quote", {**data, **extra}, [_event(1, "write")], time=8.9) for extra in ({}, {"still": True})])
+    for state in state_list:
+        harness.check("every line stands inside a phone's picture",
+                      all(row["x"] >= 120 and row["x"] + row["width"] <= 960 for row in state["rowList"]), str(state["rowList"]))
+
+
 def test_an_arabic_quotation_stands_on_the_sleeve_between_guillemets_inside_the_picture_defect():
     # Defect: the words of an Arabic quotation were placed left to right, so the sleeve read from its last word to its first.
     # Fix: an Arabic row is mirrored and its pen runs right to left (`renderer_web/kit/right_to_left.mjs`).

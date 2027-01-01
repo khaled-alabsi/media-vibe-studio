@@ -26,7 +26,9 @@
   import {BEFORE, FOREVER, VIEW} from "../kit/gramophone_plan.mjs";
   import {inQuotationMarks} from "../kit/gramophone_sleeve.mjs";
 
-  const SLEEVE_ID = "words", CLOSER = {far: 4.8, seconds: 3.6}, SHOWN_AFTER = 0.35;
+  const SLEEVE_ID = "words", SHOWN_AFTER = 0.35;
+  // The turned sleeve's words stand in the middle, and their longest line stays inside what a phone shows, also after the view's slow drift closer.
+  const CLOSER = {x: -0.37, far: 5.05, seconds: 3.6};
   const OPENING_VIEW = {...VIEW.machine, x: -0.3, far: 7.3, side: 0};   // the sleeve whole beside the machine; the opening shows the whole gramophone first, so the viewer sees what plays, then goes close to the words
 
   D2V.defineTemplate(async ({timeline, kit}) => {
