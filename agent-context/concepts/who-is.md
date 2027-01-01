@@ -912,8 +912,15 @@ you found: the scene, the old words, what was wrong, the new words.
   4. Write one line into this step's file: `Recording of the person: media/<file>`, or `Recording of the person: none,
      searched <each place with the words you typed>`. The build reads it.
      When the person sang or played, search every free recording of their music too, and write one line for each you keep:
-     `Music of the person: media/<file>`. It becomes the video's background music ("Voice"), and the build refuses a video
-     that leaves one out.
+     `Music of the person: media/<file> · YouTube test: not blocked <link>`. It becomes the video's background music
+     ("Voice"), and the build refuses a video that leaves one out.
+     **Before you keep a song, ask YouTube whether somebody claims it.** That its authors died long ago makes it free by law, and a
+     company can still claim the recording on YouTube and have every video with it blocked in every country. Put the song alone on
+     YouTube as a private test (`scripts/youtube_upload.py test-sound <file>`), and ask 20 minutes later
+     (`scripts/youtube_upload.py blocked <id>`). A blocked song is used nowhere in the video, not for a second: write `Music of the
+     person: none, <file> is blocked on YouTube`, and tell in the words what the song was. ❌ "Her record is from the twenties, so it is
+     free." ✅ "Her record is from the twenties, and its private test was not blocked." The same test comes before any other recorded song or
+     film sound the video did not make itself. The build refuses a song with no test behind it.
   5. When the person has another finished video, take another film, or other seconds of the same one.
 - Read the research note, the ranked events and the media list, and find each event with little or no usable media.
 - Go through those events in the order of the ranking, the `must` events and the highest scores first. Search nothing more
@@ -1267,6 +1274,8 @@ touches, look at those scenes, and send the video.
 - Refuse as `major` a video of a singer or a musician whose song stops after its own scene: when `flow/research-enhancement.md`
   names `Music of the person`, listen ten seconds after the song's scene, or in three scenes when two recordings or more are
   named, and hear the person's own music quietly under the narrator, with every spoken word clear.
+- Refuse as `major` a recorded song or a film's sound that nobody tested on YouTube: list every sound of the video that was not made for
+  it, and read beside each, in `flow/research-enhancement.md`, its `YouTube test: not blocked <link>`.
 - Refuse as `major` a sound effect on what moves (a whoosh as a scene opens or a photo slides in, a ding, a pin drop): read
   `soundSet` in the build folder's `direction.json`, which is `none`, and listen to the first two seconds of three scenes.
 - Refuse as `major` a video about a person with no film and no sound of them when `flow/research-enhancement.md` names one, or

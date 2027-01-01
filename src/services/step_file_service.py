@@ -30,6 +30,7 @@ RECORDING_SETTING = "person_recording_played"                 # a level's design
 MEDIA_STEP = "research-enhancement"                           # the step whose file says which recording was found, or where it was searched
 RECORDING_PATTERN = re.compile(r"^[-*\s]*recording of the person:\s*(\S.*)$", re.IGNORECASE | re.MULTILINE)
 MUSIC_PATTERN = re.compile(r"^[-*\s]*music of the person:\s*(\S.*)$", re.IGNORECASE | re.MULTILINE)      # a free song or piece of theirs, one line each
+SONG_TEST_PATTERN = re.compile(r"youtube test:\s*not blocked\s+https://", re.IGNORECASE)   # a kept song's line says that its private test was not blocked
 NO_RECORDING_PATTERN =re.compile(r"none\W+searched\s+\S+\s+\S+", re.IGNORECASE)
 
 
@@ -143,7 +144,14 @@ def _find_music_refusal(research_text: str,
     plays each one the research step's file names, or the file names none."""
 
     playing_text = json.dumps(project.get("musicRecordings") or [], ensure_ascii=False)
-    file_name_list = [_read_file_name(line) for line in MUSIC_PATTERN.findall(research_text) if not line.lower().startswith("none")]
+    kept_line_list = [line for line in MUSIC_PATTERN.findall(research_text) if not line.lower().startswith("none")]
+    untested_list = [_read_file_name(line) for line in kept_line_list if not SONG_TEST_PATTERN.search(line)]
+    if untested_list:
+        return (f"nobody tested on YouTube whether a company claims {', '.join(untested_list)} ({shown_name}): a song free by its age can "
+                "still be blocked there in every country. Run `scripts/youtube_upload.py test-sound <file>`, 20 minutes later "
+                "`scripts/youtube_upload.py blocked <id>`, and write `YouTube test: not blocked <link>` behind the file; a blocked song "
+                "gets the line `Music of the person: none, <file> is blocked on YouTube` and stays out of the video")
+    file_name_list = [_read_file_name(line) for line in kept_line_list]
     missing_list = [file_name for file_name in file_name_list if file_name not in playing_text]
     if not missing_list:
         return ""

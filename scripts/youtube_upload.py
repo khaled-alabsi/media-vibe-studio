@@ -14,6 +14,11 @@ Playlist: .venv/Scripts/python scripts/youtube_upload.py playlist <video id> "<p
 Edit:   .venv/Scripts/python scripts/youtube_upload.py update<video id> "<title>" <description text or a .txt file>
 Privacy: .venv/Scripts/python scripts/youtube_upload.py privacy <video id> public|unlisted|private [publish time, UTC]
   With a publish time the video stays private and YouTube makes it public then: it moves a scheduled video to another day.
+Sound test: .venv/Scripts/python scripts/youtube_upload.py test-sound <song.mp3>
+  Puts the song alone on the channel as a private black video, before any video is made with it; `blocked` then says
+  whether a company claims it.
+Blocked: .venv/Scripts/python scripts/youtube_upload.py blocked <video id> [<video id> ...]
+  Says for each video whether YouTube blocks it, in how many countries, most often for a song a company claims.
 Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <video.mp4>
   Every upload also copies the video, with a metadata.json (id, link, title, description, tags, privacy, publish
   time), to the owner's video drive, plugged in or mounted over the network, one folder named <date>-<title words>-<id>
@@ -399,6 +404,34 @@ def set_privacy(video_id: str, privacy: str, publish_at: str = "") -> None:
     youtube.videos().update(part="status", body={"id": video_id, "status": new_status}).execute()
     print(f"{new_status['privacyStatus']}{' until ' + publish_at if publish_at else ''}: "
           f"https://www.youtube.com/watch?v={video_id}")
+
+
+def describe_block(video: dict) -> str:
+    """Give me in one line whether YouTube lets viewers play the video, from its `status` and `contentDetails`."""
+
+    upload_status = video["status"]["uploadStatus"]
+    if upload_status == "rejected":
+        return f"REJECTED: {video['status'].get('rejectionReason', 'no reason given')}"
+    if upload_status != "processed":
+        return f"not checked yet: YouTube still says {upload_status!r}, ask again in some minutes"
+    restriction = video["contentDetails"].get("regionRestriction", {})
+    if "allowed" in restriction:
+        return f"BLOCKED everywhere but in {len(restriction['allowed'])} countries"
+    if restriction.get("blocked"):
+        return f"BLOCKED in {len(restriction['blocked'])} countries"
+
+    return "not blocked"
+
+
+def print_blocks(video_id_list: list[str]) -> None:
+    """Say for each of the channel's videos whether YouTube blocks it, most often for a song somebody claims."""
+
+    youtube = build("youtube", "v3", credentials=read_credentials())
+    video_list = youtube.videos().list(part="status,contentDetails", id=",".join(video_id_list)).execute()["items"]
+    video_dict = {video["id"]: video for video in video_list}
+    for video_id in video_id_list:
+        answer = describe_block(video=video_dict[video_id]) if video_id in video_dict else "not found on this channel"
+        print(f"{answer}: https://www.youtube.com/watch?v={video_id}")
 
 
 THUMBNAIL_LIMIT_BYTES = 2_097_152             # YouTube's documented limit for a thumbnail: 2 MB
@@ -830,6 +863,30 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
               f"youtube_upload.py archive {response['id']} {video}")
 
 
+def build_sound_test_command(sound: Path,
+                             video: Path) -> list[str]:
+    """Give me the FFmpeg command that turns a song into a black wide video, the only way YouTube takes a sound."""
+
+    return ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=1280x720:r=10", "-i", str(sound), "-map", "0:v",
+            "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", str(video)]
+
+
+def upload_sound_test(sound: Path) -> None:
+    """Put a song alone on YouTube as a private video, so its answer says whether somebody claims the song before a video is made with it."""
+
+    with tempfile.TemporaryDirectory() as folder:
+        video = Path(folder) / "sound-test.mp4"
+        subprocess.run(build_sound_test_command(sound=sound, video=video), check=True, stdin=subprocess.DEVNULL)
+        youtube = build("youtube", "v3", credentials=read_credentials())
+        body = {"snippet": {"title": f"Private sound test {sound.stem}"[:100], "description": "A private test of one sound. Never made public."},
+                "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}
+        media = MediaFileUpload(str(video), resumable=True)
+        response = send_in_pieces(request=youtube.videos().insert(part="snippet,status", body=body, media_body=media))
+        media.stream().close()                              # Windows deletes the folder only when nobody holds the file
+    print(f"private test of {sound.name}: https://www.youtube.com/watch?v={response['id']}")
+    print(f"ask in 20 minutes: youtube_upload.py blocked {response['id']}")
+
+
 if __name__ == "__main__":
     # the length check reads the video with ffprobe, also from a shell without Homebrew's folder on its search path
     ffmpeg_path_utils.add_ffmpeg_folder_to_search_path()
@@ -857,6 +914,10 @@ if __name__ == "__main__":
         set_privacy(video_id=sys.argv[2],
                     privacy=sys.argv[3],
                     publish_at=sys.argv[4] if len(sys.argv) > 4 else "")
+    elif sys.argv[1] == "test-sound":
+        upload_sound_test(sound=Path(sys.argv[2]))
+    elif sys.argv[1] == "blocked":
+        print_blocks(video_id_list=sys.argv[2:])
     elif sys.argv[1] == "upload":
         upload_privacy = sys.argv[5] if len(sys.argv) > 5 else "private"
         if upload_privacy not in ("public", "unlisted", "private"):
