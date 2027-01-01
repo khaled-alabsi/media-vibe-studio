@@ -109,8 +109,8 @@ lit += seen.rgb * petal * glow;
 - **A tiny plant stands lost among large ones:** let it fade near its full size instead of shrinking it.
 - **The plants look flat from above:** hide the bed in every view from high above.
 - **The bed covers a living plant or a name far behind:** pass the living plants to `layBed`, and give the name a place in `dancers` with `room`
-  and `above`.
-- **She and her flowers are small in a wide picture:** let the camera of each dance go through `comeNear(findCamera(t), {isTall})` from
+  and `above`. Make the clip of a living plant about 20 high, so that its head stands over the flowers.
+- **She and her flowers are small in the picture, wide or tall:** let the camera of each dance go through `comeNear(findCamera(t), {isTall})` from
   `kit/dance-distance.js`. It brings the eye and its aim towards her together, so the sky and far things stay where they are.
 - **A ring painted on the floor round her looks like a grey bar before her feet:** from low down the flowers hide its back half. Paint a ring
   only in a view from high above, where the bed is hidden.

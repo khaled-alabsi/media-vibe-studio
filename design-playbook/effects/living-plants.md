@@ -62,7 +62,7 @@ return mix(from, to, smooth(REST, 1 - REST, share));
 | Setting | Value | What it does |
 | --- | --- | --- |
 | Size of the tall picture | 768 x 1344, filmed in 704 x 1280 | the whole plant with its moss fits in |
-| Height of the clip's frame | 11 to 14.5 units, beside a dancer of 7.5 | smaller ones are lost behind the flowers |
+| Height of the clip's frame | 11 to 14.5 units, beside a dancer of 7.5; about 20 behind a bed of flowers | smaller ones are lost behind the flowers |
 | One turn of the head | 7 to 9 seconds | faster looks nervous |
 | Rest at each end | 0.18 of a turn | hides where the clip goes back |
 
@@ -76,6 +76,7 @@ return mix(from, to, smooth(REST, 1 - REST, share));
   in both shapes, since a tall picture brings the two closer together.
 - **Flowers stand before its face:** keep a circle of 4 units round it free of them.
 - **It looks like an animal in a costume:** stalk, petals and moss take most of the picture, and it has no mouth.
+- **It stands blurred behind a flower seen from near, as a pale shape with eyes:** give it a place outside the picture for that shot with `moved`.
 - **Something looks like flesh:** ask for dry material, and for no wet red or pink.
 
 ## Where it is used
