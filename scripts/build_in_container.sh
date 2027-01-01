@@ -40,11 +40,11 @@ copy() {
 music=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["music"])' "$project_dir/project.json")
 track="assets/sound/music/$music.mp3"
 test -s "$track" || { echo "the project's music is not in the library: $track" >&2; exit 1; }
-on_machine "mkdir -p '$program_dir/assets/sound/music' '$program_dir/output/$name'"
+on_machine "mkdir -p '$program_dir/assets/sound/music' '$program_dir/assets/downloaded' '$program_dir/output/$name'"
 copy --relative --exclude __pycache__ --exclude .DS_Store --exclude '/settings/*.local.json' --exclude '/assets/downloaded/' --exclude '/assets/sound/music/' \
     --exclude '/agent-context/styles/examples/' main.py pyproject.toml requirements.txt package.json package-lock.json Containerfile \
     src renderer renderer_web agent-context schemas settings scripts voices assets studio/server "$machine:$program_dir/"
-copy --exclude /models --exclude /piper --exclude /kokoro --exclude /highway --exclude /poker assets/downloaded "$machine:$program_dir/assets/"
+copy --exclude /models --exclude /piper --exclude /kokoro --exclude /highway --exclude /poker assets/downloaded/ "$machine:$program_dir/assets/downloaded/"
 copy "$track" "$machine:$program_dir/assets/sound/music/"
 copy --exclude full "$project_dir/" "$machine:$program_dir/output/$name/"
 echo "$(date +%H:%M:%S) the program and $name are on $machine"
