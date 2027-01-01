@@ -48,6 +48,12 @@ copy --relative --exclude __pycache__ --exclude .DS_Store --exclude '/settings/*
 copy --exclude /models --exclude /piper --exclude /kokoro --exclude /highway --exclude /poker assets/downloaded/ "$machine:$program_dir/assets/downloaded/"
 copy "$track" "$machine:$program_dir/assets/sound/music/"
 copy --exclude full "$project_dir/" "$machine:$program_dir/output/$name/"
+if [ -s "$project_dir/flow/version-of.md" ]; then          # a new version is only built where the finished video it names is there too
+    finished_video=$(head -n 1 "$project_dir/flow/version-of.md" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+    if [ -f "$project_dir/$finished_video" ]; then
+        (cd "$project_dir" && copy --relative "./$finished_video" "$machine:$program_dir/output/$name/")
+    fi
+fi
 echo "$(date +%H:%M:%S) the program and $name are on $machine"
 
 # 2. The tools, made once; Docker keeps them until the requirements change
