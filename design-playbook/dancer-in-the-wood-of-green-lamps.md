@@ -11,7 +11,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| The Forest Learned My Name | 3:00, 3840 x 2160, and a Short 2160 x 3840 | in work |
+| The Forest Learned My Name | 3:00, 3840 x 2160, and a Short 2160 x 3840 | [long video](https://www.youtube.com/watch?v=eA8lD0QJQ5I), [Short](https://www.youtube.com/watch?v=ID5DGYGROFA) |
 
 ## Inspiration
 
