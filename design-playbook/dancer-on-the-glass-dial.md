@@ -1,7 +1,7 @@
 # Dancer on the glass dial
 
-A clock tower has lain down in a meadow. Grass, flowers and an apple tree take its wheels apart, until time grows instead of ticking. A woman in sky
-blue dances on the tower's great glass dial, on which the rain stands, and at the end a thousand dandelion seeds fly up as minutes.
+A clock tower has lain down in a meadow. Grass, flowers and an apple tree take its wheels apart, until time grows instead of ticking. Two
+women dance on the tower's great glass dial, on which the rain stands, one in sky blue and later in sunflower yellow, the other in cherry red. At the end a thousand dandelion seeds fly up as minutes.
 
 Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancer is filmed, cut out and
 lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-clip.md).
@@ -82,7 +82,7 @@ vec2 handAt(vec2 p, float turn, float length_) {
 | **115 to 124** | the apple tree grows through the great wheel |
 | 124 to 137 | the long solo, while both hands bend round her |
 | 137 to 147 | from above: twelve gardens round the dial |
-| 147 to 158 | three of her dance |
+| 147 to 158 | both women dance side by side |
 | **158 to 167** | a thousand seeds fly |
 | 167 to 180 | she dances alone among fireflies, and the camera rises |
 

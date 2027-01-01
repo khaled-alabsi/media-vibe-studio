@@ -1,6 +1,6 @@
 # Dancer on the old carousel
 
-A carousel stands forgotten in a meadow by the sea, under ivy. A woman dances on its wet round floor. It begins to turn, its lamps cough and glow,
+A carousel stands forgotten in a meadow by the sea, under ivy. Three women dance on its wet round floor, in apricot, lilac and turquoise. It begins to turn, its lamps cough and glow,
 its white horse steps off the boards and walks up the night, and the roof opens like a rose.
 
 Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancer is filmed, cut out and
@@ -82,7 +82,7 @@ vec2 on = vec2(cos(a), sin(a)) * u * 34.6;   // inward to the middle, and up
 | **132 to 136** | the breath: one lantern swings, and the white horse turns its head |
 | 136 to 146 | her solo, while the horses walk round her in the air |
 | 146 to 154 | from above: the carousel is a rose that turns |
-| 154 to 166 | three of her |
+| 154 to 166 | all three women, each with a dance of her own |
 | **166 to 173** | the herd walks over red dust under two small moons |
 | 173 to 180 | she dances beside the white horse in the morning |
 

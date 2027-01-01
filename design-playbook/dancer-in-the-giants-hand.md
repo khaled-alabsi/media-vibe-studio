@@ -1,7 +1,7 @@
 # Dancer in the giant's hand
 
-A mountain is the shoulder of a giant who sleeps on his side, and it rises and sinks with his breath. A woman in marigold yellow dances on a shallow
-round lake. Only from high above does one see that the lake lies in his open hand. At the end he rolls over, his shoulder sinks, and the sun comes
+A mountain is the shoulder of a giant who sleeps on his side, and it rises and sinks with his breath. Two women dance on a shallow
+round lake, one in marigold yellow and later in azure blue, the other in vermilion red. Only from high above does one see that the lake lies in his open hand. At the end he rolls over, his shoulder sinks, and the sun comes
 out behind it.
 
 Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancer is filmed, cut out and
@@ -85,7 +85,7 @@ float high = mix(lying, rolled, turned) + breathes * breath;
 | **114 to 124** | pasque flowers, and birds over the arm |
 | 124 to 135 | the long solo in the red dusk |
 | 135 to 146 | from above: the lake lies in an open hand |
-| 146 to 158 | he rolls over, and three of her turn with him; near: five furry balls roll to the other side together |
+| 146 to 158 | he rolls over, and both women turn with him; near: five furry balls roll to the other side together |
 | **158 to 168** | the sun stands over his back, birds fly up |
 | 168 to 179 | she dances alone in the morning, and the camera rises |
 
