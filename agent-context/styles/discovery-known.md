@@ -54,7 +54,8 @@ worker it concerns, as how to do it right, in the turn it is given.
 
 ## Scene plan
 
-- The word "Imagined" stands on the screen from the first to the last second of the what if.
+- The word "Imagined" stands on the screen from the first to the last second of the what if. In `footage_mix`, write it once and give it
+  `until` with the picture that comes back to our world: one text then stays while the pictures pass.
 - Show the what if as a real place of today that changes step by step as the things that depended on the discovery go, or in 3D.
 
 ## Main scene
