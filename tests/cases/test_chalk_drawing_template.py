@@ -102,6 +102,19 @@ def test_a_ring_closes_and_everything_stays_in_a_phones_picture():
                       piece["left"] >= PHONE_SIDE and piece["right"] <= 1080 - PHONE_SIDE and piece["bottom"] <= SUBTITLE_TOP, str(piece))
 
 
+def test_a_word_near_a_side_is_written_inside_the_part_a_phone_shows_defect():
+    # Defect: a long word placed near the board's side ran into the 120 px a phone cuts off, and the video was refused after its voice was made.
+    # Fix: the board moves such a word inwards, where it is written and where it is moved to; a word with room stays where it was put.
+    data = {**DATA, "words": [{"id": "left", "text": "fool's gold", "x": 10, "y": 67, "size": 12}, {"id": "right", "text": "fool's gold", "x": 95, "y": 80, "size": 12},
+                              {"id": "free", "text": "flint", "x": 50, "y": 9, "size": 12}]}
+    [state] = _read([_event(2, "move", "free", x=99, y=9)], 2.0, data=data)
+    [moved] = _read([_event(2, "move", "free", x=99, y=9)], page_probe.LATE, data=data)
+    for name, shown in (("left", state), ("right", state), ("free", moved)):
+        [word] = _pick(shown, name)
+        harness.check(f"{name}: whole inside the part a phone shows", word["left"] >= PHONE_SIDE and word["right"] <= 1080 - PHONE_SIDE, str(word))
+    harness.check("a word with room stands where it was put", abs(_pick(state, "free")[0]["x"] - 540) < 1, str(_pick(state, "free")))
+
+
 def test_a_target_that_is_not_on_the_board_is_refused_by_name():
     case = page_probe.make_case(TOOL, DATA, [_event(1, "erase", "boxes", numbers=[9])], READ_STATE, resolution=page_probe.TALL)
     [result] = page_probe.probe_results([case])

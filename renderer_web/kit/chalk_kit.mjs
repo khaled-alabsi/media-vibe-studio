@@ -15,7 +15,8 @@ const HATCH_STEP = 7, HATCH_SHARE = 0.35;      // the gap between two hatching l
 const SMEAR_SHARE = 0.17, GHOST = 0.03;        // how clearly the smear and the wiped chalk stay to be seen
 const RING_ROOM = 0.035;                       // a ring stands this far outside what it rings, as a share of the same 840 px
 const USUAL_GAP = 1.15;                        // from the middle of one copy to the middle of the next, in sizes of the drawing
-const HAND_FADE = 0.18;                       // the chalk or the eraser comes and goes in this many seconds
+const WORD_ROOM = 6;                          // a word stays this many pixels inside the board's part: the chalk's powder spreads past its letters
+const HAND_FADE = 0.18;                      // the chalk or the eraser comes and goes in this many seconds
 
 const make = (tag, attributes, parent) => {
   const element = document.createElementNS(NS, tag);
@@ -32,6 +33,13 @@ export function findBoardPart(width, height) {
   const room = width < height ? TALL_PART : WIDE_PART;
 
   return {left: room.left, top: room.top, width: width - room.left - room.right, height: height - room.top - room.bottom};
+}
+
+// The middle of a word moved inwards until the word stands whole in the board's part; one wider than that part stands in its middle.
+function holdInside(middle, half, boardPart) {
+  const left = boardPart.left + half + WORD_ROOM, right = boardPart.left + boardPart.width - half - WORD_ROOM;
+
+  return left > right ? boardPart.left + boardPart.width / 2 : Math.min(right, Math.max(left, middle));
 }
 
 function addChalkFilter(ink) {
@@ -108,7 +116,9 @@ export async function buildPieces({stage, data, boardPart, width, height, kit}) 
     const written = make("text", {"text-anchor": "middle", "dominant-baseline": "central", fill: CHALK[colour], "font-family": isFromRight ? `"${ARABIC_FONT}"` : `"${WORD_FONT}"`,
                                   "font-size": size * unit * 1.25, direction: isFromRight ? "rtl" : "ltr", "clip-path": `url(#${clipId})`}, group);
     written.textContent = text;
-    const box = written.getBBox(), curtain = make("rect", {x: box.x, y: box.y - box.height * 0.2, width: box.width, height: box.height * 1.4}, make("clipPath", {id: clipId}, clipStore));
+    const box = written.getBBox();
+    place.x = holdInside(place.x, box.width / 2, boardPart);
+    const curtain = make("rect", {x: box.x, y: box.y - box.height * 0.2, width: box.width, height: box.height * 1.4}, make("clipPath", {id: clipId}, clipStore));
     pieceList.push({id, number: 1, outer, group, place, start: {...place}, scale: 1, offset: 0, half: {x: box.width / 2, y: box.height / 2}, strokeList: [], word: {box, curtain, isFromRight}});
     kit.registerText(`words.${index}.text`, written);
     kit.markField?.(outer, `words.${index}`, `words.${index}.text`);
@@ -119,7 +129,7 @@ export async function buildPieces({stage, data, boardPart, width, height, kit}) 
   buildChalk(chalk, handSize);
   buildEraser(eraser, handSize);
 
-  const board = {ink, chalkLayer, smearLayer, pieceList, handSize, toPixel, addStroke, ringWidth: handSize * LINE_WIDTH * THICKEST, chalk, eraser, moveList: [],
+  const board = {ink, chalkLayer, smearLayer, boardPart, pieceList, handSize, toPixel, addStroke, ringWidth: handSize * LINE_WIDTH * THICKEST, chalk, eraser, moveList: [],
     // The pieces an event names, in its order: every copy of a drawing, or those of its `numbers` alone.
     findPieces({targets, numbers}) {
       const foundList = targets.flatMap((target) => pieceList.filter((piece) => piece.id === target && (!numbers || numbers.includes(piece.number))));
@@ -278,6 +288,9 @@ export function planHand({eventList, board, masterTimeline}) {
       }
       const fromList = pieceList.map((piece) => ({...placeDict.get(piece)})), target = board.toPixel(event);
       const middle = {x: (Math.min(...fromList.map(({x}) => x)) + Math.max(...fromList.map(({x}) => x))) / 2, y: (Math.min(...fromList.map(({y}) => y)) + Math.max(...fromList.map(({y}) => y))) / 2};
+      if (pieceList.length === 1 && pieceList[0].word) {
+        target.x = holdInside(target.x, pieceList[0].half.x, board.boardPart);
+      }
       pieceList.forEach((piece, k) => placeDict.set(piece, {x: fromList[k].x + target.x - middle.x, y: fromList[k].y + target.y - middle.y}));
       drive(start, seconds, (share) => pieceList.forEach((piece, k) => {
         const part = ease(share);
