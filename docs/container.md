@@ -90,6 +90,27 @@ podman compose run --rm studio mvs fetch-assets
 podman compose run --rm studio mvs run --profile harness --topic "How a heat pump works" --output output/heat-pump.mp4
 ```
 
+## Build one video on another machine
+
+When your own disk or memory is too small for a build, let a Linux machine with Docker make the video and send it back.
+You need SSH access to that machine with a key, about 3 GB of room there for the tools, and a model server that
+both machines reach. Run this from the program's folder, with your own user, address, folder and project:
+
+```bash
+bash scripts/build_in_container.sh anna@192.168.1.20 /data/mvs http://192.168.1.20:8791/v1 output/my-video 1
+```
+
+The finished video is then `output/my-video/full/video-1.mp4` on your machine. The `1` is the video's number, and a
+project whose video 1 is finished needs the next one.
+
+- **Another SSH key:** put `MVS_SSH_KEY=~/.ssh/my_key` in front of the command.
+- **Share of the machine:** the build takes up to 5 GB of memory and 8 processors, and `MVS_CONTAINER_MEMORY=8g` and
+  `MVS_CONTAINER_CPUS=4` in front of the command change that.
+- **A refused scene:** the command ends with the reasons and brings back no video. Change the scene and give the same
+  command again, which draws only the changed scenes.
+- **A full disk:** when the video would leave less than 200 MB free on your machine, it stays on the other one, and the
+  command's last line names the file there. Copy it with `scp` once you have made room.
+
 ## The language model
 
 No model runs inside the container. The language model runs on your machine, in LM Studio, Ollama or any server

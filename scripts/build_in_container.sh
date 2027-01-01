@@ -20,6 +20,7 @@ fi
 machine="$1"; remote_dir="$2"; model_url="$3"; project_dir="${4%/}"; video_number="$5"
 shift 5
 image=mvs-tools
+SPARE_ROOM_KB=204800                                      # 200 MB stay free here after the finished video came back
 name=$(basename "$project_dir")
 container="mvs-build-$name"
 program_dir="$remote_dir/program"
@@ -73,7 +74,14 @@ if [ "$exit_code" != 0 ]; then
     exit "$exit_code"
 fi
 mkdir -p "$project_dir/full"
-if on_machine "test -s '$program_dir/output/$name/full/video-$video_number.mp4'"; then
+video_there="$program_dir/output/$name/full/video-$video_number.mp4"
+if on_machine "test -s '$video_there'"; then
+    video_kb=$(on_machine "du -k '$video_there' | cut -f1")
+    free_kb=$(df -Pk "$project_dir/full" | awk 'NR == 2 {print $4}')
+    if [ "$free_kb" -lt $((video_kb + SPARE_ROOM_KB)) ]; then
+        echo "$(date +%H:%M:%S) the video is finished and stays on $machine, since this disk has only $((free_kb / 1024)) MB free: $video_there"
+        exit 0
+    fi
     copy "$machine:$program_dir/output/$name/full/video-$video_number.*" "$project_dir/full/"
     echo "$(date +%H:%M:%S) $project_dir/full/video-$video_number.mp4"
 fi
