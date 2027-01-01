@@ -5,8 +5,9 @@ Style: `quotation`
 **Very limited use.** Choose this design only when both hold:
 
 1. The person is a singer or a musician of the time of the gramophone, before about 1930.
-2. Their own record is free to use (its rights checked as `agent-context/concepts/who-is.md` asks) and is the video's music, named in
-   the project's `musicRecordings`.
+2. Their own record is free to use, its private test on YouTube was not blocked (`agent-context/concepts/who-is.md`, "Research
+   enhancement"), and it is the video's music, named in the project's `musicRecordings`. Test every record before you choose this
+   design: with a blocked one the whole design falls.
 
 For everybody else choose another design, also for a singer whose records are still protected: without the person's own voice the
 gramophone tells nothing.

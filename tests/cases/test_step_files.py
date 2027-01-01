@@ -193,7 +193,8 @@ def test_a_singers_free_song_goes_on_as_the_background_music_defect():
     # Fix: the research step's file names the person's free music, and the build refuses a video that does not play it as its music.
     project_dir = _write_step_files(STEPS_BEFORE_THE_VOICE)
     research_file = project_dir / "flow" / "research-enhancement.md"
-    research_file.write_text("Recording of the person: media/aria.mp3\n- Music of the person: `media/aria.mp3`, 1920, free", encoding="utf-8")
+    research_file.write_text("Recording of the person: media/aria.mp3\n- Music of the person: `media/aria.mp3`, 1920, free · YouTube test: "
+                             "not blocked https://www.youtube.com/watch?v=abc", encoding="utf-8")
     project = {**PROJECT, "scenes": [SPOKEN_SCENE, {"animations": [{"recording": "resource:aria.mp3@10-20"}]}]}
     refusal_list = _list_refusals(project_dir, is_voice_only=True, project=project)
     harness.check("a song played once and left is refused by name", len(refusal_list) == 1 and "aria.mp3" in refusal_list[0]
@@ -201,6 +202,23 @@ def test_a_singers_free_song_goes_on_as_the_background_music_defect():
     going_on = {**project, "musicRecordings": ["resource:aria.mp3"]}
     harness.check("a song that goes on passes", _list_refusals(project_dir, is_voice_only=True, project=going_on) == [],
                   str(_list_refusals(project_dir, is_voice_only=True, project=going_on)))
+
+
+def test_a_song_nobody_tested_on_youtube_is_refused_defect():
+    # Defect: a singer's record from the 1920s was free by its age, and a company claims it on YouTube: both uploads of the video were
+    # blocked in every country, and nobody had asked YouTube about the song before.
+    # Fix: the song's line says that a private test of it was not blocked, and the build refuses a song with no such test.
+    project_dir = _write_step_files(STEPS_BEFORE_THE_VOICE)
+    research_file = project_dir / "flow" / "research-enhancement.md"
+    project = {**PROJECT, "musicRecordings": ["resource:aria.mp3"], "scenes": [SPOKEN_SCENE, {"animations": [{"recording": "resource:aria.mp3@10-20"}]}]}
+    research_file.write_text("Recording of the person: media/aria.mp3\nMusic of the person: media/aria.mp3, 1920, free by age", encoding="utf-8")
+    refusal_list = _list_refusals(project_dir, is_voice_only=True, project=project)
+    harness.check("an untested song is refused by name, with the command", len(refusal_list) == 1 and "aria.mp3" in refusal_list[0]
+                  and "test-sound" in refusal_list[0], str(refusal_list))
+    research_file.write_text("Recording of the person: none, searched Commons for her name\n"
+                             "Music of the person: none, aria.mp3 is blocked on YouTube", encoding="utf-8")
+    harness.check("a blocked song left out passes", _list_refusals(project_dir, is_voice_only=True) == [],
+                  str(_list_refusals(project_dir, is_voice_only=True)))
 
 
 def test_every_style_about_a_person_plays_a_free_recording_of_them_defect():

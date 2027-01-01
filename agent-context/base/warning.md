@@ -162,6 +162,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - The music at a video's end fades out over 8 seconds: the owner asked that it "should fade out slowly". A session
   that heard silence after the last word made the fade shorter, which takes that choice back. When the end sounds cut,
   check first that the music lasts as long as the held last picture, and leave the 8 seconds.
+- A record that is free by its age can still be claimed on YouTube, and every video with it is then blocked in every country: a singer
+  Short with seven seconds of her own record from the 1920s was blocked on two channels, and the owner learned it from YouTube's mail.
+  The age of a song says nothing about a claim. Ask YouTube with a private test before the song goes into a script, and ask again
+  about the video itself after its upload (`scripts/youtube_upload.py test-sound` and `blocked`).
 - A new music track asked for with "long silences" or "space between the notes" falls almost silent every few seconds, and one
   of those gaps lands in the held last picture, so the video seems to end in silence: an actor Short's track was found so only on
   the finished build. Ask for strings that hold under every pause of the piano, and measure each second of the track before it
