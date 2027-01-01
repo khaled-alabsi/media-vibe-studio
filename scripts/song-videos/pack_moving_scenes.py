@@ -17,7 +17,8 @@ the model left a patch with a hard edge; whoever runs before it keeps their own 
 `cut_out` (true) makes everything but the person see-through, by the masks in the folder `<id>-masks` beside the clip: one picture for each frame of the whole
 clip, 0000.png the first one, white where the person is. A dancer then stands on a stage the visualizer draws, which reads from the clip's record how tall the
 dancer stands in the picture (`tall`) and how much of it lies below the shoes (`foot`, and `feet` at every half second), so that clips of different sizes show
-the same person and the shoes stay on the floor. With --measure only these values are written again, for clips packed before.
+the same person and the shoes stay on the floor. A dance filmed towards a last picture (`picture_end`), which mostly ends with lifted arms, is measured in
+its first half second. With --measure only these values are written again, for clips packed before.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
   kit/<effect>-scenes.js               the number of frames, their speed and size, and how they lie in the sheets
@@ -265,15 +266,18 @@ def hold_colours(frame_list: list[np.ndarray]) -> list[np.ndarray]:
 
 
 def measure_dancer(mask_list: list[np.ndarray],
-                   fps: float) -> dict:
-    """Give me how tall the dancer stands in the picture and how much of it lies below the shoes, or nothing for a near view that ends above the shoes."""
+                   fps: float,
+                   stands_only_at_start: bool = False) -> dict:
+    """Give me how tall the dancer stands in the picture and how much of it lies below the shoes, or nothing for a near view that ends above the shoes.
+    `stands_only_at_start`: the arms are low only in the first half second, so the height is measured there and not up to lifted hands."""
 
     is_dancer_array = np.stack(mask_list) > 127
     bottom_rows = max(1, is_dancer_array.shape[1] // 200)
     if is_dancer_array[:, -bottom_rows:].any(axis=(1, 2)).mean() > 0.5:
         return {}
+    is_standing_array = is_dancer_array[:max(1, round(fps / 2))] if stands_only_at_start else is_dancer_array
 
-    return {"tall": round(find_dance_loops.measure_height(mask_array=is_dancer_array), 3),
+    return {"tall": round(find_dance_loops.measure_height(mask_array=is_standing_array), 3),
             "foot": round(find_dance_loops.measure_foot(mask_array=is_dancer_array), 3),
             "feet": [round(foot, 3) for foot in find_dance_loops.measure_feet(mask_array=is_dancer_array, fps=fps)]}
 
@@ -307,7 +311,7 @@ def _write_sheets(effect: str,
         first =round(scene["keep"][0] * fps) if scene.get("keep") else 0
         mask_list = read_masks(mask_folder=folder / f"{scene['id']}-masks", first=first, count=len(frame_list))
         frame_list = [cut_out_person(frame=frame, mask=mask) for frame, mask in zip(frame_list, mask_list)]
-        dancer = measure_dancer(mask_list=mask_list, fps=fps)
+        dancer = measure_dancer(mask_list=mask_list, fps=fps, stands_only_at_start="picture_end" in scene)
     columns, rows = LARGEST_SHEET // width, LARGEST_SHEET // height
     sheets = -(-len(frame_list) // (columns * rows))
     for number in range(sheets):
@@ -342,7 +346,7 @@ def main() -> None:
                 packed = scene_dict[scene["id"]]
                 first = round(scene["keep"][0] * packed["fps"]) if scene.get("keep") else 0
                 mask_list = read_masks(mask_folder=folder / f"{scene['id']}-masks", first=first, count=packed["frames"])
-                packed.update(measure_dancer(mask_list=mask_list, fps=packed["fps"]))
+                packed.update(measure_dancer(mask_list=mask_list, fps=packed["fps"], stands_only_at_start="picture_end" in scene))
                 print(f"measured {scene['id']}", flush=True)
         elif is_asked and (folder / f"{scene['id']}.mp4").exists():
             scene_dict[scene["id"]] = _write_sheets(effect=effect, scene=scene, folder=folder)
