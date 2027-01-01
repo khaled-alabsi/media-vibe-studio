@@ -103,6 +103,13 @@
 - The words of the scene say that the person came to people in prison; without them a viewer may take the cell for the person's own.
 - Give the scene at least 2 seconds after `leave` has ended, so the other cells can be seen.
 
+## `chalk_drawing`
+
+- Draw a thing at the word that names it, and let something change at least every 8 seconds: a new drawing, a move, a ring or a wipe.
+- Explain with the shapes. A word stands there only when nobody could name the thing without it.
+- Fill the board: the drawing that matters is at least a third of its width, and nothing covers anything else.
+- Look at the drawings with no words: when somebody cannot name one of them, draw it anew with its outline alone.
+
 ## `chalkboard`
 
 - `web_data` describes the whole board as it stands at the end of the scene, and the events say which parts the teacher writes live in this scene.

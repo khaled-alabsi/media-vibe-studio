@@ -510,7 +510,7 @@ class RenderSettings(_Overlayable):
         "racing_bars", "board_mock", "request_response", "sankey", "scatter", "scene_3d", "tree", "unit_chart", "venn", "log",
         "picture", "hosts", "chalkboard", "custom", "function_plot", "number_line", "geometry",
         "transform_plane", "versus", "duel_rows", "lineup", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks", "game_cabinet", "arcade_machine", "laptop_xray",
-        "svg_drawing", "film_reel", "face_tour", "brush_photo", "spotlight_photo", "memorial_photo", "clipping_photo", "depth_photo", "sketch_strip", "split_title",
+        "svg_drawing", "chalk_drawing", "film_reel", "face_tour", "brush_photo", "spotlight_photo", "memorial_photo", "clipping_photo", "depth_photo", "sketch_strip", "split_title",
         "video_shelf", "lobby_wall", "film_cans", "film_archive", "place_dive", "footage_mix",
         "role_run", "set_take", "transcript_quote", "year_ruler", "memorial_fade", "stage_bar", "tour_photos", "record_crate", "gold_disc_wall",
         "comic_roles", "comic_photo", "comic_page", "comic_quote", "comic_farewell",
@@ -556,7 +556,7 @@ class RenderSettings(_Overlayable):
     no_headline_templates: list[str] = Field(default_factory=lambda: [
         "split_title", "face_off", "footage_mix", "laptop_xray", "arcade_machine", "face_tour", "depth_photo", "spotlight_photo",
         "tour_photos", "set_take", "year_ruler", "memorial_photo", "memorial_fade", "lobby_wall", "record_crate", "gold_disc_wall", "film_cans",
-        "film_archive", "video_shelf", "role_run", "sketch_strip", "stage_bar", "transcript_quote", "place_dive",
+        "film_archive", "video_shelf", "role_run", "sketch_strip", "stage_bar", "transcript_quote", "place_dive", "chalk_drawing",
         "comic_roles", "comic_photo", "comic_page", "comic_quote", "comic_farewell",
         "jewel_roles", "jewel_photo", "jewel_necklace", "jewel_quote", "jewel_farewell",
         "popup_roles", "popup_photo", "popup_life", "popup_quote", "popup_farewell",

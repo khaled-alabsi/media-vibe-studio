@@ -35,6 +35,7 @@ const SEARCH_WORDS = {
   board_mock: "board mock, kanban",
   transform_plane: "transform plane",
   svg_drawing: "svg drawing",
+  chalk_drawing: "chalk drawing, blackboard picture, sketch",
   pixel_fx: "pixel fx, pixel effects, countdown",
   unit_chart: "unit chart, 1 in 3, counted dots, room for things, share, dots",
 };

@@ -741,6 +741,7 @@
             "result",
             "reveal",
             "right",
+            "ring",
             "rise",
             "rival",
             "roll",
@@ -1190,6 +1191,75 @@
           "description": "svg_drawing `move`: how often the part moves; left out, twice",
           "title": "Times"
         },
+        "numbers": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 40,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "chalk_drawing: which copies of a drawing the action names, counted from 1, row by row; left out, all of them",
+          "title": "Numbers"
+        },
+        "x": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "chalk_drawing `move`: the place it goes to from left to right, 0 to 100",
+          "title": "X"
+        },
+        "y": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "chalk_drawing `move`: the place it goes to from top to bottom, 0 to 100",
+          "title": "Y"
+        },
+        "colour": {
+          "anyOf": [
+            {
+              "enum": [
+                "white",
+                "yellow",
+                "pink",
+                "blue",
+                "green",
+                "orange"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "chalk_drawing `ring`: the colour of the ring's chalk; left out, yellow",
+          "title": "Colour"
+        },
         "keep": {
           "anyOf": [
             {
@@ -1350,6 +1420,7 @@
         "cell_night",
         "cell_quote",
         "cell_wall",
+        "chalk_drawing",
         "chalkboard",
         "chapter",
         "clipping_photo",
