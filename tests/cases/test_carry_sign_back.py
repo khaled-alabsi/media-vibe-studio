@@ -72,6 +72,26 @@ def test_the_letters_of_a_sign_were_broken_behind_a_subtitle_while_the_camera_mo
                       np.array_equal(carried_list[number][is_beside], clean_list[number][is_beside]), "it was changed")
 
 
+def test_a_sign_that_is_free_only_before_the_subtitle_is_carried_forward():
+    script = _load_script()
+    scene = _make_scene()
+    true_list = [scene[STEP * number:STEP * number + HEIGHT].copy() for number in range(6)]
+    word_area_list = [np.zeros((HEIGHT, WIDTH), bool) for _ in true_list]
+    clean_list = [picture.copy() for picture in true_list]
+    for clean, word_area in zip(clean_list[1:], word_area_list[1:]):
+        word_area[58:80, 130:210] = True
+        clean[word_area] = 0
+    is_sign = np.zeros((HEIGHT, WIDTH), bool)
+    is_sign[SIGN] = True
+
+    carried_list = script.carry_sign(clean_list=clean_list, word_area_list=word_area_list, is_sign=is_sign, is_free_at_start=True)
+
+    sign_at_end = (slice(SIGN[0].start - STEP * 5, SIGN[0].stop - STEP * 5), SIGN[1])
+    difference = float(np.abs(carried_list[5][sign_at_end].astype(float) - true_list[5][sign_at_end]).mean())
+    harness.check("the last frame shows the sign's own letters", difference < 4, f"{difference:.1f} colour steps away")
+    harness.check("the pictures keep their order", np.array_equal(carried_list[0], clean_list[0]), "the first one is another one")
+
+
 def test_a_rail_above_a_slanted_sign_was_torn_when_the_sign_was_carried_defect():
     # Defect: a slanted sign was taken with a rectangle, so a rail above it, at another depth, was moved with the sign and torn.
     # Fix: the sign is taken by its corners, and what lies outside them stays as it is.

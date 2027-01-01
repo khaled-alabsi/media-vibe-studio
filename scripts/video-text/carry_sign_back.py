@@ -7,6 +7,7 @@ where the subtitle had been. Afterwards, draw every language again on the mended
   python carry_sign_back.py <video.mp4> <clean.mkv> <mended.mkv> --corners <x> <y> <x> <y> <x> <y> ... --from <second> --to <second>
 The corners go round the sign in the frame at --to, where it must be free of words. Leave out what stands nearer or farther than the sign (a rail
 above it): it moves another way, and would be torn. All frames from --from to --to must be one shot.
+With --free-at-start the sign is free at --from instead, and is carried forward; the corners then go round it in that frame.
 Look at the mended copy, then put it in the place of the clean copy.
 """
 import argparse
@@ -62,8 +63,13 @@ def lay_sign(picture: np.ndarray,
 
 def carry_sign(clean_list: list[np.ndarray],
                word_area_list: list[np.ndarray],
-               is_sign: np.ndarray) -> list[np.ndarray]:
-    """Give me all pictures with the sign of the last one laid where words had covered it."""
+               is_sign: np.ndarray,
+               is_free_at_start: bool = False) -> list[np.ndarray]:
+    """Give me all pictures with the sign of the last one, or of the first one, laid where words had covered it."""
+
+    # 0. A sign that is free at the start is carried the same way, with the pictures in the other order.
+    if is_free_at_start:
+        return carry_sign(clean_list=clean_list[::-1], word_area_list=word_area_list[::-1], is_sign=is_sign)[::-1]
 
     # 1. Take the sign and the clear points around it from the last picture.
     sign_picture, last_word_area = clean_list[-1], word_area_list[-1]
@@ -101,7 +107,8 @@ def mend_clean_copy(video: Path,
                     clean_copy: Path,
                     out: Path,
                     corner_array: np.ndarray,
-                    frame_range: range) -> int:
+                    frame_range: range,
+                    is_free_at_start: bool) -> int:
     """Write the clean copy again with the sign mended, and give me the number of its frames."""
 
     width, height, frame_rate = replace_drawn_text.read_video_shape(video)
@@ -121,7 +128,10 @@ def mend_clean_copy(video: Path,
     stream.wait()
     if len(clean_list) != len(frame_range):
         raise SystemExit("the video ends before --to")
-    carried_list = carry_sign(clean_list=clean_list, word_area_list=word_area_list, is_sign=is_sign)
+    carried_list = carry_sign(clean_list=clean_list,
+                              word_area_list=word_area_list,
+                              is_sign=is_sign,
+                              is_free_at_start=is_free_at_start)
 
     # 2. Write every frame, the mended ones with their new part.
     def give_frames():
@@ -148,6 +158,7 @@ def main() -> None:
     parser.add_argument("--corners", type=int, nargs="+", required=True, help="x y x y x y ..., three corners or more, in order round the sign")
     parser.add_argument("--from", dest="first_second", type=float, required=True)
     parser.add_argument("--to", dest="last_second", type=float, required=True)
+    parser.add_argument("--free-at-start", action="store_true", help="the sign is free of words at --from, not at --to")
     arguments = parser.parse_args()
     if arguments.out.resolve() == arguments.clean_copy.resolve():
         raise SystemExit("write the mended copy to another file, and look at it before it takes the clean copy's place")
@@ -160,7 +171,8 @@ def main() -> None:
                                   clean_copy=arguments.clean_copy,
                                   out=arguments.out,
                                   corner_array=np.array(arguments.corners).reshape(-1, 2),
-                                  frame_range=frame_range)
+                                  frame_range=frame_range,
+                                  is_free_at_start=arguments.free_at_start)
     print(f"{arguments.out}: {frame_count} frames, {len(frame_range)} with the sign mended")
 
 
