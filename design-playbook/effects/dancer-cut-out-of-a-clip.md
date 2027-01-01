@@ -19,29 +19,20 @@ A real-looking dancer stands in a 3D hall, dances on the beat of the song, and i
 3. **Lay the clip beside its guide**, and look at the face enlarged in every sixth frame.
 4. **Cut the dancer out** with `scripts/song-videos/cut_out_dancer.sh <folder> <clip>`.
 5. **Pack the clip** with `scripts/song-videos/pack_moving_scenes.py`. Name all clips of the song in one call.
-6. **Find the moves.** Compare the frames with each other, and take a part whose last frame looks like its first.
-   A part that never comes back to its first pose runs there and back with `isBack`.
-7. **Give each move its beats**, and write for each shot which move is danced, by how many dancers, and from where the
-   camera looks.
+6. **Find the moves.** Take the seconds of each clip in which her face, her hands and her clothes have no fault.
+7. **Give each move its scene**, the seconds of the song in which it plays once, forwards. Never let it start again or run backwards in the
+   same scene. Write for each shot which move is danced, by how many dancers, and from where the camera looks.
 
 ## The code
 
-A move is a part of a clip and the number of beats it lasts, here from `scenes/clapcrowd.js`:
+A move is a part of a clip. It gets the seconds of the song in which it plays once, here from `scenes/inkpaper.js`:
 
 ```js
-groove: {clip: "eva-arms", from: 3.083, to: 3.875, beats: 2, foot: 0.084},
-kick: {clip: "eva-kicks", from: 3.5, to: 5.1, beats: 8, isBack: true, foot: 0.095},
+near: {clip: "eva-near", from: 0.1, to: 4.9, ...NEAR_BODY},
+dance("near", [AT.near, 25.5]);
 ```
 
-The second of the clip that is seen a number of beats after the move began, from `kit/dancing-dancer.js`:
-
-```js
-export function findMoveTime({from, to, beats: long, isBack = false}, beats) {
-  const share = (((beats % long) + long) % long) / long;
-
-  return from + (to - from) * (isBack ? 1 - Math.abs(2 * share - 1) : share);
-}
-```
+`showDancer` in `kit/dream-stage.js` spreads the clip over these seconds with the slow beats. It plays well at 0.35 to 0.8 of its own speed.
 
 The light on her edges. A side of the body shines where the picture is empty just beside it:
 
@@ -69,7 +60,7 @@ One copy stands far behind the crowd, more than three times as tall as the other
 
 | Sound | What changes |
 | --- | --- |
-| Beat | each move begins and ends on it |
+| Beat | the strong points of a move lie on it |
 | Kick | the dancer gets brighter, and the camera comes a little closer |
 | Loud part | the shots change every four beats, and trails, crowds and the giant appear |
 | Quiet part | one dancer is left, in slow motion or as a body of sparks |
@@ -78,7 +69,7 @@ One copy stands far behind the crowd, more than three times as tall as the other
 
 | Setting | Value | What it does |
 | --- | --- | --- |
-| `beats` of a move | 2 to 8 at 130 beats a minute | fewer beats make the same move faster |
+| Seconds of the song for a clip of 4.8 seconds | 6 to 13.7 in a slow song | more seconds make the same move slower |
 | `high` | 2.2 for a clip of the whole body, 1.5 for one that ends at the shins | how tall the clip's frame stands in the hall |
 | `foot` | 0.055 to 0.11, measured for each move, and -0.13 for the clip that ends at the shins | the share of the frame below the shoes, which puts them on the floor |
 | `late` in a trail | 0.13 to 0.35 beats from copy to copy | more of it spreads the trail wider |
@@ -96,6 +87,8 @@ One copy stands far behind the crowd, more than three times as tall as the other
   strands stay. Look at her hair at full size in the brightest shot, since a small sheet hides it.
 - **A thin black cord hangs at her back:** the dancer of the guide wore one, and the model copied it. Lay her cut out on
   plain green once, look at her back and her waist, and give the scene `"no_cord": true` before you pack it.
+- **A flying black ribbon turns half see-through for a moment:** the cut-out model loses black cloth that moves fast. Look at a sheet of her on
+  plain green, and give the scene `"keep_black": true` before you pack it. Everything black before the grey wall then stays whole.
 - **Stripes show in the light on her clothes:** read the outline from its small, soft copy, as `softCover` does.
 - **The giant loses her head or hides behind a dancer:** show her only in views from far away and slightly above.
 

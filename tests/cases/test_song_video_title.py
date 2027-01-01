@@ -20,7 +20,8 @@ def test_a_title_with_an_abbreviation_is_taken_defect():
     # Defect: "Four A.M. Animal" was refused as the title of four-am-animal, and its video did not go up.
     # Fix: the full stops of an abbreviation count as nothing, like an apostrophe.
     exit_status, line = _run_title_script(song="four-am-animal", song_title="Four A.M. Animal")
-    harness.check("the title is printed with its full stops", (exit_status, line) == (0, "Four A.M. Animal - PJ ABSI"), line)
+    song_and_artist = line.split(" | ")[0]                    # the search words of its music type may follow
+    harness.check("the title is printed with its full stops", (exit_status, song_and_artist) == (0, "Four A.M. Animal - PJ ABSI"), line)
 
 
 def test_a_song_of_a_style_with_search_words_gets_them_behind_its_artist():

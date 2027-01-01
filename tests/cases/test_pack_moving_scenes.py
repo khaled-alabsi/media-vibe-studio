@@ -134,6 +134,24 @@ def test_a_thin_cord_at_a_dancers_back_is_left_out_and_her_fingers_stay_defect()
     harness.check("the dress stays whole", cleaned[100:350, 100:200].min() == 255)
 
 
+def test_a_black_ribbon_the_mask_lost_is_whole_again_defect():
+    # Defect: a dancer's long black ribbon turned half see-through for a quarter of a second in two dances, since the masks lost it while it flew fast.
+    # Fix: with `keep_black` everything black before the grey wall belongs to the dancer; the wall, its shadows and a dark speck stay out.
+    frame = np.full((400, 400, 3), 140, dtype=np.uint8)
+    mask = np.zeros((400, 400), dtype=np.uint8)
+    frame[200:400, 150:250], mask[200:400, 150:250] = (170, 20, 30), 255       # the red dress
+    frame[60:100, 20:380], mask[60:100, 20:380] = (10, 11, 14), 90             # the ribbon, half lost
+    frame[100:102, 20:380] = (54, 54, 54)                                      # its soft edge
+    frame[200:400, 300:360] = (80, 80, 80)                                     # her shadow on the wall
+    frame[20:24, 20:24] = (12, 12, 12)                                         # a speck
+    kept = pack_moving_scenes.keep_black(frame=frame, mask=mask)
+    harness.check("the ribbon is whole", kept[62:98, 22:378].min() == 255, str(kept[62:98, 22:378].min()))
+    harness.check("its edge is soft", 60 < kept[101, 200] < 200, str(kept[101, 200]))
+    harness.check("the shadow stays out", kept[200:400, 300:360].max() == 0)
+    harness.check("the speck stays out", kept[20:24, 20:24].max() == 0)
+    harness.check("the dress is as it was", (kept[202:, 150:250] == mask[202:, 150:250]).all())
+
+
 def test_a_kept_part_of_a_clip_takes_the_masks_of_its_own_frames():
     with tempfile.TemporaryDirectory() as folder_name:
         folder = Path(folder_name)
