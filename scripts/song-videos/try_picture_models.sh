@@ -13,6 +13,16 @@ shift 5
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 work=$(mktemp -d)
+folder=$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["ref_dir"])' "$list") || exit 1
+# A dancer's last picture is drawn from her standing picture with more wall round her, <id>-wide-high.png: made here out of <id>.png, and anew when that one was replaced
+roomy=$(/usr/bin/python3 -c 'import json,sys; print(" ".join(sorted({j.get("ref", "") for j in json.load(open(sys.argv[1]))["jobs"] if j["id"] in sys.argv[2:] and j.get("ref", "").endswith("-wide-high.png")})))' "$list" "$@")
+for name in $roomy; do
+  standing="${name%-wide-high.png}"
+  [ -e "$folder/$standing.png" ] || continue    # the list's reader below names the picture that is missing
+  if [ ! -e "$folder/$name" ] || [ "$folder/$standing.png" -nt "$folder/$name" ]; then
+    "$root/.venv/bin/python" "$here/widen_start_picture.py" "$folder" "$standing" --above 0.16 || { echo "STOPPED: $name was not made"; exit 1; }
+  fi
+done
 build='import json, sys
 sys.path.insert(0, sys.argv[1] + "/src")
 from pathlib import Path
@@ -27,7 +37,6 @@ print(json.dumps([{"id": job.job_id, "prompt": job.build_full_prompt(), "seed": 
                    "reference": job.reference_path.name if job.reference_path else ""} for job in job_list]))'
 "$root/.venv/bin/python" -c "$build" "$root" "$list" "$size" "$@" > "$work/pictures.json" || { echo "STOPPED: the list was not read"; exit 1; }
 references=$(/usr/bin/python3 -c 'import json,sys; print(" ".join(sorted({p["reference"] for p in json.load(open(sys.argv[1])) if p["reference"]})))' "$work/pictures.json")
-folder=$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["ref_dir"])' "$list") || exit 1
 
 source "$here/again_on_pc.sh"
 there="$worker_drive/mvs-picture-models/$(basename "$list" .json)-$model"
