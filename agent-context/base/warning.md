@@ -330,8 +330,9 @@ when it is relevant to your work. The constitution's opening says what this file
   that moves, only after the voice is made: a film clip or a screen recording that now runs past its `clip_end` (an Arabic
   Aral Sea Short: a 4.2 s clip shown for 11 s, and a recording reaching second 6.87 of 6.6), and a closing `place_dive`
   whose last picture is enlarged past 2 times because its line lasts 12 s (an Arabic Armero Short: 123 characters; about 80
-  or fewer keep the scene near 9 s). Before the build, set each clip's `speed` or `clip_end` from the new scene length (the
-  planning pace is 2.2 words a second), and keep a dive's closing line short. The same remakes cost more faults found only
+  or fewer keep the scene near 9 s). `scripts/start_language_version.py` slows a `footage_mix` clip that is too short for
+  its new words, and prints it. Before the build, set the `speed` or `clip_end` of a `screen_recording`, and of a clip shown twice or
+  cut, by hand from the new scene length, and keep a dive's closing line short. The same remakes cost more faults found only
   at the drawing or after the voice: a long video's full Arabic translation (112 lines, 10,817 letters) would have lasted
   about 19 minutes against the style's 15, since Arabic speaks about 10.2 letters (vowel marks left out) a second at speed
   1.1, so count the letters of the lines before the voice and shorten them first; a sentence left out takes its events with

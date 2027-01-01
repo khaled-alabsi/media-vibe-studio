@@ -1,0 +1,8 @@
+{
+  "short": "several first sentences, and the one a fresh listener wants to hear more of",
+  "does": "Writes one first sentence for each way into the discovery, has a fresh subagent hear them alone, and takes the one it understood rightly and wants most.",
+  "runner": "worker",
+  "reads": ["simple-explanation", "part-scores", "video-split"],
+  "writes": ["opening"],
+  "parts": ["Choose the opening"]
+}

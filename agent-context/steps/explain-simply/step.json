@@ -1,0 +1,8 @@
+{
+  "short": "the same explanation for the average person, told back by a fresh reader",
+  "does": "Explains the discovery for the average person in at most 200 words and in one sentence, with one comparison and its level of difficulty, and has a fresh subagent tell it back until nothing comes back wrong.",
+  "runner": "worker",
+  "reads": ["explanation"],
+  "writes": ["simple-explanation"],
+  "parts": ["Explain simply"]
+}

@@ -1,0 +1,8 @@
+{
+  "short": "a fresh viewer sees the finished video once and tells the discovery to a friend",
+  "does": "Shows a fresh subagent the finished video's stills with their words once, has it tell the discovery in its own words, and compares that with the simple explanation.",
+  "runner": "worker",
+  "reads": ["simple-explanation", "own-look"],
+  "writes": ["fresh-viewer"],
+  "parts": ["Fresh viewer"]
+}

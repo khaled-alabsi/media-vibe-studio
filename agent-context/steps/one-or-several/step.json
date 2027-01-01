@@ -1,0 +1,8 @@
+{
+  "short": "one video or several, decided by what people would want to hear",
+  "does": "Decides whether the discovery fits one Short once its dull parts are short, or is nicer as several, and writes which parts each video tells.",
+  "runner": "worker",
+  "reads": ["part-scores", "time-shares", "simple-explanation"],
+  "writes": ["video-split"],
+  "parts": ["One video or several"]
+}

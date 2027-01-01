@@ -1,0 +1,8 @@
+{
+  "short": "a fresh subagent checks every spoken line against the full explanation",
+  "does": "Has a fresh subagent write for each spoken line the sentence of the explanation it rests on, and mark every line that says more or says it surer, until none is left.",
+  "runner": "worker",
+  "reads": ["script", "explanation", "research-note"],
+  "writes": ["script-facts"],
+  "parts": ["Script facts"]
+}

@@ -1,0 +1,9 @@
+{
+  "short": "what was found, how, and how sure it is, each fact with its source",
+  "does": "Researches the finding itself from the paper or good histories of it: what was done, what was found, how sure it is and which other explanations experts give, each fact with its source and date.",
+  "runner": "tools",
+  "tools": ["web-search", "write-file"],
+  "reads": ["request", "chosen-discovery"],
+  "writes": ["research-note"],
+  "parts": ["Discovery facts"]
+}

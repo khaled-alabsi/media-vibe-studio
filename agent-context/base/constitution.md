@@ -78,7 +78,10 @@ What the narration says and what facts appear.
    shows what did not happen. ❌ "If he had said no, the film would have failed." ✅ "If he had kept saying no, he
    would never have played that part." Only a video of the concept `what-if` imagines a situation that never happened,
    at length and in drawings, as its concept says: between invented characters of its own, said to be imagined from its
-   first words. It too never says or shows what a real person would have done or suffered.
+   first words. It too never says or shows what a real person would have done or suffered. A video of the style
+   `discovery-known` has one more: in one or two scenes it shows the world without its discovery, each step argued from a
+   sourced fact, said to be imagined and with "Imagined" on the screen. The owner, of known discoveries: "some simulation
+   like what if or what if not".
 
 2. **A title names the thing as it is, and nothing is a teaser.** The owner's rule: you cannot make a teaser, so you
    never try. A teaser is a part or a line made to catch the viewer before anything is said (a question only there to

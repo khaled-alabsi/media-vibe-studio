@@ -1,0 +1,10 @@
+{
+  "short": "the ideas put in order, scene by scene, each understood from the one before",
+  "does": "Writes the outline of the video from the opening, the parts and their seconds, in the order of the style, with one new idea a scene, and has a fresh subagent name every idea that comes before what it needs.",
+  "runner": "worker",
+  "node": "enumerate",
+  "workers": ["enumerate"],
+  "reads": ["request", "explanation", "simple-explanation", "time-shares", "video-split", "opening", "usable-media", "gap-list"],
+  "writes": ["outline"],
+  "parts": ["Idea order"]
+}

@@ -1,0 +1,11 @@
+{
+  "steps": [
+    {"add": "argue-what-if", "after": "explain-simply"}
+  ],
+  "reads": {
+    "score-parts": ["what-if"],
+    "order-ideas": ["what-if"],
+    "script": ["what-if"],
+    "script-facts": ["what-if"]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "short": "every line set to what an average person knows",
+  "does": "Goes through the script line by line, explains or replaces what only people of the field know, and takes out what explains things everybody knows.",
+  "runner": "worker",
+  "reads": ["script", "simple-explanation"],
+  "writes": ["level-changes"],
+  "parts": ["Set the level"]
+}
