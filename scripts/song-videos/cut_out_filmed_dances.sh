@@ -2,6 +2,7 @@
 # Waits for each named dance of a film, then draws its frames in between and cuts the dancer out on the PC's RTX 3060, whose drawings stand still meanwhile.
 # Usage, in the background, beside film_listed_scenes.py: bash cut_out_filmed_dances.sh <film> <dance> ...
 # It waits by temp/filming/filmed-scenes.txt, so the filming program may end and start again. Prints READY <dance> for each, and DANCES CUT OUT at the end.
+# A near dance, whose clip is square, gets four times as many frames, every other one twice as many: from near one sees two faces when a turned head is played slowly.
 set -u
 film=${1:?the film, such as rain-remembers-me}
 shift
@@ -11,6 +12,9 @@ root=$(cd "$here/../.." && pwd)
 filmed="$root/temp/filming/filmed-scenes.txt"
 list="$root/internal/works/song-visualizer/sport-style/$film.json"
 folder=$(/usr/bin/python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["ref_dir"])' "$list") || { echo "STOPPED: $list was not read"; exit 1; }
+find_times() {
+  /usr/bin/python3 -c 'import json, sys; sizes = [scene.get("size", "") for scene in json.load(open(sys.argv[1]))["scenes"] if scene["id"] == sys.argv[2]]; wide, _, high = (sizes or [""])[0].partition("x"); print(4 if wide and wide == high else 2)' "$list" "$1"
+}
 echo "waits for $1; filmed so far: $(grep -c "^$film " "$filmed") scenes of $film"
 for dance in "$@"; do
   silent=0
@@ -20,8 +24,9 @@ for dance in "$@"; do
     [ "$silent" -lt 600 ] || { echo "STOPPED: nothing films any more, $dance is not filmed"; exit 1; }
     sleep 15
   done
+  times=$(find_times "$dance") || { echo "STOPPED: the size of $dance was not read"; exit 1; }
   bash "$here/pause_drawing.sh" card-3060 < /dev/null
-  bash "$here/add_between_frames.sh" "$folder" "$dance" 1 < /dev/null | tail -1
+  bash "$here/add_between_frames.sh" "$folder" "$dance" 1 "$times" < /dev/null | tail -1
   bash "$here/cut_out_dancer.sh" "$folder" "$dance" "RTX 3060" < /dev/null | tail -2
   for try in 1 2 3 4 5 6; do
     bash "$here/pause_drawing.sh" card-3060 resume < /dev/null && break
