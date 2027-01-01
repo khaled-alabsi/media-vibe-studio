@@ -119,6 +119,21 @@ def test_a_plant_that_leans_out_of_its_clip_is_named_with_the_second_defect():
     harness.check("a hair's width at the edge is not seen", pack_moving_scenes.describe_cut_sides(mask_list=[speck], fps=2) == [])
 
 
+def test_a_thin_cord_at_a_dancers_back_is_left_out_and_her_fingers_stay_defect():
+    # Defect: the long solo of a winter dance had a thin black cord hanging at her back, copied from the filmed dancer, and the cut-out kept it.
+    # Fix: with `no_cord` a long thin thing without colour leaves the mask; fingers and strands of hair are thin too, but coloured.
+    frame = np.full((400, 300, 3), 128, dtype=np.uint8)
+    mask = np.zeros((400, 300), dtype=np.uint8)
+    frame[100:350, 100:200], mask[100:350, 100:200] = (90, 10, 30), 255         # the red dress
+    frame[150:230, 220:222], mask[150:230, 220:222] = (20, 18, 20), 255         # the cord, hanging free
+    frame[150:152, 200:222], mask[150:152, 200:222] = (20, 18, 20), 255         # and where it leaves her back
+    frame[120:124, 60:100], mask[120:124, 60:100] = (220, 160, 140), 255        # a finger
+    cleaned = pack_moving_scenes.drop_cord(frame=frame, mask=mask)
+    harness.check("the cord is gone", cleaned[160:230, 215:230].max() == 0, str(cleaned[160:230, 215:230].max()))
+    harness.check("the finger stays", cleaned[121:123, 65:95].min() == 255)
+    harness.check("the dress stays whole", cleaned[100:350, 100:200].min() == 255)
+
+
 def test_a_kept_part_of_a_clip_takes_the_masks_of_its_own_frames():
     with tempfile.TemporaryDirectory() as folder_name:
         folder = Path(folder_name)
