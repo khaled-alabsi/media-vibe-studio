@@ -149,7 +149,10 @@ def time_subtitles(subtitle_file: Path,
                    sentence_list: list[dict],
                    start_list: list[float],
                    spoken_seconds_list: list[float]) -> None:
-    """Show each subtitle as long as the new voice speaks its words: a sentence's subtitles share its time by their letters."""
+    """Show each subtitle as long as the new voice speaks its words: a sentence's subtitles share its time by their letters.
+
+    The last one stays until the first language's subtitle ends, since the picture behind those words was painted and looks best covered.
+    """
 
     line_list = subtitle_file.read_text(encoding="utf-8").splitlines()
     last_end = max(sentence_list[-1]["next_start"], start_list[-1] + spoken_seconds_list[-1])
@@ -160,6 +163,8 @@ def time_subtitles(subtitle_file: Path,
         start = first_second
         for subtitle in sentence["subtitles"]:
             end = start + (last_second - first_second) * subtitle["letters"] / letter_count
+            if subtitle is sentence["subtitles"][-1]:
+                end = max(end, min(sentence["end"], next_start))
             field_list = line_list[subtitle["line"]].split(",", 3)
             field_list[1:3] = [write_ass_time(start), write_ass_time(end)]
             line_list[subtitle["line"]] = ",".join(field_list)

@@ -76,6 +76,25 @@ def test_sentences_that_cannot_fit_are_named():
     harness.check("they still do not run into each other", overlap_count == 0, f"{overlap_count} do")
 
 
+def test_the_painted_place_of_the_first_words_stood_bare_after_a_short_sentence_defect():
+    # Defect: a Turkish sentence was spoken 1.8 seconds faster than the English one, its subtitle left with the voice, and the smeared foot of a post
+    # that had been painted behind the English words was seen.
+    # Fix: a sentence's last subtitle stays until the first language's one ends, and never into the next sentence.
+    script = _load_script()
+    subtitle_line = "Dialogue: 0,0:00:05.00,0:00:06.00,Speech,,0,0,0,,Text"
+    sentence_list = [{"start": 1.0, "end": 6.0, "next_start": 6.2, "subtitles": [{"line": 0, "letters": 4}, {"line": 1, "letters": 4}]},
+                     {"start": 6.2, "end": 9.0, "next_start": 12.0, "subtitles": [{"line": 2, "letters": 4}]}]
+    with tempfile.TemporaryDirectory() as folder:
+        subtitle_file = Path(folder) / "turkish.ass"
+        subtitle_file.write_text("\n".join([subtitle_line] * 3) + "\n", encoding="utf-8")
+        script.time_subtitles(subtitle_file=subtitle_file, sentence_list=sentence_list, start_list=[1.0, 5.8], spoken_seconds_list=[1.75, 1.0])
+        written_list = [line.split(",")[1:3] for line in subtitle_file.read_text(encoding="utf-8").splitlines()]
+
+    harness.check("the first subtitle still changes with the voice", written_list[0] == ["0:00:01.00", "0:00:02.00"], str(written_list[0]))
+    harness.check("the last one stays until the next sentence begins", written_list[1] == ["0:00:02.00", "0:00:05.80"], str(written_list[1]))
+    harness.check("with nothing after it, it stays as long as the first language's", written_list[2] == ["0:00:05.80", "0:00:09.00"], str(written_list[2]))
+
+
 def test_subtitles_follow_a_sentence_that_begins_earlier():
     script = _load_script()
     subtitle_line = "Dialogue: 0,0:00:05.00,0:00:06.00,Speech,,0,0,0,,Text"
