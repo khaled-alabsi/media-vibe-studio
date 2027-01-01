@@ -11,7 +11,7 @@ from support import harness
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "song-videos" / "dancer_places.mjs"
 BUILD_ROW = """
-const {findFlatParts, findPushedParts, findHiddenPlants} = await import(FILE);
+const {findFlatParts, findPushedParts, findHiddenPlants, findRepeatedDances} = await import(FILE);
 const lamp = {clip: "lamp", x: 0, z: -11, high: 13};
 const watchFrom = (findEye, more = {}) => findHiddenPlants(Array.from({length: 81}, (_, number) => {
   const t = number / 10, [x, z] = findEye(t);
@@ -19,6 +19,10 @@ const watchFrom = (findEye, more = {}) => findHiddenPlants(Array.from({length: 8
 }));
 const stand = (x, more = {}) => ({clip: "spin", x, z: 0, tall: 7, whole: 1, feet: [0, -0.6, 0.9], size: 0.5, ...more});
 const buildRow = (show, seconds = 4) => Array.from({length: seconds * 10 + 1}, (_, number) => ({t: number / 10, dancers: show(number / 10)}));
+const watchDance = (findSecond, findMore = () => ({})) => findRepeatedDances(Array.from({length: 121}, (_, number) => {
+  const t = number / 10;
+  return {t, eye: {x: 0, z: 20}, isCovered: false, dancers: [stand(0, {second: findSecond(t)})], ...findMore(t)};
+}));
 """
 
 
@@ -104,6 +108,27 @@ def test_a_plant_beside_her_or_passed_quickly_or_not_seen_is_right() -> None:
         "a plant behind a filmed close view": "watchFrom(() => [0, 20], {isCovered: true})",
         "a dancer outside the picture": "watchFrom(() => [0, 20], {dancers: [stand(0, {feet: [1.4, 0, 0.9]})]})",
         "a plant in front of her": "watchFrom(() => [0, 20], {plants: [{...lamp, z: 6}]})",
+    }.items():
+        part_list = _run_in_node(call=call)
+        harness.check(f"{name} is not named", part_list == [], str(part_list))
+
+
+def test_a_dance_that_starts_again_in_the_same_scene_is_named_defect() -> None:
+    # Defect: a dance of ten seconds ended in a scene of fourteen and began again there, and a viewer saw the repetition at once.
+    # Fix: the check names the second at which a dance starts again before the picture changes, whether it jumps to its beginning or runs backwards.
+    for name, second in {"jumps to its beginning": "t % 8 * 0.5", "turns round and runs backwards": "8 - Math.abs(8 - t)"}.items():
+        part_list = _run_in_node(call=f"watchDance((t) => {second})")
+        is_named = len(part_list) == 1 and 8.0 <= part_list[0]["at"] <= 8.3
+        harness.check(f"a dance that {name} is named with its second", is_named, str(part_list))
+
+
+def test_a_dance_that_plays_once_in_its_scene_is_right() -> None:
+    for name, call in {
+        "once to its end": "watchDance((t) => t * 0.4)",
+        "a dance that holds still at its end": "watchDance((t) => Math.min(4, t * 0.4))",
+        "again after a change of the camera": "watchDance((t) => t % 6.5 * 0.5, (t) => ({eye: {x: t < 6.45 ? 0 : 9, z: 20}}))",
+        "again after a filmed close view": "watchDance((t) => t % 6.2 * 0.5, (t) => ({isCovered: t > 5 && t < 7}))",
+        "a loop on the beat of a techno dance, which gives no second": "watchDance(() => undefined)",
     }.items():
         part_list = _run_in_node(call=call)
         harness.check(f"{name} is not named", part_list == [], str(part_list))

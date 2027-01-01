@@ -59,6 +59,41 @@ export function findFlatParts(pictureList) {
   return partList.filter(({from, to}) => to - from >= SHORTEST_FLAT);
 }
 
+const SEEN_TURN = 0.15;      // seconds of a clip: less of the way back nobody sees
+
+// `pictureList`: as above, each dancer with `second`, the second of its clip that is seen, when its dance may play only once in a scene. A scene ends where the camera
+// jumps to another place or a filmed close view covers the picture. Gives [{at, from, dancers}]: the dances that end and start again in the same scene, `at` the
+// moment one starts again or turns round and runs backwards, `from` the moment its scene began. Only once to its end is right
+export function findRepeatedDances(pictureList) {
+  const faultList = [];
+  let openMap = new Map();
+  for (const [number, {t, eye, isCovered, dancers}] of pictureList.entries()) {
+    const before = pictureList[number - 1], isNewScene = !before || isCovered || Math.hypot(eye.x - before.eye.x, eye.z - before.eye.z) > CUT;
+    const leftList = isNewScene ? [] : [...openMap.keys()], stillOpenMap = new Map();
+    for (const now of isCovered ? [] : dancers) {
+      if (now.second === undefined || now.whole < 0.25) continue;
+      const last = leftList.filter(({clip}) => clip === now.clip).sort((one, two) => measureWay(one, now) - measureWay(two, now))[0];
+      if (!last) { stillOpenMap.set(now, {from: t, furthest: now.second, isNamed: false}); continue; }
+      leftList.splice(leftList.indexOf(last), 1);
+      const run = openMap.get(last);
+      run.furthest = Math.max(run.furthest, now.second);
+      if (run.furthest - now.second > SEEN_TURN && !run.isNamed) { run.isNamed = true; faultList.push({at: t, from: run.from, dancers: 1}); }
+      stillOpenMap.set(now, run);
+    }
+    openMap = stillOpenMap;
+  }
+
+  // several dancers who start again in the same scene are one fault
+  const joinedList = [];
+  for (const fault of faultList) {
+    const last = joinedList.at(-1);
+    if (last && Math.abs(last.from - fault.from) < 1) last.dancers += 1;
+    else joinedList.push(fault);
+  }
+
+  return joinedList;
+}
+
 const BODY = 0.10;           // of her height: half as wide as she looks from the front, without her arms
 const PLANT = 0.06;          // of the height of a plant's frame: half as wide as the middle of a plant
 const LONGEST_BEHIND = 3;    // seconds: the camera may pass a plant behind her, but none stays there

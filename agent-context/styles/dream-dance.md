@@ -34,7 +34,8 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
    seen before: dry velvet, felt, fine hair, lichen cups, spirals of young fern, beads on thin stalks, patterns of dots and rays. They glow in full
    colours (magenta, coral, orange, yellow, turquoise) before cold, blurred mist, with only a thin layer sharp.
    **They stand close round the dancer in every dance:** large blossoms before her at the lower edge, plants as high as she is at both sides, more of
-   them behind her. She dances in the middle of a garden, and its flowers open one after the other on the slow beat.
+   them behind her. She dances in the middle of a garden, and its flowers open one after the other on the slow beat. These flowers look real: one
+   sees every hair, fibre and bead, as on a photo.
 9. **One or two plants that are alive.** They turn their head to her or to the viewer, and one of them may have large, calm eyes. They are friendly and
    quiet, and always a plant first: stalk, petals and moss.
 
@@ -43,6 +44,8 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
 | Never | Because |
 | --- | --- |
 | A techno move, a jump on each kick, a loop of two beats | it breaks the dream |
+| A dance that starts again or runs backwards in the same scene | the viewer sees a broken loop |
+| A flower bent out of shapes by the graphics card, close to the dancer | beside a filmed person it looks made by a computer |
 | A cut on every beat | a slow song needs a picture one can stay in |
 | A close view of a thing the drawn world does not have | the viewer then sees two videos |
 | More than five close views in a minute | the filmed clips then carry the video instead of the world |
@@ -93,6 +96,10 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 4. Leave only the mirroring ground free on which she moves her arms and feet, about four steps to each side, and let the flowers grow right at its edge.
    At least seven of them are seen in every picture that shows her whole, wide and tall, and at least two are as high as she is. None stands between
    the camera and her body. In the breath and before the world has grown there may be fewer.
+   Make these flowers from pictures that look like photos, and never from shapes bent by the graphics card. Write seven plants of this world into the
+   list's `jobs` with `"look": "bed"`, five tall and two low, each whole and alone before a plain grey wall. Draw them, look at each at full size, then
+   cut them out and pack them with `bash scripts/song-videos/cut_out_bed_plants.sh <song>`, and set them round her with `kit/flower-bed.js`. Film two or
+   three of them while they open, as living plants ("Filmed close views", step 5).
 5. Let the camera flow. It takes at least 8 seconds for one way, and never turns round on it.
 6. Give the flowers and trees ways of the camera of their own: along a bough, into a cup that opens, over a field of one kind. She is not in them,
    or far behind.
@@ -121,7 +128,7 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    Give a dance without a guide a last picture beside its first one when she is seen whole and lifts an arm or turns (`picture_end` in the list's
    scene, size `832x1024`). Draw both from the same picture of her, small in a wide empty studio with open arms, and let the last one show her at the
    top of the move. Look at both sleeves in it at full size. With only a first picture the model makes up the side of the sleeves it has not seen, and
-   paints it black or grows a second sleeve. End the words at the last picture, and play the clip once forward and once back.
+   paints it black or grows a second sleeve. End the words at the last picture.
 3. Film them, and check them, as `agent-context/styles/dancing-music.md`, "Dances", says. A dance with no guide is filmed by
    itself with more wall beside her and over her head. Choose a guide in which hands and skirt stay well inside the clip: where its edge cuts them,
    one sees a straight edge in the world.
@@ -168,11 +175,13 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 ## Loops
 
 1. Cut her out of every clip, so that the world shows through between arm and body.
-2. Play each clip once, or once forward and once back, at 0.5 to 0.8 of its own speed. The cloth floats, and one clip fills a longer part of
-   the song. Draw frames in between for it (`scripts/song-videos/add_between_frames.sh`), and draw them a second time for a move under 0.6 of its
+2. Play each dance once in its scene, forwards, at 0.35 to 0.8 of its own speed, so that it ends together with the scene (`scene: [from, to]` of
+   `showDancer` in `kit/dream-stage.js`). Never let it start again or run backwards while the picture stays: the viewer sees a broken loop. Where a
+   scene is longer than its dance can fill, change the picture when the dance ends: to a close view, to the world alone, or to another dance. The
+   same dance may come again in another scene. The cloth floats, and one clip fills a longer part of the song. Draw frames in between for it (`scripts/song-videos/add_between_frames.sh`), and draw them a second time for a move under 0.6 of its
    speed: a fast hand shows double there.
 3. Lay the strongest point of each move on a slow beat. A move lasts 8 to 20 slow beats, and comes in at most three parts of the song.
-4. Begin and end a move played forward and back at frames that show her face.
+4. Begin and end a move at frames that show her face.
 5. Place her on the mirroring ground, with her picture in it, and let the light of the world lie on the edge of her body.
 6. Show a dance filmed down to the hips only in a shot whose lower edge cuts her above the clip's own end (`findNearView` and `NEAR_BODY` in
    `kit/dream-stage.js`), never in a wide view, from above, or with a mirror image: half a body would stand in the world. Take the seconds in which her face is free
@@ -187,9 +196,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    them round the middle.
 8. Test it: `node scripts/song-videos/check_dancer_places.mjs ~/projects/mvs-sp <effect> <song>` draws the whole song small, wide and tall, and names
    each part in which a dancer is pushed over the ground with her feet in the picture, each part in which the camera looks down on her so steeply that
-   she looks pressed flat, each living plant that stands behind her head, and each clip the scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
+   she looks pressed flat, each dance that starts again or runs backwards in the same scene, each living plant that stands behind her head, and each clip the scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
 
-**Go on when** the check says `RIGHT`, nobody sees where a move begins again, and her feet stand on the ground in every view.
+**Go on when** the check says `RIGHT`, every dance ends with its scene, and her feet stand on the ground in every view.
 
 ## Sound and light
 
@@ -215,7 +224,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 ## Song draft
 
 - Look at every close view with the second before and after it: the colours fit, and the same thing is at the same place.
-- Look at 10 frames a second of each end of a move.
+- Watch each scene with a dancer from its first to its last second. Send the draft back when her dance starts again in it, when she makes the same
+  moves backwards, or when she stands still because the dance is over.
 - Run `check_dancer_places.mjs` ("Loops", step 8) on the scene as it was drawn. Send the draft back for each part it names, and for each place where
   she slides, floats or is carried without a step, also one the check did not name.
 - Time the long solo: one dance of 12 seconds or more, with no cut and no second dancer.
@@ -223,7 +233,7 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 - Look at each plant enlarged: one sees fibres, hair or scales on it, its colours glow, and the mist behind it is cold and blurred. Send the draft
   back for a smooth, plain or grey one, when the largest flower of a part is the blurred one, and when no plant is alive or its eyes change.
 - Count the large glowing flowers in one still of every dance that shows her whole, wide and tall. Send the draft back when there are fewer than seven,
-  when they stand only small at the edge or far behind her, or when one covers her.
+  when they stand only small at the edge or far behind her, when one covers her, or when one of them does not look like a photo of a plant.
 - Add up the seconds in which the dancer is the main thing. When they are more than half of the video, give parts to the world.
 - Write the kinds of flowers and trees down, with the second at which each fills the screen. Send the draft back when there are fewer than three
   flowers or no tree, when two of them are the same shape, or when one of them looks flat, drawn or copied beside itself.

@@ -587,6 +587,9 @@ when it is relevant to your work. The constitution's opening says what this file
   with a camera that hardly left the middle; a gate to fly through, added against that sameness, became the next pattern, and the user called both boring.
   Write such a remark with the moment it holds for (calm between the moves), never as a limit for the whole video, and look through a whole
   finished video for the one trick that each change uses.
+- A filmed dance that is shorter than its scene was played forwards and then backwards, since the style itself called that a clean loop and the ends of
+  a move showed no jump. The user saw the same dance run back at once and called it broken, after he had asked twice before for no clip that starts
+  again in its own scene. Fit the scene to the dance, or change the picture when the dance ends, before you look for a way to hide the repetition.
 - Light that a program lays over a photo in straight parts moves with the music, so its maker checks the movement and passes it, while a
   viewer sees lamps cut in half and light where no lamp shines. Look at one still frame at full size and follow each patch of light to the
   thing it comes from.
