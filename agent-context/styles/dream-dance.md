@@ -135,7 +135,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    top of the move. Look at both sleeves in it at full size. With only a first picture the model makes up the side of the sleeves it has not seen, and
    paints it black or grows a second sleeve. End the words at the last picture.
 3. Film them, and check them, as `agent-context/styles/dancing-music.md`, "Dances", says. A dance with no guide is filmed by
-   itself with more wall beside her and over her head. Choose a guide in which hands and skirt stay well inside the clip: where its edge cuts them,
+   itself with more wall beside her and over her head. The picture model draws her too large for that in a near picture: give each one its room
+   with `.venv/bin/python scripts/song-videos/add_wall_round_dancer.py <picture> <new picture>`, film from the new one, and write into the words
+   that both hands stay lower than her chin and close to her body. Choose a guide in which hands and skirt stay well inside the clip: where its edge cuts them,
    one sees a straight edge in the world.
 4. Look at both sleeves in every frame of a turn: the video model can lose the far one. Leave out frames in which one looks under the dress, with
    `keep` in the list, before the clip is packed.
