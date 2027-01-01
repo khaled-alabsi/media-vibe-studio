@@ -16,7 +16,8 @@ Small plants with calm eyes, which look like close-up photos of felt, moss and l
 2. **Write its material, its colours and its pattern.** Dry felt, velvet, moss, lichen or fur in two or three full colours, with dots,
    rays or rings.
 3. **Draw it twice.** Once from near, wide, before cold blurred mist with the lights of the world far behind. Once whole and alone, tall, on its
-   cushion of moss before a plain grey wall.
+   cushion of moss before a plain grey wall. Draw the tall one second, with the finished near picture as its reference (`"ref": "beads.png"`), and
+   write "with exactly the same eyes as in <Picture 1>, no white in the eyes". Drawn from words alone, the same plant gets white toy eyes.
 4. **Film one slow deed in each.** The near one does what the line says. The tall one tilts its head a hand's width to
    the left and to the right and blinks, while its face stays towards us and its foot stays in its place.
 5. **Show the near one as a close view** at its line of the song.
@@ -69,7 +70,8 @@ return mix(from, to, smooth(REST, 1 - REST, share));
 ## What to look out for
 
 - **A plant looks flat from above:** show none while the camera looks down.
-- **The head of a tall plant comes out ragged and small:** draw it again with the good near picture as the reference.
+- **The head of a tall plant comes out ragged and small, or its eyes look like a toy's:** it was drawn without its near picture ("How it is made",
+  step 3). Draw it again with it.
 - **The plant turns right round and comes back with other eyes:** write that its face stays towards us all the time, and film it again.
 - **It stands right behind the dancer's head, like feelers:** the camera looks past her at it from the side. Give it another place for that one
   shot, `moved: [{from: 33.1, to: 45.2, aside: [12.0, 0]}]`. Both seconds lie on a change of picture, so nobody sees it jump. Look at every shot
