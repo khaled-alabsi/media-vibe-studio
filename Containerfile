@@ -4,7 +4,9 @@
 
 FROM docker.io/library/node:24.11.0-bookworm-slim AS node
 
-FROM docker.io/library/python:3.12.12-slim-bookworm
+# The programs and packages alone, for `scripts/build_in_container.sh`, which mounts the program's files instead of copying them:
+#   docker build -t mvs-tools --target tools -f Containerfile .
+FROM docker.io/library/python:3.12.12-slim-bookworm AS tools
 
 # ffmpeg cuts and joins the video; graphviz lays out the diagrams; procps gives `ps`, which a run reset reads;
 # Cairo, Pango and pkg-config build pycairo and ManimPango. tests/cases/test_container_image_programs.py checks the list.
@@ -27,6 +29,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY package.json package-lock.json* ./
 RUN npm ci || npm install
 RUN npx playwright install --with-deps chromium
+
+FROM tools
 
 COPY . .
 RUN pip install --no-cache-dir --no-deps -e . \
