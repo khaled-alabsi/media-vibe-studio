@@ -115,6 +115,17 @@ def test_a_word_near_a_side_is_written_inside_the_part_a_phone_shows_defect():
     harness.check("a word with room stands where it was put", abs(_pick(state, "free")[0]["x"] - 540) < 1, str(_pick(state, "free")))
 
 
+def test_a_word_counts_as_shown_only_once_the_chalk_writes_it_defect():
+    # Defect: a word still to be written counted as on the screen, so a label beside it was refused as lying over it before it came.
+    # Fix: the word is hidden until the chalk begins it; the list read here is the one the layout check reads.
+    read_script = "return D2V.listShownTexts().map(({text}) => text);"
+    shown_list = [_event(1, "draw", "dot"), _event(2, "draw", "word", seconds=1)]
+    case_list = [page_probe.make_case(TOOL, DATA, shown_list, read_script, time=time, resolution=page_probe.TALL) for time in (1.0, page_probe.LATE)]
+    before, after = page_probe.probe(case_list)
+    harness.check("before its word nobody can read it", before == [], str(before))
+    harness.check("once it is written it is on the screen", after == ["Gone"], str(after))
+
+
 def test_a_target_that_is_not_on_the_board_is_refused_by_name():
     case = page_probe.make_case(TOOL, DATA, [_event(1, "erase", "boxes", numbers=[9])], READ_STATE, resolution=page_probe.TALL)
     [result] = page_probe.probe_results([case])

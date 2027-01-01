@@ -119,7 +119,7 @@ export async function buildPieces({stage, data, boardPart, width, height, kit}) 
     const box = written.getBBox();
     place.x = holdInside(place.x, box.width / 2, boardPart);
     const curtain = make("rect", {x: box.x, y: box.y - box.height * 0.2, width: box.width, height: box.height * 1.4}, make("clipPath", {id: clipId}, clipStore));
-    pieceList.push({id, number: 1, outer, group, place, start: {...place}, scale: 1, offset: 0, half: {x: box.width / 2, y: box.height / 2}, strokeList: [], word: {box, curtain, isFromRight}});
+    pieceList.push({id, number: 1, outer, group, place, start: {...place}, scale: 1, offset: 0, half: {x: box.width / 2, y: box.height / 2}, strokeList: [], word: {box, curtain, isFromRight, written}});
     kit.registerText(`words.${index}.text`, written);
     kit.markField?.(outer, `words.${index}`, `words.${index}.text`);
   });
@@ -195,7 +195,8 @@ function setPlace(piece) {
 function setDrawn(piece, share) {
   piece.drawn = share;
   if (piece.word) {
-    const {box, curtain, isFromRight} = piece.word, open = box.width * share;
+    const {box, curtain, isFromRight, written} = piece.word, open = box.width * share;
+    written.setAttribute("visibility", share > 0 ? "visible" : "hidden");          // the layout check reads what is on the screen
     curtain.setAttribute("width", open);
     curtain.setAttribute("x", isFromRight ? box.x + box.width - open : box.x);
     return;
