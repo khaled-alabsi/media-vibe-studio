@@ -1,0 +1,8 @@
+{
+  "short": "a fresh subagent hears the script and says what it still wants to know",
+  "does": "Has a fresh subagent that knows nothing of the topic hear the title and the bare spoken words and write down what it still wants to know. The maker weighs each question: the answer goes into the script when it makes the story better or most viewers would miss it, and the reason stands beside each one left out.",
+  "runner": "worker",
+  "reads": ["script", "viewer-questions", "explanation"],
+  "writes": ["curious-listener"],
+  "parts": ["Curious listener"]
+}

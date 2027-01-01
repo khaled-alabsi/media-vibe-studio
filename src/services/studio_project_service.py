@@ -152,6 +152,7 @@ START_INTRO_SETTING = "start_intro"                           # a playbook's des
 START_INTRO_SOURCE = "resource:series-intro"                  # the intro's film among the project's files (scripts/series-intros)
 SCRIPT_VALIDATED_SETTING = "script_validated"                # a playbook's design setting: the script says its thread, each scene's turn and each line's link
 FINDING_TOLD_SETTING = "finding_told"                         # a playbook's design setting: the words say when the events happened and open on the thing found
+FINDING_TOLD_REASON = "findingToldWhy"                        # a project's own field: why this story is better without one of the two
 NAMED_PEOPLE_SETTING ="named_people_shown"                   # a style's design setting: each person the words name is on screen while they are named
 WON_AWARDS_SETTING = "won_awards_shown"                       # a playbook's design setting: an award the words say somebody won is shown in that scene
 LONGEST_VIDEO_SETTING = "longest_video_seconds"             # a style's design setting: the longest its video may last, which the build refuses past
@@ -1595,13 +1596,17 @@ def list_script_validation_refusals(project: dict) -> list[str]:
 
 def list_finding_words_refusals(project: dict) -> list[str]:
     """Give me what is wrong with the words of a video about a finding, when its playbook asks for them (`finding_told` in its
-    workflow's design settings): no year said, a "years later", an opening on the test. English words only, one sentence each."""
+    workflow's design settings): no year said, a "years later", an opening on the test. English words only, one sentence each; none when
+    the maker weighed them and wrote in the project's `findingToldWhy` why this story is better so."""
 
     if str(project.get("language") or "en") != "en" or not _is_design_set(project=project, setting=FINDING_TOLD_SETTING):
         return []
+    if str(project.get(FINDING_TOLD_REASON) or "").strip():
+        return []
     word_list = [str(animation.get("words") or "").strip() for scene in project["scenes"] for animation in scene.get("animations", [])]
+    fault_list = finding_words_service.list_faults([words for words in word_list if words])
 
-    return finding_words_service.list_faults([words for words in word_list if words])
+    return [f"{fault}. When this story is better as it stands, write why into the project's `{FINDING_TOLD_REASON}`" for fault in fault_list]
 
 
 def list_unseen_people_refusals(project: dict) -> list[str]:

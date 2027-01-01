@@ -47,5 +47,10 @@ def test_the_build_asks_it_of_the_discovery_playbook_in_english_alone():
     project = {"playbook": "discovery", "videoStyle": "discovery-interesting", "language": "en", "scenes": scene_list}
     refusal_list = studio_project_service.list_finding_words_refusals(project)
     harness.check("a discovery is refused for its opening and for its missing dates", len(refusal_list) == 2, str(refusal_list))
+    weighed_list = studio_project_service.list_finding_words_refusals({**project, "findingToldWhy": "The failed test is the strangest part."})
+    harness.check("a written reason lets the words stand, since the maker weighed them", weighed_list == [], str(weighed_list))
+    empty_list = studio_project_service.list_finding_words_refusals({**project, "findingToldWhy": "  "})
+    harness.check("an empty reason is none", len(empty_list) == 2, str(empty_list))
+    harness.check("each refusal says how to keep the words", all("findingToldWhy" in refusal for refusal in refusal_list), str(refusal_list))
     for name, changed in (("another playbook", {"playbook": "who-is", "videoStyle": "who-is-actor"}), ("another language", {"language": "ar"}), ("no playbook", {"playbook": ""})):
         harness.check(f"{name} is free", studio_project_service.list_finding_words_refusals({**project, **changed}) == [])

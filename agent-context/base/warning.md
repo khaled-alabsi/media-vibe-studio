@@ -94,7 +94,10 @@ when it is relevant to your work. The constitution's opening says what this file
   a male"): a fresh listener had wanted another sentence more, and it was dropped since it did not say the finding. The owner called the intro
   bad and named the picture he wanted to see first. The same video said no date at all: the notes held each one, every check asked whether the
   words were true, and none asked when.
-
+- A remark that something is missing turns into a rule that everything of its kind has to be there: a video told too little about an animal, and
+  the first rule written for it wanted every question of a viewer answered and stopped the video until none was left. The user: "No black white
+  thinking", which he had said before of a hint that became a rule. Write such a rule as a choice: when the thing helps the story, when it stays
+  out, and who weighs it.
 - A thing a famous story is about (a coat, a guitar, a cabin) has several copies in museums, parks and films, and each free photo is
   named after the true one. A plan that takes "a photo of the coat" for each sentence ends with three different coats, and every
   check of one sentence and its picture passes. Lay all pictures of the thing side by side before the build.

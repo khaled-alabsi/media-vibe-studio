@@ -1,0 +1,8 @@
+{
+  "short": "what a curious reporter would ask about the discovery, before anybody researches it",
+  "does": "Writes every question a curious person asks on first hearing of the discovery, lets a fresh subagent add its own, and marks the ones viewers want most, so that the research looks for their answers.",
+  "runner": "worker",
+  "reads": ["chosen-discovery"],
+  "writes": ["viewer-questions"],
+  "parts": ["Viewer questions"]
+}

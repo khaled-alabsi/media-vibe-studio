@@ -1,7 +1,8 @@
 {
   "steps": [
     {"add": "choose-discovery", "before": "enumerate"},
-    {"add": "discovery-facts", "after": "choose-discovery"},
+    {"add": "viewer-questions", "after": "choose-discovery"},
+    {"add": "discovery-facts", "after": "viewer-questions"},
     {"add": "discovery-people", "after": "discovery-facts"},
     {"add": "discovery-effect", "after": "discovery-people"},
     {"add": "discovery-media", "after": "discovery-effect"},
@@ -13,7 +14,8 @@
     {"add": "choose-opening", "after": "one-or-several"},
     {"replace": "enumerate", "with": "order-ideas"},
     {"add": "validate-script", "after": "script"},
-    {"add": "set-level", "after": "validate-script"},
+    {"add": "curious-listener", "after": "validate-script"},
+    {"add": "set-level", "after": "curious-listener"},
     {"add": "level-gate", "after": "set-level"},
     {"add": "script-facts", "after": "level-gate"},
     {"add": "script-quality-gate", "after": "script-facts"},
@@ -26,6 +28,10 @@
     {"add": "fresh-viewer", "after": "finalize"}
   ],
   "reads": {
+    "discovery-facts": ["viewer-questions"],
+    "discovery-people": ["viewer-questions"],
+    "explain-in-full": ["viewer-questions"],
+    "score-parts": ["viewer-questions"],
     "script": ["simple-explanation", "explanation"],
     "script-facts": ["people-note", "effect-note"],
     "words-rule-check": ["script-validation", "script-entertainment"],

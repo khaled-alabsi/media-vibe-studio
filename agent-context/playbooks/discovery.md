@@ -17,7 +17,7 @@ Styles:
 
 - `discovery-important`: it changes people's lives or will: what changes, for whom, how near it is, and its harm.
 - `discovery-interesting`: it surprises, also with no use: the strange fact and the explanations the viewer can weigh.
-- `discovery-boring`: few people care: under a minute, built round the one thing anybody would repeat.
+- `discovery-boring`: few people care: the one thing anybody would repeat, and the answers to what a curious person asks about it.
 - `discovery-hard`: too mathematical or too deep to explain: the question, the people and what the answer changes, never the method.
 - `discovery-known`: not recent, above all one everybody knows, such as fire: who made it and how, what it did to life, and what if it had
   never been made.
@@ -50,9 +50,26 @@ made nothing of this video and gets only what its part names.
   does not fit the style the video was started in, stop and start it in the right one.
 - Write `chosen-discovery.md`: the discovery in one plain sentence, its date, who made it, its first source, the kind and why.
 
+## Viewer questions
+
+Think like a curious reporter who hears of this discovery for the first time and may ask anything.
+
+- Write into `viewer-questions.md` every question you would ask, at least 12, before you read a second source. Ask of the thing: what is it,
+  what does it look like, how big is it, where is it, how does it live or work, what does it eat or run on, what is odd about it? Ask of the
+  discovery: who made it, when, how exactly, **why only now and not long before**, what did everybody believe until then, what comes next?
+  Leave out a question that makes no sense for this thing, and add those only this thing raises.
+- Fresh check: a subagent gets only the one plain sentence of the discovery and writes its own ten questions. Add those you lack.
+- Mark the ones a viewer wants answered most; what both of you asked is a good sign. Keep one row each: `| <question> | wanted: much, some or
+  little | <answer> | <source> | <the line that tells it, or why it is left out> |`. The research fills the answer and the source, the script
+  the rest.
+- The questions are for choosing, never a list to work off in the video: a dull answer stays out or gets half a sentence, also when everybody
+  asked, and a surprising answer to a question nobody asked goes in.
+
 ## Discovery facts
 
 - Read the research protocol, `agent-context/base/research-protocol.md`, to its last line before the first search.
+- Search the questions of `viewer-questions.md` too, the much wanted ones longest, and write each answer with its source into its row. When
+  nobody has answered one for this very thing, take what is known of its close relatives and say in the answer that it is about them.
 - Read the paper itself when there is one, and at least two good reports by others. For a known discovery, read at least two good
   histories of it.
 - Write what was done, what was found, how the finding was made and how sure it is: proven and checked by others, published, claimed
@@ -83,7 +100,8 @@ made nothing of this video and gets only what its part names.
 ## Explain in full
 
 - Write `explanation.md` from the three notes, in these parts, each with the facts it rests on: the name and what it means; the result;
-  what it is good for; how it works; who made it and how; what it did or does to life; how sure it is; what comes next.
+  what it is good for; how it works or lives; who made it and how; why only then; what it did or does to life; how sure it is; what comes next.
+  The answers of `viewer-questions.md` stand in it.
 - Explain it completely here, the hard parts too. This file is the truth the script is checked against.
 - Fresh check: a subagent reads each sentence beside the sources and lists every one that says more than its source. Mend until the
   list is empty.
@@ -105,6 +123,8 @@ made nothing of this video and gets only what its part names.
 - Give each part two scores from 0 to 10. Interest: 9 or 10 when the viewer tells it to somebody the same day, 7 or 8 when it
   surprises or touches their life, 5 or 6 when it is worth a sentence, under 5 when only the field cares. Ease: 10 when it is
   understood at once, 0 when it needs a course.
+- Make each answer a viewer wants much a part of its own, and score the answer, not the question: wanting to know adds a point or two, and a dull
+  answer stays low.
 - Mark a part `needed` when the story is not understood without it. Mark few.
 - Score what the viewer feels, never how important the part is to science.
 - Fresh check: a subagent scores the same parts without seeing your scores. Where the two differ by 3 or more, write both reasons and
@@ -131,8 +151,8 @@ made nothing of this video and gets only what its part names.
   wait for it, the people, the size or age.
 - Each says the finding as a whole fact in under 15 words. Never open with a definition, a formula, a journal's name, a question or a
   promise (constitution rule 2).
-- Say the strange thing itself, as somebody would see it who stands before it. Never say how it came out: no scientists, no study, no
-  test and no "could not find" in the first sentence. ❌ "Scientists tested twenty ancient humans from one cave, and could not find a
+- Say the strange thing itself, as somebody would see it who stands before it. How it came out (the scientists, the study, the test) is told
+  later, unless that is the strangest part of this story. ❌ "Scientists tested twenty ancient humans from one cave, and could not find a
   male." ✅ "This cave is full of ancient skeletons, and all of them seem to be female." Keep the word that says how sure it is
   ("seems").
 - For a known discovery the sentence names it and says a true fact about it most people have not heard.
@@ -162,12 +182,27 @@ made nothing of this video and gets only what its part names.
   quarrel, a death. Give the month and the year for what happened in the last two years, and the year for the rest. "Years later", "now"
   and "recently" are no dates. ❌ "Years later, scientists tested teeth from this cave." ✅ "In June twenty twenty-six, scientists
   published a test of teeth from this cave." When two such lines follow each other, put the date at the end of one of them.
+- Tell the chosen answers of `viewer-questions.md` inside the story, each where the line before makes one want it. ❌ "It was found in twenty
+  fifteen. It eats worms. It is small." ✅ "It lives under the ground, where it hunts worms, and that is why hardly anybody ever saw one."
 - The last line is one question the viewer can answer with an opinion.
 
 ## Script validation
 
 Follow "Script validation" of the who-is playbook (`agent-context/playbooks/who-is.md`), with "the person" read as the discovery and the
 people who made it. What it says of marriages, children, works and deaths holds only where the script speaks of one.
+
+## Curious listener
+
+A fresh subagent plays this step. Give it the title, the bare spoken words and this part, and nothing else.
+
+- You are a curious person who knows nothing of this topic. Hear the words once, then write what you would still ask the narrator, the one you
+  want answered most first. Ask as you would a friend who tells you this: what does it eat, how does it work, how did they find it, why did
+  nobody find it before?
+- Mark each `missed` when you feel the video should have told it, or `curious` when you would only like to know more. A good video leaves some
+  `curious` ones.
+- The maker weighs each `missed` one: look up the answer, and tell it when it makes the story better or when most viewers would miss it. Leave it
+  out when the answer is dull, when nobody knows it, or when a better part would have to go for it. Write the decision and its reason beside the
+  question. When three or more were `missed`, have another subagent hear the new words.
 
 ## Set the level
 
