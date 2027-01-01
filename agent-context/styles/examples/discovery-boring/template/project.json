@@ -27,52 +27,77 @@
    "credit": ""
   },
   {
-   "file": "template-s02-the-odd-side-1.jpg",
+   "file": "template-s02-the-thing-itself-1.jpg",
    "prompt": "template placeholder",
    "credit": ""
   },
   {
-   "file": "template-s02-the-odd-side-2.jpg",
+   "file": "template-s02-the-thing-itself-2.jpg",
    "prompt": "template placeholder",
    "credit": ""
   },
   {
-   "file": "template-s03-the-mistake-1.jpg",
+   "file": "template-s02-the-thing-itself-3.jpg",
    "prompt": "template placeholder",
    "credit": ""
   },
   {
-   "file": "template-s03-the-mistake-2.jpg",
+   "file": "template-s03-how-it-lives-1.jpg",
    "prompt": "template placeholder",
    "credit": ""
   },
   {
-   "file": "template-s03-the-mistake-3.jpg",
+   "file": "template-s03-how-it-lives-2.jpg",
    "prompt": "template placeholder",
    "credit": ""
   },
   {
-   "file": "template-s03-the-mistake-4.jpg",
+   "file": "template-s03-how-it-lives-3.jpg",
    "prompt": "template placeholder",
    "credit": ""
   },
   {
-   "file": "template-s04-the-one-thing-1.jpg",
+   "file": "template-s04-how-it-was-discovered-1.jpg",
    "prompt": "template placeholder",
    "credit": ""
   },
   {
-   "file": "template-s04-the-one-thing-2.jpg",
+   "file": "template-s04-how-it-was-discovered-2.jpg",
    "prompt": "template placeholder",
    "credit": ""
   },
   {
-   "file": "template-s04-the-one-thing-3.jpg",
+   "file": "template-s04-how-it-was-discovered-3.jpg",
    "prompt": "template placeholder",
    "credit": ""
   },
   {
-   "file": "template-s05-the-question-1.jpg",
+   "file": "template-s04-how-it-was-discovered-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s04-how-it-was-discovered-5.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s06-the-one-thing-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s06-the-one-thing-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s06-the-one-thing-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s07-the-question-1.jpg",
    "prompt": "template placeholder",
    "credit": ""
   }
@@ -147,21 +172,25 @@
    }
   },
   {
-   "id": "s02-the-odd-side",
-   "title": "The odd side",
+   "id": "s02-the-thing-itself",
+   "title": "The thing itself",
    "titleIsDefault": true,
-   "context": "The viewer heard something odd; now the one picture that makes it believable. The main scene.",
-   "turn": "from how it was, to how it is",
+   "context": "The viewer heard something odd; now the picture that makes it believable, and what the thing is like.",
+   "turn": "from how it was once, to how it is and lives",
    "template": "spotlight_photo",
    "data": {
     "photos": [
      {
-      "src": "resource:template-s02-the-odd-side-1.jpg",
+      "src": "resource:template-s02-the-thing-itself-1.jpg",
       "from_animation": 1
      },
      {
-      "src": "resource:template-s02-the-odd-side-2.jpg",
+      "src": "resource:template-s02-the-thing-itself-2.jpg",
       "from_animation": 2
+     },
+     {
+      "src": "resource:template-s02-the-thing-itself-3.jpg",
+      "from_animation": 3
      }
     ],
     "spots": [
@@ -176,11 +205,19 @@
      },
      {
       "id": "today",
+      "x": 0.1,
+      "y": 0.12,
+      "w": 0.65,
+      "h": 0.8,
+      "note": "What one sees"
+     },
+     {
+      "id": "head",
       "x": 0.05,
-      "y": 0.3,
+      "y": 0.45,
       "w": 0.9,
-      "h": 0.3,
-      "note": "What one sees today"
+      "h": 0.42,
+      "note": "Whose part one sees"
      }
     ]
    },
@@ -211,7 +248,7 @@
      ]
     },
     {
-     "words": "How it is today, in one short sentence.",
+     "words": "How it is today, what one calls it, and how large it is.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -222,6 +259,24 @@
        "action": "label",
        "targets": [
         "today"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Where it lives, and what is special about its body.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "head"
        ],
        "at": 0.1,
        "place": "top_left"
@@ -236,10 +291,111 @@
    }
   },
   {
-   "id": "s03-the-mistake",
-   "title": "The mistake",
+   "id": "s03-how-it-lives",
+   "title": "How it lives",
    "titleIsDefault": true,
-   "context": "The viewer knows why it is odd; now how it was overlooked, and how somebody saw it.",
+   "context": "The viewer knows what it is like; now what a curious person asks next, such as what it eats.",
+   "turn": "from an everyday answer, to a surprising one",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "worm",
+      "src": "resource:template-s03-how-it-lives-1.jpg",
+      "caption": "What one sees",
+      "focus": 50
+     },
+     {
+      "id": "young",
+      "src": "resource:template-s03-how-it-lives-2.jpg",
+      "caption": "What one sees",
+      "focus": 30
+     },
+     {
+      "id": "rare",
+      "src": "resource:template-s03-how-it-lives-3.jpg",
+      "focus": 50
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The question a curious person asks, and the answer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "worm"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "worm"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "The surprising part of that answer, which one tells a friend.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "young"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "young"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "Why people rarely see any of it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "rare"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-how-it-was-discovered",
+   "title": "How it was discovered",
+   "titleIsDefault": true,
+   "context": "The viewer knows how it lives; now how it was found, what it was taken for, and who saw the mistake.",
    "turn": "from a mistake, to the one who sees it",
    "template": "footage_mix",
    "data": {
@@ -247,19 +403,19 @@
      {
       "id": "mountains",
       "kind": "photo",
-      "src": "resource:template-s03-the-mistake-1.jpg",
+      "src": "resource:template-s04-how-it-was-discovered-1.jpg",
       "move": "push_in"
      },
      {
       "id": "other",
       "kind": "photo",
-      "src": "resource:template-s03-the-mistake-2.jpg",
+      "src": "resource:template-s04-how-it-was-discovered-2.jpg",
       "move": "push_in"
      },
      {
       "id": "rings",
       "kind": "photo",
-      "src": "resource:template-s03-the-mistake-3.jpg",
+      "src": "resource:template-s04-how-it-was-discovered-3.jpg",
       "move": "push_in",
       "boxes": [
        {
@@ -273,9 +429,15 @@
       ]
      },
      {
+      "id": "hands",
+      "kind": "photo",
+      "src": "resource:template-s04-how-it-was-discovered-4.jpg",
+      "move": "push_in"
+     },
+     {
       "id": "jars",
       "kind": "photo",
-      "src": "resource:template-s03-the-mistake-4.jpg",
+      "src": "resource:template-s04-how-it-was-discovered-5.jpg",
       "move": "push_in"
      }
     ],
@@ -284,6 +446,11 @@
       "id": "place",
       "text": "The place, the country",
       "place": "top_left"
+     },
+     {
+      "id": "found",
+      "text": "The year",
+      "place": "bottom"
      },
      {
       "id": "species",
@@ -296,15 +463,25 @@
       "place": "top_left"
      },
      {
+      "id": "small",
+      "text": "What one sees",
+      "place": "top_left"
+     },
+     {
       "id": "store",
       "text": "Where this is",
       "place": "top_left"
+     },
+     {
+      "id": "caught",
+      "text": "The year",
+      "place": "bottom"
      }
     ]
    },
    "animations": [
     {
-     "words": "Where it was found, and what it was taken for.",
+     "words": "When and where it was found, and what it was taken for.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -323,21 +500,28 @@
        "targets": [
         "place"
        ],
-       "at": 0.0
+       "at": 0.04
+      },
+      {
+       "action": "text",
+       "targets": [
+        "found"
+       ],
+       "at": 0.2
       },
       {
        "action": "show",
        "targets": [
         "other"
        ],
-       "at": 0.74
+       "at": 0.6
       },
       {
        "action": "text",
        "targets": [
         "species"
        ],
-       "at": 0.78
+       "at": 0.64
       }
      ]
     },
@@ -368,8 +552,32 @@
        "targets": [
         "body"
        ],
-       "at": 0.45,
+       "at": 0.38,
        "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "What settled it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hands"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "small"
+       ],
+       "at": 0.1
       }
      ]
     },
@@ -394,6 +602,13 @@
         "store"
        ],
        "at": 0.1
+      },
+      {
+       "action": "text",
+       "targets": [
+        "caught"
+       ],
+       "at": 0.72
       }
      ]
     }
@@ -405,24 +620,145 @@
    }
   },
   {
-   "id": "s04-the-one-thing",
+   "id": "s05-why-only-now",
+   "title": "Why only now",
+   "titleIsDefault": true,
+   "context": "It had been lying there for long; now why nobody had noticed, drawn on the board.",
+   "turn": "from what hid it, to what gave it away",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "alike",
+      "strokes": [
+       "M 4 50 C 14 30, 28 30, 38 48 C 46 62, 56 62, 64 48 C 72 34, 86 34, 95 44 C 99 50, 96 57, 90 56 C 82 52, 76 54, 72 62 C 62 78, 42 80, 30 62 C 24 52, 18 54, 12 60 C 6 64, 1 58, 4 50 Z",
+       "M 17 37 L 20 54",
+       "M 28 38 L 24 55",
+       "M 38 48 L 30 62",
+       "M 45 57 L 40 72",
+       "M 54 59 L 54 75",
+       "M 63 50 L 70 65",
+       "M 72 41 L 78 55",
+       "M 83 38 L 84 54"
+      ],
+      "x": 50,
+      "y": 38,
+      "size": 62,
+      "colour": "pink",
+      "copies": {
+       "count": 3,
+       "columns": 1,
+       "gap": 0.9
+      }
+     }
+    ],
+    "words": [
+     {
+      "id": "rings",
+      "text": "rings",
+      "x": 15,
+      "y": 97,
+      "size": 12,
+      "colour": "yellow"
+     },
+     {
+      "id": "teeth",
+      "text": "teeth",
+      "x": 50,
+      "y": 97,
+      "size": 12,
+      "colour": "yellow"
+     },
+     {
+      "id": "genes",
+      "text": "genes",
+      "x": 85,
+      "y": 97,
+      "size": 12,
+      "colour": "yellow"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The question why nobody had noticed, and the answer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "alike"
+       ],
+       "at": 0.1,
+       "seconds": 2.8
+      }
+     ]
+    },
+    {
+     "words": "What it took to notice.",
+     "mood": "neutral",
+     "hold": 0.6,
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "rings"
+       ],
+       "at": 0.15,
+       "seconds": 0.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "teeth"
+       ],
+       "at": 0.32,
+       "seconds": 0.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "genes"
+       ],
+       "at": 0.52,
+       "seconds": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-the-one-thing",
    "title": "The one thing",
    "titleIsDefault": true,
-   "context": "The mistake is seen; now the one thing anybody would repeat to a friend, told as a small story.",
+   "context": "The viewer knows how it was discovered; now the one thing anybody would repeat to a friend, told as a small story.",
    "turn": "from a thing without a story, to a person",
    "template": "spotlight_photo",
    "data": {
     "photos": [
      {
-      "src": "resource:template-s04-the-one-thing-1.jpg",
+      "src": "resource:template-s06-the-one-thing-1.jpg",
       "from_animation": 1
      },
      {
-      "src": "resource:template-s04-the-one-thing-2.jpg",
+      "src": "resource:template-s06-the-one-thing-2.jpg",
       "from_animation": 2
      },
      {
-      "src": "resource:template-s04-the-one-thing-3.jpg",
+      "src": "resource:template-s06-the-one-thing-3.jpg",
       "from_animation": 3
      }
     ],
@@ -430,6 +766,14 @@
     "spots": [
      {
       "id": "animal",
+      "x": 0.2,
+      "y": 0.34,
+      "w": 0.75,
+      "h": 0.34,
+      "note": "Month and year"
+     },
+     {
+      "id": "relative",
       "x": 0.2,
       "y": 0.34,
       "w": 0.75,
@@ -448,7 +792,7 @@
    },
    "animations": [
     {
-     "words": "What the finders did next, and the name or the act one remembers.",
+     "words": "When it was published, and the name or the act one remembers.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -460,13 +804,21 @@
        "targets": [
         "animal"
        ],
-       "at": 0.1,
+       "at": 0.05,
+       "place": "top_left"
+      },
+      {
+       "action": "label",
+       "targets": [
+        "relative"
+       ],
+       "at": 0.6,
        "place": "top_left"
       }
      ]
     },
     {
-     "words": "The person or the place behind it, in one sentence.",
+     "words": "The person or the place behind it.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -478,7 +830,7 @@
        "targets": [
         "fall"
        ],
-       "at": 0.55,
+       "at": 0.6,
        "place": "top_left"
       }
      ]
@@ -500,14 +852,14 @@
    }
   },
   {
-   "id": "s05-the-question",
+   "id": "s07-the-question",
    "title": "The question",
    "titleIsDefault": true,
    "context": "The viewer knows the one thing; after a silent moment they answer a question of their own.",
    "turn": "from their choice, to yours",
    "template": "depth_photo",
    "data": {
-    "src": "resource:template-s05-the-question-1.jpg",
+    "src": "resource:template-s07-the-question-1.jpg",
     "face": {
      "x": 0.3,
      "y": 0.42,
