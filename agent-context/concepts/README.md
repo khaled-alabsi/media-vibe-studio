@@ -60,7 +60,8 @@ search after it.
   `INTRODUCTION:` line, whose words stand in its first third), `shortest_video_seconds` and `longest_video_seconds` (the build refuses a narration outside them, and `mvs check-script` a
   Short's script that is too short), `video_style_named` (the project names its style in `videoStyle`), `step_files_kept`
   (each step before the build leaves its result in `flow/<step>.md` beside the project, and the words check ends on "Rules broken: 0"; a new
-  version of a finished video names that video's file in `flow/version-of.md` instead; where the workflow holds `script-quality-gate`, its
+  version of a finished video names that video's file in `flow/version-of.md` instead, or the `sample.json` of its Studio sample once
+  the video is uploaded and its file deleted; where the workflow holds `script-quality-gate`, its
   file ends on "Script faults: 0" and `## Last hearing`, one row that says `yes` for each line the project speaks, word for word; where
   it holds `script-entertainment`, its file holds the three improvements and the two critics), `person_recording_played` (a free recording of
   the person is in the video, or `flow/research-enhancement.md` says where it was searched), `named_people_shown` (each person the words

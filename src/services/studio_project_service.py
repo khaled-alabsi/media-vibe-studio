@@ -6,6 +6,7 @@ on from those files as they do for any run."""
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 import re
@@ -178,8 +179,13 @@ QUOTE_FACE_SETTING = "quote_shows_speaker_face"               # a style's design
 FILM_TOOL = "screen_recording"                                # the tool that plays one film or recording through a scene
 FILM_WHOLE_LAYOUT = "full"                                    # its layout that plays the film over the whole video, and its default
 CAMERA_MOVE_ACTIONS = {"spotlight_photo": ("focus", "wide")}  # each photo tool's actions that move its camera
-WORDS_PER_SECOND_BY_LANGUAGE = {"ar": 1.68}                   # Higgs speaking the Arabic vowels text: 321 words in 191.2 s of speech (bench-lab records, 2026-12-22); a language not listed is counted at WORDS_PER_SECOND
+WORDS_PER_SECOND_BY_LANGUAGE = {"ar": 1.68,                   # Higgs speaking the Arabic vowels text: 321 words in 191.2 s of speech (bench-lab records, 2026-12-22)
+                                "tr": 2.51}                   # EMA Lightning: 288 words in 114.9 s of speech; a language not listed is counted at WORDS_PER_SECOND
+CAMERA_HOLD_MARGIN_SECONDS = 0.05                             # a move set apart from another one starts this much past the hold
 MIN_CAMERA_HOLD_SECONDS = 3.0                                # the camera rests at least this long before it moves again
+LATEST_MOVE_SHARE = 0.7                                       # a move set later starts at this share of its sentence at the latest
+EARLIEST_MOVE_SHARE = 0.1                                     # a move set earlier starts at this share of its sentence at the earliest
+PULL_BACK_ACTION = "wide"                                     # the camera move that shows the whole photo again and goes to nothing the voice names
 CAMERA_BOX_TOOLS = ("spotlight_photo", "footage_mix")          # the photo tools whose `focus` moves the camera onto a box
 MEDIA_RECORD_FILE = "00_resources_made_from.json"              # in a build's run folder: the size and time of the picture each copy was made from
 FACE_TOUR_TOOL = "face_tour"                                 # the group photo toured face by face: its `visit` moves the camera onto a face
@@ -1136,6 +1142,80 @@ def list_camera_move_refusals(project: dict) -> list[str]:
             scene_seconds += animation_seconds
 
     return refusal_list
+
+
+def _list_scene_camera_moves(scene: dict,
+                             words_per_second: float) -> list[dict]:
+    """Give me each camera move of the photo scene, in order: its `event`, the `animation` it stands in and that animation's
+    `number`, and the `start` and `seconds` of its sentence at the planning pace."""
+
+    move_list = []
+    scene_seconds = 0.0
+    for number, animation in enumerate(scene.get("animations", []), start=1):
+        animation_seconds = len(str(animation.get("words") or "").split()) / words_per_second
+        for event in animation.get("events") or []:
+            if event.get("action") in CAMERA_MOVE_ACTIONS.get(str(scene.get("template")), ()):
+                move_list.append({"event": event, "animation": animation, "number": number,
+                                  "start": scene_seconds, "seconds": animation_seconds})
+        scene_seconds += animation_seconds
+
+    return move_list
+
+
+def _find_move_second(move: dict) -> float:
+    """Give me the second of the scene this camera move starts at."""
+
+    return move["start"] + float(move["event"].get("at") or 0.0) * move["seconds"]
+
+
+def _space_scene_moves(scene: dict,
+                       words_per_second: float) -> list[str]:
+    """Set the scene's camera moves apart in place, and give me one sentence per change."""
+
+    hold_seconds = MIN_CAMERA_HOLD_SECONDS + CAMERA_HOLD_MARGIN_SECONDS
+    note_list = []
+    index = 1
+    while index < len(move_list := _list_scene_camera_moves(scene=scene, words_per_second=words_per_second)):
+        before, move = move_list[index - 1], move_list[index]
+        if _find_move_second(move) - _find_move_second(before) >= MIN_CAMERA_HOLD_SECONDS:
+            index += 1
+            continue
+
+        # 1. The later move starts later, while most of its sentence is still to come.
+        later_share = (_find_move_second(before) + hold_seconds - move["start"]) / move["seconds"] if move["seconds"] else 1.0
+        # 2. Or the move before starts earlier, without coming too close to the one before it.
+        earliest_second = before["start"] + EARLIEST_MOVE_SHARE * before["seconds"]
+        if index > 1:
+            earliest_second = max(earliest_second, _find_move_second(move_list[index - 2]) + hold_seconds)
+        wanted_second = _find_move_second(move) - hold_seconds
+        place = f"scene {scene.get('id')}, sentence"
+        if later_share <= LATEST_MOVE_SHARE:
+            move["event"]["at"] = round(later_share, 3)
+            note_list.append(f"{place} {move['number']}: the camera moves later, at {later_share:.2f} of the sentence")
+        elif wanted_second >= earliest_second and before["seconds"]:
+            earlier_share = max(0.0, (wanted_second - before["start"]) / before["seconds"])
+            before["event"]["at"] = round(earlier_share, 3)
+            note_list.append(f"{place} {before['number']}: the camera moves earlier, at {earlier_share:.2f} of the sentence")
+        elif pull_back := next((item for item in (move, before) if item["event"].get("action") == PULL_BACK_ACTION), None):
+            pull_back["animation"]["events"].remove(pull_back["event"])
+            note_list.append(f"{place} {pull_back['number']}: the camera does not pull back, since there is no time for it")
+        else:                                         # both moves go to something the voice names: a person decides
+            index += 1
+
+    return note_list
+
+
+def space_camera_moves(project: dict) -> tuple[dict, list[str]]:
+    """Give me the project with the camera moves of its photo scenes at least `MIN_CAMERA_HOLD_SECONDS` apart at its language's
+    pace, and one sentence for each move changed. Two moves that no change sets apart stay, and the build refuses them."""
+
+    spaced_project = copy.deepcopy(project)
+    words_per_second = WORDS_PER_SECOND_BY_LANGUAGE.get(str(project.get("language") or ""), WORDS_PER_SECOND)
+    note_list = []
+    for scene in spaced_project["scenes"]:
+        note_list += _space_scene_moves(scene=scene, words_per_second=words_per_second)
+
+    return spaced_project, note_list
 
 
 def _list_camera_stops(scene: dict) -> list[tuple[str, str, float]]:

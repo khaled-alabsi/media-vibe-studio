@@ -904,6 +904,49 @@ def test_the_camera_hold_is_counted_at_the_pace_of_the_projects_language_defect(
     harness.check("six words are 1.9 s at the English pace, so the second move is refused", len(english) == 1, str(english))
     harness.check("six words are 3.6 s at the Arabic pace, so the same moves pass", arabic == [], str(arabic))
 
+    seven_words = {**scene, "animations": [{**animation, "words": f"{six_words} seven eight"} for animation in animation_list]}
+    turkish = studio_project_service.list_camera_move_refusals({**project, "language": "tr", "scenes": [seven_words]})
+    harness.check("eight words are 3.2 s at the Turkish pace (2.6 s at the English one), so the moves pass", turkish == [], str(turkish))
+
+
+def _make_move_scene(word_count_list: list[int],
+                     move_list: list[dict | None]) -> dict:
+    """Give me a photo scene of sentences with so many words, each with its one camera move, or with none."""
+
+    animation_list = []
+    for word_count, move in zip(word_count_list, move_list, strict=True):
+        animation_list.append({"words": " ".join(["word"] * word_count), "mood": "neutral", "events": [move] if move else []})
+
+    return {"id": "scene-today", "title": "Today", "template": "spotlight_photo", "data": {}, "animations": animation_list}
+
+
+def test_camera_moves_that_a_faster_language_brings_together_are_set_apart_defect():
+    # Defect: a Short made again in Turkish was refused for five camera moves under 3 s apart, since its shorter sentences
+    # brought the sample's moves together, and each one had to be moved by hand.
+    # Fix: the moves are set apart as the project is made: the later one starts later, or the earlier one earlier, and a
+    # pull-back for which neither has room goes.
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    to_sign, to_anchors = {"action": "focus", "targets": ["sign"], "at": 0.1}, {"action": "focus", "targets": ["anchors"], "at": 0.1}
+    pull_back = {"action": "wide", "targets": [], "at": 0.1}
+    scene_dict = {"later": _make_move_scene(word_count_list=[6, 12], move_list=[to_sign, to_anchors]),
+                  "earlier": _make_move_scene(word_count_list=[14, 4], move_list=[{**to_sign, "at": 0.8}, to_anchors]),
+                  "gone": _make_move_scene(word_count_list=[5, 3], move_list=[to_sign, pull_back])}
+    moved_dict, note_dict = {}, {}
+    for name, scene in scene_dict.items():
+        moved_dict[name], note_dict[name] = studio_project_service.space_camera_moves({**project, "language": "tr", "scenes": [scene]})
+
+    refusal_dict = {name: studio_project_service.list_camera_move_refusals(moved) for name, moved in moved_dict.items()}
+    harness.check("no move is refused any more", all(not refusal_list for refusal_list in refusal_dict.values()), str(refusal_dict))
+    event_dict = {name: [animation["events"] for animation in moved["scenes"][0]["animations"]] for name, moved in moved_dict.items()}
+    harness.check("the second move starts later where its sentence has room",
+                  event_dict["later"][0][0]["at"] == 0.1 and 0.1 < event_dict["later"][1][0]["at"] <= 0.7, str(event_dict["later"]))
+    harness.check("the first move starts earlier where the second sentence is too short",
+                  event_dict["earlier"][0][0]["at"] < 0.8 and event_dict["earlier"][1][0]["at"] == 0.1, str(event_dict["earlier"]))
+    harness.check("a pull-back with no room goes", event_dict["gone"][1] == [], str(event_dict["gone"]))
+    harness.check("each change is told", all(len(note_list) == 1 for note_list in note_dict.values()), str(note_dict))
+    harness.check("the project given in is not changed", scene_dict["later"]["animations"][1]["events"][0]["at"] == 0.1, "")
+
 
 def test_a_camera_that_swings_back_and_forth_over_one_photo_is_refused_defect():
     # Defect: a place Short's camera crossed a shore panorama water (left), near bank, hills (middle), water again, torn
