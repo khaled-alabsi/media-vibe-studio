@@ -6,7 +6,9 @@ import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 import {ease, makeCanvas, makeGatherer, mix, noise, openRenderer, share, smoothNoise, toTexture} from "./daylight_room.mjs";
 import {buildThing} from "./stage_pieces.mjs";
 
-const FULL_SAMPLES = 14, QUICK_SAMPLES = 2, GOLDEN = Math.PI * (3 - Math.sqrt(5)), FIELD = 26;       // the pictures of one frame, and the lens in degrees
+const FULL_SAMPLES = 14, SOFTWARE_SAMPLES = 6, QUICK_SAMPLES = 2;       // the pictures of one frame: fewer where the processor draws, which needs seconds for each frame
+const SOFTWARE_NAMES = /swiftshader|llvmpipe|software|basic render/i;    // what WebGL calls itself on a machine with no graphics card
+const GOLDEN = Math.PI * (3 - Math.sqrt(5)), FIELD = 26;                // FIELD: the lens in degrees
 const RADIAN = Math.PI / 180, MIDDLE = 0.455;             // where the middle of what one looks at stands, from the top of the frame: the subtitles have the foot
 const ROOM = 1.1;                                       // the air round the things when the whole stage is seen
 const SHOW_SECONDS = 0.9, HIDE_SECONDS = 0.6, TURN_SECONDS = 4, CUT_SECONDS = 2.2, LOOK_SECONDS = 2;
@@ -31,12 +33,28 @@ function paintBackdrop({glow, edge}, width, height) {
   return toTexture(canvas, true);
 }
 
+// Give me how many pictures one frame is the mean of, by the name WebGL gives of what draws it.
+export function choosePictureCount({isQuick, drawerName}) {
+  if (isQuick) {
+    return QUICK_SAMPLES;
+  }
+
+  return SOFTWARE_NAMES.test(drawerName) ? SOFTWARE_SAMPLES : FULL_SAMPLES;
+}
+
+function readDrawerName(renderer) {
+  const pen = renderer.getContext(), info = pen.getExtension("WEBGL_debug_renderer_info");
+
+  return String(pen.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : pen.RENDERER));
+}
+
 // A list of {from, seconds, ...} read at a second: how far each step has come, added up by `add`.
 const readSteps = (stepList, time, start, add) => stepList.reduce((now, step) => add(now, step, ease(share(time, step.from, step.from + step.seconds))), start);
 
 // objectList and partList as the scene's data gives them; eventList: [{action, targets, start, seconds?, ...}] in the order of their start.
 export async function openStage({canvas, width, height, objectList, partList = [], eventList, backdrop = "light", stands = true, isQuick = false}) {
   const look = BACKDROPS[backdrop], renderer = openRenderer(canvas, width, height), gatherer = makeGatherer(renderer, width, height);
+  const pictureCount = choosePictureCount({isQuick, drawerName: readDrawerName(renderer)});
   renderer.localClippingEnabled = true;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FIELD, width / height, 0.1, 4000);
   scene.background = paintBackdrop(look, width, height);
@@ -171,7 +189,7 @@ export async function openStage({canvas, width, height, objectList, partList = [
       return {thingBoxList, nameList};
     },
     draw(time) {
-      const count = isQuick ? QUICK_SAMPLES : FULL_SAMPLES;
+      const count = pictureCount;
       setThings(time);
       gatherer.start();
       for (let k = 0; k < count; k += 1) {

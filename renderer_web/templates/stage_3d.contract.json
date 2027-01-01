@@ -2,7 +2,7 @@
   "template": "stage_3d",
   "hint": "Real 3D scans and simple shapes stand in a photo studio, turn, are cut open and are seen from close by",
   "use_for": "what no camera can show of a real thing: a scanned skull or fossil that turns, a planet, a pill, a pipe or a rock that is cut open, a close look at the one part the voice names. The things are free 3D model files of the project (`resource:<file>.stl` or `.glb`) or simple shapes with a surface of bone, stone, metal, glass, flesh or clay, in the light of a photo studio. Choose it when one must go round a thing, into it or close to it; take a real photo or film when one shows the same. For people and cars in a street use `scene_3d`, for shapes that explain an idea on a board use `chalk_drawing`, for a map of the earth use `place_dive`. Never a person's face, and never a shape in the place of a thing people know by its look: find a free model of it",
-  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 40},
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 100},
   "data_schema": {
     "type": "object",
     "additionalProperties": false,

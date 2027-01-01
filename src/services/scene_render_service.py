@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
@@ -10,6 +11,8 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+import psutil
 
 import config
 from services import screen_clip_service
@@ -21,6 +24,7 @@ RENDER_ENTRY = RENDERER_DIR / "render_entry.py"               # its command line
 SANDBOX_PROFILE = RENDERER_DIR / "custom_code.sb"             # no network, writes only in the scene folder and TMPDIR
 RENDER_LOG_FILE = "render.log"                                # everything the render printed, kept beside the clip
 ERROR_TAIL_LINES = 18                                         # the end of a traceback the model is shown on a failure
+STOP_LIMIT_S = 15                                             # how long the programs of a stopped render may take to end by themselves
 
 
 def _trim_error(text: str) -> str:
@@ -58,6 +62,49 @@ def _find_time_limit(timeline_path: Path) -> float:
     return max(config.settings.render.timeout_s, needed_s)
 
 
+def _stop_render(process: subprocess.Popen) -> tuple[str, str]:
+    """End a render with every program it started (the browser's runner, the browser, FFmpeg), and give me what it printed."""
+
+    try:
+        program_list = psutil.Process(process.pid).children(recursive=True)
+    except psutil.NoSuchProcess:      # it ended by itself at its very limit
+        program_list = []
+    process.kill()
+    for program in program_list:
+        with contextlib.suppress(psutil.NoSuchProcess):
+            program.terminate()
+    _, running_list = psutil.wait_procs(procs=program_list, timeout=STOP_LIMIT_S)
+    for program in running_list:
+        with contextlib.suppress(psutil.NoSuchProcess):
+            program.kill()
+
+    return process.communicate()
+
+
+def _run_render(command: list[str],
+                environment: dict[str, str],
+                timeout_s: float) -> subprocess.CompletedProcess:
+    """Run a render to its end. One that takes longer than its limit is ended whole, and the limit's error holds what it printed."""
+
+    with subprocess.Popen(args=command,
+                          stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE,
+                          text=True,
+                          encoding="utf-8",
+                          errors="replace",
+                          env=environment) as process:
+        try:
+            stdout, stderr = process.communicate(timeout=timeout_s)
+        except subprocess.TimeoutExpired as expired:
+            stdout, stderr = _stop_render(process)
+            raise subprocess.TimeoutExpired(cmd=command, timeout=timeout_s, output=stdout, stderr=stderr) from expired
+        except BaseException:      # the build itself is stopped: its render goes with it
+            _stop_render(process)
+            raise
+
+    return subprocess.CompletedProcess(args=command, returncode=process.returncode, stdout=stdout, stderr=stderr)
+
+
 def render_scene(timeline_path: Path,
                  scene_dir: Path,
                  custom_code_path: Path | None = None) -> dict:
@@ -71,15 +118,11 @@ def render_scene(timeline_path: Path,
         # a screen recording an object plays is cut into the pictures the page shows, before the page opens
         screen_clip_service.cut_timeline_clips(timeline_path, scene_dir)
         command = _build_command(timeline_path, scene_dir, custom_code_path)
-        completed = subprocess.run(command,
-                                   capture_output=True,
-                                   text=True,
-                                   encoding="utf-8",
-                                   errors="replace",
-                                   timeout=timeout_s,
-                                   env=environment)
+        completed = _run_render(command=command,
+                                environment=environment,
+                                timeout_s=timeout_s)
     except subprocess.TimeoutExpired as expired:
-        # on a timeout the streams come back as bytes, or None when the render printed nothing
+        # a recording's cutter that ran past its own limit gives its streams as bytes, or None when it printed nothing
         stream_texts = [stream.decode("utf-8", errors="replace") if isinstance(stream, bytes) else (stream or "")
                         for stream in (expired.stdout, expired.stderr)]
         output = "\n".join(stream_texts)

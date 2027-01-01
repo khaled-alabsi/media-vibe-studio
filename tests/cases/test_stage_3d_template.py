@@ -2,6 +2,7 @@
 told, a cut opens the thing it names alone, and a name stands beside its part inside what a phone shows."""
 
 import struct
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -106,6 +107,16 @@ def test_a_date_stands_in_the_corner_from_its_word_to_the_end():
     harness.check("it stays when the viewer goes close", close["shown"], str(close))
     [without] = _read([], page_probe.LATE, script=read_tag)
     harness.check("a stage with no date has no tag", without["count"] == 0, str(without))
+
+
+def test_a_machine_with_no_graphics_card_draws_fewer_pictures_a_frame_defect():
+    # Defect: a frame was the mean of 14 pictures on every machine. Where the processor draws, a scene of 22 seconds ran past its limit of 20
+    # minutes, and the video was refused. Fix: 6 pictures there, which look the same but for the softness of a shadow's edge.
+    script = f"""import {{choosePictureCount}} from "{config.PLAYBOOK_ROOT.as_uri()}/renderer_web/kit/stage_kit.mjs";
+                 const nameList = ["ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)", "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro)"];
+                 console.log(JSON.stringify([...nameList.map((drawerName) => choosePictureCount({{isQuick: false, drawerName}})), choosePictureCount({{isQuick: true, drawerName: nameList[0]}})]));"""
+    answer = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=False, cwd=config.PLAYBOOK_ROOT)
+    harness.check("6 in software, 14 on a graphics card, 2 in a quick view", answer.stdout.strip() == "[6,14,2]", answer.stdout + answer.stderr[-400:])
 
 
 def test_a_model_file_stands_there_at_its_size():
