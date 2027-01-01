@@ -1,11 +1,11 @@
-# Taste: hidden-globe
+# Type: hidden-globe
 
 Style: `quotation`
 
 Changes: the tools of two moments, the finding of a last present and the count of who is gone. The order of the parts, the words, the voice and the music stay the
 style's, and so do its opening and its return of the words.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/hidden-globe/` (its `README.md` names the sample, and `template/` is the start of a
+Example and template: `agent-context/styles/examples/quotation/types/hidden-globe/` (its `README.md` names the sample, and `template/` is the start of a
 new video).
 
 Atmosphere: a quiet house in winter, a white closet with a few wrapped presents, then a wooden table by a window with snow light behind it.
@@ -51,7 +51,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | the ones who are gone, spoken of together | `hidden_globe` with `start` `flags`: `near` after the last `next` |
 
 - Leave the last picture on screen for at least one second after the last word of its scene.
-- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the concept says.
+- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

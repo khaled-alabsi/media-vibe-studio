@@ -1,17 +1,17 @@
-# Concepts, styles and tastes
+# Playbooks, styles and types
 
 A video can be made at three levels of detail, each one inside the one above it:
 
-1. **A concept** names a general kind of video and says in a few lines what every video of that kind does
-   (`concepts/teaching.md`: a video that leaves the viewer able to do or explain something). It lists its styles.
+1. **A playbook** names a general kind of video and says in a few lines what every video of that kind does
+   (`playbooks/teaching.md`: a video that leaves the viewer able to do or explain something). It lists its styles.
 2. **A style** is the flow of a video and the guidelines for designing its scenes. The flow is the scenes and their
    order (for example a quick part, then a detailed part). The guidelines say which tool shows what, how a scene looks
-   and which designs are anti-patterns. It has a part for every worker (`styles/language-lesson.md`). Its `Concept:`
-   line names its parent. A video made in a style follows the concept and the style.
-3. **A taste** is a variant of one style with a new design: other colours and theme, another voice and music, and where
-   the owner asks, other tools and components for some scenes (`tastes/language-lesson/signature-cast.md`). It writes
+   and which designs are anti-patterns. It has a part for every worker (`styles/language-lesson.md`). Its `Playbook:`
+   line names its parent. A video made in a style follows the playbook and the style.
+3. **A type** is a variant of one style with a new design: other colours and theme, another voice and music, and where
+   the owner asks, other tools and components for some scenes (`types/language-lesson/signature-cast.md`). It writes
    only what it changes, under the part of the worker it concerns; everything it does not name comes from its style.
-   Where a taste and its style differ, the taste wins, the steps included.
+   Where a type and its style differ, the type wins, the steps included.
 
 The levels work like classes that extend each other. The owner's words: "Each step has own instruction and the concept
 or the style or any other orchestrator class can add more instruction to this step or override them. So we have on the
@@ -19,8 +19,8 @@ left hand steps, on the right hand we have orchestrators. The orchestrators from
 style, and the bottom that overrides all is taste. It's like the concept in Java where a class inherits another class
 or extends it and overrides its method."
 
-A video names at most one style and one taste. Without a taste, the style is used as it is written. Without a style,
-the video is made by the workers' own instructions, and the concept only helps the planner choose a style.
+A video names at most one style and one type. Without a type, the style is used as it is written. Without a style,
+the video is made by the workers' own instructions, and the playbook only helps the planner choose a style.
 
 ## Workflows
 
@@ -35,8 +35,8 @@ Each level has two files, side by side:
 | `<name>.md` | The text: before the first heading and under `## For every worker`, what every step is told; under a step's heading (`## Planner`), what that step is told. |
 | `<name>.workflow.json` | Only the steps and settings this level changes. A level that changes none has no such file. |
 
-A level's parent is the one its `.md` names (`Concept:` in a style, the folder of a taste), never written again in the
-JSON file. An example: the concept `demo` adds a research step before the planner, and its style adds only a clip
+A level's parent is the one its `.md` names (`Playbook:` in a style, the folder of a type), never written again in the
+JSON file. An example: the playbook `demo` adds a research step before the planner, and its style adds only a clip
 search after it.
 
 ```json
@@ -71,8 +71,8 @@ search after it.
   style may sweep to every photo, which constitution rule 37 allows once elsewhere), `drawing_looks` (the looks of
   `agent-context/base/drawing-looks.json` a video of the level draws one from at random with `mvs pick-drawing-look`; the project
   names it in `drawingLook`), `drawn_cast_named` (the project's `drawnCast` holds one written look for each person its drawings show, and
-  each drawing names in `cast` who is seen, as `base/picture-protocol.md`, part 8, shows), `video_designs` (the tastes of the style that are a design of the whole video, of which the worker
-  of a new video chooses one as constitution rule 44 says; the project names it in `taste`, the reason in `tasteReason` and what a fresh reader said of the opening's picture in `openingMeaning`), `tools_left_out` (the tools no scene is made with) and
+  each drawing names in `cast` who is seen, as `base/picture-protocol.md`, part 8, shows), `video_designs` (the types of the style that are a design of the whole video, of which the worker
+  of a new video chooses one as constitution rule 44 says; the project names it in `videoType`, the reason in `videoTypeReason` and what a fresh reader said of the opening's picture in `openingMeaning`), `tools_left_out` (the tools no scene is made with) and
   `opening_film_strip` (the first scene is a `sketch_strip`).
 - **Reads:** `"reads": {"<step>": ["<run file>", ...]}` adds run files to what a step reads, for a level whose earlier
   steps write files the shared step does not know (who-is research reaches the planner and the scriptwriter this
@@ -80,9 +80,9 @@ search after it.
 - **Text:** a level's part for a step is added after its parent's part. A heading ending in `(replaces)`
   (`## Scriptwriter (replaces)`) replaces only the parents' parts of the same heading, for a step's part and for a part
   every step reads (`## For every worker (replaces)`). The step's other parts stay: a style's
-  `## Scriptwriter (replaces)` keeps its concept's `Fact critic` part. The worker reads the heading without
+  `## Scriptwriter (replaces)` keeps its playbook's `Fact critic` part. The worker reads the heading without
   `(replaces)`. The constitution and the workers' own instructions (`context_map.json`) are never replaced.
-- **A taste** changes steps and settings as a style does: it is the lowest level, so its changes win over every level
+- **A type** changes steps and settings as a style does: it is the lowest level, so its changes win over every level
   above it.
 - **Checks:** every step a change names is in the packet, every file a step reads is written by an earlier step (or is
   the request), every tool is known, every part heading belongs to a step the workflow holds.
@@ -96,38 +96,38 @@ events and images` and `Story technique` (`write-story`, which takes the place o
 (`script-quality-gate`), `Script entertainment` (`script-entertainment`), `Scene plan` (`scene-plan`, which takes the
 place of `direct`), `Words rule check` (`words-rule-check`), `Words against plan` (`words-against-plan`), `Draw
 sketches` (`draw-sketches`), and `Scene review` (`own-look`, the maker's one look at the built video, with no helper). Any other heading is given to every step. A part for a step the workflow does not hold is refused,
-so a concept that replaces `direct` writes `Scene plan`, never `Director and casting`.
+so a playbook that replaces `direct` writes `Scene plan`, never `Director and casting`.
 
-`mvs workflow --style <style> [--taste <taste>]` prints a video's compiled workflow, and `mvs run --style <style>
-[--taste <taste>]` keeps it in the run folder and gives each worker its step's text, in skill mode and program mode
+`mvs workflow --style <style> [--type <type>]` prints a video's compiled workflow, and `mvs run --style <style>
+[--type <type>]` keeps it in the run folder and gives each worker its step's text, in skill mode and program mode
 alike (`docs/ARCHITECTURE.md`, "Workflows"). A new step goes into the packet
-as `steps/<step>/step.json`; a step one concept needs (who-is research) is a step there too, added by that concept's
+as `steps/<step>/step.json`; a step one playbook needs (who-is research) is a step there too, added by that playbook's
 workflow file.
 
 ## One place for every fact
 
 | What | Where it is written (and only there) |
 |---|---|
-| What every video of a kind does | `concepts/<concept>.md` |
+| What every video of a kind does | `playbooks/<playbook>.md` |
 | A step any workflow can use | `steps/<step>/step.json` |
 | The steps and settings a level changes | `<level>/<name>.workflow.json`, beside the level's `.md` |
 | The flow and the scene-design guidelines, including anti-patterns | `styles/<style>.md` |
-| A variant look, voice, music or tool choice for some scenes | `tastes/<style>/<taste>.md` |
+| A variant look, voice, music or tool choice for some scenes | `types/<style>/<type>.md` |
 | What the owner said about a video | the style's part of the worker it concerns, and a row in `audits/<style>-feedback.md` |
 | How a tool works | its `contract.json` in `renderer_web/templates/` |
 
-A fact is written once. The other places point to it: a style names its tastes on its `Tastes:` line, a concept names
-its styles on its `Styles:` list, a taste names its style on its `Style:` line.
+A fact is written once. The other places point to it: a style names its types on its `Types:` line, a playbook names
+its styles on its `Styles:` list, a type names its style on its `Style:` line.
 
 ## Keeping the definitions true
 
 - When the owner gives feedback, decide first which level it belongs to: the flow or a design guideline of the style
-  (it goes in the style), a look that only one variant should have (it goes in the taste), or a rule for every video of
-  the kind (it goes in the concept). Write it at that level in the same turn.
-- When a taste needs something its style forbids, or a style bullet contradicts a concept bullet, the conflict is
+  (it goes in the style), a look that only one variant should have (it goes in the type), or a rule for every video of
+  the kind (it goes in the playbook). Write it at that level in the same turn.
+- When a type needs something its style forbids, or a style bullet contradicts a playbook bullet, the conflict is
   resolved in the same turn: the owner's latest word decides, the loser is rewritten or deleted where it stands.
-- After any change to a concept, a style, a taste or a step, run `python scripts/check_concepts.py`. It prints every
-  broken link between the levels, every taste part with no matching part in its style, and every level whose workflow
+- After any change to a playbook, a style, a type or a step, run `python scripts/check_playbooks.py`. It prints every
+  broken link between the levels, every type part with no matching part in its style, and every level whose workflow
   cannot be built; it must print nothing.
 
 When the owner asks for a new design, `agent-context/design-brief.md` says what he means by it and holds all his feedback on
@@ -135,15 +135,15 @@ designs so far; it is read first and kept up to date.
 
 ## Files
 
-- `concepts/<concept>.md`: `# Concept: <name>`, a `Fits:` line, the general description, and `Styles:` with one line
+- `playbooks/<playbook>.md`: `# Playbook: <name>`, a `Fits:` line, the general description, and `Styles:` with one line
   per style.
-- `styles/<style>.md`: `# Style: <name>`, a `Fits:` line, a `Concept:` line, then one part per worker. A style with
-  tastes may name the taste a new video takes when none is chosen with a `Default taste:` line (``Default taste:
-  `film-set` ``); a project that names no taste is made in the style as it is written.
-- `tastes/<style>/<taste>.md`: `# Taste: <name>`, a `Style:` line, a `Changes:` line naming what it changes in a few
+- `styles/<style>.md`: `# Style: <name>`, a `Fits:` line, a `Playbook:` line, then one part per worker. A style with
+  types may name the type a new video takes when none is chosen with a `Default type:` line (``Default type:
+  `film-set` ``); a project that names no type is made in the style as it is written.
+- `types/<style>/<type>.md`: `# Type: <name>`, a `Style:` line, a `Changes:` line naming what it changes in a few
   words, then only the worker parts it changes.
 
-## Concepts now
+## Playbooks now
 
 - `teaching`: styles `language-lesson`, `software-explainer`, `chalkboard-lesson`.
 - `news-report`: style `news`.
@@ -153,7 +153,7 @@ designs so far; it is read first and kept up to date.
   and mends the script as a whole: it flows and sounds like a story), script quality gate (a fresh subagent hears whether each
   line is led to and explained), script entertainment (one subagent improves, a second criticizes, twice), words rule check, voice, scene plan (in place of the director), words-against-plan check, draw sketches, scene designer, the
   maker's own look and assembly; styles `who-is-actor`, `who-is-politician`, `who-is-singer` and `who-is-place` (an interesting place in place of a
-  person, with the tastes `vacation`, `hidden-gem`, `horror` and `special`, one for each kind of place). The long
+  person, with the types `vacation`, `hidden-gem`, `horror` and `special`, one for each kind of place). The long
   actor style `who-is-actor_long_15` adds a seventeenth step after the script validation, the copyright review
   (`steps/copyright-review/`, part heading `Copyright review`): a separate reviewer judges every part about an
   existing work, and the whole script, before the voice is made.

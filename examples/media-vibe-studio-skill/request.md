@@ -37,7 +37,7 @@ The viewer takes away:
 - Explain one round: d2v writes a request, the agent answers, d2v checks the answer
 - Name what d2v still does itself: the voice, the drawing, the presenter, the checks and the assembly
 - Start a first run with the setup wizard and one command
-- Choose how a video looks: a concept, one of its styles, and a taste of that style
+- Choose how a video looks: a playbook, one of its styles, and a type of that style
 
 The scenes, in this order:
 1. Introduction, "A video, written by your agent" (about 18 s): The viewer knows the video is about d2v's Media Vibe Studio skill and why they would want it.
@@ -53,8 +53,8 @@ The scenes, in this order:
    New terms: subagent, critic
 6. "What d2v still does itself" (about 12 s): The viewer sees the layers d2v keeps under the agent's answers: the voices, drawing every scene, the presenter's talking clips, every check, and joining the scenes into one MP4.
    New terms: voice model, picture model, presenter model
-7. "Concept, style, taste" (about 14 s): The viewer sees the three levels that say how a video is made: a concept is the general kind (teaching, news report), a style is one detailed way to make it with a part for every worker (a language lesson, a software explainer), and a taste is the same style a little different (other characters, voices or music).
-   New terms: concept, style, taste
+7. "Playbook, style, type" (about 14 s): The viewer sees the three levels that say how a video is made: a playbook is the general kind (teaching, news report), a style is one detailed way to make it with a part for every worker (a language lesson, a software explainer), and a type is the same style a little different (other characters, voices or music).
+   New terms: playbook, style, type
 8. "Your first run" (about 15 s): The viewer sees the two commands to start: the setup wizard that fetches the three models once, then mvs run with the harness profile, and the first request appearing.
    New terms: setup-skill-mode, --profile harness
 9. Closing summary, "From topic to video" (about 10 s): The viewer sees the whole path again, the agent answering and d2v checking and making, and the finished tall video with its presenter from the intro.
@@ -105,12 +105,12 @@ The words of every scene, one numbered line per animation; after `screen:`, what
 2. A voice model speaks, a picture model draws, and a presenter model makes the talking clips. (screen: the voice, picture and presenter layers appear)
 3. Then d2v checks everything and joins the scenes into one MP4. (screen: the checks and assembly layers appear at the bottom)
 
-### Scene 7: Concept, style, taste
+### Scene 7: Playbook, style, type
 
 1. And how should your video look? You choose it in three levels. (screen: an empty tree, its top box lit)
-2. A concept is the general kind, like teaching or a news report. (screen: the concept boxes Teaching and News report appear at the top)
+2. A playbook is the general kind, like teaching or a news report. (screen: the playbook boxes Teaching and News report appear at the top)
 3. A style is one detailed way to make it, like a language lesson or a software explainer. (screen: the style boxes appear under Teaching and News report)
-4. And a taste is the same style, a little different: other characters, other voices, other music. [said happy] (screen: the taste box Signature cast appears under Language lesson)
+4. And a type is the same style, a little different: other characters, other voices, other music. [said happy] (screen: the type box Signature cast appears under Language lesson)
 
 ### Scene 8: Your first run
 
@@ -149,7 +149,7 @@ The template of each scene:
 4. One round: request, answer, check: flowchart
 5. Fresh eyes judge the work: diagram
 6. What d2v still does itself: layer_stack
-7. Concept, style, taste: diagram
+7. Playbook, style, type: diagram
 8. Your first run: terminal
 9. From topic to video: flowchart
 
@@ -199,14 +199,14 @@ What each scene shows, one numbered line per animation.
 2. the Voice model, Picture model and Presenter model layers appear in turn
 3. the Checks and Assembly layers appear, an MP4 packet goes down the stack
 
-### Scene 7: Concept, style, taste (diagram)
+### Scene 7: Playbook, style, type (diagram)
 
 A tree drawn from top to bottom, filling the screen: Teaching and News report on top; Language lesson and Software
 explainer under Teaching, News under News report; Signature cast under Language lesson.
 
-1. the tree's frame appears; on screen: nothing yet but a label "Concept" on the top row
+1. the tree's frame appears; on screen: nothing yet but a label "Playbook" on the top row
 2. Teaching and News report appear on the top row; on screen: Teaching, News report
-3. Language lesson, Software explainer and News appear under their concept, arrows down; on screen: Teaching, News report, Language lesson, Software explainer, News
+3. Language lesson, Software explainer and News appear under their playbook, arrows down; on screen: Teaching, News report, Language lesson, Software explainer, News
 4. Signature cast appears under Language lesson and is highlighted; on screen: all of the above and Signature cast
 
 ### Scene 8: Your first run (terminal)

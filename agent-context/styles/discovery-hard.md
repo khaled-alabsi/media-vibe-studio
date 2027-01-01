@@ -4,9 +4,9 @@ Fits: a YouTube Short about a discovery too mathematical or too deep to explain,
 and what the answer changes, never the method. Not for a discovery whose idea one comparison makes plain (`discovery-interesting`,
 `discovery-important`).
 
-Concept: `discovery` (`agent-context/concepts/discovery.md`). Tastes: none yet (`agent-context/tastes/discovery-hard/`).
+Playbook: `discovery` (`agent-context/playbooks/discovery.md`). Types: none yet (`agent-context/types/discovery-hard/`).
 
-A project of this style names it (`"videoStyle": "discovery-hard"`). Follow the concept first; this style adds only what is its own.
+A project of this style names it (`"videoStyle": "discovery-hard"`). Follow the playbook first; this style adds only what is its own.
 
 This file is a living blueprint: every piece of the owner's feedback on a video made in this style is written into the part of the
 worker it concerns, as how to do it right, in the turn it is given.

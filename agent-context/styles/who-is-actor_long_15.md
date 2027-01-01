@@ -8,13 +8,13 @@ minutes. The owner: "Currently we have only short video for the actor style. I w
 video. Fifteen minutes is the maximum and the goal to reach", and "the focus will be to talk more about the character
 and the work itself using sketching and ... discussion storytelling."
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: none yet.
+Playbook: `who-is` (`agent-context/playbooks/who-is.md`). Types: none yet.
 
 Example: the Studio project `who-is-patrick-stewart-long`, made by this file's workflow; it becomes the style's sample
 and template once the owner keeps it (constitution rule 39).
 
 **This style keeps every part of `who-is-actor.md` that this file does not change.** Read that file first, then this
-one. Where a part below says "replaces", it takes the part of that name away, in the short style and in the concept;
+one. Where a part below says "replaces", it takes the part of that name away, in the short style and in the playbook;
 where it says nothing, it goes on top of them. Two sentences of the short style do not hold here, and the parts
 below say what stands in their place: its length of a Short and its tall frame ("Every video"), and its rule that the
 film reel is never left once entered ("Scene plan").
@@ -39,7 +39,7 @@ be the workflow for this style", and "just send me the final version when you're
 6. **The pre-video**, your own check and never sent to the owner: one frame per line, its picture with its words,
    spoken in the video's own voice, with the running length.
 7. **Three or four review rounds** over the script and the scene design before the build. Each round goes through
-   every requirement (the constitution, the concept, this style and the short one, `warning.md`, the owner's
+   every requirement (the constitution, the playbook, this style and the short one, `warning.md`, the owner's
    remarks), the missing information, the transitions and context, the introduction and the closing, and what can be
    better, and writes down its findings and fixes. Each round also runs every check the build refuses a project on
    (each tool's contract, rule 37's tool count, a credit for every picture, a photo large enough for the frame, an
@@ -76,8 +76,8 @@ be the workflow for this style", and "just send me the final version when you're
   three when its story or its quotation needs a tool of its own; a video of 14 to 15 minutes has about 30 scenes.
 - Discusses the works that made the actor, each in a chapter of its own, by "Talking about a work" below.
 - Closes with a chapter on what the actor left behind, which goes back to the introduction and thanks the viewer,
-  and then the question to the viewer alone in the last scene, as the concept says.
-- Has background music made for the actor, as the concept's "Voice" part says, under the whole video.
+  and then the question to the viewer alone in the last scene, as the playbook says.
+- Has background music made for the actor, as the playbook's "Voice" part says, under the whole video.
 
 ## The thread (for every step)
 
@@ -173,7 +173,7 @@ chapter is not said again in another (constitution rule 35).
 ## The parts of the video (replaces)
 
 - A year line runs across the top of the whole video, from the oldest year to the newest, and its marker moves on to
-  the year of each scene, as in every video of the concept.
+  the year of each scene, as in every video of the playbook.
 - **The film strip**, the first scene: six to eight drawings of the best known roles rolling past for about 4
   seconds, with no words and only the music, as the short style says.
 - **The introduction**, the second scene, about 30 seconds on the actor's newest photos, one photo to a sentence: the
@@ -202,7 +202,7 @@ chapter is not said again in another (constitution rule 35).
   a row of dates, titles and awards. End each chapter on what is still open, so the next chapter answers it.
 - **The closing chapter**: what the actor left behind, one sentence that goes back to the introduction and says where
   it stands now, then thanks to the viewer.
-- **The question**, alone in the last scene, after a pause of about 1.5 seconds over a new photo, as the concept
+- **The question**, alone in the last scene, after a pause of about 1.5 seconds over a new photo, as the playbook
   says. Nothing told after the death is dated later than it.
 
 ## For every worker
@@ -225,7 +225,7 @@ The research of a long video is a loop, and it keeps two lists.
 2. **The works list.** Every work the note names, each with an id, its year, what it is and the part the actor has
    in it, marked `main` (it made the actor, or the actor is known by it), `told` (worth a few sentences) or
    `named` (a title in a sentence). Three to five works are `main`.
-3. **Fill each event, one at a time**, as the concept's research part says: what happened, why, who took part, what
+3. **Fill each event, one at a time**, as the playbook's research part says: what happened, why, who took part, what
    came of it, each with a source, and the media that show it, each with its licence.
 4. **Fill each `main` and `told` work.** What it is about from its start to its end, who the character is, what the
    character wants and decides, how the actor came to the part and who gave it, what the actor and the makers said
@@ -233,7 +233,7 @@ The research of a long video is a loop, and it keeps two lists.
    a work from sources about it (its encyclopedia pages, its makers' interviews, reviews), never from memory, and
    mark each line as a fact of the work or as somebody's reading of it, with who reads it so. Note one or two
    moments of the work whose meaning a drawing can show, in your own words.
-5. **Links.** Link the works as the concept links the events, and write for each event and work what it shares with
+5. **Links.** Link the works as the playbook links the events, and write for each event and work what it shares with
    another (a person, a theme, a fear, a wish). The script's transitions come from these links.
 6. **Loop.** After each pass, list the thin events and works (an answer missing, no picture) and search again for
    those only, until each is full or marked "not to be told" with the reason. A long video needs about 60 to 90 free
@@ -244,7 +244,7 @@ The research of a long video is a loop, and it keeps two lists.
    recording or quotation with the point in the life where it lands. The plan places every one of them, and the
    Scriptwriter's words give them their weight. The list is the first thing the review rounds check against: a moment
    on it that the video leaves out is a fault of the whole video.
-8. **Interviews.** A long video has room for two or three of the actor's own recordings, each chosen as the concept
+8. **Interviews.** A long video has room for two or three of the actor's own recordings, each chosen as the playbook
    says, and for two quotations worth quoting.
 
 ## Event ranking
@@ -265,7 +265,7 @@ The research of a long video is a loop, and it keeps two lists.
   limiting the time of the detail. Especially for personal things like marriage or divorce or any other personal
   thing", and "if you have to decide to use the time between a fact or a story, try to choose the story."
 - Beside each scene's year and place, list the events and works of the note it tells, by their ids.
-- A scene you plan whose events have no usable picture gets one now: search and fetch it (the concept's "Fetch a
+- A scene you plan whose events have no usable picture gets one now: search and fetch it (the playbook's "Fetch a
   missing picture the moment a step finds it missing"), and for a work's moment order a drawing.
 - A scene's `kind` is a first guess at its tool. The scene plan chooses the tool.
 - Plan no `agenda` scene. The year line's stops are the years of the life, oldest first, the last one the year the
@@ -299,7 +299,7 @@ The research of a long video is a loop, and it keeps two lists.
 - A work chapter leads back into the life: its last sentence says what the work changed for the actor, and the next
   chapter starts from that.
 - Never quote a line of a work. The actor's own words about a role, from an interview, are a quotation of a person
-  and are quoted as the concept says.
+  and are quoted as the playbook says.
 
 ## Fact critic
 
@@ -381,7 +381,7 @@ They are editorial estimates, never legal findings.
   1000 x 560, and a portrait photo only where a narrower frame is right. A reel scene tells one stretch of years and
   is left when that stretch is told; the video goes on to the next chapter in another tool and never comes back to a
   reel it left. This replaces the short style's rule that the reel is never left.
-- Each reel of the life's events holds at most 2 drawings, as the concept says. A work chapter's drawings are its
+- Each reel of the life's events holds at most 2 drawings, as the playbook says. A work chapter's drawings are its
   own and do not count there.
 - Every line brings something new on screen at its words: its own photo, clip or drawing, a `focus` on the part of
   the picture the line names, or a `text` (a year, a name, a title the voice says, as spoken). One picture held
@@ -403,7 +403,7 @@ They are editorial estimates, never legal findings.
 - Describe what the moment means, in your own picture: a lone figure at a wide window of stars for a captain who
   must decide alone, a chair at the head of an empty table for a king nobody visits. Never describe a known shot, a
   camera angle, a scene's layout or a run of pictures that follows a scene.
-- Draw the sign of a role in your own design, as the concept's "Draw sketches" part says, and ask the picture critic
+- Draw the sign of a role in your own design, as the playbook's "Draw sketches" part says, and ask the picture critic
   its question about the work's own design for every drawing of a work chapter too.
 - Every drawing is made by the picture protocol (`agent-context/base/picture-protocol.md`): no face of a real person,
   and a figure of the actor drawn from a free photo of him with his own hair, head, height and body shape.

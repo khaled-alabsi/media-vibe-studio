@@ -1,4 +1,4 @@
-# Taste: sheet-music
+# Type: sheet-music
 
 Style: `who-is-singer`
 
@@ -21,7 +21,7 @@ meaning; a composer or songwriter whose words were changed, kept back or written
 Not for: a singer whose life was lived in the open; a march or a public fight; a story of noise, speed, big stages or a quarrel in a band;
 a secret that is only gossip about somebody's body, love or illness.
 
-Example and template: `agent-context/styles/examples/who-is-singer/tastes/sheet-music/` (its `README.md` names the sample, and
+Example and template: `agent-context/styles/examples/who-is-singer/types/sheet-music/` (its `README.md` names the sample, and
 `template/` is the project a new video starts as a copy of).
 
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
@@ -45,8 +45,8 @@ style says of that scene still holds (what it tells, when things come in, which 
   `strike` and `write` only when the person really changed the song's words.
 - All other scenes: full screen photos (constitution rule 44, step 5). `footage_mix` with `how` `slide` for a part with many photos,
   `spotlight_photo` for one photo to a sentence, `tour_photos` for one part of the life, `screen_recording` with `layout` tv for a film.
-- The closing question: `depth_photo`, as the concept says.
-- Use no `stage_bar`, `memorial_photo`, `memorial_fade` or `text_card` in this taste: they belong to another design.
+- The closing question: `depth_photo`, as the playbook says.
+- Use no `stage_bar`, `memorial_photo`, `memorial_fade` or `text_card` in this type: they belong to another design.
 - Your own look at the built video refuses as `major` hidden writing that no source holds, a hidden word that is up before the voice says it,
   a word that touches the notes so that it cannot be read, and a video with fewer full screen scenes than the story has parts outside the
   secret, the quote and the death.

@@ -12,8 +12,8 @@ How a single effect is made, such as flying embers or lights that play the song,
 Hours of music to fall asleep to have a style of their own, [sleep loop](../agent-context/styles/sleep-loop.md), with one design so far:
 [sleeping animal in a night loop](sleeping-animal-in-a-night-loop.md), one dark picture that breathes and drifts.
 
-Every song's video drawn by the song visualizer belongs to one of five styles of the concept
-[music video](../agent-context/concepts/music-video.md), whose table says which one fits the song. Each style has its own page and its own
+Every song's video drawn by the song visualizer belongs to one of five styles of the playbook
+[music video](../agent-context/playbooks/music-video.md), whose table says which one fits the song. Each style has its own page and its own
 workflow: [sport film](../agent-context/styles/sport-film.md), [fractal dive](../agent-context/styles/fractal-dive.md),
 [dancing music](../agent-context/styles/dancing-music.md), [dream dance](../agent-context/styles/dream-dance.md) and
 [3D world](../agent-context/styles/3d-world.md). A design below is one picture inside a style.

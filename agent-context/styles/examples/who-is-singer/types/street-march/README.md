@@ -1,11 +1,11 @@
-# Example and template of the who-is singer style, taste street march
+# Example and template of the who-is singer style, type street march
 
 **The example** is the Studio sample "Who is Harry Belafonte" (`studio/samples/who-is-harry-belafonte/`). Open its `project.json`
-before you plan a video of this taste: it shows every scene's tool, its data, its context, its spoken words and its events.
+before you plan a video of this type: it shows every scene's tool, its data, its context, its spoken words and its events.
 
 **The template** is `template/`: the example's 11 scenes, tools, events and moves, with every picture a grey card of the same
 size that names what goes there, every spoken line a sentence that says what it tells, and every song, name, place, year and quote
-a placeholder. A new video of this taste starts as a copy of `template/` in `output/<name>/`: put the singer's photos into `media/`
+a placeholder. A new video of this type starts as a copy of `template/` in `output/<name>/`: put the singer's photos into `media/`
 and write the words. The portrait raised on a sign in the opening, the full screen scenes between the scenes of the march, and the
 closing question are kept in every video; every other scene is guidance and can be redesigned, enhanced and extended. Set each
 photo's `aim`, `x`, `y`, `from` and `to` anew: they belong to the photo, not to the scene.
@@ -26,6 +26,6 @@ photo's `aim`, `x`, `y`, `from` and `to` anew: they belong to the photo, not to 
 
 When no free film of the singer speaking exists, leave scene 6 out.
 
-The template is made by a script of the owner's private repository from the example, with `--taste street-march`. When the
-taste changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
+The template is made by a script of the owner's private repository from the example, with `--type street-march`. When the
+type changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
 same change.

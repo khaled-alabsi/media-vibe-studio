@@ -1,4 +1,4 @@
-# Taste: horror
+# Type: horror
 
 Style: `who-is-place_long_15`
 
@@ -9,5 +9,5 @@ human. It also should be part of it", and "Disaster is also part of the horror t
 
 ## For every worker
 
-- Read `agent-context/tastes/who-is-place/horror.md` whole: every part of it holds for the long video too, the
+- Read `agent-context/types/who-is-place/horror.md` whole: every part of it holds for the long video too, the
   closing line's tone included.

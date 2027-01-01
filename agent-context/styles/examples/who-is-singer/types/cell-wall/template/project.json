@@ -1,10 +1,10 @@
 {
   "name": "Who is singer, cell wall: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "who-is-singer",
-  "taste": "cell-wall",
-  "tasteReason": "",
+  "videoType": "cell-wall",
+  "videoTypeReason": "",
   "language": "en",
   "style": "black",
   "resolution": [

@@ -8,13 +8,13 @@
   "language": "en",
   "face": "young-woman",
   "style": "whiteboard",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "quotation",
   "voice": "zonos3:default_de4d191ca7574982",
   "music": "",
   "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
-  "taste": "motorcycle-in-pieces",
-  "tasteReason": "",
+  "videoType": "motorcycle-in-pieces",
+  "videoTypeReason": "",
   "scenes": [
     {
       "id": "s01-words",

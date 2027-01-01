@@ -1,4 +1,4 @@
-# Taste: cinema
+# Type: cinema
 
 Style: `quotation`
 
@@ -27,5 +27,5 @@ Not for: a quiet story about what two people did for each other, told by a few s
   `template`: the room is then dark and lit by the film, where the project's own look would draw a white wall.
 - Show a film too wide to fill the tall frame on the TV. Introduce it in one short sentence while it stands still, then let it play for
   4 seconds or more in an animation with no words.
-- Use no `thread_` tool in this taste: linen and sewn letters read as another video.
+- Use no `thread_` tool in this type: linen and sewn letters read as another video.
 - A new video starts as a copy of the style's own template (`agent-context/styles/examples/quotation/template/`).

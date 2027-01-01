@@ -1,12 +1,12 @@
-# Example and template of the who-is actor style, taste poker table
+# Example and template of the who-is actor style, type poker table
 
 **The example** is the Studio sample "Who was James Garner (poker table)" (`studio/samples/who-is-james-garner/`). Open its
-`project.json` before you plan a video of this taste: it shows every scene's tool, its data, its context, its spoken words and its
+`project.json` before you plan a video of this type: it shows every scene's tool, its data, its context, its spoken words and its
 events.
 
 **The template** is `template/`: the example's 12 scenes, tools, look, events and moves, with every picture a grey card of the same
 size that names what goes there, every spoken line a sentence that says what it tells, and every caption, year, name and quote a
-placeholder. A new video of this taste starts as a copy of `template/` in `output/<name>/`: put the person's photos into `media/`
+placeholder. A new video of this type starts as a copy of `template/` in `output/<name>/`: put the person's photos into `media/`
 and write the words. The roles, the opening on the actor's photo and the life in time order are kept in every video; every other
 scene is guidance and can be redesigned, enhanced and extended.
 
@@ -28,5 +28,5 @@ death; full screen photos and the actor's own film stand between them.
 | 11 The death | `poker_farewell` | only when the person died: a calm photo, the name and the years on a brass plate, then a photo to the sentence after it |
 | 12 The question | `depth_photo` | a pause of 1.5 s with no words in which the person comes forward out of their last good photo while the background blurs, then the closing question alone (kept in every video) |
 
-The template is made by a script of the owner's private repository from the example, with `--taste poker-table`. When the taste
+The template is made by a script of the owner's private repository from the example, with `--type poker-table`. When the type
 changes, or a new video of it becomes the owner's approved example, make the template again from that example in the same change.

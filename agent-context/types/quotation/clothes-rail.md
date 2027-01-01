@@ -1,11 +1,11 @@
-# Taste: clothes-rail
+# Type: clothes-rail
 
 Style: `quotation`
 
 Changes: the look and the tools of what others made the person wear and what they chose themselves.
 The order of the parts, the words, the voice and the music stay the style's.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/clothes-rail/` (its `README.md` names the sample, and `template/` is
+Example and template: `agent-context/styles/examples/quotation/types/clothes-rail/` (its `README.md` names the sample, and `template/` is
 the start of a new video).
 
 Atmosphere: a quiet dressing room on a clear morning. Sun falls through a tall window on a pale green wall, garments hang on a brass rail,
@@ -55,7 +55,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 
 - Count the garments the words count: six coats are six on the rail, and the last one hangs still for a second before the scene ends. Give the
   sentence a `hold` when its words are too short for that.
-- The words again: the opening's tool with `still` true, 6 seconds. The closing question: `depth_photo`, as the concept says.
+- The words again: the opening's tool with `still` true, 6 seconds. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

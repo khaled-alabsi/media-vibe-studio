@@ -1,4 +1,4 @@
-# Taste: special
+# Type: special
 
 Style: `who-is-place`
 
@@ -17,7 +17,7 @@ place; the flow of the scenes stays the style's.
 ## Scene plan
 
 - The video is in the look `whiteboard` (the light look) with the deep blue accent `#1d4e89`.
-- "Facts" has one more scene than in the other tastes: a `stat_blocks` scene that sets the place's size beside a
+- "Facts" has one more scene than in the other types: a `stat_blocks` scene that sets the place's size beside a
   thing the viewer knows, both numbers from the research note.
 - A picture from the air or from far off opens "What you see there", so the viewer sees the whole before its parts.
 - The opening cut shows the size: a clip from the air or from far off first, then clips that come closer, the last

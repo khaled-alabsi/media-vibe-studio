@@ -58,8 +58,8 @@ The singer's own free records play quietly under the narrator, and stop while a 
 
 ## Where its files are
 
-- **The design's rules:** [open-hall.md](../agent-context/tastes/who-is-singer/open-hall.md)
-- **Template:** [examples of the design](../agent-context/styles/examples/who-is-singer/tastes/open-hall/README.md)
+- **The design's rules:** [open-hall.md](../agent-context/types/who-is-singer/open-hall.md)
+- **Template:** [examples of the design](../agent-context/styles/examples/who-is-singer/types/open-hall/README.md)
 
 ## Ideas for the next video in it
 

@@ -1,6 +1,6 @@
 # Example of the hardware-speed-research style
 
-The owner's approved draft "Qwen Flash speed lab", in the `neon-arcade` taste: its whole studio project as
+The owner's approved draft "Qwen Flash speed lab", in the `neon-arcade` type: its whole studio project as
 `blueprint.json`, and one picture for each kind of scene it uses. A worker reads these instead of watching the video.
 The picture shows what the scene looks like; `blueprint.json` holds every scene's tool, data, words and events.
 
@@ -26,6 +26,6 @@ The picture shows what the scene looks like; `blueprint.json` holds every scene'
 
 ## Keeping them true
 
-When the style file `agent-context/styles/hardware-speed-research.md` or its taste changes, or the owner's feedback
+When the style file `agent-context/styles/hardware-speed-research.md` or its type changes, or the owner's feedback
 changes how a scene looks, the picture and `blueprint.json` are made again from the new render in the same change. A
 wrong example makes the next worker repeat the mistake.

@@ -1,4 +1,4 @@
-# Concept: who is XXX
+# Playbook: who is XXX
 
 Fits: a video that tells the viewer who an interesting public figure is (XXX stands for the person's name) and how
 they became who they are, like a short biography. Not for a news event about the person (`news-report`). The style
@@ -9,7 +9,7 @@ The person is named in the request. When the request names nobody, the agent sug
 line on why now (in the news, a date, a surprising story), and the owner picks one. The person is asked or suggested
 again for every video.
 
-Every video of this concept is made by its workflow (`who-is.workflow.json`), in sixteen steps: timeline research,
+Every video of this playbook is made by its workflow (`who-is.workflow.json`), in sixteen steps: timeline research,
 the event ranking, research enhancement, the story, the scriptwriter, the script validation (you check and mend the script as
 a whole: it flows and sounds like a story), the script quality gate (a subagent hears whether every line is led to and explained),
 the script entertainment (one subagent makes the script a pleasure to hear, a second one criticizes it twice), the words rule check,
@@ -24,7 +24,7 @@ subagent. The voice comes before the scene plan, so the plan is made from the re
 sketch is drawn before the plan that orders it is checked against the words. The order is not a waterfall for media:
 every step after the research enhancement that finds a picture or a clip missing searches and fetches it itself
 ("Fetch a missing picture the moment a step finds it missing", below). What each step is told is under its own
-heading in this file. `mvs workflow --concept who-is` prints the steps.
+heading in this file. `mvs workflow --playbook who-is` prints the steps.
 
 Styles:
 
@@ -32,7 +32,7 @@ Styles:
 - `who-is-politician`: the same for a politician; empty until the first politician video.
 - `who-is-singer`: the same for a singer or a band: the stage bar opening, the life on sliding photos, the songs on a
   wall of records, each hung as the record award it earned.
-- `who-is-place`: a tall YouTube Short about one interesting place, in eight parts, with a taste for each kind of
+- `who-is-place`: a tall YouTube Short about one interesting place, in eight parts, with a type for each kind of
   place.
 - `who-is-place_long_15`: a wide video of 13 to 15 minutes about one interesting place, told in chapters from a looped
   research of its events.
@@ -41,12 +41,12 @@ Styles:
 - `who-is-actor_long_15`: a wide video of 13 to 15 minutes about one actor, the life told in chapters and the works
   that made the actor discussed one by one, with a copyright review of every part about a work.
 
-A project of this concept names its style in `videoStyle` (`"videoStyle": "who-is-actor"`), beside `concept`. The build
+A project of this playbook names its style in `videoStyle` (`"videoStyle": "who-is-actor"`), beside `playbook`. The build
 refuses one without it, since it checks there which parts every video of that style keeps.
 
 ## Every video
 
-Every video of this concept:
+Every video of this playbook:
 
 - Opens on the person's face, moving from the first second, with what they are best known for and the most surprising
   true fact about them. It never asks who: the owner's words, "Never ask who, fuck who, don't ask who", and "the video is the
@@ -60,14 +60,14 @@ Every video of this concept:
 - Is in English.
 - Ends on what the person left behind (their work, what people still use or watch) and one question to the viewer.
 
-Anti-patterns, never in any video of this concept:
+Anti-patterns, never in any video of this playbook:
 
 - **Never humiliate the person.** The owner's words: "The anti-pattern is not to humiliate people. You humiliate
   this person when you said he was the son of fisherman."
 
 # For every worker of every style
 
-Each style of this concept adds only what is its own (its format, the person's world); everything below holds for
+Each style of this playbook adds only what is its own (its format, the person's world); everything below holds for
 every style, and a style never repeats it. **Why:** the owner: "anything in the style that should be in the
 concept to be moved to the concept ... so we don't need to repeat the same rules in the next style".
 
@@ -155,7 +155,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
      or asks at once. The owner: "The last question should have some time before it ... you say the main character is
      dead and then you ask directly ... that doesn't look right at least show a new photo from him last known good
      photo from him ... just make a new scene and ask what you your favorite for him".
-     That photo is a `depth_photo` scene in every style and taste: the background blurs, darkens and drifts back while the
+     That photo is a `depth_photo` scene in every style and type: the background blurs, darkens and drifts back while the
      person, cut out of the same photo, comes forward (`pop` in the pause). Take a photo whose clothes stand out from the
      background. The build refuses another tool there (`closing_question_tool`); a new version of a finished video keeps the
      ending it has. The owner: "I like this effect on the last image. Somehow the background is blurred", "I want the depth
@@ -185,7 +185,7 @@ The style keeps its look, its opening design, its voice and music, and its closi
 life, the works, the honours or the death (a time rail, a strip of roles, a wall of records, a memorial) is used only where this story
 touches it, and no review refuses the video for leaving it out. A style made for one story, such as `quotation`, keeps the parts of its own,
 and introduces its subject as point 2 says.
-Everything else of this concept holds.
+Everything else of this playbook holds.
 
 ## Event ranking
 
@@ -217,7 +217,7 @@ Everything else of this concept holds.
 
 ## Story events and images
 
-These hold for the story step in every style of this concept.
+These hold for the story step in every style of this playbook.
 
 - Choose events by the ranking, and tell each one from its lines in the research note, never from the ranking's sentence.
 - Take the `must` events first, then the events with the highest scores, until a Short has at most 12 and each has about two
@@ -250,7 +250,7 @@ These hold for the story step in every style of this concept.
 
 ## Story technique
 
-These hold for the story step in every style of this concept. A list of true facts is no story. The owner: "it's not
+These hold for the story step in every style of this playbook. A list of true facts is no story. The owner: "it's not
 entertaining to hear fact without this fact embedded in big story." Work through these in order, and write the result of
 each into the outline:
 
@@ -318,7 +318,7 @@ Then, one evening, he did not catch her. The facts are the same, and each one no
 
 ## Script technique
 
-These hold for the script step in every style of this concept: how you lead from one sentence and one scene to the next, and
+These hold for the script step in every style of this playbook: how you lead from one sentence and one scene to the next, and
 how you build a fact into the story.
 
 - Under `THREAD:` the script file holds three lines. `PEAK: <event id>` names the event told step by step ("Story
@@ -438,7 +438,7 @@ does not hold: "so" and "because" are facts too. Keep every rule of the style, i
   `{"kind": "cause", "picksUp": "a storm sank it"}`. `picksUp` is copied word for word from the spoken line right before,
   across a change of scene too: the words this line takes up.
 
-The build refuses a video of this concept without them. When words change later (a critic's fix, the reworded second version
+The build refuses a video of this playbook without them. When words change later (a critic's fix, the reworded second version
 of an upload), do this step again on the changed lines and the line after each. Write `script-validation.md`: the thread, the
 spoken words that begin it and the spoken words that come back to it, both copied word for word, then one line for each fault
 you found: the scene, the old words, what was wrong, the new words.
@@ -585,7 +585,7 @@ you found: the scene, the old words, what was wrong, the new words.
 - Refuse as `major` a script that spends time on an uninteresting fact while the research note holds a personal story
   (a personal aspect, scandal or motivation) that the script leaves out. **Why:** the owner: "if you have to decide to
   use the time between fact or a story, uh try to choose story."
-- A line that breaks one of the concept's anti-patterns ("from Rotherhithe to two Oscars" is a climb from a low
+- A line that breaks one of the playbook's anti-patterns ("from Rotherhithe to two Oscars" is a climb from a low
   start) is a `major` issue, never a minor one, so the script goes back. **Why:** a fact critic filed such a line as
   minor, and the script passed with it.
 
@@ -775,12 +775,12 @@ you found: the scene, the old words, what was wrong, the new words.
     is shouted, or runs into the question is worded anew as a whole sentence and spoken again. When you cannot hear, measure both
     lines (`librosa.pyin`, first and last half second): an answer whose pitch ends higher than it began is one.
   - "nothing new on screen": the scene plan gets a picture or a move in that stretch.
-- Every video of this concept has background music that fits the person, made new for it: in the spirit of the
+- Every video of this playbook has background music that fits the person, made new for it: in the spirit of the
   person's best-known work (for an actor, the feel of his best-known films or stage work), never a copy of that work's
   music, so it carries no copyright problem. The owner: "We need also some background's music. Something fit to his
   best known works ( clone to avoid copy write problems)". You set it in
   the project (`music`, a track of `assets/sound/index.json`), never the track made for another person, and the build
-  refuses a video of this concept without music. New music is made with Stable Audio 3 small-music
+  refuses a video of this playbook without music. New music is made with Stable Audio 3 small-music
   (`stable-audio-3-small-music`), the music model the model server uses when a request names none, and the video's
   description carries its credit, "Powered by Stability AI". Never ACE-Step 1.5, which holds up to 30.9 GB while it
   works and restarted a 32 GB Mac mid-video; the owner: "set it to default instead the one that crashing my mac".
@@ -803,11 +803,11 @@ you found: the scene, the old words, what was wrong, the new words.
   very very nice ... the first time you play it in the video, just leave it and make it converted to background music", and "where
   there is more than one ... you can make the whole video background music from this audio".
   No sound effects. The owner: "never use the hoosh sound effect". Leave `soundSet` out of the project: the build lays no
-  effect on what moves in any video of this concept, and refuses a project that asks for a set. The owner, of a video
+  effect on what moves in any video of this playbook, and refuses a project that asks for a set. The owner, of a video
   built with no music:
   "No background's music", then "Its a muss in this concept", and that it belongs here, not in the constitution.
 - Never Qwen3-TTS. **Why:** the owner: "Dont use qwen".
-- The default of every style of this concept is ZONOS3-Mini's voice Savannah (profile `harness-zonos3`; in a Studio
+- The default of every style of this playbook is ZONOS3-Mini's voice Savannah (profile `harness-zonos3`; in a Studio
   project `voice` `zonos3:default_de4d191ca7574982`), take 43 (`voiceTake` 43), at her own pace (`voiceSpeed` 1.0),
   every line `neutral`. Write these into every new project. A style that states its own speed keeps it.
   **Why:** the owner chose her from eleven samples and, told the voice and these settings, asked: "make it default in
@@ -816,7 +816,7 @@ you found: the scene, the old words, what was wrong, the new words.
 ## Timeline research
 
 - Read the research protocol, `agent-context/base/research-protocol.md`, to its last line before the first search. It
-  says how you research and how you write search queries; this part says only what the concept's research collects.
+  says how you research and how you write search queries; this part says only what the playbook's research collects.
 - Search everything about the person that is on the internet: their whole story, from birth to now. Facts come from
   known sources only: the person's Wikipedia and Britannica pages, their own site, large newspapers, their own
   interviews and books.
@@ -991,7 +991,7 @@ you found: the scene, the old words, what was wrong, the new words.
 
 - **Read the picture protocol, `agent-context/base/picture-protocol.md`, to its last line before the first prompt.**
   It says how every drawing is asked for, drawn, checked by you and judged by fresh critics, and what its review in
-  the project holds; this part adds only what is the concept's own. Give it to every critic you send a drawing to.
+  the project holds; this part adds only what is the playbook's own. Give it to every critic you send a drawing to.
 - **The time rail, the scene that shows the life's events in time order, holds at most 2 drawings.** Every other
   event on it is a real photo from the internet. The owner: "Too much sketch used in time events", "max 2", "You need
   to find resources in the internet."
@@ -1204,7 +1204,7 @@ in the gentlest true story (the Royal Television Society on factual television).
   praise of the person; and, in a script file that names no link kinds, three lines in a row where the same person only
   goes on.
 - Run this step on the finished script, before any voice is made, with a fresh subagent that wrote none of it, and
-  give it this part as its instruction. It reads the constitution, this concept, the style, the taste,
+  give it this part as its instruction. It reads the constitution, this playbook, the style, the type,
   `instructions/script.md` and `instructions/fact_check.md` to their last line, and checks every rule about words against
   the script, scene by scene, one by one. It reads each sentence alone, up to its full stop, as a listener who cannot see
   the text, and refuses as `major` one that sounds unfinished. Every fix it writes keeps

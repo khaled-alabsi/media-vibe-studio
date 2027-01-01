@@ -8,9 +8,9 @@
   "language": "en",
   "face": "young-woman",
   "style": "whiteboard",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "who-is-actor",
-  "taste": "comic",
+  "videoType": "comic",
   "voice": "zonos3:default_de4d191ca7574982",
   "music": "",
   "drawingLook": "comic",
@@ -832,5 +832,5 @@
       }
     }
   ],
-  "tasteReason": ""
+  "videoTypeReason": ""
 }

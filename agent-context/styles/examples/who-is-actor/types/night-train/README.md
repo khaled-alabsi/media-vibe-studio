@@ -1,12 +1,12 @@
-# Example and template of the who-is actor style, taste night train
+# Example and template of the who-is actor style, type night train
 
 **The example** is the Studio sample "Who was Patrick Stewart: Captain Picard (night train)"
 (`studio/samples/who-is-patrick-stewart-picard/`), made in a design the owner accepted. Open its `project.json` before you plan a
-video of this taste: it shows every scene's tool, its data, its context, its spoken words and its events.
+video of this type: it shows every scene's tool, its data, its context, its spoken words and its events.
 
 **The template** is `template/`: the example's 9 scenes, tools, look, events and moves, with every picture a grey card of the same
 size that names what goes there, every spoken line a sentence that says what it tells, and every caption, year, name and quote a
-placeholder. A new video of this taste starts as a copy of `template/` in `output/<name>/`: put the person's photos into `media/`
+placeholder. A new video of this type starts as a copy of `template/` in `output/<name>/`: put the person's photos into `media/`
 and write the words. The roles, the opening on the actor's photo and the life in time order are kept in every video; every other
 scene is guidance and can be redesigned, enhanced and extended.
 
@@ -28,5 +28,5 @@ full screen photos stand between them. The train itself is seen in the opening a
 A role's thing stands on a clear ground, as `scripts/night-train/piece.py` draws it: replace the template's grey cards by such PNG
 pictures.
 
-The template is made by a script of the owner's private repository from the example, with `--taste night-train`. When the taste
+The template is made by a script of the owner's private repository from the example, with `--type night-train`. When the type
 changes, or a new video of it becomes the owner's approved example, make the template again from that example in the same change.

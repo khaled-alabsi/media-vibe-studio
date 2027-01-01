@@ -4,7 +4,7 @@ Fits: workout music and other songs that shall make the listener train, as a lon
 one athlete, one place, hard light from behind, sweat and will. It is made of generated pictures that look like photos, with short filmed
 scenes between them. Leave it for songs about love, loss or a joke, whose feeling an athlete does not carry.
 
-Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+Playbook: `music-video` (`agent-context/playbooks/music-video.md`). Types: none yet.
 
 This style has no template, since each song gets an athlete and a place of its own. Its examples are the designs in
 `design-playbook/index.md`, "Sport film": `design-playbook/sport-film-of-photos.md` for the pictures and their layers, and

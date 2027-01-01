@@ -1,10 +1,10 @@
 {
   "name": "Who is singer, sheet music: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "who-is-singer",
-  "taste": "sheet-music",
-  "tasteReason": "",
+  "videoType": "sheet-music",
+  "videoTypeReason": "",
   "language": "en",
   "style": "black",
   "resolution": [

@@ -1,4 +1,4 @@
-# Taste: comic
+# Type: comic
 
 Style: `who-is-actor`
 
@@ -20,13 +20,13 @@ studios turned away who came back stronger.
 
 Not for: a quiet life, a great love story, or an actor known for calm and serious parts.
 
-Example and template: `agent-context/styles/examples/who-is-actor/tastes/comic/` (`README.md` lists them). Start a new video
-of this taste as a copy of that folder's `template/`, never of the style's own template.
+Example and template: `agent-context/styles/examples/who-is-actor/types/comic/` (`README.md` lists them). Start a new video
+of this type as a copy of that folder's `template/`, never of the style's own template.
 
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
 else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-The owner, of the draft this taste was built from: "I really love it."
+The owner, of the draft this type was built from: "I really love it."
 
 ## For every worker
 
@@ -63,9 +63,9 @@ The owner, of the draft this taste was built from: "I really love it."
   lead-in and the quote are one animation, with `show` at the lead-in's last words.
 - The death: `comic_farewell`. A calm photo with the chest under the face; `remember` on the words of the death, and after it
   one photo for each sentence that follows (a friend who spoke at the funeral, the grave), at most two.
-- The closing question: `depth_photo`, as the concept and the style say.
-- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this taste: their light pages read as another video.
-- The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this taste.
+- The closing question: `depth_photo`, as the playbook and the style say.
+- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this type: their light pages read as another video.
+- The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this type.
 
 ## Draw sketches
 
@@ -73,7 +73,7 @@ The owner, of the draft this taste was built from: "I really love it."
   writes it into the project and prints its look sentence, which opens every prompt (the picture protocol's part 2). It takes
   the place of the style's film negative.
 - Draw a role by its sign alone, with nobody in it, by code: a car, a mask, a place, an arena. Large shapes with ink
-  outlines, flat colours of the taste, and print dots for the shadows. Draw a person only from behind and by a picture model
+  outlines, flat colours of the type, and print dots for the shadows. Draw a person only from behind and by a picture model
   from the actor's photo, as the protocol says.
 - Draw the last role tall (1080 x 1920), since it fills the frame, and each other role 1080 x 1280, its sign in the middle:
   the panel's leaning edges take a little off each side.

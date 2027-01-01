@@ -5,8 +5,8 @@ These hold for every role, step and style, and nothing else you read overrides t
 **Read everything first, to the last line, with no exception.** The owner's words: "You must read all instruction, all
 reference instruction, before you do anything. If you don't, you are a stupid fuck." And: "Read all instruction to the
 last line. No exception. Never start any job or do anything or run any command before reading all files."
-Before your first command, search, job, edit or drawing, read to its last line: this constitution, the video's concept,
-its style, its taste, and every file they or the step you work on name or send you to (the feedback protocol, the
+Before your first command, search, job, edit or drawing, read to its last line: this constitution, the video's playbook,
+its style, its type, and every file they or the step you work on name or send you to (the feedback protocol, the
 picture protocol, the research protocol, the entertainment protocol, the workflow's steps). A file you name but did not open counts as not read.
 Reading the part you think you need, or searching a file for a word, is not reading it. When a step says "read X to its
 last line", read X before you do the step's work, whatever you read in an earlier session or an earlier turn.
@@ -76,8 +76,8 @@ What the narration says and what facts appear.
    real person would have lived, died or fallen ill, never about a death by suicide, anyone's guilt, or what somebody
    felt or wanted, and never in a news video. It stands over the real photo of that moment; no drawing, film or map
    shows what did not happen. ❌ "If he had said no, the film would have failed." ✅ "If he had kept saying no, he
-   would never have played that part." Only a video of the concept `what-if` imagines a situation that never happened,
-   at length and in drawings, as its concept says: between invented characters of its own, said to be imagined from its
+   would never have played that part." Only a video of the playbook `what-if` imagines a situation that never happened,
+   at length and in drawings, as its playbook says: between invented characters of its own, said to be imagined from its
    first words. It too never says or shows what a real person would have done or suffered. A video of the style
    `discovery-known` has one more: in one or two scenes it shows the world without its discovery, each step argued from a
    sourced fact, said to be imagined and with "Imagined" on the screen. The owner, of known discoveries: "some simulation
@@ -272,7 +272,7 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     words call the person's own ("her school") is shown by that very place or not at all. A thing people know by its name (a ship,
     a car, a building) is shown as the real one: search for a free photo or model of it first, and never put its name to an invented one,
     in the words, a caption or an intro. A drawing made for the
-    video shows an interesting moment, never an everyday one (someone walking, two people talking); the concept's
+    video shows an interesting moment, never an everyday one (someone walking, two people talking); the playbook's
     drawing step gives the details.
 42. **A drawn picture goes into a video only after a fresh critic accepts it.** The owner's words: "generated photos
     are not automatically accepted". A picture an image model made is shown to a critic that has seen nothing of the
@@ -288,7 +288,7 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     no review: the negative hides what a critic would refuse, so its maker looks at it and puts it in. The owner, of an
     actor Short's strip of role drawings: "Since they are this negative effect, so you don't need a critic", and the
     build passes such a drawing with no review. How
-    every drawn picture is asked for, drawn and checked is one protocol for every concept, style and taste,
+    every drawn picture is asked for, drawn and checked is one protocol for every playbook, style and type,
     `base/picture-protocol.md`: every worker that writes a picture's prompt, draws it or judges it reads it to its last
     line first. In short: the prompt is written in three passes, a real person is drawn from a real photo of them so
     their hair, head, height and build are theirs, the maker answers the protocol's questions about its own picture
@@ -319,7 +319,7 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     opening, filling the frame; a video about a place or a thing shows it. The viewer sees who or what it is before the
     words explain it. **Why:** a video about an actor opened on a title card with no photo of him for 20 seconds, and
     the owner: "We are speaking about someone that we didn't show his face in the introduction. That is very bad."
-    A concept may ask for a start intro of 2 to 3 seconds before the opening (an animated drawing with the name of the
+    A playbook may ask for a start intro of 2 to 3 seconds before the opening (an animated drawing with the name of the
     series, never a plain title card): the owner, "I want a start intro like two or three second max that presents the
     topic". The first picture, and the first seconds of this rule and of rule 8, are then those after the intro.
     The first picture is a real photo or clip of it, never a drawing: the owner, of a place video whose first picture
@@ -341,7 +341,7 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     uses another photo of them. **Pictures of one shoot are one picture**: the same clothes and the same background,
     however the head is turned or the picture is cut, the frames of one video too. When pictures or facts run short,
     search the internet for more, in whatever step you are: the steps are no one-way road. When the search finds
-    nothing that fits the style or the taste (pictures too few, too small, no film), work with what you have: extend
+    nothing that fits the style or the type (pictures too few, too small, no film), work with what you have: extend
     the tool or the design so they carry it (enlarge a small photo, a new layout, pictures from space, the drawings a
     style allows), and never drop the subject or leave a found resource unused because a style cannot take it. The
     owner: "we have to deal with the resources we have ... we need to find a way to work with what we have, like
@@ -473,7 +473,7 @@ Where pictures, music and sounds come from, how they are credited, and what is k
       as long as those words need; that it never decorates; that the stills and clips of all videos together do not
       retell the work; that it comes from material published without copy protection, never off a disc or a streaming
       service; and that the description names its source. That a studio published it (a trailer) is no licence: the
-      reviewer writes on what ground each clip may be used, and a clip judged `HIGH` is taken out. A video whose concept
+      reviewer writes on what ground each clip may be used, and a clip judged `HIGH` is taken out. A video whose playbook
       or style has no copyright review step uses no such still or clip.
 
     Each one the video uses is listed with its source, author and licence for the description. The owner: "never write a credit on the screen": the program draws no credit line in
@@ -483,7 +483,7 @@ Where pictures, music and sounds come from, how they are credited, and what is k
     the git repository and commit and push everything." It holds for a video made in the Studio and for one made by a
     CLI run (`mvs run`) alike.
     **Each style must have a template and an example.** The owner's rule, in his words: "Each style must have template
-    and example. Those will be created when the style is created." A taste can use its style's template and overwrite
+    and example. Those will be created when the style is created." A type can use its style's template and overwrite
     part of it, or have its own. A style file names its template and its example, and a video starts from the template.
     A template is guidance: the style names the parts every video must keep, and every other part can be redesigned,
     enhanced and extended. The owner's words: "the time rail and the start image of the actor are the things that must
@@ -495,7 +495,7 @@ Where pictures, music and sounds come from, how they are credited, and what is k
 ## Shorts
 
 8. **A Short** lasts at most 180 s, says its result in its first 3 s, and keeps every word at least 34 px tall inside
-   the 1080 x 1920 safe frame. A video of the concept `what-if` is the one exception to the result in the first 3 s: its
+   the 1080 x 1920 safe frame. A video of the playbook `what-if` is the one exception to the result in the first 3 s: its
    winner is neither told nor hinted before the end, not at the start, not on a poster and not in the title (the owner:
    "let's not show who you who win at the start, let let's keep it at the last so viewers still attracted and want to
    know"). Its words stay inside the same safe frame (240 px from the top, 420 from the bottom, 120 from each side); only a background runs to the edge.

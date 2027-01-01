@@ -56,8 +56,8 @@ and the morning at "night after night".
 
 ## Where its files are
 
-- **The design's rules:** [lamplight.md](../agent-context/tastes/quotation/lamplight.md)
-- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/tastes/lamplight/README.md)
+- **The design's rules:** [lamplight.md](../agent-context/types/quotation/lamplight.md)
+- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/types/lamplight/README.md)
 
 ## Ideas for the next video in it
 

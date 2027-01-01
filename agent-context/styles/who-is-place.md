@@ -5,19 +5,19 @@ story, a wonder), told by a narrator over real clips of the place, photos the ca
 YouTube Short. A person has
 `who-is-actor` or `who-is-politician`. Not for a news event at a place (`news`).
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: `vacation`, `hidden-gem`, `horror`, `special`
-(`agent-context/tastes/who-is-place/`), one for each kind of place.
+Playbook: `who-is` (`agent-context/playbooks/who-is.md`). Types: `vacation`, `hidden-gem`, `horror`, `special`
+(`agent-context/types/who-is-place/`), one for each kind of place.
 
-Templates: `agent-context/styles/examples/who-is-place/` (`README.md` lists them), one for each taste. Start a new
-video of this style as a copy of the template of its taste (constitution rule 39). The style's example is the Studio
-sample `who-is-place-bikini-atoll-mvs` (Bikini Atoll, the horror taste): the fall from space, the story on film and
+Templates: `agent-context/styles/examples/who-is-place/` (`README.md` lists them), one for each type. Start a new
+video of this style as a copy of the template of its type (constitution rule 39). The style's example is the Studio
+sample `who-is-place-bikini-atoll-mvs` (Bikini Atoll, the horror type): the fall from space, the story on film and
 photos, and the closing that plays the fall backwards.
 
-In this style the subject of the video is a place, not a person. Where a part of the concept that this style keeps
+In this style the subject of the video is a place, not a person. Where a part of the playbook that this style keeps
 says "the person", read it as the place: its photos are photos of the place, and its own free channels are the
 pages of the people who run or protect it (a park, a museum, a town).
 
-The place is named in the request. When the request names none, suggest five places of the taste the request asks
+The place is named in the request. When the request names none, suggest five places of the type the request asks
 for, each with one line on why it makes a story, and the owner picks one. Never suggest a place the style's
 covered-stories file holds. Suggest a place for its story first: one with facts that surprise, and with free
 clips or pictures that show those facts themselves (the event filmed, the ruin it left, the change seen from
@@ -27,8 +27,8 @@ Wikimedia Commons with its subcategories, then Openverse): a video needs about 1
 Suggest a place with fewer only when maps and pictures from the air can carry the scenes that lack one, and say so in
 its line. A named place is rarely on a stock site: what such a site shows under its name is often another place.
 
-A video of this style names its taste, since the kind of place decides the look, the music and the tone of the
-words. When the request names no taste, choose it by the place: a place people travel to for a holiday is
+A video of this style names its type, since the kind of place decides the look, the music and the tone of the
+words. When the request names no type, choose it by the place: a place people travel to for a holiday is
 `vacation`, a place few people know is `hidden-gem`, a place known for a dark story (abandoned, a haunting people
 tell of, or a disaster or catastrophe made by nature, by people or by both) is `horror`, and a wonder, natural or built, is
 `special`.
@@ -37,7 +37,7 @@ Every video keeps five parts: the opening cut of the place's most interesting cl
 the map), the story walk (the place's story in time order), going there, and the closing line in its own scene. Every other
 scene can be redesigned, extended or left out when the place has nothing for it.
 
-Follow the concept's rules for every worker first; this style adds what is its own, and replaces the concept's
+Follow the playbook's rules for every worker first; this style adds what is its own, and replaces the playbook's
 parts that are about a person. Follow the part written for you, and read the other parts to know what the rest of
 the team is doing.
 
@@ -172,7 +172,7 @@ Anti-patterns, never in any video of this style:
   of that time, never over today's.
 - Every number has its unit and is one a viewer can feel: a height beside something known, a distance as a drive or
   a walk, a price in the country's money and in euros or dollars as the source gives it.
-- The taste decides the look, the music and the tone of the words. Read the taste's parts after this file's.
+- The type decides the look, the music and the tone of the words. Read the type's parts after this file's.
 
 ## Timeline research
 
@@ -263,7 +263,7 @@ Anti-patterns, never in any video of this style:
 - Beside each scene, name the clip that carries it, with its seconds. A scene with no clip names the photo the
   camera moves through. Plan the opening cut from the moments the research marked for it.
 - Beside each scene, list the events and the facts of the note it tells, by their ids.
-- A scene whose events have no usable picture gets one now: search and fetch it (the concept's "Fetch a missing
+- A scene whose events have no usable picture gets one now: search and fetch it (the playbook's "Fetch a missing
   picture the moment a step finds it missing"), and only when nothing is found keep the event on the gap list.
 - A scene's `kind` is a first guess at its tool. The scene plan chooses the tool after the voice exists.
 - No agenda scene: the hook leads straight into "Where it is".
@@ -533,13 +533,13 @@ Anti-patterns, never in any video of this style:
   Speak her at speed 1.0, her own pace. When a version of a video needs another take or speed, set the project's
   `voiceTake` (the take of every line without its own `take`) and `voiceSpeed` (1.1 is 10% faster), never a `take` on
   each line.
-- The music is made new for each video by the music model, from a request of two parts: the mood, which the taste
+- The music is made new for each video by the music model, from a request of two parts: the mood, which the type
   gives, and the sound of the place's own country or region (its instruments and its rhythm). The owner: "if it's a
   city in Spain, we can ask it to create excited Spain music background theme or horror Spain music scene depending
-  on that." For a Greek island in the `vacation` taste: excited, warm Greek island music. Where the concept's part
+  on that." For a Greek island in the `vacation` type: excited, warm Greek island music. Where the playbook's part
   says "in the spirit of the person's best-known work", read: in the spirit of the place and its country.
 - Listen to the music before it goes into the project, and say in one word the mood you hear. When that word is not
-  the taste's mood, make it again. Never take a track of the library by its description in place of it. **Why:** a
+  the type's mood, make it again. Never take a track of the library by its description in place of it. **Why:** a
   holiday draft got a library loop described as relaxing, and the owner: "it feel scary. Do you want to give a scary
   atmosphere?"
 - The music starts with the opening's first clip. The opening scene sets `musicInPauses` to `up`, so the music

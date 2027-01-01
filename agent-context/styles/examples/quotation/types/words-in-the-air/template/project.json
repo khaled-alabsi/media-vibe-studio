@@ -1,10 +1,10 @@
 {
   "name": "Quotation, words in the air: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "quotation",
-  "taste": "words-in-the-air",
-  "tasteReason": "",
+  "videoType": "words-in-the-air",
+  "videoTypeReason": "",
   "language": "en",
   "style": "whiteboard",
   "resolution": [

@@ -5,7 +5,7 @@ motorcycles, a sketchbook that wakes up. A world is built in 3D for this one son
 and a place that plays the music. It looks like the effects of an expensive film. Take `sport-film` for workout music, and `fractal-dive`
 for techno without a story.
 
-Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+Playbook: `music-video` (`agent-context/playbooks/music-video.md`). Types: none yet.
 
 This style has no template, since each song gets a world of its own. Its example is `design-playbook/burning-motorcycle-race.md`: read it to
 its last line before the first step. All worlds that exist are in `design-playbook/index.md`, "3D world".

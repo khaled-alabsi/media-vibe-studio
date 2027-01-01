@@ -1,13 +1,13 @@
-# Example and template of the who-is actor style, taste comic
+# Example and template of the who-is actor style, type comic
 
 **The example** is the Studio sample "Who was Bruce Lee (comic)" (`studio/samples/who-is-bruce-lee/`), a video the owner
 approved and had uploaded. Its version with German subtitles is
 `studio/samples/who-was-bruce-lee-comic-atlas-of-everything-german-subtitles/`. Open the example's `project.json` before you
-plan a video of this taste: it shows every scene's tool, its data, its context, its spoken words and its events.
+plan a video of this type: it shows every scene's tool, its data, its context, its spoken words and its events.
 
 **The template** is `template/`: the example's 7 scenes, tools, look, events and moves, with every picture a grey card of
 the same size that names what goes there, every spoken line a sentence that says what it tells, and every caption, year,
-name and quote a placeholder. A new video of this taste starts as a copy of `template/` in `output/<name>/`: put the
+name and quote a placeholder. A new video of this type starts as a copy of `template/` in `output/<name>/`: put the
 person's photos into `media/` and write the words. The roles, the opening on the actor's photo and the life in time order
 are kept in every video; every other scene is guidance and can be redesigned, enhanced and extended.
 
@@ -26,6 +26,6 @@ The whole video is in the look `whiteboard`, and its drawings are in the look `c
 When a film or a recording of the actor may be used, it plays on the style's TV (`screen_recording` with `layout` tv) in a
 scene of its own, which this example has none of.
 
-The template is made by a script of the owner's private repository from the example, with `--taste comic`. When the taste
+The template is made by a script of the owner's private repository from the example, with `--type comic`. When the type
 changes, or a new video of it becomes the owner's approved example, make the template again from that example in the same
 change.

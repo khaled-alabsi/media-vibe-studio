@@ -1,4 +1,4 @@
-# Taste: street-march
+# Type: street-march
 
 Style: `who-is-singer`
 
@@ -23,10 +23,10 @@ something else.
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
 style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Example and template: `agent-context/styles/examples/who-is-singer/tastes/street-march/` (its `README.md` names the sample, and
+Example and template: `agent-context/styles/examples/who-is-singer/types/street-march/` (its `README.md` names the sample, and
 `template/` is the project a new video starts as a copy of).
 
-The owner, of the draft this taste was built from: "Yes, I love it. It's very beautiful", and "if you use it for three minutes it will be
+The owner, of the draft this type was built from: "Yes, I love it. It's very beautiful", and "if you use it for three minutes it will be
 annoying. So you can use it as an introduction and at some specific moment".
 
 ## Every worker
@@ -46,8 +46,8 @@ annoying. So you can use it as an introduction and at some specific moment".
   and one or two `signs` with words of the person's own song or cause.
 - All other scenes: full screen photos (constitution rule 44, step 5). `footage_mix` with `how` `slide` for a part with many photos,
   `spotlight_photo` for one photo to a sentence, `tour_photos` for one part of the life, `screen_recording` with `layout` tv for a film.
-- The closing question: `depth_photo`, as the concept says.
-- Use no `stage_bar`, `memorial_photo`, `memorial_fade` or `text_card` in this taste: they belong to another design.
+- The closing question: `depth_photo`, as the playbook says.
+- Use no `stage_bar`, `memorial_photo`, `memorial_fade` or `text_card` in this type: they belong to another design.
 - Your own look at the built video refuses as `major` a sign in a scene that tells of nothing the person stood for, a sign with words
   before its word is spoken, a white screen between two scenes, and a video with fewer full screen scenes than the story has parts outside
   the march.

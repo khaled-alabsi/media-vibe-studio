@@ -1,10 +1,10 @@
 {
   "name": "Quotation, clothes rail: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "quotation",
-  "taste": "clothes-rail",
-  "tasteReason": "",
+  "videoType": "clothes-rail",
+  "videoTypeReason": "",
   "openingMeaning": "",
   "language": "en",
   "style": "whiteboard",

@@ -1,7 +1,7 @@
 {
   "name": "Who is singer, sea and daylight: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "who-is-singer",
   "language": "en",
   "style": "whiteboard",
@@ -1049,6 +1049,6 @@
       ]
     }
   ],
-  "taste": "sea-and-daylight",
-  "tasteReason": ""
+  "videoType": "sea-and-daylight",
+  "videoTypeReason": ""
 }

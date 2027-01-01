@@ -1,13 +1,13 @@
-# Example and template of the quotation style, taste mushroom-stone
+# Example and template of the quotation style, type mushroom-stone
 
 **The example** is the Studio sample "Beatrix Potter: stronger at thirty" (`studio/samples/quotation-beatrix-potter/`). Open its
-`project.json` before you plan a video of this taste: it shows at which word the stone stirs, when the mushroom lifts it and opens, when
+`project.json` before you plan a video of this type: it shows at which word the stone stirs, when the mushroom lifts it and opens, when
 the meadow comes, and which sentences leave the design for full screen photos and pictures.
 
 **The template** is `template/`: the example's 10 scenes, tools, events and moves, with every picture a grey card that names what goes
-there, every spoken line a sentence that says what it tells, and every name, label and quote a placeholder. A new video of this taste
+there, every spoken line a sentence that says what it tells, and every name, label and quote a placeholder. A new video of this type
 starts as a copy of `template/` in `output/<name>/`: put the portrait, the other photos and the person's own work into `media/`, write the
-words, and write in `tasteReason` what lay on the person and what they did almost unseen until it gave way. The words that open the video,
+words, and write in `videoTypeReason` what lay on the person and what they did almost unseen until it gave way. The words that open the video,
 the words again and the closing question are kept in every video; the scenes between them are guidance and can be redesigned, enhanced
 and extended.
 
@@ -24,5 +24,5 @@ and extended.
 | 9 The words again | `transcript_quote` with `still` | the opening's photo and card, silent (kept in every video) |
 | 10 The question | `depth_photo` | a pause of 1.5 s in which the person comes forward, then the closing question alone (kept in every video) |
 
-The template is made by a script of the owner's private repository from the example, with `--taste mushroom-stone`. When the taste
+The template is made by a script of the owner's private repository from the example, with `--type mushroom-stone`. When the type
 changes, or a new video of it becomes the owner's approved example, make the template again from that example in the same change.

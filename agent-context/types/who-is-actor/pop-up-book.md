@@ -1,4 +1,4 @@
-# Taste: pop-up book
+# Type: pop-up book
 
 Style: `who-is-actor`
 
@@ -23,17 +23,17 @@ Not for: a life of illness, violence or a death told at length, an actor known f
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
 else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Example and template: `agent-context/styles/examples/who-is-actor/tastes/pop-up-book/` (`README.md` lists them). Start a new video
-of this taste as a copy of that folder's `template/`, never of the style's own template.
+Example and template: `agent-context/styles/examples/who-is-actor/types/pop-up-book/` (`README.md` lists them). Start a new video
+of this type as a copy of that folder's `template/`, never of the style's own template.
 
-The owner, of the draft this taste was built from: "Love it".
+The owner, of the draft this type was built from: "Love it".
 
 ## For every worker
 
 - The project's `style` is `black`, and the colours are the tools' own. Set no other colours.
 - The person keeps a straight face while the paper round them plays: a sign tilts, a lamp droops, a liner rolls over. Never change the
   face or the body of a photo for a joke.
-- In this taste a person may be cut out of a photo and stand in paper scenery, which the concept forbids elsewhere: the scenery is
+- In this type a person may be cut out of a photo and stand in paper scenery, which the playbook forbids elsewhere: the scenery is
   plainly paper, so nobody takes it for a photo of a real place. Cut the person whole down to the waist or lower, and look at
   the cut at full size: hair, ears, hands and shoulders are all there, and nothing of the old background is left.
 - Words on the screen are few: a year, a place, a name, the quote.
@@ -66,12 +66,12 @@ The owner, of the draft this taste was built from: "Love it".
   at the lead-in's last words, so the strip folds open as the words begin.
 - The death: `popup_farewell`. A calm photo, the person cut out, with the chest under the face; `remember` on the words of the death, and
   after it one photo for each sentence that follows (the grave, a friend), at most two.
-- The closing question: `depth_photo`, as the concept and the style say.
+- The closing question: `depth_photo`, as the playbook and the style say.
 - The book opens the video and comes back at specific moments. The scenes between them are full screen photos that slide to the next
   (`footage_mix` with `how` `slide`), as constitution rule 44, step 5, says.
-- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this taste, and no tool of the comic or the jewel case look: they read
+- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this type, and no tool of the comic or the jewel case look: they read
   as another video.
-- The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this taste.
+- The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this type.
 
 ## Draw sketches
 
@@ -79,7 +79,7 @@ The owner, of the draft this taste was built from: "Love it".
   look sentence, which opens every prompt (the picture protocol's part 2). It takes the place of the style's film negative.
 - Draw a role by one thing alone, with nobody in it, by code: a flying saucer, an ocean liner, a police car, each of your own design. Save it
   as a PNG about 900 pixels wide, cut close round the thing, with a clear ground; the tool stands it in its scenery.
-- Any other drawing of the video stands on its page like a photo. Plan one only when no real photo is found, as the concept says.
+- Any other drawing of the video stands on its page like a photo. Plan one only when no real photo is found, as the playbook says.
 - These things are seen as they are, so each goes to the protocol's critics and carries its review.
 - Cut a person out of a photo with `scripts/cut_person.py <out folder> <photo> ...`, which saves each as `<photo>-cut.png`. On a machine
   where no model may run, run it on another one.

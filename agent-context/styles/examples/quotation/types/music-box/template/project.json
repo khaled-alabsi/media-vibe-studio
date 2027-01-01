@@ -1,7 +1,7 @@
 {
   "name": "Quotation, music box: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "quotation",
   "openingMeaning": "",
   "language": "en",
@@ -876,6 +876,6 @@
       ]
     }
   ],
-  "taste": "music-box",
-  "tasteReason": ""
+  "videoType": "music-box",
+  "videoTypeReason": ""
 }

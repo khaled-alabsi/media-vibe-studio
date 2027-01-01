@@ -56,8 +56,8 @@ Each word of the opening comes in when it is heard. A garment comes in about one
 
 ## Where its files are
 
-- **The design's rules:** [clothes-rail.md](../agent-context/tastes/quotation/clothes-rail.md)
-- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/tastes/clothes-rail/README.md)
+- **The design's rules:** [clothes-rail.md](../agent-context/types/quotation/clothes-rail.md)
+- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/types/clothes-rail/README.md)
 
 ## Ideas for the next video in it
 

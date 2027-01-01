@@ -1,4 +1,4 @@
-# Concept: game-benchmarking
+# Playbook: game-benchmarking
 
 Fits: a video about a benchmark that pushes a language model to build games and finds where its limit is: the viewer
 sees each game played from its own films and learns what the model did well, what went wrong, what was easy and hard
@@ -6,7 +6,7 @@ for it, how many fix rounds it needed and how long each stage took, without open
 loud, bright and alive, not the calm, ranked report of a benchmark of tools or machines (`benchmarking`). Not for a
 review of one game on its own (`review`), and not for a lesson on how to build a game (`teaching`).
 
-Every video of this concept:
+Every video of this playbook:
 
 - Opens loud: a greeting shouted with excitement, like the opening of a game show, then the benchmark's own goal asked
   to the viewer as a question ("How far can the model be pushed in building a game, and where is its limit?"), before

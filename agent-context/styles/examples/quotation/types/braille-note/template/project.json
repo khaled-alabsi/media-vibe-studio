@@ -1,7 +1,7 @@
 {
   "name": "Quotation, braille note: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "quotation",
   "openingMeaning": "",
   "language": "en",
@@ -922,6 +922,6 @@
       ]
     }
   ],
-  "taste": "braille-note",
-  "tasteReason": ""
+  "videoType": "braille-note",
+  "videoTypeReason": ""
 }

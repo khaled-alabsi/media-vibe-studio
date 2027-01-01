@@ -3,7 +3,7 @@
 Fits: a short video about one character of Star Trek: The Next Generation, told by a narrator over photos and drawings,
 as a YouTube Short.
 
-Concept: `film-and-series-character` (`agent-context/concepts/film-and-series-character.md`). This file adds only what is
+Playbook: `film-and-series-character` (`agent-context/playbooks/film-and-series-character.md`). This file adds only what is
 this series' own.
 
 The characters and their order are in `internal/covered-stories/star-trek-progress.json`: take the first `pending` one
@@ -13,18 +13,18 @@ unless the request names a character.
 
 - The series ran from 1987 to 1994. Call it "Star Trek: The Next Generation" the first time, since other Star Trek
   series share its name.
-- The video is tall (1080 x 1920) and uses the whole Short, as the concept's "The character carries the video" says.
+- The video is tall (1080 x 1920) and uses the whole Short, as the playbook's "The character carries the video" says.
   ❌ Part one of Jean-Luc Picard told one court hearing from beginning to end. The owner: "Mostly Same issues". ✅ Before any episode, a
   viewer hears what the series is about, that Patrick Stewart plays Picard, that he commands the starship Enterprise, and what kind of man
   he is: led by duty, fond of Shakespeare and archaeology, uneasy with children. The hearing then takes a few lines, as proof that he
   stands up for others.
-- The video argues about its character, as the concept's "The video discusses the character" says. ❌ "Picard keeps his distance. That is
+- The video argues about its character, as the playbook's "The video discusses the character" says. ❌ "Picard keeps his distance. That is
   why his crew respects him." ✅ Is his distance a strength or a weakness? The video says what it gives him (he decides calmly), what it costs
   him (he is alone, and stiff with children), what viewers hold against it, and what it thinks.
 - The world of the series is space: a ship among the stars, one bridge, one captain's chair. Show it with real pictures
   of space from space agencies and your own drawings. In your drawings and your design, the start intro's ship excepted, never copy the
   series' ship, uniform, badge, fonts or the colours of its logo. The series' own adverts, posters and DVD covers may be shown, as the
-  concept says.
+  playbook says.
 - The look is `black`, the colour of the night sky, on every scene.
 
 ## Example and template

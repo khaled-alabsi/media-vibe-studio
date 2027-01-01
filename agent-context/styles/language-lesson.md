@@ -4,8 +4,8 @@ Fits: a short lesson that teaches one piece of a foreign language (pronouns, the
 greetings) to a beginner, for YouTube Shorts, TikTok or Reels. Not for a news story, and not for a topic that only
 happens to be about a country.
 
-Concept: `teaching` (`agent-context/concepts/teaching.md`). Tastes: `signature-cast`, the eight signature
-characters with their kept voices (`agent-context/tastes/language-lesson/`).
+Playbook: `teaching` (`agent-context/playbooks/teaching.md`). Types: `signature-cast`, the eight signature
+characters with their kept voices (`agent-context/types/language-lesson/`).
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.

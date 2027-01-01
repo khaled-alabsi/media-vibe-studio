@@ -1,4 +1,4 @@
-# Taste: poker table
+# Type: poker table
 
 Style: `who-is-actor`
 
@@ -24,8 +24,8 @@ a rebel of the open road (`highway` tells that better).
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
 else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Example and template: `agent-context/styles/examples/who-is-actor/tastes/poker-table/` (`README.md` lists them). Start a new
-video of this taste as a copy of its `template/`.
+Example and template: `agent-context/styles/examples/who-is-actor/types/poker-table/` (`README.md` lists them). Start a new
+video of this type as a copy of its `template/`.
 
 The owner, of the first draft: "Yes, the design look nice, beautiful, but I don't know if it is fit for the character ... I'm not sure what
 the design want to tell us." When a later draft for the same actor showed a kitchen, he pointed back to this table.
@@ -65,12 +65,12 @@ the design want to tell us." When a later draft for the same actor showed a kitc
   the lead-in's last words, so the words come onto the card as they are spoken.
 - The death: `poker_farewell`. A calm photo with the face in its upper two thirds; `remember` on the words of the death, and after it one
   photo for each sentence that follows, at most two.
-- The closing question: `depth_photo`, as the concept and the style say.
+- The closing question: `depth_photo`, as the playbook and the style say.
 - The scenes between them are full screen photos that slide to the next (`footage_mix` with `how` `slide`), as constitution rule 44, step 5,
   says.
-- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this taste, and no tool of the comic, the jewel case, the pop-up book,
+- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this type, and no tool of the comic, the jewel case, the pop-up book,
   the night train, the highway or the quotation style's playing cards: they read as another video.
-- The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this taste.
+- The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this type.
 
 ## Draw sketches
 

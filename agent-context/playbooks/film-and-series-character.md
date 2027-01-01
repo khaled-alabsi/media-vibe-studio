@@ -1,12 +1,12 @@
-# Concept: film and series character
+# Playbook: film and series character
 
 Fits: a video about one character of a film or a series: who the character is, what is great about them, what people
 hold against them, and how they stand to the others. Not for the life of the actor (`who-is`), and not for a news
 event.
 
 One character in each video; a character with much to tell gets several ("A character in several parts"). Every video
-of this concept is made by its workflow
-(`film-and-series-character.workflow.json`). `mvs workflow --concept film-and-series-character` prints the steps.
+of this playbook is made by its workflow
+(`film-and-series-character.workflow.json`). `mvs workflow --playbook film-and-series-character` prints the steps.
 Among them is a legal check ("Copyright review"), before the voice, the drawings and the build.
 
 Each style holds one film or series and adds only what is that work's own. A style keeps the list of its characters,
@@ -18,11 +18,11 @@ Styles:
 - `star-trek`: the characters of Star Trek: The Next Generation, as a tall YouTube Short.
 - `stargate`: the characters of the Stargate films and series, version by version, as a tall YouTube Short.
 
-A project of this concept names its style in `videoStyle`.
+A project of this playbook names its style in `videoStyle`.
 
-## Where the who-is concept's parts hold
+## Where the who-is playbook's parts hold
 
-Several steps take a part of `agent-context/concepts/who-is.md`. When your step's part below names one, read it there
+Several steps take a part of `agent-context/playbooks/who-is.md`. When your step's part below names one, read it there
 to its last line and follow it, with "the person" and "the subject" read as the character, and "the life" as the
 character's story in the work. What it says of a real person's birth, family, death and private life does not hold: a
 character has a story, and the actor's life is told in no more than one or two sentences on how the part was made.
@@ -31,7 +31,7 @@ character has a story, and the actor's life is told in no more than one or two s
 
 - Tell about the work, never rebuild it. Read in `agent-context/styles/who-is-actor_long_15.md` the part "Talking about
   a work" to its last line and follow it, with "actor" read as "character": its list of what you never do holds in every
-  video of this concept. Its thread rules for a long life do not hold.
+  video of this playbook. Its thread rules for a long life do not hold.
 - Judge the character and the writing, never the actor as a person.
 - Facts and opinions come from the research note. Never invent an opinion, a quote or an event of the story.
 - A public advert, a poster and a cover may be used ("Adverts, posters and covers"), and a still or a short clip of the
@@ -264,12 +264,12 @@ picture out.
 
 ## Event ranking
 
-Rank by "Event ranking" of the who-is concept. A turn that shows who the character is ranks above a famous scene in
+Rank by "Event ranking" of the who-is playbook. A turn that shows who the character is ranks above a famous scene in
 which the character only stands by.
 
 ## Research enhancement
 
-Follow "Research enhancement" of the who-is concept. Mark every item that shows a thing of the work (a costume, a prop,
+Follow "Research enhancement" of the who-is playbook. Mark every item that shows a thing of the work (a costume, a prop,
 a model of a ship in a museum, a fan in costume) with `work's design`, so the copyright review judges it.
 
 ## Story
@@ -284,14 +284,14 @@ a model of a ship in a museum, a fan in costume) with `work's design`, so the co
   each a place, beside the moment it is about.
 - Write the outline by the parts above, with the seconds of each part, until they add up to 160 to 172. Every sentence of the portrait
   stands in this video or in the plan of the next part.
-- Follow "Story events and images" and "Story technique" of the who-is concept inside each part. The parts stand in
+- Follow "Story events and images" and "Story technique" of the who-is playbook inside each part. The parts stand in
   their own order, so the video is not one time line: give each part its link to the one before ("And yet ...").
 - Give the outline no `agenda` of years.
 - Decide first whether the character needs several videos, and plan all of them ("A character in several parts").
 
 ## Scriptwriter
 
-Follow "Scriptwriter" and "Script technique" of the who-is concept for the ear, the links and no thrown facts. These
+Follow "Scriptwriter" and "Script technique" of the who-is playbook for the ear, the links and no thrown facts. These
 take the place of its rules on the person's life and works:
 
 - The first words name the character and what they are known for. The rest of "The introduction" follows before any event.
@@ -333,7 +333,7 @@ take the place of its rules on the person's life and works:
 
 ## Script validation
 
-Follow "Script validation" of the who-is concept. The thread is one question about the character that the video answers
+Follow "Script validation" of the who-is playbook. The thread is one question about the character that the video answers
 in "Where we stand".
 
 ## Copyright review
@@ -361,7 +361,7 @@ A word, a picture, a film or a sound added or changed after `Passed` comes back 
 
 ## Script quality gate
 
-Follow "Script quality gate" of the who-is concept. The listener has never seen the work: every name, place and thing of it is
+Follow "Script quality gate" of the who-is playbook. The listener has never seen the work: every name, place and thing of it is
 explained at its first word, and a line that only a fan understands is `hidden context`.
 
 After part 2 of that step, and before you open the research note, do these five from the spoken words alone, and write each into the file.
@@ -388,12 +388,12 @@ Each failure is one fault, counted with the others:
 
 ## Script entertainment
 
-Follow "Script entertainment" of the who-is concept. What can be lost is the character's, in the story. A moment is told slower only
+Follow "Script entertainment" of the who-is playbook. What can be lost is the character's, in the story. A moment is told slower only
 as far as the copyright review allows: give it the words you changed about the work, and take back what it does not pass.
 
 ## Words rule check
 
-Follow "Words rule check" of the who-is concept, without its parts on marriages, deaths and `WORK:` lines. Refuse also
+Follow "Words rule check" of the who-is playbook, without its parts on marriages, deaths and `WORK:` lines. Refuse also
 what "Fact critic" above refuses. Test the script's `INTRODUCTION:`, `STORY LINES:`, `DISCUSSION LINES:`, `CRITICISM LINES:` and `ACTOR LINES:`
 lines against the words, never trust them: list each kind yourself, and refuse as `major` a line that mixes the actor and the character or
 leaves open which one it means, a script that tells the story in more than a third of its lines, one that
@@ -404,12 +404,12 @@ character.
 
 ## Voice
 
-Follow "Voice" of the who-is concept: its narrator, no moods, its voice and take. The background music is made for the
+Follow "Voice" of the who-is playbook: its narrator, no moods, its voice and take. The background music is made for the
 video in the feeling of the story and never copies or quotes the work's music.
 
 ## Scene plan
 
-- Follow "Scene plan" of the who-is concept, with its ways to choose a tool, a move and a caption.
+- Follow "Scene plan" of the who-is playbook, with its ways to choose a tool, a move and a caption.
 - **Show a photo of the actor only while the voice speaks of the actor**, at the script's `ACTOR LINES:`, and take it off at the first word
   about the character. At every line about the character show the character: a drawing of the moment or of the trait the line names, or a
   real thing of their world. Write `actor`, `character` or `other` beside each line, and the same word beside its picture: the two agree. Never
@@ -424,7 +424,7 @@ video in the feeling of the story and never copies or quotes the work's music.
 
 ## Words against plan
 
-Follow "Words against plan" of the who-is concept. Read each line's words before you look at its picture, and write of whom the words speak;
+Follow "Words against plan" of the who-is playbook. Read each line's words before you look at its picture, and write of whom the words speak;
 then write whom the picture shows. Send back as `major` every line about the character with a photo of the actor on screen, also one left over
 from the line before, and every line about the actor over a drawing of the character. A picture or a film you add here goes back to the copyright
 reviewer, and so does the sketch list with each drawing's description: no drawing is made before the reviewer wrote
@@ -432,7 +432,7 @@ reviewer, and so does the sketch list with each drawing's description: no drawin
 
 ## Draw sketches
 
-Follow "Draw sketches" of the who-is concept and `agent-context/base/picture-protocol.md`, with these for a character:
+Follow "Draw sketches" of the who-is playbook and `agent-context/base/picture-protocol.md`, with these for a character:
 
 - Every drawing is a page of a 1950s picture book in flat gouache, the look `picture-book`, drawn with the image model Z-Image,
   unless the owner names another look or model. It takes the place of realistic pencil and watercolour, of which a viewer said: "stylize
@@ -461,11 +461,11 @@ Follow "Draw sketches" of the who-is concept and `agent-context/base/picture-pro
 
 ## Scene designer
 
-Follow "Scene designer" of the who-is concept.
+Follow "Scene designer" of the who-is playbook.
 
 ## Scene review
 
-Follow "Scene review" of the who-is concept, without its checks on a death, a year line and `film_reel`. Refuse as
+Follow "Scene review" of the who-is playbook, without its checks on a death, a year line and `film_reel`. Refuse as
 `major` also: a start intro with an invented thing in the place of the real one, or a new one with no record of the search for the real thing
 ("The start intro"), a cut-out that looks pasted on (a bright rim, a rest of the museum, light from another side than the scene's), a new intro
 whose parts come in at the same time or touch when they stand ("The start intro"), a video that

@@ -1,4 +1,4 @@
-# Taste: stage-and-records
+# Type: stage-and-records
 
 Style: `who-is-singer`
 
@@ -23,4 +23,4 @@ Not for: a light and sunny story, a childhood or a family at its centre, or a si
 
 - Take the tools the style names: `stage_bar` for the opening, `tour_photos` for the life, `gold_disc_wall` for the songs,
   `memorial_photo` for the death, and `spotlight_photo`, `footage_mix` and `text_card` between them.
-- Use no `poster_` tool in this taste: printed paper in daylight colours reads as another video.
+- Use no `poster_` tool in this type: printed paper in daylight colours reads as another video.

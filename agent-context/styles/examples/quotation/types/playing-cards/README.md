@@ -1,13 +1,13 @@
-# Example and template of the quotation style, taste playing cards
+# Example and template of the quotation style, type playing cards
 
 **The example** is the Studio sample "Harry Houdini: one word from my loved departed" (`studio/samples/harry-houdini-one-word/`), the
-first video in the design the owner accepted. Open its `project.json` before you plan a video of this taste: it shows every card, what it
+first video in the design the owner accepted. Open its `project.json` before you plan a video of this type: it shows every card, what it
 does and at which word, and where the cards make room for full screen photos.
 
 **The template** is `template/`: the example's 8 scenes, tools, cards and moves, with every picture a grey card of the same size that
 names what goes there, every spoken line a sentence that says what it tells, and every name, place, year and quote a placeholder. A new
-video of this taste starts as a copy of `template/` in `output/<name>/`: put the person's photos into `media/`, write the words, and
-write in `tasteReason` what a card tells about this person. The words that open the video, the words again and the closing question are
+video of this type starts as a copy of `template/` in `output/<name>/`: put the person's photos into `media/`, write the words, and
+write in `videoTypeReason` what a card tells about this person. The words that open the video, the words again and the closing question are
 kept in every video; the scenes between them are guidance and can be redesigned, enhanced and extended.
 
 Choose anew what each card does: a card leans, leaves or is turned only at a sentence that says so. A story in which nobody stays silent
@@ -27,5 +27,5 @@ has no empty fan.
 A page of a book is shown with a yellow marker stroke over the words the voice reads, painted into the picture before the build: without
 it nobody finds them on the page.
 
-The template is made by a script of the owner's private repository from the example, with `--taste playing-cards`. When the taste
+The template is made by a script of the owner's private repository from the example, with `--type playing-cards`. When the type
 changes, or a new video of it becomes the owner's approved example, make the template again from that example in the same change.

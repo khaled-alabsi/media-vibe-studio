@@ -1,4 +1,4 @@
-// Renders a three.js clip of the music video POC: the techno dancer (taste 4, dancer_page.html) or the bottles (taste 1,
+// Renders a three.js clip of the music video POC: the techno dancer (type 4, dancer_page.html) or the bottles (type 1,
 // bottles_page.html), the page named by the spec's `page`. Opens it in headless Chromium, seeks every frame (a page's
 // seek may return a promise, which is awaited), pipes each screenshot into FFmpeg, lays the song's same seconds under
 // it, and writes how long it all took beside the clip.

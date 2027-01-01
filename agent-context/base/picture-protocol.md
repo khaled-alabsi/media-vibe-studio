@@ -1,9 +1,9 @@
 # Picture protocol: how every picture a picture model or code draws is asked for, drawn and checked
 
-This protocol holds for every picture a picture model draws for a video, in every concept, style and taste: a drawing of
+This protocol holds for every picture a picture model draws for a video, in every playbook, style and type: a drawing of
 a moment, a drawing of a role, a whole scene, a cut-out object, a presenter's face or a new angle of a room. Read it to
 its last line before you write the first prompt, before you draw the first picture, and before you judge one. You read
-it whether you write prompts, draw, or judge drawn pictures. A concept, a style or a taste adds only what is its own
+it whether you write prompts, draw, or judge drawn pictures. A playbook, a style or a type adds only what is its own
 (its look, its sizes, how many drawings it allows, which moments it draws); it never repeats this file, and where it
 says nothing, this file holds.
 
@@ -19,7 +19,7 @@ moment the sentence names, in the look of the video, with nothing in it that is 
 
 Look for a real picture first: the program's own libraries, then a search of the internet for a picture whose licence
 allows reuse. Draw only when both find nothing, and write the searches you made (the words and the sites) beside the
-picture you order. A concept or a style may name the pictures it always draws (an opening strip of roles, a presenter's
+picture you order. A playbook or a style may name the pictures it always draws (an opening strip of roles, a presenter's
 face); those are drawn without a search. A drawing shown only in a sketch strip of the negative look skips the critics
 (parts 7 and 8): its maker looks at it and puts it in (constitution rule 42; the owner: "Since they are this negative
 effect, so you don't need a critic").
@@ -27,8 +27,8 @@ effect, so you don't need a critic").
 ## 2. Name the picture's look before the first prompt
 
 Every picture of one video has one look, and the prompt says it in words: a frame of old colour negative film, a flat
-screen print in three colours, an ordinary unedited phone photo, a pencil sketch, a 3D cartoon. The style or the taste
-names its look in its drawing part, as the exact sentence that opens every prompt. When the style and the taste name no
+screen print in three colours, an ordinary unedited phone photo, a pencil sketch, a 3D cartoon. The style or the type
+names its look in its drawing part, as the exact sentence that opens every prompt. When the style and the type name no
 look, choose one that fits the video's look, its subject and what the video wants the viewer to feel before the first prompt, write it in
 the video's plan as that sentence, and open every prompt of the video with it (`mvs draw` puts a list's look sentence before each prompt).
 A video that informs or praises gets a bright look: ❌ black drawings in deep shadow, which make it feel cynical.

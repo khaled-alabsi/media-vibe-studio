@@ -1,11 +1,11 @@
-# Taste: lamplight
+# Type: lamplight
 
 Style: `quotation`
 
 Changes: the tools of two moments, the home that is lost and the night in which somebody works for the children. The order of the parts, the
 words, the voice and the music stay the style's, and so do its opening and its return of the words.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/lamplight/` (its `README.md` names the sample, and `template/` is
+Example and template: `agent-context/styles/examples/quotation/types/lamplight/` (its `README.md` names the sample, and `template/` is
 the start of a new video).
 
 Atmosphere: a poor, clean room of about 1900, first in pale daylight, then at night from a child's bed, with one oil lamp burning on the table.
@@ -52,7 +52,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | it was so night after night | `lamp_room` with `view` `bed`: `morning` at these words |
 
 - Leave the morning on screen for at least one second after the last word of its scene.
-- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the concept says.
+- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

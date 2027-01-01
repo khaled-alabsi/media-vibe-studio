@@ -3,9 +3,9 @@
 Fits: a music video for one sung song, about three minutes long, as a tall Short, where one avatar singer sings
 through scenes of effects that hide her face's details.
 
-Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+Playbook: `music-video` (`agent-context/playbooks/music-video.md`). Types: none yet.
 
-The owner has not decided yet how this style splits into tastes. Its first clip, a singer inside glass bottles, is
+The owner has not decided yet how this style splits into types. Its first clip, a singer inside glass bottles, is
 its example: https://www.youtube.com/watch?v=QeWZXJFNsP8.
 
 This style has no template, by the owner's word: every clip needs its own design, so the style says its goal, what we

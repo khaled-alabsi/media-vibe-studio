@@ -1,9 +1,9 @@
-# Concept: teaching
+# Playbook: teaching
 
 Fits: a video after which the viewer can do or explain something they could not before: a piece of a language, how a
 program works and how to start it, an idea of science or of daily life.
 
-Every video of this concept:
+Every video of this playbook:
 
 - States its topic and what the viewer gains in its first seconds, never an imagined story first.
 - Teaches one thing at a time: the rule, a plain example, then the example taken apart.

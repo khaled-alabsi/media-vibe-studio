@@ -1,9 +1,9 @@
-# Concept: music video
+# Playbook: music video
 
 Fits: a video for a song a music model made, which shows the song itself: its beat, its words and its feeling. The song visualizer draws it
 as a world, a dive or a film, or a singing avatar carries it with a design around it.
 
-Every video of this concept:
+Every video of this playbook:
 
 - Gets its song from a music model, and never changes the song's audio after it is made. Only a version made for a second channel may play the whole
   video a little faster, or slower for sleep, picture and sound together (`scripts/song-videos/music_channel_version.py`). A song of a kind that has a song
@@ -81,5 +81,5 @@ This holds for `avatar-singer`, `techno`, `video-model-clip` and `avatar-design-
   its score, which says where the voice rests, and the mouth is closed by the score as well as by the voice's
   loudness.
 
-The owner has not decided yet how the styles of the avatar and their tastes split: "We are not sure yet how we will do that. We
+The owner has not decided yet how the styles of the avatar and their types split: "We are not sure yet how we will do that. We
 might have different styles on the tastes."

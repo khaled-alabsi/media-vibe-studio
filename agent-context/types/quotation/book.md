@@ -1,4 +1,4 @@
-# Taste: book
+# Type: book
 
 Style: `quotation`
 
@@ -7,7 +7,7 @@ wooden table: the person's words stand on its first page and a pencil underlines
 photo and the sentence the voice reads, and a page is torn where two people part. The order of the parts, the words, the voice and the
 music stay the style's.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/book/` (its `README.md` names the sample, and `template/` is the
+Example and template: `agent-context/styles/examples/quotation/types/book/` (its `README.md` names the sample, and `template/` is the
 start of a new video).
 
 Atmosphere: a quiet afternoon at a wooden table by a tall window, alone with an old book. Soft daylight on yellowed paper, prints laid
@@ -53,8 +53,8 @@ be boring."
 - Show a picture out of a book or a newspaper as it was printed, cut to the picture itself: never a photo of a page on a page.
 - A free recording of the person's own voice plays while a page with their portrait lies open, with the spoken words on it.
 - A film of the person goes into one `footage_mix` scene, between two scenes of the book.
-- The words again: `book_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the concept says.
-- Use no `transcript_quote`, `film_reel`, `spotlight_photo`, `year_ruler`, `text_card` or `thread_` tool in this taste: they read as
+- The words again: `book_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the playbook says.
+- Use no `transcript_quote`, `film_reel`, `spotlight_photo`, `year_ruler`, `text_card` or `thread_` tool in this type: they read as
   another video.
 
 ## Scene review

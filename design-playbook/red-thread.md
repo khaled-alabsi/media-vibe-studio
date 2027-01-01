@@ -44,8 +44,8 @@ The needle stitches a word while the voice says it. The thread tears or is tied 
 
 ## Where its files are
 
-- **The design's rules:** [red-thread.md](../agent-context/tastes/quotation/red-thread.md)
-- **Template:** [examples of the design](../agent-context/styles/examples/quotation/tastes/red-thread/README.md)
+- **The design's rules:** [red-thread.md](../agent-context/types/quotation/red-thread.md)
+- **Template:** [examples of the design](../agent-context/styles/examples/quotation/types/red-thread/README.md)
 
 ## Ideas for the next video in it
 

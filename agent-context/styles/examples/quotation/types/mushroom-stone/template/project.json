@@ -1,7 +1,7 @@
 {
   "name": "Quotation, mushroom stone: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "quotation",
   "openingMeaning": "",
   "language": "en",
@@ -1010,6 +1010,6 @@
       ]
     }
   ],
-  "taste": "mushroom-stone",
-  "tasteReason": ""
+  "videoType": "mushroom-stone",
+  "videoTypeReason": ""
 }

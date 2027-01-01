@@ -7,8 +7,8 @@ words are ones the person really said and quotation sites do not list. Not for a
 stuff that never shown as quotation. That is our goal. And then we try to find the story behind it and then go deeper
 in the character."
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: eighteen designs of the whole video
-(`agent-context/tastes/quotation/`), `cinema`, the look this file describes, with photos that fill the screen, a film reel and
+Playbook: `who-is` (`agent-context/playbooks/who-is.md`). Types: eighteen designs of the whole video
+(`agent-context/types/quotation/`), `cinema`, the look this file describes, with photos that fill the screen, a film reel and
 real film; `red-thread`, photos printed on linen and sewn together, on which one red thread shows what each sentence tells;
 `book`, the story read in a real old book on a table, whose pages turn and tear; `playing-cards`, for a playful character, whose
 people are real playing cards on a cloth that are dealt, lean on each other and are turned face down; `gramophone`, of very limited
@@ -28,7 +28,7 @@ use, only for a singer or musician whose own record is free to use: it plays on 
 and `hidden-globe`, for a parent whose family is lost or scattered: a globe hidden as a present is found, and its name flags fall one by one.
 The scene plan chooses one of them by the person and the story.
 
-A project of this style names it (`"videoStyle": "quotation"`). Follow the concept's rules for every worker first;
+A project of this style names it (`"videoStyle": "quotation"`). Follow the playbook's rules for every worker first;
 this style adds what is its own and replaces the parts headed `(replaces)`. The constitution's rules 43 and 33 hold
 with their exception for this style: the words open the video.
 
@@ -55,7 +55,7 @@ Every video of this style:
   line, or a film clip of them filling the frame. The build refuses a video that leaves a found one out, and one whose search
   nobody wrote down. The owner: "The quotation style ... must: if available, is there an audio or video clip, they should be
   embedded." A singer's or a musician's own free recording goes on quietly as the background music after its scene
-  (the concept's "Voice"). ❌ Caruso's aria from 1920 plays for 12 seconds, then the made music comes back. ✅ The aria goes on
+  (the playbook's "Voice"). ❌ Caruso's aria from 1920 plays for 12 seconds, then the made music comes back. ✅ The aria goes on
   under the narrator to the end.
 - Has one plain voice from the first word to the last: the narrator acts no feeling, in the person's quoted words neither.
 - Shows the wind effect (the blurred sweep to the next photo) at most once, best never.
@@ -130,8 +130,8 @@ Anti-patterns, never in any video of this style:
      whole from the first moment and nothing moves. Five seconds, not three: a card of 80 characters or more needs about
      7 seconds to read and the build's `TEXT_READ_TOO_SHORT` note names a card read in 3; the viewer has read the words
      once, so five is the shortest that still lets them be read again. Then the question to the viewer in its own last scene, as the
-     concept's ending says: a pause of about 1.5 seconds with no words over a new photo of the person, then the question
-     alone, in the tool the concept names there (`depth_photo`).
+     playbook's ending says: a pause of about 1.5 seconds with no words over a new photo of the person, then the question
+     alone, in the tool the playbook names there (`depth_photo`).
 - Each scene says its year and place when the story moves in time.
 
 ## Quote hunt
@@ -194,7 +194,7 @@ The owner: "I want a special step for selecting the quotation and give them scor
      open a door into the person's character, and when a free recording of them exists.
    - Lower when quotation sites list the words: one of those is taken only when no other scores above 5.
    - Lower when another person said the words and no free photo of that person exists: the card shows the speaker's
-     face (the concept's "Scene designer"), so such a candidate is taken only when no other scores above 5.
+     face (the playbook's "Scene designer"), so such a candidate is taken only when no other scores above 5.
 4. **Take the one with the highest score.** Between two with the same score, take the one with the better story behind it.
    Write it first in the file, then the next two as reserves, then every other candidate in one line with its score or
    its reason for refusal. For the first three write the words, the full passage, the source with its place in it, the
@@ -241,14 +241,14 @@ outside the card; when the sentence is only what happened, take the sentence the
 
 - Research the life around the words of the chosen quotation: the events that led to them, the moment itself, what came of
   it, and the parts of the life that show the character the words open. The rest of the life gets one line each, except the person's
-  best-known works: write the concept's `## Works` for two of them at least, with a free picture of each, since the video introduces the person.
+  best-known works: write the playbook's `## Works` for two of them at least, with a free picture of each, since the video introduces the person.
 
 ## Research enhancement
 
 - Search first for a film or a sound of the person saying the chosen words, then for any other film of them, the way the
-  concept's "Research enhancement" says.
+  playbook's "Research enhancement" says.
 - This style often makes several videos of one person, one for each quotation. Divide the pictures before the first is planned, as
-  the concept's "Research enhancement" says. ❌ Nine videos of Keanu Reeves with one portrait in all nine and five more photos in
+  the playbook's "Research enhancement" says. ❌ Nine videos of Keanu Reeves with one portrait in all nine and five more photos in
   eight of them. ✅ Each video opens on a portrait of another year, and its other photos stand in no other video.
 
 ## Event ranking
@@ -274,9 +274,9 @@ outside the card; when the sentence is only what happened, take the sentence the
   part 6 two (why the words were said, then the question's own scene). One tool draws at most two scenes, and two scenes in a
   row never share a tool (constitution rule 37).
 - Beside each scene's year and place, list the events of the notes it tells, by their ids.
-- A scene whose events have no usable picture gets one now: search and fetch it (the concept's "Fetch a missing picture
+- A scene whose events have no usable picture gets one now: search and fetch it (the playbook's "Fetch a missing picture
   the moment a step finds it missing"), and only when nothing is found keep the event on the gap list.
-- Give the recording the research found its place, as the concept's "Story events and images" says. A sentence added for a film
+- Give the recording the research found its place, as the playbook's "Story events and images" says. A sentence added for a film
   still holds for the card's words.
 - A scene's `kind` is a first guess at its tool. The scene plan chooses the tool after the voice exists.
 - No agenda and no year line: the video tells one story, not a life in time order.
@@ -296,7 +296,7 @@ then his words come in over it. ✅ His portrait at the sentence that names him,
 owner: "You stucked and not leaved this fucking sound box scene", and of a picture that stays 11 seconds: "It another
 type of stocking". The build names such a picture ("nothing new on screen"): never send a video with that line.
 
-Give a caption only to who, where or when that the picture does not show (the concept's "Scene plan"), in the `texts` of a
+Give a caption only to who, where or when that the picture does not show (the playbook's "Scene plan"), in the `texts` of a
 `footage_mix` and the `caption` of a photo alike. ✅ "Heinrich Boetel" on his portrait, "Berlin" over the night train. ❌ "Only
 small parts", "No money to go", "Her own rent money": the voice is saying them. The build names such a caption ("caption repeats
 the words").
@@ -361,7 +361,7 @@ the words").
   sentence: what the person wanted, what stood in the way, and what the words had to do with it. Every part moves that
   thread: it says what the part before left open, and it leaves something open for the next. A part that only adds the
   next year or the next fact is the calendar read aloud. Write the thread as the `THREAD:` line that opens the script
-  file, and end every scene with its `LEFT OPEN:` line, as the concept's "Scriptwriter" says; the words rule check
+  file, and end every scene with its `LEFT OPEN:` line, as the playbook's "Scriptwriter" says; the words rule check
   refuses a script without them. The owner: "The whole thing should sound like a story and not like throwing fact or
   reading some boring document", and of a Short with this rule already written: "The script doesn't sound like a
   story, it's just like throwing fact. The rule is already there, but you ignore it."
@@ -385,12 +385,12 @@ the words").
   quotation again.
 - The ending asks the viewer one question about their own life, from something the story told ("Do you know which
   illnesses run in your family?"); `script.md`, "Ask a closing question the viewer understands alone", says how.
-- Tell where the person came from as plain facts with their year and place (the concept's "Never humiliate the
+- Tell where the person came from as plain facts with their year and place (the playbook's "Never humiliate the
   person").
 
 ## Scene review
 
-- Refuse as `major` a design whose atmosphere does not fit the person: read `tasteReason` in the project beside the design's
+- Refuse as `major` a design whose atmosphere does not fit the person: read `videoTypeReason` in the project beside the design's
   `Atmosphere:` and `Not for:` lines, and ask whether a viewer who knew the person would find the look right.
 - Refuse as `major` a quotation said a second time after the opening, a quotation card after the opening that is not the
   silent `still` card of the ending (the build refuses it too), and an ending that does not say why the person said it.
@@ -399,7 +399,7 @@ the words").
   write in one sentence what the person thinks, from the card's words alone, then the thread from the words to the
   question, and refuse the video when either has nothing to say.
 - Refuse as `major` a video whose pictures do not introduce the person: while the voice names their work, the stills show the person at
-  it or the work itself, never only another portrait. Whether the words introduce them is judged before the voice (the concept's
+  it or the work itself, never only another portrait. Whether the words introduce them is judged before the voice (the playbook's
   "Script quality gate", part 2).
 - Refuse as `major` a part 2 with no bridge: write the questions a viewer who has heard only the opening words asks
   (which door, which room, who), and read the sentences between the words and the first sentence of the story for an

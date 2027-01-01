@@ -1,12 +1,12 @@
-# Example and template of the who-is singer style, taste front row
+# Example and template of the who-is singer style, type front row
 
 **The example** is the Studio sample "Who is Nina Simone" (`studio/samples/who-is-nina-simone/`). Open its
-`project.json` before you plan a video of this taste: it shows every scene's tool, its data, its context, its spoken words and
+`project.json` before you plan a video of this type: it shows every scene's tool, its data, its context, its spoken words and
 its events.
 
 **The template** is `template/`: the example's 10 scenes, tools, events and moves, with every picture a grey card of the same
 size that names what goes there, every spoken line a sentence that says what it tells, and every song, name, place, year and
-quote a placeholder. A new video of this taste starts as a copy of `template/` in `output/<name>/`: put the singer's photos
+quote a placeholder. A new video of this type starts as a copy of `template/` in `output/<name>/`: put the singer's photos
 into `media/` and write the words. The picture on the piano in the opening, the scene of the two seats, the full screen scenes
 between the scenes of the room, and the closing question are kept in every video; every other scene is guidance and can be
 redesigned, enhanced and extended. Set each photo's `from` and `to` anew: they belong to the photo, not to the scene.
@@ -24,6 +24,6 @@ redesigned, enhanced and extended. Set each photo's `from` and `to` anew: they b
 | 9 The death | `recital_farewell` | only when the singer died: the name and the years, then the empty chairs |
 | 10 The question | `depth_photo` | a pause in which the singer comes forward, then the closing question alone (kept in every video) |
 
-The template is made by a script of the owner's private repository from the example, with `--taste front-row`. When the
-taste changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
+The template is made by a script of the owner's private repository from the example, with `--type front-row`. When the
+type changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
 same change.

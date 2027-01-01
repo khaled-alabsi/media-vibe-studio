@@ -3,7 +3,7 @@
 A pub counter at night. A leather cap and mirrored sunglasses lie between a beer and a white wine; then both glasses are empty, and the cap
 and the sunglasses are gone.
 
-The owner accepted the design on its two still pictures. It is the taste `pub-counter` of the singer style.
+The owner accepted the design on its two still pictures. It is the type `pub-counter` of the singer style.
 
 ## Videos in this design
 
@@ -64,7 +64,7 @@ The drinks come at the word that orders them, and the glasses are empty at the w
 
 - **The scene:** `scripts/last-orders/`, with the shared parts in `scripts/last-take/`
 - **The tool:** `renderer_web/templates/pub_counter.html`, its timing in `renderer_web/kit/pub_counter_plan.mjs`
-- **The design's rules:** [pub-counter.md](../agent-context/tastes/who-is-singer/pub-counter.md)
+- **The design's rules:** [pub-counter.md](../agent-context/types/who-is-singer/pub-counter.md)
 
 ## Ideas for the next video in it
 

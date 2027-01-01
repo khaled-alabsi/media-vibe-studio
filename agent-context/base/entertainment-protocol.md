@@ -5,16 +5,16 @@ before you choose what one video is about, and before you write its story or jud
 research protocol says how you find facts and the picture protocol how a picture is drawn. This file says which stories you
 take from the facts, how each video of one subject gets an angle of its own, and what makes a viewer stay.
 
-The constitution stands above this file. Where a concept or a style says what its opening holds or in which order its parts
-come, that stands too, and this file helps you fill it. A concept made for whole lives says which of its parts hold for a video
-of one angle (`concepts/who-is.md`, "A video of one angle"). How a story is built and told is said in these places, and not again
+The constitution stands above this file. Where a playbook or a style says what its opening holds or in which order its parts
+come, that stands too, and this file helps you fill it. A playbook made for whole lives says which of its parts hold for a video
+of one angle (`playbooks/who-is.md`, "A video of one angle"). How a story is built and told is said in these places, and not again
 here. Read each to its last line when you do its work:
 
 | Work | Where |
 | --- | --- |
 | the one question, the piece of the answer in each scene, the thing that comes back | `instructions/script.md`, "Decide the whole story before you write its first sentence" |
-| join events by "but" and "so", give each scene a turn, tell the best moment slowly | `concepts/who-is.md`, "Story technique" |
-| the eight things that make a script a pleasure to hear, and the critic who scores them | `concepts/who-is.md`, "Script entertainment" |
+| join events by "but" and "so", give each scene a turn, tell the best moment slowly | `playbooks/who-is.md`, "Story technique" |
+| the eight things that make a script a pleasure to hear, and the critic who scores them | `playbooks/who-is.md`, "Script entertainment" |
 
 # Part 1: many videos about one subject
 
@@ -140,8 +140,8 @@ video's frame. The angles left without wait.
 - Lead the viewer to the subject's next video. A link in a Short's description cannot be clicked: set the video nearest in story, the long
   one above all, as the Short's "Related video" in YouTube Studio, by hand, or ask the owner of the channel to when you cannot open it.
   In a long video, link the nearest one in the description and on the end screen, for which the closing
-  scene keeps room (`concepts/who-is.md`, "Scene plan"). For a film or series the links in the description come from
-  its concept ("The videos of one series belong together"); the related video and the end screen hold for it too.
+  scene keeps room (`playbooks/who-is.md`, "Scene plan"). For a film or series the links in the description come from
+  its playbook ("The videos of one series belong together"); the related video and the end screen hold for it too.
 - Before you rank or start the next video of the subject, get the numbers of those already public (section 13), and rank the rest again
   where several videos of one door did clearly better or worse.
 
@@ -177,9 +177,9 @@ Save and share the row as `in progress` before you start, so that nobody else ma
   born in 1931 in a small town." ✅ "Ada Lund sang her last concert with a broken rib, and told nobody."
 - It says a whole fact whose reason the story then tells. Somebody who was told nothing wonders about nothing, and a promise in the place
   of the fact is the teaser constitution rule 2 forbids. ❌ "What she did next changed everything." ❌ "Why did she do it?" as the first words.
-- What the concept says of every opening holds too: `concepts/who-is.md`, "A video of one angle", says how the best-known work and this
+- What the playbook says of every opening holds too: `playbooks/who-is.md`, "A video of one angle", says how the best-known work and this
   story's fact share the first sentences.
-- **A Short** is met in a feed, where the next video is one swipe away. Among the opening pictures the concept allows, take the one
+- **A Short** is met in a feed, where the next video is one swipe away. Among the opening pictures the playbook allows, take the one
   nearest to the story's moment.
 - **A long video** is chosen by its title and thumbnail: its first 30 seconds show and say what these two named. YouTube reports how
   many viewers are left after them.

@@ -4,7 +4,7 @@ These rules belong to the constitution and keep its numbers. They are given to t
 makes a version: the voice of a draft and of the final version, the critic rounds, and what to do when a tool lacks
 something.
 
-9. **Critics judge by these rules.** A critic reads the constitution, the concept, style and taste, the owner's remarks
+9. **Critics judge by these rules.** A critic reads the constitution, the playbook, style and type, the owner's remarks
    and the number source first, and names the frame or sentence of each fault. Every version shown to the owner (a
    Short too) gets three rounds of a fresh critic and fixes; each owner remark becomes a rule in the file its scope fits.
 

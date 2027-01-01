@@ -1,4 +1,4 @@
-# Taste: dual retro
+# Type: dual retro
 
 Style: `large-language-model`
 
@@ -18,11 +18,11 @@ Changes: the colours, the opening scene and the setup scene; the flow of the sce
 
 ## Voice
 
-- The narrator is Kokoro's British woman Isabella (`voice: "bf_isabella"`) with the megaphone sound (`voiceEffect: "megaphone"`), the owner's favourite voice and effect for this taste, picked from 13 women and 9 effects; used exactly as picked.
+- The narrator is Kokoro's British woman Isabella (`voice: "bf_isabella"`) with the megaphone sound (`voiceEffect: "megaphone"`), the owner's favourite voice and effect for this type, picked from 13 women and 9 effects; used exactly as picked.
 
 ## Assembly
 
 - The music is `arcade-8-bit-loop` (the owner picked it from five tracks).
 
-A different taste of this style changes these parts (another colour, theme, voice or scene design) and keeps the
+A different type of this style changes these parts (another colour, theme, voice or scene design) and keeps the
 style's flow: the same scenes in the same order.

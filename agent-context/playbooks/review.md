@@ -1,10 +1,10 @@
-# Concept: review
+# Playbook: review
 
 Fits: a video in which someone who checked a thing tells the viewer how good it is, so the viewer does not have to
 check it themselves: an app, a tool, a product, the result a model made. Not for a lesson that teaches a skill
 (`teaching`) and not for a report on an event (`news-report`).
 
-Every video of this concept:
+Every video of this playbook:
 
 - Opens on the verdict and its key numbers, and then shows the evidence for it.
 - Says only what the reviewer's notes say: what was checked, what was seen, the numbers. Never invents a feature, a

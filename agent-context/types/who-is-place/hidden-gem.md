@@ -1,4 +1,4 @@
-# Taste: hidden gem
+# Type: hidden gem
 
 Style: `who-is-place`
 
@@ -20,7 +20,7 @@ the style's.
 ## Scene plan
 
 - The video is in the look `whiteboard` (the light look) with the forest green accent `#2f6b4f`.
-- "Where it is" stays longer on the map than in the other tastes: the route from the last town is drawn stretch by
+- "Where it is" stays longer on the map than in the other types: the route from the last town is drawn stretch by
   stretch at the words that name each one.
 - "What you see there" follows the way in: the first sight of the place comes last in the scene, as the visitor
   reaches it.

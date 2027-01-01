@@ -1,9 +1,9 @@
-# Concept: conversation
+# Playbook: conversation
 
 Fits: a video of real people talking with each other about a topic, as a podcast, a talk or a chat; the viewer
 listens in. Not for a report of an event (`news-report`) or a lesson told to the viewer (`teaching`).
 
-Every video of this concept:
+Every video of this playbook:
 
 - Shows the people who talk, real people, together in one real place, for the whole video.
 - Is carried by what they say to each other: turns that answer each other, with a question, a reply and a joke.

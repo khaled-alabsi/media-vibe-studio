@@ -4,7 +4,7 @@ Fits: an imagined fight between two invented fighters, each built on the fightin
 hero the viewer knows, as a tall YouTube Short of up to 170 seconds, told in English by one narrator over free photos
 and a 3D fight.
 
-Concept: `what-if` (`agent-context/concepts/what-if.md`). Tastes: none yet.
+Playbook: `what-if` (`agent-context/playbooks/what-if.md`). Types: none yet.
 
 Example and template: `agent-context/styles/examples/what-if-fight/`. Start a new video from its
 `template/project.json`.

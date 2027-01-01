@@ -1,12 +1,12 @@
-# Example and template of the who-is singer style, taste sound picture
+# Example and template of the who-is singer style, type sound picture
 
 **The example** is the Studio sample "Who is Bob Weir (sound picture)" (`studio/samples/who-is-bob-weir-sound-picture/`), made in
-the design the owner accepted. Open its `project.json` before you plan a video of this taste: it shows every scene's tool, its
+the design the owner accepted. Open its `project.json` before you plan a video of this type: it shows every scene's tool, its
 data, its context, its spoken words and its events.
 
 **The template** is `template/`: the example's 10 scenes, tools, tints, events and moves, with every picture a grey card of the
 same size that names what goes there, every spoken line a sentence that says what it tells, and every song, name, place, year and
-quote a placeholder. A new video of this taste starts as a copy of `template/` in `output/<name>/`: put the singer's photos into
+quote a placeholder. A new video of this type starts as a copy of `template/` in `output/<name>/`: put the singer's photos into
 `media/` and write the words. The portraits in columns of the opening, the songs in the shape of a sound wave and the closing
 question are kept in every video; every other scene is guidance and can be redesigned, enhanced and extended. Set each photo's
 `tint` and `stage_light` anew: they belong to the photo, not to the scene.
@@ -27,6 +27,6 @@ question are kept in every video; every other scene is guidance and can be redes
 When a free film of the singer speaking exists, it gets a scene of its own on a TV (`screen_recording` with `layout` tv), right
 after the story it belongs to.
 
-The template is made by a script of the owner's private repository from the example, with `--taste sound-picture`. When the
-taste changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
+The template is made by a script of the owner's private repository from the example, with `--type sound-picture`. When the
+type changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
 same change.

@@ -1,11 +1,11 @@
-# Example and template of the who-is singer style, taste cell wall
+# Example and template of the who-is singer style, type cell wall
 
 **The example** is the Studio sample "Who is Johnny Cash" (`studio/samples/who-is-johnny-cash/`). Open its `project.json`
-before you plan a video of this taste: it shows every scene's tool, its data, its context, its spoken words and its events.
+before you plan a video of this type: it shows every scene's tool, its data, its context, its spoken words and its events.
 
 **The template** is `template/`: the example's 10 scenes, tools, events and moves, with every picture a grey card of the same
 size that names what goes there, every spoken line a sentence that says what it tells, and every song, name, place, year and
-quote a placeholder. A new video of this taste starts as a copy of `template/` in `output/<name>/`: put the singer's photos
+quote a placeholder. A new video of this type starts as a copy of `template/` in `output/<name>/`: put the singer's photos
 into `media/` and write the words. The picture on the cell's wall in the opening, the full screen scenes between the cells, and
 the closing question are kept in every video; every other scene is guidance and can be redesigned, enhanced and extended. Set
 each photo's `x`, `y`, `from` and `to` anew: they belong to the photo, not to the scene.
@@ -26,6 +26,6 @@ each photo's `x`, `y`, `from` and `to` anew: they belong to the photo, not to th
 When no source tells of a night in a cell, leave scene 5 out, and tell the trouble in full screen photos. When no free film of the
 singer speaking exists, leave scene 3 out.
 
-The template is made by a script of the owner's private repository from the example, with `--taste cell-wall`. When the
-taste changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
+The template is made by a script of the owner's private repository from the example, with `--type cell-wall`. When the
+type changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
 same change.

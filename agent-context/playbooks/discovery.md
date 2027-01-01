@@ -1,11 +1,11 @@
-# Concept: discovery
+# Playbook: discovery
 
 Fits: a video about one discovery, a finding about the world or a proof, told so that an average person enjoys it and can tell a
 friend about it. Not for a lesson the viewer practises (`teaching`), a news event (`news-report`), a life (`who-is`) or a product.
 
 Entertainment comes first, keeping up to date second. The viewer does not have to be able to explain the science afterwards.
 
-Every video of this concept:
+Every video of this playbook:
 
 - Is about one discovery, and says first what was found, in plain words, over a real photo or film.
 - Is made for the average person ("For every worker").
@@ -22,7 +22,7 @@ Styles:
 - `discovery-known`: not recent, above all one everybody knows, such as fire: who made it and how, what it did to life, and what if it had
   never been made.
 
-A project of this concept names its style in `videoStyle`. `mvs workflow --style <style>` prints the steps. Each step makes one
+A project of this playbook names its style in `videoStyle`. `mvs workflow --style <style>` prints the steps. Each step makes one
 decision, leaves one file and is checked before the next one starts. A step whose check is "fresh" is judged by a subagent that
 made nothing of this video and gets only what its part names.
 
@@ -154,7 +154,7 @@ made nothing of this video and gets only what its part names.
 
 ## Script validation
 
-Follow "Script validation" of the who-is concept (`agent-context/concepts/who-is.md`), with "the person" read as the discovery and the
+Follow "Script validation" of the who-is playbook (`agent-context/playbooks/who-is.md`), with "the person" read as the discovery and the
 people who made it. What it says of marriages, children, works and deaths holds only where the script speaks of one.
 
 ## Set the level
@@ -185,17 +185,17 @@ A fresh subagent plays this step. Give it the script, the full explanation and t
 
 ## Script quality gate
 
-Follow "Script quality gate" of the who-is concept, with "the person" read as the discovery. Its question on who the video is about asks
+Follow "Script quality gate" of the who-is playbook, with "the person" read as the discovery. Its question on who the video is about asks
 here: what was found, why anybody cares, and who found it.
 
 ## Script entertainment
 
-Follow "Script entertainment" of the who-is concept. The improver never buys suspense by hiding the finding, which the opening has said:
+Follow "Script entertainment" of the who-is playbook. The improver never buys suspense by hiding the finding, which the opening has said:
 what is held back is how it was found, or what it turned out to mean.
 
 ## Words rule check
 
-Follow "Words rule check" of the who-is concept for everything that is about words, and leave out what it asks only of a life (works,
+Follow "Words rule check" of the who-is playbook for everything that is about words, and leave out what it asks only of a life (works,
 marriages, parents, children).
 
 ## Check again
@@ -223,13 +223,13 @@ marriages, parents, children).
 
 ## Scene review
 
-Follow "Scene review" of the who-is concept where it speaks of pictures, moves, sound and words, and leave out what it asks of a person's
+Follow "Scene review" of the who-is playbook where it speaks of pictures, moves, sound and words, and leave out what it asks of a person's
 life. Then ask of each scene whether the picture makes the sentence easier to understand than the words alone. When it does not, the
 picture goes back to the scene plan.
 
 ## Fresh viewer
 
-- Give a subagent the finished video's stills, one each second, with the words spoken then, once. It is the average person of this concept.
+- Give a subagent the finished video's stills, one each second, with the words spoken then, once. It is the average person of this playbook.
 - It tells the discovery to a friend in three or four sentences, names the moment it would have swiped away, and what it would like to ask.
 - Compare what it tells with the simple explanation. A thing told wrongly goes back to the step that owns it. When it tells it rightly, the
   video is finished.

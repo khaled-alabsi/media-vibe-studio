@@ -1,4 +1,4 @@
-# Taste: cyber retro
+# Type: cyber retro
 
 Style: `large-language-model`
 
@@ -19,5 +19,5 @@ Changes: the look, colour, music and voice of the video; the flow of the scenes 
 
 - The music is `cyberpunk-synthwave-loop`.
 
-A different taste of this style changes these parts (another colour, theme, voice or scene design) and keeps the
+A different type of this style changes these parts (another colour, theme, voice or scene design) and keeps the
 style's flow: the same scenes in the same order.

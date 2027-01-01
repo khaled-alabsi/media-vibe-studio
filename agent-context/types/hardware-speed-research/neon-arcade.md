@@ -1,4 +1,4 @@
-# Taste: neon arcade
+# Type: neon arcade
 
 Style: `hardware-speed-research`
 

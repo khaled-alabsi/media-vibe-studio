@@ -3,9 +3,9 @@
 Fits: a YouTube Short about a new discovery that surprises, also when it has no use: a strange find, an odd fact about the world, a thing
 nobody can fully explain yet. The viewer asks "how can that be?". Not for a finding that changes people's lives (`discovery-important`).
 
-Concept: `discovery` (`agent-context/concepts/discovery.md`). Tastes: none yet (`agent-context/tastes/discovery-interesting/`).
+Playbook: `discovery` (`agent-context/playbooks/discovery.md`). Types: none yet (`agent-context/types/discovery-interesting/`).
 
-A project of this style names it (`"videoStyle": "discovery-interesting"`). Follow the concept first; this style adds only what is its own.
+A project of this style names it (`"videoStyle": "discovery-interesting"`). Follow the playbook first; this style adds only what is its own.
 
 This file is a living blueprint: every piece of the owner's feedback on a video made in this style is written into the part of the
 worker it concerns, as how to do it right, in the turn it is given.

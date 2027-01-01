@@ -1,4 +1,4 @@
-# Taste: pub-counter
+# Type: pub-counter
 
 Style: `who-is-singer`
 
@@ -17,7 +17,7 @@ nobody for an hour.
 
 Not for: a singer's whole life, a story with no night out in it, a fight with alcohol, a story of a death, and a meeting that photos show.
 
-Example and template: `agent-context/styles/examples/who-is-singer/tastes/pub-counter/` (its `README.md` names the sample, and `template/` is the
+Example and template: `agent-context/styles/examples/who-is-singer/types/pub-counter/` (its `README.md` names the sample, and `template/` is the
 project a new video starts as a copy of).
 
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
@@ -43,7 +43,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 
 - All other scenes: full screen photos (constitution rule 44, step 5), `footage_mix` with `how` `slide` for a part with many photos,
   `spotlight_photo` for one photo to a sentence, `tour_photos` for one part of the life.
-- The closing question: `depth_photo`, as the concept says.
-- Use no `stage_bar`, `gold_disc_wall`, `memorial_photo` or `text_card` in this taste: they belong to another design.
+- The closing question: `depth_photo`, as the playbook says.
+- Use no `stage_bar`, `gold_disc_wall`, `memorial_photo` or `text_card` in this type: they belong to another design.
 - Your own look at the built video refuses as `major` drinks that stand there before the words order them, empty glasses before the words say that
   somebody left, the same view of the counter twice, and words that tell the story of the one witness as a proven fact.

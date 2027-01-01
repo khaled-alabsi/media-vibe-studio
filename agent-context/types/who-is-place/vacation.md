@@ -1,4 +1,4 @@
-# Taste: vacation
+# Type: vacation
 
 Style: `who-is-place`
 

@@ -1,4 +1,4 @@
-# Taste: playing-cards
+# Type: playing-cards
 
 Style: `quotation`
 
@@ -6,7 +6,7 @@ Changes: the look and the tools of the words, of the story's big moments and of 
 playing cards on a cloth, and what happens to a card is what happens to the person. The order of the parts, the words, the voice and
 the music stay the style's.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/playing-cards/` (its `README.md` names the sample, and `template/`
+Example and template: `agent-context/styles/examples/quotation/types/playing-cards/` (its `README.md` names the sample, and `template/`
 is the start of a new video).
 
 Atmosphere: a card table by a window in the late afternoon. Low sun with the shadow of the window bars, a green wool cloth, an old
@@ -38,7 +38,7 @@ artists are playful."
 - Give each person one card and keep it through the whole video: a king, a queen or a jack, in a suit of their own. The one who said
   the words is the King or the Queen of Spades. Places, things and pages have no letter.
 - Subtitles stand under the cards, so no card reaches into their band.
-- Say in one sentence, in `tasteReason`, what a card tells about this person. ✅ "He called himself the King of Cards; a card turned
+- Say in one sentence, in `videoTypeReason`, what a card tells about this person. ✅ "He called himself the King of Cards; a card turned
   face down is a death, and fourteen empty cards are the friends who never sent a word."
 
 ## Scene plan
@@ -58,7 +58,7 @@ artists are playful."
 | a light goes out, a last hope ends | the daylight goes (`dim`), and comes back with the next thought (`light`) |
 
 - A sentence in which nothing happens to a person is told by a full screen photo, never by one more card.
-- The words again: `card_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the concept says.
+- The words again: `card_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

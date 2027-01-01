@@ -1,4 +1,4 @@
-# Taste: cell-wall
+# Type: cell-wall
 
 Style: `who-is-singer`
 
@@ -20,7 +20,7 @@ helped others; loyalty to those at the bottom.
 Not for: a singer who was only arrested once, or whose story is the crime; a scandal; glamour; a love story; a funny story; a singer who was a
 prisoner for years.
 
-Example and template: `agent-context/styles/examples/who-is-singer/tastes/cell-wall/` (its `README.md` names the sample, and
+Example and template: `agent-context/styles/examples/who-is-singer/types/cell-wall/` (its `README.md` names the sample, and
 `template/` is the project a new video starts as a copy of).
 
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
@@ -44,8 +44,8 @@ style says of that scene still holds (what it tells, when things come in, which 
 - The death: `cell_farewell` with a calm portrait; the year comes at the word that says the person died.
 - All other scenes: full screen photos (constitution rule 44, step 5). `footage_mix` with `how` `slide` for a part with many photos,
   `spotlight_photo` for one photo to a sentence, `tour_photos` for one part of the life, `screen_recording` with `layout` tv for a film.
-- The closing question: `depth_photo`, as the concept says.
-- Use no `stage_bar`, `memorial_photo`, `memorial_fade` or `text_card` in this taste: they belong to another design.
+- The closing question: `depth_photo`, as the playbook says.
+- Use no `stage_bar`, `memorial_photo`, `memorial_fade` or `text_card` in this type: they belong to another design.
 - Your own look at the built video refuses as `major` a cell a viewer takes for the singer's own, scratched words that no source holds, a word
   that is up before the voice says it, a word that touches the picture or its tape, and a video with fewer full screen scenes than the story
   has parts outside the opening, the dark time, the quote and the death.

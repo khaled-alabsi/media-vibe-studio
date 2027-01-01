@@ -1,12 +1,12 @@
-# Example and template of the who-is singer style, taste open hall
+# Example and template of the who-is singer style, type open hall
 
 **The example** is the Studio sample "Who is Marian Anderson" (`studio/samples/who-is-marian-anderson/`). Open its
-`project.json` before you plan a video of this taste: it shows every scene's tool, its data, its context, its spoken words and
+`project.json` before you plan a video of this type: it shows every scene's tool, its data, its context, its spoken words and
 its events.
 
 **The template** is `template/`: the example's 10 scenes, tools, events and moves, with every picture a grey card of the same
 size that names what goes there, every spoken line a sentence that says what it tells, and every song, name, place, year and
-quote a placeholder. A new video of this taste starts as a copy of `template/` in `output/<name>/`: put the singer's photos
+quote a placeholder. A new video of this type starts as a copy of `template/` in `output/<name>/`: put the singer's photos
 into `media/` and write the words. The picture before the shut doors in the opening, the full screen scenes between the three
 scenes of the hall, and the closing question are kept in every video; every other scene is guidance and can be redesigned,
 enhanced and extended. Set each photo's `x`, `y`, `from` and `to` anew: they belong to the photo, not to the scene.
@@ -26,6 +26,6 @@ enhanced and extended. Set each photo's `x`, `y`, `from` and `to` anew: they bel
 
 When no free film of the singer singing exists, leave scene 7 out.
 
-The template is made by a script of the owner's private repository from the example, with `--taste open-hall`. When the
-taste changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
+The template is made by a script of the owner's private repository from the example, with `--type open-hall`. When the
+type changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
 same change.

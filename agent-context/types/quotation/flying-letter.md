@@ -1,11 +1,11 @@
-# Taste: flying-letter
+# Type: flying-letter
 
 Style: `quotation`
 
 Changes: the tools of four moments, the letter written, the dangerous crossing, the last flight and the letter that was kept. The order of the
 parts, the words, the voice and the music stay the style's, and so do its opening and its return of the words.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/flying-letter/` (its `README.md` names the sample, and `template/` is
+Example and template: `agent-context/styles/examples/quotation/types/flying-letter/` (its `README.md` names the sample, and `template/` is
 the start of a new video).
 
 Atmosphere: a dark wooden desk in warm light with one written sheet on it, then the open sea with nothing round it but sky and weather.
@@ -55,7 +55,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | the letter was kept | `letter_desk` with `creased`: `near` |
 
 - Leave the empty sea on screen for at least one second after the last word of its scene.
-- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the concept says.
+- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

@@ -1,4 +1,4 @@
-# Taste: jewel case
+# Type: jewel case
 
 Style: `who-is-actor`
 
@@ -24,10 +24,10 @@ Not for: fighters and action heroes, comedy, a plain or poor life with no glamou
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
 else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Example and template: `agent-context/styles/examples/who-is-actor/tastes/jewel-case/` (`README.md` lists them). Start a new video
-of this taste as a copy of that folder's `template/`, never of the style's own template.
+Example and template: `agent-context/styles/examples/who-is-actor/types/jewel-case/` (`README.md` lists them). Start a new video
+of this type as a copy of that folder's `template/`, never of the style's own template.
 
-The owner, of the draft this taste was built from: "Wow", then "I love how creative you are."
+The owner, of the draft this type was built from: "Wow", then "I love how creative you are."
 
 ## For every worker
 
@@ -66,12 +66,12 @@ The owner, of the draft this taste was built from: "Wow", then "I love how creat
   with `show` at the lead-in's last words, so the locket opens as the words begin.
 - The death: `jewel_farewell`. A calm photo with the chest under the face; `remember` on the words of the death, and after it
   one photo for each sentence that follows (a friend who spoke of the person, the grave), at most two.
-- The closing question: `depth_photo`, as the concept and the style say.
+- The closing question: `depth_photo`, as the playbook and the style say.
 - The jewel case opens the video and comes back at specific moments. At least one long part of the life between the opening and the
   quote is full screen photos that slide to the next (`footage_mix` with `how` `slide`), as constitution rule 44, step 5, says.
-- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this taste: their light pages read as another video. Use
+- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this type: their light pages read as another video. Use
   no `comic_` tool either.
-- The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this taste.
+- The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this type.
 
 ## Draw sketches
 
@@ -80,7 +80,7 @@ The owner, of the draft this taste was built from: "Wow", then "I love how creat
 - Draw a role by its sign alone, with nobody in it, by code: a boat, a telephone, a horseshoe, a crown of your own design. Save
   it as a square PNG of 1080 x 1080 with a clear ground; the tool lays it on the stone.
 - Any other drawing of the video fills its locket or its frame like a photo. Plan one only when no real photo is found, as the
-  concept says.
+  playbook says.
 - Look at each sign at the size it has among the others, about 300 pixels: a sign you cannot name there is drawn again more
   simply, or another sign of the role takes its place. ❌ A broken glass that reads as a torn paper bag.
 - These signs are seen as they are, so each goes to the protocol's critics and carries its review.

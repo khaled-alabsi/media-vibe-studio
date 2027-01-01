@@ -1,4 +1,4 @@
-# Taste: front-row
+# Type: front-row
 
 Style: `who-is-singer`
 
@@ -21,7 +21,7 @@ place in a room, a bus or a school that was taken away and given back.
 Not for: a singer shut out of a hall themselves (`open-hall`); an activist whose story is the march (`street-march`); a story with no
 family in it; a story of luxury; a seat that nobody won back.
 
-Example and template: `agent-context/styles/examples/who-is-singer/tastes/front-row/` (its `README.md` names the sample, and
+Example and template: `agent-context/styles/examples/who-is-singer/types/front-row/` (its `README.md` names the sample, and
 `template/` is the project a new video starts as a copy of).
 
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
@@ -46,8 +46,8 @@ style says of that scene still holds (what it tells, when things come in, which 
   and `leave` draws the camera away over the empty chairs at the sentence on what stays.
 - All other scenes: full screen photos (constitution rule 44, step 5). `footage_mix` with `how` `slide` for a part with many photos, in at
   most two scenes, `spotlight_photo` for one photo to a sentence, `tour_photos` for one part of the life.
-- The closing question: `depth_photo`, as the concept says.
-- Use no `stage_bar`, `memorial_photo`, `memorial_fade` or `text_card` in this taste: they belong to another design.
+- The closing question: `depth_photo`, as the playbook says.
+- Use no `stage_bar`, `memorial_photo`, `memorial_fade` or `text_card` in this type: they belong to another design.
 - Your own look at the built video refuses as `major` seats that are empty before the words say the two were moved, a hat or a bag that
   floats over its chair, a face whose tones differ from its photo, words on the programme that no source holds or that are up before the
   voice says them, and a video with fewer full screen scenes than the story has parts outside the opening, the seats, the quote and the death.

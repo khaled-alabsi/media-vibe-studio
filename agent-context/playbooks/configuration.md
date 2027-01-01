@@ -1,4 +1,4 @@
-# Concept: configuration
+# Playbook: configuration
 
 Fits: a video that shows how one local model was set up on one machine: each setting of the hardware and the model
 server was tried, and the viewer leaves with the setup to copy and what each setting gives. Not for an experiment that
@@ -8,7 +8,7 @@ What we are doing here, we are exploring. That is the main key: exploring the be
 (one card and main memory, two cards and main memory, and the other settings), over the grid of setups the research
 explored.
 
-Every video of this concept:
+Every video of this playbook:
 
 - Gets to the point at once. The first line is the model's full name and the one quantization, the second line is
   "In this video we will ..." naming what is set up, and nothing else comes before the first setting.

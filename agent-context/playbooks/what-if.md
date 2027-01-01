@@ -1,4 +1,4 @@
-# Concept: what if
+# Playbook: what if
 
 Fits: a video that imagines a situation that never happened and cannot happen as told, such as two fighters from
 different times meeting, and shows how it would go. Not for a turn of a real life that nearly went another way (that is
@@ -8,17 +8,17 @@ A what-if video has two worlds. Our world is true: real people, real photos, sou
 imagined world is invented: characters of your own, drawn, in a place of its own. The viewer always knows which of the
 two is on screen. The outcome of the imagined part follows from the facts of the first part by argument, never by taste.
 
-Every video of this concept is made by its workflow (`what-if.workflow.json`): you choose the premise, research it,
+Every video of this playbook is made by its workflow (`what-if.workflow.json`): you choose the premise, research it,
 argue the outcome, plan the turns, write the words, check them, make the voice, plan the scenes, draw the imagined
 world, build the scenes, look at the video and assemble it. What each step is told is under its own heading here.
-`mvs workflow --concept what-if` prints the steps.
+`mvs workflow --playbook what-if` prints the steps.
 
 Styles:
 
 - `what-if-fight`: a tall YouTube Short of a fight between two invented fighters, each built on the fighting traits of a
   real fighter, actor or hero the viewer knows.
 
-A project of this concept names its style in `videoStyle`.
+A project of this playbook names its style in `videoStyle`.
 
 ## For every worker
 
@@ -133,12 +133,12 @@ beside what the screen shows then, and mend every fault of "Words rule check" ab
 
 ## Script quality gate
 
-Follow "Script quality gate" of the who-is concept (`agent-context/concepts/who-is.md`), with "the person" read as the two subjects.
+Follow "Script quality gate" of the who-is playbook (`agent-context/playbooks/who-is.md`), with "the person" read as the two subjects.
 Give the subagent what the screen shows beside each line of the imagined part: a move the viewer sees needs no words.
 
 ## Script entertainment
 
-Follow "Script entertainment" of the who-is concept. The question that carries the video is who wins, and no line hints at the
+Follow "Script entertainment" of the who-is playbook. The question that carries the video is who wins, and no line hints at the
 answer before the end. In the imagined part the actions on screen carry the suspense: the words stay few.
 
 ## Words rule check

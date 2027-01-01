@@ -1,11 +1,11 @@
-# Taste: gramophone
+# Type: gramophone
 
 Style: `quotation`
 
 **Very limited use.** Choose this design only when both hold:
 
 1. The person is a singer or a musician of the time of the gramophone, before about 1930.
-2. Their own record is free to use, its private test on YouTube was not blocked (`agent-context/concepts/who-is.md`, "Research
+2. Their own record is free to use, its private test on YouTube was not blocked (`agent-context/playbooks/who-is.md`, "Research
    enhancement"), and it is the video's music, named in the project's `musicRecordings`. Test every record before you choose this
    design: with a blocked one the whole design falls.
 
@@ -15,7 +15,7 @@ gramophone tells nothing.
 Changes: the look and the tools of the words, of the story's big moments and of the words' return, and the sound: the person's own
 record plays, stops and plays on with the picture. The order of the parts, the words and the voice stay the style's.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/gramophone/` (its `README.md` names the sample, and `template/`
+Example and template: `agent-context/styles/examples/quotation/types/gramophone/` (its `README.md` names the sample, and `template/`
 is the start of a new video).
 
 Atmosphere: a room of a hundred years ago on a sunny day. A gramophone with a brass horn plays on a wooden table before a plain light
@@ -47,7 +47,7 @@ The owner, of its first draft: "Okay, do this video. Save the design, but add a 
   seconds before the one before it ends. Cut them again for every language, since each voice has its own length.
 - Let the record say what the voice says, and only that: it stops at the word where the person's life breaks off, stays silent while
   they have given up, and plays on at the word where they begin again. One stop and one new start are enough for a video.
-- Say in one sentence, in `tasteReason`, what the record tells about this person. ✅ "His song stops when his son dies, and plays on in
+- Say in one sentence, in `videoTypeReason`, what the record tells about this person. ✅ "His song stops when his son dies, and plays on in
   the night he goes back to the stage."
 
 ## Scene plan
@@ -72,7 +72,7 @@ The owner, of its first draft: "Okay, do this video. Save the design, but add a 
   second table scene opens on another view than the first. ❌ The record turns alone under three sentences, full screen photos
   follow, the same record returns, and then the theater of the sleeve again, full screen.
 - The words again: `gramophone_quote` with `still` true, 7 seconds; the record still turns. The closing question: `depth_photo`, as
-  the concept says.
+  the playbook says.
 
 ## Scene review
 

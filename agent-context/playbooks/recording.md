@@ -1,14 +1,14 @@
-# Concept: recording
+# Playbook: recording
 
 Fits: the owner's own screen recording of a game or an app, with his voice, turned into a video where his avatar and
 his cloned voice say his own words, made clearer. Not for a game a model built and the agent played
 (`game-benchmarking`).
 
-Every video of this concept is made by its own workflow (`recording.workflow.json`), which replaces the usual steps:
+Every video of this playbook is made by its own workflow (`recording.workflow.json`), which replaces the usual steps:
 import, enhance, cloned voice, avatar, recording video. What each step is told is under its own heading below.
-`mvs workflow --concept recording` prints the steps.
+`mvs workflow --playbook recording` prints the steps.
 
-Every video of this concept:
+Every video of this playbook:
 
 - Shows the avatar in a small circle at the top or on the left, never full screen. The owner: "It should be in a
   circle and somewhere top or left, but never show it in full screen. Never show the speaker in full screen because

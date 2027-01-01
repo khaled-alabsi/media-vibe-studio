@@ -4,7 +4,7 @@ Fits: slow, dreaming songs such as psychedelic rock and soul, as a long video an
 slowly as the plants open, and a few filmed close views show the same world from very near, so that one no longer sees where the drawn world ends
 and the filmed one begins. Take `dancing-music` for techno, and `3d-world` for a song with no place for a dancer.
 
-Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+Playbook: `music-video` (`agent-context/playbooks/music-video.md`). Types: none yet.
 
 This style has no template, since each song gets a world of its own. Its example is `design-playbook/dancer-in-the-garden-of-embers.md` with its
 scene `emberdance.js`: read the page before you plan a video, for how the three kinds of picture meet, and never copy its garden.

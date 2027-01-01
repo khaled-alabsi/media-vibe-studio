@@ -1,11 +1,11 @@
-# Taste: words-in-the-air
+# Type: words-in-the-air
 
 Style: `quotation`
 
 Changes: the look and the tools of the words, of what somebody only wrote, first said aloud or knew by heart, and of the words' return. The
 order of the parts, the words, the voice and the music stay the style's.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/words-in-the-air/` (its `README.md` names the sample, and `template/`
+Example and template: `agent-context/styles/examples/quotation/types/words-in-the-air/` (its `README.md` names the sample, and `template/`
 is the start of a new video).
 
 Atmosphere: an old country school early in the morning, before anybody has come. The sun lies on a worn wooden desk, dust and chalk are in
@@ -55,7 +55,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | somebody cannot see or read any more and still knows them | `verse_book` with `dark` at the word that says it, then `rise` at the word that says they still know them, with the next lines of the same text. Leave `rise` out only when the scene ends within 6 seconds after the `dark` |
 
 - Let the viewer read the lines once with `look` before they rise.
-- The words again: `verse_quote` with `still` true, 6 seconds. The closing question: `depth_photo`, as the concept says.
+- The words again: `verse_quote` with `still` true, 6 seconds. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

@@ -5,7 +5,7 @@ played and learn what the model did well, what went wrong, what was hard and eas
 and how long each stage took, without opening any game. Not for a benchmark of one app built by several models
 (`large-language-model`), and not for a review of one game on its own (`app-review`).
 
-Concept: `game-benchmarking` (`agent-context/concepts/game-benchmarking.md`). Tastes: none yet.
+Playbook: `game-benchmarking` (`agent-context/playbooks/game-benchmarking.md`). Types: none yet.
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
@@ -30,7 +30,7 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   That is a rule in the design."
 - A game is shown only by its own film, playing full screen: the desktop film (played with a mouse) in a wide video, the
   phone film (played by touch) in a Short. Never a drawing of the game, never a still in place of a film.
-- Every claim, number and unit comes from the benchmark's files, as the concept says: a fault, a number or a cause the
+- Every claim, number and unit comes from the benchmark's files, as the playbook says: a fault, a number or a cause the
   files do not give is never said, and nothing "unknown" is said.
 - The same words from first scene to last: each game's name as its request writes it, "plan", "build" and "fix round"
   for the three prompts, "fault" for a thing the review found not working.

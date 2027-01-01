@@ -4,8 +4,8 @@ Fits: a narrated report of how fast a language model runs on the owner's own mac
 graphics cards and its context size change, for a viewer who runs local models and wants to know which setup to pick
 and why. Not for a quality ranking of models (`large-language-model`).
 
-Concept: `experiment` (`agent-context/concepts/experiment.md`). Tastes: `neon-arcade`, a retro gaming and cyberpunk look
-(`agent-context/tastes/hardware-speed-research/`).
+Playbook: `experiment` (`agent-context/playbooks/experiment.md`). Types: `neon-arcade`, a retro gaming and cyberpunk look
+(`agent-context/types/hardware-speed-research/`).
 
 Example: the owner's approved draft, its studio project and a picture of each kind of scene, in
 `agent-context/styles/examples/hardware-speed-research/` (`README.md` lists them). Start a new video of this style from
@@ -49,7 +49,7 @@ Follow the part written for you. Read the other parts to know what the rest of t
 
 - Plan these parts in order.
   0. The opening: the model's name as a big title that fills the frame, then what was tested on it (the `pixel_fx`
-     tool: a `glitch_wipe`, a `level_up` title in the taste's neon, an `achievement` badge naming the settings tested).
+     tool: a `glitch_wipe`, a `level_up` title in the type's neon, an `achievement` badge naming the settings tested).
      Never a small line of text on an empty dark frame. The opening scene's own title is left empty, so no small
      title line sits above the big one, and its fireworks keep moving until the scene ends. The opening lasts about
      20 seconds, five sentences: the model's full name, what each part of the name means (A3B: 3 billion active
@@ -110,18 +110,18 @@ Follow the part written for you. Read the other parts to know what the rest of t
 - A size drawn is the size the voice says: a 16 GB card is drawn as 16 GB, never a measured 15.9 beside a spoken 16.
 - A table cell is a short phrase a viewer reads at once ("Writing up to 108% faster"), never a formula ("−3.5% per 2×
   prompt").
-- The look and the colours come from the taste.
+- The look and the colours come from the type.
 
 ## Voice
 
 - The narrator of the final version is the owner's own voice copied by Chatterbox (`voice: "chatterbox-copy"`), at
   1.25 speed, with no voice effect, each sentence spoken in its own mood; the owner chose this sound for the style. A
-  taste changes it only when the owner names another voice.
+  type changes it only when the owner names another voice.
 - Every draft speaks VelvetVoice's Jane (`velvet:jane`, `docs/voice-models.md`); the copied voice is made only once
   the owner has no more changes. **Why:** a draft was started in the copied voice, which took an hour for 13 lines on a 4 GB card,
   and the owner: "there is a rule to draft with a cheap voice".
 
 ## Assembly
 
-- Music under the voice, quiet; the taste names the track.
+- Music under the voice, quiet; the type names the track.
 - No captions over the charts.

@@ -1,4 +1,4 @@
-# Taste: motorcycle-in-pieces
+# Type: motorcycle-in-pieces
 
 Style: `quotation`
 
@@ -6,7 +6,7 @@ Changes: the look and the tools of the words, of the story's fall and its new be
 a bright workshop, falls into its parts, and is built anew round its engine. The order of the parts, the words, the voice and the music
 stay the style's.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/motorcycle-in-pieces/` (its `README.md` names the sample, and
+Example and template: `agent-context/styles/examples/quotation/types/motorcycle-in-pieces/` (its `README.md` names the sample, and
 `template/` is the project a new video starts from).
 
 Atmosphere: a bright brick workshop by day. A large print of the person hangs on the wall, a motorcycle stands under it on a clean floor,
@@ -29,7 +29,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 ## Every video
 
 - The project's `style` is `whiteboard`. The colours are the workshop's own; set no others.
-- Say in one sentence, in `tasteReason`, which crash and which new beginning the motorcycle tells. ✅ "He crashed on a hill road and
+- Say in one sentence, in `videoTypeReason`, which crash and which new beginning the motorcycle tells. ✅ "He crashed on a hill road and
   nearly died; years later his motorcycle was taken down to its engine, and a new one was built round it."
 - Say no brand while the workshop's motorcycle is on screen, since it is of no brand. ❌ "They stripped his Harley to its engine." ✅ "They
   stripped his motorcycle to its engine." Show the real brand on a full screen photo, in the sentence that names it.
@@ -54,7 +54,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | the first ride on it | the camera goes back and looks at the whole new motorcycle (`done`) |
 
 - The words again: `workshop_quote` with `still` true and `anew`, 7 seconds: the red motorcycle stands where the blue one stood. The closing
-  question: `depth_photo`, as the concept says.
+  question: `depth_photo`, as the playbook says.
 - A photo of a rider in a helmet names nobody: call the person by name over it only when a source says who rides.
 
 ## Scene review

@@ -1,4 +1,4 @@
-# Taste: red-thread
+# Type: red-thread
 
 Style: `quotation`
 
@@ -7,7 +7,7 @@ printed on linen and sewn to the next one, a needle stitches the person's words 
 thread runs through the story and shows what each sentence tells. The order of the parts, the words, the voice and the music stay
 the style's.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/red-thread/` (its `README.md` names the sample, and
+Example and template: `agent-context/styles/examples/quotation/types/red-thread/` (its `README.md` names the sample, and
 `template/` is the start of a new video).
 
 Atmosphere: an evening at home with a sewing box and a family album. Linen, soft old photos, navy letters and one red thread that a
@@ -52,8 +52,8 @@ needle comes up through the cloth, dives into the next hole and pulls the thread
   other design, never one photo three times.
 - When the sentence turns from glad to sad, the photo changes with it: never a laughing photo under the words where the thread tears.
 - A film of the person goes into the `footage_mix` scene.
-- The words again: `thread_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the concept says.
-- Use no `transcript_quote`, `film_reel`, `spotlight_photo`, `year_ruler` or `text_card` in this taste: their dark pages, frames and
+- The words again: `thread_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the playbook says.
+- Use no `transcript_quote`, `film_reel`, `spotlight_photo`, `year_ruler` or `text_card` in this type: their dark pages, frames and
   cards read as another video.
 
 ## Scene review

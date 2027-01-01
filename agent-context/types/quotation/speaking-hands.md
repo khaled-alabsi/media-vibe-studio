@@ -1,4 +1,4 @@
-# Taste: speaking-hands
+# Type: speaking-hands
 
 Style: `quotation`
 
@@ -6,7 +6,7 @@ Changes: the look and the tools of the words, of the story's big moments and of 
 the wall of a home, and the shadows of hands on that wall say what was said without a voice. The order of the parts, the words, the
 voice and the music stay the style's.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/speaking-hands/` (its `README.md` names the sample, and `template/` is
+Example and template: `agent-context/styles/examples/quotation/types/speaking-hands/` (its `README.md` names the sample, and `template/` is
 the project a new video starts from).
 
 Atmosphere: a home in the morning. Sun falls through a window on old wallpaper with small flowers, wooden frames hang on it, and somebody
@@ -29,7 +29,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 ## Every video
 
 - The project's `style` is `whiteboard`. The colours are the room's own; set no others.
-- Say in one sentence, in `tasteReason`, what the hands tell about this person. ✅ "His parents were deaf and his mother spoke with her
+- Say in one sentence, in `videoTypeReason`, what the hands tell about this person. ✅ "His parents were deaf and his mother spoke with her
   hands; when he lost his voice, his own hand spoke."
 - Show a hand only where it says something the voice has made clear. The first hands come after the sentence that says whose they are
   and why they speak. ❌ A hand that opens and closes under the opening words, before anybody told of the mother: a viewer has to ask what
@@ -53,7 +53,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 
 - Hang a new photo only where the sentence brings a new time or a new side of the person. Cut a printed page so that its first and its last
   line are whole.
-- The words again: `hands_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the concept says.
+- The words again: `hands_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

@@ -1,11 +1,11 @@
 # Style: discovery-known
 
 Fits: a YouTube Short about a discovery that is not recent, above all one everybody knows, such as fire: who made it and how, what it did
-to life, and what if it had never been made. Not for a new finding most people have not heard of (the concept's other styles).
+to life, and what if it had never been made. Not for a new finding most people have not heard of (the playbook's other styles).
 
-Concept: `discovery` (`agent-context/concepts/discovery.md`). Tastes: none yet (`agent-context/tastes/discovery-known/`).
+Playbook: `discovery` (`agent-context/playbooks/discovery.md`). Types: none yet (`agent-context/types/discovery-known/`).
 
-A project of this style names it (`"videoStyle": "discovery-known"`). Follow the concept first; this style adds only what is its own.
+A project of this style names it (`"videoStyle": "discovery-known"`). Follow the playbook first; this style adds only what is its own.
 
 This file is a living blueprint: every piece of the owner's feedback on a video made in this style is written into the part of the
 worker it concerns, as how to do it right, in the turn it is given.

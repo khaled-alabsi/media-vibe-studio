@@ -1,11 +1,11 @@
-# Taste: braille-note
+# Type: braille-note
 
 Style: `quotation`
 
 Changes: the tools of two moments, the hour a private message is sent beside a public story, and the time only the message is left. The order of the parts, the
 words, the voice and the music stay the style's, and so do its opening and its return of the words.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/braille-note/` (its `README.md` names the sample, and `template/` is the start of a
+Example and template: `agent-context/styles/examples/quotation/types/braille-note/` (its `README.md` names the sample, and `template/` is the start of a
 new video).
 
 Atmosphere: a quiet study in autumn, an oak table by a window whose light sinks towards evening; at last one lamp, and the room round it dark.
@@ -53,7 +53,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | what stayed when all was over | `braille_note` with `start` `risen`: `lamp` at that word |
 
 - Leave the last picture on screen for at least one second after the last word of its scene.
-- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the concept says.
+- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

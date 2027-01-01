@@ -1,11 +1,11 @@
-# Taste: mushroom-stone
+# Type: mushroom-stone
 
 Style: `quotation`
 
 Changes: the tools of two moments, the years somebody spends unseen under a weight and the time it is lifted. The order of the parts, the words, the voice
 and the music stay the style's, and so do its opening and its return of the words.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/mushroom-stone/` (its `README.md` names the sample, and `template/` is the start of a
+Example and template: `agent-context/styles/examples/quotation/types/mushroom-stone/` (its `README.md` names the sample, and `template/` is the start of a
 new video).
 
 Atmosphere: an old paved yard on a grey morning, seen from the ground, with ferns in the joints; later low sun, and a wide meadow under a hill.
@@ -54,7 +54,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | what grew from it, later and elsewhere | `mushroom_stone` with `start` `stirred`: `meadow` at that word |
 
 - Leave the last picture on screen for at least one second after the last word of its scene.
-- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the concept says.
+- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

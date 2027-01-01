@@ -1,4 +1,4 @@
-# Taste: concert-poster
+# Type: concert-poster
 
 Style: `who-is-singer`
 
@@ -24,10 +24,10 @@ Not for: a story whose heart is an illness, a suicide or a loss in the family, o
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
 style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Example and template: `agent-context/styles/examples/who-is-singer/tastes/concert-poster/` (its `README.md` names the sample, and
+Example and template: `agent-context/styles/examples/who-is-singer/types/concert-poster/` (its `README.md` names the sample, and
 `template/` is the project a new video starts as a copy of).
 
-The owner, of the draft this taste was built from and of its first whole video: "Nice accepted."
+The owner, of the draft this type was built from and of its first whole video: "Nice accepted."
 
 ## Every worker
 
@@ -51,10 +51,10 @@ The owner, of the draft this taste was built from and of its first whole video: 
 - The person's own words: `poster_quote`, best with a photo of two people. `open` comes at the end of the lead-in, `words` at
   the quote's first word, `who` at the name.
 - A film or an interview: `screen_recording` with `layout` tv, as the style says.
-- The death: `memorial_fade`. The closing question: `depth_photo`, as the concept says.
+- The death: `memorial_fade`. The closing question: `depth_photo`, as the playbook says.
 - The posters open the video and come back at specific moments. The scenes between them are full screen photos (`footage_mix` with
   `how` `slide`, `tour_photos`, `spotlight_photo`), as constitution rule 44, step 5, says.
-- Use no `stage_bar`, `memorial_photo` or `text_card` in this taste: they belong to another design.
+- Use no `stage_bar`, `memorial_photo` or `text_card` in this type: they belong to another design.
 - Your own look at the built video refuses as `major` a first scene that is not a `poster_print`, two neighbouring scenes that change their photos the same way,
   a face cut by the edge of a poster on the wall, printed words over a face, and a photo that stands dark and dull between the
   coloured ones because it has no `tint`.

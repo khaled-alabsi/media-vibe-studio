@@ -1,5 +1,5 @@
 {
-  "_comment": "The looks a video's drawn pictures can have. A style or a taste names those its videos choose from in the design setting `drawing_looks`, and `mvs pick-drawing-look <project.json>` draws one at random for each video. `sentence` opens every prompt (the picture protocol's part 2) and is what a critic judges the look by. `paint` names the painting `mvs paint-drawings` lays over a flat drawing made by code; empty when the flat drawing is in the look already. To add a look, add an entry here and its name to the `drawing_looks` of each style or taste that may use it.",
+  "_comment": "The looks a video's drawn pictures can have. A style or a type names those its videos choose from in the design setting `drawing_looks`, and `mvs pick-drawing-look <project.json>` draws one at random for each video. `sentence` opens every prompt (the picture protocol's part 2) and is what a critic judges the look by. `paint` names the painting `mvs paint-drawings` lays over a flat drawing made by code; empty when the flat drawing is in the look already. To add a look, add an entry here and its name to the `drawing_looks` of each style or type that may use it.",
   "looks": [
     {
       "name": "screen-print",

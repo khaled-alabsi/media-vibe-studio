@@ -1,4 +1,4 @@
-# Taste: sea-and-daylight
+# Type: sea-and-daylight
 
 Style: `who-is-singer`
 
@@ -25,8 +25,8 @@ scandal or a quarrel in a band.
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
 style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Template: `agent-context/styles/examples/who-is-singer/tastes/sea-and-daylight/template/`, the project a new video starts as a copy of.
-No video made in this taste was accepted yet, so it has no example, and `mvs pick-design` does not offer it.
+Template: `agent-context/styles/examples/who-is-singer/types/sea-and-daylight/template/`, the project a new video starts as a copy of.
+No video made in this type was accepted yet, so it has no example, and `mvs pick-design` does not offer it.
 
 ## Every worker
 
@@ -54,10 +54,10 @@ No video made in this taste was accepted yet, so it has no example, and `mvs pic
 - A film or an interview: `screen_recording` with `layout` tv, as the style says.
 - The death: `sea_farewell`. `remember` comes at the word that says the person died, `wave` at the start of the sentence after it, about
   what stays of the person; that sentence and its `hold` last at least 5 seconds together, so that the wave has run back before the
-  scene ends. The closing question: `depth_photo`, as the concept says.
+  scene ends. The closing question: `depth_photo`, as the playbook says.
 - The beach opens the video and comes back at specific moments. The scenes between them are full screen photos (`footage_mix` with
   `how` `slide`, `tour_photos`, `spotlight_photo`), as constitution rule 44, step 5, says.
-- Use no `stage_bar`, `memorial_photo`, `memorial_fade` or `text_card` in this taste: they belong to another design.
+- Use no `stage_bar`, `memorial_photo`, `memorial_fade` or `text_card` in this type: they belong to another design.
 - Your own look at the built video refuses as `major` a first scene that is not a `sea_shore`, water in any scene but the opening and
   the death, a wave that leaves the sand as dry and the letters as sharp as before, sand or water over a face, a photo left in night
   light for more than about 8 seconds, and a title that leaves with its photo before it can be read.

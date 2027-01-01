@@ -1,4 +1,4 @@
-# Taste: horror
+# Type: horror
 
 Style: `who-is-place`
 
@@ -13,7 +13,7 @@ human. It also should be part of it", and "Disaster is also part of the horror t
   dark enough; never add a scare ("you won't believe", "terrifying").
 - Tell first what is documented, then what people tell, each said to be what it is: "The mine closed in nineteen
   seventy-four. Fishermen say they still see lights on the island."
-- What the best-known voices said about the disaster (the style's Scriptwriter part) matters most in this taste. Give it a sentence in every video whose
+- What the best-known voices said about the disaster (the style's Scriptwriter part) matters most in this type. Give it a sentence in every video whose
   research note holds it. The owner: "But especially for the horror taste, we want the most known political opinion
   to the topic."
 - People who died are told with respect: how many, when, and why, as the sources give it. Never how a body looked.

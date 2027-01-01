@@ -61,8 +61,8 @@ A calm piano track made for the video plays under the narrator, and grows louder
 
 ## Where its files are
 
-- **The design's rules:** [front-row.md](../agent-context/tastes/who-is-singer/front-row.md)
-- **Template:** [examples of the design](../agent-context/styles/examples/who-is-singer/tastes/front-row/README.md)
+- **The design's rules:** [front-row.md](../agent-context/types/who-is-singer/front-row.md)
+- **Template:** [examples of the design](../agent-context/styles/examples/who-is-singer/types/front-row/README.md)
 
 ## Ideas for the next video in it
 

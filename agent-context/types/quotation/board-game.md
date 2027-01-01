@@ -1,11 +1,11 @@
-# Taste: board-game
+# Type: board-game
 
 Style: `quotation`
 
 Changes: the look and the tools of the words, of the hardest hour and the arrival, and of the words' return. The order of the parts,
 the words, the voice and the music stay the style's.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/board-game/` (its `README.md` names the sample, and `template/`
+Example and template: `agent-context/styles/examples/quotation/types/board-game/` (its `README.md` names the sample, and `template/`
 is the start of a new video).
 
 Atmosphere: a wooden table by a window on a bright day, with a real old board game open on it, as if somebody had just stopped playing.
@@ -61,7 +61,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | the rival, whose way is told too | the blue pawn (`rival`); at the rival's name in the story stands a real photo of them |
 
 - A person the voice names, a city and a ship are shown in real photos on the full screen, never by a pawn alone.
-- The words again: `boardgame_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the concept says.
+- The words again: `boardgame_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

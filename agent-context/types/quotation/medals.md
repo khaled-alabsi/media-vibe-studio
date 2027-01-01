@@ -1,11 +1,11 @@
-# Taste: medals
+# Type: medals
 
 Style: `quotation`
 
 Changes: the look and the tools of the words, of what the person won and gave up, and of the words' return. The order of the parts, the
 words, the voice and the music stay the style's.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/medals/` (its `README.md` names the sample, and `template/` is the
+Example and template: `agent-context/styles/examples/quotation/types/medals/` (its `README.md` names the sample, and `template/` is the
 start of a new video).
 
 Atmosphere: a quiet room on a sunny morning. An open show case of dark wood and blue velvet stands on a table, as in the home of somebody
@@ -52,7 +52,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | what the money was for | the coins fall on the table (`coins`), at the word that names the good cause |
 
 - Give the sentence of the melting at least 5 seconds until the coins: the viewer has to see that it is the medals that melt.
-- The words again: `medal_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the concept says.
+- The words again: `medal_quote` with `still` true, 7 seconds. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

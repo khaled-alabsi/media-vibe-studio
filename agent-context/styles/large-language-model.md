@@ -5,9 +5,9 @@ running the benchmark. Every model was given the same task (build an app), the r
 and on a phone and filmed each walk, and the video compares the models, ranks them and shows the evidence for each one.
 Not for a review of one app on its own (`app-review`), and not for a lesson on how an app works (`software-explainer`).
 
-Concept: `benchmarking` (`agent-context/concepts/benchmarking.md`). Tastes: `cyber-retro`, the retro look with Kokoro's
+Playbook: `benchmarking` (`agent-context/playbooks/benchmarking.md`). Types: `cyber-retro`, the retro look with Kokoro's
 Puck, the megaphone sound and synthwave music, and `dual-retro`, a blue and orange split screen for the opening and a
-board-game path for the setup (`agent-context/tastes/large-language-model/`).
+board-game path for the setup (`agent-context/types/large-language-model/`).
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
@@ -337,7 +337,7 @@ mistakes.
 
 - The narrator speaks at a lively but natural pace in Kokoro's Puck (`voice: "am_puck"`) with the megaphone sound
   (`voiceEffect: "megaphone"`, the owner's number 08), the same length as the natural voice, in the preview and in the
-  full video, unless the request or the video's taste names another voice. A project sets it in the Studio's Voice part,
+  full video, unless the request or the video's type names another voice. A project sets it in the Studio's Voice part,
   "The narrator's voice, for all scenes"; with no face it is the only way the narrator gets this voice. A voice the
   owner picked is used exactly as picked, with no other effect on top.
 - The winner and a good point carry a warmer mood, the loser, a bad point and a broken branch a serious one, so the

@@ -3,7 +3,7 @@
 Fits: techno and other music one dances to, as a long video and a Short: one dancer whose moves are looped on the beat, on a stage of light
 and effects that the song plays. Leave it for workout music, which `sport-film` carries, and for a song whose words tell a story.
 
-Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+Playbook: `music-video` (`agent-context/playbooks/music-video.md`). Types: none yet.
 
 This style has no template, since each song gets a stage and effects of its own. Its example is the design
 `design-playbook/dancer-in-the-hall-of-light-tubes.md` with its scene `clapcrowd.js`: read the page before you plan a video, for how its parts

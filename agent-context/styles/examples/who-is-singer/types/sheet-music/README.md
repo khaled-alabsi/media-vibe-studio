@@ -1,11 +1,11 @@
-# Example and template of the who-is singer style, taste sheet music
+# Example and template of the who-is singer style, type sheet music
 
 **The example** is the Studio sample "Who is Josephine Baker" (`studio/samples/who-is-josephine-baker/`). Open its `project.json`
-before you plan a video of this taste: it shows every scene's tool, its data, its context, its spoken words and its events.
+before you plan a video of this type: it shows every scene's tool, its data, its context, its spoken words and its events.
 
 **The template** is `template/`: the example's 12 scenes, tools, events and moves, with every picture a grey card of the same
 size that names what goes there, every spoken line a sentence that says what it tells, and every song, name, place, year, hidden
-line and quote a placeholder. A new video of this taste starts as a copy of `template/` in `output/<name>/`: put the singer's photos
+line and quote a placeholder. A new video of this type starts as a copy of `template/` in `output/<name>/`: put the singer's photos
 into `media/` and write the words. The portrait on the sheet in the opening, the scene in which the secret is told, the full screen
 scenes between them, and the closing question are kept in every video; every other scene is guidance and can be redesigned, enhanced
 and extended. Set each photo's `x`, `y`, `from` and `to` anew: they belong to the photo, not to the scene.
@@ -28,6 +28,6 @@ and extended. Set each photo's `x`, `y`, `from` and `to` anew: they belong to th
 When no free film or no free record of the singer exists, leave scene 4 out. When the singer never changed the words of the song, leave
 the events `strike` and `write` out of scene 11.
 
-The template is made by a script of the owner's private repository from the example, with `--taste sheet-music`. When the
-taste changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
+The template is made by a script of the owner's private repository from the example, with `--type sheet-music`. When the
+type changes, or a new video of it becomes the owner's approved example, make the template again from that example in the
 same change.

@@ -1,7 +1,7 @@
 {
   "name": "Who is singer, street march: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "who-is-singer",
   "language": "en",
   "style": "black",
@@ -1043,6 +1043,6 @@
       ]
     }
   ],
-  "taste": "street-march",
-  "tasteReason": ""
+  "videoType": "street-march",
+  "videoTypeReason": ""
 }

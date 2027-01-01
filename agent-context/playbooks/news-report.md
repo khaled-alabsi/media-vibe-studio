@@ -1,8 +1,8 @@
-# Concept: news report
+# Playbook: news report
 
 Fits: a video that tells the viewer what happened, as a report on a current event or an announcement.
 
-Every video of this concept:
+Every video of this playbook:
 
 - Opens with the headline: what happened, where and when.
 - Tells facts only, each from a source a worker can name; what is only reported is said to be reported.

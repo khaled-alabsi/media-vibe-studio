@@ -1,7 +1,7 @@
 {
   "name": "Quotation, flying letter: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "quotation",
   "openingMeaning": "",
   "language": "en",
@@ -951,6 +951,6 @@
       ]
     }
   ],
-  "taste": "flying-letter",
-  "tasteReason": ""
+  "videoType": "flying-letter",
+  "videoTypeReason": ""
 }

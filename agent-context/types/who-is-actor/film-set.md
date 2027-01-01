@@ -1,4 +1,4 @@
-# Taste: film set
+# Type: film set
 
 Style: `who-is-actor`
 
@@ -6,7 +6,7 @@ Changes: the look and the tools of five scenes. The video is light, in white, bl
 are set on a film set in daylight in place of a dark cinema: the roles are drawings that fill the frame, the opening
 is the actor's photo with a plain name label, the life runs under a ruler of years, the clip plays in a light room, and the death pales into
 paper. The flow of the scenes, the words, the voice and the music stay the style's. The style as it is written, with
-its film strip and its reel on black, is the taste `film-reel`.
+its film strip and its reel on black, is the type `film-reel`.
 
 Atmosphere: a film set in daylight. White pages, black ink, one red, photos that fill the frame and a ruler of years: clear,
 warm and plain.
@@ -21,9 +21,9 @@ long work that was seen late; family, friends and colleagues.
 
 Not for: a dark or frightening story, or a star whose life was glamour and jewels.
 
-Example and template: `agent-context/styles/examples/who-is-actor/tastes/film-set/` (`README.md` lists them). The example is the
+Example and template: `agent-context/styles/examples/who-is-actor/types/film-set/` (`README.md` lists them). The example is the
 Studio sample "Who was Chuck Norris (film set)" (`studio/samples/who-is-chuck-norris-film-set/`); start a new video of
-this taste as a copy of that folder's `template/`, never of the style's own template.
+this type as a copy of that folder's `template/`, never of the style's own template.
 
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
 else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
@@ -35,7 +35,7 @@ else the style says of that scene still holds (what it tells, when things come i
 - Every photo fills the frame. Nothing moves over a photo as a pattern (no slats, no blinds): a photo is there from
   its first frame.
 - A band, a paper or a background beside a photo is never plain white: it takes its colour from the photo on screen,
-  as if the photo went on behind it. The tools of this taste do that themselves.
+  as if the photo went on behind it. The tools of this type do that themselves.
 
 ## Story
 
@@ -69,20 +69,20 @@ else the style says of that scene still holds (what it tells, when things come i
 - The death: `memorial_fade`, which takes the place of `memorial_photo`. The photo fills the frame, its colour drains
   while the camera draws back, its lower part pales into paper of the photo's own tone, and the name, a red line, the
   years and the place rise on the paper. Choose a late photo with the face in its upper third.
-- The closing question: `depth_photo`, as the concept and the style say: a new photo of the actor fills the frame, `pop` in the
+- The closing question: `depth_photo`, as the playbook and the style say: a new photo of the actor fills the frame, `pop` in the
   pause brings the actor forward while the background blurs and darkens, then the question alone. It is the one scene of this
-  taste whose background goes dark.
+  type whose background goes dark.
 - Set `light` to `none` in every `spotlight_photo` scene, since the tool darkens the photo without it. The style's rule
-  that every video has a scene with the dark photo and the light on the face does not hold in this taste.
+  that every video has a scene with the dark photo and the light on the face does not hold in this type.
 
 ## Draw sketches
 
 - Before the first drawing, let the program choose the look: `mvs pick-drawing-look <project.json>` draws one of this
-  taste's looks at random (`screen-print`, `pencil` or `watercolour`), writes it into the project as `drawingLook` and
+  type's looks at random (`screen-print`, `pencil` or `watercolour`), writes it into the project as `drawingLook` and
   prints its look sentence. Run it once for each video, make every role drawing of the video in that look, and choose
   another only when the user names one (`--look <name>`). The owner: "I want all three styles ... to be random. So each
   video should call a random tool that tell it which one to use. In the future we may add more styles". A new look is
-  an entry in `agent-context/base/drawing-looks.json` and its name in this taste's `drawing_looks`.
+  an entry in `agent-context/base/drawing-looks.json` and its name in this type's `drawing_looks`.
 - That sentence is the picture protocol's part 2: put it first in each description, in place of the style's film
   negative.
 - Draw each role tall, 864 x 1536, since each fills the tall frame, and cut off the white margin a picture model leaves

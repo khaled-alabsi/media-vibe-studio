@@ -4,8 +4,8 @@ Fits: a video that explains how a piece of software works (a program, a tool, a 
 people who will use it or build on it: what it is, what it does step by step, what it uses, and how to start it. Not
 for a lesson on a general science topic, and not for a news story.
 
-Concept: `teaching` (`agent-context/concepts/teaching.md`). Tastes: none yet
-(`agent-context/tastes/software-explainer/`).
+Playbook: `teaching` (`agent-context/playbooks/teaching.md`). Types: none yet
+(`agent-context/types/software-explainer/`).
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.

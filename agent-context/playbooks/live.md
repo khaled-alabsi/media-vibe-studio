@@ -1,9 +1,9 @@
-# Concept: live
+# Playbook: live
 
 Fits: a very active video told by talking avatars, whose board keeps changing around what is said: a lesson, an
 explainer or a talk show where people carry the video.
 
-Every video of this concept:
+Every video of this playbook:
 
 - Keeps the avatar in its small round window at the top right from the first animation to the last, talking; a face never
   fills the screen or half of it.

@@ -1,4 +1,4 @@
-# Taste: special
+# Type: special
 
 Style: `who-is-place_long_15`
 
@@ -7,4 +7,4 @@ stays the style's.
 
 ## For every worker
 
-- Read `agent-context/tastes/who-is-place/special.md` whole: every part of it holds for the long video too.
+- Read `agent-context/types/who-is-place/special.md` whole: every part of it holds for the long video too.

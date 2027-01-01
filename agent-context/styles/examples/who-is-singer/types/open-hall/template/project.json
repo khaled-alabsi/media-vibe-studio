@@ -1,10 +1,10 @@
 {
   "name": "Who is singer, open hall: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "who-is-singer",
-  "taste": "open-hall",
-  "tasteReason": "",
+  "videoType": "open-hall",
+  "videoTypeReason": "",
   "language": "en",
   "style": "black",
   "resolution": [

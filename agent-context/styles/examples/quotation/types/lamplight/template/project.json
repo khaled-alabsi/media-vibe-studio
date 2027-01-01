@@ -1,7 +1,7 @@
 {
   "name": "Quotation, lamplight: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "quotation",
   "openingMeaning": "",
   "language": "en",
@@ -14,8 +14,8 @@
   "voice": "zonos3:default_de4d191ca7574982",
   "music": "",
   "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
-  "taste": "lamplight",
-  "tasteReason": "",
+  "videoType": "lamplight",
+  "videoTypeReason": "",
   "pictures": [
     {
       "file": "template-s01-words-1.jpg",

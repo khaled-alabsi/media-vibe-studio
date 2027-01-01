@@ -1,4 +1,4 @@
-# Concept: experiment
+# Playbook: experiment
 
 Fits: a video that reports a measured experiment: one thing (a model, a program, a machine) was run again and again
 while one setting at a time was changed, and the viewer learns how much each setting moved the result and why, without
@@ -6,7 +6,7 @@ running the experiment themselves: a model's speed under different builds, memor
 start time under different settings. Not for ranking several contenders on one task (`benchmarking`), not for a review
 of one thing (`review`), and not for a lesson that teaches a skill (`teaching`).
 
-Every video of this concept:
+Every video of this playbook:
 
 - Opens on the question, in one plain sentence, before any number ("How much faster does this model run on two
   graphics cards than on one?").

@@ -8,7 +8,7 @@
   "language": "en",
   "face": "young-woman",
   "style": "whiteboard",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "quotation",
   "voice": "zonos3:default_de4d191ca7574982",
   "music": "",
@@ -887,6 +887,6 @@
       "credit": ""
     }
   ],
-  "taste": "book",
-  "tasteReason": ""
+  "videoType": "book",
+  "videoTypeReason": ""
 }

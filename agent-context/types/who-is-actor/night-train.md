@@ -1,4 +1,4 @@
-# Taste: night train
+# Type: night train
 
 Style: `who-is-actor`
 
@@ -23,10 +23,10 @@ train.
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything
 else the style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-Example and template: `agent-context/styles/examples/who-is-actor/tastes/night-train/` (`README.md` lists them). Start a new
-video of this taste as a copy of its `template/`.
+Example and template: `agent-context/styles/examples/who-is-actor/types/night-train/` (`README.md` lists them). Start a new
+video of this type as a copy of its `template/`.
 
-The owner, of the draft this taste was built from: "Yes". Of the drafts before it: "Try less and more random water drops", "this same
+The owner, of the draft this type was built from: "Yes". Of the drafts before it: "Try less and more random water drops", "this same
 water drop image sliding is boring , and let you wonder about the meaning", "Make the water drop reflection of the image less and
 blurry", and of a train drawn in flat shapes: "The train is very cheap". Of the first whole video, with the train riding past between the
 photos of the journey: "It look nice", and "if you show it maybe one, that would be enough because I think you want to say that when he
@@ -77,12 +77,12 @@ died the train has reached his final station".
   for each sentence that follows (a friend who spoke of the person, the grave), at most two. Give a friend's photo the friend's
   `name`, so nobody takes the friend for the one who died. A video about a living person has no such
   scene, and no tunnel.
-- The closing question: `depth_photo`, as the concept and the style say.
+- The closing question: `depth_photo`, as the playbook and the style say.
 - The scenes between them are full screen photos that slide to the next (`footage_mix` with `how` `slide`), as constitution rule 44, step 5,
   says.
-- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this taste, and no tool of the comic, the jewel case, the pop-up book,
+- Use no `role_run`, `year_ruler`, `memorial_fade` or `text_card` in this type, and no tool of the comic, the jewel case, the pop-up book,
   the highway or the poker table: they read as another video.
-- The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this taste.
+- The style's rule that every video has a scene with the dark photo and the light on the face does not hold in this type.
 
 ## Draw sketches
 
@@ -93,7 +93,7 @@ died the train has reached his final station".
   of its own in that file, built of solid parts. Never draw the work's own design (its ship, its costume, its emblem).
 - Look at each thing in its window, about 300 pixels wide: a thing you cannot name there is built more simply, or another thing of the
   role takes its place.
-- Any other drawing of the video stands outside the window like a photo. Plan one only when no real photo is found, as the concept says.
+- Any other drawing of the video stands outside the window like a photo. Plan one only when no real photo is found, as the playbook says.
 - These things are seen as they are, so each goes to the protocol's critics and carries its review.
 
 ## Scene review

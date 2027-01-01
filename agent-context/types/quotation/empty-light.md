@@ -1,11 +1,11 @@
-# Taste: empty-light
+# Type: empty-light
 
 Style: `quotation`
 
 Changes: the tools of two moments, the one that shows what the person's art leaves behind and the one that shows the place without them. The
 order of the parts, the words, the voice and the music stay the style's, and so do its opening and its return of the words.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/empty-light/` (its `README.md` names the sample, and `template/` is
+Example and template: `agent-context/styles/examples/quotation/types/empty-light/` (its `README.md` names the sample, and `template/` is
 the start of a new video).
 
 Atmosphere: an old theatre before or after the evening. Dusty dark boards, a red velvet curtain and one round light on the floor, and it is
@@ -55,7 +55,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 | the curtain goes up, and nobody comes | `rise` at that word, then `near`: the camera goes slowly to the empty light |
 
 - Leave the empty light on screen for at least one second after the last word of its scene.
-- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the concept says.
+- The words again: `transcript_quote` with `still` true. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

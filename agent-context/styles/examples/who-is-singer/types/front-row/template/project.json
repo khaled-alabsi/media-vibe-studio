@@ -1,10 +1,10 @@
 {
   "name": "Who is singer, front row: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "who-is-singer",
-  "taste": "front-row",
-  "tasteReason": "",
+  "videoType": "front-row",
+  "videoTypeReason": "",
   "language": "en",
   "style": "black",
   "resolution": [

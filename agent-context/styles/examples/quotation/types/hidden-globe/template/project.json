@@ -1,7 +1,7 @@
 {
   "name": "Quotation, hidden globe: template",
   "kind": "short",
-  "concept": "who-is",
+  "playbook": "who-is",
   "videoStyle": "quotation",
   "openingMeaning": "",
   "language": "en",
@@ -997,6 +997,6 @@
       ]
     }
   ],
-  "taste": "hidden-globe",
-  "tasteReason": ""
+  "videoType": "hidden-globe",
+  "videoTypeReason": ""
 }

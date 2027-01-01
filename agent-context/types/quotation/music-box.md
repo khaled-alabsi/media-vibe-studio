@@ -1,11 +1,11 @@
-# Taste: music-box
+# Type: music-box
 
 Style: `quotation`
 
 Changes: the look and the tools of the words, of the moments that show what somebody had inside, and of the words' return.
 The order of the parts, the words, the voice and the music stay the style's.
 
-Example and template: `agent-context/styles/examples/quotation/tastes/music-box/` (its `README.md` names the sample, and `template/` is
+Example and template: `agent-context/styles/examples/quotation/types/music-box/` (its `README.md` names the sample, and `template/` is
 the start of a new video).
 
 Atmosphere: a reading table by a bright window. An old music box stands on it, polished walnut outside, brass wheels inside, and one wants to
@@ -54,7 +54,7 @@ style says of that scene still holds (what it tells, when things come in, which 
 
 - Use `musicbox_rolls` only for something that really works by a plan both sides hold (a code, a radio signal that jumps, two clocks), and say in
   the words what the holes do.
-- The words again: `musicbox_quote` with `still` true, 6 to 7 seconds. The closing question: `depth_photo`, as the concept says.
+- The words again: `musicbox_quote` with `still` true, 6 to 7 seconds. The closing question: `depth_photo`, as the playbook says.
 
 ## Scene review
 

@@ -1,4 +1,4 @@
-# Taste: signature cast
+# Type: signature cast
 
 Style: `language-lesson`
 
@@ -20,7 +20,7 @@ Changes: the natives are signature characters the owner kept, each with its own 
 - Every native avatar of the video is one of these faces from `assets/presenters/`, with the name the viewer hears:
   Finn (`young-man-finn`), Malik (`young-man-malik`), Kenji (`young-man-kenji`), Elias (`young-man-elias`), Zoe
   (`young-woman-zoe`), Priya (`young-woman-priya`), Amara (`young-woman-amara`), Mia (`young-woman-mia`).
-- A character keeps its face and its name in every scene, and in every video of this taste.
+- A character keeps its face and its name in every scene, and in every video of this type.
 
 ## Voice
 
