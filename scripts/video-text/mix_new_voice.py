@@ -11,6 +11,7 @@ The folder holds sound.wav, voice.wav, rest.wav, <language>.ass (the new subtitl
 """
 import argparse
 import json
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,6 +33,7 @@ FADE = 0.08                  # seconds of the change between the two sounds
 HOLD_AFTER_VOICE = 0.25      # seconds a subtitle stays after its last word
 SHORTEST_SHOW = 1.2          # seconds a sentence stays on the picture at least
 SILENCE = 0.004            # quieter samples at a spoken file's ends are cut
+PLACE_PATTERN = re.compile(r"\\pos\([^)]*\)")
 
 
 @dataclass
@@ -145,19 +147,50 @@ def write_ass_time(seconds: float) -> str:
     return f"{hundredths // 360000}:{hundredths // 6000 % 60:02d}:{hundredths // 100 % 60:02d}.{hundredths % 100:02d}"
 
 
+def read_ass_time(ass_time: str) -> float:
+    """Give me an .ass time (0:01:02.34) in seconds."""
+
+    hours, minutes, seconds = ass_time.strip().split(":")
+
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+
+
+def find_sign_start(line_list: list[str],
+                    spoken_line_set: set[int],
+                    place: str | None,
+                    after: float) -> float:
+    """Give me the second at which the next sign nobody speaks comes at a place, and a second that never comes when there is none."""
+
+    start_list = []
+    for index, line in enumerate(line_list):
+        found = PLACE_PATTERN.search(line)
+        if place and index not in spoken_line_set and line.startswith("Dialogue:") and found and found.group(0) == place:
+            start_list.append(read_ass_time(line.split(",", 2)[1]))
+
+    return min((start for start in start_list if start > after), default=float("inf"))
+
+
 def time_subtitles(subtitle_file: Path,
                    sentence_list: list[dict],
                    start_list: list[float],
                    spoken_seconds_list: list[float]) -> None:
     """Show each subtitle as long as the new voice speaks its words: a sentence's subtitles share its time by their letters.
 
-    The last one stays until the first language's subtitle ends, since the picture behind those words was painted and looks best covered.
+    The last one stays until the first language's subtitle ends, since the picture behind those words was painted and looks best covered. It leaves
+    when a sign comes at its place.
     """
 
     line_list = subtitle_file.read_text(encoding="utf-8").splitlines()
     last_end = max(sentence_list[-1]["next_start"], start_list[-1] + spoken_seconds_list[-1])
     next_start_list = [*start_list[1:], last_end]
+    spoken_line_set = {subtitle["line"] for sentence in sentence_list for subtitle in sentence["subtitles"]}
     for sentence, first_second, next_start, spoken_seconds in zip(sentence_list, start_list, next_start_list, spoken_seconds_list, strict=True):
+        place = PLACE_PATTERN.search(line_list[sentence["subtitles"][-1]["line"]])
+        sign_start = find_sign_start(line_list=line_list,
+                                     spoken_line_set=spoken_line_set,
+                                     place=place.group(0) if place else None,
+                                     after=first_second)
+        next_start = min(next_start, sign_start)
         last_second = min(first_second + max(spoken_seconds + HOLD_AFTER_VOICE, SHORTEST_SHOW), next_start)
         letter_count = sum(subtitle["letters"] for subtitle in sentence["subtitles"])
         start = first_second

@@ -95,6 +95,24 @@ def test_the_painted_place_of_the_first_words_stood_bare_after_a_short_sentence_
     harness.check("with nothing after it, it stays as long as the first language's", written_list[2] == ["0:00:05.80", "0:00:09.00"], str(written_list[2]))
 
 
+def test_a_late_subtitle_stood_on_a_sign_that_came_at_its_place_defect():
+    # Defect: the slow Arabic "Listen." stayed on the picture while the sign "Acrylic lands" came at the same place, and the two lay over each other.
+    # Fix: a sentence's last subtitle leaves when a sign that nobody speaks comes at its place. A sign at another place changes nothing.
+    script = _load_script()
+    line_list = [r"Dialogue: 0,0:00:03.00,0:00:03.30,Top,,0,0,0,,{\pos(520,222)}Listen.",
+                 r"Dialogue: 0,0:00:03.20,0:00:08.00,Tube,,0,0,0,,{\pos(357,339)}COPPER",
+                 r"Dialogue: 0,0:00:03.40,0:00:04.20,Landing,,0,0,0,,{\pos(520,222)\fad(0,170)}Acrylic lands"]
+    sentence = {"start": 3.0, "end": 3.3, "next_start": 8.0, "subtitles": [{"line": 0, "letters": 7}]}
+    with tempfile.TemporaryDirectory() as folder:
+        subtitle_file = Path(folder) / "arabic.ass"
+        subtitle_file.write_text("\n".join(line_list) + "\n", encoding="utf-8")
+        script.time_subtitles(subtitle_file=subtitle_file, sentence_list=[sentence], start_list=[3.0], spoken_seconds_list=[1.0])
+        written_list = subtitle_file.read_text(encoding="utf-8").splitlines()
+
+    harness.check("the subtitle leaves when the sign comes", written_list[0].startswith("Dialogue: 0,0:00:03.00,0:00:03.40,"), written_list[0])
+    harness.check("the signs keep their times", written_list[1:] == line_list[1:], str(written_list[1:]))
+
+
 def test_subtitles_follow_a_sentence_that_begins_earlier():
     script = _load_script()
     subtitle_line = "Dialogue: 0,0:00:05.00,0:00:06.00,Speech,,0,0,0,,Text"
