@@ -842,6 +842,13 @@
 - This tool draws nothing on the photo: it is the choice when a video must not use the brush more (the brush takes at most ten percent of a video's time).
 - To show a place's photo as if it were filmed, set `light` to `none`, leave out `light_up`, and give a sentence that names a part of the photo a `focus` on it with `seconds` 2.5 to 3, so the camera glides there at an even pace. A sentence that names no part gets no `focus`: the photo's own very slow push-in keeps it moving.
 
+## `stage_3d`
+
+- Let something happen at least every 6 seconds: a turn, a cut, a closer look or a name, each at the word that asks for it.
+- Go close to the part the voice names, and go back to the whole only when the words speak of the whole again.
+- Look at the first picture without words: when somebody cannot say what the thing is, find a better model, turn it, or show its photo first.
+- Give each layer of a cut thing a colour of its own, and name at most three of them.
+
 ## `stage_bar`
 
 - Open the portrait's file and look at it before you write the face box: it is read off the picture, never guessed. The bar takes the frame from 380 px above the safe bottom, so choose a portrait whose chin stands above that; a photo with the chin lower is drawn closer until the chin is free, and one with almost nothing under the chin is refused.

@@ -1260,6 +1260,66 @@
           "description": "chalk_drawing `ring`: the colour of the ring's chalk; left out, yellow",
           "title": "Colour"
         },
+        "degrees": {
+          "anyOf": [
+            {
+              "maximum": 1080,
+              "minimum": -1080,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "stage_3d `turn`: how far the thing turns; left out, 180",
+          "title": "Degrees"
+        },
+        "near": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "stage_3d `look`: how close the viewer goes, 1 for the whole thing, 3 for a third of it",
+          "title": "Near"
+        },
+        "side": {
+          "anyOf": [
+            {
+              "maximum": 360,
+              "minimum": -360,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "stage_3d `look`: from which side, in degrees: 0 the front, 90 the right",
+          "title": "Side"
+        },
+        "up": {
+          "anyOf": [
+            {
+              "maximum": 85,
+              "minimum": -80,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "stage_3d `look`: from how high, in degrees over the thing",
+          "title": "Up"
+        },
         "keep": {
           "anyOf": [
             {
@@ -1566,6 +1626,7 @@
         "sound_wave",
         "split_title",
         "spotlight_photo",
+        "stage_3d",
         "stage_bar",
         "stat_blocks",
         "state_machine",

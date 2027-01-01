@@ -163,7 +163,8 @@
       "tools": [
         {"tool": "atom", "line": "An atom in the shell model: the nucleus of protons and neutrons, electrons circling on shells, an atom gaining or losing an electron to become an ion."},
         {"tool": "physics", "line": "Real motion worked out by a physics engine: balls and boxes that fall, roll down ramps, collide and swing on strings. Better than `motion` when the motion must obey physics."},
-        {"tool": "chalk_drawing", "line": "The one idea behind something, drawn in chalk on a blackboard with simple pictures: one thing or the same one up to forty times (twenty teeth), which are drawn at their words, moved, ringed, or wiped away with a felt eraser. For what is there, what is missing and what goes where. Words and formulas go on `chalkboard`."}
+        {"tool": "chalk_drawing", "line": "The one idea behind something, drawn in chalk on a blackboard with simple pictures: one thing or the same one up to forty times (twenty teeth), which are drawn at their words, moved, ringed, or wiped away with a felt eraser. For what is there, what is missing and what goes where. Words and formulas go on `chalkboard`."},
+        {"tool": "stage_3d", "line": "What no camera can show of a real thing: a free 3D scan (a fossil, a skull, a machine) or simple shapes such as the layers of a planet, in a photo studio. It turns, is cut open, is seen from close by, and up to three of its parts get a name."}
       ],
       "also": [
         {"tool": "cycle", "line": "A process that repeats: the water cycle, the carbon cycle, a life cycle."},

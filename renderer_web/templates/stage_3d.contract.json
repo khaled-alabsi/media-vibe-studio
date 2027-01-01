@@ -1,0 +1,165 @@
+{
+  "template": "stage_3d",
+  "hint": "Real 3D scans and simple shapes stand in a photo studio, turn, are cut open and are seen from close by",
+  "use_for": "what no camera can show of a real thing: a scanned skull or fossil that turns, a planet, a pill, a pipe or a rock that is cut open, a close look at the one part the voice names. The things are free 3D model files of the project (`resource:<file>.stl` or `.glb`) or simple shapes with a surface of bone, stone, metal, glass, flesh or clay, in the light of a photo studio. Choose it when one must go round a thing, into it or close to it; take a real photo or film when one shows the same. For people and cars in a street use `scene_3d`, for shapes that explain an idea on a board use `chalk_drawing`, for a map of the earth use `place_dive`. Never a person's face, and never a shape in the place of a thing people know by its look: find a free model of it",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 40},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["objects"],
+    "properties": {
+      "objects": {
+        "title": "The things on the stage",
+        "item_name": {"word": "Thing", "boxes": ["id"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 12,
+        "description": "the things on the stage. One that no `show` names stands there from the scene's start. Things in the same place lie inside each other: the layers of a planet are balls of falling size at one place, and `cut` opens the outer ones",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "size"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {"title": "The model file", "type": "string", "minLength": 1, "prefix_choices": [{"value": "resource:", "title": "A model you gave"}], "hint": "A .glb or .stl file of your project, for example resource:skull.stl", "description": "a free 3D model of the real thing, `resource:<file>.glb` or `resource:<file>.stl`; its licence is credited like a photo's. Left out when `shape` is given"},
+            "shape": {"title": "Or a simple shape", "type": "string", "enum": ["ball", "box", "cylinder", "cone", "capsule", "ring", "rock", "turned", "tube"], "description": "used when there is no `src`: `turned` is an outline turned round its upright axis (`profile`), `tube` runs along `points`"},
+            "profile": {
+              "title": "The outline that is turned",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 60,
+              "description": "for `turned`: points [distance from the axis, height] from the foot to the top, in any unit; a distance of 0 closes it",
+              "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -1000, "maximum": 1000}}
+            },
+            "points": {
+              "title": "The way of the tube",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 40,
+              "description": "for `tube`: places [right, up, towards the viewer] it runs through, in any unit",
+              "items": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": -1000, "maximum": 1000}}
+            },
+            "thick": {"title": "How thick the tube is", "type": "number", "minimum": 0.1, "maximum": 500, "description": "for `tube`, in the unit of its `points`; 10 when left out"},
+            "size": {"title": "Its longest side", "type": "number", "minimum": 0.1, "maximum": 1000, "description": "in any unit, the same for all things: the viewer stands back until the whole stage is seen"},
+            "wide": {"title": "Wider than it is", "type": "number", "minimum": 0.05, "maximum": 20, "description": "its breadth times this; 1 when left out"},
+            "deep": {"title": "Deeper than it is", "type": "number", "minimum": 0.05, "maximum": 20, "description": "its depth times this; 1 when left out"},
+            "x": {"title": "Place from left to right", "type": "number", "minimum": -1000, "maximum": 1000, "description": "its middle; 0 when left out"},
+            "y": {"title": "Place from bottom to top", "type": "number", "minimum": -1000, "maximum": 1000, "description": "its middle; 0 when left out"},
+            "z": {"title": "Place towards the viewer", "type": "number", "minimum": -1000, "maximum": 1000, "description": "its middle; 0 when left out"},
+            "tilt": {"title": "How it is set upright", "type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": -360, "maximum": 360}, "description": "degrees it is turned round the axes right, up and towards the viewer before it is placed: a scan often lies on its side"},
+            "material": {"title": "What it is made of", "type": "string", "enum": ["bone", "tooth", "stone", "metal", "gold", "glass", "flesh", "clay", "plastic", "glow"], "description": "its surface; a model with pictures of its own keeps them when this is left out, one without them is bone, a shape is plastic"},
+            "colour": {"title": "Its colour", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "in place of the surface's own, for example to tell layers apart"}
+          }
+        }
+      },
+      "parts": {
+        "title": "The parts that get a name",
+        "item_name": {"word": "Part", "boxes": ["text"]},
+        "type": "array",
+        "maxItems": 6,
+        "description": "places on the things, which `name` writes a name beside and `look` goes close to. At most three names in one scene",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "of", "text", "at"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "of": {"title": "On which thing", "type": "string", "choose_from": "objects[].id", "maxLength": 24},
+            "text": {"title": "Its name", "type": "string", "minLength": 1, "maxLength": 28},
+            "at": {"title": "Where on the thing", "type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": -1, "maximum": 1}, "description": "right, up and towards the viewer, each from -1 to 1: 0 is the middle of the thing, 1 the edge of its box. It turns with the thing"}
+          }
+        }
+      },
+      "backdrop": {"title": "The studio", "type": "string", "enum": ["light", "dark", "blue"], "description": "a pale studio when left out; `dark` for a thing that is pale or glows, `blue` for what lies in water or the sky"},
+      "stands": {"title": "It stands on a floor", "type": "boolean", "default": true, "description": "false lets the things float, such as a planet or a cell"}
+    }
+  },
+  "ids": {"object": "objects[].id", "part": "parts[].id"},
+  "actions": {
+    "show": {
+      "menu_title": "Bring it in",
+      "hint": "These things come onto the stage",
+      "targets": "ids of objects",
+      "target_ids": "object",
+      "does": "each one grows to its size in its place",
+      "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 6, "description": "0.9 seconds when left out"}}
+    },
+    "hide": {
+      "menu_title": "Take it away",
+      "hint": "These things leave the stage",
+      "targets": "ids of objects",
+      "target_ids": "object",
+      "does": "each one shrinks away",
+      "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 6, "description": "0.6 seconds when left out"}}
+    },
+    "turn": {
+      "menu_title": "Turn it round",
+      "hint": "These things turn on the spot",
+      "targets": "ids of objects",
+      "target_ids": "object",
+      "does": "each one turns round its upright axis and stays so",
+      "event_fields": {
+        "degrees": {"title": "How far", "type": "number", "minimum": -1080, "maximum": 1080, "description": "360 is once round, a minus turns it the other way; 180 when left out"},
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.5, "maximum": 20, "description": "4 seconds when left out"}
+      }
+    },
+    "cut": {
+      "menu_title": "Cut it open",
+      "hint": "The front half of these goes, and one sees inside",
+      "targets": "ids of objects",
+      "target_ids": "object",
+      "does": "a cut runs from the front to the middle of each one, its front half goes, and the cut face shows; a thing inside it that is not named stays whole",
+      "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.5, "maximum": 8, "description": "2.2 seconds when left out"}}
+    },
+    "look": {
+      "menu_title": "Go close to it",
+      "hint": "The viewer goes to this thing or part, or back to the whole",
+      "targets": "one id of an object or a part, or `whole` for the whole stage",
+      "fixed_targets": ["whole"],
+      "target_ids": ["object", "part"],
+      "max_targets": 1,
+      "does": "the viewer goes there and stays; what it looks at stands in the middle of the picture",
+      "event_fields": {
+        "near": {"title": "How close", "type": "number", "minimum": 0.5, "maximum": 20, "description": "1 shows the whole thing, 3 a third of it; 1 when left out"},
+        "side": {"title": "From which side", "type": "number", "minimum": -360, "maximum": 360, "description": "degrees: 0 from the front, 90 from the right; as before when left out"},
+        "up": {"title": "From how high", "type": "number", "minimum": -80, "maximum": 85, "description": "degrees over the thing; as before when left out"},
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.5, "maximum": 10, "description": "2 seconds when left out"}
+      }
+    },
+    "name": {
+      "menu_title": "Write its name",
+      "hint": "The names of these parts come up beside them",
+      "targets": "ids of parts",
+      "target_ids": "part",
+      "does": "a line runs from each part to its name, which follows it and stays"
+    }
+  },
+  "design_notes": [
+    "Let something happen at least every 6 seconds: a turn, a cut, a closer look or a name, each at the word that asks for it.",
+    "Go close to the part the voice names, and go back to the whole only when the words speak of the whole again.",
+    "Look at the first picture without words: when somebody cannot say what the thing is, find a better model, turn it, or show its photo first.",
+    "Give each layer of a cut thing a colour of its own, and name at most three of them."
+  ],
+  "example": {
+    "data": {
+      "objects": [
+        {"id": "crust", "shape": "ball", "size": 100, "material": "stone", "colour": "#4f7f8c"},
+        {"id": "mantle", "shape": "ball", "size": 90, "material": "stone", "colour": "#b5532f"},
+        {"id": "core", "shape": "ball", "size": 46, "material": "glow"}
+      ],
+      "parts": [
+        {"id": "shell", "of": "crust", "text": "Crust", "at": [0, 0.95, 0]},
+        {"id": "heart", "of": "core", "text": "Hot core", "at": [0.3, 0.1, 0.9]}
+      ],
+      "backdrop": "dark",
+      "stands": false
+    },
+    "events": [
+      {"animation": 1, "action": "turn", "targets": ["crust"], "degrees": 120, "seconds": 5},
+      {"animation": 2, "action": "cut", "targets": ["crust", "mantle"]},
+      {"animation": 2, "action": "name", "targets": ["shell"], "at": 0.6},
+      {"animation": 3, "action": "look", "targets": ["core"], "near": 1.4},
+      {"animation": 3, "action": "name", "targets": ["heart"], "at": 0.5}
+    ]
+  }
+}

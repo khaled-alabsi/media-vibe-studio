@@ -36,6 +36,7 @@ const SEARCH_WORDS = {
   transform_plane: "transform plane",
   svg_drawing: "svg drawing",
   chalk_drawing: "chalk drawing, blackboard picture, sketch",
+  stage_3d: "3d model, 3d scan, stl, glb, cut open, cross section, fossil, skull, planet",
   pixel_fx: "pixel fx, pixel effects, countdown",
   unit_chart: "unit chart, 1 in 3, counted dots, room for things, share, dots",
 };

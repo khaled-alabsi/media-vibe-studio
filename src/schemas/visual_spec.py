@@ -89,6 +89,10 @@ class SpecEvent(BaseModel):
     y: float | None = Field(default=None, ge=0, le=100, description="chalk_drawing `move`: the place it goes to from top to bottom, 0 to 100")
     colour: Literal["white", "yellow", "pink", "blue", "green", "orange"] | None = Field(
         default=None, description="chalk_drawing `ring`: the colour of the ring's chalk; left out, yellow")
+    degrees: float | None = Field(default=None, ge=-1080, le=1080, description="stage_3d `turn`: how far the thing turns; left out, 180")
+    near: float | None = Field(default=None, ge=0.5, le=20, description="stage_3d `look`: how close the viewer goes, 1 for the whole thing, 3 for a third of it")
+    side: float | None = Field(default=None, ge=-360, le=360, description="stage_3d `look`: from which side, in degrees: 0 the front, 90 the right")
+    up: float | None = Field(default=None, ge=-80, le=85, description="stage_3d `look`: from how high, in degrees over the thing")
     should_keep: bool | None = Field(default=None, alias="keep",
                                      description="screen_recording `point`: true leaves the places pointed at before on "
                                                  "screen beside the new one; left out, they go")

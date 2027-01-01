@@ -122,7 +122,7 @@ export function estimateProjectSeconds(project) {
 // a tool the page calls otherwise than its code does
 const TOOL_NAMES = {
   text_card: "word card", gantt: "schedule", matrix: "four corners", venn: "what they share", memory: "stack and heap", isometric: "devices in 3D",
-  board_mock: "task board", transform_plane: "matrix moves the grid", svg_drawing: "drawing that moves", chalk_drawing: "chalk pictures", pixel_fx: "game effects", unit_chart: "counted things",
+  board_mock: "task board", transform_plane: "matrix moves the grid", svg_drawing: "drawing that moves", chalk_drawing: "chalk pictures", stage_3d: "3D models", pixel_fx: "game effects", unit_chart: "counted things",
 };
 
 // Give me a tool's name as the page shows it: "scene 3d" for "scene_3d".
