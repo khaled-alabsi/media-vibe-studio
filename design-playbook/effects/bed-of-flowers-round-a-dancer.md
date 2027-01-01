@@ -82,6 +82,8 @@ lit += seen.rgb * petal * glow;
 - **The plants look flat from above:** hide the bed in every view from high above.
 - **The bed covers a living plant or a name far behind:** pass the living plants to `layBed`, and give the name a place in `dancers` with `room`
   and `above`.
+- **A ring painted on the floor round her looks like a grey bar before her feet:** from low down the flowers hide its back half. Paint a ring
+  only in a view from high above, where the bed is hidden.
 - **Three dancers stand outside the bed:** set them nearer to each other, about 4.9 to each side in a wide picture.
 
 ## Where it is used
