@@ -177,18 +177,29 @@ def find_drawing_folder(timeline: dict) -> Path:
 
 def _open_scene_page(scene_dir: Path,
                      timeline: dict) -> dict:
-    """Give me whether the scene's page takes the scene, with nothing drawn: `ok`, and the page's own words in `error` when it
-    refuses. A scene drawn before with the same input was taken then, and a scene with no web page is left to its drawing."""
+    """Give me whether the scene's page takes the scene and its words stand right, with no video made: `ok`, the page's own words
+    in `error` when it refuses, and in `findings` what the layout check would refuse once the scene is drawn. A scene drawn before
+    with the same input was taken then, and a scene with no web page is left to its drawing."""
 
     template_name = timeline.get("template", "")
     page = WEB_RENDERER_DIR / WEB_TEMPLATES_DIR_NAME / f"{template_name}.html"
     cached_video = RENDER_CACHE_DIR / _build_cache_key(timeline=timeline, custom_code=None) / "video.mp4"
     if template_name == CUSTOM_TEMPLATE or not page.is_file() or cached_video.is_file():
-        return {"ok": True, "error": ""}
+        return {"ok": True, "error": "", "findings": []}
     timeline_path = scene_dir / OPEN_TIMELINE_FILE
-    json_store_utils.write_json(timeline_path, {**timeline, "openOnly": True})
+    # `layoutOnly` measures the words at every moment the check reads and makes no video: 3 to 5 s for a scene of a Short
+    json_store_utils.write_json(timeline_path, {**timeline, "layoutOnly": True})
+    outcome = scene_render_service.render_scene(timeline_path=timeline_path, scene_dir=scene_dir)
+    if not outcome["ok"]:
+        return {**outcome, "findings": []}
+    report = scene_validator.validate_layout_file(scene_dir=scene_dir,
+                                                  min_text_px=config.settings.render.min_text_px,
+                                                  timeline_file=OPEN_TIMELINE_FILE)
+    # a soft finding never stops a build, and the drawing's own check tells it
+    finding_list = [{"code": finding.code, "detail": finding.detail, "fix": finding.fix}
+                    for finding in report.findings if not finding.is_soft]
 
-    return scene_render_service.render_scene(timeline_path=timeline_path, scene_dir=scene_dir)
+    return {**outcome, "findings": finding_list}
 
 
 def _render_with_cache(scene_dir: Path,

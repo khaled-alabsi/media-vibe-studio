@@ -1,16 +1,15 @@
 """The build opens every scene's page once before it draws the first scene, so a scene its page refuses is told in seconds."""
 
-import json
 import logging
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
 from support import harness
+from support import page_probe
 
 from cli import build_command
 from graph.nodes import work_one_node
-from services import scene_render_service
 from steps import scene_build_service
 
 SLUG_LIST = ["s01-words", "s02-photo", "s03-question"]
@@ -53,10 +52,18 @@ def _build_with_outcomes(outcome_by_slug: dict) -> tuple[list[str], list[str]]:
 
 def _open_page(timeline: dict) -> tuple[dict, Path]:
     scene_dir = Path(tempfile.mkdtemp())
-    timeline_path = scene_dir / "timeline.json"
-    timeline_path.write_text(json.dumps({**timeline, "openOnly": True}), encoding="utf-8")
 
-    return scene_render_service.render_scene(timeline_path=timeline_path, scene_dir=scene_dir), scene_dir
+    return scene_build_service._open_scene_page(scene_dir=scene_dir, timeline=timeline), scene_dir
+
+
+def _make_board_timeline(second_word_y: float) -> dict:
+    """Give me a chalk board with two words, the second one at this height."""
+
+    board = {"drawings": [{"id": "dot", "strokes": ["M 10 10 L 90 10 L 90 90 L 10 90 Z"], "x": 50, "y": 20, "size": 10}],
+             "words": [{"id": "iron", "text": "Iron", "x": 50, "y": 50, "size": 14}, {"id": "gold", "text": "Gold", "x": 50, "y": second_word_y, "size": 14}]}
+    event_list = [(1, {"action": "draw", "targets": ["iron", "gold"]})]
+
+    return page_probe.make_timeline("chalk_drawing", board, event_list, page_probe.TALL)
 
 
 def test_a_scene_its_page_refuses_stops_the_build_before_any_drawing_defect():
@@ -67,6 +74,25 @@ def test_a_scene_its_page_refuses_stops_the_build_before_any_drawing_defect():
     refused_list, drawn_list = _build_with_outcomes({"s01-words": opened, "s02-photo": refused, "s03-question": refused})
     harness.check("every scene its page refuses is named at once", refused_list == ["s02-photo", "s03-question"], str(refused_list))
     harness.check("no scene was drawn", drawn_list == [], str(drawn_list))
+
+
+def test_words_that_stand_wrong_stop_the_build_before_any_drawing_defect():
+    # Defect: a word in the strip a phone cuts off was refused only after its scene was drawn for 5 min 39 s, with the scenes around it.
+    # Fix: the build measures where the words of every scene stand when it opens them, and draws none while one stands wrong.
+    opened = {"ok": True, "error": ""}
+    wrong = {"ok": True, "error": "", "findings": [{"code": "TEXT_IN_PHONE_CUT", "detail": "animation 1: 'Gold' stands at x 97", "fix": "move it"}]}
+    refused_list, drawn_list = _build_with_outcomes({"s01-words": opened, "s02-photo": wrong, "s03-question": opened})
+    harness.check("the scene whose word stands wrong is named", refused_list == ["s02-photo"], str(refused_list))
+    harness.check("no scene was drawn", drawn_list == [], str(drawn_list))
+
+
+def test_opening_a_scene_measures_where_its_words_stand():
+    over_each_other, scene_dir = _open_page(_make_board_timeline(second_word_y=50))
+    found_list = [finding["code"] for finding in over_each_other.get("findings", [])]
+    harness.check("two words written over each other are found", found_list == ["TEXT_OVERLAP"], str(over_each_other))
+    harness.check("no video is made for it", not (scene_dir / "video.mp4").exists())
+    apart, _ = _open_page(_make_board_timeline(second_word_y=75))
+    harness.check("two words with room between them are fine", apart["ok"] is True and apart.get("findings") == [], str(apart))
 
 
 def test_scenes_their_pages_take_are_all_drawn():

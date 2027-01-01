@@ -19,6 +19,7 @@ from validators import chain_response_validator
 # written from their contract files), which the compile step checks and this validator turns into the attempt's
 # findings.
 ENFORCES = ("template-catalogue.md", "web-template-catalogue.md", "web-template-design-notes.md")
+TIMELINE_FILE = "timeline.json"                               # what the scene is drawn from
 COMPILE_REPORT_FILE = "compile-report.json"                   # what the compile step found wrong, if anything
 RENDER_REPORT_FILE = "render-report.json"                     # how the render ended, and the clip's measured facts
 LAYOUT_REPORT_FILE = "layout-report.json"                     # every visible text's pixel box at each animation end
@@ -178,8 +179,9 @@ def _find_frame_fault(box: list[float],
     return "cut" if reaches_edge else ""
 
 
-def _read_timeline(scene_dir: Path) -> dict:
-    return _read_json(scene_dir / "timeline.json") or {}
+def _read_timeline(scene_dir: Path,
+                   timeline_file: str = TIMELINE_FILE) -> dict:
+    return _read_json(scene_dir / timeline_file) or {}
 
 
 def _is_one_drawing(first_id: str,
@@ -575,12 +577,16 @@ def is_clip_length_right(frames: int,
 
 
 def validate_layout_file(scene_dir: Path,
-                         min_text_px: float) -> ValidationReport:
+                         min_text_px: float,
+                         timeline_file: str = TIMELINE_FILE) -> ValidationReport:
     """The rendered scene's text judged alone (off frame, overlapping, too small, gone before it can be read): what
-    refuses a scene before the reviewer is worth asking."""
+    refuses a scene before the reviewer is worth asking. A scene that was only opened names its own timeline file."""
 
     report = ValidationReport(scene_dir.name)
-    _check_layout(report, _read_json(scene_dir / LAYOUT_REPORT_FILE) or {}, min_text_px, _read_timeline(scene_dir))
+    _check_layout(report=report,
+                  layout=_read_json(scene_dir / LAYOUT_REPORT_FILE) or {},
+                  min_text_px=min_text_px,
+                  timeline=_read_timeline(scene_dir=scene_dir, timeline_file=timeline_file))
 
     return report
 

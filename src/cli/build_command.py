@@ -123,10 +123,19 @@ def _build_scene_request(ctx: RunContext,
                           paths=ctx.paths, ignore=ctx.ignore, inputs=inputs)
 
 
+def _log_refused_findings(ctx: RunContext,
+                          findings: list[dict]) -> None:
+    for finding in findings:
+        ctx.log.info(f"      refused  {finding['code']}: {finding['detail']}")
+        if finding["fix"]:
+            ctx.log.info(f"               fix: {finding['fix']}")
+
+
 def _open_every_scene(ctx: RunContext,
                       slug_list: list[str]) -> list[str]:
-    """Open every scene's page once and draw nothing; give me the ids of those a page refuses, each named in the log with the
-    page's own words. A scene that does not compile (no outcome) is judged by the drawing's own checks, which name why."""
+    """Open every scene's page once and make no video; give me the ids of those a page refuses or whose words stand wrong, each
+    named in the log with the page's own words or the check's. A scene that does not compile (no outcome) is judged by the
+    drawing's own checks, which name why."""
 
     started = time.monotonic()
     refused_list = []
@@ -140,6 +149,12 @@ def _open_every_scene(ctx: RunContext,
             ctx.log.info(f"  scene {position} of {len(slug_list)}: {slug}")
             ctx.log.info(f"      refused  SCENE_NOT_OPENED: {outcome['error']}")
             ctx.store.set_item_status(slug, "blocked", attempts=1, blockedReason=outcome["error"], blockedFindings=[])
+            refused_list.append(slug)
+        elif outcome.get("findings"):
+            ctx.log.info(f"  scene {position} of {len(slug_list)}: {slug}")
+            _log_refused_findings(ctx=ctx, findings=outcome["findings"])
+            reason = ", ".join(finding["code"] for finding in outcome["findings"])
+            ctx.store.set_item_status(slug, "blocked", attempts=1, blockedReason=reason, blockedFindings=outcome["findings"])
             refused_list.append(slug)
     ctx.log.info(f"  opened {len(slug_list)} scenes before the drawing, {len(refused_list)} refused "
                  f"({time.monotonic() - started:.1f} s)")
@@ -170,10 +185,7 @@ def _render_scene(ctx: RunContext,
         return True
     ctx.store.set_item_status(slug, "blocked", attempts=1, blockedReason=report.render_summary(),
                               blockedFindings=findings)
-    for finding in findings:
-        ctx.log.info(f"      refused  {finding['code']}: {finding['detail']}")
-        if finding["fix"]:
-            ctx.log.info(f"               fix: {finding['fix']}")
+    _log_refused_findings(ctx=ctx, findings=findings)
 
     return False
 
