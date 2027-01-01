@@ -33,6 +33,8 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
    and at least three parts of the song have one of them as the main thing, seen from near. They look like close-up photos of plants nobody has
    seen before: dry velvet, felt, fine hair, lichen cups, spirals of young fern, beads on thin stalks, patterns of dots and rays. They glow in full
    colours (magenta, coral, orange, yellow, turquoise) before cold, blurred mist, with only a thin layer sharp.
+   **They stand close round the dancer in every dance:** large blossoms before her at the lower edge, plants as high as she is at both sides, more of
+   them behind her. She dances in the middle of a garden, and its flowers open one after the other on the slow beat.
 9. **One or two plants that are alive.** They turn their head to her or to the viewer, and one of them may have large, calm eyes. They are friendly and
    quiet, and always a plant first: stalk, petals and moss.
 
@@ -46,6 +48,7 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
 | More than five close views in a minute | the filmed clips then carry the video instead of the world |
 | A leg thrown high towards the camera in a dress | one looks under it |
 | A soft, wet thing in red or pink | it looks like flesh |
+| A dancer alone on bare water or ground, with the flowers small at the edge | the flowers are then only a border, and the garden is somewhere else |
 | The dancer as the main thing of every part | the viewer has seen her after a minute, and the world is never looked at |
 | A dancer pushed from one place to another with her feet in the picture | she does not walk, so it looks as if somebody picked her up and moved her |
 | One flower in many colours and sizes, counted as several kinds | one sees the same flower again and again |
@@ -87,7 +90,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    Draw two stills in 4K and look at the ground, the rock, the bark, the grass and every edge where one thing stands in another at 100 %. A small
    still hides blurred stains, woven bark, grass that ends in steps and walls that look like cloth.
 3. Close the place with hills, trees or mist. Let one see the ground in every view.
-4. Leave a flat, mirroring stage of about ten steps free for her, with the thing that grows all round it.
+4. Leave only the mirroring ground free on which she moves her arms and feet, about four steps to each side, and let the flowers grow right at its edge.
+   At least seven of them are seen in every picture that shows her whole, wide and tall, and at least two are as high as she is. None stands between
+   the camera and her body. In the breath and before the world has grown there may be fewer.
 5. Let the camera flow. It takes at least 8 seconds for one way, and never turns round on it.
 6. Give the flowers and trees ways of the camera of their own: along a bough, into a cup that opens, over a field of one kind. She is not in them,
    or far behind.
@@ -217,6 +222,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 - Look for a thing that a stranger takes for flesh, and for an eye or an animal that is not one of the living plants of the plan.
 - Look at each plant enlarged: one sees fibres, hair or scales on it, its colours glow, and the mist behind it is cold and blurred. Send the draft
   back for a smooth, plain or grey one, when the largest flower of a part is the blurred one, and when no plant is alive or its eyes change.
+- Count the large glowing flowers in one still of every dance that shows her whole, wide and tall. Send the draft back when there are fewer than seven,
+  when they stand only small at the edge or far behind her, or when one covers her.
 - Add up the seconds in which the dancer is the main thing. When they are more than half of the video, give parts to the world.
 - Write the kinds of flowers and trees down, with the second at which each fills the screen. Send the draft back when there are fewer than three
   flowers or no tree, when two of them are the same shape, or when one of them looks flat, drawn or copied beside itself.
