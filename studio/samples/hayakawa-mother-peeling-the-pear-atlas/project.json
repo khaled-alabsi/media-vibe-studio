@@ -1,0 +1,978 @@
+{
+ "name": "Hayakawa mother peeling the pear Atlas",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "taste": "cinema",
+ "tasteReason": "He is known by his face on the silent screen, and his own film of 1919 shows a young man and an old one in a Japanese house at night: it tells the evening nobody photographed.",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "sessue-hayakawa-farewell-shakuhachi-koto",
+ "thread": "On his last evening at home a young man saw for the first time that his mother had grown old; he left, became famous across the sea, and never saw his mother or his father again.",
+ "openingMeaning": "A fresh reader: somebody sees a mother's hair turning white the night before a farewell.",
+ "pictures": [
+  {
+   "file": "p01-opening-1920-whole.jpg",
+   "credit": "Sessue Hayakawa, about 1920 (faded to dark at the bottom), Taizo Kato, public domain, https://commons.wikimedia.org/wiki/File:Taizo_Kato_Portr%C3%A4t.jpg",
+   "planned_second_use": "the words again, silent, on the opening's portrait"
+  },
+  {
+   "file": "p02-filmplay-1922.jpg",
+   "credit": "Sessue Hayakawa, 1922 (cut), Paul Grenbeaux, public domain, https://commons.wikimedia.org/wiki/File:Filmplay0622_Sessue_Hayakawa.jpg"
+  },
+  {
+   "file": "p03-bridge.jpg",
+   "credit": "The bridge over the river Kwai in Kanchanaburi, Thailand, 2007 (cut), Vincent Teeuwen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Bridge_over_the_River_Kwai,_Kanchanaburi.jpg"
+  },
+  {
+   "file": "p04-stare-1918.jpg",
+   "credit": "Sessue Hayakawa, 1918 (cut), Apeda Studio, public domain, https://commons.wikimedia.org/wiki/File:Sessue_Hayakawa,_1918,_by_Apeda_Studio.jpg"
+  },
+  {
+   "file": "p05-profile-1910.jpg",
+   "credit": "Sessue Hayakawa, 1910s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Albert Witzel, public domain, https://commons.wikimedia.org/wiki/File:Sessue_Hayakawa_1910s.jpg"
+  },
+  {
+   "file": "p06-peeled-pear.jpg",
+   "credit": "Japanese pears from Katori, Chiba, 2007 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), katorisi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Nashi-pear,katori-city,japan.JPG"
+  },
+  {
+   "file": "p07-pear.jpg",
+   "credit": "A Japanese pear (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), author not named on the page, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Nashi_pear.jpg"
+  },
+  {
+   "file": "p08-aki-maru.jpg",
+   "credit": "The steamship Aki Maru (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), State Library of Queensland, public domain, https://commons.wikimedia.org/wiki/File:StateLibQld_1_125523_Aki_Maru_(ship).jpg"
+  },
+  {
+   "file": "p09-fire.jpg",
+   "credit": "A bonfire on a beach, 2020 (cut), Esteban16, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Bonfire_on_the_beach_(night).jpg"
+  },
+  {
+   "file": "p10-yokohama-1922.jpg",
+   "credit": "Canals of Yokohama, 1922 (cut), New York Public Library, public domain, https://commons.wikimedia.org/wiki/File:Canals_of_Yokohama_(NYPL_Hades-2360418-4044217).jpg"
+  },
+  {
+   "file": "p11-on-the-ship-1922.jpg",
+   "credit": "Sessue Hayakawa on a ship, 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Sessue_Hayakawa_and_wife_LCCN2014715172.jpg"
+  },
+  {
+   "file": "p12-star-1917.jpg",
+   "credit": "Sessue Hayakawa, 1917 (cut), Fred Hartsook, public domain, https://commons.wikimedia.org/wiki/File:Sessue_Hayakawa_by_Hartsook.jpg"
+  },
+  {
+   "file": "p13-question-1922.jpg",
+   "credit": "Sessue Hayakawa, 1922 (cut), Ichiro E. Hori, public domain, https://commons.wikimedia.org/wiki/File:Sessue_Hayakawa_by_Ichiro_E._Hori.jpg"
+  },
+  {
+   "file": "s01-letter.jpg",
+   "credit": "The Dragon Painter, 1919 (a frame, cut, in grey, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "s02-empty-room.jpg",
+   "credit": "The Dragon Painter, 1919 (a frame, cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "s03-lit-window.jpg",
+   "credit": "The Dragon Painter, 1919 (a frame, cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "s05-garden.jpg",
+   "credit": "The Dragon Painter, 1919 (a frame, cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-table.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-old-man-and-son.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-turns-head.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-old-man-reads.mp4",
+   "credit": "The Dragon Painter, 1919 (cut, in grey), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-old-man-alone.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-writes.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-gate.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-ill.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-ill-face.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-sad-face.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Hayakawa's poem over his portrait, before anything is said about it.",
+   "turn": "from a voice with no name, to a son who is leaving",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-opening-1920-whole.jpg",
+    "face": {
+     "x": 0.24,
+     "y": 0.175,
+     "w": 0.47,
+     "h": 0.305
+    },
+    "words": "Mother, who is peeling the pear for me, the night before the farewell, it is the first time I notice her hair turning white."
+   },
+   "animations": [
+    {
+     "words": "\"Mother, who is peeling the pear for me, the night before the farewell, it is the first time I notice her hair turning white.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ],
+     "subtitle": "„Mutter, die mir die Birne schält, am Abend vor dem Abschied sehe ich zum ersten Mal, dass ihr Haar weiß wird.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who wrote it",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them, where and when, what he is known for, and that he was still unknown.",
+   "turn": "from a famous name, to an unknown son at his parents' table",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p02-filmplay-1922.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:p03-bridge.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p04-stare-1918.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:p05-profile-1910.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "name",
+      "x": 0.18,
+      "y": 0.05,
+      "w": 0.66,
+      "h": 0.52,
+      "person": true,
+      "note": "Sessue Hayakawa"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Sessue Hayakawa, an actor from Japan, wrote this at home, in nineteen oh seven.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the night before the farewell"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "name"
+       ],
+       "at": 0.22
+      }
+     ],
+     "subtitle": "Sessue Hayakawa, ein Schauspieler aus Japan, schrieb das 1907 zu Hause."
+    },
+    {
+     "words": "In the film The Bridge on the River Kwai, he is the commander of a prison camp.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "actor"
+     },
+     "events": [],
+     "subtitle": "Im Film Die Brücke am Kwai ist er der Kommandant eines Gefangenenlagers."
+    },
+    {
+     "words": "Long before, a silent film made him famous around the world. In The Cheat, he plays the villain.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "film The Bridge on the River Kwai"
+     },
+     "events": [],
+     "subtitle": "Lange davor machte ihn ein Stummfilm auf der ganzen Welt berühmt. In The Cheat spielt er den Bösewicht."
+    },
+    {
+     "words": "But on the evening of the pear, nobody knew his name. He was about to leave, to study in America.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "famous around the world"
+     },
+     "events": [],
+     "subtitle": "Doch am Abend mit der Birne kannte niemand seinen Namen. Er wollte fort, zum Studium nach Amerika."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-last-evening",
+   "title": "The last evening",
+   "titleIsDefault": true,
+   "context": "He was unknown and about to leave for America; now his last evening at home, told over scenes of his own film of 1919.",
+   "turn": "from a yes to the journey, to a farewell for good",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "table",
+      "kind": "clip",
+      "src": "resource:film-table.mp4",
+      "clip_start": 0.0,
+      "clip_end": 5.5,
+      "speed": 0.8,
+      "crop": {
+       "x": 0.49,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "two",
+      "kind": "clip",
+      "src": "resource:film-old-man-and-son.mp4",
+      "clip_start": 0.9,
+      "clip_end": 10.8,
+      "speed": 0.9,
+      "crop": {
+       "x": 0.33,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "pear",
+      "kind": "photo",
+      "src": "resource:p07-pear.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "peeled",
+      "kind": "photo",
+      "src": "resource:p06-peeled-pear.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "turns",
+      "kind": "clip",
+      "src": "resource:film-turns-head.mp4",
+      "clip_start": 0.0,
+      "clip_end": 8.8,
+      "speed": 0.9,
+      "crop": {
+       "x": 0.41,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "old-man",
+      "kind": "clip",
+      "src": "resource:film-old-man-reads.mp4",
+      "clip_start": 0.3,
+      "clip_end": 8.8,
+      "speed": 0.9,
+      "crop": {
+       "x": 0.28,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "alone",
+      "kind": "clip",
+      "src": "resource:film-old-man-alone.mp4",
+      "clip_start": 0.9,
+      "clip_end": 5.5,
+      "speed": 0.65,
+      "crop": {
+       "x": 0.21,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "writes",
+      "kind": "clip",
+      "src": "resource:film-writes.mp4",
+      "clip_start": 0.9,
+      "clip_end": 4.1,
+      "speed": 0.65,
+      "crop": {
+       "x": 0.34,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "gate",
+      "kind": "clip",
+      "src": "resource:film-gate.mp4",
+      "clip_start": 0.9,
+      "clip_end": 5.3,
+      "speed": 0.7,
+      "crop": {
+       "x": 0.055,
+       "y": 0.02,
+       "width": 0.404,
+       "height": 0.96
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "film",
+      "text": "Film: The Dragon Painter, 1919",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At first, his father had said no. But his mother had changed his father's mind.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "to study in America"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "table"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "film"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Zuerst hatte sein Vater Nein gesagt. Doch seine Mutter hatte den Vater umgestimmt."
+    },
+    {
+     "words": "On that last evening, his father told him to stay away ten years and make his mark.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "changed his father's mind"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "two"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "An diesem letzten Abend sagte ihm sein Vater, er solle zehn Jahre fortbleiben und sich einen Namen machen."
+    },
+    {
+     "words": "His mother bent her head over a pear. She was peeling it for him, slowly, with a small knife.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his father told him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pear"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "peeled"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Seine Mutter beugte den Kopf über eine Birne. Sie schälte sie für ihn, langsam, mit einem kleinen Messer."
+    },
+    {
+     "words": "He turned to look at her. For the first time, he saw that her hair was white. Now he saw the age of both his parents. His father was seventy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "peeling it for him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "turns"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "old-man"
+       ],
+       "at": 0.53
+      }
+     ],
+     "subtitle": "Er wandte sich zu ihr. Zum ersten Mal sah er, dass ihr Haar weiß war. Jetzt sah er, wie alt seine Eltern waren. Sein Vater war siebzig."
+    },
+    {
+     "words": "Then his father spoke to himself, very low. \"In ten years I shall be eighty.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His father was seventy"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "alone"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Dann sprach sein Vater ganz leise mit sich selbst. „In zehn Jahren bin ich achtzig.“"
+    },
+    {
+     "words": "That night, the son wrote the poem about his mother's white hair.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I shall be eighty"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "writes"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "In dieser Nacht schrieb der Sohn das Gedicht über das weiße Haar seiner Mutter."
+    },
+    {
+     "words": "In the morning, at the gate, his father told him they would never meet again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "That night"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gate"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Am Morgen, am Tor, sagte ihm sein Vater, dass sie sich nie wiedersehen würden."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-across-the-sea",
+   "title": "Across the sea",
+   "titleIsDefault": true,
+   "context": "His father said they would never meet again; now the ship, the fire on the beach in 1907, and the letter of 1909.",
+   "turn": "from a farewell, to the news that his father was right",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "ship",
+      "src": "resource:p08-aki-maru.jpg",
+      "year": 1907,
+      "caption": "Aki Maru"
+     },
+     {
+      "id": "fire",
+      "src": "resource:p09-fire.jpg",
+      "year": 1907
+     },
+     {
+      "id": "letter",
+      "src": "resource:s01-letter.jpg",
+      "year": 1909
+     },
+     {
+      "id": "garden",
+      "src": "resource:s05-garden.jpg",
+      "year": 1909
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The son sailed for America. In the evening, a fire was burning on his home beach. His father had wished for it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "never meet again"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Der Sohn fuhr mit dem Schiff nach Amerika. Am Abend brannte ein Feuer am Strand seiner Heimat. Sein Vater hatte es sich gewünscht."
+    },
+    {
+     "words": "In nineteen oh nine, a friend's letter reached him in America. Hayakawa's father was dead. His family had not told him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "His father had wished for it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "letter"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "garden"
+       ],
+       "at": 0.49
+      }
+     ],
+     "subtitle": "1909 erreichte ihn in Amerika der Brief eines Freundes. Hayakawas Vater war tot. Seine Familie hatte es ihm nicht gesagt."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-his-mother",
+   "title": "His mother",
+   "titleIsDefault": true,
+   "context": "His father has died; now his mother, whom he had not seen again, and the influenza of 1918.",
+   "turn": "from a hope, to a letter that ends it",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "star",
+      "kind": "photo",
+      "src": "resource:p12-star-1917.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "ill",
+      "kind": "clip",
+      "src": "resource:film-ill.mp4",
+      "clip_start": 0.0,
+      "clip_end": 8.8,
+      "speed": 0.9,
+      "crop": {
+       "x": 0.19,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "ill-face",
+      "kind": "clip",
+      "src": "resource:film-ill-face.mp4",
+      "clip_start": 3.6,
+      "clip_end": 7.9,
+      "speed": 0.8,
+      "crop": {
+       "x": 0.29,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "sad",
+      "kind": "clip",
+      "src": "resource:film-sad-face.mp4",
+      "clip_start": 0.2,
+      "clip_end": 7.9,
+      "speed": 0.9,
+      "crop": {
+       "x": 0.29,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "year",
+      "text": "1918",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But his mother was still alive, and he had not seen her again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "father was dead"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch seine Mutter lebte noch, und er hatte sie nicht wiedergesehen."
+    },
+    {
+     "words": "In nineteen eighteen, still far from her, he was ill with influenza. He looked at his mother's photo, and felt that she had died.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he had not seen her again"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ill"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "year"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ill-face"
+       ],
+       "at": 0.54
+      }
+     ],
+     "subtitle": "1918, noch immer fern von ihr, lag er mit Grippe im Bett. Er sah das Foto seiner Mutter an und fühlte, dass sie gestorben war."
+    },
+    {
+     "words": "Later, a letter told him that it was true. The same illness had killed her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "felt that she had died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sad"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Später sagte ihm ein Brief, dass es stimmte. Dieselbe Krankheit hatte sie getötet."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-japan-again",
+   "title": "Japan again",
+   "titleIsDefault": true,
+   "context": "His mother has died too; now he sees Japan again in 1922, without them, and why he had written of the pear.",
+   "turn": "from fame, to an empty place at a table",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "yokohama",
+      "src": "resource:p10-yokohama-1922.jpg",
+      "year": "1922",
+      "caption": "Yokohama"
+     },
+     {
+      "id": "cheered",
+      "src": "resource:p11-on-the-ship-1922.jpg",
+      "year": "1922",
+      "keep": {
+       "x": 0.04,
+       "y": 0.21,
+       "w": 0.42,
+       "h": 0.33
+      }
+     },
+     {
+      "id": "room",
+      "src": "resource:s02-empty-room.jpg"
+     },
+     {
+      "id": "window",
+      "src": "resource:s03-lit-window.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Four years after her death, he saw Japan again. Crowds cheered him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "had killed her"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "yokohama"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "yokohama"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "cheered"
+       ],
+       "at": 0.66
+      }
+     ],
+     "subtitle": "Vier Jahre nach ihrem Tod sah er Japan wieder. Menschenmengen jubelten ihm zu."
+    },
+    {
+     "words": "But the two who had said goodbye to him, his parents, were missing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Crowds cheered him"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "room"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch die zwei, die ihn verabschiedet hatten, seine Eltern, fehlten."
+    },
+    {
+     "words": "He had written of the pear because his mother's white hair moved him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "had said goodbye to him"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "window"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Er hatte über die Birne geschrieben, weil ihn das weiße Haar seiner Mutter bewegte."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he wrote of the pear; the poem comes back once on the opening's portrait, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-opening-1920-whole.jpg",
+    "face": {
+     "x": 0.24,
+     "y": 0.175,
+     "w": 0.47,
+     "h": 0.305
+    },
+    "words": "Mother, who is peeling the pear for me, the night before the farewell, it is the first time I notice her hair turning white.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7.0,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The poem stood on the screen once more; now one question to the viewer about their own parents.",
+   "turn": "from his life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:p13-question-1922.jpg",
+    "face": {
+     "x": 0.24,
+     "y": 0.16,
+     "w": 0.56,
+     "h": 0.45
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "On your last evening at home, what did you see in your parents?",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Was hast du an deinem letzten Abend zu Hause an deinen Eltern gesehen?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
