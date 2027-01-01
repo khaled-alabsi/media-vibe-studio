@@ -22,6 +22,34 @@ low ones before her feet, plants higher than she is at both sides, and more of t
 5. **Set the bed into the scene** and write down when it stands.
 6. **Look at a still of every scene that shows her whole,** wide and tall. Seven or more large flowers are seen in each, and none covers her.
 
+## The plants so far
+
+Take none of these again for another world. The last two of each world are the low ones.
+
+| World | Plant | What it looks like |
+| --- | --- | --- |
+| White paper | Scroll-petal spire | nine flowers up one stalk, petals rolled up at their ends, indigo and violet |
+| White paper | Crown | three stems, each with rings of long pointed petals, coral to yellow |
+| White paper | Seed lanterns | bent thin stems with hollow papery pods that glow saffron yellow |
+| White paper | Pinwheel | round flowers whose twelve narrow petals all turn one way, turquoise and magenta |
+| White paper | Plume | slender stalks that end in long soft hair, magenta to pale orange |
+| White paper | Silky bowl | five open bowls of ten thin petals, close over the ground |
+| White paper | Button cushion | about forty flowers like small wheels over a dome of moss |
+| Frozen waterfall | Torch | a long dense cone of narrow tubes, deep orange to yellow |
+| Frozen waterfall | Veil | five wide, crumpled petals, magenta with a dark spot at each root |
+| Frozen waterfall | Berry twigs | bare twigs full of half transparent berries, turquoise and violet |
+| Frozen waterfall | Ring wand | wreaths of small lipped blossoms, one above the other, violet blue |
+| Frozen waterfall | Sun disc | one wide flower of about forty long petals that looks at the viewer, golden yellow |
+| Frozen waterfall | Heath cushion | hundreds of small bells in one rounded cushion, pink and white |
+| Frozen waterfall | Star flower | open stars of eight pointed petals, close over the ground |
+| Paper moons | Globe | a loose ball of hundreds of small stars on fine spokes, violet and pink |
+| Paper moons | Fringed cup | a cup with torn, waved edges, flamed in orange and yellow |
+| Paper moons | Hanging drops | arching stems with a row of drops below each, magenta with a white inner drop |
+| Paper moons | Bent-back flame | petals bent all the way back, long threads below, golden and orange red |
+| Paper moons | Blue tower | towers of open round blossoms, turquoise blue |
+| Paper moons | Primrose cushion | about thirty round flowers over a flat rosette of wrinkled leaves |
+| Paper moons | Water cup | four deep cups of about twenty pointed petals, close over the ground |
+
 ## The code
 
 The words that all plants have in common, from the list of Two Suns, One River:
