@@ -48,6 +48,23 @@ def _list_needed_steps(workflow: CompiledWorkflowSpec,
     return [step.id for step in workflow.steps[:step_id_list.index(last_step)] if step.runner != PROGRAM_RUNNER]
 
 
+def _read_step_text(workflow: CompiledWorkflowSpec,
+                    flow_dir: Path,
+                    step_id: str) -> str:
+    """Give me what the step wrote: the file named after it, or one of the files the workflow says it writes and no other step does;
+    empty when it left none."""
+
+    written_name_list = [name for step in workflow.steps for name in step.writes]
+    own_name_list = [name for step in workflow.steps if step.id == step_id for name in step.writes if written_name_list.count(name) == 1]
+    for name in [step_id, *own_name_list]:
+        step_file = flow_dir / f"{name}{STEP_FILE_SUFFIX}"
+        text = step_file.read_text(encoding="utf-8").strip() if step_file.is_file() else ""
+        if text:
+            return text
+
+    return ""
+
+
 def _find_words_check_refusal(check_text: str,
                               shown_name: str) -> str:
     """Give me why the words check does not let the voice be made, in one sentence; empty when no rule is broken."""
@@ -225,10 +242,8 @@ def list_refusals(workflow: CompiledWorkflowSpec,
 
     if not workflow.design.get(STEP_FILES_SETTING) or is_version_of_finished_video(project_dir=project_dir, is_voice_only=is_voice_only):
         return []
-    text_dict = {}
-    for step_id in _list_needed_steps(workflow=workflow, is_voice_only=is_voice_only):
-        step_file = project_dir / STEP_FILES_DIR / f"{step_id}{STEP_FILE_SUFFIX}"
-        text_dict[step_id] = step_file.read_text(encoding="utf-8").strip() if step_file.is_file() else ""
+    text_dict = {step_id: _read_step_text(workflow=workflow, flow_dir=project_dir / STEP_FILES_DIR, step_id=step_id)
+                 for step_id in _list_needed_steps(workflow=workflow, is_voice_only=is_voice_only)}
     skipped_list = [step_id for step_id, text in text_dict.items() if not text]
     refusal_list = []
     if skipped_list:
