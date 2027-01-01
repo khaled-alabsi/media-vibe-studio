@@ -2,9 +2,13 @@
 # Brings a finished effect to the PC's drawing folder (its scene and every file that imports, its own pictures `assets/<effect>*`, the program that draws, and the page that names it), compares each
 # file on both sides, and then brings the list of videos to draw.
 # The page names every effect, and no video starts while one named scene is missing: a scene the PC lacks, of an effect still in work too, is brought with its files.
-# Usage: bash bring_effect_to_pc.sh <effect>
+# Usage: bash bring_effect_to_pc.sh <effect> [--draw-again]
+# --draw-again also frees the effect's videos in the list, so that they are drawn anew. It does so only when every file is equal on both sides: a video freed
+# before its new files are there is taken by a drawing row at once, and an hour later it shows the old scene.
 set -u
 effect=$1
+again=${2:-}
+[ -z "$again" ] || [ "$again" = --draw-again ] || { echo "STOPPED: $again is not known"; exit 1; }
 list=~/projects/media-vibe-studio/internal/works/song-visualizer/videos-to-draw.txt
 cd ~/projects/mvs-sp/song_visualizer || exit 1
 [ -f "scenes/$effect.js" ] || { echo "STOPPED: there is no scene $effect"; exit 1; }
@@ -46,7 +50,16 @@ for part in things page; do
 done
 echo "EFFECT ON THE PC: ${effects[*]}, ${#files[@]} files equal"
 if grep -q ":$effect:" "$list"; then
-  scp -q "$list" pc:C:/Users/Khale/song-visualizer/videos-to-draw.txt && echo "LIST ON THE PC: $(grep -c ":$effect:" "$list") videos of $effect in it"
+  scp -q "$list" pc:C:/Users/Khale/song-visualizer/videos-to-draw.txt || { echo "STOPPED: the PC did not take the list"; exit 1; }
+  echo "LIST ON THE PC: $(grep -c ":$effect:" "$list") videos of $effect in it"
+  if [ "$again" = --draw-again ]; then
+    while IFS=: read -r song named shape _; do
+      [ "$named" = "$effect" ] || continue
+      video="$song-$effect"
+      [ "$shape" = tall ] && video="$video-tall"
+      bash ~/projects/media-vibe-studio/scripts/song-videos/stop_drawing.sh "$video" < /dev/null
+    done < "$list"
+  fi
 else
   echo "The list holds no video of $effect yet"
 fi
