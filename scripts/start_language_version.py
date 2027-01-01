@@ -7,7 +7,8 @@
 `lines.json` is `{"<scene id>": ["<the words of its first spoken animation>", ...], ...}`; a silent animation (a pause, a rise)
 keeps its place and takes no line. `texts.json` is `{"<an on-screen text of the sample>": "<its words in the new language>"}`.
 The project is made in the Studio's projects folder (`output/`), owned by `admin` as the Studio's own projects are. Camera
-moves that the new language's shorter sentences bring under 3 seconds of each other are set apart, and each one is printed.
+moves that the new language's shorter sentences bring under 3 seconds of each other are set apart, a clip that is too short for
+its longer sentences is slowed, and each change is printed.
 """
 
 from __future__ import annotations
@@ -90,12 +91,14 @@ def main() -> int:
                                              samples_dir=repo_paths.DEFAULT_SAMPLES_DIR, folder_name=arguments.sample,
                                              user_name=OWNER_NAME, language_version=language_version)
     spaced_project, move_note_list = studio_project_service.space_camera_moves(project)
-    if move_note_list:
+    fitted_project, clip_note_list = studio_project_service.slow_short_clips(spaced_project)
+    note_list = move_note_list + clip_note_list
+    if note_list:
         project = project_store.save_project(projects_dir=repo_paths.DEFAULT_PROJECTS_DIR, folder_name=project["folder"],
-                                             project=spaced_project, user_name=OWNER_NAME)
+                                             project=fitted_project, user_name=OWNER_NAME)
     print(f"made the project {project['name']!r} in {repo_paths.DEFAULT_PROJECTS_DIR / project['folder']}")
-    for move_note in move_note_list:
-        print(f"  {move_note}")
+    for note in note_list:
+        print(f"  {note}")
     version_of = write_version_of_file(projects_dir=repo_paths.DEFAULT_PROJECTS_DIR, sample_folder=arguments.sample,
                                        project_folder=project["folder"], samples_dir=repo_paths.DEFAULT_SAMPLES_DIR)
     print(f"a new version of the finished video {version_of}" if version_of else "no finished video of the sample found: do the flow steps")
