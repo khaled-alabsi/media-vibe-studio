@@ -54,6 +54,7 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
 | A close view of a thing the drawn world does not have | the viewer then sees two videos |
 | More than five close views in a minute | the filmed clips then carry the video instead of the world |
 | A leg thrown high towards the camera in a dress | one looks under it |
+| Both arms held straight out while she stands still, most of all in a long pale dress before a round or pointed window, a tower or the sun | she reads as a cross or a saint |
 | A soft, wet thing in red or pink | it looks like flesh |
 | A dancer alone on bare water or ground, with the flowers small at the edge | the flowers are then only a border, and the garden is somewhere else |
 | The dancer as the main thing of every part | the viewer has seen her after a minute, and the world is never looked at |
