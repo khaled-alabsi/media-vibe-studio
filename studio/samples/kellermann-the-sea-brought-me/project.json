@@ -1,0 +1,1088 @@
+{
+ "name": "Annette Kellermann: the sea has brought me (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "taste": "cinema",
+ "tasteReason": "She was a film star who dived from cliffs before the camera, and her story is a fight: steel braces, seasick hours in the sea, a comeback.",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "annette-kellermann-brave-strings-harp",
+ "thread": "A girl in steel braces was terrified of swimming; her father did not give in, and the water made her strong, famous, and at last a helper of children who could not walk.",
+ "openingMeaning": "A fresh reader: a woman says the sea turned her from a lame child into who she is, and one asks how.",
+ "pictures": [
+  {
+   "file": "p01-opening-1908.jpg",
+   "credit": "Annette Kellermann, 1908 (cut), Marceau, Boston, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman",
+   "planned_second_use": "the words again, silent, on the opening's portrait"
+  },
+  {
+   "file": "p02-smiling-1907.jpg",
+   "credit": "Annette Kellermann, 1907 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p03-mermaid-poster-1924.jpg",
+   "credit": "Poster of the film Venus of the South Seas, 1924 (cut), Lee-Bradford Corporation, Morgan Litho Co., public domain, https://commons.wikimedia.org/wiki/File:Venus_of_the_South_Seas_poster.jpg"
+  },
+  {
+   "file": "p04-high-dive-1916.jpg",
+   "credit": "A Daughter of the Gods, 1916 (a magazine page, cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Motion Picture Classic, photographer unknown, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p05-brace.jpg",
+   "credit": "A Victorian child's shoe and leg caliper (cut), Wellcome Images, CC BY 4.0, https://commons.wikimedia.org/wiki/File:A_Victorian_child%27s_shoe_and_leg_caliper_Wellcome_L0035621.jpg"
+  },
+  {
+   "file": "p06-baths.jpg",
+   "credit": "Baths in Lavender Bay, Sydney (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), William Henry Broadhurst, State Library of New South Wales, public domain, https://commons.wikimedia.org/wiki/File:SLNSW_796525_Lavender_Bay_includes_Gentlemans_Baths.jpg"
+  },
+  {
+   "file": "p07-brace-above.jpg",
+   "credit": "A Victorian child's shoe and leg caliper from above (cut), Wellcome Images, CC BY 4.0, https://commons.wikimedia.org/wiki/File:A_Victorian_child%27s_shoe_and_leg_caliper_Wellcome_L0035622.jpg"
+  },
+  {
+   "file": "p08-lesson-man.jpg",
+   "credit": "A swimming lesson at the Domain Baths, Sydney, 1917 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), State Archives NSW, no known copyright restrictions, https://commons.wikimedia.org/wiki/File:Swimming_lesson,_Domain_Baths,_Sydney_NSW_(38982927625).jpg"
+  },
+  {
+   "file": "p09-lesson-boy.jpg",
+   "credit": "The other half of the same swimming lesson, Sydney, 1917 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), State Archives NSW, no known copyright restrictions, https://commons.wikimedia.org/wiki/File:Swimming_lesson,_Domain_Baths,_Sydney_NSW_(38982927625).jpg"
+  },
+  {
+   "file": "p10-under-water-1920.jpg",
+   "credit": "Annette Kellermann under water, 1920 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), A. B. Barringer, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p11-standing-1910.jpg",
+   "credit": "Annette Kellermann, postcard (cut), Sears, Melbourne, State Library of New South Wales, public domain, https://commons.wikimedia.org/wiki/File:Annette_Kellerman.jpg"
+  },
+  {
+   "file": "p12-in-the-river-1906.jpg",
+   "credit": "Annette Kellermann in the Danube, 1906 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Ludwig Gutmann, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p13-arm-out-1907.jpg",
+   "credit": "Annette Kellermann, 1907 (cut), Australian National Maritime Museum, no known copyright restrictions, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p14-before-the-crowd-1905.jpg",
+   "credit": "Annette Kellermann shows her diving in Paris, 1905 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Agence Rol, Bibliothèque nationale de France, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p15-on-a-ship-1907.jpg",
+   "credit": "Annette Kellermann on a ship (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p16-tower-bridge.jpg",
+   "credit": "Tower Bridge, London, between 1890 and 1900 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Photochrom Print Collection, Library of Congress, no known copyright restrictions, https://commons.wikimedia.org/wiki/File:(Tower_Bridge,_III._(closed),_London,_England)_LOC_8726536900.jpg"
+  },
+  {
+   "file": "p17-bread-and-cheese.jpg",
+   "credit": "Bread and cheese, 2020 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), VSchagow, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2020101703_Laguiole_en_aubrac_mit_Brot_und_K%C3%A4se_Schaerfeverlauf_2020.jpg"
+  },
+  {
+   "file": "p18-dover-front.jpg",
+   "credit": "The sea front at Dover (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Photochrom Print Collection, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Sea_front,_Dover,_England-LCCN2002696721.jpg"
+  },
+  {
+   "file": "p19-dover-pier.jpg",
+   "credit": "The Admiralty Pier at Dover (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Photochrom Print Collection, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Admiralty_Pier,_Dover,_England-LCCN2002696720.tif"
+  },
+  {
+   "file": "p20-black-suit-1906.jpg",
+   "credit": "Annette Kellermann in her black suit, 1906 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:KellermanSwimsuit1906.JPG"
+  },
+  {
+   "file": "p21-steamboat.jpg",
+   "credit": "A steamboat in Moreton Bay, about 1900 (cut), photographer unknown, State Library of Queensland, public domain, https://commons.wikimedia.org/wiki/File:StateLibQld_1_175495_Unidentified_boat_at_Moreton_Bay,_ca._1900.jpg"
+  },
+  {
+   "file": "p22-soup.jpg",
+   "credit": "A cup of soup, 2006 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Alex Jones, public domain, https://commons.wikimedia.org/wiki/File:CupSoupChicken.jpg"
+  },
+  {
+   "file": "p23-rough-sea.jpg",
+   "credit": "A rough sea at Hanstholm, Denmark, 2016 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), LG Nyqvist, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hanstholm_-_Danmark.jpg"
+  },
+  {
+   "file": "p24-serious-face-1907.jpg",
+   "credit": "Annette Kellermann at a ball ground, 1907 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p25-in-a-robe-1906.jpg",
+   "credit": "Annette Kellermann by the Danube, 1906 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Ludwig Gutmann, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p27-dive-1905.jpg",
+   "credit": "Annette Kellermann dives, postcard (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Sears, Melbourne, State Library of New South Wales, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p28-show-with-child-1912.jpg",
+   "credit": "Annette Kellermann on stage in London, 1912 (cut), Agence Rol, Bibliothèque nationale de France, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p29-florida-pool.jpg",
+   "credit": "A hotel pool in Miami Beach, 1930s, postcard (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Curt Teich & Co., Chicago, public domain, https://commons.wikimedia.org/wiki/File:Miami_Beach_-_Swimming_Pool_and_Caba%C3%B1as,_Nautilus_Hotel.jpg"
+  },
+  {
+   "file": "p30-one-piece-1907.jpg",
+   "credit": "Annette Kellermann in her one-piece suit, 1907 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p31-ready-to-dive-1909.jpg",
+   "credit": "Annette Kellermann ready to dive, 1909 (cut), copyright Clarence H. White, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p32-reef.jpg",
+   "credit": "The Great Barrier Reef from the air, 2021 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Alphasauce, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Heart_Reef_and_Lagoon_Great_Barrier_Reef.jpg"
+  },
+  {
+   "file": "p33-lying-smiling-1905.jpg",
+   "credit": "Annette Kellermann lies and smiles, postcard (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Sears, Melbourne, State Library of New South Wales, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p35-looking-down-1916.jpg",
+   "credit": "Annette Kellermann, 1916 (cut), Herman Mishkin, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  },
+  {
+   "file": "p34-question-1914.jpg",
+   "credit": "Annette Kellermann, 1914 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/Category:Annette_Kellerman"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Annette Kellermann's words over her portrait, before anything is said about her.",
+   "turn": "from a voice with no name, to a woman who was once a lame child",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-opening-1908.jpg",
+    "face": {
+     "x": 0.34,
+     "y": 0.11,
+     "w": 0.36,
+     "h": 0.24
+    },
+    "words": "I know that the sea has brought me from a little lame child to the woman I am today."
+   },
+   "animations": [
+    {
+     "words": "\"I know that the sea has brought me from a little lame child to the woman I am today.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who wrote it",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them, in which book, what she is known for, and the steel braces of her childhood.",
+   "turn": "from a star who dives from a cliff, to a girl in steel braces",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p02-smiling-1907.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:p03-mermaid-poster-1924.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p04-high-dive-1916.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:p05-brace.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "name",
+      "x": 0.28,
+      "y": 0.02,
+      "w": 0.48,
+      "h": 0.36,
+      "person": true,
+      "note": "Annette Kellermann"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Annette Kellermann, an Australian swimmer, wrote these words in her book in nineteen eighteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the woman I am today"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "name"
+       ],
+       "at": 0.04
+      }
+     ]
+    },
+    {
+     "words": "In silent films, she played mermaids.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "swimmer"
+     },
+     "events": []
+    },
+    {
+     "words": "In the fantasy A Daughter of the Gods, she dived twenty-eight meters into the sea.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "silent films"
+     },
+     "events": []
+    },
+    {
+     "words": "Yet as a child in Sydney, she needed steel braces to walk.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she dived twenty-eight meters"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-afraid-of-the-water",
+   "title": "Afraid of the water",
+   "titleIsDefault": true,
+   "context": "She needed steel braces to walk; now the one cure, her terror of it, and the father who did not give in.",
+   "turn": "from terror of the water, to legs that grow strong",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "baths",
+      "kind": "photo",
+      "src": "resource:p06-baths.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "brace",
+      "kind": "photo",
+      "src": "resource:p07-brace-above.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "stands-firm",
+      "kind": "photo",
+      "src": "resource:p08-lesson-man.jpg",
+      "move": "push_in",
+      "x": 0.58,
+      "y": 0.45
+     },
+     {
+      "id": "beginner",
+      "kind": "photo",
+      "src": "resource:p09-lesson-boy.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.66
+     },
+     {
+      "id": "under-water",
+      "kind": "photo",
+      "src": "resource:p10-under-water-1920.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Her father came home from a doctor with one cure: swimming.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "steel braces to walk"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "baths"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Annette was terrified of swimming, and dreaded showing her legs. She begged him not to send her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "one cure: swimming"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "brace"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Her father did not give in.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "begged him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stands-firm"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Her brothers and sister needed four or five lessons. Annette needed eighteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "did not give in"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "beginner"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But in the water, there were no braces. Her legs grew stronger.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "needed eighteen"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "under-water"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-she-wants-to-race",
+   "title": "She wants to race",
+   "titleIsDefault": true,
+   "context": "Her legs have grown stronger in the water; now her first race, the trip to England, and the swim down London's river.",
+   "turn": "from a girl her father laughs at, to two people who live from her swimming",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "standing",
+      "src": "resource:p11-standing-1910.jpg",
+      "keep": {
+       "x": 0.3,
+       "y": 0.06,
+       "w": 0.45,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "swims",
+      "src": "resource:p12-in-the-river-1906.jpg"
+     },
+     {
+      "id": "trains",
+      "src": "resource:p13-arm-out-1907.jpg",
+      "keep": {
+       "x": 0.16,
+       "y": 0.06,
+       "w": 0.7,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "crowd",
+      "src": "resource:p14-before-the-crowd-1905.jpg",
+      "keep": {
+       "x": 0.05,
+       "y": 0.36,
+       "w": 0.72,
+       "h": 0.4
+      }
+     },
+     {
+      "id": "ship",
+      "src": "resource:p15-on-a-ship-1907.jpg"
+     },
+     {
+      "id": "river",
+      "src": "resource:p16-tower-bridge.jpg"
+     },
+     {
+      "id": "bread",
+      "src": "resource:p17-bread-and-cheese.jpg",
+      "keep": {
+       "x": 0.02,
+       "y": 0.3,
+       "w": 0.72,
+       "h": 0.54
+      }
+     },
+     {
+      "id": "coast",
+      "src": "resource:p18-dover-front.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At fifteen, one leg was still weak. Yet she wanted to swim races.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Her legs grew stronger"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "standing"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Her father laughed. But she beat the fastest local girl.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she wanted to swim races"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "swims"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He was astonished. From then on, he trained her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she beat the fastest local girl"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "trains"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "People paid to see her diving.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "trained her"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "crowd"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "To earn more, the two sailed to England. No theater wanted her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "People paid"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So she swam down London's river to be noticed, and climbed out starving. A worker gave her his bread and cheese. Then a newspaper paid her to try swimming to France.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "No theater wanted her"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "river"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "bread"
+       ],
+       "at": 0.43
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "coast"
+       ],
+       "at": 0.68
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-sea-to-france",
+   "title": "The sea to France",
+   "titleIsDefault": true,
+   "context": "A newspaper pays her to try swimming to France; now the hours in the sea in 1905.",
+   "turn": "from a brave start, to a shore she never reaches",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "pier",
+      "kind": "photo",
+      "src": "resource:p19-dover-pier.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "black-suit",
+      "kind": "photo",
+      "src": "resource:p20-black-suit-1906.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     },
+     {
+      "id": "boat",
+      "kind": "photo",
+      "src": "resource:p21-steamboat.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.7
+     },
+     {
+      "id": "soup",
+      "kind": "photo",
+      "src": "resource:p22-soup.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "waves",
+      "kind": "photo",
+      "src": "resource:p23-rough-sea.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.6
+     },
+     {
+      "id": "serious",
+      "kind": "photo",
+      "src": "resource:p24-serious-face-1907.jpg",
+      "move": "push_in",
+      "x": 0.47,
+      "y": 0.3
+     },
+     {
+      "id": "robe",
+      "kind": "photo",
+      "src": "resource:p25-in-a-robe-1906.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "year",
+      "text": "1905",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen oh five, she set off from England. No woman had tried.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "swimming to France"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pier"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "year"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "show",
+       "targets": [
+        "black-suit"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "Every half hour, she swam to a boat and snatched hot soup. One touch of that boat would end her swim.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she set off"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boat"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "soup"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "show",
+       "targets": [
+        "boat"
+       ],
+       "at": 0.59
+      }
+     ]
+    },
+    {
+     "words": "After four hours, she was seasick. But money was short. She told herself this. \"The longer you stick, the more you get.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Every half hour"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "waves"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "serious"
+       ],
+       "at": 0.46
+      }
+     ]
+    },
+    {
+     "words": "She lasted almost seven hours, but never reached France. Men swimming that day got less far, she wrote.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The longer you stick"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "robe"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "waves"
+       ],
+       "at": 0.54
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-a-star",
+   "title": "A star, and the children",
+   "titleIsDefault": true,
+   "context": "She never reached France and is still poor; now America, and the children she helped once she was a star.",
+   "turn": "from an empty pocket, to a star who gives the water to others",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p27-dive-1905.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:p28-show-with-child-1912.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p29-florida-pool.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "dive",
+      "x": 0.05,
+      "y": 0.58,
+      "w": 0.62,
+      "h": 0.32,
+      "named_by": "diving",
+      "note": "Her dive, 1905"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Still poor, she went to America, where diving made her a star.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "never reached France"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "dive"
+       ],
+       "at": 0.6,
+       "seconds": 2
+      }
+     ]
+    },
+    {
+     "words": "But the star remembered the braces.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "made her a star"
+     },
+     "events": []
+    },
+    {
+     "words": "Around fifty, she raised money with water shows for paralyzed children.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "remembered the braces"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-back-to-the-water",
+   "title": "Back to the water",
+   "titleIsDefault": true,
+   "context": "The star raised money for paralyzed children; now why she wrote the words, and where her ashes went.",
+   "turn": "from a debt, to a woman who gives herself to the sea",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "strong",
+      "src": "resource:p30-one-piece-1907.jpg",
+      "keep": {
+       "x": 0.25,
+       "y": 0.04,
+       "w": 0.55,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "ready",
+      "src": "resource:p31-ready-to-dive-1909.jpg"
+     },
+     {
+      "id": "quiet",
+      "src": "resource:p35-looking-down-1916.jpg",
+      "keep": {
+       "x": 0.2,
+       "y": 0.05,
+       "w": 0.6,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "reef",
+      "src": "resource:p32-reef.jpg"
+     },
+     {
+      "id": "smile",
+      "src": "resource:p33-lying-smiling-1905.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She owed swimming a debt. That is why she wrote those words. Without her father, she wrote, she might be on crutches.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "for paralyzed children"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "strong"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "ready"
+       ],
+       "at": 0.52
+      }
+     ]
+    },
+    {
+     "words": "She died at eighty-nine. As she wished, her ashes went into the sea, over the Great Barrier Reef.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a debt"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "quiet"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "reef"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "This was the girl who had begged to stay out of the water.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "her ashes went into the sea"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "smile"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said that this was the girl who had begged to stay out of the water; the words come back once on the opening's portrait, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-opening-1908.jpg",
+    "face": {
+     "x": 0.34,
+     "y": 0.11,
+     "w": 0.36,
+     "h": 0.24
+    },
+    "words": "I know that the sea has brought me from a little lame child to the woman I am today.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7.0,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the screen once more; now one question to the viewer about who did not let them quit.",
+   "turn": "from her life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:p34-question-1914.jpg",
+    "face": {
+     "x": 0.05,
+     "y": 0.25,
+     "w": 0.55,
+     "h": 0.42
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When you were small and afraid, who would not let you quit?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
