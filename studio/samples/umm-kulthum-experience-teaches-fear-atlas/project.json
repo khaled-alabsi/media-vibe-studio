@@ -1,0 +1,1333 @@
+{
+ "name": "Umm Kulthum experience teaches fear Atlas",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "taste": "red-thread",
+ "tasteReason": "Her grandmother sewed the doll she sang to, and few free films of her exist: still photos on linen and one thread tell it.",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "umm-kulthum-tender-oud-qanun",
+ "musicRecordings": [
+  "resource:1924-song-mali-futint.mp3"
+ ],
+ "thread": "A girl of five sang to strangers for a dish of pudding and feared nobody; she grew up, people across the Arab world came to know her, and because she respected her audience, she was always afraid.",
+ "openingMeaning": "A fresh reader: somebody was surer of themselves at five than now, and thinks experience teaches fear.",
+ "pictures": [
+  {
+   "file": "a01-opening-1927.jpg",
+   "credit": "Umm Kulthum, 1927 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Young_Umm_Kulthum.jpg",
+   "planned_second_use": "the words again, silent, on the opening's portrait"
+  },
+  {
+   "file": "b01-smiling-1938.jpg",
+   "credit": "Umm Kulthum, 1938 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Umm_Kulthum_in_1938.jpg"
+  },
+  {
+   "file": "b02-profile-1924.jpg",
+   "credit": "Umm Kulthum, 1924 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Umm-kulthoum1924.png"
+  },
+  {
+   "file": "b03-gramophone.jpg",
+   "credit": "A gramophone in the Umm Kulthum Museum, Cairo (cut), Hassan Hamdy wahidy, public domain, https://commons.wikimedia.org/wiki/File:Umm_Kulthum_Museum,_World_Heritage_Day,_Cairo_05.jpg"
+  },
+  {
+   "file": "b04-radio.jpg",
+   "credit": "A radio of the 1930s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Joe Mabel, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Flint_Radio_Co_1930s_radios.jpg"
+  },
+  {
+   "file": "b05-quiet-road.jpg",
+   "credit": "A road in Cairo, 1930s (cut), Matson Collection, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Egypt._Cairo._Types_%26_characters._Native_cart_carrying_passengers_LOC_matpc.17941.jpg"
+  },
+  {
+   "file": "b06-stage-1939.jpg",
+   "credit": "Umm Kulthum on stage, 1939 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Umm_Kulthum_in_1939.jpg"
+  },
+  {
+   "file": "b07-child.jpg",
+   "credit": "Umm Kulthum as a child (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:%D8%A3%D9%85_%D9%83%D9%84%D8%AB%D9%88%D9%85_%D9%88_%D8%A3%D8%A8%D9%8A%D9%87%D8%A7.jpg"
+  },
+  {
+   "file": "b08-father.jpg",
+   "credit": "Umm Kulthum's father (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:%D8%A3%D9%85_%D9%83%D9%84%D8%AB%D9%88%D9%85_%D9%88_%D8%A3%D8%A8%D9%8A%D9%87%D8%A7.jpg"
+  },
+  {
+   "file": "b09-delta-1932.jpg",
+   "credit": "Villages in the Nile Delta from the air, 1932 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Matson Collection, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Air_views_of_Palestine._Flight_down_the_delta_of_the_Nile_to_Alexandria._Villages_in_the_Nile_Valley._Surrounded_with_water_and_luxuriant_gardens_LOC_matpc.15919.jpg"
+  },
+  {
+   "file": "b10-girl-and-man.jpg",
+   "credit": "A girl and men of an Egyptian village, 1954 or 1955 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Göran Schildt, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Vy_fr%C3%A5n_sj%C3%B6scouten_Idris_hemby_Toma_1954-1955_SLSA_1150_1365.jpg"
+  },
+  {
+   "file": "b11-doll.jpg",
+   "credit": "A hand-sewn doll, about 1945 (cut), D. Fuchsberger, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Puppe_handgefertigt_um_1945.JPG"
+  },
+  {
+   "file": "b13-door.jpg",
+   "credit": "An old door in Dakhla, Egypt, 2005 (cut), Crashsystems, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Old_door-dakhla-egypt.JPG"
+  },
+  {
+   "file": "b14-village.jpg",
+   "credit": "An Egyptian village, about 1900 (cut), Matson Collection, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Egyptian_characters,_etc._Typical_village,_Egypt_LOC_matpc.01605.jpg"
+  },
+  {
+   "file": "c01-pudding.jpg",
+   "credit": "Milk pudding, 2021 (cut), Jktab, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mhallabiyyeh_(Arabic_milk_pudding).jpg"
+  },
+  {
+   "file": "c02-guests.jpg",
+   "credit": "Men of an Egyptian village, 1954 or 1955 (cut), Göran Schildt, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Vy_fr%C3%A5n_sj%C3%B6scouten_Idris_hemby_Toma_1954-1955_SLSA_1150_1365.jpg"
+  },
+  {
+   "file": "c03-bench.jpg",
+   "credit": "Men on a bench in Cairo, 1880s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Pascal Sebah, public domain, https://commons.wikimedia.org/wiki/File:Pascal_Sebah_(1823-1886)_-_Joueurs_de_Mangali_-_Kairo_-_n._348.JPG"
+  },
+  {
+   "file": "d02-doll-close.jpg",
+   "credit": "A hand-sewn doll, about 1945 (cut), D. Fuchsberger, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Puppe_handgefertigt_um_1945.JPG"
+  },
+  {
+   "file": "d04-pudding-plate.jpg",
+   "credit": "Milk pudding on a plate, 2019 (cut), Like tears in rain, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mouhallabi%C3%A9.jpg"
+  },
+  {
+   "file": "d05-poster-1936.jpg",
+   "credit": "Poster of the film Wedad, 1936 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), painter unknown, public domain, https://commons.wikimedia.org/wiki/File:Weddad_poster.jpg"
+  },
+  {
+   "file": "d06-poster-1942.jpg",
+   "credit": "Poster of the film Aydah, 1942 (cut), painter unknown, public domain, https://commons.wikimedia.org/wiki/File:Aydah_poster.jpg"
+  },
+  {
+   "file": "d07-poster-1945.jpg",
+   "credit": "Poster of the film Sallama, 1945 (cut), painter unknown, public domain, https://commons.wikimedia.org/wiki/File:Sallama.jpg"
+  },
+  {
+   "file": "d08-olympia-night.jpg",
+   "credit": "The Olympia in Paris at night, 2009 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), KoS, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Olympia_salle.jpg"
+  },
+  {
+   "file": "d09-closed-grille.jpg",
+   "credit": "The closed entrance of the Olympia, 2019 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), William Jexpire, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:L%27Olympia_IMG_9478.jpg"
+  },
+  {
+   "file": "d10-passport.jpg",
+   "credit": "Umm Kulthum's passport in her museum, 2009 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Willyman, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Om_Kolthoum_passport.jpg"
+  },
+  {
+   "file": "d11-queue.jpg",
+   "credit": "A queue for tickets at the Olympia, 1965 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Willem van de Poll, Nationaal Archief, CC0, https://commons.wikimedia.org/wiki/File:Menigte_voor_theater_Olympia_verdringt_zich_om_kaartjes_te_kopen_voor_een_concer,_Bestanddeelnr_254-0432.jpg"
+  },
+  {
+   "file": "d12-handkerchief.jpg",
+   "credit": "Umm Kulthum's kerchief in her museum, 2004 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Roland Unger, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:CairoRodaKalthumKerchief.jpg"
+  },
+  {
+   "file": "d13-stage-close.jpg",
+   "credit": "Umm Kulthum on stage, 1939 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Umm_Kulthum_in_1939.jpg"
+  },
+  {
+   "file": "d14-sofa.jpg",
+   "credit": "A woven Arab sofa, 2015 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Orient-Designs, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Orientalische_Sitzecke_,Original_nach_traditioneller_Art.jpeg"
+  },
+  {
+   "file": "f01-question-1938.jpg",
+   "credit": "Umm Kulthum, 1938 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Singer_Umm_Kulthum.jpg"
+  },
+  {
+   "file": "1924-song-mali-futint.mp3",
+   "credit": "\"Mali futint\", Umm Kulthum's first record, 1920s (cut), words by Ali al-Jarim, music by Ahmad Sabri al-Najridi, public domain by age, https://archive.org/details/1926-2021121521939"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Umm Kulthum's words under her portrait, before anything is said about them.",
+   "turn": "from a voice with no name, to somebody who was braver as a child",
+   "template": "thread_quote",
+   "data": {
+    "src": "resource:a01-opening-1927.jpg",
+    "words": "When I was five years old I had more confidence in myself than I have today. It seems that it is experience that teaches us fear.",
+    "torn_word": "fear",
+    "held_word": "confidence"
+   },
+   "animations": [
+    {
+     "words": "\"When I was five years old I had more confidence in myself than I have today. It seems that it is experience that teaches us fear.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "sew",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Als ich fünf Jahre alt war, hatte ich mehr Selbstvertrauen als heute. Es scheint, dass uns erst die Erfahrung die Angst lehrt.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-the-doll",
+   "title": "The singer, and the girl with the doll",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and when, her first record, and how she began to sing as a girl of five in a village in the Nile Delta.",
+   "turn": "from words with no owner, to a famous singer who is afraid, and the girl she was",
+   "template": "thread_cloth",
+   "data": {
+    "photos": [
+     {
+      "id": "smiling",
+      "src": "resource:b01-smiling-1938.jpg",
+      "items": [
+       {
+        "id": "name",
+        "kind": "written",
+        "text": "Umm Kulthum",
+        "y": 0.74,
+        "lead": "on"
+       }
+      ]
+     },
+     {
+      "id": "profile",
+      "src": "resource:b02-profile-1924.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "song",
+        "kind": "band",
+        "text": "Mali Futint",
+        "y": 0.68
+       },
+       {
+        "id": "love",
+        "kind": "heart",
+        "x": 0.22,
+        "y": 0.585,
+        "width": 0.15
+       }
+      ]
+     },
+     {
+      "id": "gramophone",
+      "src": "resource:b03-gramophone.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "string",
+        "kind": "line",
+        "colour": "cream",
+        "points": [
+         {
+          "x": -0.05,
+          "y": 0.36
+         },
+         {
+          "x": 0.15,
+          "y": 0.33
+         },
+         {
+          "x": 0.35,
+          "y": 0.36
+         },
+         {
+          "x": 0.55,
+          "y": 0.33
+         },
+         {
+          "x": 0.75,
+          "y": 0.36
+         },
+         {
+          "x": 1.05,
+          "y": 0.34
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "radio",
+      "src": "resource:b04-radio.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "sound",
+        "kind": "rays",
+        "x": 0.54,
+        "y": 0.33,
+        "width": 0.9
+       }
+      ]
+     },
+     {
+      "id": "road",
+      "src": "resource:b05-quiet-road.jpg",
+      "way": "right"
+     },
+     {
+      "id": "stage",
+      "src": "resource:b06-stage-1939.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "afraid",
+        "kind": "tear",
+        "x": 0.5,
+        "y": 0.68
+       }
+      ]
+     },
+     {
+      "id": "child",
+      "src": "resource:b07-child.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "five",
+        "kind": "stitched",
+        "text": "5",
+        "x": 0.76,
+        "y": 0.6,
+        "width": 0.16,
+        "colour": "cream"
+       }
+      ]
+     },
+     {
+      "id": "father",
+      "src": "resource:b08-father.jpg",
+      "way": "right"
+     },
+     {
+      "id": "delta",
+      "src": "resource:b09-delta-1932.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "place",
+        "kind": "stitched",
+        "text": "Nile Delta",
+        "x": 0.5,
+        "y": 0.36,
+        "width": 0.7,
+        "colour": "cream"
+       }
+      ]
+     },
+     {
+      "id": "doll",
+      "src": "resource:b11-doll.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "sewn",
+        "kind": "heart",
+        "x": 0.74,
+        "y": 0.24,
+        "width": 0.2
+       }
+      ]
+     },
+     {
+      "id": "copies",
+      "src": "resource:b10-girl-and-man.jpg",
+      "way": "right"
+     },
+     {
+      "id": "door",
+      "src": "resource:b13-door.jpg",
+      "way": "right"
+     },
+     {
+      "id": "village",
+      "src": "resource:b14-village.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "no",
+        "kind": "written",
+        "text": "No!",
+        "x": 0.65,
+        "y": 0.21,
+        "width": 0.34
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The singer Umm Kulthum, from Egypt, said these words in Cairo in the nineteen sixties.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I was five years old"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "smiling"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "name"
+       ],
+       "at": 0.2
+      }
+     ],
+     "subtitle": "Die Sängerin Umm Kulthum aus Ägypten sagte das in den 1960er-Jahren in Kairo."
+    },
+    {
+     "words": "You hear her first record, Mali Futint, a love song about a deadly glance.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "singer"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "profile"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "song"
+       ],
+       "at": 0.33
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "love"
+       ],
+       "at": 0.53
+      }
+     ],
+     "subtitle": "Das ist ihre erste Schallplatte, Mali Futint, ein Liebeslied über einen tödlichen Blick."
+    },
+    {
+     "words": "Mali futint bi-lahziki l-fattak",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her first record"
+     },
+     "recording": "resource:1924-song-mali-futint.mp3@28.0-35.2",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gramophone"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "string"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "shake",
+       "targets": [
+        "string"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "shake",
+       "targets": [
+        "string"
+       ],
+       "at": 0.7
+      }
+     ],
+     "subtitle": "„Warum hat mich dein tödlicher Blick verzaubert?“"
+    },
+    {
+     "words": "For almost forty years, radio carried her concerts. On those nights, Arab streets grew quiet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Mali futint"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "radio"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "sound"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "road"
+       ],
+       "at": 0.55
+      }
+     ],
+     "subtitle": "Fast vierzig Jahre lang übertrug das Radio ihre Konzerte. An diesen Abenden wurde es still auf den arabischen Straßen."
+    },
+    {
+     "words": "But this singer feared her audience. As a girl of five, she had no such fear.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Arab streets grew quiet"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "afraid"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "tear",
+       "targets": [
+        "afraid"
+       ],
+       "at": 0.26
+      },
+      {
+       "action": "show",
+       "targets": [
+        "child"
+       ],
+       "at": 0.52
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "five"
+       ],
+       "at": 0.63
+      }
+     ],
+     "subtitle": "Doch diese Sängerin fürchtete ihr Publikum. Als Mädchen von fünf Jahren kannte sie diese Angst nicht."
+    },
+    {
+     "words": "Her father sang at feasts, in a village in the Nile Delta. He was teaching his songs to her brother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a girl of five"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "father"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "delta"
+       ],
+       "at": 0.27
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "place"
+       ],
+       "at": 0.43
+      }
+     ],
+     "subtitle": "Ihr Vater sang auf Festen, in einem Dorf im Nildelta. Er brachte ihrem Bruder seine Lieder bei."
+    },
+    {
+     "words": "She was only playing with a doll. Her grandmother had sewn it for her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "to her brother"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "doll"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "sewn"
+       ],
+       "at": 0.55
+      }
+     ],
+     "subtitle": "Sie spielte nur mit einer Puppe. Ihre Großmutter hatte sie ihr genäht."
+    },
+    {
+     "words": "But without wanting to, she started to copy her father.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "only playing"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "copies"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch ohne es zu wollen, begann sie, ihren Vater nachzuahmen."
+    },
+    {
+     "words": "One day, standing behind the door, he heard her sing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "copy her father"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "door"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Eines Tages stand er hinter der Tür und hörte sie singen."
+    },
+    {
+     "words": "He asked her to sing at the village head's party. She said no. He coaxed her, but she stood firm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "heard her sing"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "village"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "no"
+       ],
+       "at": 0.53
+      }
+     ],
+     "subtitle": "Er bat sie, auf dem Fest des Dorfvorstehers zu singen. Sie sagte Nein. Er redete ihr gut zu, doch sie blieb dabei."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-pudding",
+   "title": "The pudding",
+   "titleIsDefault": true,
+   "context": "She refused to sing at the village head's party; now what her father promised her, and the guests and the sofa she found there.",
+   "turn": "from a no, to a girl before her first guests",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "pudding",
+      "kind": "photo",
+      "src": "resource:c01-pudding.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.55
+     },
+     {
+      "id": "guests",
+      "kind": "photo",
+      "src": "resource:c02-guests.jpg",
+      "move": "across",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "bench",
+      "kind": "photo",
+      "src": "resource:c03-bench.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "So he promised her a dish of milk pudding, and she went. To her, about fifteen guests were an enormous crowd.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she stood firm"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pudding"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "guests"
+       ],
+       "at": 0.53
+      }
+     ],
+     "subtitle": "Da versprach er ihr einen Teller Milchpudding, und sie ging mit. Etwa fünfzehn Gäste waren für sie eine riesige Menge."
+    },
+    {
+     "words": "Her father told her to sit on the sofa beside him, as singers did.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she went"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bench"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Ihr Vater sagte ihr, sie solle sich neben ihn auf das Sofa setzen, wie Sänger es taten."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-sofa-and-paris",
+   "title": "The sofa, and Paris",
+   "titleIsDefault": true,
+   "context": "Her father told her to sit beside him on the sofa; now what she did at five, and how the same woman feared her audience in Paris in 1967.",
+   "turn": "from a girl who fears nobody, to a famous singer who envies her",
+   "template": "thread_cloth",
+   "data": {
+    "photos": [
+     {
+      "id": "sofa",
+      "src": "resource:d14-sofa.jpg",
+      "items": [
+       {
+        "id": "small-girl",
+        "kind": "person",
+        "x": 0.5,
+        "y": 0.58,
+        "colour": "cream"
+       }
+      ]
+     },
+     {
+      "id": "doll-near",
+      "src": "resource:d02-doll-close.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "to-doll",
+        "kind": "heart",
+        "x": 0.75,
+        "y": 0.24,
+        "width": 0.24
+       }
+      ]
+     },
+     {
+      "id": "clapping",
+      "src": "resource:d14-sofa.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "girl-done",
+        "kind": "person",
+        "x": 0.5,
+        "y": 0.58,
+        "colour": "cream"
+       },
+       {
+        "id": "claps",
+        "kind": "rays",
+        "x": 0.5,
+        "y": 0.58
+       }
+      ]
+     },
+     {
+      "id": "plate",
+      "src": "resource:d04-pudding-plate.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "round",
+        "kind": "ring",
+        "x": 0.5,
+        "y": 0.35,
+        "width": 0.68
+       }
+      ]
+     },
+     {
+      "id": "first-film",
+      "src": "resource:d05-poster-1936.jpg",
+      "way": "right"
+     },
+     {
+      "id": "known",
+      "src": "resource:d06-poster-1942.jpg",
+      "way": "right"
+     },
+     {
+      "id": "feared",
+      "src": "resource:d07-poster-1945.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "fear",
+        "kind": "tear",
+        "x": 0.5,
+        "y": 0.4
+       }
+      ]
+     },
+     {
+      "id": "olympia",
+      "src": "resource:d08-olympia-night.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "paris",
+        "kind": "stitched",
+        "text": "Paris",
+        "x": 0.66,
+        "y": 0.3,
+        "width": 0.38,
+        "colour": "cream"
+       }
+      ]
+     },
+     {
+      "id": "shut",
+      "src": "resource:d09-closed-grille.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "unsold",
+        "kind": "tear",
+        "x": 0.5,
+        "y": 0.55
+       }
+      ]
+     },
+     {
+      "id": "passport",
+      "src": "resource:d10-passport.jpg",
+      "way": "down"
+     },
+     {
+      "id": "queue",
+      "src": "resource:d11-queue.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "endless",
+        "kind": "line",
+        "points": [
+         {
+          "x": -0.05,
+          "y": 0.45
+         },
+         {
+          "x": 0.15,
+          "y": 0.47
+         },
+         {
+          "x": 0.4,
+          "y": 0.53
+         },
+         {
+          "x": 0.7,
+          "y": 0.6
+         },
+         {
+          "x": 1.05,
+          "y": 0.69
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "kerchief",
+      "src": "resource:d12-handkerchief.jpg",
+      "way": "right"
+     },
+     {
+      "id": "sings",
+      "src": "resource:d13-stage-close.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "respect",
+        "kind": "heart",
+        "x": 0.55,
+        "y": 0.72,
+        "width": 0.24
+       }
+      ]
+     },
+     {
+      "id": "real-girl",
+      "src": "resource:b07-child.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "braver",
+        "kind": "star",
+        "x": 0.76,
+        "y": 0.6,
+        "width": 0.18
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But she climbed onto it, and sang on her feet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "sit on the sofa"
+     },
+     "events": [
+      {
+       "action": "sew",
+       "targets": [
+        "small-girl"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Doch sie kletterte hinauf und sang im Stehen."
+    },
+    {
+     "words": "She was not afraid. She sang as if to her doll.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "sang on her feet"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "doll-near"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "to-doll"
+       ],
+       "at": 0.72
+      }
+     ],
+     "subtitle": "Sie hatte keine Angst. Sie sang, als sänge sie für ihre Puppe."
+    },
+    {
+     "words": "After five minutes, she was finished. For the first time in her life, she heard clapping. She asked her father, \"Where is the dish of pudding?\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "She sang"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "clapping"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "girl-done"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "claps"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "show",
+       "targets": [
+        "plate"
+       ],
+       "at": 0.62
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "round"
+       ],
+       "at": 0.78
+      }
+     ],
+     "subtitle": "Nach fünf Minuten war sie fertig. Zum ersten Mal in ihrem Leben hörte sie Applaus. Sie fragte ihren Vater: „Wo ist der Teller Pudding?“"
+    },
+    {
+     "words": "Those fifteen guests were only the beginning. In time, people across the Arab world knew her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she heard clapping"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "first-film"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "known"
+       ],
+       "at": 0.48
+      }
+     ],
+     "subtitle": "Diese fünfzehn Gäste waren nur der Anfang. Mit der Zeit kannten sie Menschen in der ganzen arabischen Welt."
+    },
+    {
+     "words": "But she knew them too, and now she was afraid of them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "knew her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "feared"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "fear"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "tear",
+       "targets": [
+        "fear"
+       ],
+       "at": 0.74
+      }
+     ],
+     "subtitle": "Doch auch sie kannte ihr Publikum, und nun hatte sie Angst vor ihm."
+    },
+    {
+     "words": "She took this fear to Paris, in nineteen sixty-seven. At first, no tickets were sold for her concert there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she was afraid of them"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "olympia"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "paris"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "show",
+       "targets": [
+        "shut"
+       ],
+       "at": 0.55
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "unsold"
+       ],
+       "at": 0.61
+      },
+      {
+       "action": "tear",
+       "targets": [
+        "unsold"
+       ],
+       "at": 0.83
+      }
+     ],
+     "subtitle": "Diese Angst nahm sie 1967 mit nach Paris. Zuerst wurde für ihr Konzert dort keine Karte verkauft."
+    },
+    {
+     "words": "But then French television showed her landing. On the first night, the queue was endless.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "no tickets were sold"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "passport"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "queue"
+       ],
+       "at": 0.53
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "endless"
+       ],
+       "at": 0.78
+      }
+     ],
+     "subtitle": "Doch dann zeigte das französische Fernsehen ihre Landung. Am ersten Abend war die Schlange endlos."
+    },
+    {
+     "words": "But she stepped on stage nervous, her lucky handkerchief in her hand.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the queue was endless"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "kerchief"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch sie trat nervös auf die Bühne, ihr Glückstuch in der Hand."
+    },
+    {
+     "words": "She told a reporter why. \"I am always afraid, because I respect my audience.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "on stage nervous"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sings"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "respect"
+       ],
+       "at": 0.74
+      }
+     ],
+     "subtitle": "Einem Reporter sagte sie, warum. „Ich habe immer Angst, weil ich mein Publikum achte.“"
+    },
+    {
+     "words": "That is why she called the girl on the sofa braver than herself.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "always afraid"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "real-girl"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "braver"
+       ],
+       "at": 0.48
+      }
+     ],
+     "subtitle": "Darum nannte sie das Mädchen auf dem Sofa mutiger als sich selbst."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why she called the girl braver than herself; the words come back once on the opening's portrait, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "thread_quote",
+   "data": {
+    "src": "resource:a01-opening-1927.jpg",
+    "words": "When I was five years old I had more confidence in myself than I have today. It seems that it is experience that teaches us fear.",
+    "torn_word": "fear",
+    "held_word": "confidence",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7.0,
+     "events": [
+      {
+       "action": "sew",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the screen once more; now one question to the viewer about their own courage as a child.",
+   "turn": "from her life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:f01-question-1938.jpg",
+    "face": {
+     "x": 0.18,
+     "y": 0.2,
+     "w": 0.66,
+     "h": 0.5
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What did you dare as a child that you would not dare today?",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Was hast du dich als Kind getraut, was du dich heute nicht mehr trauen würdest?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
