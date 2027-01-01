@@ -279,7 +279,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             tool_list = [tool for tool in self.catalogue["templates"] if tool["name"] in kind_tool_list]
             try:
                 style_guidance = video_style_service.read_plan_guidance(name=str(request.get("style") or ""),
-                                                                        taste=str(request.get("taste") or ""))
+                                                                        video_type=str(request.get("videoType") or ""))
             except ValueError as error:
                 raise StudioRequestError(f"{error} Reload the page and choose another.") from error
             body = {"scenes": maker_service.plan_scenes(
@@ -513,10 +513,10 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json(status=HTTPStatus.OK, body=video_template_store.list_templates())
             return
         if len(part_list) == 3 and part_list[0] == "video-templates" and part_list[2] == "start" and method == "POST":
-            request = self._read_json()                   # {taste}: "" or none for the style's own template
+            request = self._read_json()                   # {videoType}: "" or none for the style's own template
             project = video_template_store.start_from_template(projects_dir=self.projects_dir,
                                                                style_name=part_list[1],
-                                                               taste_name=str(request.get("taste") or ""),
+                                                               type_name=str(request.get("videoType") or ""),
                                                                user_name=user_name)
             self._send_json(status=HTTPStatus.CREATED, body=project)
             return

@@ -18,7 +18,7 @@ def _build_project(words: str,
 
     frame_list = [{"id": file, "src": f"resource:{file}"} for file in file_dict]
 
-    return {"name": f"video of {words.split()[0]}", "concept": "who-is",
+    return {"name": f"video of {words.split()[0]}", "playbook": "who-is",
             "scenes": [{"id": "s01", "data": {"frames": frame_list}, "animations": [{"words": words}]}],
             "pictures": [{"file": file, "credit": f"A portrait (cut), A Person, CC BY 2.0, {page}"} for file, page in file_dict.items()]}
 

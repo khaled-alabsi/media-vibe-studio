@@ -9,6 +9,7 @@ from pathlib import Path
 import config
 from models.video_design_errors import VideoDesignError
 from services import video_design_service
+from utils import retired_names_utils
 
 
 def add_pick_design_arguments(parser: argparse.ArgumentParser) -> None:
@@ -41,8 +42,9 @@ def cmd_pick_design(args: argparse.Namespace) -> int:
     if args.project_file is not None and not args.project_file.is_file():
         print(f"MISSING: {args.project_file}")
         return 2
-    project = json.loads(args.project_file.read_text(encoding="utf-8-sig")) if args.project_file is not None else {}
-    kept_name = str(project.get(video_design_service.TASTE_KEY) or "")
+    saved_project = json.loads(args.project_file.read_text(encoding="utf-8-sig")) if args.project_file is not None else {}
+    project = retired_names_utils.upgrade_retired_names(saved_project)
+    kept_name = str(project.get(video_design_service.TYPE_KEY) or "")
     try:
         design_name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style=args.style_name)
         if not args.asked_name:
@@ -58,10 +60,10 @@ def cmd_pick_design(args: argparse.Namespace) -> int:
         return 2
     print(f"the design of this video is {args.asked_name}: {args.reason}")
     if args.project_file is not None:
-        project[video_design_service.TASTE_KEY] = args.asked_name
+        project[video_design_service.TYPE_KEY] = args.asked_name
         project[video_design_service.REASON_KEY] = args.reason
         args.project_file.write_text(json.dumps(project, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"read it to its last line: {config.AGENT_CONTEXT_DIR / 'tastes' / args.style_name / f'{args.asked_name}.md'}")
+    print(f"read it to its last line: {config.AGENT_CONTEXT_DIR / 'types' / args.style_name / f'{args.asked_name}.md'}")
     template_file = video_design_service.find_template_project(context_dir=config.AGENT_CONTEXT_DIR,
                                                                style=args.style_name,
                                                                design_name=args.asked_name)

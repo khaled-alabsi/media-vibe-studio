@@ -313,7 +313,7 @@ def _read_reply(reply: dict[str, Any],
 
 def build_messages(request: AttemptRequest) -> list[BaseMessage]:
     """The messages of one attempt, rendered from the request, with the text the run's workflow gives its step (the
-    concept's, the style's and the taste's parts) at the end of the system message."""
+    playbook's, the style's and the type's parts) at the end of the system message."""
 
     message_list = _get_kind_row(MESSAGE_BUILDERS, request.job_kind, "message builder")(request)
     workflow = workflow_compile_service.read_run_workflow(output_root=request.paths.output_root)

@@ -1,6 +1,6 @@
 """The links between the videos of one film or series on a YouTube channel.
 
-Each upload of a style of the concept `film-and-series-character` (Star Trek, Stargate) saves its link in the series' own list,
+Each upload of a style of the playbook `film-and-series-character` (Star Trek, Stargate) saves its link in the series' own list,
 `internal/works/series-links/<style>.json`, one list for each channel in the order of the uploads. The next upload's description names every video
 before it, so a viewer who starts at video ten finds the nine before it. `youtube_upload.py` calls this by itself.
 """
@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LINK_FOLDER = ROOT / "internal" / "works" / "series-links"
 STYLE_FOLDER = ROOT / "agent-context" / "styles"
-SERIES_CONCEPT = "film-and-series-character"
+SERIES_PLAYBOOK = "film-and-series-character"
 HEADING = "EARLIER VIDEOS OF THIS SERIES, FROM THE FIRST ONE"
 PLAYLIST_NOTE = "All of them are in the playlist \"{name}\" on this channel."
 HEADING_DICT = {"ar": "الفيديوهات السابقة من هذه السلسلة، من الأول"}          # a channel's language, when it is not English
@@ -23,11 +23,11 @@ CREDITS_LINE = re.compile(r"^CREDITS\b", re.MULTILINE)
 
 def is_series_style(style: str,
                     style_folder: Path = STYLE_FOLDER) -> bool:
-    """Say whether this style belongs to the concept of films and series, read from the style's own file."""
+    """Say whether this style belongs to the playbook of films and series, read from the style's own file."""
 
     style_file = style_folder / f"{style}.md"
 
-    return bool(style) and style_file.is_file() and f"Concept: `{SERIES_CONCEPT}`" in style_file.read_text(encoding="utf-8")
+    return bool(style) and style_file.is_file() and f"Playbook: `{SERIES_PLAYBOOK}`" in style_file.read_text(encoding="utf-8")
 
 
 def find_series_playlist(channel: str,

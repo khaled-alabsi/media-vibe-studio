@@ -114,9 +114,9 @@ BEST_OF_TRIES_NEVER_KEPT_QUESTIONS = ("body",)                 # picture-protoco
 REFUSED_LAW_LEVELS = ("MODERATE", "HIGH")                      # picture-protocol.md part 7: a picture the copyright review rates so never goes in
 DRAWING_CHECK_PASSES = ("prompt", "real", "story", "people")   # picture-protocol.md part 7: a critic's checks of the drawn picture: against its prompt, it looks real enough, it fits the story, its people are right
 DRAWING_SELF_CHECK_QUESTIONS = ("shows", "scene", "person", "look", "body")  # picture-protocol.md part 6: the questions the drawing's maker answers about its own picture before a critic sees it
-BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
-PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a concept's design setting: every line is spoken in the narrator's own plain reading
-NO_SOUND_EFFECTS_SETTING = "no_sound_effects"                  # a concept's design setting: no video of it has a sound effect
+BACKGROUND_MUSIC_SETTING = "background_music_required"         # a playbook's design setting: every video of it has background music, each its own track
+PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a playbook's design setting: every line is spoken in the narrator's own plain reading
+NO_SOUND_EFFECTS_SETTING = "no_sound_effects"                  # a playbook's design setting: no video of it has a sound effect
 PLAIN_MOOD = "neutral"                                         # the mood that asks the voice for none
 WELCOME_SETTING = "welcome_scene"                              # a style's design setting: true, the greeting is a scene of its own right after the introduction; false, the video has no such scene
 WELCOME_TOOL = "agenda"                                        # the tool that draws that welcome: the video's stops as a route
@@ -144,21 +144,21 @@ SEEN_SHIFT_SHARE = 0.12                                        # frame look like
 LINE_PAUSE_SECONDS = 0.9                                       # the pause after each spoken line, measured on four Shorts
 # a word, its mark and the next word with no space between: a full stop counts only before a capital letter, so a web address passes
 MISSING_SPACE_PATTERN = re.compile(pattern=r"[A-Za-zÀ-ɏ]{3,}(?:[.!?][„“\"‚‘]?[A-ZÀ-ÖØ-Þ]|[,;:][„“\"‚‘]?[A-Za-zÀ-ɏ])[A-Za-zÀ-ɏ]*")
-CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
+CLOSING_QUESTION_SETTING = "closing_question_scene"           # a playbook's design setting: its closing question has its own last scene after a pause
 NEXT_PART_WORD_DICT = {"en": "part", "ar": "الجزء"}             # by language: the word that says a video's story goes on in its next part
-CLOSING_TOOL_SETTING = "closing_question_tool"               # a concept's design setting: the tool that shows the photo of the closing question's scene
-START_INTRO_SETTING = "start_intro"                           # a concept's design setting: every video opens on a short animated intro
+CLOSING_TOOL_SETTING = "closing_question_tool"               # a playbook's design setting: the tool that shows the photo of the closing question's scene
+START_INTRO_SETTING = "start_intro"                           # a playbook's design setting: every video opens on a short animated intro
 START_INTRO_SOURCE = "resource:series-intro"                  # the intro's film among the project's files (scripts/series-intros)
-SCRIPT_VALIDATED_SETTING = "script_validated"                # a concept's design setting: the script says its thread, each scene's turn and each line's link
+SCRIPT_VALIDATED_SETTING = "script_validated"                # a playbook's design setting: the script says its thread, each scene's turn and each line's link
 NAMED_PEOPLE_SETTING = "named_people_shown"                   # a style's design setting: each person the words name is on screen while they are named
-WON_AWARDS_SETTING = "won_awards_shown"                       # a concept's design setting: an award the words say somebody won is shown in that scene
+WON_AWARDS_SETTING = "won_awards_shown"                       # a playbook's design setting: an award the words say somebody won is shown in that scene
 LONGEST_VIDEO_SETTING = "longest_video_seconds"             # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
 PERSON_INTRODUCED_SETTING = "person_introduced"               # a style's design setting: the script introduces its person to a viewer who never heard of them
-CHARACTER_TOLD_SETTING = "character_told"                   # a concept's design setting: the script introduces a character and is about them, not the story
+CHARACTER_TOLD_SETTING = "character_told"                   # a playbook's design setting: the script introduces a character and is about them, not the story
 LEAD_IN_SETTING = "lead_in_seconds"                          # a style's design setting: the silence before its video's first word, instead of `narration.lead_in_s`
-NO_TITLES_SETTING = "no_scene_titles"                        # a concept's design setting: no scene of it prints its title
-VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
+NO_TITLES_SETTING = "no_scene_titles"                        # a playbook's design setting: no scene of it prints its title
+VIDEO_STYLE_SETTING ="video_style_named"                     # a playbook's design setting: a project of it names its style, so that style's settings are checked
 FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design setting: every video of it opens on a film strip of the person's roles
 FILM_STRIP_TOOL = "sketch_strip"                              # the tool that draws that strip
 ROLE_RUN_TOOLS = (FILM_STRIP_TOOL, "role_run", "comic_roles", "jewel_roles", "popup_roles", "highway_roles", "poker_roles", "train_roles")  # the tools that run a person's drawn roles past before their face: the strip, and the own ones of the film-set, comic, jewel case, pop-up book, highway, poker table and night train looks
@@ -490,10 +490,10 @@ def _build_direction(project: dict,
 
 
 def find_sound_set(project: dict) -> str:
-    """Give me the id of the project's set of sound effects: the silent one when its concept, style or taste has no sound
+    """Give me the id of the project's set of sound effects: the silent one when its playbook, style or type has no sound
     effects (`no_sound_effects` in its workflow), else the set the project chose, or "" for the standard one."""
 
-    if project.get("concept"):
+    if project.get("playbook"):
         workflow, _, _ = _compile_project_workflow(project)
         if workflow is not None and workflow.design.get(NO_SOUND_EFFECTS_SETTING):
             return sound_effect_service.SILENT_SOUND_SET
@@ -557,15 +557,15 @@ def _write_plan_files(project: dict,
 def check_project(project: dict) -> None:
     """Refuse by name what no video can follow: a tool d2v lacks, an animation with no words, a Short's tool that does not
     fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted, a
-    workflow's scene with no context, a setting (the music) its concept sets otherwise, an opening its style asks for that
-    is missing, a title its concept never shows, a file with no credit, a scene's data its tool cannot take, the opening's
+    workflow's scene with no context, a setting (the music) its playbook sets otherwise, an opening its style asks for that
+    is missing, a title its playbook never shows, a file with no credit, a scene's data its tool cannot take, the opening's
     quotation shown or said again, a script that does not say how it holds together, an Oscar said over a wall of records."""
 
     _check_scenes(project)
     refusal_list = unchosen_picture_service.list_unchosen_picture_refusals(project) \
         + list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
         + list_right_to_left_refusals(project) \
-        + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
+        + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_playbook_design_refusals(project) \
         + list_camera_move_refusals(project) + list_camera_swing_refusals(project) \
         + list_start_intro_refusals(project) + list_drawn_opening_refusals(project) + list_drawing_look_refusals(project) \
         + list_drawn_cast_refusals(project) \
@@ -634,7 +634,7 @@ def _list_photo_sweep_refusals(project: dict) -> list[str]:
     sweep_count = sum(sweep_dict.values())
     if sweep_count <= MAX_PHOTO_SWEEPS:
         return []
-    workflow = _compile_project_workflow(project)[0] if project.get("concept") else None
+    workflow = _compile_project_workflow(project)[0] if project.get("playbook") else None
     if workflow is not None and workflow.design.get(PHOTO_SWEEPS_KEPT_SETTING):
         return []
 
@@ -900,7 +900,7 @@ def list_missing_credit_refusals(project: dict) -> list[str]:
     """Give me every file a scene of a workflow's project shows or plays with no credit in its `pictures` (constitution rule
     29), one sentence each: the video's description names its credits from there."""
 
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return []
     credited_set = {picture.get("file") for picture in project.get("pictures") or [] if str(picture.get("credit") or "").strip()}
     used_file_list = list(dict.fromkeys(_list_resource_files(project["scenes"])))
@@ -950,7 +950,7 @@ def list_banded_clip_refusals(project: dict,
     refusal_list = clip_band_service.list_refusals(used_file_list=_list_resource_files(footage_scene_list),
                                                    media_dir=media_dir,
                                                    frame_aspect=width / height)
-    workflow, setting_source_dict, _ = _compile_project_workflow(project) if project.get("concept") else (None, {}, "")
+    workflow, setting_source_dict, _ = _compile_project_workflow(project) if project.get("playbook") else (None, {}, "")
     if workflow is None or not workflow.design.get(FILMS_FILL_SETTING):
         return refusal_list
     for scene in project["scenes"]:
@@ -971,10 +971,10 @@ def list_banded_clip_refusals(project: dict,
 
 
 def list_scene_context_refusals(project: dict) -> list[str]:
-    """Give me every scene of a project a workflow made (it names its `concept`) that has no context (constitution rule
+    """Give me every scene of a project a workflow made (it names its `playbook`) that has no context (constitution rule
     43), one sentence each."""
 
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return []
     refusal_list = []
     for scene in project["scenes"]:
@@ -987,19 +987,19 @@ def list_scene_context_refusals(project: dict) -> list[str]:
 
 
 def _find_setting_sources(context_dir: Path,
-                          concept: str,
+                          playbook: str,
                           video_style: str,
-                          taste: str,
+                          video_type: str,
                           design: dict) -> dict[str, str]:
     """Give me, for each design setting of a workflow that builds, the level it comes from in words a person reads ("the
-    concept who-is", "the style who-is-actor", "the taste vacation of the style who-is-place"): the lowest level that
+    playbook who-is", "the style who-is-actor", "the type vacation of the style who-is-place"): the lowest level that
     changed it."""
 
-    level_list = [(f"the concept {concept}", {"concept": concept})]
+    level_list = [(f"the playbook {playbook}", {"playbook": playbook})]
     if video_style:
-        level_list.append((f"the style {video_style}", {"concept": concept, "style": video_style}))
-    if taste:
-        level_list.append((f"the taste {taste} of the style {video_style}", {"concept": concept, "style": video_style, "taste": taste}))
+        level_list.append((f"the style {video_style}", {"playbook": playbook, "style": video_style}))
+    if video_type:
+        level_list.append((f"the type {video_type} of the style {video_style}", {"playbook": playbook, "style": video_style, "video_type": video_type}))
     source_dict = {}
     parent_design: dict = {}
     for level_words, names in level_list:
@@ -1013,49 +1013,49 @@ def _find_setting_sources(context_dir: Path,
 
 
 def _compile_project_workflow(project: dict) -> tuple[CompiledWorkflowSpec | None, dict[str, str], str]:
-    """Give me the workflow of the project's concept, style and taste, which every check of a design setting reads, the
+    """Give me the workflow of the project's playbook, style and type, which every check of a design setting reads, the
     level each of its design settings comes from in words a person reads, and ""; or None, {} and the one sentence that
     says why the project's names cannot be built into one."""
 
-    concept = str(project.get("concept") or "")
+    playbook = str(project.get("playbook") or "")
     video_style = str(project.get("videoStyle") or "")
-    taste = str(project.get("taste") or "")
+    video_type = str(project.get("videoType") or "")
     context_dir = config.AGENT_CONTEXT_DIR
-    if taste and not video_style:
-        return None, {}, f"the project names the taste {taste!r} but no style: set `videoStyle` to the style the taste belongs to"
-    if video_style and workflow_compile_service.find_style_concept(context_dir=context_dir, style=video_style) is None:
-        style_names = ", ".join(workflow_compile_service.list_concept_styles(context_dir=context_dir, concept=concept))
+    if video_type and not video_style:
+        return None, {}, f"the project names the type {video_type!r} but no style: set `videoStyle` to the style the type belongs to"
+    if video_style and workflow_compile_service.find_style_playbook(context_dir=context_dir, style=video_style) is None:
+        style_names = ", ".join(workflow_compile_service.list_playbook_styles(context_dir=context_dir, playbook=playbook))
         return None, {}, (f"the project's `videoStyle` is {video_style!r}, and there is no style of that name: set it to one of "
-                          f"the concept {concept}'s styles ({style_names})")
-    if taste:
-        taste_name_list = [known["name"] for known in workflow_compile_service.list_style_tastes(context_dir=context_dir, style=video_style)]
-        if not taste_name_list:
-            return None, {}, f"the project's taste is {taste!r}, while the style {video_style} has no tastes: leave `taste` empty"
-        if taste not in taste_name_list:
-            return None, {}, (f"the project's taste is {taste!r}, while the style {video_style} has only the tastes "
-                              f"{', '.join(taste_name_list)}: set `taste` to one of them, or leave it empty for the style as it is")
+                          f"the playbook {playbook}'s styles ({style_names})")
+    if video_type:
+        type_name_list = [known["name"] for known in workflow_compile_service.list_style_types(context_dir=context_dir, style=video_style)]
+        if not type_name_list:
+            return None, {}, f"the project's type is {video_type!r}, while the style {video_style} has no types: leave `videoType` empty"
+        if video_type not in type_name_list:
+            return None, {}, (f"the project's type is {video_type!r}, while the style {video_style} has only the types "
+                              f"{', '.join(type_name_list)}: set `videoType` to one of them, or leave it empty for the style as it is")
     try:
         workflow = workflow_compile_service.compile_workflow(context_dir=context_dir,
-                                                             concept=concept,
+                                                             playbook=playbook,
                                                              style=video_style,
-                                                             taste=taste)
+                                                             video_type=video_type)
     except WorkflowRefused as error:
         return None, {}, f"the project's `videoStyle` is {video_style!r}: {error}"
     setting_source_dict = _find_setting_sources(context_dir=context_dir,
-                                                concept=concept,
+                                                playbook=playbook,
                                                 video_style=video_style,
-                                                taste=taste,
+                                                video_type=video_type,
                                                 design=workflow.design)
 
     return workflow, setting_source_dict, ""
 
 
-def list_concept_design_refusals(project: dict) -> list[str]:
-    """Give me every setting of the project (its voice, its missing music) that goes against what its concept's, style's
-    and taste's workflow sets for every video of it, one sentence each; a project with no concept sets its own."""
+def list_playbook_design_refusals(project: dict) -> list[str]:
+    """Give me every setting of the project (its voice, its missing music) that goes against what its playbook's, style's
+    and type's workflow sets for every video of it, one sentence each; a project with no playbook sets its own."""
 
-    concept = str(project.get("concept") or "")
-    if not concept:
+    playbook = str(project.get("playbook") or "")
+    if not playbook:
         return []
     workflow, setting_source_dict, _ = _compile_project_workflow(project)
     if workflow is None:                          # the style check says why, once
@@ -1420,19 +1420,19 @@ def _opens_on_drawn_roles(project: dict) -> bool:
     """Say whether the video opens on the silent run of the person's drawn roles, in a style that has one."""
 
     scene_list = project.get("scenes") or []
-    if not scene_list or not project.get("concept") or scene_list[0].get("template") not in ROLE_RUN_TOOLS:
+    if not scene_list or not project.get("playbook") or scene_list[0].get("template") not in ROLE_RUN_TOOLS:
         return False
     if any(str(animation.get("words") or "").strip() for animation in scene_list[0].get("animations") or []):
         return False
     workflow, _, _ = _compile_project_workflow(project)
 
-    return workflow is not None and FILM_STRIP_SETTING in workflow.design    # a taste that draws the run another way sets it to false
+    return workflow is not None and FILM_STRIP_SETTING in workflow.design    # a type that draws the run another way sets it to false
 
 
 def list_drawing_look_names(project: dict) -> list[str]:
-    """Give me the looks a video of the project's style and taste draws one from; empty when they name none."""
+    """Give me the looks a video of the project's style and type draws one from; empty when they name none."""
 
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return []
     workflow, _, _ = _compile_project_workflow(project)
     if workflow is None:                                      # a workflow that cannot be built: the style check says why
@@ -1442,7 +1442,7 @@ def list_drawing_look_names(project: dict) -> list[str]:
 
 
 def list_drawing_look_refusals(project: dict) -> list[str]:
-    """Give me why the video's drawn roles have no look, when its style or taste has several to choose from, in one sentence."""
+    """Give me why the video's drawn roles have no look, when its style or type has several to choose from, in one sentence."""
 
     look_name_list = list_drawing_look_names(project)
     has_drawn_roles = any(scene.get("template") in ROLE_RUN_TOOLS for scene in project.get("scenes") or [])
@@ -1453,10 +1453,10 @@ def list_drawing_look_refusals(project: dict) -> list[str]:
 
 
 def list_drawn_cast_refusals(project: dict) -> list[str]:
-    """Give me why the people in the video's drawings may not look like themselves, or the same in each picture, when its concept
+    """Give me why the people in the video's drawings may not look like themselves, or the same in each picture, when its playbook
     asks every drawing to name them (`drawn_cast_named` in its workflow's design settings), one sentence each."""
 
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return []
     workflow, _, _ = _compile_project_workflow(project)
     if workflow is None or not workflow.design.get(drawn_cast_service.CAST_SETTING):
@@ -1467,9 +1467,9 @@ def list_drawn_cast_refusals(project: dict) -> list[str]:
 
 
 def _asks_start_intro(project: dict) -> bool:
-    """Say whether the project's concept, style or taste asks every video to open on a start intro."""
+    """Say whether the project's playbook, style or type asks every video to open on a start intro."""
 
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return False
     workflow, _, _ = _compile_project_workflow(project)
 
@@ -1487,7 +1487,7 @@ def _is_start_intro(scene: dict) -> bool:
 
 
 def list_start_intro_refusals(project: dict) -> list[str]:
-    """Give me why the video does not open on its start intro, when its concept, style or taste asks for one (`start_intro`
+    """Give me why the video does not open on its start intro, when its playbook, style or type asks for one (`start_intro`
     in its workflow's design settings), in one sentence."""
 
     scene_list = project.get("scenes") or []
@@ -1518,12 +1518,12 @@ def list_drawn_opening_refusals(project: dict) -> list[str]:
 
 
 def list_closing_question_refusals(project: dict) -> list[str]:
-    """Give me why the video's closing question has no scene of its own after a pause, when its concept, style or taste
+    """Give me why the video's closing question has no scene of its own after a pause, when its playbook, style or type
     asks for one (`closing_question_scene` in its workflow's design settings), one sentence each. A video with a next part
     (`nextPart`) ends on its question and then on the words that the story goes on, which stand on the picture too."""
 
-    concept = str(project.get("concept") or "")
-    if not concept:
+    playbook = str(project.get("playbook") or "")
+    if not playbook:
         return []
     workflow, setting_source_dict, _ = _compile_project_workflow(project)
     if workflow is None or not workflow.design.get(CLOSING_QUESTION_SETTING):   # a workflow that cannot be built: the style check says why
@@ -1561,10 +1561,10 @@ def list_closing_question_refusals(project: dict) -> list[str]:
 
 def list_closing_tool_refusals(project: dict,
                                project_dir: Path) -> list[str]:
-    """Give me why the closing question's photo is not shown with the tool its concept, style or taste asks for (`closing_question_tool` in
+    """Give me why the closing question's photo is not shown with the tool its playbook, style or type asks for (`closing_question_tool` in
     its workflow's design settings), in one sentence; nothing for a new version of a finished video, which keeps its ending."""
 
-    if not project.get("concept") or step_file_service.is_version_of_finished_video(project_dir):
+    if not project.get("playbook") or step_file_service.is_version_of_finished_video(project_dir):
         return []
     workflow, setting_source_dict, _ = _compile_project_workflow(project)
     if workflow is None or not workflow.design.get(CLOSING_QUESTION_SETTING):   # a workflow that cannot be built: the style check says why
@@ -1579,10 +1579,10 @@ def list_closing_tool_refusals(project: dict,
 
 
 def list_script_validation_refusals(project: dict) -> list[str]:
-    """Give me every place where the video's script does not say how it holds together, when its concept, style or taste
+    """Give me every place where the video's script does not say how it holds together, when its playbook, style or type
     asks for a validated script (`script_validated` in its workflow's design settings), one sentence each."""
 
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return []
     workflow, _, _ = _compile_project_workflow(project)
     if workflow is None or not workflow.design.get(SCRIPT_VALIDATED_SETTING):   # a workflow that cannot be built: the style check says why
@@ -1592,10 +1592,10 @@ def list_script_validation_refusals(project: dict) -> list[str]:
 
 
 def list_unseen_people_refusals(project: dict) -> list[str]:
-    """Give me every sentence that names a person while no picture of them is on screen, when the video's concept, style or taste
+    """Give me every sentence that names a person while no picture of them is on screen, when the video's playbook, style or type
     asks for it (`named_people_shown` in its workflow's design settings), one sentence each."""
 
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return []
     workflow, _, _ = _compile_project_workflow(project)
     if workflow is None or not workflow.design.get(NAMED_PEOPLE_SETTING):   # a workflow that cannot be built: the style check says why
@@ -1607,9 +1607,9 @@ def list_unseen_people_refusals(project: dict) -> list[str]:
 def list_unseen_award_refusals(project: dict,
                                project_dir: Path) -> list[str]:
     """Give me every sentence that says somebody won an award while no picture of its scene shows that award, when the video's
-    concept asks for it (`won_awards_shown` in its workflow's design settings); nothing for a new version of a finished video."""
+    playbook asks for it (`won_awards_shown` in its workflow's design settings); nothing for a new version of a finished video."""
 
-    if not project.get("concept") or step_file_service.is_version_of_finished_video(project_dir):
+    if not project.get("playbook") or step_file_service.is_version_of_finished_video(project_dir):
         return []
     workflow, _, _ = _compile_project_workflow(project)
     if workflow is None or not workflow.design.get(WON_AWARDS_SETTING):   # a workflow that cannot be built: the style check says why
@@ -1621,10 +1621,10 @@ def list_unseen_award_refusals(project: dict,
 def list_step_file_refusals(project: dict,
                             project_dir: Path,
                             is_voice_only: bool) -> list[str]:
-    """Give me every step of the video's workflow that was skipped before this build, when its concept, style or taste keeps a
+    """Give me every step of the video's workflow that was skipped before this build, when its playbook, style or type keeps a
     file of each step (`step_files_kept` in its workflow's design settings), one sentence each."""
 
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return []
     workflow, _, _ = _compile_project_workflow(project)
     if workflow is None:                                      # a workflow that cannot be built: the style check says why
@@ -1638,7 +1638,7 @@ def list_design_choice_refusals(project: dict,
     """Give me what a new video lacks about its design, when its style has several to choose from (`video_designs` in its
     workflow's design settings): the design, or the reason it fits the story. A new version of a finished video keeps its own."""
 
-    if not project.get("concept") or step_file_service.is_version_of_finished_video(project_dir):
+    if not project.get("playbook") or step_file_service.is_version_of_finished_video(project_dir):
         return []
     workflow, _, _ = _compile_project_workflow(project)
     design_name_list = list(workflow.design.get(video_design_service.DESIGNS_SETTING) or []) if workflow is not None else []
@@ -1652,10 +1652,10 @@ def list_shared_picture_refusals(project: dict,
                                  project_dir: Path,
                                  sample_folder: Path = FINISHED_VIDEO_DIR,
                                  is_voice_only: bool = False) -> list[str]:
-    """Give me every finished video that shows a photo of this project too, when its concept is known, one sentence each
+    """Give me every finished video that shows a photo of this project too, when its playbook is known, one sentence each
     (constitution rule 28); nothing for a new version of a finished video."""
 
-    if not project.get("concept") or step_file_service.is_version_of_finished_video(project_dir=project_dir, is_voice_only=is_voice_only):
+    if not project.get("playbook") or step_file_service.is_version_of_finished_video(project_dir=project_dir, is_voice_only=is_voice_only):
         return []
 
     return picture_share_service.list_refusals(project=project, sample_folder=sample_folder)
@@ -1671,20 +1671,20 @@ def list_worker_tool_refusals(project: dict) -> list[str]:
 
 
 def list_video_style_refusals(project: dict) -> list[str]:
-    """Give me why the video does not keep what its style and its taste ask of every video (`videoStyle` and `taste` in
-    the project, the film strip an actor's video opens on), one sentence each; a project with no concept has no style to
-    keep. A style or a taste the project cannot be built with is refused here, once for every check."""
+    """Give me why the video does not keep what its style and its type ask of every video (`videoStyle` and `videoType` in
+    the project, the film strip an actor's video opens on), one sentence each; a project with no playbook has no style to
+    keep. A style or a type the project cannot be built with is refused here, once for every check."""
 
-    concept = str(project.get("concept") or "")
+    playbook = str(project.get("playbook") or "")
     video_style = str(project.get("videoStyle") or "")
-    if not concept:
+    if not playbook:
         return []
     workflow, _, refusal = _compile_project_workflow(project)
     if workflow is None:
         return [refusal]
     if not video_style and workflow.design.get(VIDEO_STYLE_SETTING):
-        style_names = ", ".join(workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR, concept=concept))
-        return [f"the project does not name its style: set `videoStyle` to one of the concept {concept}'s styles "
+        style_names = ", ".join(workflow_compile_service.list_playbook_styles(context_dir=config.AGENT_CONTEXT_DIR, playbook=playbook))
+        return [f"the project does not name its style: set `videoStyle` to one of the playbook {playbook}'s styles "
                 f"({style_names}), so the build checks what every video of that style keeps"]
     first_scene = project["scenes"][0]
     if workflow.design.get(FILM_STRIP_SETTING) and first_scene.get("template") != FILM_STRIP_TOOL:
@@ -1703,7 +1703,7 @@ def list_quote_face_refusals(project: dict,
     """Give me every quote card that does not show the large photo of the person who says it, when the project's style
     sets `quote_shows_speaker_face`, one sentence each; `media_dir` holds the project's pictures."""
 
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return []
     workflow, _, _ = _compile_project_workflow(project)
     if workflow is None:
@@ -1781,10 +1781,10 @@ def list_papered_face_refusals(project: dict,
 
 def _read_length_setting(project: dict,
                          setting: str) -> float:
-    """Give me a length in seconds the project's concept's, style's and taste's workflow sets under `setting`; 0 when
-    none is set, also for a project with no concept or a workflow that cannot be built (the style check says why)."""
+    """Give me a length in seconds the project's playbook's, style's and type's workflow sets under `setting`; 0 when
+    none is set, also for a project with no playbook or a workflow that cannot be built (the style check says why)."""
 
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return 0.0
     workflow, _, _ = _compile_project_workflow(project)
     if workflow is None:
@@ -1807,9 +1807,9 @@ def find_shortest_seconds(project: dict) -> float:
 
 def _is_design_set(project: dict,
                    setting: str) -> bool:
-    """Say whether the project's concept, style or taste switches this design setting on."""
+    """Say whether the project's playbook, style or type switches this design setting on."""
 
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return False
     workflow, _, _ = _compile_project_workflow(project)
 
@@ -1817,24 +1817,24 @@ def _is_design_set(project: dict,
 
 
 def is_character_told(project: dict) -> bool:
-    """Say whether the project's concept, style or taste asks for a video about a character of a film or a series, whose script
+    """Say whether the project's playbook, style or type asks for a video about a character of a film or a series, whose script
     introduces the character and tells no more than a part of the story."""
 
     return _is_design_set(project=project, setting=CHARACTER_TOLD_SETTING)
 
 
 def is_person_introduced(project: dict) -> bool:
-    """Say whether the project's concept, style or taste asks the script to introduce its person to a viewer who has never heard of them."""
+    """Say whether the project's playbook, style or type asks the script to introduce its person to a viewer who has never heard of them."""
 
     return _is_design_set(project=project, setting=PERSON_INTRODUCED_SETTING)
 
 
 def find_lead_in_seconds(project: dict) -> float:
-    """Give me the silence before the project's first word: its concept's, style's or taste's `lead_in_seconds`, else
+    """Give me the silence before the project's first word: its playbook's, style's or type's `lead_in_seconds`, else
     the program's `narration.lead_in_s`."""
 
     default_seconds = config.settings.narration.lead_in_s
-    if not project.get("concept"):
+    if not project.get("playbook"):
         return default_seconds
     workflow, _, _ = _compile_project_workflow(project)
     if workflow is None or LEAD_IN_SETTING not in workflow.design:
@@ -1948,11 +1948,11 @@ def find_scene_header(scene: dict) -> str:
 
 
 def list_scene_title_refusals(project: dict) -> list[str]:
-    """Give me every scene that prints its title while its concept, style or taste shows none (`no_scene_titles` in its
+    """Give me every scene that prints its title while its playbook, style or type shows none (`no_scene_titles` in its
     workflow's design settings), one sentence each."""
 
-    concept = str(project.get("concept") or "")
-    if not concept:
+    playbook = str(project.get("playbook") or "")
+    if not playbook:
         return []
     workflow, setting_source_dict, _ = _compile_project_workflow(project)
     if workflow is None or not workflow.design.get(NO_TITLES_SETTING):   # a workflow that cannot be built: the style check says why

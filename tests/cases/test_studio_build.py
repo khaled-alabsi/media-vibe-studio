@@ -34,7 +34,7 @@ import project_store  # noqa: E402  the studio's own project file writer
 PIE_DATA = {"donut": True, "centre": {"value": "48,000", "caption": "visits a month"},
             "slices": [{"id": "search", "label": "Search", "value": 52}, {"id": "social", "label": "Social", "value": 21},
                        {"id": "direct", "label": "Direct", "value": 27}]}
-PLACE_STYLE = "who-is-place"                                 # the style whose every taste brings its own template
+PLACE_STYLE = "who-is-place"                                 # the style whose every type brings its own template
 PLACE_PART_BY_SCENE = {"hook": 1, "where-dive": 2, "where-map": 2, "what-you-see": 3, "story-walk": 4, "story-press": 4,
                        "turning-point": 5, "fact-number": 6, "fact-made": 6, "fact-size": 6, "fact-picture": 6,
                        "going-there-map": 7, "going-there-numbers": 7, "today": 8, "closing": 8}   # each scene's part of the style, by the name in its id
@@ -72,7 +72,7 @@ def _write_folder(project: dict) -> tuple[Path, list[str]]:
 
 def test_the_project_is_written_as_the_files_every_run_reads():
     project, _ = _make_project("short", {"shape": "circle", "corner": "top-right", "size": "small"})
-    project["scenes"][1]["animations"][0]["mood"] = "happy"   # a project with no concept may give a line a mood
+    project["scenes"][1]["animations"][0]["mood"] = "happy"   # a project with no playbook may give a line a mood
     root, slug_list = _write_folder(project)
     harness.check("the scenes' ids are s01-, s02- and the title's words",
                   slug_list == ["s01-traffic-report", "s02-traffic-sources"], str(slug_list))
@@ -125,14 +125,14 @@ def test_the_build_is_told_the_longest_its_style_allows_defect():
     for animation in [animation for scene in scene_list for animation in scene["animations"] if animation["words"]]:
         animation["link"] = {"kind": "goes_on", "picksUp": words_before}
         words_before = animation["words"]
-    styled_project = {**project, "concept": "who-is", "videoStyle": "who-is-place_long_15", "scenes": scene_list,
+    styled_project = {**project, "playbook": "who-is", "videoStyle": "who-is-place_long_15", "scenes": scene_list,
                       "thread": "The lake was lost for cotton.", "music": "aral-sea-dark-central-asia"}
     styled_root, _ = _write_folder(styled_project)
     plain_root, _ = _write_folder(project)
 
     harness.check("the long place style allows 900 s", run_input_service.read_run_input(styled_root)["longestSeconds"] == 900,
                   str(run_input_service.read_run_input(styled_root).get("longestSeconds")))
-    harness.check("a project with no concept names no limit", run_input_service.read_run_input(plain_root)["longestSeconds"] == 0)
+    harness.check("a project with no playbook names no limit", run_input_service.read_run_input(plain_root)["longestSeconds"] == 0)
 
 
 def test_a_long_project_is_wide_and_each_scenes_avatar_is_kept():
@@ -150,7 +150,7 @@ def test_a_long_project_is_wide_and_each_scenes_avatar_is_kept():
 
 
 def test_the_build_refuses_a_drawn_picture_no_critic_checked_defect():
-    # Defect: `mvs build` wrote the run folder of a project whose drawn pictures had no critic's words and whose taste its
+    # Defect: `mvs build` wrote the run folder of a project whose drawn pictures had no critic's words and whose type its
     # style does not have, since it checked only the scenes' shape; only `mvs run` read the project's whole check.
     # Fix: writing the run folder runs the project's whole check first.
     project, _ = _make_project("short", {"shape": "none", "corner": "top-right", "size": "small"})
@@ -349,12 +349,12 @@ def test_a_video_that_sweeps_from_photo_to_photo_again_and_again_is_refused_defe
                                     for number in range(stop_count)]
         project = {"scenes": [_make_scene(title="opening", template="spotlight_photo"), tour_scene]}
 
-        return {**project, "concept": "who-is", "videoStyle": video_style} if video_style else project
+        return {**project, "playbook": "who-is", "videoStyle": video_style} if video_style else project
 
     refusal_list = studio_project_service.list_tool_use_refusals(make_tour_project(stop_count=5, video_style="quotation"))
     harness.check("four sweeps in a quotation video are refused, with their count and their scene",
                   len(refusal_list) == 1 and "comes 4 times" in refusal_list[0] and "s02-life" in refusal_list[0], str(refusal_list))
-    harness.check("a video of no concept is held to the same rule",
+    harness.check("a video of no playbook is held to the same rule",
                   len(studio_project_service.list_tool_use_refusals(make_tour_project(stop_count=3, video_style=""))) == 1)
     harness.check("one sweep in a video passes",
                   studio_project_service.list_tool_use_refusals(make_tour_project(stop_count=2, video_style="quotation")) == [])
@@ -730,46 +730,46 @@ def test_a_short_longer_than_90_seconds_is_built_with_a_warning():
 
 def test_a_who_is_video_with_no_music_is_refused_defect():
     # Defect: a who-is video went out with no background music; the owner: "No background's music", "Its a muss in
-    # this concept". Fix: the concept's workflow sets its music, and the build refuses a project of that concept without it.
+    # this playbook". Fix: the playbook's workflow sets its music, and the build refuses a project of that playbook without it.
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
     scene_list = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
-    silent_project = {**project, "concept": "who-is", "music": "", "scenes": scene_list}
-    refusal_list = studio_project_service.list_concept_design_refusals(silent_project)
-    harness.check("the missing music is refused, naming the concept and the music",
+    silent_project = {**project, "playbook": "who-is", "music": "", "scenes": scene_list}
+    refusal_list = studio_project_service.list_playbook_design_refusals(silent_project)
+    harness.check("the missing music is refused, naming the playbook and the music",
                   len(refusal_list) == 1 and "music" in refusal_list[0] and "who-is" in refusal_list[0],
                   str(refusal_list))
-    harness.check("a project the owner made in the studio, with no concept, may have no music",
-                  studio_project_service.list_concept_design_refusals({**project, "music": ""}) == [], "")
+    harness.check("a project the owner made in the studio, with no playbook, may have no music",
+                  studio_project_service.list_playbook_design_refusals({**project, "music": ""}) == [], "")
     try:
         studio_project_service.check_project(silent_project)
         refused_text = ""
     except BadTarget as error:
         refused_text = str(error)
-    harness.check("the build's project check refuses the video without music, naming the concept that asks for it",
-                  "no background music, while the concept who-is asks" in refused_text, refused_text)
+    harness.check("the build's project check refuses the video without music, naming the playbook that asks for it",
+                  "no background music, while the playbook who-is asks" in refused_text, refused_text)
 
 
 def test_a_who_is_video_whose_narrator_acts_moods_is_refused_defect():
     # Defect: a long who-is video was spoken with a mood on every line (serious, sad, calm, surprised), so its scenes swung
-    # between moods and sounded "collected from different movies", while the concept asks for no moods at all.
-    # Fix: the concept's workflow sets `narrator_without_moods`, and the build refuses a line of it with another mood.
+    # between moods and sounded "collected from different movies", while the playbook asks for no moods at all.
+    # Fix: the playbook's workflow sets `narrator_without_moods`, and the build refuses a line of it with another mood.
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
     first_scene = project["scenes"][0]
     sad_animation = {**first_scene["animations"][0], "words": "They were sent away.", "mood": "sad"}
     moody_scene = {**first_scene, "context": "The viewer knows the story so far.", "animations": [sad_animation]}
-    moody_project = {**project, "concept": "who-is", "music": "space-adventure-orchestra-loop", "scenes": [moody_scene]}
-    refusal_list = studio_project_service.list_concept_design_refusals(moody_project)
+    moody_project = {**project, "playbook": "who-is", "music": "space-adventure-orchestra-loop", "scenes": [moody_scene]}
+    refusal_list = studio_project_service.list_playbook_design_refusals(moody_project)
     harness.check("a line spoken sad is refused, naming the mood and the scene",
                   len(refusal_list) == 1 and "'sad'" in refusal_list[0] and first_scene["id"] in refusal_list[0],
                   str(refusal_list))
     plain_scene = {**moody_scene, "animations": [{**sad_animation, "mood": "neutral"}]}
     harness.check("a line in the narrator's plain reading passes",
-                  studio_project_service.list_concept_design_refusals({**moody_project, "scenes": [plain_scene]}) == [],
+                  studio_project_service.list_playbook_design_refusals({**moody_project, "scenes": [plain_scene]}) == [],
                   "")
-    harness.check("a project with no concept may give its lines moods",
-                  studio_project_service.list_concept_design_refusals({**moody_project, "concept": ""}) == [], "")
+    harness.check("a project with no playbook may give its lines moods",
+                  studio_project_service.list_playbook_design_refusals({**moody_project, "playbook": ""}) == [], "")
 
 
 def test_a_long_place_video_with_a_welcome_scene_after_its_introduction_is_refused_defect():
@@ -780,13 +780,13 @@ def test_a_long_place_video_with_a_welcome_scene_after_its_introduction_is_refus
     project, _ = _make_project(kind="long",
                                avatar={"shape": "none"})
     scene_list = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
-    long_project = {**project, "concept": "who-is", "videoStyle": "who-is-place_long_15", "music": "x", "scenes": scene_list}
+    long_project = {**project, "playbook": "who-is", "videoStyle": "who-is-place_long_15", "music": "x", "scenes": scene_list}
     harness.check("a video that goes from its introduction straight into the story passes it",
-                  not any("welcome" in refusal for refusal in studio_project_service.list_concept_design_refusals(long_project)),
-                  str(studio_project_service.list_concept_design_refusals(long_project)))
+                  not any("welcome" in refusal for refusal in studio_project_service.list_playbook_design_refusals(long_project)),
+                  str(studio_project_service.list_playbook_design_refusals(long_project)))
     welcome_scene = {**scene_list[1], "template": "agenda"}
     welcomed_project = {**long_project, "scenes": [scene_list[0], welcome_scene]}
-    refusal_list = studio_project_service.list_concept_design_refusals(welcomed_project)
+    refusal_list = studio_project_service.list_playbook_design_refusals(welcomed_project)
     harness.check("a video whose second scene is an agenda welcome is refused, naming the style and what to do instead",
                   any("welcome scene" in refusal and "who-is-place_long_15" in refusal and "last part of the introduction" in refusal
                       for refusal in refusal_list),
@@ -800,7 +800,7 @@ def _make_place_project(video_style: str) -> dict:
                                avatar={"shape": "none"})
     scene_list = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
 
-    return {**project, "concept": "who-is", "videoStyle": video_style, "music": "x", "scenes": scene_list}
+    return {**project, "playbook": "who-is", "videoStyle": video_style, "music": "x", "scenes": scene_list}
 
 
 def test_a_quotation_or_actor_video_with_a_clapperboard_is_refused_defect():
@@ -810,7 +810,7 @@ def test_a_quotation_or_actor_video_with_a_clapperboard_is_refused_defect():
     for video_style in ("quotation", "who-is-actor"):
         project = _make_place_project(video_style)
         clapperboard_scene = {**project["scenes"][1], "template": "set_take"}
-        refusal_list = studio_project_service.list_concept_design_refusals(
+        refusal_list = studio_project_service.list_playbook_design_refusals(
             {**project, "scenes": [project["scenes"][0], clapperboard_scene]})
         harness.check(f"a {video_style} video with a clapperboard scene is refused, naming the scene and the tool",
                       any("`set_take`" in refusal and clapperboard_scene["id"] in refusal for refusal in refusal_list),
@@ -823,17 +823,17 @@ def test_a_place_video_with_a_brush_scene_is_refused_defect():
     # Fix: the long place style's workflow names `brush_photo` in `tools_left_out`, and the build refuses a scene made with it.
     place_project = _make_place_project("who-is-place_long_15")
     harness.check("a long place video with no brush scene passes it",
-                  not any("brush_photo" in refusal for refusal in studio_project_service.list_concept_design_refusals(place_project)),
-                  str(studio_project_service.list_concept_design_refusals(place_project)))
+                  not any("brush_photo" in refusal for refusal in studio_project_service.list_playbook_design_refusals(place_project)),
+                  str(studio_project_service.list_playbook_design_refusals(place_project)))
     brush_scene = {**place_project["scenes"][1], "template": "brush_photo"}
     brush_project = {**place_project, "scenes": [place_project["scenes"][0], brush_scene]}
-    refusal_list = studio_project_service.list_concept_design_refusals(brush_project)
+    refusal_list = studio_project_service.list_playbook_design_refusals(brush_project)
     harness.check("a long place video with a brush scene is refused, naming the scene, the style and what to do",
                   any("`brush_photo`" in refusal and brush_scene["id"] in refusal and "who-is-place_long_15" in refusal
                       and "another tool" in refusal for refusal in refusal_list),
                   str(refusal_list))
     harness.check("a style that leaves no tool out may use the brush",
-                  not any("brush_photo" in refusal for refusal in studio_project_service.list_concept_design_refusals(
+                  not any("brush_photo" in refusal for refusal in studio_project_service.list_playbook_design_refusals(
                       {**brush_project, "videoStyle": "who-is-place"})), "")
 
 
@@ -843,19 +843,19 @@ def test_a_long_place_video_that_says_goodbye_is_refused_defect():
     # Fix: the long place style's workflow sets `goodbye_line` to false, and the build refuses a line that says goodbye.
     place_project = _make_place_project("who-is-place_long_15")
     harness.check("a video that ends on its story passes it",
-                  not any("goodbye" in refusal for refusal in studio_project_service.list_concept_design_refusals(place_project)),
-                  str(studio_project_service.list_concept_design_refusals(place_project)))
+                  not any("goodbye" in refusal for refusal in studio_project_service.list_playbook_design_refusals(place_project)),
+                  str(studio_project_service.list_playbook_design_refusals(place_project)))
     last_scene = place_project["scenes"][1]
     goodbye_animation = {"words": "Thank you for watching. Goodbye.", "mood": "neutral", "events": []}
     goodbye_scene = {**last_scene, "animations": last_scene["animations"] + [goodbye_animation]}
-    refusal_list = studio_project_service.list_concept_design_refusals({**place_project,
+    refusal_list = studio_project_service.list_playbook_design_refusals({**place_project,
                                                                         "scenes": [place_project["scenes"][0], goodbye_scene]})
     harness.check("a video whose last line thanks and says goodbye is refused, naming the scene and what to do",
                   any("goodbye" in refusal and last_scene["id"] in refusal and "who-is-place_long_15" in refusal
                       and "take the line out" in refusal for refusal in refusal_list),
                   str(refusal_list))
     harness.check("a style that sets nothing about the goodbye may say it",
-                  not any("goodbye" in refusal for refusal in studio_project_service.list_concept_design_refusals(
+                  not any("goodbye" in refusal for refusal in studio_project_service.list_playbook_design_refusals(
                       {**place_project, "videoStyle": "who-is-place", "scenes": [place_project["scenes"][0], goodbye_scene]})),
                   "")
 
@@ -1112,14 +1112,14 @@ def test_an_actor_video_that_opens_on_the_silent_run_of_drawn_roles_is_built_def
     role_run = {**strip, "template": "role_run", "data": {"frames": [{"id": "role", "src": "resource:role.png"}]}}
     face = {"id": "opening", "template": "spotlight_photo", "data": {"src": "resource:face.jpg"}, "animations": []}
     drawn_face = {**face, "data": {"src": "resource:role.png"}}
-    actor_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor", "pictures": pictures}
+    actor_project = {**project, "playbook": "who-is", "videoStyle": "who-is-actor", "pictures": pictures}
 
     def list_refusals(scenes: list[dict], **changed) -> list[str]:
         return studio_project_service.list_drawn_opening_refusals({**actor_project, "scenes": scenes, **changed})
 
     harness.check("the strip, then the actor's photo, passes", list_refusals([strip, face]) == [], "")
     harness.check("the film-set look's run of the roles, then his photo, passes",
-                  list_refusals([role_run, face], taste="film-set") == [], "")
+                  list_refusals([role_run, face], videoType="film-set") == [], "")
     harness.check("a drawing right after the strip is refused", len(list_refusals([strip, drawn_face])) == 1, "")
     talking_strip = {**strip, "animations": [{"words": "He was a ranger.", "events": []}]}
     harness.check("a strip the voice speaks over is refused", len(list_refusals([talking_strip, face])) == 1, "")
@@ -1150,14 +1150,14 @@ def test_a_long_actor_video_with_a_welcome_scene_after_its_introduction_is_refus
     introduction_scene = {**scene, "id": "s01-introduction", "template": "spotlight_photo"}
     welcome_scene = {**scene, "id": "s02-welcome", "template": "agenda"}
     life_scene = {**scene, "id": "s03-life", "template": "film_reel"}
-    long_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor_long_15", "music": "x"}
+    long_project = {**project, "playbook": "who-is", "videoStyle": "who-is-actor_long_15", "music": "x"}
     story_project = {**long_project, "scenes": [strip_scene, introduction_scene, life_scene]}
-    refusal_list = studio_project_service.list_concept_design_refusals(story_project)
+    refusal_list = studio_project_service.list_playbook_design_refusals(story_project)
     harness.check("a long actor video that goes from its introduction straight into the life passes it",
                   not any("welcome" in refusal for refusal in refusal_list),
                   str(refusal_list))
     welcomed_project = {**long_project, "scenes": [strip_scene, introduction_scene, welcome_scene]}
-    refusal_list = studio_project_service.list_concept_design_refusals(welcomed_project)
+    refusal_list = studio_project_service.list_playbook_design_refusals(welcomed_project)
     harness.check("a video whose third scene is an agenda welcome is refused, naming the style and what to do instead",
                   any("welcome scene" in refusal and "who-is-actor_long_15" in refusal and "last part of the introduction" in refusal
                       for refusal in refusal_list),
@@ -1183,13 +1183,13 @@ def test_an_imagined_fight_told_over_stills_with_little_fight_is_refused_defect(
     talk_scene = {**scene, "id": "s01-facts", "template": "duel_files", "animations": [{"words": words, "events": []}]}
     short_fight = {**scene, "id": "s02-fight", "template": "duel_fight", "animations": [{"words": "He jabs.", "events": []}]}
     long_fight = {**short_fight, "animations": [{"words": "He jabs.", "events": []}, {"words": "", "seconds": 4, "events": []}]}
-    fight_project = {**project, "concept": "what-if", "videoStyle": "what-if-fight", "music": "x"}
-    refusal_list = studio_project_service.list_concept_design_refusals({**fight_project, "scenes": [talk_scene, short_fight]})
+    fight_project = {**project, "playbook": "what-if", "videoStyle": "what-if-fight", "music": "x"}
+    refusal_list = studio_project_service.list_playbook_design_refusals({**fight_project, "scenes": [talk_scene, short_fight]})
     harness.check("a video whose fight is under half of its length is refused, naming the tool, the share and the style",
                   any("duel_fight" in refusal and "16%" in refusal and "50%" in refusal and "what-if-fight" in refusal
                       for refusal in refusal_list),
                   str(refusal_list))
-    refusal_list = studio_project_service.list_concept_design_refusals({**fight_project, "scenes": [talk_scene, long_fight]})
+    refusal_list = studio_project_service.list_playbook_design_refusals({**fight_project, "scenes": [talk_scene, long_fight]})
     harness.check("a video whose fight, its wordless exchange counted, is over half of its length passes",
                   not any("duel_fight" in refusal for refusal in refusal_list),
                   str(refusal_list))
@@ -1199,8 +1199,8 @@ def test_a_place_video_speaks_in_its_first_second_defect():
     # Defect: every video waited the program's 2 s of silence before its first word, a place Short too, whose style asks
     # for the voice in the first second; its first fact came after 3 s. Fix: a style sets its own `lead_in_seconds`, which
     # the build writes into the run's input and the narration and the fast preview wait.
-    place_project = {"concept": "who-is", "videoStyle": "who-is-place", "taste": "horror"}
-    actor_project = {"concept": "who-is", "videoStyle": "who-is-actor"}
+    place_project = {"playbook": "who-is", "videoStyle": "who-is-place", "videoType": "horror"}
+    actor_project = {"playbook": "who-is", "videoStyle": "who-is-actor"}
     place_seconds = studio_project_service.find_lead_in_seconds(project=place_project)
     harness.check("a place video waits under a second before its first word", place_seconds < 1.0, str(place_seconds))
     actor_seconds = studio_project_service.find_lead_in_seconds(project=actor_project)
@@ -1229,19 +1229,19 @@ def test_a_place_video_speaks_in_its_first_second_defect():
 
 def test_a_who_is_video_may_have_music_of_its_own_defect():
     # Defect: the build refused every who-is video whose music was not the one track made for an actor of space films,
-    # while the concept asks for new music that fits each person.
-    # Fix: the concept only asks that there is music; which track it is stays the video's own choice.
+    # while the playbook asks for new music that fits each person.
+    # Fix: the playbook only asks that there is music; which track it is stays the video's own choice.
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
     for track_id in ("space-adventure-orchestra-loop", "wonder-adventure-orchestra-loop"):
-        refusal_list = studio_project_service.list_concept_design_refusals({**project, "concept": "who-is", "music": track_id})
+        refusal_list = studio_project_service.list_playbook_design_refusals({**project, "playbook": "who-is", "music": track_id})
         harness.check(f"the music {track_id} passes", refusal_list == [], str(refusal_list))
 
 
 def test_a_closing_question_asked_right_after_the_death_is_refused_defect():
     # Defect: a who-is video said the person died and asked "What is your favourite Patrick Stewart film?" in the same breath;
     # the owner: "The last question should have some time before it ... just make a new scene and ask".
-    # Fix: the concept sets the question's own last scene, and the build refuses a question with no own scene or no pause.
+    # Fix: the playbook sets the question's own last scene, and the build refuses a question with no own scene or no pause.
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
     *story_scene_list, last_scene = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
@@ -1249,7 +1249,7 @@ def test_a_closing_question_asked_right_after_the_death_is_refused_defect():
     question_animation = {"words": "What is your favourite Patrick Stewart film?", "events": []}
     pause_animation = {"words": "", "seconds": 1.5, "events": []}
     shared_scene = {**last_scene, "animations": [death_animation, question_animation]}
-    shared_project = {**project, "concept": "who-is", "music": "space-adventure-orchestra-loop",
+    shared_project = {**project, "playbook": "who-is", "music": "space-adventure-orchestra-loop",
                       "scenes": [*story_scene_list, shared_scene]}
     refusal_list = studio_project_service.list_closing_question_refusals(shared_project)
     harness.check("a question in the scene of the death is refused", len(refusal_list) == 1 and "own" in refusal_list[0],
@@ -1264,8 +1264,8 @@ def test_a_closing_question_asked_right_after_the_death_is_refused_defect():
     own_project = {**shared_project, "scenes": [*story_scene_list, death_scene, own_scene]}
     harness.check("a question in its own last scene after a pause passes",
                   studio_project_service.list_closing_question_refusals(own_project) == [], "")
-    harness.check("a project the owner made in the studio, with no concept, is free",
-                  studio_project_service.list_closing_question_refusals({**shared_project, "concept": ""}) == [], "")
+    harness.check("a project the owner made in the studio, with no playbook, is free",
+                  studio_project_service.list_closing_question_refusals({**shared_project, "playbook": ""}) == [], "")
     try:
         studio_project_service.check_project(shared_project)
         refused_text = ""
@@ -1286,7 +1286,7 @@ def test_a_part_that_goes_on_ends_on_the_words_that_say_so_defect():
     goes_on_animation = {"words": "The story goes on in part two.", "events": [{"action": "continued", "targets": []}]}
     label_data = {"continued": "To be continued in part 2"}
     part_scene = {**last_scene, "data": label_data, "animations": [pause_animation, question_animation, goes_on_animation]}
-    part_project = {**project, "concept": "film-and-series-character", "videoStyle": "star-trek", "nextPart": 2,
+    part_project = {**project, "playbook": "film-and-series-character", "videoStyle": "star-trek", "nextPart": 2,
                     "scenes": [*story_scene_list, part_scene]}
     refusal_list = studio_project_service.list_closing_question_refusals(part_project)
     harness.check("a part that goes on ends on its question and then the words that say so", refusal_list == [], str(refusal_list))
@@ -1323,7 +1323,7 @@ def test_an_arabic_part_that_goes_on_ends_on_its_question_and_says_so_defect():
                       {"words": "هَلْ كُنْتَ سَتَتْبَعُهُ؟", "events": []},
                       {"words": "وَتَسْتَمِرُّ الْقِصَّةُ فِي الْجُزْءِ الثَّانِي.", "events": [{"action": "continued", "targets": []}]}]
     part_scene = {**last_scene, "data": {"continued": "يتبع في الجزء الثاني"}, "animations": animation_list}
-    part_project = {**project, "language": "ar", "concept": "film-and-series-character", "videoStyle": "star-trek", "nextPart": 2,
+    part_project = {**project, "language": "ar", "playbook": "film-and-series-character", "videoStyle": "star-trek", "nextPart": 2,
                     "scenes": [*story_scene_list, part_scene]}
     refusal_list = studio_project_service.list_closing_question_refusals(part_project)
     harness.check("an Arabic part that goes on passes", refusal_list == [], str(refusal_list))
@@ -1343,7 +1343,7 @@ def test_an_arabic_part_that_goes_on_ends_on_its_question_and_says_so_defect():
 
 def test_a_series_video_opens_on_its_start_intro_and_a_photo_follows_it_defect():
     # Defect: a video about a film character had no start intro, and a check that looks at the first picture would have taken
-    # an intro's drawing for it. The owner: "I want a start intro like two or three second max". Fix: the concept asks for the
+    # an intro's drawing for it. The owner: "I want a start intro like two or three second max". Fix: the playbook asks for the
     # intro as the first scene, and the first picture that must be a real one is the one after it.
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
@@ -1351,7 +1351,7 @@ def test_a_series_video_opens_on_its_start_intro_and_a_photo_follows_it_defect()
                    "data": {"src": "resource:series-intro.mp4", "layout": "full", "film_under_captions": True, "film_sound": True},
                    "animations": [{"words": "", "seconds": 2.8, "events": [{"action": "play", "targets": []}]}]}
     photo_scene = {"id": "opening", "template": "depth_photo", "data": {"src": "resource:drawn.png"}, "animations": []}
-    series_project = {**project, "concept": "film-and-series-character", "videoStyle": "star-trek",
+    series_project = {**project, "playbook": "film-and-series-character", "videoStyle": "star-trek",
                       "scenes": [intro_scene, photo_scene]}
     refusal_list = studio_project_service.list_start_intro_refusals(series_project)
     harness.check("a video that opens on its intro passes", refusal_list == [], str(refusal_list))
@@ -1370,23 +1370,23 @@ def test_a_series_video_opens_on_its_start_intro_and_a_photo_follows_it_defect()
 def test_a_closing_question_over_a_flat_photo_is_refused_defect():
     # Defect: an actor's video asked its closing question over a plain photo, though the owner had asked for the last photo's person to
     # come forward out of a blurred background, always; only the quotation style's text said so.
-    # Fix: the concept names the tool of the closing question for every style, and the build refuses another one there.
+    # Fix: the playbook names the tool of the closing question for every style, and the build refuses another one there.
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
     flat_scene = {**project["scenes"][-1], "id": "question", "template": "spotlight_photo"}
-    flat_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor", "taste": "film-set",
+    flat_project = {**project, "playbook": "who-is", "videoStyle": "who-is-actor", "videoType": "film-set",
                     "scenes": [project["scenes"][0], flat_scene]}
     project_dir = Path(tempfile.mkdtemp())
     refusal_list = studio_project_service.list_closing_tool_refusals(project=flat_project,
                                                                      project_dir=project_dir)
     harness.check("a flat closing photo is refused, with the tool to use and the level that asks for it",
-                  len(refusal_list) == 1 and "`depth_photo`" in refusal_list[0] and "the concept who-is" in refusal_list[0],
+                  len(refusal_list) == 1 and "`depth_photo`" in refusal_list[0] and "the playbook who-is" in refusal_list[0],
                   str(refusal_list))
     deep_project = {**flat_project, "scenes": [project["scenes"][0], {**flat_scene, "template": "depth_photo"}]}
     deep_refusal_list = studio_project_service.list_closing_tool_refusals(project=deep_project,
                                                                           project_dir=project_dir)
     harness.check("the person coming forward passes", deep_refusal_list == [], str(deep_refusal_list))
-    place_project = {**flat_project, "videoStyle": "who-is-place", "taste": "horror"}
+    place_project = {**flat_project, "videoStyle": "who-is-place", "videoType": "horror"}
     place_refusal_list = studio_project_service.list_closing_tool_refusals(project=place_project,
                                                                            project_dir=project_dir)
     harness.check("a place video, which has no closing question, is free", place_refusal_list == [], str(place_refusal_list))
@@ -1410,7 +1410,7 @@ def test_a_photo_with_no_credit_is_refused_defect():
                    "animations": [{"words": "He spoke.", "recording": "resource:talk.mp4@61.2-68.9", "events": []}]}
     credited_list = [{"file": "memoir-evening.jpg", "credit": "Raph_PH | CC BY 2.0 | https://example.org/photo"},
                      {"file": "talk.mp4", "credit": "Cambridge Union | CC BY 3.0 | https://example.org/talk"}]
-    credited_project = {**project, "concept": "who-is", "scenes": [photo_scene, *other_scene_list], "pictures": credited_list}
+    credited_project = {**project, "playbook": "who-is", "scenes": [photo_scene, *other_scene_list], "pictures": credited_list}
     harness.check("a project whose files all have a credit passes",
                   studio_project_service.list_missing_credit_refusals(credited_project) == [], "")
     bare_project = {**credited_project, "pictures": [{"file": "memoir-evening.jpg", "credit": " "}]}
@@ -1418,8 +1418,8 @@ def test_a_photo_with_no_credit_is_refused_defect():
     harness.check("the photo with an empty credit and the recording with none are both refused by name",
                   len(refusal_list) == 2 and "memoir-evening.jpg" in refusal_list[0] and "talk.mp4'" in refusal_list[1],
                   str(refusal_list))
-    harness.check("a project the owner made in the studio, with no concept, is free",
-                  studio_project_service.list_missing_credit_refusals({**bare_project, "concept": ""}) == [], "")
+    harness.check("a project the owner made in the studio, with no playbook, is free",
+                  studio_project_service.list_missing_credit_refusals({**bare_project, "playbook": ""}) == [], "")
     try:
         studio_project_service.check_project(bare_project)
         refused_text = ""
@@ -1437,13 +1437,13 @@ def test_a_workflow_scene_with_no_context_is_refused_defect():
     first_scene, *other_scene_list = project["scenes"]
     scene_list = [{**first_scene, "context": "The opening: the viewer knows nothing yet."},
                   *({**scene, "context": " "} for scene in other_scene_list)]
-    workflow_project = {**project, "concept": "who-is", "scenes": scene_list}
+    workflow_project = {**project, "playbook": "who-is", "scenes": scene_list}
     refusal_list = studio_project_service.list_scene_context_refusals(workflow_project)
     harness.check("each scene with an empty context is refused, the one with a context passes",
                   len(refusal_list) == len(other_scene_list) and not any(repr(first_scene["id"]) in line for line in refusal_list),
                   str(refusal_list))
     harness.check("the refusal names the rule", all("rule 43" in line for line in refusal_list), str(refusal_list))
-    harness.check("a project the owner made in the studio, with no concept, is not asked for a context",
+    harness.check("a project the owner made in the studio, with no playbook, is not asked for a context",
                   studio_project_service.list_scene_context_refusals(project) == [], "")
     try:
         studio_project_service.check_project(workflow_project)
@@ -1463,7 +1463,7 @@ def test_an_actor_video_with_no_film_strip_opening_is_refused_defect():
                                avatar={"shape": "none"})
     photo_scene = {**project["scenes"][0], "template": "spotlight_photo"}
     strip_scene = {**project["scenes"][0], "id": "tape", "template": "sketch_strip", "animations": [{"words": "", "seconds": 4, "events": []}]}
-    actor_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor", "scenes": [photo_scene]}
+    actor_project = {**project, "playbook": "who-is", "videoStyle": "who-is-actor", "scenes": [photo_scene]}
     refusal_list = studio_project_service.list_video_style_refusals(actor_project)
     harness.check("an actor video that opens on the photo is refused, naming the strip's tool",
                   len(refusal_list) == 1 and "sketch_strip" in refusal_list[0], str(refusal_list))
@@ -1482,7 +1482,7 @@ def test_an_actor_video_with_no_film_strip_opening_is_refused_defect():
                   len(unknown_list) == 1 and "who-is-nobody" in unknown_list[0], str(unknown_list))
     harness.check("a politician's video needs no strip",
                   studio_project_service.list_video_style_refusals({**actor_project, "videoStyle": "who-is-politician"}) == [], "")
-    harness.check("a project the owner made in the studio, with no concept, is free",
+    harness.check("a project the owner made in the studio, with no playbook, is free",
                   studio_project_service.list_video_style_refusals(project) == [], "")
     try:
         studio_project_service.check_project(actor_project)
@@ -1495,60 +1495,60 @@ def test_an_actor_video_with_no_film_strip_opening_is_refused_defect():
                   studio_project_service.list_video_style_refusals(_read_json(template_file)) == [], "")
 
 
-def _copy_context_with_taste(taste_text: str,
-                             taste_workflow: dict,
+def _copy_context_with_type(type_text: str,
+                             type_workflow: dict,
                              style_workflow: dict | None = None) -> Path:
-    """A copy of the program's steps, concepts, styles and tastes, with one more taste of the politician style
+    """A copy of the program's steps, playbooks, styles and types, with one more type of the politician style
     (`film-opening`), and the politician style's own workflow file when `style_workflow` is given."""
 
     context_dir = Path(tempfile.mkdtemp()) / "agent-context"
-    for folder_name in ("steps", "concepts", "tastes"):
+    for folder_name in ("steps", "playbooks", "types"):
         shutil.copytree(config.AGENT_CONTEXT_DIR / folder_name, context_dir / folder_name)
     (context_dir / "styles").mkdir()
     for style_file in (config.AGENT_CONTEXT_DIR / "styles").glob("*.md"):
         shutil.copy2(style_file, context_dir / "styles" / style_file.name)
     for workflow_file in (config.AGENT_CONTEXT_DIR / "styles").glob("*.workflow.json"):
         shutil.copy2(workflow_file, context_dir / "styles" / workflow_file.name)
-    taste_dir = context_dir / "tastes" / "who-is-politician"
-    taste_dir.mkdir(parents=True, exist_ok=True)
-    (taste_dir / "film-opening.md").write_text(taste_text, encoding="utf-8")
-    (taste_dir / "film-opening.workflow.json").write_text(json.dumps(taste_workflow), encoding="utf-8")
+    type_dir = context_dir / "types" / "who-is-politician"
+    type_dir.mkdir(parents=True, exist_ok=True)
+    (type_dir / "film-opening.md").write_text(type_text, encoding="utf-8")
+    (type_dir / "film-opening.workflow.json").write_text(json.dumps(type_workflow), encoding="utf-8")
     if style_workflow is not None:
         (context_dir / "styles" / "who-is-politician.workflow.json").write_text(json.dumps(style_workflow), encoding="utf-8")
 
     return context_dir
 
 
-def test_a_projects_taste_counts_in_the_build_and_a_taste_its_style_lacks_is_refused_by_the_styles_tastes():
+def test_a_projects_type_counts_in_the_build_and_a_type_its_style_lacks_is_refused_by_the_styles_types():
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
     photo_scene = {**project["scenes"][0], "template": "spotlight_photo"}
-    politician_project = {**project, "concept": "who-is", "videoStyle": "who-is-politician", "scenes": [photo_scene]}
-    context_dir = _copy_context_with_taste(taste_text="# Taste: film opening\n\nStyle: `who-is-politician`\n\nChanges: the opening.\n",
-                                           taste_workflow={"settings": {"design": {"opening_film_strip": True}}})
+    politician_project = {**project, "playbook": "who-is", "videoStyle": "who-is-politician", "scenes": [photo_scene]}
+    context_dir = _copy_context_with_type(type_text="# Type: film opening\n\nStyle: `who-is-politician`\n\nChanges: the opening.\n",
+                                           type_workflow={"settings": {"design": {"opening_film_strip": True}}})
     real_context_dir = config.AGENT_CONTEXT_DIR
     config.AGENT_CONTEXT_DIR = context_dir
     try:
         plain_list = studio_project_service.list_video_style_refusals(politician_project)
-        tasted_list = studio_project_service.list_video_style_refusals({**politician_project, "taste": "film-opening"})
+        typed_list = studio_project_service.list_video_style_refusals({**politician_project, "videoType": "film-opening"})
     finally:
         config.AGENT_CONTEXT_DIR = real_context_dir
-    harness.check("a politician's video with no taste needs no film strip", plain_list == [], str(plain_list))
-    harness.check("the taste's own setting counts: its video must open on the film strip",
-                  len(tasted_list) == 1 and "sketch_strip" in tasted_list[0], str(tasted_list))
+    harness.check("a politician's video with no type needs no film strip", plain_list == [], str(plain_list))
+    harness.check("the type's own setting counts: its video must open on the film strip",
+                  len(typed_list) == 1 and "sketch_strip" in typed_list[0], str(typed_list))
 
-    language_model_project = {**project, "concept": "benchmarking", "videoStyle": "large-language-model"}
-    harness.check("a taste the style has passes",
-                  studio_project_service.list_video_style_refusals({**language_model_project, "taste": "dual-retro"}) == [], "")
-    unknown_list = studio_project_service.list_video_style_refusals({**language_model_project, "taste": "no-such-taste"})
-    harness.check("a taste the style does not have is refused in one sentence that names the style's tastes",
-                  len(unknown_list) == 1 and "no-such-taste" in unknown_list[0] and "cyber-retro, dual-retro" in unknown_list[0]
-                  and "tastes/" not in unknown_list[0], str(unknown_list))
-    tasteless_style_list = studio_project_service.list_video_style_refusals({**politician_project, "taste": "dual-retro"})
-    harness.check("a taste on a style that has no tastes is refused, saying the style has none",
-                  len(tasteless_style_list) == 1 and "has no tastes" in tasteless_style_list[0], str(tasteless_style_list))
-    styleless_list = studio_project_service.list_video_style_refusals({**language_model_project, "videoStyle": "", "taste": "dual-retro"})
-    harness.check("a taste with no style is refused, naming the field to set",
+    language_model_project = {**project, "playbook": "benchmarking", "videoStyle": "large-language-model"}
+    harness.check("a type the style has passes",
+                  studio_project_service.list_video_style_refusals({**language_model_project, "videoType": "dual-retro"}) == [], "")
+    unknown_list = studio_project_service.list_video_style_refusals({**language_model_project, "videoType": "no-such-type"})
+    harness.check("a type the style does not have is refused in one sentence that names the style's types",
+                  len(unknown_list) == 1 and "no-such-type" in unknown_list[0] and "cyber-retro, dual-retro" in unknown_list[0]
+                  and "types/" not in unknown_list[0], str(unknown_list))
+    typeless_style_list = studio_project_service.list_video_style_refusals({**politician_project, "videoType": "dual-retro"})
+    harness.check("a type on a style that has no types is refused, saying the style has none",
+                  len(typeless_style_list) == 1 and "has no types" in typeless_style_list[0], str(typeless_style_list))
+    styleless_list = studio_project_service.list_video_style_refusals({**language_model_project, "videoStyle": "", "videoType": "dual-retro"})
+    harness.check("a type with no style is refused, naming the field to set",
                   len(styleless_list) == 1 and "videoStyle" in styleless_list[0], str(styleless_list))
 
 
@@ -1558,7 +1558,7 @@ def test_an_actors_intro_film_strip_with_a_spoken_word_over_it_is_refused_and_a_
     strip_scene = {**project["scenes"][0], "template": "sketch_strip",
                    "animations": [{"words": "He has played many roles.", "events": []}]}
     silent_scene = {**strip_scene, "animations": [{"words": "", "seconds": 4, "events": []}]}
-    actor_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor"}
+    actor_project = {**project, "playbook": "who-is", "videoStyle": "who-is-actor"}
     spoken_list = studio_project_service.list_video_style_refusals({**actor_project, "scenes": [strip_scene]})
     silent_list = studio_project_service.list_video_style_refusals({**actor_project, "scenes": [silent_scene]})
     harness.check("an actor's film strip with a spoken word is refused in one sentence that says it is silent",
@@ -1566,19 +1566,19 @@ def test_an_actors_intro_film_strip_with_a_spoken_word_over_it_is_refused_and_a_
     harness.check("an actor's film strip with no word passes", silent_list == [], str(silent_list))
 
 
-def test_a_style_that_does_not_exist_with_a_taste_is_refused_as_no_such_style_defect():
-    # Defect: a project naming a style that does not exist, with a taste, was refused as if the style "has no tastes".
-    # Fix: the build first finds the style, and says it does not exist, naming the concept's styles.
+def test_a_style_that_does_not_exist_with_a_type_is_refused_as_no_such_style_defect():
+    # Defect: a project naming a style that does not exist, with a type, was refused as if the style "has no types".
+    # Fix: the build first finds the style, and says it does not exist, naming the playbook's styles.
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
-    nobody_project = {**project, "concept": "who-is", "videoStyle": "who-is-nobody", "taste": "vacation"}
+    nobody_project = {**project, "playbook": "who-is", "videoStyle": "who-is-nobody", "videoType": "vacation"}
 
     refusal_list = studio_project_service.list_video_style_refusals(nobody_project)
 
-    concept_style_list = workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR, concept="who-is")
-    harness.check("the style is refused as missing, naming every style of the concept, and never as having no tastes",
-                  len(refusal_list) == 1 and "no style of that name" in refusal_list[0] and "has no tastes" not in refusal_list[0]
-                  and ", ".join(concept_style_list) in refusal_list[0], str(refusal_list))
+    playbook_style_list = workflow_compile_service.list_playbook_styles(context_dir=config.AGENT_CONTEXT_DIR, playbook="who-is")
+    harness.check("the style is refused as missing, naming every style of the playbook, and never as having no types",
+                  len(refusal_list) == 1 and "no style of that name" in refusal_list[0] and "has no types" not in refusal_list[0]
+                  and ", ".join(playbook_style_list) in refusal_list[0], str(refusal_list))
     try:
         studio_project_service.check_project(nobody_project)
         refused_text = ""
@@ -1588,77 +1588,77 @@ def test_a_style_that_does_not_exist_with_a_taste_is_refused_as_no_such_style_de
                   refused_text.count("who-is-nobody") == 1, refused_text)
 
 
-def test_a_tastes_workflow_that_switches_a_concepts_design_settings_off_is_honoured_by_every_check():
-    # The music, the closing question's own scene and the scene titles were checked from the concept alone, so a style
-    # or a taste that changes them did not count; every check now reads the workflow of the concept, style and taste.
+def test_a_types_workflow_that_switches_a_playbooks_design_settings_off_is_honoured_by_every_check():
+    # The music, the closing question's own scene and the scene titles were checked from the playbook alone, so a style
+    # or a type that changes them did not count; every check now reads the workflow of the playbook, style and type.
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
-    politician_project = {**project, "concept": "who-is", "videoStyle": "who-is-politician"}
-    context_dir = _copy_context_with_taste(taste_text="# Taste: film opening\n\nStyle: `who-is-politician`\n\nChanges: no music, no question.\n",
-                                           taste_workflow={"settings": {"design": {"background_music_required": False,
+    politician_project = {**project, "playbook": "who-is", "videoStyle": "who-is-politician"}
+    context_dir = _copy_context_with_type(type_text="# Type: film opening\n\nStyle: `who-is-politician`\n\nChanges: no music, no question.\n",
+                                           type_workflow={"settings": {"design": {"background_music_required": False,
                                                                                    "closing_question_scene": False,
                                                                                    "no_scene_titles": False}}})
     real_context_dir = config.AGENT_CONTEXT_DIR
     config.AGENT_CONTEXT_DIR = context_dir
     try:
-        plain_count_list = [len(check(politician_project)) for check in (studio_project_service.list_concept_design_refusals,
+        plain_count_list = [len(check(politician_project)) for check in (studio_project_service.list_playbook_design_refusals,
                                                                          studio_project_service.list_closing_question_refusals,
                                                                          studio_project_service.list_scene_title_refusals)]
-        tasted_project = {**politician_project, "taste": "film-opening"}
-        tasted_list = (studio_project_service.list_concept_design_refusals(tasted_project)
-                       + studio_project_service.list_closing_question_refusals(tasted_project)
-                       + studio_project_service.list_scene_title_refusals(tasted_project))
+        typed_project = {**politician_project, "videoType": "film-opening"}
+        typed_list = (studio_project_service.list_playbook_design_refusals(typed_project)
+                       + studio_project_service.list_closing_question_refusals(typed_project)
+                       + studio_project_service.list_scene_title_refusals(typed_project))
     finally:
         config.AGENT_CONTEXT_DIR = real_context_dir
     harness.check("with the style alone, the music, the closing question and the titles are each refused",
                   all(count > 0 for count in plain_count_list), str(plain_count_list))
-    harness.check("the taste that switches the three settings off is honoured by every check", tasted_list == [], str(tasted_list))
+    harness.check("the type that switches the three settings off is honoured by every check", typed_list == [], str(typed_list))
 
 
-def test_each_design_refusal_names_the_concept_style_or_taste_its_setting_comes_from_defect():
+def test_each_design_refusal_names_the_playbook_style_or_type_its_setting_comes_from_defect():
     # Defect: the refusals of the music, the closing question's own scene and the scene titles said "every video of the
-    # concept ..." though the setting may come from the style or the taste. Fix: each sentence names the level that set it.
+    # playbook ..." though the setting may come from the style or the type. Fix: each sentence names the level that set it.
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
-    politician_project = {**project, "concept": "who-is", "videoStyle": "who-is-politician"}
+    politician_project = {**project, "playbook": "who-is", "videoStyle": "who-is-politician"}
     switched_off = {"background_music_required": False, "closing_question_scene": False, "no_scene_titles": False}
     switched_on = {name: True for name in switched_off}
-    context_dir = _copy_context_with_taste(taste_text="# Taste: film opening\n\nStyle: `who-is-politician`\n\nChanges: music, question, titles.\n",
-                                           taste_workflow={"settings": {"design": switched_on}},
+    context_dir = _copy_context_with_type(type_text="# Type: film opening\n\nStyle: `who-is-politician`\n\nChanges: music, question, titles.\n",
+                                           type_workflow={"settings": {"design": switched_on}},
                                            style_workflow={"settings": {"design": switched_off}})
-    checks = (studio_project_service.list_concept_design_refusals, studio_project_service.list_closing_question_refusals,
+    checks = (studio_project_service.list_playbook_design_refusals, studio_project_service.list_closing_question_refusals,
               studio_project_service.list_scene_title_refusals)
     real_context_dir = config.AGENT_CONTEXT_DIR
     try:
-        concept_list = [refusal for check in checks for refusal in check(politician_project)]
+        playbook_list = [refusal for check in checks for refusal in check(politician_project)]
         config.AGENT_CONTEXT_DIR = context_dir
         style_list = [refusal for check in checks for refusal in check(politician_project)]
-        taste_list = [refusal for check in checks for refusal in check({**politician_project, "taste": "film-opening"})]
+        type_list = [refusal for check in checks for refusal in check({**politician_project, "videoType": "film-opening"})]
     finally:
         config.AGENT_CONTEXT_DIR = real_context_dir
-    harness.check("set by the concept, each of the three refusals names the concept",
-                  len(concept_list) >= 3 and all("the concept who-is" in refusal for refusal in concept_list), str(concept_list))
+    harness.check("set by the playbook, each of the three refusals names the playbook",
+                  len(playbook_list) >= 3 and all("the playbook who-is" in refusal for refusal in playbook_list), str(playbook_list))
     harness.check("the style that switches them off is honoured", style_list == [], str(style_list))
-    harness.check("set again by the taste, each of the three refusals names the taste and its style, never the concept",
-                  len(taste_list) >= 3 and all("the taste film-opening of the style who-is-politician" in refusal
-                                               and "concept" not in refusal for refusal in taste_list), str(taste_list))
+    harness.check("set again by the type, each of the three refusals names the type and its style, never the playbook",
+                  len(type_list) >= 3 and all("the type film-opening of the style who-is-politician" in refusal
+                                               and "playbook" not in refusal for refusal in type_list), str(type_list))
 
 
 def test_a_who_is_scene_that_prints_its_title_is_refused_defect():
     # Defect: a biography's film strip was drawn with the scene's name, "A film strip of his best known roles", across it,
-    # though the concept says that no scene shows a title; the style's template marked every scene's name to be shown.
+    # though the playbook says that no scene shows a title; the style's template marked every scene's name to be shown.
     # Fix: the template marks no name to be shown, and the build refuses a who-is scene that prints its title.
     project, _ = _make_project(kind="short",
                                avatar={"shape": "none"})
     titled_scene = {**project["scenes"][0], "title": "His roles", "titleIsDefault": False}
     quiet_scene = {**project["scenes"][0], "id": "quiet", "titleIsDefault": True}
-    who_is_project = {**project, "concept": "who-is", "scenes": [titled_scene, quiet_scene]}
+    who_is_project = {**project, "playbook": "who-is", "scenes": [titled_scene, quiet_scene]}
     refusal_list = studio_project_service.list_scene_title_refusals(who_is_project)
     harness.check("only the scene that prints its title is refused, by that title",
                   len(refusal_list) == 1 and "His roles" in refusal_list[0] and "titleIsDefault" in refusal_list[0],
                   str(refusal_list))
-    harness.check("a project the owner made in the studio, with no concept, may print its titles",
-                  studio_project_service.list_scene_title_refusals({**who_is_project, "concept": ""}) == [], "")
+    harness.check("a project the owner made in the studio, with no playbook, may print its titles",
+                  studio_project_service.list_scene_title_refusals({**who_is_project, "playbook": ""}) == [], "")
     try:
         studio_project_service.check_project(who_is_project)
         refused_text = ""
@@ -1670,44 +1670,44 @@ def test_a_who_is_scene_that_prints_its_title_is_refused_defect():
     harness.check("the actor style's template prints no title", template_refusal_list == [], str(template_refusal_list))
 
 
-def test_every_taste_of_the_place_style_has_a_template_the_build_accepts_in_the_styles_order():
-    # A new place video starts as a copy of its taste's template (constitution rule 39), so each template keeps the style's eight
+def test_every_type_of_the_place_style_has_a_template_the_build_accepts_in_the_styles_order():
+    # A new place video starts as a copy of its type's template (constitution rule 39), so each template keeps the style's eight
     # parts in order, with the style's tools, and passes the checks the build runs on the actor template.
-    taste_list = sorted(path.stem for path in (config.AGENT_CONTEXT_DIR / "tastes" / PLACE_STYLE).glob("*.md"))
-    harness.check("the place style has its four tastes", taste_list == ["hidden-gem", "horror", "special", "vacation"], str(taste_list))
-    for taste in taste_list:
-        template_file = config.AGENT_CONTEXT_DIR / "styles" / "examples" / PLACE_STYLE / "tastes" / taste / "template" / "project.json"
-        harness.check(f"the taste {taste} has a template", template_file.is_file(), str(template_file))
+    type_list = sorted(path.stem for path in (config.AGENT_CONTEXT_DIR / "types" / PLACE_STYLE).glob("*.md"))
+    harness.check("the place style has its four types", type_list == ["hidden-gem", "horror", "special", "vacation"], str(type_list))
+    for type_name in type_list:
+        template_file = config.AGENT_CONTEXT_DIR / "styles" / "examples" / PLACE_STYLE / "types" / type_name / "template" / "project.json"
+        harness.check(f"the type {type_name} has a template", template_file.is_file(), str(template_file))
         template = _read_json(template_file)
-        harness.check(f"the {taste} template names the style, its taste and the concept",
-                      (template["videoStyle"], template["taste"], template["concept"]) == (PLACE_STYLE, taste, "who-is"),
-                      str((template.get("videoStyle"), template.get("taste"), template.get("concept"))))
+        harness.check(f"the {type_name} template names the style, its type and the playbook",
+                      (template["videoStyle"], template["videoType"], template["playbook"]) == (PLACE_STYLE, type_name, "who-is"),
+                      str((template.get("videoStyle"), template.get("videoType"), template.get("playbook"))))
         for name, refusal_list in (("tool use", studio_project_service.list_tool_use_refusals(template)),
                                    ("style", studio_project_service.list_video_style_refusals(template)),
                                    ("printed title", studio_project_service.list_scene_title_refusals(template)),
                                    ("closing question", studio_project_service.list_closing_question_refusals(template)),
                                    ("tall frame", studio_project_service.list_tall_template_refusals(template)),
                                    ("context", studio_project_service.list_scene_context_refusals(template))):
-            harness.check(f"the {taste} template passes the build's {name} check", refusal_list == [], str(refusal_list))
+            harness.check(f"the {type_name} template passes the build's {name} check", refusal_list == [], str(refusal_list))
         scene_name_list = [scene["id"].partition("-")[2] for scene in template["scenes"]]
         part_list = [PLACE_PART_BY_SCENE.get(name, 0) for name in scene_name_list]
-        harness.check(f"the {taste} template's scenes are the style's eight parts, in order",
+        harness.check(f"the {type_name} template's scenes are the style's eight parts, in order",
                       part_list == sorted(part_list) and set(part_list) == set(range(1, 9)), str(scene_name_list))
-        harness.check(f"the {taste} template opens on the hook's photo, then the fall from space",
+        harness.check(f"the {type_name} template opens on the hook's photo, then the fall from space",
                       [scene["template"] for scene in template["scenes"][:2]] == ["spotlight_photo", "place_dive"], "")
         tool_set = {scene["template"] for scene in template["scenes"]}
-        harness.check(f"the {taste} template uses only the style's tools", tool_set <= PLACE_TOOLS, str(tool_set - PLACE_TOOLS))
+        harness.check(f"the {type_name} template uses only the style's tools", tool_set <= PLACE_TOOLS, str(tool_set - PLACE_TOOLS))
         last_scene = template["scenes"][-1]
         spoken_list = [animation["words"] for animation in last_scene["animations"]]
         # Defect: the place video ended on a question to the viewer that "seems like pop up from nowhere". Fix: its last scene is
         # one closing line after a pause, which goes back to the opening's fact, and no question.
-        harness.check(f"the {taste} template's last scene is the closing line alone, after a pause, with no question",
+        harness.check(f"the {type_name} template's last scene is the closing line alone, after a pause, with no question",
                       scene_name_list[-1] == "closing" and len(spoken_list) == 2 and spoken_list[0] == ""
                       and "?" not in spoken_list[1], str(spoken_list))
         # The owner kept the closing that plays the fall backwards over the brush ("Look nice to me"): the closing is a
         # `place_dive` with one `rise` step on its pause, and no picture of it is painted in.
         rise_list = [event["action"] for event in last_scene["animations"][0].get("events", [])]
-        harness.check(f"the {taste} template closes with the fall played backwards, never the brush",
+        harness.check(f"the {type_name} template closes with the fall played backwards, never the brush",
                       last_scene["template"] == "place_dive" and rise_list == ["rise"], str((last_scene["template"], rise_list)))
 
 

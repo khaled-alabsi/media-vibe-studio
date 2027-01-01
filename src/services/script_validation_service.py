@@ -64,7 +64,7 @@ def list_refusals(project: dict) -> list[str]:
     has_thread = bool(str(project.get("thread") or "").strip())
     has_link = any(animation.get("link") for animation in spoken_list)
     if not has_thread and not has_link:
-        return ["the script was not validated: do the step \"validate-script\" (its text is the concept's \"Script validation\" "
+        return ["the script was not validated: do the step \"validate-script\" (its text is the playbook's \"Script validation\" "
                 "part), which mends the words and writes `thread`, each scene's `turn` and each spoken line's `link`"]
     refusal_list = [] if has_thread else ["the project has no `thread`: one sentence on what the subject wanted, what stood "
                                           "in the way and what it cost"]

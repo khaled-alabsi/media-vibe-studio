@@ -72,11 +72,11 @@ function buildPage({isLoggedIn = true, isOpen = true} = {}) {
     listSamples: async () => [{folder: "qwen-speed", title: "Qwen speed", kind: "long", sceneCount: 17, youtube: ""},
                               {folder: "qwen-speed-short", title: "Qwen speed (Short)", kind: "short", sceneCount: 6, youtube: "https://youtu.be/abc"}],
     startFromSample: async (folder) => { callList.push(`startFromSample:${folder}`); return {...page.project, folder: "qwen-speed-2", name: "Qwen speed 2", owner: "ahmed"}; },
-    listVideoTemplates: async () => [{styleName: "who-is-actor", tasteName: "", title: "Who is actor", kind: "short", sceneCount: 8, firstScene: {id: "s00"}, resolution: [1080, 1920]},
-                                     {styleName: "who-is-place", tasteName: "vacation", title: "Who is place, vacation", kind: "short", sceneCount: 6, firstScene: {id: "s00"}, resolution: [1080, 1920]}],
-    startFromVideoTemplate: async (styleName, tasteName) => {
-      callList.push(`startFromVideoTemplate:${styleName}:${tasteName}`);
-      return {...page.project, folder: tasteName ? "who-is-place-vacation" : "who-is-actor", name: tasteName ? "Who is place, vacation" : "Who is actor", owner: "ahmed"};
+    listVideoTemplates: async () => [{styleName: "who-is-actor", typeName: "", title: "Who is actor", kind: "short", sceneCount: 8, firstScene: {id: "s00"}, resolution: [1080, 1920]},
+                                     {styleName: "who-is-place", typeName: "vacation", title: "Who is place, vacation", kind: "short", sceneCount: 6, firstScene: {id: "s00"}, resolution: [1080, 1920]}],
+    startFromVideoTemplate: async (styleName, typeName) => {
+      callList.push(`startFromVideoTemplate:${styleName}:${typeName}`);
+      return {...page.project, folder: typeName ? "who-is-place-vacation" : "who-is-actor", name: typeName ? "Who is place, vacation" : "Who is actor", owner: "ahmed"};
     },
     keepAsSample: async (folder) => { callList.push(`keepAsSample:${folder}`); return {folder, title: "Heart", kind: "short", sceneCount: 2, youtube: ""}; },
     checkScene: async () => ({findings: [{code: "TEXT_TOO_LONG", detail: "too long"}]}),
@@ -409,13 +409,13 @@ test("list_video_templates names each template, and start_from_video_template op
 
   const templates = await call("list_video_templates");
   const summary = await call("start_from_video_template", {template: templates[0].template});
-  const tasteSummary = await call("start_from_video_template", {template: templates[1].template, taste: templates[1].taste});
+  const typeSummary = await call("start_from_video_template", {template: templates[1].template, videoType: templates[1].videoType});
 
-  assert.deepEqual(templates, [{template: "who-is-actor", taste: "", title: "Who is actor", kind: "short", scenes: 8},
-                               {template: "who-is-place", taste: "vacation", title: "Who is place, vacation", kind: "short", scenes: 6}]);
+  assert.deepEqual(templates, [{template: "who-is-actor", videoType: "", title: "Who is actor", kind: "short", scenes: 8},
+                               {template: "who-is-place", videoType: "vacation", title: "Who is place, vacation", kind: "short", scenes: 6}]);
   assert.equal(summary.folder, "who-is-actor");
-  assert.equal(tasteSummary.folder, "who-is-place-vacation");
-  assert.equal(byName.start_from_video_template.inputSchema.properties.taste.type, "string");
+  assert.equal(typeSummary.folder, "who-is-place-vacation");
+  assert.equal(byName.start_from_video_template.inputSchema.properties.videoType.type, "string");
   assert.deepEqual(page.callList.filter((line) => /^(startFromVideoTemplate|open)/.test(line)),
                    ["startFromVideoTemplate:who-is-actor:", "open:who-is-actor:", "startFromVideoTemplate:who-is-place:vacation", "open:who-is-place-vacation:"]);
   for (const [tool, input] of [["list_video_templates", {}], ["start_from_video_template", {template: "who-is-actor"}]]) {

@@ -1,4 +1,4 @@
-"""A video's workflow is built from the step packet, then its concept, its style and its taste, each writing only what it
+"""A video's workflow is built from the step packet, then its playbook, its style and its type, each writing only what it
 changes: these tests build small levels in a copy of `agent-context/` and read the compiled workflow."""
 
 from __future__ import annotations
@@ -29,12 +29,12 @@ WHO_IS_STEPS = ["timeline-research", "rank-events", "research-enhancement", "wri
 
 
 def _make_context() -> Path:
-    """A copy of the real step packet, with one concept, one style and one taste of the tests' own."""
+    """A copy of the real step packet, with one playbook, one style and one type of the tests' own."""
 
     context_dir = Path(tempfile.mkdtemp()) / "agent-context"
     shutil.copytree(src=config.AGENT_CONTEXT_DIR / "steps",
                     dst=context_dir / "steps")
-    for folder in ("concepts", "styles", "tastes/demo-style"):
+    for folder in ("playbooks", "styles", "types/demo-style"):
         (context_dir / folder).mkdir(parents=True)
     (context_dir / "steps" / "research").mkdir(exist_ok=True)  # the copy's own research step, given the tests' settings
     (context_dir / "steps" / "research" / "step.json").write_text(json.dumps({
@@ -54,21 +54,21 @@ def _make_context() -> Path:
         "does": "Cuts the background out.", "runner": "program", "reads": ["scenes"], "writes": ["cutouts"]}),
         encoding="utf-8")
     _write_level(context_dir=context_dir,
-                 relative="concepts/demo",
-                 markdown="# Concept: demo\n\nEvery video of this concept tells one story.\n\n"
-                          "## For every worker\n\n- Facts only.\n\n## Planner\n\n- Concept planner rule.\n",
+                 relative="playbooks/demo",
+                 markdown="# Playbook: demo\n\nEvery video of this playbook tells one story.\n\n"
+                          "## For every worker\n\n- Facts only.\n\n## Planner\n\n- Playbook planner rule.\n",
                  workflow={"steps": [{"add": "research", "before": "enumerate"}],
                            "settings": {"research": {"sources": 8}}})
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n\n## Planner\n\n- Style planner rule.\n\n"
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n\n## Planner\n\n- Style planner rule.\n\n"
                           "## Research (replaces)\n\n- Style research rule.\n",
                  workflow={"steps": [{"add": "clip-search", "after": "research"}],
                            "settings": {"research": {"language": "de"}}})
     _write_level(context_dir=context_dir,
-                 relative="tastes/demo-style/neon",
-                 markdown="# Taste: neon\n\nStyle: `demo-style`.\nChanges: neon colours.\n\n"
-                          "## Planner\n\n- Taste planner rule.\n",
+                 relative="types/demo-style/neon",
+                 markdown="# Type: neon\n\nStyle: `demo-style`.\nChanges: neon colours.\n\n"
+                          "## Planner\n\n- Type planner rule.\n",
                  workflow={"steps": [{"add": "cutout", "after": "work"}],
                            "settings": {"design": {"colours": "neon"}}})
 
@@ -117,7 +117,7 @@ def test_every_step_starts_with_the_owners_sentence_to_read_the_constitution_fir
     # Defect: workers and the agent did steps of a video without reading the constitution or the whole workflow first, and
     # the video broke three of its rules. Fix: the owner's sentence stands first in every compiled step and on top of the
     # text every worker is given for its step.
-    sentence = "Read the fucking constitution, the concept and the style, and understand the whole workflow before you do anything."
+    sentence = "Read the fucking constitution, the playbook and the style, and understand the whole workflow before you do anything."
     workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
     for step in workflow.steps:
         harness.check(f"step {step.id} starts with the owner's sentence",
@@ -131,7 +131,7 @@ def test_every_step_lists_all_steps_under_the_first_line_and_marks_where_you_are
     # Defect: a step's worker knew only its own step, so a rule was put into earlier steps than the one that makes the
     # choice. Fix: under the first line every step lists all the workflow's steps, each with a short line, and marks its
     # own with "you are here" (the owner's request).
-    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, concept="who-is")
+    workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, playbook="who-is")
     step_count = len(workflow.steps)
     for number, step in enumerate(workflow.steps, start=1):
         harness.check(f"step {step.id} lists all {step_count} steps right after its first line",
@@ -154,22 +154,22 @@ def test_every_worker_a_step_asks_has_its_entry_in_the_context_map():
             harness.check(f"step {step.id}'s worker {worker!r} is in context_map.json", worker in phases)
 
 
-def test_a_style_adds_a_step_without_writing_its_concepts_steps():
+def test_a_style_adds_a_step_without_writing_its_playbooks_steps():
     context_dir = _make_context()
-    concept = workflow_compile_service.compile_workflow(context_dir=context_dir, concept="demo")
-    harness.check("the concept adds research before the planner", _step_ids(concept) == ["research", *BASE_STEPS],
-                  str(_step_ids(concept)))
+    playbook = workflow_compile_service.compile_workflow(context_dir=context_dir, playbook="demo")
+    harness.check("the playbook adds research before the planner", _step_ids(playbook) == ["research", *BASE_STEPS],
+                  str(_step_ids(playbook)))
     style = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style")
-    harness.check("the style adds clip search after research and keeps the concept's steps",
+    harness.check("the style adds clip search after research and keeps the playbook's steps",
                   _step_ids(style) == ["research", "clip-search", *BASE_STEPS], str(_step_ids(style)))
-    harness.check("the style's concept is read from its Concept line", style.concept == "demo", style.concept)
+    harness.check("the style's playbook is read from its Playbook line", style.playbook == "demo", style.playbook)
 
 
 def test_remove_replace_and_move_change_the_parents_list():
     context_dir = _make_context()
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n",
                  workflow={"steps": [{"add": "clip-search", "after": "research"},
                                      {"remove": "finalize"},
                                      {"replace": "research", "with": "facts"},
@@ -182,14 +182,14 @@ def test_remove_replace_and_move_change_the_parents_list():
 
 def test_a_child_sets_only_the_settings_it_changes():
     context_dir = _make_context()
-    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, taste="neon", style="demo-style")
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, video_type="neon", style="demo-style")
     research = next(step for step in workflow.steps if step.id == "research")
-    harness.check("the concept's sources and the style's language, over the step's defaults",
+    harness.check("the playbook's sources and the style's language, over the step's defaults",
                   research.settings == {"sources": 8, "language": "de"}, str(research.settings))
-    harness.check("the taste's design settings", workflow.design == {"colours": "neon"}, str(workflow.design))
+    harness.check("the type's design settings", workflow.design == {"colours": "neon"}, str(workflow.design))
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n",
                  workflow={"settings": {"research": {"sources": None}}})
     reset = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style")
     research = next(step for step in reset.steps if step.id == "research")
@@ -199,60 +199,60 @@ def test_a_child_sets_only_the_settings_it_changes():
 
 def test_a_childs_part_is_added_after_its_parents_and_replaces_only_when_it_says_so():
     context_dir = _make_context()
-    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style", taste="neon")
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style", video_type="neon")
     planner = next(step for step in workflow.steps if step.id == "enumerate")
     planner_text = [part.text for part in planner.parts]
-    harness.check("the planner gets the concept's, the style's and the taste's parts, parent first",
-                  planner_text == ["- Concept planner rule.", "- Style planner rule.", "- Taste planner rule."],
+    harness.check("the planner gets the playbook's, the style's and the type's parts, parent first",
+                  planner_text == ["- Playbook planner rule.", "- Style planner rule.", "- Type planner rule."],
                   str(planner_text))
     research = next(step for step in workflow.steps if step.id == "research")
     harness.check("a part marked (replaces) is the only part of its step",
                   [part.text for part in research.parts] == ["- Style research rule."], str(research.parts))
     shared_text = [part.text for part in planner.shared]
-    harness.check("every step gets the concept's text before its first part and its shared part",
-                  "Every video of this concept tells one story." in shared_text and "- Facts only." in shared_text,
+    harness.check("every step gets the playbook's text before its first part and its shared part",
+                  "Every video of this playbook tells one story." in shared_text and "- Facts only." in shared_text,
                   str(shared_text))
 
 
 def _write_script_levels(context_dir: Path,
                          style_parts: str,
-                         taste_parts: str = "") -> None:
-    """The concept gives the script step a Scriptwriter and a Fact critic part and two shared parts; the style and the
-    taste give the parts passed."""
+                         type_parts: str = "") -> None:
+    """The playbook gives the script step a Scriptwriter and a Fact critic part and two shared parts; the style and the
+    type give the parts passed."""
 
     _write_level(context_dir=context_dir,
-                 relative="concepts/demo",
-                 markdown="# Concept: demo\n\nEvery video of this concept tells one story.\n\n"
-                          "## Every worker\n\n- Concept every rule.\n\n## For every worker\n\n- Facts only.\n\n"
-                          "## Scriptwriter\n\n- Concept script rule.\n\n## Fact critic\n\n- Concept critic rule.\n",
+                 relative="playbooks/demo",
+                 markdown="# Playbook: demo\n\nEvery video of this playbook tells one story.\n\n"
+                          "## Every worker\n\n- Playbook every rule.\n\n## For every worker\n\n- Facts only.\n\n"
+                          "## Scriptwriter\n\n- Playbook script rule.\n\n## Fact critic\n\n- Playbook critic rule.\n",
                  workflow={"steps": [{"add": "research", "before": "enumerate"}]})
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown=f"# Style: demo-style\n\nConcept: `demo`.\n\n{style_parts}",
+                 markdown=f"# Style: demo-style\n\nPlaybook: `demo`.\n\n{style_parts}",
                  workflow=None)
     _write_level(context_dir=context_dir,
-                 relative="tastes/demo-style/neon",
-                 markdown=f"# Taste: neon\n\nStyle: `demo-style`.\nChanges: neon.\n\n{taste_parts}",
+                 relative="types/demo-style/neon",
+                 markdown=f"# Type: neon\n\nStyle: `demo-style`.\nChanges: neon.\n\n{type_parts}",
                  workflow=None)
 
 
 def _script_part_texts(context_dir: Path,
-                       taste: str = "") -> list[str]:
-    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style", taste=taste)
+                       video_type: str = "") -> list[str]:
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style", video_type=video_type)
     script = next(step for step in workflow.steps if step.id == "script")
 
     return [part.text for part in script.parts]
 
 
 def test_a_replacing_step_part_keeps_the_steps_other_parts_defect():
-    # Defect: a style's `## Scriptwriter (replaces)` emptied every part of the script step, so the concept's Fact critic
+    # Defect: a style's `## Scriptwriter (replaces)` emptied every part of the script step, so the playbook's Fact critic
     # part was lost too. Fix: a replacing part removes only the parents' parts of its own heading.
     context_dir = _make_context()
     _write_script_levels(context_dir=context_dir,
                          style_parts="## Scriptwriter (replaces)\n\n- Style script rule.\n")
     part_texts = _script_part_texts(context_dir=context_dir)
-    harness.check("the style's Scriptwriter replaces the concept's, and the concept's Fact critic stays",
-                  part_texts == ["- Concept critic rule.", "- Style script rule."], str(part_texts))
+    harness.check("the style's Scriptwriter replaces the playbook's, and the playbook's Fact critic stays",
+                  part_texts == ["- Playbook critic rule.", "- Style script rule."], str(part_texts))
 
 
 def test_two_replacing_parts_of_one_step_both_stay_defect():
@@ -269,29 +269,29 @@ def test_two_replacing_parts_of_one_step_both_stay_defect():
 
 
 def test_a_replacing_shared_part_replaces_the_parents_part_of_that_heading_defect():
-    # Defect: a style's `## Every worker (replaces)` replaced nothing: it was added after the concept's part of the same
+    # Defect: a style's `## Every worker (replaces)` replaced nothing: it was added after the playbook's part of the same
     # heading. Fix: a replacing shared part removes the parents' shared parts of its heading, and only those.
     context_dir = _make_context()
     _write_script_levels(context_dir=context_dir,
                          style_parts="## Every worker (replaces)\n\n- Style every rule.\n")
     workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style")
     shared_text = [part.text for part in workflow.steps[0].shared]
-    harness.check("the concept's Every worker part is replaced, its other shared parts and opening text stay",
-                  shared_text == ["Every video of this concept tells one story.", "- Facts only.", "Concept: `demo`.",
+    harness.check("the playbook's Every worker part is replaced, its other shared parts and opening text stay",
+                  shared_text == ["Every video of this playbook tells one story.", "- Facts only.", "Playbook: `demo`.",
                                   "- Style every rule."],
                   str(shared_text))
 
 
-def test_a_tastes_replacing_part_replaces_the_styles_and_the_concepts_part_defect():
-    # Defect: a taste's `## Scriptwriter (replaces)` emptied the whole script step, the concept's Fact critic included.
-    # Fix: the taste's part removes the style's and the concept's parts of that heading, a parent's mark counted as none.
+def test_a_types_replacing_part_replaces_the_styles_and_the_playbooks_part_defect():
+    # Defect: a type's `## Scriptwriter (replaces)` emptied the whole script step, the playbook's Fact critic included.
+    # Fix: the type's part removes the style's and the playbook's parts of that heading, a parent's mark counted as none.
     context_dir = _make_context()
     _write_script_levels(context_dir=context_dir,
                          style_parts="## Scriptwriter (replaces)\n\n- Style script rule.\n",
-                         taste_parts="## Scriptwriter (replaces)\n\n- Taste script rule.\n")
-    part_texts = _script_part_texts(context_dir=context_dir, taste="neon")
-    harness.check("the taste's Scriptwriter is the only one, and the concept's Fact critic stays",
-                  part_texts == ["- Concept critic rule.", "- Taste script rule."], str(part_texts))
+                         type_parts="## Scriptwriter (replaces)\n\n- Type script rule.\n")
+    part_texts = _script_part_texts(context_dir=context_dir, video_type="neon")
+    harness.check("the type's Scriptwriter is the only one, and the playbook's Fact critic stays",
+                  part_texts == ["- Playbook critic rule.", "- Type script rule."], str(part_texts))
 
 
 def test_the_worker_reads_a_replacing_parts_heading_without_the_mark_defect():
@@ -307,20 +307,20 @@ def test_the_worker_reads_a_replacing_parts_heading_without_the_mark_defect():
                   and workflow_compile_service.REPLACES_MARK not in guidance, guidance)
 
 
-def test_a_taste_overrides_steps_and_settings_like_a_style_defect():
-    # Defect: the compiler refused a taste that removed a step or set a step's settings, while the owner's levels are
-    # like subclasses: "the bottom that overrides all ... is taste". Fix: a taste changes steps and settings as a
+def test_a_type_overrides_steps_and_settings_like_a_style_defect():
+    # Defect: the compiler refused a type that removed a step or set a step's settings, while the owner's levels are
+    # like subclasses: "the bottom that overrides all" is the type. Fix: a type changes steps and settings as a
     # style does.
     context_dir = _make_context()
     _write_level(context_dir=context_dir,
-                 relative="tastes/demo-style/neon",
-                 markdown="# Taste: neon\n\nStyle: `demo-style`.\nChanges: neon.\n",
+                 relative="types/demo-style/neon",
+                 markdown="# Type: neon\n\nStyle: `demo-style`.\nChanges: neon.\n",
                  workflow={"steps": [{"remove": "clip-search"}], "settings": {"research": {"sources": 2}}})
-    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style", taste="neon")
-    harness.check("the taste removes the step its style added", "clip-search" not in _step_ids(workflow),
+    workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style", video_type="neon")
+    harness.check("the type removes the step its style added", "clip-search" not in _step_ids(workflow),
                   str(_step_ids(workflow)))
     research = next(step for step in workflow.steps if step.id == "research")
-    harness.check("the taste's setting wins over the concept's", research.settings["sources"] == 2,
+    harness.check("the type's setting wins over the playbook's", research.settings["sources"] == 2,
                   str(research.settings))
 
 
@@ -328,13 +328,13 @@ def test_a_step_reading_what_no_earlier_step_wrote_is_refused():
     context_dir = _make_context()
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n",
                  workflow={"steps": [{"move": "clip-search", "before": "research"}, {"add": "clip-search"}]})
     harness.check("adding a step not in the list as a move is refused, by name",
                   "clip-search" in _refusal(context_dir=context_dir, style="demo-style"))
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n",
                  workflow={"steps": [{"add": "clip-search", "before": "research"}]})
     refusal = _refusal(context_dir=context_dir, style="demo-style")
     harness.check("clip search before research reads a note nobody wrote yet",
@@ -345,7 +345,7 @@ def test_a_level_adds_reads_to_a_step_and_each_one_must_be_written_before_it():
     context_dir = _make_context()
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n",
                  workflow={"reads": {"script": ["research-note", "research-note"], "enumerate": ["research-note"]}})
     workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style="demo-style")
     read_dict = {step.id: step.reads for step in workflow.steps}
@@ -357,14 +357,14 @@ def test_a_level_adds_reads_to_a_step_and_each_one_must_be_written_before_it():
                   str(read_dict["narrate"]))
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n",
                  workflow={"reads": {"script": ["no-such-file"]}})
     refusal = _refusal(context_dir=context_dir, style="demo-style")
     harness.check("an added read no earlier step writes is refused, naming the step and the file",
                   "script" in refusal and "no-such-file" in refusal, refusal)
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n",
                  workflow={"reads": {"no-such-step": ["research-note"]}})
     refusal = _refusal(context_dir=context_dir, style="demo-style")
     harness.check("an added read for a step the workflow does not hold is refused by name",
@@ -375,23 +375,23 @@ def test_unknown_steps_tools_settings_and_parts_are_refused_by_name():
     context_dir = _make_context()
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n",
                  workflow={"steps": [{"add": "no-such-step"}]})
     harness.check("a step no packet holds", "no-such-step" in _refusal(context_dir=context_dir, style="demo-style"))
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n",
                  workflow={"settings": {"research": {"no_such_setting": 1}}})
     harness.check("a setting the step does not have",
                   "no_such_setting" in _refusal(context_dir=context_dir, style="demo-style"))
     (context_dir / "steps" / "research" / "step.json").write_text(json.dumps({
         "does": "Finds the facts.", "runner": "tools", "tools": ["telepathy"], "reads": ["request"],
         "writes": ["research-note"], "settings": {"sources": 5}}), encoding="utf-8")
-    harness.check("a tool the base does not know", "telepathy" in _refusal(context_dir=context_dir, concept="demo"))
+    harness.check("a tool the base does not know", "telepathy" in _refusal(context_dir=context_dir, playbook="demo"))
     context_dir = _make_context()
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n\n## Clips\n\n- Clip rule.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n\n## Clips\n\n- Clip rule.\n",
                  workflow=None)
     refusal = _refusal(context_dir=context_dir, style="demo-style")
     harness.check("a part for a step the workflow does not hold", "Clips" in refusal, refusal)
@@ -405,7 +405,7 @@ def test_a_steps_part_heading_with_a_note_other_than_replaces_is_refused_by_name
         context_dir = _make_context()
         _write_level(context_dir=context_dir,
                      relative="styles/demo-style",
-                     markdown=f"# Style: demo-style\n\nConcept: `demo`.\n\n## {heading}\n\n- Style planner rule.\n",
+                     markdown=f"# Style: demo-style\n\nPlaybook: `demo`.\n\n## {heading}\n\n- Style planner rule.\n",
                      workflow=None)
         refusal = _refusal(context_dir=context_dir, style="demo-style")
         harness.check(f"the heading {heading!r} is refused, naming the part and the replaces mark",
@@ -413,25 +413,25 @@ def test_a_steps_part_heading_with_a_note_other_than_replaces_is_refused_by_name
     context_dir = _make_context()
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\n\n## Worked example (v2)\n\n- An example.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\n\n## Worked example (v2)\n\n- An example.\n",
                  workflow=None)
     harness.check("a free part with a note in brackets still builds",
                   _refusal(context_dir=context_dir, style="demo-style") == "")
 
 
-def test_a_style_and_a_concept_that_do_not_match_are_refused():
+def test_a_style_and_a_playbook_that_do_not_match_are_refused():
     context_dir = _make_context()
     _write_level(context_dir=context_dir,
-                 relative="concepts/other",
-                 markdown="# Concept: other\n",
+                 relative="playbooks/other",
+                 markdown="# Playbook: other\n",
                  workflow=None)
-    harness.check("a style named with another concept than its own",
-                  "demo" in _refusal(context_dir=context_dir, concept="other", style="demo-style"))
-    harness.check("a taste with no style", "style" in _refusal(context_dir=context_dir, taste="neon"))
+    harness.check("a style named with another playbook than its own",
+                  "demo" in _refusal(context_dir=context_dir, playbook="other", style="demo-style"))
+    harness.check("a type with no style", "style" in _refusal(context_dir=context_dir, video_type="neon"))
 
 
 def test_every_who_is_style_ranks_its_events_then_writes_the_story_with_its_images():
-    for style in workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR, concept="who-is"):
+    for style in workflow_compile_service.list_playbook_styles(context_dir=config.AGENT_CONTEXT_DIR, playbook="who-is"):
         workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style=style)
         step_dict = {step.id: step for step in workflow.steps}
         order_list = [step_id for step_id in _step_ids(workflow)
@@ -455,9 +455,9 @@ def test_every_who_is_style_ranks_its_events_then_writes_the_story_with_its_imag
 def test_every_film_and_series_character_style_checks_the_law_before_the_voice_and_the_drawings():
     # The owner: a step "before too much done from the video that validate if it's legal", which accepts low risk and
     # "between mid and low". Of the drawings a viewer asked for: "stylize them more, less fidelity more style".
-    style_list = workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR,
-                                                              concept="film-and-series-character")
-    harness.check("the concept has the Star Trek style", "star-trek" in style_list, str(style_list))
+    style_list = workflow_compile_service.list_playbook_styles(context_dir=config.AGENT_CONTEXT_DIR,
+                                                              playbook="film-and-series-character")
+    harness.check("the playbook has the Star Trek style", "star-trek" in style_list, str(style_list))
     for style in style_list:
         workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style=style)
         step_list = _step_ids(workflow)
@@ -492,11 +492,11 @@ def test_the_quotation_style_scores_its_quotations_in_a_step_of_its_own():
 
 
 def test_every_who_is_style_validates_its_script_and_is_told_the_techniques_defect():
-    # Defect: every video of the concept went out with facts thrown one after another; the owner: "this mistake happen all the
-    # time ... It seems like all workers ignore it". No step said how a link is made, and a style may replace the concept's text.
+    # Defect: every video of the playbook went out with facts thrown one after another; the owner: "this mistake happen all the
+    # time ... It seems like all workers ignore it". No step said how a link is made, and a style may replace the playbook's text.
     # Fix: a step of its own mends the script before the voice, and the techniques stand in parts that no style replaces.
-    style_list = workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR, concept="who-is")
-    harness.check("the concept has its styles", "quotation" in style_list and "who-is-place" in style_list, str(style_list))
+    style_list = workflow_compile_service.list_playbook_styles(context_dir=config.AGENT_CONTEXT_DIR, playbook="who-is")
+    harness.check("the playbook has its styles", "quotation" in style_list and "who-is-place" in style_list, str(style_list))
     for style in style_list:
         workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style=style)
         step_list = _step_ids(workflow)
@@ -519,8 +519,8 @@ def test_every_who_is_style_validates_its_script_and_is_told_the_techniques_defe
 def test_two_subagent_steps_judge_every_script_before_the_voice():
     # the owner: "I want a special step as a quality [gate] for the script before making the video ... it should be a subagent", then
     # "after ... that ... another step which is entertainment checker ... two subagents".
-    for concept in ("who-is", "film-and-series-character", "what-if"):
-        for style in workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR, concept=concept):
+    for playbook in ("who-is", "film-and-series-character", "what-if"):
+        for style in workflow_compile_service.list_playbook_styles(context_dir=config.AGENT_CONTEXT_DIR, playbook=playbook):
             workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style=style)
             step_list = _step_ids(workflow)
             text_dict = {step.id: " ".join(part.text for part in step.parts) for step in workflow.steps}
@@ -576,7 +576,7 @@ def test_who_is_actor_makes_its_sixteen_steps_in_order():
 def test_who_is_and_recording_run_their_own_steps():
     who_is = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
     research = next(step for step in who_is.steps if step.id == "timeline-research")
-    harness.check("the timeline research step is given the concept's timeline research part",
+    harness.check("the timeline research step is given the playbook's timeline research part",
                   any("Wikipedia" in part.text for part in research.parts), str(research.parts))
     sketches = next(step for step in who_is.steps if step.id == "draw-sketches")
     # every drawing rule of every style is in one picture protocol, and the sketch step is sent to it before its first prompt
@@ -588,7 +588,7 @@ def test_who_is_and_recording_run_their_own_steps():
     harness.check("research enhancement writes one line on what each item shows and the gap list",
                   "what it really shows" in " ".join(part.text for part in enhancement.parts)
                   and "gap-list" in enhancement.writes, str(enhancement.writes))
-    recording = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, concept="recording")
+    recording = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, playbook="recording")
     harness.check("recording replaces the usual steps with its own",
                   _step_ids(recording) == ["import-recording", "enhance-words", "cloned-voice", "avatar",
                                            "recording-video"], str(_step_ids(recording)))
@@ -672,52 +672,52 @@ def test_program_mode_refuses_a_workflow_with_steps_it_cannot_run():
                                                                is_agent_answering=False) == [])
 
 
-def test_a_styles_tastes_are_listed_with_what_each_changes_and_a_style_is_found_by_its_concept():
+def test_a_styles_types_are_listed_with_what_each_changes_and_a_style_is_found_by_its_playbook():
     context_dir = _make_context()
-    (context_dir / "tastes" / "demo-style" / "notes.md").write_text("Notes on the tastes, no taste.\n", encoding="utf-8")
+    (context_dir / "types" / "demo-style" / "notes.md").write_text("Notes on the types, no type.\n", encoding="utf-8")
 
-    taste_list = workflow_compile_service.list_style_tastes(context_dir=context_dir, style="demo-style")
-    real_list = workflow_compile_service.list_style_tastes(context_dir=config.AGENT_CONTEXT_DIR, style="large-language-model")
+    type_list = workflow_compile_service.list_style_types(context_dir=context_dir, style="demo-style")
+    real_list = workflow_compile_service.list_style_types(context_dir=config.AGENT_CONTEXT_DIR, style="large-language-model")
 
-    harness.check("a style's tastes are its taste files, each with its Changes line; a file that is no taste is left out",
-                  taste_list == [{"name": "neon", "changes": "neon colours."}], str(taste_list))
-    harness.check("a style with no taste folder has no tastes",
-                  workflow_compile_service.list_style_tastes(context_dir=context_dir, style="no-such-style") == [], "")
-    harness.check("the repository's tastes of a style are listed by name, in words with no backticks",
-                  [taste["name"] for taste in real_list] == ["cyber-retro", "dual-retro"]
-                  and all(taste["changes"] and "`" not in taste["changes"] for taste in real_list), str(real_list))
-    harness.check("a style is found with the concept it names, and a missing style is None",
-                  (workflow_compile_service.find_style_concept(context_dir=context_dir, style="demo-style"),
-                   workflow_compile_service.find_style_concept(context_dir=context_dir, style="no-such-style"),
-                   workflow_compile_service.find_style_concept(context_dir=context_dir, style=""))
+    harness.check("a style's types are its type files, each with its Changes line; a file that is no type is left out",
+                  type_list == [{"name": "neon", "changes": "neon colours."}], str(type_list))
+    harness.check("a style with no type folder has no types",
+                  workflow_compile_service.list_style_types(context_dir=context_dir, style="no-such-style") == [], "")
+    harness.check("the repository's types of a style are listed by name, in words with no backticks",
+                  [type["name"] for type in real_list] == ["cyber-retro", "dual-retro"]
+                  and all(type["changes"] and "`" not in type["changes"] for type in real_list), str(real_list))
+    harness.check("a style is found with the playbook it names, and a missing style is None",
+                  (workflow_compile_service.find_style_playbook(context_dir=context_dir, style="demo-style"),
+                   workflow_compile_service.find_style_playbook(context_dir=context_dir, style="no-such-style"),
+                   workflow_compile_service.find_style_playbook(context_dir=context_dir, style=""))
                   == ("demo", None, None), "")
 
 
-def test_a_style_names_the_taste_a_new_video_takes_and_a_default_the_style_lacks_is_a_problem():
+def test_a_style_names_the_type_a_new_video_takes_and_a_default_the_style_lacks_is_a_problem():
     context_dir = _make_context()
-    harness.check("a style with no Default taste line has no default taste",
-                  workflow_compile_service.find_default_taste(context_dir=context_dir, style="demo-style") == "", "")
+    harness.check("a style with no Default type line has no default type",
+                  workflow_compile_service.find_default_type(context_dir=context_dir, style="demo-style") == "", "")
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\nDefault taste: `neon`.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\nDefault type: `neon`.\n",
                  workflow={"steps": [{"add": "clip-search", "after": "research"}]})
-    harness.check("the style's Default taste line names its default taste",
-                  workflow_compile_service.find_default_taste(context_dir=context_dir, style="demo-style") == "neon", "")
-    harness.check("the repository's actor style takes the film set taste for a new video",
-                  workflow_compile_service.find_default_taste(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
+    harness.check("the style's Default type line names its default type",
+                  workflow_compile_service.find_default_type(context_dir=context_dir, style="demo-style") == "neon", "")
+    harness.check("the repository's actor style takes the film set type for a new video",
+                  workflow_compile_service.find_default_type(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
                   == "film-set", "")
-    harness.check("no style has no default taste",
-                  workflow_compile_service.find_default_taste(context_dir=context_dir, style="") == "", "")
+    harness.check("no style has no default type",
+                  workflow_compile_service.find_default_type(context_dir=context_dir, style="") == "", "")
     _write_level(context_dir=context_dir,
                  relative="styles/demo-style",
-                 markdown="# Style: demo-style\n\nConcept: `demo`.\nDefault taste: `gold`.\n",
+                 markdown="# Style: demo-style\n\nPlaybook: `demo`.\nDefault type: `gold`.\n",
                  workflow={"steps": [{"add": "clip-search", "after": "research"}]})
     problem_list = workflow_compile_service.find_workflow_problems(context_dir=context_dir)
-    harness.check("a default taste the style has no file for is a problem of the style",
-                  problem_list == ["demo-style / gold: the style 'demo-style' has no taste 'gold' "
-                                   "(tastes/demo-style/gold.md)"], str(problem_list))
+    harness.check("a default type the style has no file for is a problem of the style",
+                  problem_list == ["demo-style / gold: the style 'demo-style' has no type 'gold' "
+                                   "(types/demo-style/gold.md)"], str(problem_list))
 
 
-def test_every_concept_style_and_taste_of_the_repository_compiles():
+def test_every_playbook_style_and_type_of_the_repository_compiles():
     problem_list = workflow_compile_service.find_workflow_problems(context_dir=config.AGENT_CONTEXT_DIR)
     harness.check("every level compiles", problem_list == [], "\n".join(problem_list))

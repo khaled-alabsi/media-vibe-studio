@@ -56,11 +56,11 @@ SPOKEN_WORDS_PER_SECOND = 2.73                               # speech alone, the
 PAUSE_S = 0.9                                                # what the build leaves after each line, and once more after each scene
 SILENT_S = 5.5                                               # the silent opening of 4 s and the pause before the closing question
 SHORT_LENGTH_S = 176.0                                       # the build refuses 180 s, and a voice's pace can differ by some seconds
-MIN_PEAK_LINES = 4                                           # the concept's "Story technique": the best event, step by step
-MAX_GOES_ON_IN_A_ROW = 2                                     # the concept's "Script validation": `goes_on` is the weakest link
+MIN_PEAK_LINES = 4                                           # the playbook's "Story technique": the best event, step by step
+MAX_GOES_ON_IN_A_ROW = 2                                     # the playbook's "Script validation": `goes_on` is the weakest link
 MAX_SHORT_EVENTS = 12                                        # two lines an event in a Short of 25 lines; the finished ones told up to 19
-MAX_STORY_SHARE = 1 / 3                                       # the character's concept, "The character carries the video"
-MIN_DISCUSSION_SHARE = 1 / 3                                  # the character's concept, "The video discusses the character"
+MAX_STORY_SHARE = 1 / 3                                       # the character's playbook, "The character carries the video"
+MIN_DISCUSSION_SHARE = 1 / 3                                  # the character's playbook, "The video discusses the character"
 MIN_CRITICISM_LINES = 4                                       # the same part: what they say, which moment made them, what is right, our answer
 INTRODUCTION_PARTS = {                                       # what a proper introduction of a character says, by the name of its part
     "work": "which film or series it is",

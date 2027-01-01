@@ -36,8 +36,16 @@ def test_new_data_passes_through_unchanged():
     harness.check("data with no old key comes back equal", upgraded == new, str(upgraded))
 
 
-def test_the_list_names_the_three_retired_keys():
-    harness.check("the three retired keys and their new names",
+def test_a_project_saved_with_a_concept_and_a_taste_opens_with_its_playbook_and_type():
+    saved = {"concept": "who-is", "videoStyle": "who-is-actor", "taste": "film-set", "tasteReason": "he lived on film sets"}
+    upgraded = retired_names_utils.upgrade_retired_names(saved)
+    expected = {"playbook": "who-is", "videoStyle": "who-is-actor", "videoType": "film-set", "videoTypeReason": "he lived on film sets"}
+    harness.check("the old names of the playbook and the type are read as the new ones", upgraded == expected, str(upgraded))
+
+
+def test_the_list_names_the_six_retired_keys():
+    harness.check("the six retired keys and their new names",
                   retired_names_utils.RETIRED_KEYS == {"beats": "animations", "beat": "animation",
-                                                       "beat_number": "animation_number"},
+                                                       "beat_number": "animation_number", "concept": "playbook",
+                                                       "taste": "videoType", "tasteReason": "videoTypeReason"},
                   str(retired_names_utils.RETIRED_KEYS))

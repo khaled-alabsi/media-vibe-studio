@@ -7,7 +7,7 @@ from support import harness
 from services import named_people_service, studio_project_service
 
 PROJECT = {
-    "concept": "who-is", "videoStyle": "who-is-place", "taste": "horror", "kind": "short",
+    "playbook": "who-is", "videoStyle": "who-is-place", "videoType": "horror", "kind": "short",
     "people": [{"name": "Ann Lee", "pictures": ["ann.jpg"]}, {"name": "Roger Hill", "pictures": ["hill.jpg"]}],
     "otherNames": ["Port Royal"],
     "scenes": [
@@ -67,6 +67,6 @@ def test_the_first_word_of_a_sentence_is_no_part_of_a_name():
 
 
 def test_a_video_of_a_person_is_not_asked_for_the_list():
-    project = {**copy.deepcopy(PROJECT), "videoStyle": "who-is-actor", "taste": ""}
+    project = {**copy.deepcopy(PROJECT), "videoStyle": "who-is-actor", "videoType": ""}
     project["people"] = []
     harness.check("a style that does not set `named_people_shown` is left alone", _list_refusals(project) == [], "")

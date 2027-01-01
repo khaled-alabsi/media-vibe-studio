@@ -1,7 +1,7 @@
-"""The workflow of one video, built from the step packet (`agent-context/steps/`), then its concept, its style and its
-taste. Each level writes only what it changes: its `<name>.workflow.json` adds, removes, replaces or moves steps, sets
+"""The workflow of one video, built from the step packet (`agent-context/steps/`), then its playbook, its style and its
+type. Each level writes only what it changes: its `<name>.workflow.json` adds, removes, replaces or moves steps, sets
 settings and adds run files to a step's reads, and its `<name>.md` gives every step shared text and each step its own part. A level's parent comes from
-its `.md` file (`Concept:` in a style, the folder of a taste), never from the JSON file."""
+its `.md` file (`Playbook:` in a style, the folder of a type), never from the JSON file."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ from models.workflow_spec import InstructionPartSpec
 from models.workflow_spec import LevelWorkflowSpec
 from models.workflow_spec import StepSpec
 from models.workflow_spec import WorkflowChangeSpec
+from utils import retired_names_utils
 
 STEPS_FOLDER = "steps"                                        # the packet: one folder per step, and the base workflow
 BASE_FILE = "base.workflow.json"                              # the shared steps every video starts from
@@ -30,11 +31,11 @@ DESIGN_SETTINGS = "design"                                    # the settings key
 REPLACES_MARK = " (replaces)"                                 # ending a heading, replaces the parents' parts of it
 NOTED_HEADING = re.compile(r"(.+?) \([^()]*\)")               # a heading with a note in brackets at its end: its name first
 YOU_ARE_HERE = "  <- you are here"                            # the mark of a step's own line in its list of all steps
-CONCEPT_LINE = re.compile(r"^Concept: `([a-z0-9-]+)`", re.M)  # a style's line naming its concept
-DEFAULT_TASTE_LINE = re.compile(r"^Default taste: `([a-z0-9-]+)`", re.M)  # a style's line naming the taste a new video takes
-TASTES_FOLDER = "tastes"                                      # the tastes, one folder per style: tastes/<style>/<taste>.md
-TASTE_HEADING = "# Taste:"                                    # how a taste's file starts (agent-context/concepts/README.md, "Files")
-CHANGES_LINE = re.compile(r"^Changes: (.+?)(?:\n\n|\Z)", re.M | re.S)   # a taste's line naming what it changes, up to the blank line after it
+PLAYBOOK_LINE = re.compile(r"^Playbook: `([a-z0-9-]+)`", re.M)  # a style's line naming its playbook
+DEFAULT_TYPE_LINE = re.compile(r"^Default type: `([a-z0-9-]+)`", re.M)  # a style's line naming the type a new video takes
+TYPES_FOLDER = "types"                                      # the types, one folder per style: types/<style>/<type>.md
+TYPE_HEADING = "# Type:"                                    # how a type's file starts (agent-context/playbooks/README.md, "Files")
+CHANGES_LINE = re.compile(r"^Changes: (.+?)(?:\n\n|\Z)", re.M | re.S)   # a type's line naming what it changes, up to the blank line after it
 
 
 def _read_json(path: Path) -> Any:
@@ -73,37 +74,37 @@ def _map_part_headings(packet: dict[str, StepSpec]) -> dict[str, str]:
 
 
 def _find_level_files(context_dir: Path,
-                      concept: str,
+                      playbook: str,
                       style: str,
-                      taste: str) -> list[tuple[str, Path]]:
+                      video_type: str) -> list[tuple[str, Path]]:
     """Give me the `.md` file of each level the names reach, parent first, as (level, path)."""
 
-    if taste and not style:
-        raise WorkflowRefused(f"the taste {taste!r} needs its style: a taste lives in its style's folder")
+    if video_type and not style:
+        raise WorkflowRefused(f"the type {video_type!r} needs its style: a type lives in its style's folder")
     level_list: list[tuple[str, Path]] = []
     style_path = context_dir / "styles" / f"{style}.md"
     if style:
         if not style_path.is_file():
             raise WorkflowRefused(f"there is no style {style!r} (styles/{style}.md)")
-        concept_line = CONCEPT_LINE.search(style_path.read_text(encoding="utf-8"))
-        if not concept_line:
-            raise WorkflowRefused(f"styles/{style}.md has no `Concept:` line")
-        if concept and concept != concept_line.group(1):
-            raise WorkflowRefused(f"the style {style!r} belongs to the concept {concept_line.group(1)!r}, "
-                                  f"not {concept!r}")
-        concept = concept_line.group(1)
-    if concept:
-        concept_path = context_dir / "concepts" / f"{concept}.md"
-        if not concept_path.is_file():
-            raise WorkflowRefused(f"there is no concept {concept!r} (concepts/{concept}.md)")
-        level_list.append(("concept", concept_path))
+        playbook_line = PLAYBOOK_LINE.search(style_path.read_text(encoding="utf-8"))
+        if not playbook_line:
+            raise WorkflowRefused(f"styles/{style}.md has no `Playbook:` line")
+        if playbook and playbook != playbook_line.group(1):
+            raise WorkflowRefused(f"the style {style!r} belongs to the playbook {playbook_line.group(1)!r}, "
+                                  f"not {playbook!r}")
+        playbook = playbook_line.group(1)
+    if playbook:
+        playbook_path = context_dir / "playbooks" / f"{playbook}.md"
+        if not playbook_path.is_file():
+            raise WorkflowRefused(f"there is no playbook {playbook!r} (playbooks/{playbook}.md)")
+        level_list.append(("playbook", playbook_path))
     if style:
         level_list.append(("style", style_path))
-    if taste:
-        taste_path = context_dir / "tastes" / style / f"{taste}.md"
-        if not taste_path.is_file():
-            raise WorkflowRefused(f"the style {style!r} has no taste {taste!r} (tastes/{style}/{taste}.md)")
-        level_list.append(("taste", taste_path))
+    if video_type:
+        type_path = context_dir / "types" / style / f"{video_type}.md"
+        if not type_path.is_file():
+            raise WorkflowRefused(f"the style {style!r} has no type {video_type!r} (types/{style}/{video_type}.md)")
+        level_list.append(("type",type_path))
 
     return level_list
 
@@ -280,74 +281,74 @@ def _compile_step(step: StepSpec,
                             parts=part_list)
 
 
-def list_concept_styles(context_dir: Path,
-                        concept: str) -> list[str]:
-    """Give me the names of the concept's styles, the ones whose file names it as their concept."""
+def list_playbook_styles(context_dir: Path,
+                        playbook: str) -> list[str]:
+    """Give me the names of the playbook's styles, the ones whose file names it as their playbook."""
 
     name_list = []
     for style_path in sorted((context_dir / "styles").glob("*.md")):
-        concept_line = CONCEPT_LINE.search(style_path.read_text(encoding="utf-8"))
-        if concept_line and concept_line.group(1) == concept:
+        playbook_line = PLAYBOOK_LINE.search(style_path.read_text(encoding="utf-8"))
+        if playbook_line and playbook_line.group(1) == playbook:
             name_list.append(style_path.stem)
 
     return name_list
 
 
-def find_style_concept(context_dir: Path,
+def find_style_playbook(context_dir: Path,
                        style: str) -> str | None:
-    """Give me the concept the style names on its `Concept:` line, "" when it names none, and None when there is no
+    """Give me the playbook the style names on its `Playbook:` line, "" when it names none, and None when there is no
     style of that name."""
 
     style_path = context_dir / "styles" / f"{style}.md"
     if not style or not style_path.is_file():
         return None
-    concept_line = CONCEPT_LINE.search(style_path.read_text(encoding="utf-8"))
+    playbook_line = PLAYBOOK_LINE.search(style_path.read_text(encoding="utf-8"))
 
-    return concept_line.group(1) if concept_line else ""
+    return playbook_line.group(1) if playbook_line else ""
 
 
-def find_default_taste(context_dir: Path,
+def find_default_type(context_dir: Path,
                        style: str) -> str:
-    """Give me the taste a new video of the style takes when none is chosen, from the style's `Default taste:` line; ""
+    """Give me the type a new video of the style takes when none is chosen, from the style's `Default type:` line; ""
     when the style names none, and a new video is made in the style as it is written."""
 
     style_path = context_dir / "styles" / f"{style}.md"
     if not style or not style_path.is_file():
         return ""
-    default_taste_line = DEFAULT_TASTE_LINE.search(style_path.read_text(encoding="utf-8"))
+    default_type_line = DEFAULT_TYPE_LINE.search(style_path.read_text(encoding="utf-8"))
 
-    return default_taste_line.group(1) if default_taste_line else ""
+    return default_type_line.group(1) if default_type_line else ""
 
 
-def list_style_tastes(context_dir: Path,
+def list_style_types(context_dir: Path,
                       style: str) -> list[dict]:
-    """Give me the style's tastes as {name, changes}, by name: `changes` is the taste's `Changes:` line in the words a
+    """Give me the style's types as {name, changes}, by name: `changes` is the type's `Changes:` line in the words a
     person reads, with no file names in backticks."""
 
-    taste_list = []
-    for taste_path in sorted((context_dir / TASTES_FOLDER / style).glob("*.md")):
-        text = taste_path.read_text(encoding="utf-8")
-        if not text.startswith(TASTE_HEADING):
+    type_list = []
+    for type_path in sorted((context_dir / TYPES_FOLDER / style).glob("*.md")):
+        text = type_path.read_text(encoding="utf-8")
+        if not text.startswith(TYPE_HEADING):
             continue
         changes_match = CHANGES_LINE.search(text)
         changes = " ".join(changes_match.group(1).split()).replace("`", "") if changes_match else ""
-        taste_list.append({"name": taste_path.stem, "changes": changes})
+        type_list.append({"name": type_path.stem, "changes": changes})
 
-    return taste_list
+    return type_list
 
 
 def compile_workflow(context_dir: Path,
-                     concept: str = "",
+                     playbook: str = "",
                      style: str = "",
-                     taste: str = "") -> CompiledWorkflowSpec:
-    """Give me the workflow of a video made in this concept, style and taste: the base steps changed by each level in
+                     video_type: str = "") -> CompiledWorkflowSpec:
+    """Give me the workflow of a video made in this playbook, style and type: the base steps changed by each level in
     turn, with each step's settings and every text it is given. A workflow that cannot be built is refused by name."""
 
     # 1. The packet, the base workflow and the levels, parent first.
     packet = _read_packet(context_dir=context_dir)
     heading_dict = _map_part_headings(packet=packet)
     base = BaseWorkflowSpec.model_validate(_read_json(path=context_dir / STEPS_FOLDER / BASE_FILE))
-    level_list = _find_level_files(context_dir=context_dir, concept=concept, style=style, taste=taste)
+    level_list = _find_level_files(context_dir=context_dir, playbook=playbook, style=style, video_type=video_type)
     step_list = list(base.steps)
     for step_id in step_list:
         if step_id not in packet:
@@ -361,7 +362,7 @@ def compile_workflow(context_dir: Path,
     for level, path in level_list:
         source = path.relative_to(context_dir).with_suffix("").as_posix()  # "styles/demo-style" on every system
         level_workflow = _read_level_workflow(path=path, source=source)
-        for change in level_workflow.steps:      # a taste changes steps as a style does: the lowest level overrides all
+        for change in level_workflow.steps:      # a type changes steps as a style does: the lowest level overrides all
             step_list = _apply_change(step_list=step_list, change=change, packet=packet, source=source)
         _merge_settings(settings_dict=settings_dict,
                         level_settings=level_workflow.settings,
@@ -406,11 +407,11 @@ def compile_workflow(context_dir: Path,
                                    part_list=part_dict.get(step_id, []))
                      for step_id in step_list]
     level_names = [path.relative_to(context_dir).as_posix() for _, path in level_list]
-    concept_name = next((path.stem for level, path in level_list if level == "concept"), "")
+    playbook_name = next((path.stem for level, path in level_list if level == "playbook"), "")
 
-    return CompiledWorkflowSpec(concept=concept_name,
+    return CompiledWorkflowSpec(playbook=playbook_name,
                                 style=style,
-                                taste=taste,
+                                video_type=video_type,
                                 levels=[f"{STEPS_FOLDER}/{BASE_FILE}", *level_names],
                                 steps=compiled_list,
                                 design=settings_dict.get(DESIGN_SETTINGS, {}))
@@ -440,12 +441,14 @@ def read_run_workflow(output_root: Path) -> CompiledWorkflowSpec | None:
     if not path.is_file():
         return None
 
-    return CompiledWorkflowSpec.model_validate(_read_json(path=path))
+    kept_workflow = retired_names_utils.upgrade_retired_names(_read_json(path=path))    # a run made before a rename still resumes
+
+    return CompiledWorkflowSpec.model_validate(kept_workflow)
 
 
 def render_step_guidance(workflow: CompiledWorkflowSpec,
                          phase: str) -> str:
-    """Give me the text of the concept, style and taste for the worker `phase` names: every step's shared parts, then
+    """Give me the text of the playbook, style and type for the worker `phase` names: every step's shared parts, then
     its own step's parts; "" when the workflow gives it none."""
 
     step_id_list = [step.id for step in workflow.steps if phase in step.workers][:1]
@@ -455,7 +458,7 @@ def render_step_guidance(workflow: CompiledWorkflowSpec,
 
 def render_guidance_for_steps(workflow: CompiledWorkflowSpec,
                               step_id_list: list[str]) -> str:
-    """Give me the text of the concept, style and taste for one worker who does these steps: the shared parts once,
+    """Give me the text of the playbook, style and type for one worker who does these steps: the shared parts once,
     then each step's own parts; "" when the workflow gives them none."""
 
     step_list = [step for step in workflow.steps if step.id in step_id_list]
@@ -467,7 +470,7 @@ def render_guidance_for_steps(workflow: CompiledWorkflowSpec,
     if not (step_list[0].shared or any(step.parts for step in step_list)):
         return "\n\n".join(first_block)
     level_names = ", ".join(workflow.levels[1:])
-    block_list = first_block + [f"# The concept, style and taste of this video\n\nEvery step of this video follows these parts "
+    block_list = first_block + [f"# The playbook, style and type of this video\n\nEvery step of this video follows these parts "
                                 f"({level_names}). Where a later file and an earlier one differ, the later one wins."]
     block_list += [_render_part(part=part) for part in step_list[0].shared]
     for step in step_list:
@@ -499,19 +502,19 @@ def check_program_steps(context_dir: Path,
 
 
 def find_workflow_problems(context_dir: Path) -> list[str]:
-    """Give me one line per concept, style or taste whose workflow cannot be built; none when all build."""
+    """Give me one line per playbook, style or type whose workflow cannot be built; none when all build."""
 
     problem_list: list[str] = []
-    name_list = [{"concept": path.stem} for path in sorted((context_dir / "concepts").glob("*.md"))
+    name_list = [{"playbook": path.stem} for path in sorted((context_dir / "playbooks").glob("*.md"))
                  if path.stem != "README"]
     name_list += [{"style": path.stem} for path in sorted((context_dir / "styles").glob("*.md"))]
-    name_list += [{"style": path.parent.name, "taste": path.stem}
-                  for path in sorted((context_dir / "tastes").glob("*/*.md"))]
+    name_list += [{"style": path.parent.name, "video_type": path.stem}
+                  for path in sorted((context_dir / "types").glob("*/*.md"))]
     for style_path in sorted((context_dir / "styles").glob("*.md")):
         default_names = {"style": style_path.stem,
-                         "taste": find_default_taste(context_dir=context_dir, style=style_path.stem)}
-        if default_names["taste"] and default_names not in name_list:
-            name_list.append(default_names)                   # a default taste with no file of its own is refused by name
+                         "video_type": find_default_type(context_dir=context_dir, style=style_path.stem)}
+        if default_names["video_type"] and default_names not in name_list:
+            name_list.append(default_names)                   # a default type with no file of its own is refused by name
     for names in name_list:
         try:
             compile_workflow(context_dir=context_dir, **names)

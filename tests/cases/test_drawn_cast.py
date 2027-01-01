@@ -30,7 +30,7 @@ def _make_picture(file_name: str,
 def _make_project() -> dict:
     """Give me a series video that draws one boy twice, right in every part."""
 
-    return {"concept": "film-and-series-character", "videoStyle": "stargate", "scenes": [],
+    return {"playbook": "film-and-series-character", "videoStyle": "stargate", "scenes": [],
             "drawnCast": {"the boy": {"look": BOY_LOOK, "source": dict(BOY_SOURCE),
                                       "side_by_side": {"critic_saw": "one thin boy of about thirteen in both", "same_person": True,
                                                        "differences": []}}},
@@ -163,5 +163,5 @@ def test_the_build_asks_a_series_video_for_its_drawn_cast_and_no_other():
     del project["pictures"][1]["cast"]
     refusal_list = studio_project_service.list_drawn_cast_refusals(project)
     harness.check("a film or series video is asked", len(refusal_list) == 1 and "back.png" in refusal_list[0], str(refusal_list))
-    other_list = studio_project_service.list_drawn_cast_refusals({**project, "concept": "who-is", "videoStyle": "who-is-actor"})
-    harness.check("another concept's video is not", other_list == [], str(other_list))
+    other_list = studio_project_service.list_drawn_cast_refusals({**project, "playbook": "who-is", "videoStyle": "who-is-actor"})
+    harness.check("another playbook's video is not", other_list == [], str(other_list))

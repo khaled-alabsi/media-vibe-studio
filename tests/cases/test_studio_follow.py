@@ -228,34 +228,34 @@ def test_the_followed_plan_is_the_runs_own_and_asks_no_planner_or_director():
                   and {item["status"] for item in store.list_items().values()} == {"pending"}, str(store.list_items()))
 
 
-def test_a_run_on_a_studio_export_takes_the_projects_concept_style_and_taste_defect():
-    # Defect: `run --request` on a Studio project's export built its workflow from `--concept`, `--style` and `--taste`
-    # only, so a project made in the who-is place style with its horror taste ran on the base steps alone.
+def test_a_run_on_a_studio_export_takes_the_projects_playbook_style_and_type_defect():
+    # Defect: `run --request` on a Studio project's export built its workflow from `--playbook`, `--style` and `--type`
+    # only, so a project made in the who-is place style with its horror type ran on the base steps alone.
     # Fix: each of the three the line does not name is taken from the project; a name on the line wins.
-    project = {**_make_project(), "concept": "who-is", "videoStyle": "who-is-place", "taste": "horror"}
+    project = {**_make_project(), "playbook": "who-is", "videoStyle": "who-is-place", "videoType": "horror"}
     folder = _export_folder(project)
     for extra, expected in (([], ("who-is", "who-is-place", "horror")),
-                            (["--taste", "vacation"], ("who-is", "who-is-place", "vacation"))):
+                            (["--type", "vacation"], ("who-is", "who-is-place", "vacation"))):
         output_file = Path(tempfile.mkdtemp()) / "video.mp4"
         args = _parse_run_line(["--request", str(folder), "--output", str(output_file), *extra])
         paths = run_command.resolve_paths(args)
         paths.output_root.mkdir(parents=True, exist_ok=True)
         names = run_command._find_workflow_names(args=args)
         harness.check(f"the run's workflow names with {extra or 'no name on the line'}",
-                      (names["concept"] or "", names["style"] or "", names["taste"] or "") == expected, str(names))
+                      (names["playbook"] or "", names["style"] or "", names["video_type"] or "") == expected, str(names))
 
 
-def test_a_new_video_takes_its_styles_default_taste_and_a_project_keeps_its_own():
+def test_a_new_video_takes_its_styles_default_type_and_a_project_keeps_its_own():
     output_file = Path(tempfile.mkdtemp()) / "video.mp4"
     for extra, expected in ((["--topic", "Chuck Norris", "--style", "who-is-actor"], "film-set"),
-                            (["--topic", "Chuck Norris", "--style", "who-is-actor", "--taste", "film-reel"], "film-reel"),
+                            (["--topic", "Chuck Norris", "--style", "who-is-actor", "--type", "film-reel"], "film-reel"),
                             (["--topic", "the news", "--style", "news"], "")):
         names = run_command._find_workflow_names(args=_parse_run_line([*extra, "--output", str(output_file)]))
-        harness.check(f"the taste of a new video made with {extra}", names["taste"] == expected, str(names))
-    project = {**_make_project(), "concept": "who-is", "videoStyle": "who-is-actor", "taste": ""}
+        harness.check(f"the type of a new video made with {extra}", names["video_type"] == expected, str(names))
+    project = {**_make_project(), "playbook": "who-is", "videoStyle": "who-is-actor", "videoType": ""}
     args = _parse_run_line(["--request", str(_export_folder(project)), "--output", str(output_file)])
     names = run_command._find_workflow_names(args=args)
-    harness.check("a project that names no taste keeps the style as it is written", names["taste"] == "", str(names))
+    harness.check("a project that names no type keeps the style as it is written", names["video_type"] == "", str(names))
 
 
 def test_the_studio_project_in_a_request_folder_is_found_by_its_file_name():

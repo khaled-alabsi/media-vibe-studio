@@ -14,6 +14,7 @@ from models.drawing_look_errors import DrawingLookError, UnpaintablePictureError
 from services import drawing_look_service
 from services import hand_painting_service
 from services import studio_project_service
+from utils import retired_names_utils
 
 
 def add_pick_look_arguments(parser: argparse.ArgumentParser) -> None:
@@ -36,7 +37,7 @@ def cmd_pick_drawing_look(args: argparse.Namespace) -> int:
     if not args.project_file.is_file():
         print(f"MISSING: {args.project_file}")
         return 2
-    project = json.loads(args.project_file.read_text(encoding="utf-8-sig"))
+    project = retired_names_utils.upgrade_retired_names(json.loads(args.project_file.read_text(encoding="utf-8-sig")))
     kept_name = project.get(drawing_look_service.LOOK_KEY)
     try:
         look = drawing_look_service.pick_drawing_look(project=project,

@@ -55,8 +55,8 @@ def test_a_long_series_keeps_its_first_and_newest_links_and_names_the_playlist()
 
 def test_a_series_with_no_playlist_is_refused_and_other_styles_have_none():
     folder = Path(tempfile.mkdtemp())
-    (folder / "space-show.md").write_text("Concept: `film-and-series-character` (a file).", encoding="utf-8")
-    (folder / "quotation.md").write_text("Concept: `who-is` (a file).", encoding="utf-8")
+    (folder / "space-show.md").write_text("Playbook: `film-and-series-character` (a file).", encoding="utf-8")
+    (folder / "quotation.md").write_text("Playbook: `who-is` (a file).", encoding="utf-8")
     channel_file = folder / "channels.json"
     channel_file.write_text(json.dumps({"mine": {"series_playlists": {"space-show": PLAYLIST}}, "bare": {}}), encoding="utf-8")
     harness.check("the series' own playlist", series_links.find_series_playlist(channel="mine", style="space-show", channel_file=channel_file, style_folder=folder) == PLAYLIST)

@@ -1,4 +1,4 @@
-"""A step of the packet (`agent-context/steps/<step>/step.json`), the changes a concept, a style or a taste makes to its
+"""A step of the packet (`agent-context/steps/<step>/step.json`), the changes a playbook, a style or a type makes to its
 parent's workflow (`<name>.workflow.json` beside its `.md`), and the compiled workflow of one video."""
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
 RUNNERS = ("program", "worker", "tools")                     # who runs a step: code, a model (the agent in skill mode), a model with tools
-LEVELS = ("base", "concept", "style", "taste")               # the levels a workflow is built from, parent first
+LEVELS = ("base", "playbook", "style", "type")               # the levels a workflow is built from, parent first
 
 
 class _WorkflowFile(BaseModel):
@@ -30,7 +30,7 @@ class StepSpec(_WorkflowFile):
     tools: list[str] = Field(default_factory=list)            # the tools its worker may use
     reads: list[str] = Field(default_factory=list)            # the run files it takes
     writes: list[str] = Field(default_factory=list)           # the run files it gives
-    parts: list[str] = Field(default_factory=list)            # the headings of its part in a concept, style or taste file
+    parts: list[str] = Field(default_factory=list)            # the headings of its part in a playbook, style or type file
     settings: dict[str, Any] = Field(default_factory=dict)    # its settings with their defaults
 
     @model_validator(mode="after")
@@ -86,7 +86,7 @@ class WorkflowChangeSpec(_WorkflowFile):
 
 
 class LevelWorkflowSpec(_WorkflowFile):
-    """What a concept, a style or a taste changes in its parent's workflow; its parent comes from its `.md` file."""
+    """What a playbook, a style or a type changes in its parent's workflow; its parent comes from its `.md` file."""
 
     steps: list[WorkflowChangeSpec] = Field(default_factory=list)
     settings: dict[str, dict[str, Any]] = Field(default_factory=dict)
@@ -123,9 +123,9 @@ class CompiledStepSpec(_WorkflowFile):
 class CompiledWorkflowSpec(_WorkflowFile):
     """The workflow of one video: the levels it was built from, its steps in order and the settings every step shares."""
 
-    concept: str
+    playbook: str
     style: str
-    taste: str
+    video_type: str
     levels: list[str]                                         # the files read, parent first
     steps: list[CompiledStepSpec]
     design: dict[str, Any]                                    # the settings of the look every step shares (colours, voice, music)

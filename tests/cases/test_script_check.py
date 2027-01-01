@@ -35,7 +35,7 @@ LEFT OPEN: does he go on catching her?
 
 ## Scene 3: the question
 
-5. (after a pause) Whom would you trust to catch you? (concept's ending)
+5. (after a pause) Whom would you trust to catch you? (playbook's ending)
 """
 
 
@@ -65,7 +65,7 @@ def test_faults_a_checker_found_by_reading_are_counted_by_the_program_defect():
     _check_one_fault("a scene with no turn", _find_faults("TURN: from a wish, to a closed door.\n", ""), "`turn`")
     _check_one_fault("no thread", _find_faults("THREAD: she", "She"), "`thread`")
     _check_one_fault("a link to words the line before does not say", _find_faults('contrast: "to fly"', 'contrast: "to swim"'), "to swim")
-    _check_one_fault("a line with no source", _find_faults(" (concept's ending)", ""), "names no event")
+    _check_one_fault("a line with no source", _find_faults(" (playbook's ending)", ""), "names no event")
     _check_one_fault("a sentence over 15 words",
                      _find_faults("So she trained at night with Paul.", "So she trained at night with Paul, who had come to the circus from a "
                                   "small town in the north."), "20 words")
@@ -216,7 +216,7 @@ def test_a_part_whose_story_goes_on_ends_on_its_question_and_that_line_defect():
     # Defect: part one of a character, which ends on its question and then "The story goes on in part two.", was refused for a
     # closing scene with no `turn` and no `link`, since the script had no way to say that another part follows.
     # Fix: a script says `NEXT PART: <number>` under its `THREAD:`, and the check reads its last scene as the closing one.
-    part = SCRIPT.replace("(concept's ending)", "(concept's ending)\n39. The story goes on in part two. (E2)")
+    part = SCRIPT.replace("(playbook's ending)", "(playbook's ending)\n39. The story goes on in part two. (E2)")
     named = part.replace("PEAK: E2", "PEAK: E2\nNEXT PART: 2")
     named_list = script_check_service.find_script_faults(script_text=named)
     harness.check("a part that names the next one passes", named_list == [], str(named_list))
@@ -294,7 +294,7 @@ def test_a_quotation_whose_speaker_is_never_introduced_is_named_defect():
 
 
 def test_a_character_s_video_that_opens_on_its_part_number_is_named_defect():
-    # Defect: a video began with "Part one: Colonel Jack O'Neil.", since its concept asked for it: "starts with "part one" is not smooth start".
+    # Defect: a video began with "Part one: Colonel Jack O'Neil.", since its playbook asked for it: "starts with "part one" is not smooth start".
     # Fix: the first spoken words are about the character, and a script that opens on its part's number is refused.
     for opening in ("Part one: Mara flies", "This is part two. Mara flies", "Part 1, Mara flies"):
         script_text = CHARACTER_SCRIPT.replace("1. Mara flies", f"1. {opening}")

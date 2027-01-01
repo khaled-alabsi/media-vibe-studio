@@ -79,7 +79,7 @@ def test_a_place_videos_film_narrower_than_the_screen_is_refused_defect():
         writer.release()
         scene_list = [{"id": f"s0{index}", "template": "screen_recording", "data": {"src": f"resource:{name}", "layout": "full"}}
                       for index, name in enumerate(("wide-film.mp4", "narrow-film.mp4"), start=1)]
-        project = {"resolution": [1920, 1080], "concept": "who-is", "videoStyle": "who-is-place_long_15", "scenes": scene_list}
+        project = {"resolution": [1920, 1080], "playbook": "who-is", "videoStyle": "who-is-place_long_15", "scenes": scene_list}
         refusal_list = studio_project_service.list_banded_clip_refusals(project=project, media_dir=media_dir)
         harness.check("the narrow film is refused, alone, with its scene and what to do",
                       len(refusal_list) == 1 and "'narrow-film.mp4'" in refusal_list[0] and "'s02'" in refusal_list[0]
@@ -89,7 +89,7 @@ def test_a_place_videos_film_narrower_than_the_screen_is_refused_defect():
                       studio_project_service.list_banded_clip_refusals(project={**project, "scenes": [cropped_scene]},
                                                                        media_dir=media_dir) == [], "")
         harness.check("a project of no style may show a narrower recording whole",
-                      studio_project_service.list_banded_clip_refusals(project={**project, "concept": "", "videoStyle": ""},
+                      studio_project_service.list_banded_clip_refusals(project={**project, "playbook": "", "videoStyle": ""},
                                                                        media_dir=media_dir) == [], "")
 
 

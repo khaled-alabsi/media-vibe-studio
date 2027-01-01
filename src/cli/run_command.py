@@ -480,21 +480,21 @@ def _report_run(ctx: RunContext,
 
 
 def _find_workflow_names(args: argparse.Namespace) -> dict:
-    """Give me the concept, style and taste the run's workflow is built from: each one the line names, and for a request
-    folder holding a Studio project, each one the line leaves out taken from the project (`concept`, `videoStyle`,
-    `taste`), so a project made in a style runs on that style's steps. A new video that names no taste takes its style's
-    default taste; a project that names none keeps the style as it is written."""
+    """Give me the playbook, style and type the run's workflow is built from: each one the line names, and for a request
+    folder holding a Studio project, each one the line leaves out taken from the project (`playbook`, `videoStyle`,
+    `videoType`), so a project made in a style runs on that style's steps. A new video that names no type takes its
+    style's default type; a project that names none keeps the style as it is written."""
 
-    names = {"concept": args.concept_name, "style": args.style_name, "taste": args.taste_name}
+    names = {"playbook": args.playbook_name, "style": args.style_name, "video_type": args.type_name}
     request_folder = getattr(args, "request_folder", None)
     project_file = studio_project_service.find_project_file(request_folder.expanduser()) if request_folder else None
     if project_file:
         project = studio_project_service.read_project(project_file)
-        for name, project_key in (("concept", "concept"), ("style", "videoStyle"), ("taste", "taste")):
+        for name, project_key in (("playbook", "playbook"), ("style", "videoStyle"), ("video_type", "videoType")):
             names[name] = names[name] or project.get(project_key) or names[name]
     else:
-        names["taste"] = names["taste"] or workflow_compile_service.find_default_taste(context_dir=config.AGENT_CONTEXT_DIR,
-                                                                                       style=names["style"])
+        default_type = workflow_compile_service.find_default_type(context_dir=config.AGENT_CONTEXT_DIR, style=names["style"])
+        names["video_type"] = names["video_type"] or default_type
 
     return names
 
@@ -502,7 +502,7 @@ def _find_workflow_names(args: argparse.Namespace) -> dict:
 def _prepare_workflow(paths: RunPaths,
                       args: argparse.Namespace,
                       model: object | None) -> list[str]:
-    """Build the run's workflow from `--concept`, `--style` and `--taste` and keep it in the run folder, where every
+    """Build the run's workflow from `--playbook`, `--style` and `--type` and keep it in the run folder, where every
     worker reads its step's text; a resumed run named none keeps the one it has. Give me the lines the console prints
     for the steps the agent does before the run (skill mode)."""
 

@@ -1,8 +1,8 @@
 // "Draft for me": the person gives an idea and, if they have it, a context, by typing or by holding the microphone button; the language
 // model (the same host as "Write with the model") drafts the scenes of the video, or a few scenes, each with a tool, a title and the words of
 // its animations, and with its own content where the tool takes it. The draft is shown to change (a title, a tool, the words, a scene taken
-// out) before any scene is made, and the scenes come after the chosen scene. A kind of video (a style) can be chosen, and its taste when it has
-// tastes; both shape the plan and are not kept in the project.
+// out) before any scene is made, and the scenes come after the chosen scene. A kind of video (a style) can be chosen, and its type when it has
+// types; both shape the plan and are not kept in the project.
 import {useEffect, useRef, useState} from "react";
 import {Button, Modal, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {useMediaQuery} from "@mantine/hooks";
@@ -10,7 +10,7 @@ import * as api from "./api_client.js";
 import {isMadeForFrame} from "./frame_shape.js";
 import {sayToolName} from "./project_model.js";
 import {PushToTalk} from "./PushToTalk.jsx";
-import {buildTasteOptions, findDefaultTaste, sayStyleName, sayTasteHelp} from "./video_style_choices.js";
+import {buildTypeOptions, findDefaultType, sayStyleName, sayTypeHelp} from "./video_style_choices.js";
 
 const PHONE_QUERY = "(max-width: 820px)";
 const MAX_DRAFT_SCENES = 20;   // the most scenes one draft asks for (the server's limit)
@@ -37,8 +37,8 @@ export function DraftDialog({project, catalogue, initialTopic = "", isAutoDraft 
   const styleOptions = [{value: "", label: "Any (the model decides)"},
     ...styleList.map((entry) => ({value: entry.name, label: sayStyleName(entry.name)}))];
   const styleFits = styleList.find((entry) => entry.name === style)?.fits || "";
-  const [taste, setTaste] = useState("");           // the chosen kind of video's taste, "" for the style as it is
-  const tasteOptions = buildTasteOptions(styleList, style);
+  const [videoType, setVideoType] = useState("");   // the chosen kind of video's type, "" for the style as it is
+  const typeOptions = buildTypeOptions(styleList, style);
   const [isWorking, setIsWorking] = useState(false);
   const [problem, setProblem] = useState("");
   const [rowList, setRowList] = useState([]);       // the draft, each scene {tool, title, wordsText, content?, actions?}
@@ -53,7 +53,7 @@ export function DraftDialog({project, catalogue, initialTopic = "", isAutoDraft 
     setProblem("");
     try {
       const made = await api.makePlan(project.folder, ideaText, project.language, {
-        context, sceneCount: Number(count), sceneTitles: project.scenes.map((scene) => scene.title), afterIndex: sceneIndex, style, taste});
+        context, sceneCount: Number(count), sceneTitles: project.scenes.map((scene) => scene.title), afterIndex: sceneIndex, style, videoType});
       if (isCurrent.current) {
         setRowList(made.scenes.map((scene) => ({tool: scene.tool, title: scene.title, wordsText: toLines(scene.words),
                                                 content: scene.content, actions: scene.actions})));
@@ -106,12 +106,12 @@ export function DraftDialog({project, catalogue, initialTopic = "", isAutoDraft 
         {styleList.length > 0 && (
           <NativeSelect label="Kind of video" aria-label="Kind of video to draft" name="draft-video-style" value={style} data={styleOptions}
                         description={styleFits ? `For ${styleFits.charAt(0).toLowerCase()}${styleFits.slice(1)}` : "The model plans the scenes in this kind of video's order and voice."}
-                        onChange={(event) => { setStyle(event.currentTarget.value); setTaste(findDefaultTaste(styleList, event.currentTarget.value)); }} />
+                        onChange={(event) => { setStyle(event.currentTarget.value); setVideoType(findDefaultType(styleList, event.currentTarget.value)); }} />
         )}
-        {tasteOptions.length > 0 && (
-          <NativeSelect label="Taste" aria-label="Taste of the kind of video" name="draft-video-taste" value={taste} data={tasteOptions}
-                        description={sayTasteHelp(styleList, style, taste)}
-                        onChange={(event) => setTaste(event.currentTarget.value)} />
+        {typeOptions.length > 0 && (
+          <NativeSelect label="Type" aria-label="Type of the kind of video" name="draft-video-type" value={videoType} data={typeOptions}
+                        description={sayTypeHelp(styleList, style, videoType)}
+                        onChange={(event) => setVideoType(event.currentTarget.value)} />
         )}
         <div className="chips">
           <Button variant={rowList.length > 0 ? "default" : "filled"} loading={isWorking} disabled={!idea.trim()} onClick={() => draft(idea)}>

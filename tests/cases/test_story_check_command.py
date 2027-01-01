@@ -25,7 +25,7 @@ SCRIPT = {"scenes": [{"id": "s1", "title": "The castle", "lines": [{"words": "He
                      {"id": "s3", "title": "Size", "lines": [{"words": "It is forty metres high."}]}]}
 PROJECT = {"project": {"scenes": [{"title": "The castle", "animations": [{"words": "Here is the castle."}]}]}}
 SCRIPT_WITH_SETTINGS = {"video": "the-castle",                       # a script that keeps its project's settings beside its scenes
-                        "project": {"style": "black", "concept": "who-is", "voiceSpeed": 1.1},
+                        "project": {"style": "black", "playbook": "who-is", "voiceSpeed": 1.1},
                         "scenes": SCRIPT["scenes"]}
 
 

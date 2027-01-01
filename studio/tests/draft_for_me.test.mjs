@@ -1,5 +1,5 @@
 // Features: "Draft for me" on the page: drafted scenes go after the chosen scene (one Undo step is the caller's), a drafted card of words
-// plays the content and the actions the model wrote and never the tool's example, the Taste menu offers the chosen kind of video's tastes,
+// plays the content and the actions the model wrote and never the tool's example, the Type menu offers the chosen kind of video's types,
 // and the microphone's problems are told in plain words.
 // Run: node --test studio/tests/draft_for_me.test.mjs
 import {test} from "node:test";
@@ -77,38 +77,38 @@ test("a scene of a tool that takes no written content keeps the tool's example a
 });
 
 const STYLE_LIST = [
-  {name: "large-language-model", fits: "a ranking of models", tastes: [
+  {name: "large-language-model", fits: "a ranking of models", types: [
     {name: "cyber-retro", changes: "the look, colour, music and voice of the video; the flow of the scenes stays the style's."},
     {name: "dual-retro", changes: "the colours, the opening scene and the setup scene; the flow of the scenes stays the style's."}]},
-  {name: "news", fits: "a breaking story", tastes: []},
+  {name: "news", fits: "a breaking story", types: []},
 ];
 
-test("the Taste menu offers the style as it is first, then each taste of the chosen kind of video by its name in words", () => {
-  const optionList = styleChoices.buildTasteOptions(STYLE_LIST, "large-language-model");
+test("the Type menu offers the style as it is first, then each type of the chosen kind of video by its name in words", () => {
+  const optionList = styleChoices.buildTypeOptions(STYLE_LIST, "large-language-model");
 
   assert.deepEqual(optionList, [{value: "", label: "The style as it is"}, {value: "cyber-retro", label: "Cyber retro"},
                                 {value: "dual-retro", label: "Dual retro"}]);
-  assert.equal(styleChoices.sayTasteHelp(STYLE_LIST, "large-language-model", "dual-retro"),
+  assert.equal(styleChoices.sayTypeHelp(STYLE_LIST, "large-language-model", "dual-retro"),
                "Changes the colours, the opening scene and the setup scene; the flow of the scenes stays the style's.");
-  assert.match(styleChoices.sayTasteHelp(STYLE_LIST, "large-language-model", ""), /as it is written/);
+  assert.match(styleChoices.sayTypeHelp(STYLE_LIST, "large-language-model", ""), /as it is written/);
 });
 
-test("a kind of video with a default taste starts on it, and the Taste menu names it the default", () => {
-  const styleList = [{name: "who-is-actor", fits: "an actor's life", defaultTaste: "film-set", tastes: [
+test("a kind of video with a default type starts on it, and the Type menu names it the default", () => {
+  const styleList = [{name: "who-is-actor", fits: "an actor's life", defaultType: "film-set", types: [
     {name: "film-reel", changes: "nothing."}, {name: "film-set", changes: "the look and the tools of five scenes."}]}];
 
-  assert.equal(styleChoices.findDefaultTaste(styleList, "who-is-actor"), "film-set");
-  assert.equal(styleChoices.findDefaultTaste(STYLE_LIST, "large-language-model"), "", "a style with no default starts as it is");
-  assert.equal(styleChoices.findDefaultTaste(STYLE_LIST, ""), "");
-  assert.deepEqual(styleChoices.buildTasteOptions(styleList, "who-is-actor"),
+  assert.equal(styleChoices.findDefaultType(styleList, "who-is-actor"), "film-set");
+  assert.equal(styleChoices.findDefaultType(STYLE_LIST, "large-language-model"), "", "a style with no default starts as it is");
+  assert.equal(styleChoices.findDefaultType(STYLE_LIST, ""), "");
+  assert.deepEqual(styleChoices.buildTypeOptions(styleList, "who-is-actor"),
                    [{value: "", label: "The style as it is"}, {value: "film-reel", label: "Film reel"},
                     {value: "film-set", label: "Film set (the default)"}]);
 });
 
-test("a kind of video with no tastes, and no kind of video, offer no Taste menu", () => {
-  assert.deepEqual(styleChoices.buildTasteOptions(STYLE_LIST, "news"), []);
-  assert.deepEqual(styleChoices.buildTasteOptions(STYLE_LIST, ""), []);
-  assert.deepEqual(styleChoices.buildTasteOptions([{name: "news", fits: ""}], "news"), [], "a catalogue that lists no tastes offers none");
+test("a kind of video with no types, and no kind of video, offer no Type menu", () => {
+  assert.deepEqual(styleChoices.buildTypeOptions(STYLE_LIST, "news"), []);
+  assert.deepEqual(styleChoices.buildTypeOptions(STYLE_LIST, ""), []);
+  assert.deepEqual(styleChoices.buildTypeOptions([{name: "news", fits: ""}], "news"), [], "a catalogue that lists no types offers none");
 });
 
 test("the microphone's problems are told in plain words, each with what to do", () => {
