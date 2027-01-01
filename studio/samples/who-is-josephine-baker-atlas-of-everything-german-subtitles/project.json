@@ -2,10 +2,10 @@
  "name": "Who is Josephine Baker (Atlas of Everything, German subtitles)",
  "burnSubtitles": true,
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "who-is-singer",
- "taste": "sheet-music",
- "tasteReason": "She was a singer who hid something: in the war her sheet music carried secret writing, so handwriting comes up between the staves of a sheet of music, and at the end one word of her own song is changed.",
+ "videoType": "sheet-music",
+ "videoTypeReason": "She was a singer who hid something: in the war her sheet music carried secret writing, so handwriting comes up between the staves of a sheet of music, and at the end one word of her own song is changed.",
  "language": "en",
  "style": "black",
  "resolution": [

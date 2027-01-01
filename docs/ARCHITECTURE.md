@@ -42,22 +42,22 @@ Redoing work: `--item <scene>` runs phase 5 for one scene, `--phase 6` joins the
 
 ## Workflows: the steps of a video
 
-The six phases above are the **base workflow**, the steps every video starts from. A concept, a style or a taste can
+The six phases above are the **base workflow**, the steps every video starts from. A playbook, a style or a type can
 change them, and the program builds one workflow per video from these files:
 
 | File | What it holds |
 |---|---|
-| `agent-context/steps/<step>/step.json` | One step of the packet: what it does, who runs it (`program`, `worker`, or `tools` for a worker that needs tools such as web search), the graph node that runs it, the `context_map.json` entries of the workers it asks, its tools, the run files it reads and writes, the headings of its part in a level's text, whether a taste may add it (`design`), and its settings with their defaults. |
+| `agent-context/steps/<step>/step.json` | One step of the packet: what it does, who runs it (`program`, `worker`, or `tools` for a worker that needs tools such as web search), the graph node that runs it, the `context_map.json` entries of the workers it asks, its tools, the run files it reads and writes, the headings of its part in a level's text, whether a type may add it (`design`), and its settings with their defaults. |
 | `agent-context/steps/base.workflow.json` | The base steps in order, the files a run starts with (`request`) and every tool a step may name. |
-| `<concept, style or taste>.workflow.json` | Beside the level's `.md`: only the level's changes to its parent's steps (add, remove, replace, move), the settings it changes, and the run files it adds to a step's `reads` (`"reads": {"<step>": [...]}`). |
-| `<concept, style or taste>.md` | The level's text: a shared part for every step, and one part per step under the step's heading. |
+| `<playbook, style or type>.workflow.json` | Beside the level's `.md`: only the level's changes to its parent's steps (add, remove, replace, move), the settings it changes, and the run files it adds to a step's `reads` (`"reads": {"<step>": [...]}`). |
+| `<playbook, style or type>.md` | The level's text: a shared part for every step, and one part per step under the step's heading. |
 
-`mvs workflow --style <style> [--taste <taste>]` prints the compiled workflow: the base steps, changed by the concept,
-then the style, then the taste, each step with its settings and the text it is given. `agent-context/concepts/README.md`,
+`mvs workflow --style <style> [--type <type>]` prints the compiled workflow: the base steps, changed by the playbook,
+then the style, then the type, each step with its settings and the text it is given. `agent-context/playbooks/README.md`,
 part "Workflows", says how a level writes its changes. What each worker is told stays in `context_map.json`; a step
 names those entries and adds the levels' text.
 
-`mvs run --style <style> [--taste <taste>]` (or `--concept`) builds the run's workflow and keeps it in the run folder as
+`mvs run --style <style> [--type <type>]` (or `--playbook`) builds the run's workflow and keeps it in the run folder as
 `00_workflow.json`; a resumed run that names none keeps the one it has. Every worker's system prompt then ends with the
 text its step is given (the levels' shared parts and the step's own parts), the same in skill mode and program mode
 (`chain_dispatch_service.build_messages`). The Studio's "Draft for me" gives its planner the same compiled text.
@@ -65,7 +65,7 @@ text its step is given (the levels' shared parts and the step's own parts), the 
 A step with no graph node (`node` empty in its `step.json`), such as who-is research, is not run by the program yet:
 a run with `--profile harness` lists it in its console as the agent's step before the run, and in program mode the
 run is refused at the start, naming the step. In the skill the agent does every step itself, these included. A workflow that changes the order of the program's own steps is
-refused the same way, since the graph still runs them in the base order. The who-is concept does this: its sixteen steps
+refused the same way, since the graph still runs them in the base order. The who-is playbook does this: its sixteen steps
 (timeline research, event ranking, research enhancement, story, scriptwriter, script validation, script quality gate, script
 entertainment, words rule check, voice, scene plan, words-against-plan
 check, draw sketches, scene designer, the maker's own look, assembly) replace the director's step with the agent's scene plan, so `mvs run`
@@ -187,7 +187,7 @@ OpenRouter, and `harness`. The other models are not in this list. They fall into
 
 ## The music video
 
-`mvs music-video ACTION` holds the tools of the concept `music-video` and one path through all of them. `beats` reads a
+`mvs music-video ACTION` holds the tools of the playbook `music-video` and one path through all of them. `beats` reads a
 song's beats, loudness and drops (`song_beats_service`, librosa); `split-voice` asks the model server for the voice;
 `sing` makes the singer's face sing it (Vidu S3 Avatar through the presenter servers; `--listening` makes her listen
 with her mouth closed); `mouth` lays the listening clip over every silence of the voice so her mouth moves only while
@@ -236,8 +236,8 @@ scene passes the same checks as in a run. A project can be exported as a request
 |---|---|
 | A new command | one module in `src/cli/`, one row in the command table in `src/cli/__init__.py` |
 | What a model is told | `agent-context/`, then the `contract_coherence` test |
-| A new step any workflow can use | a folder in `agent-context/steps/` with its `step.json`, then `python scripts/check_concepts.py` |
-| The steps of one concept, style or taste | its `<name>.workflow.json` beside its `.md`, then `python scripts/check_concepts.py` |
+| A new step any workflow can use | a folder in `agent-context/steps/` with its `step.json`, then `python scripts/check_playbooks.py` |
+| The steps of one playbook, style or type | its `<name>.workflow.json` beside its `.md`, then `python scripts/check_playbooks.py` |
 | A new check | the validator of its phase, with a test that makes it fire |
 | A new template | its renderer or page and contract file, its actions, the catalogue text, a test |
 | A new settings key | `src/config.py` and `settings/playbook.default.json` |

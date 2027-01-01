@@ -1,9 +1,9 @@
 # Templates of the who-is place style
 
-**The templates** are one for each taste, in `tastes/<taste>/template/`: the style's scenes in its order, each with the tool
+**The templates** are one for each type, in `types/<type>/template/`: the style's scenes in its order, each with the tool
 the style's scene plan names, every picture a grey card that names what goes there, every clip a grey placeholder clip,
-every spoken line a sentence that says what it tells in the taste's tone, and every name, year, number and quote a
-placeholder. A new video of this style starts as a copy of its taste's template in `output/<name>/` (the
+every spoken line a sentence that says what it tells in the type's tone, and every name, year, number and quote a
+placeholder. A new video of this style starts as a copy of its type's template in `output/<name>/` (the
 Studio's start screen offers each one): put the place's photos and clips into `media/`, its pictures from space and its
 coordinates into the fall from space and the closing, and write the words.
 
@@ -32,7 +32,7 @@ the hook and the story walk keep the spotlight, the fall from space and the clos
 the clip, the clipping and the footage mix. A closing scene of the dive lasts
 6 seconds or more: the tool refuses a rise with less time.
 
-What each taste's template changes:
+What each type's template changes:
 
 - **`vacation`**: the look `whiteboard` with the accent `#e2572b`. "What you see there" is one day, from the morning to
   the evening, and "Going there" starts at the nearest airport or port and says the best months and one day's cost in words.
@@ -47,5 +47,5 @@ What each taste's template changes:
   are three: how the place was made as a source printed it (`clipping_photo`), its size beside a thing the viewer knows
   (`stat_blocks`), and a thing in the picture. "Going there" says the hours, the price and the visitors let in, in words.
 
-The templates are made by a script of the owner's private repository. When the style or a taste changes, make the
+The templates are made by a script of the owner's private repository. When the style or a type changes, make the
 templates again in the same change.

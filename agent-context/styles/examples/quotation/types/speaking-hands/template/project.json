@@ -1,0 +1,839 @@
+{
+  "name": "Quotation, speaking hands: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "playbook": "who-is",
+  "videoStyle": "quotation",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-hands-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-hands-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-hands-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-hands-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-refused-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-refused-2.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-refused-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-refused-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-refused-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-tryout-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-others-1.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-others-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-others-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-others-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-others-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-others-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-others-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-sign-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-sign-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-sign-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-sign-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, in a frame on the wall",
+      "titleIsDefault": true,
+      "context": "The first seconds: the person's portrait hangs in a frame on the wall of a home, and their words come up under it, nothing before them.",
+      "turn": "from an unknown voice, to words the viewer wants explained",
+      "template": "hands_quote",
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "words": "The quotation, word for word: I learned more from a hand than from a speech."
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: I learned more from a hand than from a speech.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s02-hands",
+      "title": "The wall: whose hands spoke, and why",
+      "titleIsDefault": true,
+      "context": "The words were just heard; now who said them, what they did, and the time in which hands spoke in place of a voice.",
+      "turn": "from words with no owner, to somebody who needs no words",
+      "template": "hands_wall",
+      "data": {
+        "spell": "BOB",
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s02-hands-1.jpg"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s02-hands-2.jpg"
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s02-hands-3.jpg"
+          },
+          {
+            "id": "photo-4",
+            "src": "resource:template-s02-hands-4.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who said these words, where, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the person was speaking of. What they did, in two or three things.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.38
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.68
+            }
+          ]
+        },
+        {
+          "words": "What they had learned already as a child. Who could not hear or speak.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-4"
+              ],
+              "at": 0.08
+            },
+            {
+              "action": "raise_hands",
+              "targets": [],
+              "at": 0.7
+            }
+          ]
+        },
+        {
+          "words": "Who spoke with the hands. What stopped these hands, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "talk",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "stiffen",
+              "targets": [],
+              "at": 0.63
+            }
+          ]
+        },
+        {
+          "words": "What the person did because of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "help",
+              "targets": [],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "How the person helped without words.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "bird",
+              "targets": [],
+              "at": 0.1
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s03-refused",
+      "title": "Full screen: nobody wanted them",
+      "titleIsDefault": true,
+      "context": "The hands on the wall have told where it began; now what the person made of it, and who saw nothing in it.",
+      "turn": "from somebody who needs no words, to somebody nobody wants",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s03-refused-1.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-2",
+            "kind": "clip",
+            "src": "resource:template-s03-refused-2.mp4",
+            "clip_start": 2.0,
+            "clip_end": 7.15,
+            "speed": 0.72
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s03-refused-3.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s03-refused-4.jpg",
+            "move": "pull_out",
+            "y": 0.3
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s03-refused-5.jpg",
+            "move": "push_in",
+            "y": 0.35
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "What the person became. What was still missing after years.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.4,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What they asked for, and the answer they told of.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What they did then, and what it cost them.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Who needed them at last, with the full name, and what for.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.05,
+              "how": "slide"
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s04-tryout",
+      "title": "Full screen: the moment they show it",
+      "titleIsDefault": true,
+      "context": "Somebody has asked for what only this person can do; now one photo of the very thing, and the light falls on it.",
+      "turn": "from somebody nobody wants, to one who takes a person's breath away",
+      "template": "spotlight_photo",
+      "data": {
+        "src": "resource:template-s04-tryout-1.jpg",
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.05,
+            "y": 0.18,
+            "w": 0.6,
+            "h": 0.42,
+            "named_by": "did in that moment"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the person did in that moment, step by step.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.38
+            }
+          ]
+        },
+        {
+          "words": "What the other one said.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s05-others",
+      "title": "Full screen: the fame, and for whom they used it",
+      "titleIsDefault": true,
+      "context": "The moment was just told; now what it brought, and what the person did for others with it.",
+      "turn": "from somebody unknown, to a star who stands beside others",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "clip",
+            "src": "resource:template-s05-others-1.mp4",
+            "clip_start": 0,
+            "clip_end": 7.5,
+            "speed": 0.95,
+            "crop": {
+              "x": 0.13,
+              "y": 0,
+              "width": 0.87,
+              "height": 1
+            }
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s05-others-2.jpg",
+            "move": "pull_out"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s05-others-3.jpg",
+            "move": "push_in",
+            "y": 0.4
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s05-others-4.jpg",
+            "move": "push_in",
+            "y": 0.5
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s05-others-5.jpg",
+            "move": "pull_out",
+            "y": 0.35
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s05-others-6.jpg",
+            "move": "push_in",
+            "y": 0.5
+          },
+          {
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s05-others-7.jpg",
+            "move": "push_in",
+            "y": 0.3
+          }
+        ],
+        "texts": []
+      },
+      "animations": [
+        {
+          "words": "The work it led to. What the person does in it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What this work made of them.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What they went on doing all the same. What they took upon themselves for it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.43,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Another work of theirs, and what happens in it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What they did for people outside their work. Who was in need, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What they refused until those people were helped.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What else they gave, and who tells it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s06-sign",
+      "title": "The wall again: their own hand speaks",
+      "titleIsDefault": true,
+      "context": "The person helped others; now they have no voice themselves, and the wall comes back, because their own hand has to speak.",
+      "turn": "from one who helps others, to one who has no voice",
+      "template": "hands_wall",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s06-sign-1.jpg"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s06-sign-2.jpg"
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s06-sign-3.jpg"
+          },
+          {
+            "id": "photo-4",
+            "src": "resource:template-s06-sign-4.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "When and where the person lay ill, and with what.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Which sign they agreed on, and with whom. What one finger meant. What two meant.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.05
+            },
+            {
+              "action": "one_finger",
+              "targets": [],
+              "at": 0.5
+            },
+            {
+              "action": "two_fingers",
+              "targets": [],
+              "at": 0.86
+            }
+          ]
+        },
+        {
+          "words": "The night they used it. What the other one asked. What the hand answered.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "lower",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "one_finger",
+              "targets": [],
+              "at": 0.17
+            },
+            {
+              "action": "two_fingers",
+              "targets": [],
+              "at": 0.83
+            }
+          ]
+        },
+        {
+          "words": "When the person died, and at what age. Where the sign had come from.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "sink",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.08
+            },
+            {
+              "action": "both_one",
+              "targets": [],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "What the person had learned from it. That this is why they said the words.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-4"
+              ],
+              "at": 0.62
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s07-words-again",
+      "title": "The words again, still and silent",
+      "titleIsDefault": true,
+      "context": "The narrator has just said why the words were said; they hang on the wall once more, and nobody speaks.",
+      "turn": "from the words as a riddle, to the words understood",
+      "template": "hands_quote",
+      "data": {
+        "src": "resource:template-s07-words-again-1.jpg",
+        "words": "The quotation, word for word: I learned more from a hand than from a speech.",
+        "still": true
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 7,
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s08-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "turn": "from the person's life, to the viewer's own",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s08-question-1.jpg",
+        "face": {
+          "x": 0.38,
+          "y": 0.08,
+          "w": 0.36,
+          "h": 0.27
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    }
+  ],
+  "videoType": "speaking-hands",
+  "videoTypeReason": ""
+}

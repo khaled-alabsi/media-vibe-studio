@@ -8,9 +8,9 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "who-is-actor",
- "taste": "comic",
+ "videoType": "comic",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 43,
  "voiceSpeed": 1.0,
@@ -1460,5 +1460,5 @@
    }
   }
  ],
- "tasteReason": "the owner accepted this comic design for him: a fighter the studios turned away who came back stronger"
+ "videoTypeReason": "the owner accepted this comic design for him: a fighter the studios turned away who came back stronger"
 }

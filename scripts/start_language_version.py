@@ -8,7 +8,8 @@
 keeps its place and takes no line. `texts.json` is `{"<an on-screen text of the sample>": "<its words in the new language>"}`.
 The project is made in the Studio's projects folder (`output/`), owned by `admin` as the Studio's own projects are. Camera
 moves that the new language's shorter sentences bring under 3 seconds of each other are set apart, a clip that is too short for
-its longer sentences is slowed, and each change is printed.
+its longer sentences is slowed, and each change is printed. So is each stretch in which the new words would keep one picture on
+screen too long: shorten or leave out a sentence there before the voice is made.
 """
 
 from __future__ import annotations
@@ -99,6 +100,8 @@ def main() -> int:
     print(f"made the project {project['name']!r} in {repo_paths.DEFAULT_PROJECTS_DIR / project['folder']}")
     for note in note_list:
         print(f"  {note}")
+    for held_line in studio_project_service.list_held_pictures(fitted_project):
+        print(f"  planned,{held_line}")
     version_of = write_version_of_file(projects_dir=repo_paths.DEFAULT_PROJECTS_DIR, sample_folder=arguments.sample,
                                        project_folder=project["folder"], samples_dir=repo_paths.DEFAULT_SAMPLES_DIR)
     print(f"a new version of the finished video {version_of}" if version_of else "no finished video of the sample found: do the flow steps")

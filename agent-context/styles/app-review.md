@@ -5,7 +5,7 @@ viewer who does not want to click through it. The reviewer's screenshots show ea
 on a phone, and the reviewer says what worked, what broke and what the app is worth. It may compare the apps of several
 models. Not for a lesson on how an app works (`software-explainer`), and not for a report on an event (`news`).
 
-Concept: `review` (`agent-context/concepts/review.md`). Tastes: none yet (`agent-context/tastes/app-review/`).
+Playbook: `review` (`agent-context/playbooks/review.md`). Types: none yet (`agent-context/types/app-review/`).
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.

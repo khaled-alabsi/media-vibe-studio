@@ -60,9 +60,9 @@ the slow camera.
 
 ## Where its files are
 
-- **The design's rules:** [mushroom-stone.md](../agent-context/tastes/quotation/mushroom-stone.md)
+- **The design's rules:** [mushroom-stone.md](../agent-context/types/quotation/mushroom-stone.md)
 - **How the growth is made:** [Something that grows slowly](effects/something-that-grows-slowly.md)
-- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/tastes/mushroom-stone/README.md)
+- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/types/mushroom-stone/README.md)
 
 ## Ideas for the next video in it
 

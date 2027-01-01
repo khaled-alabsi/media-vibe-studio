@@ -4,7 +4,7 @@ Fits: a music video for a techno song with few words, such as one made by the bl
 (`agent-context/blueprints/techno-to-hard-rock.md`), as a tall Short of about three minutes, carried by animated
 scenes that follow the song's parts, with short video model scenes of the singer cut in.
 
-Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+Playbook: `music-video` (`agent-context/playbooks/music-video.md`). Types: none yet.
 
 This style has no template and no example yet, by the owner's word for music videos: it says the goal, what we like
 and what we do not like, and its first clip becomes its example. The owner gave it as a guideline to grow: "that is

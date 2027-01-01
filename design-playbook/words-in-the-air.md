@@ -56,8 +56,8 @@ one hangs in the air about 5 seconds later.
 
 ## Where its files are
 
-- **The design's rules:** [words-in-the-air.md](../agent-context/tastes/quotation/words-in-the-air.md)
-- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/tastes/words-in-the-air/README.md)
+- **The design's rules:** [words-in-the-air.md](../agent-context/types/quotation/words-in-the-air.md)
+- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/types/words-in-the-air/README.md)
 
 ## Ideas for the next video in it
 

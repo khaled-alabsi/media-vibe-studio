@@ -8,7 +8,7 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 43,
@@ -1038,6 +1038,6 @@
    "credit": "Rachel! Quand du Seigneur, from La Juive by Fromental Halevy, sung by Enrico Caruso, Victor record, 14 September 1920, public domain, https://archive.org/details/loc-jukebox-37952-rachel-quand-du-seigneur-la-gr-ce-tut-laire"
   }
  ],
- "taste": "cinema",
- "tasteReason": "A proud and nervous man of the opera stage, known by his voice, whose fight for his place ends in an illness on the stage: photos that fill the screen, a film reel and his own record carry it."
+ "videoType": "cinema",
+ "videoTypeReason": "A proud and nervous man of the opera stage, known by his voice, whose fight for his place ends in an illness on the stage: photos that fill the screen, a film reel and his own record carry it."
 }

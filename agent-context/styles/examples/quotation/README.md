@@ -16,7 +16,7 @@ redesigned to the person's story.
 
 Example and template are in the design `cinema`. The designs `red-thread`, `book`, `playing-cards`, `gramophone`,
 `board-game`, `medals`, `speaking-hands`, `motorcycle-in-pieces`, `words-in-the-air`, `clothes-rail` and `music-box`
-(`agent-context/tastes/quotation/`) have their own example and template, each in the folder of its name under `tastes/`.
+(`agent-context/types/quotation/`) have their own example and template, each in the folder of its name under `types/`.
 
 | Scene | Tool | What it holds |
 |---|---|---|

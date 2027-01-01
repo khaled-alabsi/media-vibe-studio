@@ -60,7 +60,7 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   owner nor shared on it.
 - `sample_store.py` keeps a finished project as a sample, lists the samples and makes a user's own project from one (see
   "The samples").
-- `video_template_store.py` lists the templates the video styles and their tastes bring and makes a user's own project
+- `video_template_store.py` lists the templates the video styles and their types bring and makes a user's own project
   from one (see "The templates of the video styles").
 - `user_store.py` holds the users and passwords, checks a login and signs the session cookie (`mvs_session`, the user's
   name and an HMAC of it). The signing key is made once and kept in `<projects folder>/.session-key`, so a session
@@ -209,7 +209,7 @@ The page's one `package.json` is the repository's root one. The sources are in `
   the server every 2 s while one runs.
 - `StartScreen.jsx`, `LoginScreen.jsx`, `SceneList.jsx`, `LiveView.jsx`, `SceneDetails.jsx` are the screens and the three
   panels. The start screen shows, between the New project card and the project lists, a row "Start from a template" (each
-  style's template and each taste's template by its first scene) and a row "Start from a sample" (each
+  style's template and each type's template by its first scene) and a row "Start from a sample" (each
   sample's still and title; one click makes the user's own project and opens it). The start screen's New project card chooses the first scene's tool: "Create project" keeps the server's title
   card, while "Chalkboard" and "Another tool" (the `ToolPicker`) make the project, swap its title card for the tool's scene
   with `startWithTool` (`first_scene_model.js`: a chalkboard comes empty with one empty animation and the presenter's
@@ -355,9 +355,9 @@ The page's one `package.json` is the repository's root one. The sources are in `
   `LoginScreen.jsx`.
 - `DraftDialog.jsx` is "Draft for me": an idea, a context, a scene count and a kind of video (a style the catalogue's
   `videoStyles` lists, read by `video_style_service.py` from `agent-context/styles/`, whose planner and scriptwriter text
-  comes from the style's compiled workflow, `src/services/workflow_compile_service.py`), with its taste when the style
-  has tastes (each style's `tastes` in `videoStyles`, `{name, changes}` read by `workflow_compile_service.list_style_tastes`
-  from `agent-context/tastes/<style>/`; the Taste menu's choices and line are in `video_style_choices.js`, and the taste
+  comes from the style's compiled workflow, `src/services/workflow_compile_service.py`), with its type when the style
+  has types (each style's `types` in `videoStyles`, `{name, changes}` read by `workflow_compile_service.list_style_types`
+  from `agent-context/types/<style>/`; the Type menu's choices and line are in `video_style_choices.js`, and the type
   is compiled into the same workflow) go to the plan route, the drafted scenes are
   rows the person changes, and `addPlannedScenes` (in `experience_model.js`) puts them after the chosen scene as one
   Undo step. `PushToTalk.jsx` is the microphone button of its two boxes (MediaRecorder while the button is held, the
@@ -630,22 +630,22 @@ project's `media/`; the sample never changes.
 ## The templates of the video styles
 
 A video style can bring a template, `agent-context/styles/examples/<style>/template/`: a `project.json` with every scene of
-the style and a `media/` folder of grey cards. Each of its tastes can bring its own, beside or instead of the style's, in
-`agent-context/styles/examples/<style>/tastes/<taste>/template/`. It is the same folder the skill copies for a new video,
+the style and a `media/` folder of grey cards. Each of its types can bring its own, beside or instead of the style's, in
+`agent-context/styles/examples/<style>/types/<type>/template/`. It is the same folder the skill copies for a new video,
 so the page and the agent start from one file. `GET /api/video-templates` reads every such folder on each call, one entry
-each with its `styleName` and `tasteName` ("" for the style's own), and the start screen's "Start from a template" row
+each with its `styleName` and `typeName` ("" for the style's own), and the start screen's "Start from a template" row
 draws each one's first scene with the small-picture service, which finds the template's pictures by the item's
-`videoTemplate` and `videoTemplateTaste`. Picking one (`POST /api/video-templates/<style>/start` with `{taste}`, the tool
-`start_from_video_template {template, taste?}`) makes the user's own project the way a sample does, named without the
-ending ": template", with `videoStyle` set to the template's style and `taste` to its taste (no `taste` for the style's
-own template). The project store keeps `taste` wherever it keeps `videoStyle`, since it keeps every field of a project;
+`videoTemplate` and `videoTemplateType`. Picking one (`POST /api/video-templates/<style>/start` with `{videoType}`, the tool
+`start_from_video_template {template, videoType?}`) makes the user's own project the way a sample does, named without the
+ending ": template", with `videoStyle` set to the template's style and `videoType` to its type (no `videoType` for the style's
+own template). The project store keeps `videoType` wherever it keeps `videoStyle`, since it keeps every field of a project;
 every build check of a design setting (the style check, the background music, the closing question's own scene, the
-scene titles) reads one workflow, compiled from the project's concept, `videoStyle` and `taste` in
-`studio_project_service._compile_project_workflow`, so a setting a style or a taste changes counts; it also finds the
+scene titles) reads one workflow, compiled from the project's playbook, `videoStyle` and `videoType` in
+`studio_project_service._compile_project_workflow`, so a setting a style or a type changes counts; it also finds the
 level each design setting comes from (the lowest level that changed it), and each refusal names it in words ("the
-concept who-is", "the style who-is-actor", "the taste vacation of the style who-is-place"). That function also
-refuses, once for the whole build, a style that does not exist (naming the concept's styles), a taste with no style and
-a taste the style does not have (naming the style's tastes). A ready-made scene
+playbook who-is", "the style who-is-actor", "the type vacation of the style who-is-place"). That function also
+refuses, once for the whole build, a style that does not exist (naming the playbook's styles), a type with no style and
+a type the style does not have (naming the style's types). A ready-made scene
 (`studio/scene_templates/`) is another thing: one scene put into an open project.
 
 ## The live view

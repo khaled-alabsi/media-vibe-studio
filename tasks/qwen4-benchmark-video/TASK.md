@@ -12,7 +12,7 @@ is here.
 
 1. Pull this repository and `bench-lab` (github.com/khaled-alabsi/bench-lab) beside it. Every number comes from
    `bench-lab/experiments/qwen4-35b-pc/REPORT.md`.
-2. Read `agent-context/base/constitution.md` (rules 18 to 21), `agent-context/concepts/configuration.md`,
+2. Read `agent-context/base/constitution.md` (rules 18 to 21), `agent-context/playbooks/configuration.md`,
    `agent-context/styles/local-model-configuration.md`, its register
    `agent-context/audits/local-model-configuration-feedback.md` (the owner's words, F01 to F08) and this file.
 3. Set the machine up once: `python scripts/setup_environment.py` (see `README.md`).
@@ -66,7 +66,7 @@ owner accepts the finished video.
 3. The grid's parts, takeaways and findings: part 1 (context size) in draft 31, parts 2 to 6 pending
 4. Final version in the copied voice: pending, after the owner has no more changes
 
-Style: `local-model-configuration` (concept `configuration`), no taste. The video's project is `project.json` beside this file, built
+Style: `local-model-configuration` (playbook `configuration`), no type. The video's project is `project.json` beside this file, built
 with `mvs build --project tasks/qwen4-benchmark-video/project.json --output output/<name>.mp4`, with the speech server
 started as `local-settings.json` beside this file says (Kokoro Isabella at 0.902 for drafts).
 

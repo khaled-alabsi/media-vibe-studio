@@ -78,7 +78,7 @@ HANDLERS = {
     "build": build_command.cmd_build,         # the video of a studio project: voice, scenes, assembly, no worker
     "voice-from-recording": voice_sample_command.cmd_voice_from_recording,  # a saved voice made from a long recording of one voice
     "import-recording": recording_import_command.cmd_import_recording,  # the owner's game recording: cut to the game, with its words
-    "workflow": workflow_command.cmd_workflow,  # the steps a video in a concept, style and taste is made by
+    "workflow": workflow_command.cmd_workflow,  # the steps a video in a playbook, style and type is made by
     "music-video": music_video_command.cmd_music_video,  # the tools of a music video: beats, voice split, singer, mouth, mask, shot, render
 }
 """Command name -> handler. Each handler is given the parsed arguments and returns an exit code."""
@@ -117,14 +117,14 @@ def _add_target(parser: argparse.ArgumentParser) -> None:
     subject.add_argument("--request", dest="request_folder", type=Path, default=None,
                          help="a request folder from `new-request`: request.md's idea is the subject, each of its "
                               "sections goes to its worker, and resources/ holds the pictures")
-    parser.add_argument("--concept", dest="concept_name", default="",
-                        help="the concept the video is made in (agent-context/concepts/NAME.md); read from the style "
+    parser.add_argument("--playbook", dest="playbook_name", default="",
+                        help="the playbook the video is made in (agent-context/playbooks/NAME.md); read from the style "
                              "when a style is given")
     parser.add_argument("--style", dest="style_name", default="",
                         help="the style the video is made in (agent-context/styles/NAME.md): its workflow's steps and "
                              "each step's part of its text reach the workers")
-    parser.add_argument("--taste", dest="taste_name", default="",
-                        help="the taste of the style (agent-context/tastes/STYLE/NAME.md)")
+    parser.add_argument("--type", dest="type_name", default="",
+                        help="the type of the style (agent-context/types/STYLE/NAME.md)")
     parser.add_argument("--kind", dest="output_kind", choices=output_kind.OUTPUT_KINDS, default="",
                         help="what to make: video (narrated, the default), silent (no voice), animation (one scene, "
                              "no voice) or image (one PNG); without it, the --output ending and then the topic's "
@@ -254,7 +254,7 @@ def build_parser() -> argparse.ArgumentParser:
     video_design_command.add_pick_design_arguments(pick_design)
     pick_look = subparsers.add_parser("pick-drawing-look", parents=[COMMON],
                                       help="draw at random the look of a video's drawings (screen print, pencil, watercolour) "
-                                           "from those its style or taste names, write it into the project and print the "
+                                           "from those its style or type names, write it into the project and print the "
                                            "sentence that opens every prompt; a second call keeps it")
     drawing_look_command.add_pick_look_arguments(pick_look)
     paint_drawings = subparsers.add_parser("paint-drawings", parents=[COMMON],
@@ -321,7 +321,7 @@ def build_parser() -> argparse.ArgumentParser:
                                                   "in a Studio project's media folder")
     recording_import_command.add_import_recording_arguments(import_recording)
     workflow = subparsers.add_parser("workflow", parents=[COMMON],
-                                     help="print the workflow a video in a concept, style and taste is made by: the "
+                                     help="print the workflow a video in a playbook, style and type is made by: the "
                                           "step packet's base steps changed by each level, each step with its "
                                           "settings and the text it is given")
     workflow_command.add_workflow_arguments(workflow)

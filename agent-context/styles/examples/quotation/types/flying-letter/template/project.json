@@ -1,0 +1,956 @@
+{
+  "name": "Quotation, flying letter: template",
+  "kind": "short",
+  "playbook": "who-is",
+  "videoStyle": "quotation",
+  "openingMeaning": "",
+  "language": "en",
+  "style": "whiteboard",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "face": "young-woman",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-boston-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-boston-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-boston-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-boston-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-boston-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-first-flight-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-first-flight-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-first-flight-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-baggage-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-baggage-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-baggage-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-baggage-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-won-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-won-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-won-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-won-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-won-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-won-6.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-won-7.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-one-more-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-one-more-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-kept-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s12-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s13-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, on a card under the portrait",
+      "titleIsDefault": true,
+      "context": "The first seconds: the person's portrait fills the screen, and their words come up on a card under the chin.",
+      "turn": "from a face, to words the viewer wants explained",
+      "template": "transcript_quote",
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "face": {
+          "x": 0.3102,
+          "y": 0.1925,
+          "w": 0.4252,
+          "h": 0.3678
+        },
+        "words": "The quotation, word for word: goodbye, and it was worth it."
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: goodbye, and it was worth it.\"",
+          "mood": "neutral",
+          "hold": 0.6,
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02-boston",
+      "title": "Full screen: who wrote it, and before what",
+      "titleIsDefault": true,
+      "context": "The words were just heard; now who wrote them, when, to whom, and which danger lay ahead.",
+      "turn": "from words with no owner, to a goodbye written in case the person never returns",
+      "template": "spotlight_photo",
+      "data": {
+        "photos": [
+          {
+            "src": "resource:template-s02-boston-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s02-boston-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s02-boston-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s02-boston-4.jpg",
+            "from_animation": 4
+          },
+          {
+            "src": "resource:template-s02-boston-5.jpg",
+            "from_animation": 5
+          }
+        ],
+        "light": "none",
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.12,
+            "y": 0.74,
+            "w": 0.3,
+            "h": 0.08,
+            "note": "The Person"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Who wrote these words, when, where, and to whom.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "label",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.45
+            }
+          ]
+        },
+        {
+          "words": "What lay ahead of the person.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "How dangerous it was. What had happened to others.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "That the person went all the same.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "Why there was a letter. For whom it was.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s03-first-flight",
+      "title": "Full screen: how it began, with the reader",
+      "titleIsDefault": true,
+      "context": "The letter is for somebody close; the viewer asks what that one has to do with the danger.",
+      "turn": "from a day out together, to what the person wants to do all their life",
+      "template": "year_ruler",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s03-first-flight-1.jpg",
+            "year": 1900
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s03-first-flight-2.jpg",
+            "year": 1900
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s03-first-flight-3.jpg",
+            "year": 1900
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where it began, and how the one who gets the letter was there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.2
+            }
+          ]
+        },
+        {
+          "words": "What the person told them.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What they did for the person. What the person knew after it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s04-letter",
+      "title": "The desk: the letter is written, and flies off",
+      "titleIsDefault": true,
+      "context": "The person's way began beside the one who gets the letter; now the letter says what the person expects.",
+      "turn": "from a goodbye, to a safe return",
+      "template": "letter_desk",
+      "data": {
+        "lines": [
+          "A day, 1900",
+          "Dear Name:",
+          "The first words of",
+          "the letter, as it",
+          "was written, line",
+          "after line.",
+          "A short line.",
+          "Then the words that",
+          "the voice reads",
+          "from the letter."
+        ],
+        "already": 7
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When the letter was written. What else it said, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.42
+            }
+          ]
+        },
+        {
+          "words": "That the journey went well, and who brought the person through.",
+          "mood": "neutral",
+          "hold": 0.6,
+          "events": [
+            {
+              "action": "fold",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "fly",
+              "targets": [],
+              "at": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05-baggage",
+      "title": "Full screen: why once was not enough",
+      "titleIsDefault": true,
+      "context": "The person came back safe; the viewer asks whether that was the adventure.",
+      "turn": "from praise, to the wish to do it alone",
+      "template": "spotlight_photo",
+      "data": {
+        "photos": [
+          {
+            "src": "resource:template-s05-baggage-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s05-baggage-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s05-baggage-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s05-baggage-4.jpg",
+            "from_animation": 4
+          }
+        ],
+        "light": "none",
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.12,
+            "y": 0.8,
+            "w": 0.3,
+            "h": 0.08,
+            "note": "A place"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "How people greeted the person.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "label",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What was not the person's own doing.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What the person said of that.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What they would have to do one day.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s06-ice",
+      "title": "The storm: the letter falls, and is caught",
+      "titleIsDefault": true,
+      "context": "The person had said they must do it alone; now they do, and it nearly ends.",
+      "turn": "from a wish, to a fall that is caught at the last moment",
+      "template": "letter_flight",
+      "data": {
+        "lines": [
+          "A day, 1900",
+          "Dear Name:",
+          "The first words of",
+          "the letter, as it",
+          "was written, line",
+          "after line.",
+          "A short line.",
+          "Then the words that",
+          "the voice reads",
+          "from the letter."
+        ],
+        "sky": "storm"
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When the person set off alone. What went wrong, and that they fell.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "glide",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "ice",
+              "targets": [],
+              "at": 0.5
+            },
+            {
+              "action": "fall",
+              "targets": [],
+              "at": 0.88
+            }
+          ]
+        },
+        {
+          "words": "How the person caught it, and how close it was.",
+          "mood": "neutral",
+          "hold": 0.4,
+          "events": [
+            {
+              "action": "catch",
+              "targets": [],
+              "at": 0.12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07-won",
+      "title": "Full screen: the win, and their own voice",
+      "titleIsDefault": true,
+      "context": "The fall was caught; the viewer asks whether the person got there.",
+      "turn": "from a danger, to a win told by the person",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s07-won-1.jpg",
+            "move": "push_in",
+            "y": 0.5
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s07-won-2.jpg",
+            "move": "push_in",
+            "y": 0.35
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s07-won-3.jpg",
+            "move": "push_in",
+            "y": 0.3
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s07-won-4.jpg",
+            "move": "push_in",
+            "x": 0.49,
+            "y": 0.45
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s07-won-5.jpg",
+            "move": "push_in",
+            "x": 0.6,
+            "y": 0.45
+          },
+          {
+            "id": "shot-6",
+            "kind": "clip",
+            "src": "resource:template-s07-won-6.mp4",
+            "clip_start": 4.0,
+            "speed": 1
+          },
+          {
+            "id": "shot-7",
+            "kind": "clip",
+            "src": "resource:template-s07-won-7.mp4",
+            "clip_start": 6.1,
+            "speed": 1
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where the person arrived, and who was there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What they said to them. Whom they told first.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.42,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "That they had won this time, and what nobody had done before.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What they did next. Who asked them about it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "The recording, word for word.",
+          "mood": "neutral",
+          "recording": "resource:1935-newsreel.mp4@78.1-82.9",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s08-one-more",
+      "title": "Full screen: one more",
+      "titleIsDefault": true,
+      "context": "The person has won; the viewer asks whether they stop.",
+      "turn": "from a win, to the last journey",
+      "template": "year_ruler",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s08-one-more-1.jpg",
+            "year": 1900
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s08-one-more-2.jpg",
+            "year": 1900
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When the person wanted one more, in their own words.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.08
+            }
+          ]
+        },
+        {
+          "words": "Where they set off to, and with whom.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09-pacific",
+      "title": "The evening: the letter flies out of sight",
+      "titleIsDefault": true,
+      "context": "The person is on the last journey; the goal does not come in sight.",
+      "turn": "from one more journey, to one without a return",
+      "template": "letter_flight",
+      "data": {
+        "lines": [
+          "A day, 1900",
+          "Dear Name:",
+          "The first words of",
+          "the letter, as it",
+          "was written, line",
+          "after line.",
+          "A short line.",
+          "Then the words that",
+          "the voice reads",
+          "from the letter."
+        ],
+        "sky": "evening"
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What the person could not find. What they told the others last.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "glide",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "leave",
+              "targets": [],
+              "at": 0.85
+            }
+          ]
+        },
+        {
+          "words": "That they were never found.",
+          "mood": "neutral",
+          "hold": 0.6,
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s10-kept",
+      "title": "Full screen: what is still there",
+      "titleIsDefault": true,
+      "context": "The person is gone; the viewer asks what is left of them.",
+      "turn": "from an empty sea, to something one can still hold",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s10-kept-1.jpg",
+            "move": "push_in",
+            "y": 0.38
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "That the letter still exists.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s11-why",
+      "title": "The desk: why they wrote the words",
+      "titleIsDefault": true,
+      "context": "The letter still exists; now why the person wrote the words the video opened on.",
+      "turn": "from a kept sheet of paper, to what it was for",
+      "template": "letter_desk",
+      "data": {
+        "lines": [
+          "A day, 1900",
+          "Dear Name:",
+          "The first words of",
+          "the letter, as it",
+          "was written, line",
+          "after line.",
+          "A short line.",
+          "Then the words that",
+          "the voice reads",
+          "from the letter."
+        ],
+        "creased": true
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "That this is why they wrote the words.",
+          "mood": "neutral",
+          "hold": 0.6,
+          "events": [
+            {
+              "action": "near",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s12-words-again",
+      "title": "The words again, still and silent",
+      "titleIsDefault": true,
+      "context": "The narrator has just said why the words were written; they stand under the portrait once more, and nobody speaks.",
+      "turn": "from the words as a riddle, to the words understood",
+      "template": "transcript_quote",
+      "data": {
+        "src": "resource:template-s12-words-again-1.jpg",
+        "face": {
+          "x": 0.3102,
+          "y": 0.1925,
+          "w": 0.4252,
+          "h": 0.3678
+        },
+        "words": "The quotation, word for word: goodbye, and it was worth it.",
+        "still": true
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "",
+          "mood": "neutral",
+          "seconds": 5,
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s13-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s13-question-1.jpg",
+        "face": {
+          "x": 0.4311,
+          "y": 0.367,
+          "w": 0.1921,
+          "h": 0.3262
+        }
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "",
+          "mood": "neutral",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    }
+  ],
+  "videoType": "flying-letter",
+  "videoTypeReason": ""
+}

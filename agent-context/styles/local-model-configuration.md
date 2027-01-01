@@ -3,7 +3,7 @@
 Fits: a narrated video of one local language model in one quantization, set up on the owner's own PC setting by
 setting, for a viewer who runs local models and wants the setup to copy. Not for a quality ranking of models.
 
-Concept: `configuration` (`agent-context/concepts/configuration.md`).
+Playbook: `configuration` (`agent-context/playbooks/configuration.md`).
 
 The owner's feedback on videos in this style, each item with its rule and check, is
 `agent-context/audits/local-model-configuration-feedback.md`: read it whole with this file, and check every draft

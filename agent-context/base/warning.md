@@ -3,7 +3,7 @@
 Things that can potentially waste time and cause issues, but not inevitably and not always. Consider each one only
 when it is relevant to your work. The constitution's opening says what this file is; the feedback protocol adds to it.
 
-- A new concept or style written with a legal worry in mind forbids a resource the owner never forbade (adverts, DVD
+- A new playbook or style written with a legal worry in mind forbids a resource the owner never forbade (adverts, DVD
   covers, replicas in a museum), and he has to ask for it back. Write no ban on a resource of your own: give the legal
   check the job of rating it, and ask him about the one you doubt.
 - A picture drawn by code (a planet of stripes, a ship of flat shapes, a desert of one colour and one line) is quick to
@@ -20,7 +20,7 @@ when it is relevant to your work. The constitution's opening says what this file
   every line by itself, and the copyright review and the listener both ask for fewer words. Two videos of two series went to the owner so on
   one day, 1:56 and 2:20 long. Read the research note before the story: when its part on who the character is, is shorter than one of its
   events, research the character first. When a check takes words out, put something else about the character in their place. The same two
-  videos had one line of criticism each and an answer that only said "we like him": the concept had allowed "one or two points", and a point was
+  videos had one line of criticism each and an answer that only said "we like him": the playbook had allowed "one or two points", and a point was
   read as a sentence. Write the questions one can argue over before the outline.
 - A drawing for a mood or a season (a Christmas window for a death at Christmas) passes the picture critics and is still the
   filler below. The owner: "remove this generated Christmas image". Show a real photo.
@@ -78,15 +78,15 @@ when it is relevant to your work. The constitution's opening says what this file
   Matrix", and seven of nine videos of that actor said it. Each script passed its own checks, since nobody laid it beside the
   others. Read the finished videos' words of the same person before you write, and take from an example its shape only.
 - A look the owner asks for "always" is written into the style he saw it in, and the next style goes on without it: the closing
-  photo whose person comes forward stood in the quotation style, a taste of the actor style named a flat photo there, and he had
-  to ask again. When he says "always", write it at the concept, search every style, taste, template and example for what
+  photo whose person comes forward stood in the quotation style, a type of the actor style named a flat photo there, and he had
+  to ask again. When he says "always", write it at the playbook, search every style, type, template and example for what
   contradicts it, and let the build check it.
 - A script cut to fit a Short names the person's famous works and tells nothing of them ("the army surgeon in MASH. It made
   him a star"): every check of names and links passes. The owner had asked for the role to be described before, and asked again.
   Write the three `WORK:` lines before the other events get their words, and cut an event, never a work's description.
 - The person of a video is left a stranger, since everybody who works on it has read the research and finds the name famous: "The writer
   Mark Twain" was all a quotation video said of him, with no book named, and each check passed it. The owner had asked two videos about
-  characters for a proper introduction the day before; the rule went into their concept alone. When he misses a part in one kind of video,
+  characters for a proper introduction the day before; the rule went into their playbook alone. When he misses a part in one kind of video,
   look at once whether the other kinds have it.
 - "Most pictures show the person" fills an actor's video with photos from his other life (his band, a motor race). Count a photo
   only when what he does in it fits the words.
@@ -108,13 +108,13 @@ when it is relevant to your work. The constitution's opening says what this file
 - A Short's narration must stay under 178.5 seconds, since the video holds its last picture 1.5 s longer: the build refuses a longer
   one, so a script near the limit is cut before the voice is made, not after.
 - A who-is video always has background music. A session read the owner's words against an emotional voice mood
-  ("Didn't I tell you don't add any?") as "no music", removed the background music from the concept and the project,
+  ("Didn't I tell you don't add any?") as "no music", removed the background music from the playbook and the project,
   and the owner: "This is background music. It was always there." Never remove a video's background music unless the
   owner names the music itself.
-- A rule of a concept that forbids something the program adds by itself is broken by every build until the program reads the
-  rule: the who-is concept said "No sound effects", and every video of it had them, since the build laid its standard set
+- A rule of a playbook that forbids something the program adds by itself is broken by every build until the program reads the
+  rule: the who-is playbook said "No sound effects", and every video of it had them, since the build laid its standard set
   when a project named none. When you write or read such a rule, look at what the program does when the project says
-  nothing, and make the rule a design setting of the concept's workflow (`concepts/README.md`, "Settings").
+  nothing, and make the rule a design setting of the playbook's workflow (`playbooks/README.md`, "Settings").
 - A fix to how an inserted voice ends can still sound like a hard cut: a tail faded twice, or faded from its first
   moment, is barely heard. The owner had to give the same feedback twice. Listen to the second after the chosen words
   in the built video, not only in a test: the person must be heard clearly going on before the fade.
@@ -213,12 +213,12 @@ when it is relevant to your work. The constitution's opening says what this file
   showed another. Words cut later to fix pictures that stayed too long were read by nobody as a whole. "Read as a
   viewer" with a model on the PC is an experiment the owner runs on demand, not a step of the workflow: read the words
   aloud in order yourself, write beside each sentence what in the one before leads to it, and change each that has
-  nothing. It came back a fifth time in a quotation Short, with the thread rule already written in the concept and the
+  nothing. It came back a fifth time in a quotation Short, with the thread rule already written in the playbook and the
   style: "The rule is already there, but you ignore it." A rule that says "write the thread" is skipped when nothing in
   the script file shows it. The script file now opens with a `THREAD:` line and ends every scene with a `LEFT OPEN:`
   line, and the words rule check refuses a script without them: write both before the first spoken sentence. It came back
   a sixth time in a finished actor Short whose words had passed every check, and the owner: "this mistake happen all the
-  time ... It seems like all workers ignore it." The who-is concept now has a step of its own for it, "Script validation".
+  time ... It seems like all workers ignore it." The who-is playbook now has a step of its own for it, "Script validation".
   Its `link` on a line can be filled in without mending the words: cover the field, read the two lines aloud, and mend the
   words when you do not hear the link. A rule that no line of the script file showed was skipped again and again, so
   the script file holds `THREAD:`, `PEAK:`, `CHOICE:`, `IF:`, and on each scene `TURN:` and `LEFT OPEN:`: fill each
@@ -262,7 +262,7 @@ when it is relevant to your work. The constitution's opening says what this file
   only when a source says how one led to the other, and never with a count of months between them.
 - A cause of death taken from an encyclopedia alone went out wrong, softened as "one report says", while the son's own
   book named another. A line that needs "one report says" about a death is a stop sign: open the closest source (the
-  concept's "Timeline research") before the voice is made.
+  playbook's "Timeline research") before the voice is made.
 - A count of people lost its picture, and the fix took the count out of the words: a video that showed one daughter
   for "two daughters" then named only one, and the owner sent it back again. Keep the count and every name, and change
   the picture, never the family.
@@ -272,7 +272,7 @@ when it is relevant to your work. The constitution's opening says what this file
 - The person's own quotation was taken out of a who-is video to fit the length, and the owner asked for it back.
   When the words are too many, cut an event that means least, never the quotation.
 - A building photo that stands for an institution of the story (a hospital, a cancer centre) came back in the quotation
-  Shorts of three people: the owner called it "very generic and random, I don't want it", though the concept's scene plan
+  Shorts of three people: the owner called it "very generic and random, I don't want it", though the playbook's scene plan
   already refuses a picture of such a thing of anyone. Before the build, look at every photo with no person in it and
   ask what it shows of this person's story; when it shows only a type of place, the person's own photo carries the
   sentence.
@@ -391,7 +391,7 @@ when it is relevant to your work. The constitution's opening says what this file
   in the build. The pace now counts whole lines; still read the build log's "the narration lasts" line as soon as the
   voice phase ends, and stop the build when it passes the style's limit.
 - A script written straight into a Studio project gets a mood on every line from habit (serious, sad, surprised), and
-  a long video spoken that way swings between moods so its scenes sound like different films, though the who-is concept
+  a long video spoken that way swings between moods so its scenes sound like different films, though the who-is playbook
   already asks for no moods; the owner had to say it again: "we don't use any sound emotion". The build now refuses a
   who-is line with a mood; write `neutral` from the first draft, never set moods and strip them later.
 - A long video's welcome was remade three times and refused each time: said at the end of the introduction ("it
@@ -447,8 +447,8 @@ when it is relevant to your work. The constitution's opening says what this file
   time, take it out of the styles, their templates and the build. A project copied from an older video still holds its
   brush scenes, and the build now refuses them.
 - A tool the owner sent back in one style came back in another: the clapperboard was taken out of the quotation style, and an
-  actor Short, whose taste still named it for its opening, brought it to him again. When he sends a tool or a shape back,
-  search every style, taste, template and example for it (`grep -rl <tool> agent-context`), and set `tools_left_out` in
+  actor Short, whose type still named it for its opening, brought it to him again. When he sends a tool or a shape back,
+  search every style, type, template and example for it (`grep -rl <tool> agent-context`), and set `tools_left_out` in
   every style his words fit.
 - A line's last soft sound (the "m" of "home") was cut off when the voice's take was quiet, and it sounded like a hard
   cut at a scene's end. The line is now brought to its loudness before its ends are cut. After a change to how a line

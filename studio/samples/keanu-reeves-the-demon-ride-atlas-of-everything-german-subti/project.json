@@ -8,15 +8,15 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceSpeed": 1.1,
  "voiceTake": 42,
  "music": "keanu-reeves-workshop-slide-guitar",
  "thread": "He rode fast when things went badly, one such ride nearly killed him, and after more crashes he stopped riding out his anger, but never stopped riding.",
- "taste": "motorcycle-in-pieces",
- "tasteReason": "He crashed on a dark hill road and nearly died; years later his motorcycle was taken down to its engine, and a new one was built around it.",
+ "videoType": "motorcycle-in-pieces",
+ "videoTypeReason": "He crashed on a dark hill road and nearly died; years later his motorcycle was taken down to its engine, and a new one was built around it.",
  "scenes": [
   {
    "id": "s01-words",

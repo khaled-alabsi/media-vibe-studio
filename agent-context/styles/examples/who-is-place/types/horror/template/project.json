@@ -1,0 +1,959 @@
+{
+  "name": "Who is place, horror: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "black",
+  "playbook": "who-is",
+  "videoStyle": "who-is-place",
+  "videoType": "horror",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "styleColours": {
+    "accent": "#d9d4c7"
+  },
+  "people": [
+    {
+      "name": "A person the words name",
+      "pictures": [
+        "the-photo-that-shows-them.jpg"
+      ]
+    }
+  ],
+  "otherNames": [
+    "A town of two words"
+  ],
+  "pictures": [
+    {
+      "file": "template-s01-hook-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-where-dive-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-where-dive-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-what-you-see-clip-1.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-what-you-see-clip-2.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-what-you-see-clip-3.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-what-you-see-clip-4.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-story-walk-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-story-walk-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-story-walk-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-story-walk-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-story-press-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-turning-point-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-fact-picture-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-today-clip-1.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s11-closing-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "title": "Hook: the best picture, the fact, the name",
+      "context": "The video's first seconds: the place's best picture with its most surprising fact, then its name.",
+      "template": "spotlight_photo",
+      "data": {
+        "src": "resource:template-s01-hook-1.jpg",
+        "spots": [
+          {
+            "id": "thing",
+            "named_by": "the spoken words that name this part",
+            "x": 0.35,
+            "y": 0.364,
+            "w": 0.3,
+            "h": 0.132
+          },
+          {
+            "id": "name",
+            "x": 0.26,
+            "y": 0.352,
+            "w": 0.48,
+            "h": 0.216,
+            "note": "Place name"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The documented fact the place is known for.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "thing"
+              ],
+              "at": 0.35,
+              "seconds": 2.4
+            }
+          ]
+        },
+        {
+          "words": "The place's name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "label",
+              "targets": [
+                "name"
+              ],
+              "at": 0.24
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true,
+      "musicInPauses": "up"
+    },
+    {
+      "id": "s02-where-dive",
+      "title": "Where it is: the fall from space onto the place",
+      "context": "After the name: the earth turns to the country, and the camera falls through pictures from space onto the place.",
+      "template": "place_dive",
+      "data": {
+        "name": "The place",
+        "country": "Country",
+        "lon": 13.0,
+        "lat": 46.5,
+        "tag": {
+          "look": "line",
+          "left": 120,
+          "top": 90
+        },
+        "pictures": [
+          {
+            "id": "wide",
+            "width_km": 110,
+            "src": "resource:template-s02-where-dive-1.jpg"
+          },
+          {
+            "id": "close",
+            "width_km": 60,
+            "src": "resource:template-s02-where-dive-2.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The country the place is in, and how far it lies from the nearest city a viewer knows.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "country",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "map",
+              "targets": [],
+              "at": 0.43
+            },
+            {
+              "action": "zoom",
+              "targets": [
+                "wide"
+              ],
+              "at": 0.77
+            }
+          ]
+        },
+        {
+          "words": "What the place looks like from above, and its name, as the camera comes down onto it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "zoom",
+              "targets": [
+                "close"
+              ],
+              "at": 0.18
+            },
+            {
+              "action": "name",
+              "targets": [],
+              "at": 0.54
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s03-what-you-see",
+      "title": "What you see there, in a visitor's order",
+      "context": "The viewer knows where the place is: what a visitor sees there today, in the order they see it.",
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s03-what-you-see-clip-1.mp4",
+        "layout": "full",
+        "clip_start": 0,
+        "speed": 1,
+        "film_sound": false,
+        "clips": [
+          {
+            "id": "clip-2",
+            "src": "resource:template-s03-what-you-see-clip-2.mp4"
+          },
+          {
+            "id": "clip-3",
+            "src": "resource:template-s03-what-you-see-clip-3.mp4"
+          },
+          {
+            "id": "clip-4",
+            "src": "resource:template-s03-what-you-see-clip-4.mp4"
+          }
+        ],
+        "recording_width": 1080,
+        "recording_height": 1674
+      },
+      "animations": [
+        {
+          "words": "What stands at the place today, seen first from outside, in a short plain sentence.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What a visitor sees closer in, as the records describe it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "next",
+              "targets": [
+                "clip-2"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The part of the place people come to see, and what it was used for.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "next",
+              "targets": [
+                "clip-3"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The last thing a visitor sees there, where the way is closed.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "next",
+              "targets": [
+                "clip-4"
+              ],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s04-story-walk",
+      "title": "The story walk: every event, in time order",
+      "context": "The viewer has seen the place today: its story from the oldest event, each event with its year.",
+      "template": "spotlight_photo",
+      "data": {
+        "photos": [
+          {
+            "src": "resource:template-s04-story-walk-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s04-story-walk-2.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s04-story-walk-3.jpg",
+            "from_animation": 5
+          },
+          {
+            "src": "resource:template-s04-story-walk-4.jpg",
+            "from_animation": 7
+          }
+        ],
+        "spots": [
+          {
+            "id": "event-1",
+            "named_by": "the spoken words that name this part",
+            "x": 0.35,
+            "y": 0.364,
+            "w": 0.3,
+            "h": 0.132,
+            "note": "Place, YEAR"
+          },
+          {
+            "id": "event-2",
+            "named_by": "the spoken words that name this part",
+            "x": 0.35,
+            "y": 0.364,
+            "w": 0.3,
+            "h": 0.132,
+            "note": "Place, YEAR"
+          },
+          {
+            "id": "event-3",
+            "named_by": "the spoken words that name this part",
+            "x": 0.35,
+            "y": 0.364,
+            "w": 0.3,
+            "h": 0.132,
+            "note": "Place, YEAR"
+          },
+          {
+            "id": "event-4",
+            "named_by": "the spoken words that name this part",
+            "x": 0.35,
+            "y": 0.364,
+            "w": 0.3,
+            "h": 0.132,
+            "note": "Place, YEAR"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the file says first: what the land was built or found for, in which year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "event-1"
+              ],
+              "at": 0.45,
+              "seconds": 2.4
+            },
+            {
+              "action": "label",
+              "targets": [
+                "event-1"
+              ],
+              "at": 0.94
+            }
+          ]
+        },
+        {
+          "words": "Who lived or worked there in those years, and how many, as the records count them.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.51
+            }
+          ]
+        },
+        {
+          "words": "A change of owner or of use at the place, as the records give it, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "event-2"
+              ],
+              "at": 0.15,
+              "seconds": 2.4
+            },
+            {
+              "action": "label",
+              "targets": [
+                "event-2"
+              ],
+              "at": 0.94
+            }
+          ]
+        },
+        {
+          "words": "What that change brought to the place and its people, in one short sentence.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.22
+            }
+          ]
+        },
+        {
+          "words": "The documented event that made the place known, with its year, its number and its source.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "event-3"
+              ],
+              "at": 0.17,
+              "seconds": 2.4
+            },
+            {
+              "action": "label",
+              "targets": [
+                "event-3"
+              ],
+              "at": 0.64
+            }
+          ]
+        },
+        {
+          "words": "How many people it touched, as the sources give it, told with respect.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.06
+            }
+          ]
+        },
+        {
+          "words": "What was lost or left behind, the last event before the turning point, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "event-4"
+              ],
+              "at": 0.11,
+              "seconds": 2.4
+            },
+            {
+              "action": "label",
+              "targets": [
+                "event-4"
+              ],
+              "at": 0.94
+            }
+          ]
+        },
+        {
+          "words": "What people tell of the place since then, said to be what people tell, with who tells it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.06
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s05-story-press",
+      "title": "The story walk: a newspaper's own words",
+      "context": "Right after the story walk's events: what a newspaper of the time wrote about the place.",
+      "template": "clipping_photo",
+      "data": {
+        "src": "resource:template-s05-story-press-1.jpg",
+        "face": {
+          "x": 0.25,
+          "y": 0.32,
+          "w": 0.5,
+          "h": 0.22
+        },
+        "paper": "The newspaper's name",
+        "year": 2000,
+        "quote": "The newspaper's own words"
+      },
+      "animations": [
+        {
+          "words": "Which newspaper wrote about the place, and in which year, said before its words.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "clip_in",
+              "targets": [],
+              "at": 0.07
+            }
+          ]
+        },
+        {
+          "words": "The newspaper's own words, quoted as the newspaper reported them.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s06-turning-point",
+      "title": "The turning point",
+      "context": "After the story's events: the one event that made the place what it is today.",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "event",
+            "kind": "photo",
+            "src": "resource:template-s06-turning-point-1.jpg",
+            "move": "push_in",
+            "boxes": [
+              {
+                "id": "thing",
+                "named_by": "the spoken words that name this part",
+                "x": 0.25,
+                "y": 0.32,
+                "w": 0.5,
+                "h": 0.22
+              }
+            ]
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The one documented event that made the place what it is today, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "event"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What changed after it, as the record gives it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "thing"
+              ],
+              "at": 0.11
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s07-fact-number",
+      "title": "Fact: a number beside a thing the viewer knows",
+      "context": "The story is told: a surprising number about the place, beside a thing the viewer knows.",
+      "template": "stat_blocks",
+      "data": {
+        "blocks": [
+          {
+            "id": "place",
+            "label": "The place",
+            "numbers": [
+              {
+                "value": 100,
+                "unit": "the unit of the number"
+              }
+            ]
+          },
+          {
+            "id": "known",
+            "label": "A thing the viewer knows",
+            "numbers": [
+              {
+                "value": 10,
+                "unit": "the same unit"
+              }
+            ]
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "A surprising number about the place, with its unit, said once and from the research note.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "count",
+              "targets": [
+                "place"
+              ],
+              "at": 0.15
+            }
+          ]
+        },
+        {
+          "words": "The same measure of a thing the viewer knows, so the number can be felt.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "count",
+              "targets": [
+                "known"
+              ],
+              "at": 0.31
+            },
+            {
+              "action": "focus",
+              "targets": [
+                "known"
+              ],
+              "at": 0.93
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s08-fact-picture",
+      "title": "Fact: a thing in the picture, as printed",
+      "context": "After the number: a thing in the picture few viewers notice, and what a source printed about it.",
+      "template": "clipping_photo",
+      "data": {
+        "src": "resource:template-s08-fact-picture-1.jpg",
+        "face": {
+          "x": 0.25,
+          "y": 0.32,
+          "w": 0.5,
+          "h": 0.22
+        },
+        "paper": "The source's name",
+        "year": 2000,
+        "quote": "The printed words about the thing"
+      },
+      "animations": [
+        {
+          "words": "A thing in the picture few viewers would notice, and the source that printed a fact about it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "clip_in",
+              "targets": [],
+              "at": 0.61
+            }
+          ]
+        },
+        {
+          "words": "What the source printed, said as its own words, then what that means for the place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "clip_out",
+              "targets": [],
+              "at": 0.76
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s09-going-there-map",
+      "title": "Going there: who may enter, where to see it",
+      "context": "The viewer knows the place and its story: whether anyone may enter, and from where it can be seen.",
+      "template": "map",
+      "data": {
+        "view": [
+          12.2,
+          45.4,
+          15.3,
+          47.1
+        ],
+        "places": [
+          {
+            "id": "place",
+            "label": "The place",
+            "lon": 13.0,
+            "lat": 46.5
+          },
+          {
+            "id": "viewpoint",
+            "label": "Viewpoint",
+            "lon": 13.5,
+            "lat": 46.8
+          },
+          {
+            "id": "city",
+            "label": "Nearest city",
+            "lon": 14.5,
+            "lat": 46.05
+          }
+        ],
+        "routes": [
+          {
+            "id": "way",
+            "from": "city",
+            "to": "viewpoint"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Whether anyone may enter the place, who decides it, and the reason.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "mark",
+              "targets": [
+                "place"
+              ],
+              "at": 0.43
+            }
+          ]
+        },
+        {
+          "words": "From where it can be seen, and from the nearest city, the way there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "mark",
+              "targets": [
+                "viewpoint"
+              ],
+              "at": 0.07
+            },
+            {
+              "action": "mark",
+              "targets": [
+                "city"
+              ],
+              "at": 0.71
+            },
+            {
+              "action": "route",
+              "targets": [
+                "way"
+              ],
+              "at": 0.85
+            }
+          ]
+        },
+        {
+          "words": "Since when the place is closed, and how far the viewpoint is, said in words.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s10-today",
+      "title": "Ending: what the place is today",
+      "context": "Near the end, after the way there: what the place is today.",
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s10-today-clip-1.mp4",
+        "layout": "full",
+        "clip_start": 0,
+        "speed": 1,
+        "film_sound": false,
+        "recording_width": 1080,
+        "recording_height": 1674
+      },
+      "animations": [
+        {
+          "words": "What the place is today, said plainly, with who looks after it now.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What its keepers plan for it next, as the sources say.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    },
+    {
+      "id": "s11-closing",
+      "title": "The closing line: the fall played backwards",
+      "context": "After what the place is today: a pause, then one sentence that goes back to the opening's fact while the camera rises to the earth.",
+      "template": "place_dive",
+      "data": {
+        "name": "The place",
+        "country": "Country",
+        "lon": 13.0,
+        "lat": 46.5,
+        "tag": {
+          "look": "line",
+          "left": 120,
+          "top": 90
+        },
+        "pictures": [
+          {
+            "id": "wide",
+            "width_km": 110,
+            "src": "resource:template-s11-closing-1.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "rise",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The opening's dark fact again, and the number or the ban that still stands.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "titleIsDefault": true
+    }
+  ]
+}

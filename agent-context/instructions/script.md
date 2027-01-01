@@ -503,7 +503,7 @@ language, shown as the animation's subtitle)
 and `mood`, how the
 voice says it: `warm` for a greeting, a welcome or a thanks, `happy` for good news, `excited` for a big headline, a
 breakthrough and every animation of the agenda scene, `curious` for a question, `surprised` for a reveal, a twist or a quote, `serious` for hard facts,
-`calm` for explaining, `sad` for losses, `angry` almost never. When the concept asks for the narrator's own plain
+`calm` for explaining, `sad` for losses, `angry` almost never. When the playbook asks for the narrator's own plain
 reading, every animation's mood is `neutral` and none of the above applies. Otherwise keep one narrator: change the
 mood only where the story truly turns, by one step at a time (`calm` to `serious`, never `surprised` after `sad`), and
 let most animations of a scene share one mood, so the scenes sound like one person telling one story. The owner, of a

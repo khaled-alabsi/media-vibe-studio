@@ -1,0 +1,8 @@
+{
+  "short": "the question behind a hard discovery, said and drawn so that anybody can try it",
+  "does": "Turns the question a hard discovery answers into one an average person understands and can try with a pencil, and has a fresh subagent say it back and try it.",
+  "runner": "worker",
+  "reads": ["explanation", "simple-explanation"],
+  "writes": ["plain-question"],
+  "parts": ["State the question"]
+}

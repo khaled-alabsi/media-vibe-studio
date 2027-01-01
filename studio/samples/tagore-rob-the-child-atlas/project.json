@@ -8,15 +8,15 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 42,
  "voiceSpeed": 1.1,
  "music": "tagore-tender-sitar-flute",
  "thread": "A boy who learned only temper from his teachers wanted out of school, and his family gave him up; at forty he opened a school himself, it cost him nearly all he had, and there a child could learn in a tree, and his own old tricks smiled at him when he wanted to punish.",
- "taste": "book",
- "tasteReason": "He was a writer, and the words stand in his own book Personality of 1917; his story is told by still photos of before 1930, his own handwriting and the drawings his nephew made for his book of memories, so it is read in an old book, page by page.",
+ "videoType": "book",
+ "videoTypeReason": "He was a writer, and the words stand in his own book Personality of 1917; his story is told by still photos of before 1930, his own handwriting and the drawings his nephew made for his book of memories, so it is read in an old book, page by page.",
  "openingMeaning": "A fresh reader: the man with the book says that school takes the real world away from a child and gives lessons about it instead.",
  "pictures": [
   {

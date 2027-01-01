@@ -11,7 +11,10 @@
       "who-is-singer": "Singer shorts",
       "quotation": "Quotation shorts",
       "who-is-place": "Places shorts",
-      "discovery-recent": "Discovery shorts",
+      "discovery-important": "Discovery shorts",
+      "discovery-interesting": "Discovery shorts",
+      "discovery-boring": "Discovery shorts",
+      "discovery-hard": "Discovery shorts",
       "discovery-known": "Discovery shorts",
       "3d-explanation": "3D explanation shorts"
     },
@@ -31,7 +34,10 @@
       "who-is-singer": "Singer shorts",
       "quotation": "Quotation shorts",
       "who-is-place": "Places shorts",
-      "discovery-recent": "Discovery shorts",
+      "discovery-important": "Discovery shorts",
+      "discovery-interesting": "Discovery shorts",
+      "discovery-boring": "Discovery shorts",
+      "discovery-hard": "Discovery shorts",
       "discovery-known": "Discovery shorts",
       "3d-explanation": "3D explanation shorts"
     },
@@ -43,11 +49,17 @@
   "arabic-atlas": {
     "title": "الاطلس العربي",
     "language": "ar",
-    "styles": ["who-is-place", "who-is-place_long_15", "quotation", "discovery-recent", "discovery-known", "star-trek", "stargate"],
+    "styles": [
+      "who-is-place", "who-is-place_long_15", "quotation", "discovery-important", "discovery-interesting", "discovery-boring",
+      "discovery-hard", "discovery-known", "star-trek", "stargate"
+    ],
     "shorts_playlists": {
       "who-is-place": "أماكن: فيديوهات قصيرة",
       "quotation": "اقتباسات: فيديوهات قصيرة",
-      "discovery-recent": "اكتشافات: فيديوهات قصيرة",
+      "discovery-important": "اكتشافات: فيديوهات قصيرة",
+      "discovery-interesting": "اكتشافات: فيديوهات قصيرة",
+      "discovery-boring": "اكتشافات: فيديوهات قصيرة",
+      "discovery-hard": "اكتشافات: فيديوهات قصيرة",
       "discovery-known": "اكتشافات: فيديوهات قصيرة",
       "3d-explanation": "شرح ثلاثي الأبعاد: فيديوهات قصيرة"
     },
@@ -81,11 +93,17 @@
   "media-vibe-studios-tr": {
     "title": "MediaVibeStudios Türkçe",
     "language": "tr",
-    "styles": ["who-is-place", "who-is-place_long_15", "quotation", "discovery-recent", "discovery-known", "star-trek", "stargate"],
+    "styles": [
+      "who-is-place", "who-is-place_long_15", "quotation", "discovery-important", "discovery-interesting", "discovery-boring",
+      "discovery-hard", "discovery-known", "star-trek", "stargate"
+    ],
     "shorts_playlists": {
       "who-is-place": "Yerler: kısa videolar",
       "quotation": "Alıntılar: kısa videolar",
-      "discovery-recent": "Keşifler: kısa videolar",
+      "discovery-important": "Keşifler: kısa videolar",
+      "discovery-interesting": "Keşifler: kısa videolar",
+      "discovery-boring": "Keşifler: kısa videolar",
+      "discovery-hard": "Keşifler: kısa videolar",
       "discovery-known": "Keşifler: kısa videolar",
       "3d-explanation": "3D anlatım: kısa videolar"
     },

@@ -4,7 +4,7 @@ Fits: the short video model scenes of a music video, with the singer's pictures 
 cut into a clip that animated design carries. Never a whole clip on its own. **Why:** the owner, of a clip joined from
 fifteen of these shots, "Stop it / It is failure / So we use the model for only short scenes to be merged in video".
 
-Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+Playbook: `music-video` (`agent-context/playbooks/music-video.md`). Types: none yet.
 
 This style has no template, by the owner's word for music videos: it says what we like, what we do not like and the
 goal. Its prompts and stills are in `styles/examples/video-model-clip/`, as inspiration, never as a template. The
@@ -28,7 +28,7 @@ The program makes each shot and joins them, called through `mvs music-video ACTI
 
 ## For every worker
 
-- Make every shot tall, 1080 x 1920 once joined, about 5 s, and give it to the clip of another style of this concept
+- Make every shot tall, 1080 x 1920 once joined, about 5 s, and give it to the clip of another style of this playbook
   as one of its short scenes; never join these shots alone into a whole song's clip.
 - Give the model the singer's picture of the body size the shot shows: her face for a close-up, her half body, her
   full body.

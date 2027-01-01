@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {"add": "state-the-question", "after": "explain-simply"}
+  ],
+  "reads": {
+    "choose-opening": ["plain-question"],
+    "order-ideas": ["plain-question"],
+    "script": ["plain-question"],
+    "main-scene": ["plain-question"]
+  },
+  "settings": {
+    "design": {"longest_video_seconds": 120}
+  }
+}

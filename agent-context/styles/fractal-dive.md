@@ -4,7 +4,7 @@ Fits: techno and psychedelic techno, as a long video and a Short: one flight tha
 same form opens again and again inside itself. Light, colour and form move with the song. Leave it for songs whose words tell a story, since
 a fractal shows no people and no events of a life.
 
-Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+Playbook: `music-video` (`agent-context/playbooks/music-video.md`). Types: none yet.
 
 This style has no template, since each song gets a fractal of its own. Its example is `design-playbook/endless-fractal-dive.md`: read it to
 its last line before the first step. It lists every dive that exists, and holds the steps for a fractal with a formula of its own.

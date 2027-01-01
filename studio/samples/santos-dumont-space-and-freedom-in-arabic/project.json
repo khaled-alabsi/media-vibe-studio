@@ -8,14 +8,14 @@
  "language": "ar",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "higgs:arabic-thaddeus",
  "voiceSpeed": 1.1,
  "music": "santos-dumont-freedom-strings-guitar",
  "thread": "صبي ضحكوا منه لأنه آمن بأن الإنسان يطير، فمضى حتى قالها الجميع معه؛ كاد حادث ينهي كل شيء، وقالت لجنة الحكام لا في البداية.",
- "taste": "cinema",
- "tasteReason": "A proud, restless man with a crash, a risk and a comeback, filmed in 1901 over his own drawings: photos that fill the screen, a film reel and old film carry his fight with the sky.",
+ "videoType": "cinema",
+ "videoTypeReason": "A proud, restless man with a crash, a risk and a comeback, filmed in 1901 over his own drawings: photos that fill the screen, a film reel and old film carry his fight with the sky.",
  "openingMeaning": "A fresh reader: the man in the portrait praises the sky of Brazil, and wants to be up there and free.",
  "pictures": [
   {

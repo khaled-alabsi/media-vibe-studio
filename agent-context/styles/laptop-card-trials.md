@@ -5,7 +5,7 @@ laptop with that card: how the model fits on the card, the setting that made it 
 (a needle in a haystack, an app build, a game build), each played on the laptop's own screen. Not for a desktop PC with
 several cards (`local-model-configuration`), not for ranking several models.
 
-Concept: `configuration` (`agent-context/concepts/configuration.md`).
+Playbook: `configuration` (`agent-context/playbooks/configuration.md`).
 
 ## For every worker
 

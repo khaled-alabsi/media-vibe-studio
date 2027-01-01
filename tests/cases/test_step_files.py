@@ -12,7 +12,7 @@ import config
 from services import studio_project_service
 
 SPOKEN_SCENE = {"id": "s01-farm", "animations": [{"words": "A saw cut Jack, and he died."}, {"words": ""}]}
-PROJECT = {"concept": "who-is", "videoStyle": "quotation", "scenes": [SPOKEN_SCENE]}
+PROJECT = {"playbook": "who-is", "videoStyle": "quotation", "scenes": [SPOKEN_SCENE]}
 STEPS_BEFORE_THE_VOICE = ("quote-hunt", "select-quotation", "timeline-research", "rank-events", "research-enhancement", "write-story",
                           "script", "validate-script", "script-quality-gate", "script-entertainment", "words-rule-check")
 SEARCHED_IN_VAIN = "Recording of the person: none, searched Wikimedia Commons and the Internet Archive for the name"
@@ -134,7 +134,7 @@ def test_an_empty_file_is_a_skipped_step():
     harness.check("the empty file's step is named", len(refusal_list) == 1 and "rank-events" in refusal_list[0], str(refusal_list))
 
 
-def test_every_style_of_the_concept_keeps_its_step_files():
+def test_every_style_of_the_playbook_keeps_its_step_files():
     for video_style in ("who-is-actor", "who-is-singer", "who-is-place", "who-is-politician"):
         refusal_list = _list_refusals(Path(tempfile.mkdtemp()), project={**PROJECT, "videoStyle": video_style})
         harness.check(f"a skipped step of a {video_style} video is refused", len(refusal_list) == 1 and "rank-events" in refusal_list[0],
@@ -224,7 +224,7 @@ def test_a_song_nobody_tested_on_youtube_is_refused_defect():
 def test_every_style_about_a_person_plays_a_free_recording_of_them_defect():
     # Defect: only a quotation video was refused without a film of its person; an actor's or a singer's video was built with
     # photos alone, and nobody had to say where a film was searched. The owner: "Try to embed videos from the main character".
-    # Fix: the concept asks for it, so every style about a person does, and only a video about a place does not.
+    # Fix: the playbook asks for it, so every style about a person does, and only a video about a place does not.
     project_dir = _write_step_files(STEPS_BEFORE_THE_VOICE)
     (project_dir / "flow" / "research-enhancement.md").write_text("Ten photos found.", encoding="utf-8")
     for video_style in ("quotation", "who-is-actor", "who-is-actor_long_15", "who-is-singer", "who-is-politician"):
@@ -271,10 +271,10 @@ def test_no_style_template_holds_a_brush_scene_defect():
                       [scene["id"] for scene in scene_list if scene["template"] == "brush_photo"] == [])
 
 
-def test_other_concepts_and_the_page_ask_for_no_step_files():
+def test_other_playbooks_and_the_page_ask_for_no_step_files():
     empty_dir = Path(tempfile.mkdtemp())
-    harness.check("a project with no concept passes", _list_refusals(empty_dir, project={}) == [])
-    harness.check("a concept that keeps none passes", _list_refusals(empty_dir, project={"concept": "teaching"}) == [])
+    harness.check("a project with no playbook passes", _list_refusals(empty_dir, project={}) == [])
+    harness.check("a playbook that keeps none passes", _list_refusals(empty_dir, project={"playbook": "teaching"}) == [])
     parser = cli.build_parser()
     harness.check("the page's build says so", parser.parse_args(["build", "--project", "p.json", "--from-page"]).is_from_page is True)
     harness.check("an agent's build does not", parser.parse_args(["build", "--project", "p.json"]).is_from_page is False)

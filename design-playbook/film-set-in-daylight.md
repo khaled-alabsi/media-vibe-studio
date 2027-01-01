@@ -46,8 +46,8 @@ The ruler moves to a year when the voice says it. The camera goes to a part of a
 
 ## Where its files are
 
-- **The design's rules:** [film-set.md](../agent-context/tastes/who-is-actor/film-set.md)
-- **Template:** [examples of the design](../agent-context/styles/examples/who-is-actor/tastes/film-set/README.md)
+- **The design's rules:** [film-set.md](../agent-context/types/who-is-actor/film-set.md)
+- **Template:** [examples of the design](../agent-context/styles/examples/who-is-actor/types/film-set/README.md)
 
 ## Ideas for the next video in it
 

@@ -59,8 +59,8 @@ curtain rises with the words that say so, and the camera goes to the light at th
 
 ## Where its files are
 
-- **The design's rules:** [empty-light.md](../agent-context/tastes/quotation/empty-light.md)
-- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/tastes/empty-light/README.md)
+- **The design's rules:** [empty-light.md](../agent-context/types/quotation/empty-light.md)
+- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/types/empty-light/README.md)
 
 ## Ideas for the next video in it
 

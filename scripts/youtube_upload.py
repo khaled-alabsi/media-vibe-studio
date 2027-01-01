@@ -31,7 +31,7 @@ An upload goes only to a channel in agent-context/youtube/channels.json and is r
   (YT_ASKED_FOR="yes"), and is Arabic with the end logo too.
 A Short goes into the playlist its channel keeps for its style (`shorts_playlists` in the same file: "Actor shorts" for
   who-is-actor) right after the upload, and is refused when YT_STYLE is missing. A style with no playlist goes into none.
-A video about a film or a series (a style of the concept film-and-series-character) goes into that series' own playlist
+A video about a film or a series (a style of the playbook film-and-series-character) goes into that series' own playlist
   (`series_playlists`), its description links every earlier video of the series on that channel, and its own link is saved
   for the next one (scripts/series_links.py).
 An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or old for the lists in

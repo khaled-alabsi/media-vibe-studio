@@ -1,0 +1,1002 @@
+{
+  "name": "Quotation, hidden globe: template",
+  "kind": "short",
+  "playbook": "who-is",
+  "videoStyle": "quotation",
+  "openingMeaning": "",
+  "language": "en",
+  "style": "whiteboard",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "face": "young-woman",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-who-1.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-who-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-money-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-money-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-money-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-money-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-susy-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-susy-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-susy-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-susy-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-livy-clara-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-livy-clara-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-livy-clara-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-jean-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-jean-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-evening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-evening-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-evening-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-evening-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-evening-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-tears-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s12-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s13-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, on a card under the portrait",
+      "titleIsDefault": true,
+      "template": "transcript_quote",
+      "context": "The first seconds: the person fills the screen, and the words come up on a card under the face.",
+      "turn": "from having, to having lost",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "face": {
+          "x": 0.2744,
+          "y": 0.1486,
+          "w": 0.4233,
+          "h": 0.2802
+        },
+        "words": "The quotation, word for word: what the person had, and lost."
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: what the person had, and lost.\"",
+          "mood": "neutral",
+          "hold": 1.2,
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02-who",
+      "title": "Full screen: who wrote it, and what is not meant",
+      "titleIsDefault": true,
+      "template": "footage_mix",
+      "context": "The words were just heard; now who wrote them, where and when, and what they do not speak of.",
+      "turn": "from an unknown voice, to a person whose words mean something else",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "clip",
+            "src": "resource:template-s02-who-1.mp4",
+            "as": "film_strip",
+            "clip_start": 0,
+            "clip_end": 5.9,
+            "speed": 0.8
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s02-who-2.jpg",
+            "move": "push_in",
+            "x": 0.5,
+            "y": 0.37
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "The Person",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who wrote these words, where, and on which day.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.12
+            }
+          ]
+        },
+        {
+          "words": "What a listener thinks of first, and that it is not that.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03-money",
+      "title": "Full screen: the loss that could be made good",
+      "titleIsDefault": true,
+      "template": "spotlight_photo",
+      "context": "The words do not mean this first loss; how it came, and what the person did about it.",
+      "turn": "from a loss, to somebody who makes it good",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "light": "spot",
+        "photos": [
+          {
+            "src": "resource:template-s03-money-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s03-money-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s03-money-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s03-money-4.jpg",
+            "from_animation": 4
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the person had lost once, and by what.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0,
+              "seconds": 0.8
+            }
+          ]
+        },
+        {
+          "words": "What came of it, and in which year.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What the person could have left undone.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What they did all the same.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s04-susy",
+      "title": "The film reel: the first one is gone",
+      "titleIsDefault": true,
+      "template": "film_reel",
+      "context": "The person has made the first loss good; now somebody of the family dies.",
+      "turn": "from a loss one can mend, to one nobody can",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s04-susy-1.jpg",
+            "keep": {
+              "x": 0.12,
+              "y": 0.08,
+              "w": 0.8,
+              "h": 0.5
+            }
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s04-susy-2.jpg",
+            "keep": {
+              "x": 0.12,
+              "y": 0.02,
+              "w": 0.75,
+              "h": 0.55
+            }
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s04-susy-3.jpg",
+            "keep": {
+              "x": 0.1,
+              "y": 0.26,
+              "w": 0.5,
+              "h": 0.35
+            }
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s04-susy-4.jpg",
+            "keep": {
+              "x": 0.28,
+              "y": 0.45,
+              "w": 0.45,
+              "h": 0.32
+            }
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What news came, where, and who had died of what.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "roll",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.48
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.63
+            }
+          ]
+        },
+        {
+          "words": "What the person called that one, and to whom.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "\"What the person wrote about it, word for word.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "quote",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.04,
+              "text": "The bank is broken, my fortune is gone, I am a pauper."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05-livy-clara",
+      "title": "The ruler of years: who else went",
+      "titleIsDefault": true,
+      "template": "year_ruler",
+      "context": "One is gone; who was still there, and how the house grew empty.",
+      "turn": "from several beside the person, to one",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s05-livy-clara-1.jpg",
+            "year": 1900
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s05-livy-clara-2.jpg",
+            "year": 1905
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s05-livy-clara-3.jpg",
+            "year": 1910
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who died next, where, when and of what.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.08
+            }
+          ]
+        },
+        {
+          "words": "Who moved far away, and who alone was left.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.3
+            },
+            {
+              "action": "show",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.62
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.67
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s06-jean",
+      "title": "Full screen: the last one at home",
+      "titleIsDefault": true,
+      "template": "spotlight_photo",
+      "context": "One is left; who that is, why they had been away, and that they are home again.",
+      "turn": "from far away, to at home",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "light": "spot",
+        "photos": [
+          {
+            "src": "resource:template-s06-jean-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s06-jean-2.jpg",
+            "from_animation": 2
+          }
+        ],
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.38,
+            "y": 0.37,
+            "w": 0.36,
+            "h": 0.12,
+            "named_by": "home now"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the last one lived with, and where they had been.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0,
+              "seconds": 0.8
+            }
+          ]
+        },
+        {
+          "words": "That the last one was home now, and what they did there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07-evening",
+      "title": "The film reel: the last evening",
+      "titleIsDefault": true,
+      "template": "film_reel",
+      "context": "The two live together; what they did on the last evening, step by step.",
+      "turn": "from a joke, to a good night",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s07-evening-1.jpg",
+            "keep": {
+              "x": 0.12,
+              "y": 0.27,
+              "w": 0.75,
+              "h": 0.6
+            }
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s07-evening-2.jpg",
+            "keep": {
+              "x": 0.2,
+              "y": 0.27,
+              "w": 0.6,
+              "h": 0.4
+            }
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s07-evening-3.jpg",
+            "keep": {
+              "x": 0.12,
+              "y": 0.08,
+              "w": 0.8,
+              "h": 0.55
+            }
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s07-evening-4.jpg",
+            "keep": {
+              "x": 0.02,
+              "y": 0.26,
+              "w": 0.9,
+              "h": 0.55
+            }
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s07-evening-5.jpg",
+            "keep": {
+              "x": 0.03,
+              "y": 0.06,
+              "w": 0.94,
+              "h": 0.6
+            }
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the last one did for the person that day, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "roll",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.24
+            }
+          ]
+        },
+        {
+          "words": "\"What the person said, word for word.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "quote",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.04,
+              "text": "The charge is not true. I would not do such a thing at my time of life."
+            }
+          ]
+        },
+        {
+          "words": "How the two spent the evening, and how they said good night.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "roll",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s08-morning",
+      "title": "Full screen: the morning",
+      "titleIsDefault": true,
+      "template": "footage_mix",
+      "context": "They have said good night; what the morning brought.",
+      "turn": "from two in the house, to one",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:1900s-jean-tall.jpg",
+            "move": "pull_out",
+            "x": 0.46,
+            "y": 0.42
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:1903-writing-tall.jpg",
+            "move": "push_in",
+            "x": 0.46,
+            "y": 0.45
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "That the last one was dead, and of what.",
+          "mood": "neutral",
+          "hold": 0.6,
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the person did then, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09-closet",
+      "title": "The closet: the present that was hidden",
+      "titleIsDefault": true,
+      "template": "hidden_globe",
+      "context": "The person writes about the last one; what they found in the house.",
+      "turn": "from a house full of presents, to the one meant for the person",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "set": "mark-twain",
+        "start": "closet"
+      },
+      "animations": [
+        {
+          "words": "What lay everywhere, and what was hidden in a closet.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "look",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "open",
+              "targets": [],
+              "at": 0.65
+            }
+          ]
+        },
+        {
+          "words": "What it was, and how long the person had wished for it.",
+          "mood": "neutral",
+          "hold": 0.8,
+          "events": [
+            {
+              "action": "near",
+              "targets": [],
+              "at": 0.12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s10-tears",
+      "title": "Full screen: the person before the present",
+      "titleIsDefault": true,
+      "template": "depth_photo",
+      "context": "The present stands there; what the person does.",
+      "turn": "from a wish come true, to a count",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s10-tears-1.jpg",
+        "face": {
+          "x": 0.5544,
+          "y": 0.0994,
+          "w": 0.2015,
+          "h": 0.1543
+        }
+      },
+      "animations": [
+        {
+          "words": "What the person felt before it, and whom they began to count.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s11-four",
+      "title": "The flags: why the person wrote the words",
+      "titleIsDefault": true,
+      "template": "hidden_globe",
+      "context": "The person counts; the names, one after the other, and what the words mean.",
+      "turn": "from rich in people, to poor",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "set": "mark-twain",
+        "start": "flags"
+      },
+      "animations": [
+        {
+          "words": "The first name, in a short sentence. The second name, in a short sentence. Who lives across the sea. And the last name.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "next",
+              "targets": [],
+              "at": 0.09
+            },
+            {
+              "action": "next",
+              "targets": [],
+              "at": 0.33
+            },
+            {
+              "action": "next",
+              "targets": [],
+              "at": 0.57
+            },
+            {
+              "action": "next",
+              "targets": [],
+              "at": 0.92
+            }
+          ]
+        },
+        {
+          "words": "What the first loss and these have not in common, and that this is why the words were written.",
+          "mood": "neutral",
+          "hold": 1.0,
+          "events": [
+            {
+              "action": "near",
+              "targets": [],
+              "at": 0.06
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s12-words-again",
+      "title": "The words again, still and silent",
+      "titleIsDefault": true,
+      "template": "transcript_quote",
+      "context": "The viewer knows now what stood behind the words; they stand under the face once more, and nobody speaks.",
+      "turn": "from the words as a riddle, to the words understood",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s12-words-again-1.jpg",
+        "face": {
+          "x": 0.2744,
+          "y": 0.1486,
+          "w": 0.4233,
+          "h": 0.2802
+        },
+        "words": "The quotation, word for word: what the person had, and lost.",
+        "still": true
+      },
+      "animations": [
+        {
+          "words": "",
+          "mood": "neutral",
+          "seconds": 4.5,
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s13-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "template": "depth_photo",
+      "musicInPauses": "up",
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s13-question-1.jpg",
+        "face": {
+          "x": 0.3308,
+          "y": 0.1809,
+          "w": 0.3424,
+          "h": 0.2571
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "mood": "neutral",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    }
+  ],
+  "videoType": "hidden-globe",
+  "videoTypeReason": ""
+}

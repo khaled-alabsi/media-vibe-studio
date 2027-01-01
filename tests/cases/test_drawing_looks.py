@@ -19,7 +19,7 @@ from services import drawing_look_service
 from services import hand_painting_service
 from services import studio_project_service
 
-ACTOR_PROJECT = {"concept": "who-is", "videoStyle": "who-is-actor", "taste": "film-set", "name": "Who is Ada",
+ACTOR_PROJECT = {"playbook": "who-is", "videoStyle": "who-is-actor", "videoType": "film-set", "name": "Who is Ada",
                  "scenes": [{"id": "roles", "template": "role_run"}, {"id": "life", "template": "year_ruler"}]}
 LOOK_NAMES = ["screen-print", "pencil", "watercolour"]
 
@@ -45,30 +45,30 @@ def _run_command(command, **arguments) -> tuple[int, str]:
     return exit_code, printed.getvalue()
 
 
-def test_the_film_set_taste_names_the_three_looks_and_each_one_exists():
+def test_the_film_set_type_names_the_three_looks_and_each_one_exists():
     name_list = studio_project_service.list_drawing_look_names(ACTOR_PROJECT)
-    harness.check("an actor video of the film set taste draws from the three looks", name_list == LOOK_NAMES, str(name_list))
+    harness.check("an actor video of the film set type draws from the three looks", name_list == LOOK_NAMES, str(name_list))
     look_dict = drawing_look_service.load_drawing_looks()
     harness.check("every entry of the list is a look", all(isinstance(look, DrawingLookSpec) for look in look_dict.values()), str(look_dict))
     missing_list = [name for name in name_list if name not in look_dict]
-    harness.check("the program holds every look the taste names", missing_list == [], str(missing_list))
+    harness.check("the program holds every look the type names", missing_list == [], str(missing_list))
     unpainted_list = [look.name for look in look_dict.values() if look.paint and look.paint not in hand_painting_service.PAINTINGS]
     harness.check("every painting a look names can be painted", unpainted_list == [], str(unpainted_list))
-    comic_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "comic"})
-    harness.check("the comic taste draws in the comic look alone", comic_list == ["comic"] and "comic" in look_dict, str(comic_list))
-    jewel_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "jewel-case"})
-    harness.check("the jewel case taste draws gold signs alone", jewel_list == ["gold-sign"] and "gold-sign" in look_dict, str(jewel_list))
-    popup_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "pop-up-book"})
-    harness.check("the pop-up book taste draws paper things alone", popup_list == ["paper-cut"] and "paper-cut" in look_dict, str(popup_list))
-    train_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "night-train"})
-    harness.check("the night train taste draws solid things alone", train_list == ["solid-thing"] and "solid-thing" in look_dict, str(train_list))
-    highway_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "highway"})
-    harness.check("the highway taste draws road signs alone", highway_list == ["road-sign"] and "road-sign" in look_dict, str(highway_list))
-    poker_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "poker-table"})
-    harness.check("the poker table taste draws pictures for its engraved cards alone",
+    comic_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "videoType": "comic"})
+    harness.check("the comic type draws in the comic look alone", comic_list == ["comic"] and "comic" in look_dict, str(comic_list))
+    jewel_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "videoType": "jewel-case"})
+    harness.check("the jewel case type draws gold signs alone", jewel_list == ["gold-sign"] and "gold-sign" in look_dict, str(jewel_list))
+    popup_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "videoType": "pop-up-book"})
+    harness.check("the pop-up book type draws paper things alone", popup_list == ["paper-cut"] and "paper-cut" in look_dict, str(popup_list))
+    train_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "videoType": "night-train"})
+    harness.check("the night train type draws solid things alone", train_list == ["solid-thing"] and "solid-thing" in look_dict, str(train_list))
+    highway_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "videoType": "highway"})
+    harness.check("the highway type draws road signs alone", highway_list == ["road-sign"] and "road-sign" in look_dict, str(highway_list))
+    poker_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "videoType": "poker-table"})
+    harness.check("the poker table type draws pictures for its engraved cards alone",
                   poker_list == ["engraving-source"] and "engraving-source" in look_dict, str(poker_list))
-    reel_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "film-reel"})
-    harness.check("the film reel taste has its own negative look and draws from no list", reel_list == [], str(reel_list))
+    reel_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "videoType": "film-reel"})
+    harness.check("the film reel type has its own negative look and draws from no list", reel_list == [], str(reel_list))
 
 
 def test_each_video_gets_a_look_at_random_and_keeps_it():
@@ -97,11 +97,11 @@ def test_the_build_refuses_drawn_roles_with_no_look_and_leaves_other_videos_alon
     harness.check("drawn roles with no look are refused, naming the command",
                   len(refusal_list) == 1 and "pick-drawing-look" in refusal_list[0], str(refusal_list))
     unknown_list = studio_project_service.list_drawing_look_refusals({**ACTOR_PROJECT, "drawingLook": "oil"})
-    harness.check("a look the taste does not have is refused by its name", len(unknown_list) == 1 and "'oil'" in unknown_list[0], str(unknown_list))
+    harness.check("a look the type does not have is refused by its name", len(unknown_list) == 1 and "'oil'" in unknown_list[0], str(unknown_list))
     for name, project in (("a look of the list", {**ACTOR_PROJECT, "drawingLook": "pencil"}),
                           ("a video with no drawn roles", {**ACTOR_PROJECT, "scenes": [{"id": "life", "template": "year_ruler"}]}),
-                          ("the film reel taste", {**ACTOR_PROJECT, "taste": "film-reel"}),
-                          ("a project of no concept", {"scenes": ACTOR_PROJECT["scenes"]})):
+                          ("the film reel type", {**ACTOR_PROJECT, "videoType": "film-reel"}),
+                          ("a project of no playbook", {"scenes": ACTOR_PROJECT["scenes"]})):
         passed_list = studio_project_service.list_drawing_look_refusals(project)
         harness.check(f"{name} passes", passed_list == [], str(passed_list))
 

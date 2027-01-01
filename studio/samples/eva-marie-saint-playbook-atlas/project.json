@@ -7,10 +7,10 @@
   1920
  ],
  "language": "en",
- "concept": "who-is",
+ "playbook": "who-is",
  "style": "black",
  "videoStyle": "who-is-actor",
- "taste": "film-reel",
+ "videoType": "film-reel",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 42,
  "voiceSpeed": 1.1,

@@ -8,7 +8,7 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 43,
@@ -915,6 +915,6 @@
    }
   }
  ],
- "taste": "speaking-hands",
- "tasteReason": "His parents were deaf and his mother spoke with her hands until an illness locked them; he learned to act without words from her, and when he lost his own voice, his fingers spoke."
+ "videoType": "speaking-hands",
+ "videoTypeReason": "His parents were deaf and his mother spoke with her hands until an illness locked them; he learned to act without words from her, and when he lost his own voice, his fingers spoke."
 }

@@ -1,8 +1,8 @@
 # The design brief: what the owner means by "a new design"
 
-Role: the designer who turns the owner's request for a new design (a new taste, a new look, "redesign it") into work. Read
+Role: the designer who turns the owner's request for a new design (a new type, a new look, "redesign it") into work. Read
 this file whole before the first suggestion. While a design is still being drafted, write no rule from the owner's remarks
-on a draft: keep each remark, in his words, in the work's todo list and apply it to the next draft. The taste's template
+on a draft: keep each remark, in his words, in the work's todo list and apply it to the next draft. The type's template
 and its design instructions are written at the end, once he has picked the design. The owner, sent a new rule after a
 remark on a first draft: "No need for [rule], we are designing. Why you are creating [rules]? ... we will create a template
 at the end and design instruction." Feedback on what a new design means in general is still added here, as how to do it
@@ -10,7 +10,7 @@ right. He should never have to repeat himself.
 
 ## What the request means
 
-- A new design is a new taste of a style (`concepts/README.md`): new colours and theme, new tools and components for the
+- A new design is a new type of a style (`playbooks/README.md`): new colours and theme, new tools and components for the
   scenes, and where he asks a new voice and music. The flow of the video, its scenes in their order, stays the style's.
 - It is ridiculously new, never a recolouring: a new layout, new shapes and new motion in each scene. When the existing
   tools cannot draw it, a new tool is made for it (`renderer_web/templates/`, with its contract, schemas and tool
@@ -89,12 +89,12 @@ right. He should never have to repeat himself.
 ## How the work goes
 
 1. First suggestions are pictures of the first two scenes, then of each next scene as it is ready, sent one after the
-   other to the owner. He picks; only then the taste file is written and the whole video built. When he asked for
+   other to the owner. He picks; only then the type file is written and the whole video built. When he asked for
    non-stop mode, you pick in the same turn the pictures go out: write which design you chose and why, build on it,
    and never wait for his word or ask him to look. The owner: "You are in non stop mode. Don't wait for me. Do what is
    right."
 2. Voice and music are offered as samples to choose from (several women, then effects on the one he picks, then several
-   tracks); his pick is used exactly as picked and saved in the taste file.
+   tracks); his pick is used exactly as picked and saved in the type file.
 3. Before a draft is sent, an audit agent looks at the picture of every scene against this file and the style, fixes
    what is wrong in the Studio, and rebuilds; the owner is not asked to find these faults himself.
 4. The owner is told in plain words which scenes are new designs and which still use the style's usual tools.

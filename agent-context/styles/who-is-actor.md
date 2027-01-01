@@ -5,31 +5,31 @@ politician has `who-is-politician`. Not for a news event (`news`) or a lesson (`
 owner: "we make it actor style ... maybe we make a style for actors, another one for politician ... rename the
 current one to actors."
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: `film-reel`, the style as it
+Playbook: `who-is` (`agent-context/playbooks/who-is.md`). Types: `film-reel`, the style as it
 is written here, on black with the film strip and the reel, `film-set`, a light look set on a film set in
 daylight, with its own tools for five scenes, `comic`, the life as a printed comic page, with its own tools for six
 scenes, `jewel-case`, the life as a necklace on violet velvet, with its own tools for six scenes, `pop-up-book`, the
 life as the falling pages of a paper book, with its own tools for six scenes, `night-train`, the big departures of the life on a
 steam train through the night, with its own tools for five scenes, `highway`, the life as a motorcycle ride past billboards in the
 desert, with its own tools for five scenes, and `poker-table`, the big moments of the life on a card table in an old saloon, with its own
-tools for six scenes (`agent-context/tastes/who-is-actor/`).
+tools for six scenes (`agent-context/types/who-is-actor/`).
 
 Choose the design of every new video as constitution rule 44 says, by the actor's character: the roles a viewer knows the actor by, how
 the actor lived, and the feeling the story's `thread` leaves. ✅ "She was the star the whole world photographed, and this design is about
 glamour and what it was worth."
 
-Default taste: `film-set`, only for a project that names none.
+Default type: `film-set`, only for a project that names none.
 
 Example and template: `agent-context/styles/examples/who-is-actor/` (`README.md` lists them). The example is the Studio
 sample "Who was Patrick Stewart" (`studio/samples/who-is-patrick-stewart-v4/`); read its `project.json` before you plan.
-Start a new video as a copy of its taste's template (constitution rule 39): `tastes/<taste>/template/` in that folder, or the
-folder's own `template/` for the film reel taste. A taste with no template yet says in its own file what to start from. Seven steps take something
+Start a new video as a copy of its type's template (constitution rule 39): `types/<type>/template/` in that folder, or the
+folder's own `template/` for the film reel type. A type with no template yet says in its own file what to start from. Seven steps take something
 from them again, each as its own part below says: the story, the scriptwriter, the scene plan, the words-against-plan
 check, the drawing of the strip's pictures, the scene designer and the scene review. The other steps take nothing from them.
 
 Every video keeps three parts of the template: the opening film strip of the actor's best known roles, then the opening
 on a photo of the actor, and the time rail, which shows every important event the research collected, sorted in time.
-The honour comes after the time rail. The strip is about 4 seconds long, in silence, and stands before the face, which the concept
+The honour comes after the time rail. The strip is about 4 seconds long, in silence, and stands before the face, which the playbook
 asks for in the first second: in this style the face comes right after the strip. The owner, of a video that started on
 the photo: "we forgot the intro that we used in the last film, which is a strip of film ... I need to figure out the
 problem for future film to come with it and how to create it, because you know you need to generate images." A project of
@@ -45,8 +45,8 @@ The time rail is the reel. The owner's words: "When you start working on the ree
 is finished." And: "for the time rail, when you enter it you never leave it ... you leave it only when you will never
 come back to it ... But you are allowed to zoom in in images you are showing it if you want to."
 
-Follow the concept's rules for every worker first; this style adds only what is its own. Follow the part
-written for you (the style has parts for the scene plan, the scene designer and assembly; the concept has the others). Read the other parts to know what the rest of the team is doing, so your work fits
+Follow the playbook's rules for every worker first; this style adds only what is its own. Follow the part
+written for you (the style has parts for the scene plan, the scene designer and assembly; the playbook has the others). Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
 
 This file is a living blueprint: every piece of the owner's feedback on a video made in this style is written into the
@@ -105,7 +105,7 @@ mistakes.
   character? ... the main character is a part of the film so we don't say from it."
 - No voice over the intro film strip: it runs about 4 seconds in silence, with no spoken word, no caption and no
   subtitle, and the voice starts with the opening. The actor's work is said after the strip, in the hook and in the
-  time rail, each work named with what he did in it (the concept's rule of at least three works). ❌ A line that names
+  time rail, each work named with what he did in it (the playbook's rule of at least three works). ❌ A line that names
   the strip's roles while it rolls. ✅ A silent strip, then "You know him as Dawson Leery, from Dawson's Creek", and a
   rail sentence that names two more works. The owner, of a Short with a spoken line over the strip: "No speaking in the
   intro film strip. Make the rule."
@@ -149,7 +149,7 @@ mistakes.
   who runs the school for the navy's best pilots." ❌ "An actor broke his leg, and he took his part, a motorcycle cop,
   in Harold and Maude." The owner: "give more detail ... when you say someone take a role, you need to describe a ...
   role a bit. What is this role about?" Say what the film is about, what the cop does in it, and how the other actor
-  was hurt, or leave the story out. The actor's three best-known roles get this in full, one `WORK:` line each (the concept's
+  was hurt, or leave the story out. The actor's three best-known roles get this in full, one `WORK:` line each (the playbook's
   "Scriptwriter"). ❌ "That scene got him Hawkeye, the army surgeon in MASH. It made him a star in nineteen seventy." What
   MASH is about and what Hawkeye is like is never said, and the owner asked for it a second time. ✅ "MASH is a comedy about
   surgeons near the front of the Korean War. He was Hawkeye, who operates all day and jokes to stay sane. It made him a star."
@@ -175,7 +175,7 @@ mistakes.
   by the sentence's words and the pictures you have, and take the example's tool only when your sentences call for it.
 - When the actor died, the death is the last event of the time line: the `memorial_photo` scene comes after every
   other dated event, and nothing told after it is dated later. Only the closing question follows it, in its own scene
-  (the concept's part 8): a pause on the actor's last good photo, such as Patrick Stewart in 2023 in a blue chair at his
+  (the playbook's part 8): a pause on the actor's last good photo, such as Patrick Stewart in 2023 in a blue chair at his
   memoir evening, where he comes forward out of the photo (`depth_photo`), then "What is your favourite Patrick Stewart film?". The owner: "Make
   sure the dying scene is last in time line as i said before".
 - The template's grey placeholder cards show only what a scene holds. Never keep a template scene's tool, layout or
@@ -246,7 +246,7 @@ mistakes.
   character or the film), never from memory, and leave out a role you find no such sentence for; other scenes of the best
   known role fill its place. No photo in the usable media replaces them, and a research note with no gap does not cancel them.
 - Hint, not a rule, and only when the user asks for the shelf, since the closing question is a `depth_photo` scene (the
-  concept's part 8) and the build refuses another tool until a taste names it in `closing_question_tool`: when the closing
+  playbook's part 8) and the build refuses another tool until a type names it in `closing_question_tool`: when the closing
   question asks the viewer which of the actor's works to watch, show those works in one place while it is asked. The owner:
   "when the speaker says which your favorite movie ... create a shelf ... maybe we find the internet some photo for his
   work ... that should be hint for next video also". He picked `film_archive`: closed film cans on a
@@ -372,7 +372,7 @@ this order:
    actor Short's strip was drawn from a negative look sentence; the critics failed half the drawings on their look,
    and the tool, shown one of them, turned its amber edge blue.
 3. Draw each one square, 1024 x 1024, with `klein`, from a free photo of the actor as its reference, one picture at a
-   time, so the back is his: `mvs draw <list.json>`, as the concept's "Draw sketches" says. A model that takes no reference picture (`zimage`) draws a stranger and is
+   time, so the back is his: `mvs draw <list.json>`, as the playbook's "Draw sketches" says. A model that takes no reference picture (`zimage`) draws a stranger and is
    used only for a role drawing with no person in it.
 4. Judge each one yourself the moment it is drawn: one figure seen from behind, his build and hair, the role's
    place, no letters. Send it to no critic: the strip shows it in the negative look, which hides what a critic would

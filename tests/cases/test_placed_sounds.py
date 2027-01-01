@@ -82,7 +82,7 @@ def test_a_studio_scenes_sounds_reach_the_direction():
 
 
 def test_a_sound_with_no_credit_is_refused():
-    project = {**_make_project(CARDS), "concept": "film-and-series-character"}
+    project = {**_make_project(CARDS), "playbook": "film-and-series-character"}
     refusal_list = studio_project_service.list_missing_credit_refusals(project)
     harness.check("the sound's file needs a credit like a picture's", len(refusal_list) == 1 and "cards.wav" in refusal_list[0],
                   str(refusal_list))

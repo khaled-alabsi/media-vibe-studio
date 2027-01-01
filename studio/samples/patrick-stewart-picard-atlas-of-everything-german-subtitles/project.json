@@ -8,9 +8,9 @@
  "language": "en",
  "face": "young-woman",
  "style": "black",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "who-is-actor",
- "taste": "night-train",
+ "videoType": "night-train",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 42,
  "voiceSpeed": 1.1,
@@ -1372,6 +1372,6 @@
    "credit": "Charles Meyerson, FM News Chicago | CC0 | https://archive.org/details/0814-cm-patrick-stewart-wrap"
   }
  ],
- "tasteReason": "He left the English stage for Los Angeles and came back to his old crew late in life",
+ "videoTypeReason": "He left the English stage for Los Angeles and came back to his old crew late in life",
  "burnSubtitles": true
 }

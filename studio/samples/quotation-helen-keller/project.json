@@ -1,7 +1,7 @@
 {
  "name": "Helen Keller: a little island of joy",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "openingMeaning": "The opening has no design: the studio portrait of Helen Keller from about nineteen twenty, whose eyes look past us, fills the screen, and her own words on a brief love stand on the card under her face. The newspaper and the blank sheet come at the words that the newspapers were right (scene 7).",
  "language": "en",
@@ -992,6 +992,6 @@
    ]
   }
  ],
- "taste": "braille-note",
- "tasteReason": "Helen Keller was loved in secret: the newspapers told everybody of her engagement while the man who loved her could reach her only by a note in braille, which looks like an empty sheet beside the printed page until the light sinks."
+ "videoType": "braille-note",
+ "videoTypeReason": "Helen Keller was loved in secret: the newspapers told everybody of her engagement while the man who loved her could reach her only by a note in braille, which looks like an empty sheet beside the printed page until the light sinks."
 }

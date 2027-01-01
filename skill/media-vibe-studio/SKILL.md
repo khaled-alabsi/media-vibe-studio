@@ -1,11 +1,11 @@
 ---
 name: media-vibe-studio
-description: The media-vibe-studio skill (formerly the vibe2video and d2v skill). Makes a narrated video, a video without a voice, one scene's animation, one still picture or a storyboard with this repository's program, with you, the agent running the skill (a harness such as Claude Code), as the one who makes the video. You take the steps from the video's concept, style and taste, do each step yourself with the program's tools (research, a Studio project, the voice, the scene renders, the build), and give the critics to fresh subagents. The program is your tool and never asks you anything. Use when the user asks to make a Media Vibe Studio or d2v video through the skill, to make a storyboard or a design draft of one, to make one step by step together, to continue a Studio project, or to make a video without a local or remote language model.
+description: The media-vibe-studio skill (formerly the vibe2video and d2v skill). Makes a narrated video, a video without a voice, one scene's animation, one still picture or a storyboard with this repository's program, with you, the agent running the skill (a harness such as Claude Code), as the one who makes the video. You take the steps from the video's playbook, style and type, do each step yourself with the program's tools (research, a Studio project, the voice, the scene renders, the build), and give the critics to fresh subagents. The program is your tool and never asks you anything. Use when the user asks to make a Media Vibe Studio or d2v video through the skill, to make a storyboard or a design draft of one, to make one step by step together, to continue a Studio project, or to make a video without a local or remote language model.
 ---
 
 # media-vibe-studio: you make the video, the program is your tool
 
-You make the video. The video's concept, its style and its taste say which steps it takes and what each step does; you
+You make the video. The video's playbook, its style and its type say which steps it takes and what each step does; you
 do every step yourself, in order, with the program's tools, and you give the critics to fresh subagents. The program
 speaks the voice, renders the scenes, runs its checks and joins the video when you call it. It never asks you a
 question and never tells you what to read: you read the files yourself.
@@ -19,20 +19,20 @@ the parent applies; where this file would contradict it, this file is wrong.
   --profile harness`, `mvs answer`, `mvs step`): a program that hands you requests decides what you read, and it
   leaves out what it does not know (a style's example). The owner's words: "you are the orchestrator, you are the
   master, not the program."
-- **This skill gives guidance; the steps are in the concept, the style and the taste.** The concept orders the steps,
-  the style changes them for its kind of video, and a taste changes some of them for its look. Each step is standalone
+- **This skill gives guidance; the steps are in the playbook, the style and the type.** The playbook orders the steps,
+  the style changes them for its kind of video, and a type changes some of them for its look. Each step is standalone
   and says what it reads, writes and may use. This skill never holds what one step does: when you learn how a step is
-  done well, write it in the concept, style or taste it belongs to (`agent-context/concepts/README.md`, "Keeping the
+  done well, write it in the playbook, style or type it belongs to (`agent-context/playbooks/README.md`, "Keeping the
   definitions true"), never here. The owner's words: "The skill never tells you the step for creating a video. It gives
   you guidance, but the detail of the steps are in the concept and the style and the taste. So you have high level to
   bottom level."
-- **Before any video, a draft too, read the constitution whole, then the concept, the style and the taste.** Do it
+- **Before any video, a draft too, read the constitution whole, then the playbook, the style and the type.** Do it
   before the first action on the video, never from memory of an earlier video. Read the style's template and example
   only at the first step whose own text names them (the planner, in most styles), never before: the research steps
   find the person's facts and take nothing from the template or the example. Every style names its example and its
   template (constitution rule 39); a style that names none is a gap you report to the user before you start. At each
   later step you read again, from the files, only what that step's own text names from the template and the example
-  (its part in the concept, the style or the taste says it); a step whose text names nothing takes nothing from them.
+  (its part in the playbook, the style or the type says it); a step whose text names nothing takes nothing from them.
   **Why:** an actor video was planned without its style's example, with no film reel and with wide drawings, and the
   owner: "Why then its look nothing like the last video". Then the template and example were read before research, and
   the owner: "The research has nothing to do with the template or the last example".
@@ -41,23 +41,23 @@ the parent applies; where this file would contradict it, this file is wrong.
   never copied into a scene whose words call for another picture. **Why:** the owner: "using the template some kind
   disables your ability to design. So I don't want that."
 - **Every word of a video you show the user outside the finished video follows the same files.** An agenda, a title or
-  a script draft sent in chat is written only after reading the constitution, the concept, the style, the taste, the
+  a script draft sent in chat is written only after reading the constitution, the playbook, the style, the type, the
   style's feedback register (`agent-context/audits/<style>-feedback.md`, when there is one) and `docs/voice-models.md`,
   and each line is checked against them before it is sent. Every correction the user gives is written, in the turn it
-  is given, at the level it belongs to: the concept, the style, the taste, or the step's own instruction.
+  is given, at the level it belongs to: the playbook, the style, the type, or the step's own instruction.
 - **Only the critics are played by a subagent: the reviewer, the fact critic, the picture critic and the final
   critic.** Every other step and worker is you, never a subagent. A step has no critic of its own beyond these. The owner's words: "All are you. All. Never
   sub-agent. Only the critic is subagent." A critic that did not write the work judges it with fresh eyes. Give it the
-  work, the files it judges against (the constitution, the concept, the style, the taste, the example, the step's
+  work, the files it judges against (the constitution, the playbook, the style, the type, the example, the step's
   critic instruction) and the frames or text to judge, never your own view of the work. Never tell a critic to count a
   fault as minor: when the tool cannot fix it, the scene changes its picture or its tool, and the fault stays as the
   critic named it. **Why:** a coordinator told the reviewer that wide pictures in bands were minor, the style calls them
   a fault, and a whole run of such scenes went to the owner.
 - **A step loops until its checks and its critic pass.** You redo the step's work with the critic's findings and ask a
-  fresh critic again; the program's checks (`mvs build`, `mvs check-tall`, `scripts/check_concepts.py`) are run again
+  fresh critic again; the program's checks (`mvs build`, `mvs check-tall`, `scripts/check_playbooks.py`) are run again
   after each change.
 - **Look once through the built video yourself before it goes to the user, a draft too, and start no subagent to check
-  it.** Cut a still of every second, read each beside the words spoken then, against the constitution, the concept's and
+  it.** Cut a still of every second, read each beside the words spoken then, against the constitution, the playbook's and
   style's scene review and the user's remarks, and fix what a viewer would see is wrong. The critics of the earlier steps
   stay: the words before the voice, and each drawing. The owner, of the helper that checked the finished video:
   "Remove this step from flow".
@@ -96,26 +96,26 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
 
 ## Workflow
 
-1. **Find the video's concept, style and taste.** The user names a style, or the subject is what a style's `Fits:`
-   line names (`agent-context/styles/`); a style names its concept on its `Concept:` line and its tastes on its
-   `Tastes:` line. `agent-context/concepts/README.md` says how the three levels fit together.
+1. **Find the video's playbook, style and type.** The user names a style, or the subject is what a style's `Fits:`
+   line names (`agent-context/styles/`); a style names its playbook on its `Playbook:` line and its types on its
+   `Types:` line. `agent-context/playbooks/README.md` says how the three levels fit together.
 2. **Print the video's steps**, from the repository root:
 
    ```bash
-   mvs workflow --style <style> [--taste <taste>]
+   mvs workflow --style <style> [--type <type>]
    ```
 
    It prints every step in order: what it does, who does it (`tools`, `worker`, `program`), the workers it has, the
    tools it may use, what it reads and writes, and the text each level gives it (`shared` for every step, `parts` for
    this step). This is your plan. Read it whole before the first step.
-3. **Read the files of step 1 of the Constitution**: the constitution, the concept, the style and the taste, each to
+3. **Read the files of step 1 of the Constitution**: the constitution, the playbook, the style and the type, each to
    its last line. The style's example and template are read at the first step that names them, after the research.
    Each step's own text says what to take from the template and the example: in general the planner takes the template's scene list and the parts the style
    says must stay, the scriptwriter takes the example's words for tone and length, the steps that choose a scene's
    tool and build it take the example's scenes for tools and the shape of their data, and the scene review takes the
    example's look as the quality bar. The style's own parts give the details.
 4. **Start the video's Studio project as a copy of the style's template** (`agent-context/styles/examples/<style>/template/`,
-   or the taste's own template, `agent-context/styles/examples/<style>/tastes/<taste>/template/`, when the taste has one)
+   or the type's own template, `agent-context/styles/examples/<style>/types/<type>/template/`, when the type has one)
    in `output/<name>/`, its `folder` and `name` set to the new video. The copy is the project's shell
    (its folder, its `media/` and its placeholder scenes): the planner decides which template scenes stay, and every
    scene the plan does not use is deleted from the project. A style without a template is
@@ -124,19 +124,19 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    - **Read the step's text**: its `shared` and `parts` from the workflow, and the instruction of each worker it names
      (`agent-context/instructions/<worker>.md`; `agent-context/context_map.json` names the files each worker is given).
    - **A `tools` step** is yours with the tools it names (a web search, an image search, writing files): write what it
-     `writes` where the concept says.
+     `writes` where the playbook says.
    - **A `worker` step** is yours, except its critic workers (`fact-check`, `picture-critique`, `review`,
-     `final-review`), which go to a fresh subagent. Write the step's result into the Studio project: its `concept`
+     `final-review`), which go to a fresh subagent. Write the step's result into the Studio project: its `playbook`
      and its `videoStyle` (the style's name, so the build checks the parts every video of that style keeps) and its
-     `taste` (the taste's name, when the video has one, so the taste's settings count in the build too), the scenes
+     `videoType` (the type's name, when the video has one, so the type's settings count in the build too), the scenes
      and their order, each scene's `context` (what the viewer already knows when it starts, and the earlier scene it follows
-     from; the build refuses a project with `concept` set and a scene without it, constitution rule 43), each scene's tool (`template`) and its `data`, each animation's `words`, `mood` and `events`, and the
+     from; the build refuses a project with `playbook` set and a scene without it, constitution rule 43), each scene's tool (`template`) and its `data`, each animation's `words`, `mood` and `events`, and the
      pictures in `media/` with their credits in `pictures` (an opening portrait that one finished video shows already also
      has its reason in `planned_second_use`, constitution rule 28). Each tool's data and actions are in the template catalogue
      (`agent-context/contracts/web-template-catalogue.md`, `agent-context/contracts/template-catalogue.md`; the index
      is `agent-context/base/tool-index.md`).
    - **Keep each step's result in `output/<name>/flow/<step>.md`** when the workflow sets `step_files_kept` (every
-     style of the concept `who-is` does). `mvs build` refuses the voice while a step before it has no file, or while
+     style of the playbook `who-is` does). `mvs build` refuses the voice while a step before it has no file, or while
      `flow/words-rule-check.md` does not end on "Rules broken: 0", while `flow/script-quality-gate.md` does not end on "Script
      faults: 0" and on `## Last hearing`, a `yes` row for each line the project speaks, word for word, or while
      `flow/script-entertainment.md` lacks one of its three improvements and two critics, and refuses the drawing while the scene plan or its check has
@@ -179,7 +179,7 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
    it shows and the second judge whether it belongs to its sentence, a picture held over three sentences or shown
    again. Look yourself at every picture it names before you change it; it is a first reader, never the judge.
 8. **Send it to the user**, and take the user's changes the same way: change the project, build, judge, send.
-9. **The lessons.** Every fault the video showed is a gap in the concept, the style, the taste, a step's instruction, a
+9. **The lessons.** Every fault the video showed is a gap in the playbook, the style, the type, a step's instruction, a
    check or a tool. Write each fix where it belongs before the next video starts, so the next video comes out right
    without it being fixed by hand.
 
@@ -190,7 +190,7 @@ user's word.
 ## Techniques
 
 Ways of working that gave good results before, of any kind. Each is a hint, never a default or the only way: use one
-when the request's concept, style and needs call for it, mix it with others, or leave it out. When you find a new
+when the request's playbook, style and needs call for it, mix it with others, or leave it out. When you find a new
 technique that worked, add it under the part of its kind (planning, characters, design), or start a new part.
 
 ### Planning techniques
@@ -201,7 +201,7 @@ technique that worked, add it under the part of its kind (planning, characters, 
 look like" before it is made.
 
 **Do:**
-1. Plan the video in the style and taste the user names, and write the plan as a storyboard JSON file: the cast (each
+1. Plan the video in the style and type the user names, and write the plan as a storyboard JSON file: the cast (each
    a face of `assets/presenters/`), then one frame per shot with its seconds, its layout (always `small`: the face
    stays in its round window), its move, who speaks and the two or three words they say, and for a board its words
    (bright `live` ones are written in that shot) and its pictures still to be made (a dashed box with one word).
@@ -229,7 +229,7 @@ model, a voice with feelings, a quick speaking test, and how to add the characte
 In a video about a person, most frames show that person. A photo of a generic thing (an empty bed, empty theatre seats,
 a street with nobody) teaches the viewer nothing about him and reads as filler, so it does not go in: use his photo, or a
 drawing of the one thing the story names, and look at every photo at the size the video shows it before you plan it. The
-rule of the choice is in the concept `agent-context/concepts/who-is.md`, part Scene plan; the checker is in
+rule of the choice is in the playbook `agent-context/playbooks/who-is.md`, part Scene plan; the checker is in
 `agent-context/instructions/picture_check.md`; the style's own examples are in `agent-context/styles/who-is-actor.md`.
 A picture a model draws is judged the same way: a drawn figure in a gown is a stand-in too, and the sentence goes when no
 picture of the real thing exists.
@@ -290,13 +290,13 @@ show <id>`), and draw at the frame's size. A real person of the video still goes
 The drawing gets the same review in the project as a model's drawing, with a credit that starts "Illustration made by
 code with Code2Image Master, style <id>".
 
-A style can have several designs, each a taste of its own. When its file says so, choose the design of a new video by the theme
+A style can have several designs, each a type of its own. When its file says so, choose the design of a new video by the theme
 of its story, before the scene plan: `mvs pick-design <style>` lists each design with its atmosphere, the themes it fits and the
 stories it is not for. Take the one that fits, or the one the user names, with `mvs pick-design <style> --project
-<project.json> --design <name> --why "<what of the story it fits>"`: it writes both into the project, and prints the taste's
+<project.json> --design <name> --why "<what of the story it fits>"`: it writes both into the project, and prints the type's
 file to read and the template to start from. The build refuses a new video with no design or no reason.
 
-A style or a taste can give its videos several looks for their drawings. Run `mvs pick-drawing-look <project.json>` before
+A style or a type can give its videos several looks for their drawings. Run `mvs pick-drawing-look <project.json>` before
 the first drawing: it draws one at random, keeps it in the project and prints the sentence that opens every prompt. In
 the looks `pencil` and `watercolour`, draw each picture flat by code (natural colours, thin outlines, hard edges), then
 paint them with `mvs paint-drawings <pictures> --look <name> --out <folder>`, which needs no model and no other skill.
@@ -321,7 +321,7 @@ must stay see-through.
 Before you write a song's lyrics or prompt, read the song blueprint of its kind to its last line
 (`agent-context/blueprints/`, listed in its `README.md`) and make the song by it.
 
-A music video in which nobody sings on the screen (concept `music-video`, styles `sport-film`, `fractal-dive`, `dancing-music`,
+A music video in which nobody sings on the screen (playbook `music-video`, styles `sport-film`, `fractal-dive`, `dancing-music`,
 `dream-dance` and `3d-world`) is drawn by the song visualizer: print its steps with `mvs workflow --style <style>` and follow them one after the other. The rest of this part is for
 the styles with a singer.
 

@@ -55,8 +55,8 @@ Each word of the opening is punched when it is heard. The parts lift at the word
 
 ## Where its files are
 
-- **The design's rules:** [music-box.md](../agent-context/tastes/quotation/music-box.md)
-- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/tastes/music-box/README.md)
+- **The design's rules:** [music-box.md](../agent-context/types/quotation/music-box.md)
+- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/types/music-box/README.md)
 
 ## Ideas for the next video in it
 

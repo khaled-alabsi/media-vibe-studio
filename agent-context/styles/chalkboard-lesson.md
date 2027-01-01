@@ -4,8 +4,8 @@ Fits: a short lesson that works a maths or science idea through on a school boar
 adding matrices, solving an equation, adding fractions, a formula of physics. Not for a lesson on a foreign language
 (`language-lesson`), and not for how a program works (`software-explainer`).
 
-Concept: `teaching` (`agent-context/concepts/teaching.md`). Tastes: none yet
-(`agent-context/tastes/chalkboard-lesson/`).
+Playbook: `teaching` (`agent-context/playbooks/teaching.md`). Types: none yet
+(`agent-context/types/chalkboard-lesson/`).
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.

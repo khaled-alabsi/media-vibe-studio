@@ -56,8 +56,8 @@ sentence begins.
 
 ## Where its files are
 
-- **The design's rules:** [motorcycle-in-pieces.md](../agent-context/tastes/quotation/motorcycle-in-pieces.md)
-- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/tastes/motorcycle-in-pieces/README.md)
+- **The design's rules:** [motorcycle-in-pieces.md](../agent-context/types/quotation/motorcycle-in-pieces.md)
+- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/types/motorcycle-in-pieces/README.md)
 - **Drawing:** `renderer_web/kit/workshop_kit.mjs`, `workshop_motorcycle.mjs`, `workshop_plan.mjs` and `workshop_shapes.mjs`
 
 ## Ideas for the next video in it

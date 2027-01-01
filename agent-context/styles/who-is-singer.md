@@ -3,8 +3,8 @@
 Fits: a short biography of one singer or band, told by a narrator over photos, as a tall YouTube Short of up to three
 minutes. An actor has `who-is-actor`, a place `who-is-place`.
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: ten, each a design of its own
-(`agent-context/tastes/who-is-singer/`), `stage-and-records`, the look this file describes; `concert-poster`, printed
+Playbook: `who-is` (`agent-context/playbooks/who-is.md`). Types: ten, each a design of its own
+(`agent-context/types/who-is-singer/`), `stage-and-records`, the look this file describes; `concert-poster`, printed
 concert posters in daylight colours; `sound-picture`, photos in the shapes of sound (columns, rings, a plucked string,
 a wave); `street-march`, photos and words on signs carried past a brick wall in a peaceful march, for an activist;
 `sheet-music`, a sheet of music on which hidden handwriting comes up, for a singer with a secret; `cell-wall`, the
@@ -15,14 +15,14 @@ on a pub counter that is gone in the end, for a night out unseen that one witnes
 The tenth, `sea-and-daylight`, photos on a beach with footprints and words pressed into sand, is not offered by `mvs pick-design`: no
 video in it was accepted yet.
 All but `stage-and-records` have their own tools for the opening, the quote and the death, and some for the life and the songs.
-A project with no taste is made as this file says.
+A project with no type is made as this file says.
 
 Choose the design of every new video as constitution rule 44 says, by the theme of its story, read from its `thread`: what the singer
 wanted, what it cost, and the feeling it leaves. ✅ "Her story is about a voice she did not trust, and this design is about finding a
 voice." ❌ The sea for Harry Belafonte because "Day-O" is sung by dock workers: his story is about civil rights, and a viewer sees a
 holiday. A singer's best-known song names the opening's words, never the design.
 
-Every rule of the concept holds: the eight parts, the face from the first second, one narrator with no moods, music
+Every rule of the playbook holds: the eight parts, the face from the first second, one narrator with no moods, music
 made new for the person, real photos before drawings, the closing question in its own scene. This file adds only what
 is a singer's own: the designs of the stage and the record, and the music. The designs were built and kept one by one
 on the Freddie Mercury draft (`output/who-is-freddie-mercury-draft/project.json`), which is the example until a
@@ -40,7 +40,7 @@ singer video is published.
   on the character. So if it's hard metals, it would be like another font, maybe with some skulls on it."
 - A singer's mother, father or partner with no photo of their own is told over a stage photo of the singer already on
   screen, never over a new close portrait of the singer: a viewer takes a glamour portrait that comes in at "she lost
-  her mother" for the mother (the concept's scene plan rule on another person).
+  her mother" for the mother (the playbook's scene plan rule on another person).
 - No date stays on a photo: the year and the place come in at their word, stay about 2.5 seconds and leave again. The
   owner: "Something that is stuck on the image, I don't like it. If it's something it show and hide after that in very
   very creative way, it would be nicer."
@@ -87,7 +87,7 @@ Between them, general tools fit the other parts: `spotlight_photo` (a place, a s
 
 ## Voice and music
 
-- The narrator is the concept's: Savannah, with no moods.
+- The narrator is the playbook's: Savannah, with no moods.
 - The music is a new piece in the mood of the best-known song's most remembered part: its instruments, its tempo and
   its feeling, never its tune or its words, a short part looped under the whole video. The owner, of Freddie
   Mercury: "music similar to Bohemian, the song that says Mama, I Got to Go, just a small part of it and keep repeating

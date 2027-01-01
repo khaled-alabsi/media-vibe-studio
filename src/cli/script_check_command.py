@@ -29,10 +29,10 @@ def find_script_demands(script_text: str) -> tuple[float, bool, bool]:
 
     title = STYLE_IN_TITLE.search(script_text)
     style = title.group("style") if title else ""
-    concept = workflow_compile_service.find_style_concept(context_dir=config.AGENT_CONTEXT_DIR, style=style)
-    if not concept:
+    playbook = workflow_compile_service.find_style_playbook(context_dir=config.AGENT_CONTEXT_DIR, style=style)
+    if not playbook:
         return 0.0, False, False
-    project = {"concept": concept, "videoStyle": style}
+    project = {"playbook": playbook, "videoStyle": style}
     shortest_seconds = studio_project_service.find_shortest_seconds(project)
     is_character_told = studio_project_service.is_character_told(project)
     is_person_introduced = studio_project_service.is_person_introduced(project)

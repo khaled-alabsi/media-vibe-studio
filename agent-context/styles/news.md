@@ -2,8 +2,8 @@
 
 Fits: a breaking story, a current event, an announcement told as a TV news report. Not for a lesson or a how-to.
 
-Concept: `news-report` (`agent-context/concepts/news-report.md`). Tastes: none yet
-(`agent-context/tastes/news/`).
+Playbook: `news-report` (`agent-context/playbooks/news-report.md`). Types: none yet
+(`agent-context/types/news/`).
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.

@@ -8,7 +8,7 @@
  "language": "en",
  "face": "young-woman",
  "style": "whiteboard",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 43,
@@ -1063,6 +1063,6 @@
    "credit": "Nobody, sung by Bert Williams, Columbia record, 1913, words by Alex Rogers, music by Bert Williams, public domain, https://archive.org/details/BertWilliams"
   }
  ],
- "taste": "cinema",
- "tasteReason": "A man of the stage with his own voice on a record, proud and restless, whose story ends in an illness on the stage: film reel, old newspapers and photos that fill the screen carry it."
+ "videoType": "cinema",
+ "videoTypeReason": "A man of the stage with his own voice on a record, proud and restless, whose story ends in an illness on the stage: film reel, old newspapers and photos that fill the screen carry it."
 }

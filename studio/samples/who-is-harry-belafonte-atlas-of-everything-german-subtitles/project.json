@@ -2,7 +2,7 @@
  "name": "Who is Harry Belafonte (Atlas of Everything, German subtitles)",
  "burnSubtitles": true,
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "who-is-singer",
  "language": "en",
  "style": "black",
@@ -1178,6 +1178,6 @@
    ]
   }
  ],
- "taste": "street-march",
- "tasteReason": "He was an activist: he marched in Washington and Montgomery, served Martin Luther King and carried money through Mississippi at night."
+ "videoType": "street-march",
+ "videoTypeReason": "He was an activist: he marched in Washington and Montgomery, served Martin Luther King and carried money through Mississippi at night."
 }

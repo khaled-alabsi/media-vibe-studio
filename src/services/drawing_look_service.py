@@ -31,7 +31,7 @@ def pick_drawing_look(project: dict,
 
     look_dict = load_drawing_looks()
     if not name_list:
-        raise DrawingLookError(f"the style and the taste of this project name no looks to choose from (`{LOOKS_SETTING}` in their design settings)")
+        raise DrawingLookError(f"the style and the type of this project name no looks to choose from (`{LOOKS_SETTING}` in their design settings)")
     unknown_list = [name for name in name_list if name not in look_dict]
     if unknown_list:
         raise DrawingLookError(f"the style names the looks {', '.join(unknown_list)}, which {LOOKS_FILE} does not hold")

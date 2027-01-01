@@ -1,7 +1,7 @@
 {
  "name": "Hedy Lamarr: what is inside",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "quotation",
  "openingMeaning": "A fresh reader, shown the opening's still and its words alone: a pretty box with a mechanism inside it. The words say that men do not look inside a beautiful girl, and the open box shows clever machinery inside something pretty. A shelf or a hanger has no hidden inside, so it cannot be swapped.",
  "language": "en",
@@ -954,6 +954,6 @@
    ]
   }
  ],
- "taste": "music-box",
- "tasteReason": "Everybody admired her face, and nobody asked what was in her head. As a child she took her music box apart, and her patent steers a torpedo with two punched paper rolls like those of a piano: a pretty box with clever works inside is what she was, and what she built."
+ "videoType": "music-box",
+ "videoTypeReason": "Everybody admired her face, and nobody asked what was in her head. As a child she took her music box apart, and her patent steers a torpedo with two punched paper rolls like those of a piano: a pretty box with clever works inside is what she was, and what she built."
 }

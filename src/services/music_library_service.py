@@ -22,7 +22,7 @@ from services import model_endpoint_client
 from services import music_bed_service
 
 MUSIC_PATH = "audio/music"                                    # where a model server makes music, under `/v1`
-# the concept's music model (who-is.md, "Voice"): the name the server knows it by, and what a track's entry says of its licence
+# the playbook's music model (who-is.md, "Voice"): the name the server knows it by, and what a track's entry says of its licence
 MUSIC_MODEL = ServerModelSpec(
     kind="music", name="stable-audio-3-small-music", repository="stabilityai/stable-audio-3-small-music", file_patterns=(),
     does="Makes up to 2 minutes of new instrumental music from a description", full_name="Stable Audio 3 small-music",

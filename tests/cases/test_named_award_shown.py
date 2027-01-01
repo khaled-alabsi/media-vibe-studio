@@ -9,7 +9,7 @@ from support import harness
 from services import named_award_service, studio_project_service
 
 PROJECT = {
-    "concept": "who-is", "videoStyle": "quotation", "taste": "red-thread", "kind": "short",
+    "playbook": "who-is", "videoStyle": "quotation", "videoType": "red-thread", "kind": "short",
     "pictures": [{"file": "ann.jpg", "credit": "Ann Lee on a ship, 1917 (cut), public domain"},
                  {"file": "prize.jpg", "credit": "An Oscar statuette beside a director, 1929 (cut), public domain"}],
     "scenes": [{"id": "prize", "title": "The prize", "template": "thread_cloth",
@@ -47,7 +47,7 @@ def test_an_award_that_is_shown_passes():
 
 
 def test_a_won_award_over_a_portrait_is_refused_defect():
-    # Defect: a Short said "The film won her the Academy Award" over a photo of the actress alone, though its concept asks for the
+    # Defect: a Short said "The film won her the Academy Award" over a photo of the actress alone, though its playbook asks for the
     # statuette, and nobody saw it before the video was built. Fix: the build refuses such a line before it draws anything.
     for words, award in (("The film won her the Academy Award in nineteen thirty-one.", "Academy Award"),
                          ("He played the guard, and he won an Oscar for it.", "Academy Award"),
@@ -71,7 +71,7 @@ def test_a_nomination_a_ceremony_and_a_name_are_no_won_award():
         harness.check(f"left alone: {words}", refusal_list == [], str(refusal_list))
 
 
-def test_a_new_version_of_a_finished_video_and_another_concept_are_left_alone():
+def test_a_new_version_of_a_finished_video_and_another_playbook_are_left_alone():
     project = _build_project_without_statuette("The film won her an Oscar.")
     harness.check("a new version keeps the pictures of the finished video", _list_refusals(project=project, version_of="finished.mp4") == [], "")
-    harness.check("a video with no concept is not asked for it", _list_refusals({**project, "concept": ""}) == [], "")
+    harness.check("a video with no playbook is not asked for it", _list_refusals({**project, "playbook": ""}) == [], "")

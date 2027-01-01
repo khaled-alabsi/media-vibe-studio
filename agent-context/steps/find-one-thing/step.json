@@ -1,0 +1,8 @@
+{
+  "short": "the one thing of a dull discovery that anybody would repeat",
+  "does": "Finds the one thing of a discovery few people care about that anybody would repeat to a friend, has a fresh subagent pick it from the parts without being told, and builds one short video round it alone.",
+  "runner": "worker",
+  "reads": ["part-scores", "time-shares", "people-note"],
+  "writes": ["video-split"],
+  "parts": ["The one thing"]
+}

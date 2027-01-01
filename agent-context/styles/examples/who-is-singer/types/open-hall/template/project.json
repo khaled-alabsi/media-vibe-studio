@@ -1,0 +1,878 @@
+{
+  "name": "Who is singer, open hall: template",
+  "kind": "short",
+  "playbook": "who-is",
+  "videoStyle": "who-is-singer",
+  "videoType": "open-hall",
+  "videoTypeReason": "",
+  "language": "en",
+  "style": "black",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "face": "young-woman",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "musicRecordings": [],
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-the-way-up-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-the-way-up-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-the-way-up-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-the-way-up-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-the-refusal-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-the-refusal-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-the-refusal-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-the-refusal-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-own-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-the-day-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-the-song-clip.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-the-doors-open-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-the-doors-open-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-the-doors-open-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-the-doors-open-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-the-doors-open-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-the-doors-open-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-farewell-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-opening",
+      "title": "Opening: the picture before the shut doors",
+      "titleIsDefault": true,
+      "context": "The first seconds: the singer's face and name, where the singer sang, and who had shut the doors.",
+      "turn": "from a singer with a great crowd, to a singer a hall refused",
+      "template": "hall_doors",
+      "data": {
+        "src": "resource:template-s01-opening-1.jpg",
+        "name": "Full Name"
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "The singer's name, and the concert the singer is best known for, held somewhere else than in a hall.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "name",
+              "targets": [],
+              "at": 0.02
+            },
+            {
+              "action": "open",
+              "targets": [],
+              "at": 0.3
+            }
+          ]
+        },
+        {
+          "words": "Which hall had refused the singer, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "doors",
+              "targets": [],
+              "at": 0.3
+            }
+          ],
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s02-beginning",
+      "title": "The beginning, on full screen photos that slide",
+      "titleIsDefault": true,
+      "context": "Answers what the opening left open: who the singer was, the first refusal, and who made room.",
+      "turn": "from a child a school sends away, to a pupil with a teacher",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-1.jpg"
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-2.jpg"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-3.jpg"
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-4.jpg"
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-5.jpg"
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-6.jpg"
+          },
+          {
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-7.jpg"
+          },
+          {
+            "id": "shot-8",
+            "kind": "photo",
+            "src": "resource:template-s02-beginning-8.jpg"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where and when the story began, and the first singing.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "What the child wanted, and what stood in the way.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.47
+            }
+          ]
+        },
+        {
+          "words": "Still, the first door the singer tried, and why it stayed shut.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.54
+            }
+          ]
+        },
+        {
+          "words": "So whom the singer tried next, and what stood in the way there.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "But then the song the singer sang, what it is about, and what came of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "Who helped to pay for it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-8"
+              ],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03-the-way-up",
+      "title": "The way up, and what the singer wanted",
+      "titleIsDefault": true,
+      "context": "Takes up the lessons, and tells how far they led and by what the singer wanted to be judged.",
+      "turn": "from a singer short of work, to a praised singer with one wish",
+      "template": "tour_photos",
+      "data": {
+        "genre": "soul",
+        "stops": [
+          {
+            "id": "stop-1",
+            "src": "resource:template-s03-the-way-up-1.jpg",
+            "from": {
+              "x": 0.4,
+              "y": 0.45
+            },
+            "to": {
+              "x": 0.55,
+              "y": 0.45
+            }
+          },
+          {
+            "id": "stop-2",
+            "src": "resource:template-s03-the-way-up-2.jpg",
+            "from": {
+              "x": 0.5,
+              "y": 0.48
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "stop-3",
+            "src": "resource:template-s03-the-way-up-3.jpg",
+            "from": {
+              "x": 0.35,
+              "y": 0.5
+            },
+            "to": {
+              "x": 0.55,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "stop-4",
+            "src": "resource:template-s03-the-way-up-4.jpg",
+            "from": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What was still hard, and where the singer went because of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What the singer won there. But what went wrong, and how the singer went on stage all the same.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "stop",
+              "targets": [
+                "stop-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "stop",
+              "targets": [
+                "stop-3"
+              ],
+              "at": 0.22
+            },
+            {
+              "action": "stop",
+              "targets": [
+                "stop-4"
+              ],
+              "at": 0.58
+            }
+          ]
+        },
+        {
+          "words": "By what the singer wanted to be judged.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s04-the-refusal",
+      "title": "The hall refuses, one photo to a sentence",
+      "titleIsDefault": true,
+      "context": "Goes against the wish the scene before ended on: the hall judges by something else than the singing.",
+      "turn": "from a praised singer, to a singer shut out",
+      "template": "spotlight_photo",
+      "data": {
+        "light": "none",
+        "photos": [
+          {
+            "src": "resource:template-s04-the-refusal-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s04-the-refusal-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s04-the-refusal-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s04-the-refusal-4.jpg",
+            "from_animation": 4
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "But when who asked the hall for the singer.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The hall's reasons, all of them, as the sources give them.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "Who protested, and what this person did.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "Which other place was offered to the singer.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s05-own-words",
+      "title": "The singer's own words, cut into the stone",
+      "titleIsDefault": true,
+      "context": "A place was offered; now the singer's doubt, the singer's own words about it, and the decision.",
+      "turn": "from a singer who hesitates, to one who accepts",
+      "template": "hall_quote",
+      "data": {
+        "src": "resource:template-s05-own-words-1.jpg",
+        "lines": [
+          "The exact",
+          "words of",
+          "the singer"
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "That the singer hesitated, and when these words were written or said.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "open",
+              "targets": [],
+              "at": 0.4
+            }
+          ]
+        },
+        {
+          "words": "\"The exact words of the singer.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "write",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "So what the singer decided, and what it meant.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s06-the-day",
+      "title": "The day itself, on one great photo",
+      "titleIsDefault": true,
+      "context": "The singer accepted; now the day has come.",
+      "turn": "from a singer who accepted, to one who fears the voice will fail",
+      "template": "spotlight_photo",
+      "data": {
+        "light": "none",
+        "src": "resource:template-s06-the-day-1.jpg"
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "The day, and what the singer feared.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "wide",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07-the-song",
+      "title": "The singer sings, in a film on a TV",
+      "titleIsDefault": true,
+      "context": "The singer stood before the crowd; now the film of that day, with its own sound.",
+      "turn": "from a frightened singer, to a voice for everybody",
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s07-the-song-clip.mp4",
+        "recording_width": 1280,
+        "recording_height": 720,
+        "layout": "tv",
+        "clip_start": 0,
+        "speed": 1,
+        "film_sound": false
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Which song the viewer hears now.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pause",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "\"The exact words sung in the film.\"",
+          "mood": "neutral",
+          "recording": "resource:template-s07-the-song-clip.mp4@0-9.8",
+          "events": [
+            {
+              "action": "clear",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What was special in the way the singer sang it.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s08-the-doors-open",
+      "title": "The doors open, and who came through them",
+      "titleIsDefault": true,
+      "context": "Answers what came of that day: the hall that had refused, the next stage, and the singers after.",
+      "turn": "from a singer outside, to a singer on the stages that had none like them",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s08-the-doors-open-1.jpg"
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s08-the-doors-open-2.jpg"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s08-the-doors-open-3.jpg"
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s08-the-doors-open-4.jpg"
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s08-the-doors-open-5.jpg"
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s08-the-doors-open-6.jpg"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "That the hall later invited the singer. When, and what the singer felt there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.48
+            }
+          ]
+        },
+        {
+          "words": "Which other stage had still been shut, and when the singer was the first there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "The part the singer had there, and what the work is about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "Which younger singer came after, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "how": "slide",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.42
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09-farewell",
+      "title": "The death: the doors stand open",
+      "titleIsDefault": true,
+      "context": "Only when the singer died: the death, and what the younger singer said then. Only the closing question may follow.",
+      "turn": "from the singer's own life, to those who came after",
+      "template": "hall_farewell",
+      "data": {
+        "src": "resource:template-s09-farewell-1.jpg",
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When and of what the singer died, and who remembered the singer.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.05
+            }
+          ]
+        },
+        {
+          "words": "What this person said of the singer.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 1.0
+        }
+      ]
+    },
+    {
+      "id": "s10-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "After what the singer left to others: a pause on a new photo, then the closing question alone.",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s10-question-1.jpg",
+        "face": {
+          "x": 0.3,
+          "y": 0.11,
+          "w": 0.6,
+          "h": 0.33
+        }
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question to the viewer for the comments.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 2.2
+        }
+      ]
+    }
+  ]
+}

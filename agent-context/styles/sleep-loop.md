@@ -3,7 +3,7 @@
 Fits: music and noise to fall asleep to, for babies and for adults: one quiet sound of about five hours over one dark, beautiful picture that
 moves a little and repeats with no seam.
 
-Concept: `music-video` (`agent-context/concepts/music-video.md`). Tastes: none yet.
+Playbook: `music-video` (`agent-context/playbooks/music-video.md`). Types: none yet.
 
 This style has no template, since each video gets a picture of its own. Its example is `design-playbook/sleeping-animal-in-a-night-loop.md`: read
 it to its last line before the first step.

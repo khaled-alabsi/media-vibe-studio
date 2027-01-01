@@ -45,7 +45,7 @@ def _list_refusals(scene: dict,
         media_dir = Path(folder)
         _write_photo(path=media_dir / "large.jpg", size=(800, 1200))
         _write_photo(path=media_dir / "small.jpg", size=(300, 400))
-        project = {"resolution": resolution, "concept": "who-is", "videoStyle": video_style, "scenes": [scene]}
+        project = {"resolution": resolution, "playbook": "who-is", "videoStyle": video_style, "scenes": [scene]}
 
         return studio_project_service.list_quote_face_refusals(project=project, media_dir=media_dir)
 

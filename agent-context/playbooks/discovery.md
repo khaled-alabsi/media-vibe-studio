@@ -1,0 +1,240 @@
+# Playbook: discovery
+
+Fits: a video about one discovery, a finding about the world or a proof, told so that an average person enjoys it and can tell a
+friend about it. Not for a lesson the viewer practises (`teaching`), a news event (`news-report`), a life (`who-is`) or a product.
+
+Entertainment comes first, keeping up to date second. The viewer does not have to be able to explain the science afterwards.
+
+Every video of this playbook:
+
+- Is about one discovery, and says first what was found, in plain words, over a real photo or film.
+- Is made for the average person ("For every worker").
+- Gives the interesting parts most of the time and makes the others short, by score.
+- Says how sure the finding is.
+- Is told by one narrator, with no greeting, no goodbye and no host on screen.
+
+Styles:
+
+- `discovery-important`: it changes people's lives or will: what changes, for whom, how near it is, and its harm.
+- `discovery-interesting`: it surprises, also with no use: the strange fact and the explanations the viewer can weigh.
+- `discovery-boring`: few people care: under a minute, built round the one thing anybody would repeat.
+- `discovery-hard`: too mathematical or too deep to explain: the question, the people and what the answer changes, never the method.
+- `discovery-known`: not recent, above all one everybody knows, such as fire: who made it and how, what it did to life, and what if it had
+  never been made.
+
+A project of this playbook names its style in `videoStyle`. `mvs workflow --style <style>` prints the steps. Each step makes one
+decision, leaves one file and is checked before the next one starts. A step whose check is "fresh" is judged by a subagent that
+made nothing of this video and gets only what its part names.
+
+## For every worker
+
+- **The viewer is an average person, with the knowledge an average person has: not an expert, and not stupid.** Explain or replace
+  what only people of the field know. Never explain what everybody knows, and never praise the viewer for following. ❌ "Proteins,
+  tiny machines made by ribosomes, carry a sex marker." ❌ "A tooth is the hard white thing in your mouth." ✅ "Tooth enamel keeps
+  proteins for hundreds of thousands of years, and one of them is found only in males."
+- Keep what the sources say apart from what you conclude. "Suggests" never becomes "proves", and a claim nobody has checked is told
+  as a claim, with the name of who made it.
+
+## Choose the discovery
+
+- Take the one the request names. When it names none, take it from the pending list your project keeps; when there is no list, or
+  every entry is done, search for new ones as the research protocol says, newest first, and never take one that was covered before.
+- Decide what kind of discovery it is, since the steps, the flow and the design follow from it. Ask these questions in order and stop at
+  the first yes:
+  1. Is it older than about two years? `known`. One most people never heard of gets one more sentence that says what it is.
+  2. Is its method beyond one plain comparison, as with a proof? `hard`.
+  3. Does it change how somebody lives, or will it soon? `important`.
+  4. Would an average person tell a friend about it? `interesting`.
+  5. None of these: `boring`.
+- Judge as the average person, never by what the field or its press release says. Each kind has its style, `discovery-<kind>`. When the kind
+  does not fit the style the video was started in, stop and start it in the right one.
+- Write `chosen-discovery.md`: the discovery in one plain sentence, its date, who made it, its first source, the kind and why.
+
+## Discovery facts
+
+- Read the research protocol, `agent-context/base/research-protocol.md`, to its last line before the first search.
+- Read the paper itself when there is one, and at least two good reports by others. For a known discovery, read at least two good
+  histories of it.
+- Write what was done, what was found, how the finding was made and how sure it is: proven and checked by others, published, claimed
+  and not checked, or a first sign. Write the other explanations experts give beside it.
+- Each fact has its source and the source's date. When two sources disagree, write both and which one you follow.
+
+## Discovery people
+
+- Find who did it, what they were looking for, what stood in the way, what went wrong, and the moment it turned.
+- For a known discovery, find the background of the person or the people too: where they came from, what they did before, and what
+  the discovery brought them or cost them. Where no single person is known, find the people who used it first and the traces they left.
+- Write each event with its year, its place and its source. An event with no source is not written.
+
+## Discovery effect
+
+- Find what the discovery changed in life, the good and the bad, each with one example an average person can feel.
+- Find what people do now because of it, and what they build or test next.
+- For a new discovery a few lines are enough: what it can be used for, and what is tested next.
+
+## Discovery media
+
+- Collect free photos, films, sounds and 3D models of the thing itself, the place, the people and the tools they used. For a known
+  discovery, collect old photos, paintings, drawings and objects of its own time from museums and archives.
+- Read each licence on the item's own page, and keep each file with its source, its author and its licence.
+- Write which part has no picture, in `gap-list.md`. The first picture of the video has to be a real one: when none is free, say so
+  there first.
+
+## Explain in full
+
+- Write `explanation.md` from the three notes, in these parts, each with the facts it rests on: the name and what it means; the result;
+  what it is good for; how it works; who made it and how; what it did or does to life; how sure it is; what comes next.
+- Explain it completely here, the hard parts too. This file is the truth the script is checked against.
+- Fresh check: a subagent reads each sentence beside the sources and lists every one that says more than its source. Mend until the
+  list is empty.
+
+## Explain simply
+
+- Write the same explanation for the average person, at most 200 words, then in one sentence.
+- Choose one comparison with a thing everybody has held or seen, and write where the comparison is wrong, so the script never uses
+  that side of it.
+- Write the level: `open` (understood in one sentence), `one step` (one idea has to be explained first) or `closed` (the method is too
+  mathematical or too deep). A `closed` discovery belongs to the style `discovery-hard`: when this video is in another style, go back to
+  "Choose the discovery".
+- Fresh check: a subagent reads only the simple explanation and tells it back in its own words. What comes back wrong or is missing
+  was explained badly: write that part anew and give it to another subagent.
+
+## Score the parts
+
+- Cut the explanation and the stories into parts of one point each, about 8 to 15 of them.
+- Give each part two scores from 0 to 10. Interest: 9 or 10 when the viewer tells it to somebody the same day, 7 or 8 when it
+  surprises or touches their life, 5 or 6 when it is worth a sentence, under 5 when only the field cares. Ease: 10 when it is
+  understood at once, 0 when it needs a course.
+- Mark a part `needed` when the story is not understood without it. Mark few.
+- Score what the viewer feels, never how important the part is to science.
+- Fresh check: a subagent scores the same parts without seeing your scores. Where the two differ by 3 or more, write both reasons and
+  decide again.
+
+## Share the time
+
+- Keep about 12 seconds for the opening and the closing question. Share the rest by interest: 9 or 10 gets three shares, 7 or 8 two, 5
+  or 6 one, a `needed` part under 5 half a share, and every other part is left out.
+- A part with 7 or more for interest and under 4 for ease is not left out: give it the best picture of the video.
+- Write the seconds beside each part and add them up. About 90 seconds is normal, and no Short passes 170.
+
+## One video or several
+
+- Stay with one video when every part with 7 or more for interest fits into it and the average person still follows.
+- When such a part would have to be cut, or when two parts score 9 or 10 and each answers a question of its own, split the discovery
+  into several Shorts. Choose whichever way is nicer to watch.
+- Each video of a split has its own opening and is whole for somebody who sees only that one. One line may say that it goes on in the
+  next part.
+
+## Choose the opening
+
+- Write one first sentence for each way in that fits this discovery: the strange fact, what it can do, what its odd name means, the long
+  wait for it, the people, the size or age.
+- Each says the finding as a whole fact in under 15 words. Never open with a definition, a formula, a journal's name, "scientists have
+  discovered", a question or a promise (constitution rule 2).
+- For a known discovery the sentence names it and says a true fact about it most people have not heard.
+- Fresh check: a subagent hears the sentences alone, in another order, and says for each what it understood and whether it would listen
+  on. Take the one it understood rightly and wants most.
+
+## Idea order
+
+- Write the outline from the chosen opening, the parts and their seconds, in the order the style gives. Move a part only when it is not
+  understood in its place, and write why.
+- Write beside each scene the one new idea it brings, its seconds, and the facts it tells. No scene brings two new ideas.
+- Write the title here: the fact as it is, in plain words.
+- Fresh check: a subagent reads the outline and names every place where an idea comes before what it needs. Mend until it names none.
+
+## Scriptwriter
+
+- Write from the outline and keep to its seconds, at about 2.2 words a second.
+- Use at most one word of the field in the whole video, and say what it means when you first say it.
+- Keep to the one comparison of the simple explanation, and never use the side on which it is wrong.
+- Put a fact inside what somebody did, where the story holds it.
+- Say once how sure the finding is, where the story tells it.
+- The last line is one question the viewer can answer with an opinion.
+
+## Script validation
+
+Follow "Script validation" of the who-is playbook (`agent-context/playbooks/who-is.md`), with "the person" read as the discovery and the
+people who made it. What it says of marriages, children, works and deaths holds only where the script speaks of one.
+
+## Set the level
+
+- Go through every line of the script as the average person. Replace or explain each word and each step that only people of the field
+  know. Take out each line that explains what everybody knows.
+- Write one row for each line you changed: the old words, the new words, and which of the two it was.
+
+## Level gate
+
+A fresh subagent plays this step. Give it the bare spoken words and this part, and nothing else.
+
+- You are an average person: you went to school, you read the news now and then, and you know nothing of this field. Hear the script one
+  sentence at a time.
+- Write for each line `ok`, `too hard` with the word or the step you did not follow, or `talks down` with the words that explain what
+  you knew already.
+- Close the file with `Level faults: <count>`. The maker mends every fault, then another subagent hears the whole script. The voice waits
+  until the count is 0.
+
+## Script facts
+
+A fresh subagent plays this step. Give it the script, the full explanation and the notes.
+
+- Write for each spoken line the sentence of the explanation it rests on. A line with none, or one that says more than its sentence
+  (surer, larger, first, only, always, because), is a fault.
+- Check that the words say how sure the finding is, and say it no surer than the explanation.
+- Close the file with `Wrong facts: <count>`. The voice waits until it is 0.
+
+## Script quality gate
+
+Follow "Script quality gate" of the who-is playbook, with "the person" read as the discovery. Its question on who the video is about asks
+here: what was found, why anybody cares, and who found it.
+
+## Script entertainment
+
+Follow "Script entertainment" of the who-is playbook. The improver never buys suspense by hiding the finding, which the opening has said:
+what is held back is how it was found, or what it turned out to mean.
+
+## Words rule check
+
+Follow "Words rule check" of the who-is playbook for everything that is about words, and leave out what it asks only of a life (works,
+marriages, parents, children).
+
+## Check again
+
+- Lines changed after the level gate and the fact check. Give the whole script to the subagent that passed the level gate and to the one
+  that passed the facts, with the changed lines named. Each writes its count again in `script-recheck.md`.
+- The voice is made only when both counts are 0 and the script quality gate has heard the final words.
+
+## Scene plan
+
+- Choose for each sentence what shows it, in this order: a real photo or film of the thing; the chalkboard, for the one idea behind the
+  discovery; 3D, for what no camera can see; a picture of the image model last.
+- Fill the frame with real pictures between the board and the 3D. Neither comes in two scenes in a row, and each in at most two scenes
+  (constitution rule 37).
+- The first picture is a real photo or film of the discovery or its thing (constitution rule 27).
+- A drawing on the board explains with its shapes: as few words as possible, and no formula unless the formula is the discovery.
+- A 3D scene shows one thing, moves for a reason the words give, and names at most three parts.
+
+## Main scene
+
+- Design the scene that carries the video before the others: the style says which one it is. Make two or three plain stills of it, at the
+  moments that carry its meaning.
+- Fresh check: a subagent sees the stills with no words and says what they show and what changes between them. When that is not what the
+  scene has to say, design it anew.
+
+## Scene review
+
+Follow "Scene review" of the who-is playbook where it speaks of pictures, moves, sound and words, and leave out what it asks of a person's
+life. Then ask of each scene whether the picture makes the sentence easier to understand than the words alone. When it does not, the
+picture goes back to the scene plan.
+
+## Fresh viewer
+
+- Give a subagent the finished video's stills, one each second, with the words spoken then, once. It is the average person of this playbook.
+- It tells the discovery to a friend in three or four sentences, names the moment it would have swiped away, and what it would like to ask.
+- Compare what it tells with the simple explanation. A thing told wrongly goes back to the step that owns it. When it tells it rightly, the
+  video is finished.
+
+## Assembly
+
+- Music plays quietly under the voice, made for this story's feeling. No sound effect is laid on what moves.
+- Every word written in a picture is a text the project holds, so that a version in another language can change it.

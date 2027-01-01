@@ -48,8 +48,8 @@ A lamp lights the next photo at the word that starts its event. The train enters
 
 ## Where its files are
 
-- **The design's rules:** [night-train.md](../agent-context/tastes/who-is-actor/night-train.md)
-- **Template:** [examples of the design](../agent-context/styles/examples/who-is-actor/tastes/night-train/README.md)
+- **The design's rules:** [night-train.md](../agent-context/types/who-is-actor/night-train.md)
+- **Template:** [examples of the design](../agent-context/styles/examples/who-is-actor/types/night-train/README.md)
 - **The things in the windows:** `scripts/night-train/piece.py`
 
 ## Ideas for the next video in it

@@ -147,7 +147,7 @@ export function StartScreen({user, catalogue, onOpen, onOpenMusicVideo, onLogOut
           </div>
         </form>
         <TemplateSection templateList={templateList}
-                         onStart={(template) => openNewFrom((picked) => api.startFromVideoTemplate(picked.styleName, picked.tasteName), template)} />
+                         onStart={(template) => openNewFrom((picked) => api.startFromVideoTemplate(picked.styleName, picked.typeName), template)} />
         <SampleSection sampleList={sampleList} onStart={(folder) => openNewFrom(api.startFromSample, folder)} />
         <MusicVideoSection onOpen={onOpenMusicVideo} />
         {projectList.length >= SEARCH_FROM_COUNT && (
@@ -167,8 +167,8 @@ export function StartScreen({user, catalogue, onOpen, onOpenMusicVideo, onLogOut
   );
 }
 
-// The templates of the video styles and of their tastes: a picture of each one's first scene, its title, and a click makes the user's own
-// project with every scene of the style, naming the style and the taste, ready for the user's pictures and words.
+// The templates of the video styles and of their types: a picture of each one's first scene, its title, and a click makes the user's own
+// project with every scene of the style, naming the style and the type, ready for the user's pictures and words.
 function TemplateSection({templateList, onStart}) {
   if (templateList.length === 0) {
     return null;
@@ -179,12 +179,12 @@ function TemplateSection({templateList, onStart}) {
       <Text size="sm" c="dimmed" mb="sm">You get every scene of the video. Put your pictures in place of the grey cards and write your words.</Text>
       <ul className="project-grid">
         {templateList.map((template) => (
-          <li key={`${template.styleName}/${template.tasteName}`}>
+          <li key={`${template.styleName}/${template.typeName}`}>
             <UnstyledButton className="project-tile" aria-label={`Start from the template ${template.title}`} onClick={() => onStart(template)}>
               <span className="project-thumb-box">
                 <Thumb className="project-thumb" label={`First scene of the template ${template.title}`}
                        item={{scene: template.firstScene, resolution: template.resolution, style: template.firstScene.style || template.style,
-                              colours: template.styleColours, videoTemplate: template.styleName, videoTemplateTaste: template.tasteName}} />
+                              colours: template.styleColours, videoTemplate: template.styleName, videoTemplateType: template.typeName}} />
               </span>
               <Text fw={600} className="project-tile-name">{template.title}</Text>
               <Text size="sm" c="dimmed">{template.kind === "short" ? "Short" : "Long"} · {template.sceneCount} scene{template.sceneCount === 1 ? "" : "s"}</Text>

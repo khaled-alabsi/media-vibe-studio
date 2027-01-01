@@ -1,0 +1,927 @@
+{
+  "name": "Quotation, braille note: template",
+  "kind": "short",
+  "playbook": "who-is",
+  "videoStyle": "quotation",
+  "openingMeaning": "",
+  "language": "en",
+  "style": "whiteboard",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "face": "young-woman",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-who-1.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-who-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-statue-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-statue-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-statue-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-statue-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-evening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-evening-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-evening-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-evening-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-evening-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-evening-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-secret-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-secret-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-secret-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-morning-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-morning-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-morning-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-morning-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-morning-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-end-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-end-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s11-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, on a card under the portrait",
+      "titleIsDefault": true,
+      "template": "transcript_quote",
+      "context": "The first seconds: the person fills the screen, and the words come up on a card under the face.",
+      "turn": "from something short, to something that stays",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "face": {
+          "x": 0.2679,
+          "y": 0.1798,
+          "w": 0.4037,
+          "h": 0.2748
+        },
+        "words": "The quotation, word for word: what stayed with the person of something short."
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: what stayed with the person of something short.\"",
+          "mood": "neutral",
+          "hold": 1.2,
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02-who",
+      "title": "Full screen: who wrote it, and about what",
+      "titleIsDefault": true,
+      "template": "footage_mix",
+      "context": "The words were just heard; now who wrote them, when, and which secret they mean.",
+      "turn": "from an unknown voice, to a person with a secret",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "clip",
+            "src": "resource:template-s02-who-1.mp4",
+            "as": "film_strip",
+            "clip_start": 0,
+            "clip_end": 6.2,
+            "speed": 0.8,
+            "crop": {
+              "x": 0.01,
+              "y": 0,
+              "width": 0.9,
+              "height": 1
+            }
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s02-who-2.jpg",
+            "move": "push_in",
+            "x": 0.4,
+            "y": 0.5
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "The Person",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who wrote these words, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.03
+            }
+          ]
+        },
+        {
+          "words": "Which secret of the person they mean, and in what time of the life.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.1,
+              "how": "slide"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03-statue",
+      "title": "Full screen: what the person had believed before",
+      "titleIsDefault": true,
+      "template": "spotlight_photo",
+      "context": "The person had a secret; what they had thought about such a thing long before.",
+      "turn": "from somebody who rules it out, to a friend who does not",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "light": "spot",
+        "photos": [
+          {
+            "src": "resource:template-s03-statue-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s03-statue-2.jpg",
+            "from_animation": 2
+          },
+          {
+            "src": "resource:template-s03-statue-3.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s03-statue-4.jpg",
+            "from_animation": 4
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "That the person had not expected it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0,
+              "seconds": 0.8
+            }
+          ]
+        },
+        {
+          "words": "To whom they said why, when and where.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What they said, word for word.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What the other one answered.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s04-evening",
+      "title": "Full screen: how the secret began",
+      "titleIsDefault": true,
+      "template": "footage_mix",
+      "context": "The friend had foreseen a hard time; now it comes, and somebody with it.",
+      "turn": "from alone, to not alone",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s04-evening-1.jpg",
+            "move": "push_in",
+            "x": 0.5,
+            "y": 0.3
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s04-evening-2.jpg",
+            "move": "push_in",
+            "x": 0.45,
+            "y": 0.35
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s04-evening-3.jpg",
+            "move": "push_in",
+            "x": 0.3,
+            "y": 0.75
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s04-evening-4.jpg",
+            "move": "push_in",
+            "x": 0.55,
+            "y": 0.3
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s04-evening-5.jpg",
+            "move": "push_in",
+            "x": 0.4,
+            "y": 0.4
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s04-evening-6.jpg",
+            "move": "push_in",
+            "x": 0.4,
+            "y": 0.3
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "Who is named",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What made that time hard, and who was missing.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.17
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.74,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Who came in, and when.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What that one did and said.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.47,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the person answered.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05-secret",
+      "title": "Full screen: what the person wrote by hand",
+      "titleIsDefault": true,
+      "template": "spotlight_photo",
+      "context": "The person said yes; how happy the two were, and why it stayed secret.",
+      "turn": "from happy hours, to a secret one cannot bear",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "light": "spot",
+        "photos": [
+          {
+            "src": "resource:template-s05-secret-1.jpg",
+            "from_animation": 1
+          },
+          {
+            "src": "resource:template-s05-secret-2.jpg",
+            "from_animation": 3
+          },
+          {
+            "src": "resource:template-s05-secret-3.jpg",
+            "from_animation": 4
+          }
+        ],
+        "spots": [
+          {
+            "id": "spot-1",
+            "x": 0.145,
+            "y": 0.575,
+            "w": 0.75,
+            "h": 0.1,
+            "named_by": "What stands there"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "On what the person wrote to the other one.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "light_up",
+              "targets": [],
+              "at": 0.0,
+              "seconds": 0.8
+            }
+          ]
+        },
+        {
+          "words": "What stands there, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "spot-1"
+              ],
+              "at": 0.02
+            }
+          ]
+        },
+        {
+          "words": "Who was against it, and what the two wanted to wait for.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "What the secret did to the person, and what they decided.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s06-morning",
+      "title": "The film reel: the secret comes out",
+      "titleIsDefault": true,
+      "template": "film_reel",
+      "context": "The person wants to tell the truth; before they can, everybody has read it.",
+      "turn": "from the wish to tell the truth, to a denial",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s06-morning-1.jpg",
+            "keep": {
+              "x": 0.03,
+              "y": 0.05,
+              "w": 0.96,
+              "h": 0.9
+            }
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s06-morning-2.jpg",
+            "keep": {
+              "x": 0.14,
+              "y": 0.2,
+              "w": 0.72,
+              "h": 0.53
+            }
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s06-morning-3.jpg",
+            "keep": {
+              "x": 0.1,
+              "y": 0.05,
+              "w": 0.6,
+              "h": 0.4
+            }
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s06-morning-4.jpg",
+            "keep": {
+              "x": 0.1,
+              "y": 0.02,
+              "w": 0.75,
+              "h": 0.65
+            }
+          },
+          {
+            "id": "frame-5",
+            "src": "resource:template-s06-morning-5.jpg",
+            "keep": {
+              "x": 0.3,
+              "y": 0.1,
+              "w": 0.45,
+              "h": 0.4
+            }
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who came first, and what the newspapers said.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "roll",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.75
+            }
+          ]
+        },
+        {
+          "words": "What the person could have done now.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What they felt instead.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What they said, to whom, and for whose sake.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-5"
+              ],
+              "at": 0.62
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07-note",
+      "title": "The newspaper and the sheet that looks empty",
+      "titleIsDefault": true,
+      "template": "braille_note",
+      "context": "The person denied what everybody had read; what was true, and what it brought.",
+      "turn": "from a story everybody reads, to words for the fingers",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "set": "helen-keller",
+        "start": "day"
+      },
+      "animations": [
+        {
+          "words": "That the newspapers were right, and what the two had done.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "read",
+              "targets": [],
+              "at": 0.08
+            }
+          ]
+        },
+        {
+          "words": "Who parted them, and how.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "blank",
+              "targets": [],
+              "at": 0.55
+            }
+          ]
+        },
+        {
+          "words": "How the other one reached the person all the same, and what the note said.",
+          "mood": "neutral",
+          "hold": 1.0,
+          "events": [
+            {
+              "action": "feel",
+              "targets": [],
+              "at": 0.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s08-end",
+      "title": "The film reel: how it ended",
+      "titleIsDefault": true,
+      "template": "film_reel",
+      "context": "The note asked for something; whether the person answered, and what became of the two.",
+      "turn": "from letters, to an end",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s08-end-1.jpg",
+            "keep": {
+              "x": 0.02,
+              "y": 0.25,
+              "w": 0.9,
+              "h": 0.7
+            }
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s08-end-2.jpg",
+            "keep": {
+              "x": 0.02,
+              "y": 0.62,
+              "w": 0.4,
+              "h": 0.3
+            }
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the person did then, and how long.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What came between the two, and how it ended.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "roll",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09-island",
+      "title": "One lamp over the note: why it was written",
+      "titleIsDefault": true,
+      "template": "braille_note",
+      "context": "It was over; what the person wrote of it later, and why.",
+      "turn": "from a loss, to a gladness that stays",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "set": "helen-keller",
+        "start": "risen"
+      },
+      "animations": [
+        {
+          "words": "What the person wrote about it later, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "look",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What stayed, and that this is why they wrote the words.",
+          "mood": "neutral",
+          "hold": 1.0,
+          "events": [
+            {
+              "action": "lamp",
+              "targets": [],
+              "at": 0.05
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s10-words-again",
+      "title": "The words again, still and silent",
+      "titleIsDefault": true,
+      "template": "transcript_quote",
+      "context": "The viewer knows now what stood behind the words; they stand under the face once more, and nobody speaks.",
+      "turn": "from the words as a riddle, to the words understood",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s10-words-again-1.jpg",
+        "face": {
+          "x": 0.2679,
+          "y": 0.1798,
+          "w": 0.4037,
+          "h": 0.2748
+        },
+        "words": "The quotation, word for word: what stayed with the person of something short.",
+        "still": true
+      },
+      "animations": [
+        {
+          "words": "",
+          "mood": "neutral",
+          "seconds": 5.8,
+          "events": [
+            {
+              "action": "mark",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s11-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "template": "depth_photo",
+      "musicInPauses": "up",
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "data": {
+        "src": "resource:template-s11-question-1.jpg",
+        "face": {
+          "x": 0.2532,
+          "y": 0.2585,
+          "w": 0.2513,
+          "h": 0.1838
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "mood": "neutral",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    }
+  ],
+  "videoType": "braille-note",
+  "videoTypeReason": ""
+}

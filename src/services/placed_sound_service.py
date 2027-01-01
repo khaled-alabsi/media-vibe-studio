@@ -1,7 +1,7 @@
 """The sounds a scene names for itself: one file of the project's media laid at one moment of one animation, quiet under the
 voice, where the picture shows what makes the sound (cards on a table, a judge's hammer). A project lists them on a scene:
 `sounds: [{"file": "resource:cards.wav", "animation": 4, "at": 0.3, "level": -18, "shows": "the cards on the table"}]`. They
-play also in a video whose concept turns the automatic effects off, since each one is chosen by hand."""
+play also in a video whose playbook turns the automatic effects off, since each one is chosen by hand."""
 
 from __future__ import annotations
 

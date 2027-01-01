@@ -1,6 +1,6 @@
 {
-  "short": "one discovery is taken, and it is decided whether it is recent or known",
-  "does": "Takes the discovery the request names, or the next one of the pending list, and decides whether it is recent or known, since the flow and the design of the video follow from it.",
+  "short": "one discovery is taken, and it is decided whether it is important, interesting, boring, hard or known",
+  "does": "Takes the discovery the request names, or the next one of the pending list, and decides which kind it is (important, interesting, boring, hard or known), since each kind has its own style, flow and design.",
   "runner": "tools",
   "tools": ["web-search", "write-file"],
   "reads": ["request"],

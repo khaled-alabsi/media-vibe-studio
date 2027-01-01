@@ -1,4 +1,4 @@
-"""The design of a video: the tastes of its style that are designs of the whole video, chosen by its main character or its main topic
+"""The design of a video: the types of its style that are designs of the whole video, chosen by its main character or its main topic
 (constitution rule 44)."""
 
 from __future__ import annotations
@@ -9,12 +9,12 @@ from pathlib import Path
 from models.video_design_errors import VideoDesignError
 from services import workflow_compile_service
 
-DESIGNS_SETTING = "video_designs"                             # a style's design setting: the tastes that are designs of its whole video
-TASTE_KEY = "taste"                                           # the design of a video, in its project
-REASON_KEY = "tasteReason"                                    # why the design fits the video's story, in its project
+DESIGNS_SETTING = "video_designs"                             # a style's design setting: the types that are designs of its whole video
+TYPE_KEY = "videoType"                                        # the design of a video, in its project
+REASON_KEY = "videoTypeReason"                                # why the design fits the video's story, in its project
 OPENING_KEY = "openingMeaning"                                # what a fresh reader said of the opening's picture, in its project
 SMALLEST_REASON_WORDS = 8                                     # "it fits" is no reason: it names something of the story and of the design
-TEMPLATE_PROJECT = "styles/examples/{style}/tastes/{design}/template/project.json"   # a design's template, under `agent-context/`
+TEMPLATE_PROJECT = "styles/examples/{style}/types/{design}/template/project.json"   # a design's template, under `agent-context/`
 THEME_LINES = {"atmosphere": re.compile(r"^Atmosphere: (.+?)(?:\n\n|\Z)", re.M | re.S),   # each up to the blank line after it
                "feeling": re.compile(r"^Feeling: (.+?)(?:\n\n|\Z)", re.M | re.S),
                "look": re.compile(r"^Look: (.+?)(?:\n\n|\Z)", re.M | re.S),
@@ -36,16 +36,16 @@ def list_design_names(context_dir: Path,
                       style: str) -> list[str]:
     """Give me the designs the worker of a new video of the style chooses one from."""
 
-    if workflow_compile_service.find_style_concept(context_dir=context_dir, style=style) is None:
+    if workflow_compile_service.find_style_playbook(context_dir=context_dir, style=style) is None:
         raise VideoDesignError(f"there is no style {style!r}")
     workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style=style)
     design_name_list = list(workflow.design.get(DESIGNS_SETTING) or [])
     if not design_name_list:
         raise VideoDesignError(f"the style {style} names no designs to choose from (`{DESIGNS_SETTING}` in styles/{style}.workflow.json)")
-    known_name_list = [taste["name"] for taste in workflow_compile_service.list_style_tastes(context_dir=context_dir, style=style)]
+    known_name_list = [known["name"] for known in workflow_compile_service.list_style_types(context_dir=context_dir, style=style)]
     missing_list = [name for name in design_name_list if name not in known_name_list]
     if missing_list:
-        raise VideoDesignError(f"the style {style} names the designs {', '.join(missing_list)}, which have no file in tastes/{style}/")
+        raise VideoDesignError(f"the style {style} names the designs {', '.join(missing_list)}, which have no file in types/{style}/")
 
     return design_name_list
 
@@ -56,13 +56,13 @@ def load_design_themes(context_dir: Path,
     """Give me the design's description: the place one feels to be in (`atmosphere`), what it leaves in the viewer (`feeling`), its colours,
     materials and movement (`look`), the characters and topics it fits (`themes`) and those it does not (`not_for`)."""
 
-    design_text = (context_dir / "tastes" / style / f"{design_name}.md").read_text(encoding="utf-8")
+    design_text = (context_dir / "types" / style / f"{design_name}.md").read_text(encoding="utf-8")
     theme_dict = {}
     for name, line in THEME_LINES.items():
         found = line.search(design_text)
         if found is None:
             line_name = name.replace("_", " ").capitalize()
-            raise VideoDesignError(f"the design {design_name} has no line `{line_name}: ...`: write it into tastes/{style}/{design_name}.md")
+            raise VideoDesignError(f"the design {design_name} has no line `{line_name}: ...`: write it into types/{style}/{design_name}.md")
         theme_dict[name] = " ".join(found.group(1).split())
 
     return theme_dict
@@ -95,7 +95,7 @@ def list_refusals(project: dict,
     """Give me what a new video's project lacks about its design, when its style has several, one sentence each."""
 
     command = f"`mvs pick-design {project.get('videoStyle')}` lists each design with its atmosphere, feeling, look and themes"
-    design_name = str(project.get(TASTE_KEY) or "")
+    design_name = str(project.get(TYPE_KEY) or "")
     if design_name not in design_name_list:
         return [f"nobody chose a design for this video: its style has {', '.join(design_name_list)}, and {command}; "
                 "take the one that fits the story"]

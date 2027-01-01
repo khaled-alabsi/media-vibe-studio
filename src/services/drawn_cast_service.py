@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-CAST_SETTING = "drawn_cast_named"                             # a concept's design setting: every drawing names the people in it
+CAST_SETTING = "drawn_cast_named"                             # a playbook's design setting: every drawing names the people in it
 CAST_KEY = "drawnCast"                                        # in a project: the look of each person its drawings show, by name
 SEEN_KEY = "cast"                                             # in a drawn picture: who is in it, and which parts of their look are seen
 TOLD_KEY = "told"                                             # in a drawn picture: the source's words on the moment it shows

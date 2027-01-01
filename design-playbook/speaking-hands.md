@@ -43,8 +43,8 @@ A hand moves at the word that names what it does. The camera goes along the wall
 
 ## Where its files are
 
-- **The design's rules:** [speaking-hands.md](../agent-context/tastes/quotation/speaking-hands.md)
-- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/tastes/speaking-hands/README.md)
+- **The design's rules:** [speaking-hands.md](../agent-context/types/quotation/speaking-hands.md)
+- **Example:** [its scenes and tools, on the page of the examples of the design](../agent-context/styles/examples/quotation/types/speaking-hands/README.md)
 
 ## Ideas for the next video in it
 

@@ -1,10 +1,10 @@
 {
  "name": "Who is Johnny Cash (Atlas of Everything, German subtitles)",
  "kind": "short",
- "concept": "who-is",
+ "playbook": "who-is",
  "videoStyle": "who-is-singer",
- "taste": "cell-wall",
- "tasteReason": "He was a singer who stood by people in prison: he sang for them for decades, nearly always for free, so that they would know somebody out there cares. So his picture hangs on the wall of a cell, as the one thing the people in there chose to look at.",
+ "videoType": "cell-wall",
+ "videoTypeReason": "He was a singer who stood by people in prison: he sang for them for decades, nearly always for free, so that they would know somebody out there cares. So his picture hangs on the wall of a cell, as the one thing the people in there chose to look at.",
  "language": "en",
  "style": "black",
  "resolution": [

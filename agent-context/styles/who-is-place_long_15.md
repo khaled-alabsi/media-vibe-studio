@@ -7,16 +7,16 @@ photos the camera moves through, and maps, as a normal wide YouTube video. The s
 ... long then underscore then 15. 15 is maximal time the video can reach and I like it to try to hit this maximal
 time."
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: the four of the short place style, `vacation`,
-`hidden-gem`, `horror` and `special`; read the taste's file in `agent-context/tastes/who-is-place/` for its look,
+Playbook: `who-is` (`agent-context/playbooks/who-is.md`). Types: the four of the short place style, `vacation`,
+`hidden-gem`, `horror` and `special`; read the type's file in `agent-context/types/who-is-place/` for its look,
 music and tone.
 
-Example: the Studio project `who-is-place-bikini-atoll-long` (Bikini Atoll, the horror taste), made by this file's
+Example: the Studio project `who-is-place-bikini-atoll-long` (Bikini Atoll, the horror type), made by this file's
 workflow; it becomes the style's sample and template once the owner keeps it (constitution rule 39).
 
 **This style keeps every part of `who-is-place.md` that this file does not change.** Read that file first, then this
 one. Where a part below says "replaces", it takes the short style's part of that name away; where it says "adds", it
-goes on top of it. Read "the place" wherever a part of the concept says "the person", as the short style says.
+goes on top of it. Read "the place" wherever a part of the playbook says "the person", as the short style says.
 
 ## The workflow
 
@@ -32,7 +32,7 @@ workflow for this style." So every long video is made in these steps, and the ow
    words, spoken in the video's own voice, with the running length. The owner: "you don't need to send me the remake
    each time, just send me the final version when you're done."
 4. **Three or four review rounds** over the script and the scene design before the build, each going through every
-   requirement (the constitution, the concept, this style and the short one, `warning.md`, the owner's remarks), the
+   requirement (the constitution, the playbook, this style and the short one, `warning.md`, the owner's remarks), the
    missing information, the transitions and context, the introduction and the closing, and what can be better; each
    round's findings and fixes written down. The owner: "I want you to do three or four iterations before building the
    video ... see if all requirements are fulfilled, quality gate, missing information, anything that need to be

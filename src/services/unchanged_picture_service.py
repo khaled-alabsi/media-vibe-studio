@@ -103,6 +103,32 @@ def _list_repeating_captions(scene_spec: dict,
     return repeated_list
 
 
+def list_scene_stretches(scene_spec: dict,
+                         scene: dict) -> list[str]:
+    """Give me one console line for each stretch of one scene in which nothing new comes on screen for too long. `scene` holds the
+    scene's `slug`, `duration` and `animations`, each with its `index`, `start`, `end` and `text`."""
+
+    if scene_spec.get("template") in ALWAYS_CHANGING_TOOLS:
+        return []
+
+    note_list = []
+    animation_dict = {animation["index"]: animation for animation in scene["animations"]}
+    change_list = _list_change_seconds(scene_spec=scene_spec, animation_dict=animation_dict)
+    for start, end in zip(change_list, [*change_list[1:], float(scene["duration"])]):
+        if end - start <= LONGEST_UNCHANGED_SECONDS:
+            continue
+        words = " ".join(animation["text"] for animation in scene["animations"]
+                         if animation["end"] > start and animation["start"] < end).strip()
+        note_list.append(f"  {scene['slug']} second {start:.1f} to {end:.1f}: nothing new on screen for {end - start:.1f} s, "
+                         f"give the plan a picture or a move there ({words!r})")
+    for start, end in _list_picture_stretches(scene_spec=scene_spec, animation_dict=animation_dict, duration=float(scene["duration"])):
+        if end - start > LONGEST_SAME_PICTURE_SECONDS:
+            note_list.append(f"  {scene['slug']} second {start:.1f} to {end:.1f}: nothing new on screen but words for "
+                             f"{end - start:.1f} s, one picture stays, give the plan another picture there")
+
+    return note_list
+
+
 def find_unchanged_stretches(timing: dict,
                              output_root: Path) -> list[str]:
     """Give me one console line for each stretch of more than 7 seconds in which no picture, word or move starts, with the words
@@ -119,17 +145,6 @@ def find_unchanged_stretches(timing: dict,
         animation_dict = {animation["index"]: animation for animation in scene["animations"]}
         for label in _list_repeating_captions(scene_spec=scene_spec, animation_dict=animation_dict):
             note_list.append(f"  {scene['slug']}: caption repeats the words ({label!r}), caption only who, where or when")
-        change_list = _list_change_seconds(scene_spec=scene_spec, animation_dict=animation_dict)
-        for start, end in zip(change_list, [*change_list[1:], float(scene["duration"])]):
-            if end - start <= LONGEST_UNCHANGED_SECONDS:
-                continue
-            words = " ".join(animation["text"] for animation in scene["animations"]
-                             if animation["end"] > start and animation["start"] < end).strip()
-            note_list.append(f"  {scene['slug']} second {start:.1f} to {end:.1f}: nothing new on screen for {end - start:.1f} s, "
-                             f"give the plan a picture or a move there ({words!r})")
-        for start, end in _list_picture_stretches(scene_spec=scene_spec, animation_dict=animation_dict, duration=float(scene["duration"])):
-            if end - start > LONGEST_SAME_PICTURE_SECONDS:
-                note_list.append(f"  {scene['slug']} second {start:.1f} to {end:.1f}: nothing new on screen but words for "
-                                 f"{end - start:.1f} s, one picture stays, give the plan another picture there")
+        note_list += list_scene_stretches(scene_spec=scene_spec, scene=scene)
 
     return note_list

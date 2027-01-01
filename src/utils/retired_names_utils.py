@@ -1,15 +1,16 @@
 """The one list of retired names: old spellings that saved JSON may still hold.
 
-A scene's spoken sentence and what the board animates while it is said used to be called a "beat". Saved studio
-projects, run folders and request drafts written before the rename still hold the old keys. This is the only file
-where the old spellings remain.
+A scene's spoken sentence and what the board animates while it is said used to be called a "beat", a playbook a
+"concept" and a style's type a "taste". Saved studio projects, run folders and request drafts written before a rename
+still hold the old keys. This is the only file where the old spellings remain.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-RETIRED_KEYS = {"beats": "animations", "beat": "animation", "beat_number": "animation_number"}
+RETIRED_KEYS = {"beats": "animations", "beat": "animation", "beat_number": "animation_number",
+                "concept": "playbook", "taste": "videoType", "tasteReason": "videoTypeReason"}
 
 
 def upgrade_retired_names(saved_json: Any) -> Any:

@@ -6,7 +6,7 @@ avatars". No video is made in this style, and no worker picks it, until the owne
 Fits: a short chat between two hosts about one question, filmed as a podcast at a table. Not for news, a lesson told
 to the viewer, or cartoon characters.
 
-Concept: `conversation` (`agent-context/concepts/conversation.md`). Tastes: none yet
+Playbook: `conversation` (`agent-context/playbooks/conversation.md`). Types: none yet
 
 How this style is built: the owner gives each point on the videos made in it, and each point is written here, in the
 part of the worker it concerns, as how to do it right. It holds what the owner has said so far; the rest is still the

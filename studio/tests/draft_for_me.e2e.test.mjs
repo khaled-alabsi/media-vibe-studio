@@ -1,6 +1,6 @@
 // "Draft for me", checked in a real browser at 1440, 1100 and 768 px with the mouse and on a 375 px phone with touch: the start screen creates a project and opens
 // the dialog; the idea, the context and a scene count are sent to the model (a stand-in host answers); the draft is changed and built after the
-// chosen scene, and one Undo takes the scenes away; the Taste menu shows the chosen kind of video's tastes and its choice is drafted with;
+// chosen scene, and one Undo takes the scenes away; the Type menu shows the chosen kind of video's types and its choice is drafted with;
 // the microphone button is held, a real recording (Chromium's fake microphone plays
 // studio/tests/fixtures/speech-heart-chambers.wav) is written down by the real Whisper small on this machine, and the words are added to the box;
 // a refused microphone and a page that is not secure are told in plain words. Screenshots go to temp/draft-for-me/.
@@ -9,7 +9,7 @@
 import {after, before, describe, test} from "node:test";
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
-import {mkdirSync, mkdtempSync, rmSync} from "node:fs";
+import {mkdirSync, mkdtempSync, readdirSync, rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
@@ -20,6 +20,7 @@ import {expectNoSidewaysOverflow} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "draft-for-me");
+const ACTOR_TYPES_DIR = path.join(REPO_ROOT, "agent-context", "types", "who-is-actor");
 const SPEECH_FILE = path.join(REPO_ROOT, "studio", "tests", "fixtures", "speech-heart-chambers.wav");
 const READY_LIMIT_MS = 180000;
 const SEEN_LIMIT_MS = 15000;
@@ -275,44 +276,46 @@ describe("Draft for me", () => {
         assert.deepEqual(await readTitles(), ["One", "Two", "Three"], "one Undo takes both scenes away");
       });
 
-      test("the Taste menu shows the tastes of a kind of video that has them, its choice is drafted with, and a kind without tastes shows none", async () => {
+      test("the Type menu shows the types of a kind of video that has them, its choice is drafted with, and a kind without types shows none", async () => {
         await freshPage();
         await logIn(page);
-        const folder = await makeProject(page, `Tasted ${size.name}`, "long", () => {});
+        const folder = await makeProject(page, `Typed ${size.name}`, "long", () => {});
         await openProject(page, folder);
         await showPanel("Scenes");
         await page.getByRole("button", {name: "Draft for me"}).click();
         await dialog().waitFor({timeout: SEEN_LIMIT_MS});
-        const tasteMenu = page.getByLabel("Taste of the kind of video");
-        assert.equal(await tasteMenu.count(), 0, "with no kind of video chosen there is no Taste menu");
+        const typeMenu = page.getByLabel("Type of the kind of video");
+        assert.equal(await typeMenu.count(), 0, "with no kind of video chosen there is no Type menu");
         await page.getByLabel("Kind of video to draft").selectOption("large-language-model");
-        await tasteMenu.waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await tasteMenu.locator("option").allTextContents(), ["The style as it is", "Cyber retro", "Dual retro"]);
-        assert.equal(await tasteMenu.inputValue(), "", "the style as it is is chosen first");
-        await tasteMenu.selectOption("dual-retro");
+        await typeMenu.waitFor({timeout: SEEN_LIMIT_MS});
+        assert.deepEqual(await typeMenu.locator("option").allTextContents(), ["The style as it is", "Cyber retro", "Dual retro"]);
+        assert.equal(await typeMenu.inputValue(), "", "the style as it is is chosen first");
+        await typeMenu.selectOption("dual-retro");
         await page.getByText(/^Changes the colours, the opening scene and the setup scene/).waitFor({timeout: SEEN_LIMIT_MS});
-        await tasteMenu.scrollIntoViewIfNeeded();
-        const box = await tasteMenu.boundingBox();
-        assert.ok(box.x >= 0 && box.x + box.width <= size.width, `the Taste menu lies inside the ${size.width} px screen (${box.x} to ${box.x + box.width})`);
-        await expectNoSidewaysOverflow(page, "the Draft for me dialog with the Taste menu");
-        await shot("taste-menu");
+        await typeMenu.scrollIntoViewIfNeeded();
+        const box = await typeMenu.boundingBox();
+        assert.ok(box.x >= 0 && box.x + box.width <= size.width, `the Type menu lies inside the ${size.width} px screen (${box.x} to ${box.x + box.width})`);
+        await expectNoSidewaysOverflow(page, "the Draft for me dialog with the Type menu");
+        await shot("type-menu");
         await page.getByLabel("What the video is about").fill("Two models build a game");
         const asked = page.waitForRequest((request) => request.url().endsWith("/api/make/plan"));
         await page.getByRole("button", {name: "Draft the scenes"}).click();
         const request = (await asked).postDataJSON();
-        assert.deepEqual([request.style, request.taste], ["large-language-model", "dual-retro"]);
+        assert.deepEqual([request.style, request.videoType], ["large-language-model", "dual-retro"]);
         await page.getByRole("list", {name: "The planned scenes"}).locator(".plan-row").first().waitFor({timeout: SEEN_LIMIT_MS});
         await page.getByLabel("Kind of video to draft").selectOption("news");
-        await tasteMenu.waitFor({state: "detached", timeout: SEEN_LIMIT_MS});
-        await shot("no-taste-menu");
+        await typeMenu.waitFor({state: "detached", timeout: SEEN_LIMIT_MS});
+        await shot("no-type-menu");
         await page.getByLabel("Kind of video to draft").selectOption("who-is-actor");
-        await tasteMenu.waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await tasteMenu.locator("option").allTextContents(), ["The style as it is", "Film reel", "Film set (the default)"]);
-        assert.equal(await tasteMenu.inputValue(), "film-set", "the actor kind of video starts on its default taste");
+        await typeMenu.waitFor({timeout: SEEN_LIMIT_MS});
+        const actorTypeList = readdirSync(ACTOR_TYPES_DIR).filter((name) => name.endsWith(".md")).map((name) => name.slice(0, -3)).sort();
+        assert.deepEqual(await typeMenu.locator("option").evaluateAll((list) => list.map((option) => option.value)), ["", ...actorTypeList]);
+        assert.equal(await typeMenu.locator('option[value="film-set"]').textContent(), "Film set (the default)");
+        assert.equal(await typeMenu.inputValue(), "film-set", "the actor kind of video starts on its default type");
         await page.getByText(/^Changes the look and the tools of five scenes/).waitFor({timeout: SEEN_LIMIT_MS});
-        await tasteMenu.scrollIntoViewIfNeeded();
-        await expectNoSidewaysOverflow(page, "the Draft for me dialog with the actor's default taste");
-        await shot("default-taste");
+        await typeMenu.scrollIntoViewIfNeeded();
+        await expectNoSidewaysOverflow(page, "the Draft for me dialog with the actor's default type");
+        await shot("default-type");
       });
 
       test("holding the microphone button writes the spoken words into the idea and into the context", async () => {

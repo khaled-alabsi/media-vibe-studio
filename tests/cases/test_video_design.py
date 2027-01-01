@@ -20,7 +20,7 @@ from services import video_design_service
 STYLE = "who-is-singer"
 REASON = "the singer finds one friend after another through music, which its bright rings show"
 OPENING_MEANING = "the reader saw a singer in front of the rings of her own voice, which grow as she speaks"
-SINGER_PROJECT = {"concept": "who-is", "videoStyle": STYLE, "name": "Who is Bärbel", "scenes": [{"id": "opening"}]}
+SINGER_PROJECT = {"playbook": "who-is", "videoStyle": STYLE, "name": "Who is Bärbel", "scenes": [{"id": "opening"}]}
 
 
 def _run_pick_design(project_file: Path | None = None,
@@ -49,14 +49,14 @@ def test_every_design_of_the_singer_style_says_its_atmosphere_and_its_themes():
     harness.check("no two designs fit the same stories", len({theme_dict["themes"] for theme_dict in theme_list}) == len(name_list), "")
 
 
-def test_every_style_file_lists_its_designs_where_the_concept_check_reads_them_defect():
-    # Defect: the singer style's list of designs was reworded, the concept check found none of the five, and every test still passed.
-    # Fix: the concept check runs with the design tests.
-    result = subprocess.run([sys.executable, str(config.AGENT_CONTEXT_DIR.parent / "scripts" / "check_concepts.py")],
+def test_every_style_file_lists_its_designs_where_the_playbook_check_reads_them_defect():
+    # Defect: the singer style's list of designs was reworded, the playbook check found none of the five, and every test still passed.
+    # Fix: the playbook check runs with the design tests.
+    result = subprocess.run([sys.executable, str(config.AGENT_CONTEXT_DIR.parent / "scripts" / "check_playbooks.py")],
                             capture_output=True,
                             text=True,
                             check=False)
-    harness.check("the concepts, styles and tastes name each other", (result.returncode, result.stdout) == (0, ""), result.stdout + result.stderr)
+    harness.check("the playbooks, styles and types name each other", (result.returncode, result.stdout) == (0, ""), result.stdout + result.stderr)
 
 
 def test_a_quotation_video_has_its_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
@@ -70,12 +70,12 @@ def test_a_quotation_video_has_its_designs_with_their_atmosphere_and_the_build_r
     thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]
     harness.check("each one says its atmosphere, its stories and those it is not for", thin_list == [], str(thin_list))
     harness.check("no two feel or look the same", all(len({theme_dict[line] for theme_dict in theme_list}) == len(name_list) for line in ("atmosphere", "feeling", "look")), "")
-    project = {"concept": "who-is", "videoStyle": "quotation", "name": "Bärbel: a kind word", "scenes": [{"id": "words"}]}
+    project = {"playbook": "who-is", "videoStyle": "quotation", "name": "Bärbel: a kind word", "scenes": [{"id": "words"}]}
     with tempfile.TemporaryDirectory() as folder:
         bare_list = studio_project_service.list_design_choice_refusals(project=project, project_dir=Path(folder))
         harness.check("a video with no design is refused, and told how to choose",
                       len(bare_list) == 1 and "pick-design quotation" in bare_list[0], str(bare_list))
-        chosen_project = {**project, "taste": "red-thread", "tasteReason": "she helped a stranger, and the thread ties the two together",
+        chosen_project = {**project, "videoType": "red-thread", "videoTypeReason": "she helped a stranger, and the thread ties the two together",
                           "openingMeaning": OPENING_MEANING}
         chosen_list = studio_project_service.list_design_choice_refusals(project=chosen_project, project_dir=Path(folder))
         harness.check("a chosen design with its reason passes", chosen_list == [], str(chosen_list))
@@ -91,12 +91,12 @@ def test_an_actor_video_has_eight_designs_with_their_atmosphere_and_the_build_re
     thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]
     harness.check("each one says its atmosphere, its themes and those it is not for", thin_list == [], str(thin_list))
     harness.check("no two fit the same actors", len({theme_dict["themes"] for theme_dict in theme_list}) == len(name_list), "")
-    project = {"concept": "who-is", "videoStyle": "who-is-actor", "name": "Who is Bärbel", "taste": "jewel-case", "scenes": [{"id": "roles"}]}
+    project = {"playbook": "who-is", "videoStyle": "who-is-actor", "name": "Who is Bärbel", "videoType": "jewel-case", "scenes": [{"id": "roles"}]}
     with tempfile.TemporaryDirectory() as folder:
         bare_list = studio_project_service.list_design_choice_refusals(project=project, project_dir=Path(folder))
         harness.check("a design with no reason is refused, and told how to choose",
                       len(bare_list) == 1 and "pick-design who-is-actor" in bare_list[0], str(bare_list))
-        chosen_project = {**project, "tasteReason": "the whole world photographed her, and this design is about glamour and what it was worth",
+        chosen_project = {**project, "videoTypeReason": "the whole world photographed her, and this design is about glamour and what it was worth",
                           "openingMeaning": OPENING_MEANING}
         chosen_list = studio_project_service.list_design_choice_refusals(project=chosen_project, project_dir=Path(folder))
         harness.check("a chosen design with its reason passes", chosen_list == [], str(chosen_list))
@@ -121,7 +121,7 @@ def test_the_command_writes_the_chosen_design_and_its_reason_and_keeps_everythin
         project_file.write_text(json.dumps(SINGER_PROJECT, ensure_ascii=False), encoding="utf-8")
         exit_code, printed_text = _run_pick_design(project_file=project_file, asked_name="sound-picture", reason=REASON)
         project = json.loads(project_file.read_text(encoding="utf-8"))
-        chosen = (project.pop("taste", ""), project.pop("tasteReason", ""))
+        chosen = (project.pop("videoType", ""), project.pop("videoTypeReason", ""))
         harness.check("the design and the reason are in the project", exit_code == 0 and chosen == ("sound-picture", REASON), printed_text)
         harness.check("the command names the file to read", "sound-picture.md" in printed_text, printed_text)
         harness.check("nothing else of the project changed", project == SINGER_PROJECT, str(project))
@@ -145,9 +145,9 @@ def test_the_command_refuses_a_choice_it_cannot_take_and_changes_no_project():
 
 def test_a_design_without_its_themes_is_refused_by_name():
     with tempfile.TemporaryDirectory() as folder:
-        design_file = Path(folder) / "tastes" / STYLE / "plain.md"
+        design_file = Path(folder) / "types" / STYLE / "plain.md"
         design_file.parent.mkdir(parents=True)
-        design_file.write_text("# Taste: plain\n\nAtmosphere: quiet and still.\n\nFeeling: calm.\n\nLook: white.\n\n## Scene plan\n", encoding="utf-8")
+        design_file.write_text("# Type: plain\n\nAtmosphere: quiet and still.\n\nFeeling: calm.\n\nLook: white.\n\n## Scene plan\n", encoding="utf-8")
         refused_text = ""
         try:
             video_design_service.load_design_themes(context_dir=Path(folder), style=STYLE, design_name="plain")
@@ -159,7 +159,7 @@ def test_a_design_without_its_themes_is_refused_by_name():
 def test_the_build_refuses_an_opening_whose_meaning_no_fresh_reader_said_defect():
     # Defect: a quotation video opened on a portrait hanging from a clothes hanger, which meant nothing with its words; only later scenes
     # had been shown to a fresh reader. Fix: the build asks for what a fresh reader said of the opening's own picture.
-    project = {**SINGER_PROJECT, "taste": "sound-picture", "tasteReason": REASON}
+    project = {**SINGER_PROJECT, "videoType": "sound-picture", "videoTypeReason": REASON}
     with tempfile.TemporaryDirectory() as folder:
         for opening_meaning in ("", "it looks nice"):
             refusal_list = studio_project_service.list_design_choice_refusals(project={**project, "openingMeaning": opening_meaning},
@@ -174,10 +174,10 @@ def test_the_build_refuses_a_new_singer_video_whose_design_nobody_chose():
         bare_list = studio_project_service.list_design_choice_refusals(project=SINGER_PROJECT, project_dir=project_dir)
         harness.check("a video with no design is refused, and told how to choose",
                       len(bare_list) == 1 and "pick-design who-is-singer" in bare_list[0], str(bare_list))
-        no_reason_list = studio_project_service.list_design_choice_refusals(project={**SINGER_PROJECT, "taste": "sound-picture"},
+        no_reason_list = studio_project_service.list_design_choice_refusals(project={**SINGER_PROJECT, "videoType": "sound-picture"},
                                                                             project_dir=project_dir)
-        harness.check("a design with no reason is refused", len(no_reason_list) == 1 and "tasteReason" in no_reason_list[0], str(no_reason_list))
-        chosen_project = {**SINGER_PROJECT, "taste": "sound-picture", "tasteReason": REASON, "openingMeaning": OPENING_MEANING}
+        harness.check("a design with no reason is refused", len(no_reason_list) == 1 and "videoTypeReason" in no_reason_list[0], str(no_reason_list))
+        chosen_project = {**SINGER_PROJECT, "videoType": "sound-picture", "videoTypeReason": REASON, "openingMeaning": OPENING_MEANING}
         chosen_list = studio_project_service.list_design_choice_refusals(project=chosen_project, project_dir=project_dir)
         harness.check("a chosen design with its reason and its opening's meaning passes", chosen_list == [], str(chosen_list))
         politician_list = studio_project_service.list_design_choice_refusals(project={**SINGER_PROJECT, "videoStyle": "who-is-politician"},

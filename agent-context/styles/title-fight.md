@@ -6,7 +6,7 @@ a round with a bell, each round ends on a clear result for each model, and the v
 benchmark of three or more models (`large-language-model`), not for a benchmark of games a model built (`game-build`),
 and not for a review of one thing on its own (`app-review`).
 
-Concept: `benchmarking` (`agent-context/concepts/benchmarking.md`). Tastes: none yet.
+Playbook: `benchmarking` (`agent-context/playbooks/benchmarking.md`). Types: none yet.
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
@@ -27,7 +27,7 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   only the design should be fun." The same tone rule holds for this style.
 - The tone follows the result, in the words' framing, the picture and the sound alike, as in `game-build`: a good result
   is met with surprise and joy, a bad result with an unsure, reluctant acceptance. The facts stay the facts.
-- Each contender is shown by its own recording of the test, playing full screen, as the concept says. Never a drawing of
+- Each contender is shown by its own recording of the test, playing full screen, as the playbook says. Never a drawing of
   its work.
 - Every claim, number and unit comes from the benchmark's notes: the marks, the counts, the times, the recordings. A
   result, a number or a cause the notes do not give is never said, and nothing "unknown" is said. A number says what it

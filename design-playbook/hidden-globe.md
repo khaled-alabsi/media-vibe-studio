@@ -63,7 +63,7 @@ When the voice then speaks of all who are gone, the camera goes down to the tabl
 ## Where its files are
 
 - **The scene:** [scene.py](../scripts/hidden-globe/scene.py)
-- **The design's rules:** [hidden-globe.md](../agent-context/tastes/quotation/hidden-globe.md)
+- **The design's rules:** [hidden-globe.md](../agent-context/types/quotation/hidden-globe.md)
 
 ## Ideas for the next video in it
 

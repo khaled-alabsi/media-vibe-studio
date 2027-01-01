@@ -59,7 +59,7 @@ The light sinks and the dots come up at the words that tell of the note. The lam
 ## Where its files are
 
 - **The scene:** [scene.py](../scripts/braille-note/scene.py)
-- **The design's rules:** [braille-note.md](../agent-context/tastes/quotation/braille-note.md)
+- **The design's rules:** [braille-note.md](../agent-context/types/quotation/braille-note.md)
 - **How the dots come up:** [Something that grows slowly](effects/something-that-grows-slowly.md)
 
 ## Ideas for the next video in it

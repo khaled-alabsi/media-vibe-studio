@@ -1,0 +1,8 @@
+{
+  "steps": [
+    {"replace": "one-or-several", "with": "find-one-thing"}
+  ],
+  "settings": {
+    "design": {"longest_video_seconds": 60}
+  }
+}

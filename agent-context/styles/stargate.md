@@ -3,7 +3,7 @@
 Fits: a short video about one character of the Stargate films and series, told by a narrator over photos and drawings,
 as a YouTube Short.
 
-Concept: `film-and-series-character` (`agent-context/concepts/film-and-series-character.md`). This file adds only what is
+Playbook: `film-and-series-character` (`agent-context/playbooks/film-and-series-character.md`). This file adds only what is
 this franchise's own.
 
 The characters and their order are in `internal/covered-stories/stargate-progress.json`: one entry for each character,
@@ -20,11 +20,11 @@ list with the actor and enemy and everything."
   disc in 2008), the cartoon "Stargate Infinity" (2002), "Stargate Atlantis" (2004 to 2009), "Stargate Universe" (2009 to
   2011) and the web series "Stargate Origins" (2018, a story set in 1938). Name the version the first time a moment of it
   is told.
-- The video is tall (1080 x 1920) and uses the whole Short, as the concept's "The character carries the video" says.
+- The video is tall (1080 x 1920) and uses the whole Short, as the playbook's "The character carries the video" says.
   ❌ Part one of Jack O'Neil lasted under 2 minutes, named the actor in one line and then retold the film. ✅ Before the mission, a viewer
   hears what the film is about, that Kurt Russell plays O'Neil, that he is an Air Force colonel of special operations, and what kind of
   man he is: no-nonsense, few words, broken by the death of his son.
-- The video argues about its character, as the concept's "The video discusses the character" says. ❌ "Some critics found O'Neil dull. But we
+- The video argues about its character, as the playbook's "The video discusses the character" says. ❌ "Some critics found O'Neil dull. But we
   don't." ✅ Is he empty, or is he a man who has shut himself off? One critic wrote that he has no personality, so nobody can care about him.
   The video says where that is true (he explains himself to nobody), which moment speaks against it (his shout when a boy reaches
   for a gun), and what it thinks.
@@ -142,4 +142,4 @@ nothing else.
   turning and marks excepted, as "The start intro" says), a drawing that copies
   the gate symbols, a ship, an armour, a patch or the logo of the franchise, a character of several versions whose second
   actor is never named over all parts of the character, and a part one whose description does not name both actors. A
-  legal photo the concept allows may show the series' own gate, a ship, an armour, a patch or the logo.
+  legal photo the playbook allows may show the series' own gate, a ship, an armour, a patch or the logo.
