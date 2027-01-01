@@ -1,7 +1,8 @@
 # Dancer under the whales
 
-Whales as large as hills swim slowly through the summer sky over a field of wheat, and where their shadow lies the wheat turns into a sea. A young
-woman in a long blue dress dances in a flooded cart track between the ears. In the end the whole field is water, the poppies shut, and one whale
+Whales as large as hills swim slowly through the summer sky over a field of wheat, and where their shadow lies the wheat turns into a sea. Two
+young women dance in a flooded cart track between the ears, one in a long blue dress and later in a red tunic over wide trousers, the other in an
+emerald green jumpsuit. In the end the whole field is water, the poppies shut, and one whale
 covered with stars swims home.
 
 Dream dance is the style, whose steps are in [its own file](../agent-context/styles/dream-dance.md). How the dancer is filmed, cut out and
@@ -67,20 +68,20 @@ float seaAt(vec2 p) {
 | Seconds of the song | What one sees |
 | --- | --- |
 | **0 to 11** | ears of wheat out of white mist at a rose dawn, along the flooded track |
-| 11 to 24 | she dances in the track, and a tall ear with two eyes and a wreath of golden rays stands in the wheat |
+| 11 to 24 | the woman in blue dances in the track, and a tall ear with two eyes and a wreath of golden rays stands in the wheat |
 | 24 to 34 | near: she turns in the sun; at 30 two ears of wheat lean together as if they told a secret |
 | **34 to 41** | from high up: the name in green wheat, and the shadow of a whale that swims over it; then five straw bells stop swinging and look up |
 | **41 to 45** | the wind stops, and the first whale passes over the camera |
 | 45 to 58 | she dances under three whales |
 | **58 to 68** | cornflowers and vetch |
-| 68 to 80 | a calf circles her |
-| 80 to 90 | near: she looks up |
+| 68 to 80 | the woman in green dances, and a calf circles her |
+| 80 to 90 | near: the woman in blue looks up |
 | **90 to 101** | the great head comes close, its eye looks back, and a blue thistle with one eye like a moon answers it |
-| 101 to 112 | she lifts her arms under the whales |
+| 101 to 112 | the woman in green lifts the air with both arms under the whales |
 | **112 to 123** | the old oak before a thunder sky, with a whale behind it |
-| 123 to 133 | the long solo, in which a whale dives into the field |
-| 133 to 145 | from above: seven whales turn round her as a wheel |
-| 145 to 154 | three of her, and the whole field is a sea |
+| 123 to 133 | the long solo in red, in which a whale dives into the field |
+| 133 to 145 | from above: seven whales turn round the woman in green as a wheel |
+| 145 to 154 | both women side by side, and the whole field is a sea |
 | **154 to 161** | the school swims into the evening |
 | **161 to 170** | golden poppies shut at dusk |
 | 170 to 179 | the last whale carries the stars home |
