@@ -173,7 +173,7 @@ def test_a_failed_scene_is_left_out_and_the_next_one_is_filmed_defect():
 def test_a_scene_whose_picture_is_not_placed_yet_is_passed_over_defect():
     # Defect: a dance whose last picture nobody had placed yet was asked for again and again, and the card stood still for a quarter of an hour.
     # Fix: such a line is passed over, the next ready one is filmed, and it gets its turn once the picture is there.
-    plan = {"jobs": [{"id": "land-end", "ref": "ivory-room.png"}],
+    plan = {"jobs": [{"id": "land-end", "ref": "ivory-room-wide-high.png"}],
             "scenes": [{"id": "land", "picture": "ivory-wide-high", "picture_end": "land-end"}, {"id": "wing", "picture": "wing"}, {"id": "drop", "picture": "wing", "guide": "guide-drop"}]}
     tried_list = []
     with tempfile.TemporaryDirectory() as folder_name:

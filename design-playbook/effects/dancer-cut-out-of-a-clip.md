@@ -13,7 +13,9 @@ A real-looking dancer stands in a 3D hall, dances on the beat of the song, and i
 ## How it is made
 
 1. **Choose a guide.** It shows one dancer in even light before a camera that stands still, and the main move ends at
-   least one second before the clip does.
+   least one second before the clip does. Look at the guide's clothes too: the filmed dancer takes over their shape,
+   whatever her own picture shows. When the guide wears a long skirt, draw your dancer in a long skirt, in every picture
+   of her and in the dances without a guide, or she changes her clothes in the middle of the film.
 2. **Film the dance** as a scene with a `guide` in the song's list, with `scripts/song-videos/film_listed_scenes.py`.
    Start from a photo of the dancer on a plain light grey ground.
 3. **Lay the clip beside its guide**, and look at the face enlarged in every sixth frame.

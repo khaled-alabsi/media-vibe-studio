@@ -37,6 +37,18 @@ def test_a_picture_that_shows_the_artist_name_needs_no_watermark():
     harness.check("the name in a comment alone is no name in the picture", answer_dict["told"] is True, str(answer_dict))
 
 
+def test_a_name_drawn_on_two_lines_needs_no_watermark_defect():
+    # Defect: three pictures that write PJ over ABSI would have got the watermark MVS beside the artist's name.
+    # Fix: each word of the name drawn by itself counts as the name.
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        _write_scene_folder(folder=folder)
+        (folder / "scenes" / "stamp.js").write_text('pen.fillText("PJ", 0, 0);\npen.fillText("ABSI", 0, 90);\n', encoding="utf-8")
+        (folder / "scenes" / "half.js").write_text('pen.fillText("PJ", 0, 0);\n', encoding="utf-8")
+        answer_dict = {name: song_watermark.is_watermark_needed(effect_name=name, visualizer_folder=folder) for name in ("stamp", "half")}
+    harness.check("both words count as the name, one word does not", answer_dict == {"stamp": False, "half": True}, str(answer_dict))
+
+
 def test_a_picture_that_does_not_exist_is_refused():
     with tempfile.TemporaryDirectory() as folder_name:
         folder = Path(folder_name)

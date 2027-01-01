@@ -32,7 +32,7 @@ def is_watermark_needed(effect_name: str,
             continue
         seen_set.add(file_path)
         code = COMMENT_PATTERN.sub("", file_path.read_text(encoding="utf-8"))
-        if ARTIST_NAME in code:
+        if ARTIST_NAME in code or all(f'"{word}"' in code for word in ARTIST_NAME.split()):  # in one line, or a word on each line
             return False
         waiting_list += [(file_path.parent / import_path).resolve() for import_path in IMPORT_PATTERN.findall(code)]
 
