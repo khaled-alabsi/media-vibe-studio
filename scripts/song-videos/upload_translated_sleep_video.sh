@@ -4,7 +4,8 @@
 # Usage, from anywhere: bash upload_translated_sleep_video.sh try|upload <name> [<name> ...]
 #   `try` checks everything and prints the channel, the title, the tags and the day; nothing goes out.
 # It needs for each: the entry with its "language" and "title" in internal/works/song-visualizer/sleep-video-texts.json and its text (write_sleep_texts.py <name>),
-# youtube/<name>-sleeploop-thumbnail.jpg, the line "<name> sleeploop" in accepted-sleep-videos.txt, and D:\sleep-videos\<name>.mp4 on the PC.
+# youtube/<name>-sleeploop-thumbnail.jpg, the line "<name> sleeploop" in accepted-sleep-videos.txt, and the finished <name>.mp4 on the PC,
+# where find_sleep_video looks for it (use_pc_videos.sh).
 # Each takes the next day of that channel with no sleep video. It goes without an end logo, whose sound would wake a sleeper.
 # The raw copy for the video drive is stored later, by upload_songs_to_studio.py copies.
 # It ends with ALL UPLOADED, or STOPPED and the reason: YouTube then takes no more, and the ones after it would fail too.
@@ -50,8 +51,7 @@ for name in "$@"; do
   thumbnail="$visualizer/youtube/$name-sleeploop-thumbnail.jpg"
   for file in "$text" "$thumbnail"; do [ -s "$file" ] || stop "$file is missing"; done
   grep -qx "$name sleeploop" "$visualizer/accepted-sleep-videos.txt" || stop "\"$name sleeploop\" is not in accepted-sleep-videos.txt"
-  video="D:/sleep-videos/$name.mp4"
-  is_on_pc "$video" || stop "$video is not on the PC"
+  video="$(find_sleep_video "$name")" || stop "$name.mp4 is not on the PC, or the PC broke off while it looked for it"
 
   # 2. The day, then the video
   [ "$job" = try ] || bash "$folder/wait_for_other_videos.sh" || stop "another video still goes up first"

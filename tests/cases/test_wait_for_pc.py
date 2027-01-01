@@ -58,11 +58,17 @@ case " $REFUSED " in *" $(grep -c call "$CALL_FILE") "*) echo "Connection timed 
 last="${@: -1}"
 case "$last" in "echo ANSWERS") echo ANSWERS; exit 0 ;; esac
 echo "$(basename "$0") $last" >> "$TAKEN_FILE"
-case "$last" in *Get-PSDrive*) echo 200 ;; *ffprobe*) echo "18000.0,9000000000" ;; *) ;; esac
+case "$last" in *Get-PSDrive*) echo 200 ;; *ffprobe*) echo "18000.0,9000000000" ;; *waiting-for-upload*) echo "$MOVE_ANSWER" ;; *) ;; esac
+"""
+# A PC that holds only the files whose paths stand in HELD_FILES: the uploaders ask it for the size of one file
+PC_WITH_FILES = """#!/bin/bash
+for held in $HELD_FILES; do case "$*" in *" $held size") echo 9000000000; exit 0 ;; esac; done
+exit 1
 """
 
 
-def _make_hours(refused: str) -> tuple[int, str, str]:
+def _make_hours(refused: str,
+                move_answer: str = "") -> tuple[int, str, str]:
     """Give me how the making of a sleep video ended, what it printed, and the commands that the PC took."""
 
     with tempfile.TemporaryDirectory() as folder_name:
@@ -73,7 +79,8 @@ def _make_hours(refused: str) -> tuple[int, str, str]:
         for file_name in ("loop.mp4", "sound.wav"):
             (folder / file_name).write_text(data="something", encoding="utf-8")
         taken_path = folder / "taken.txt"
-        environment = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "CALL_FILE": str(folder / "calls.txt"), "TAKEN_FILE": str(taken_path), "REFUSED": refused}
+        environment = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "CALL_FILE": str(folder / "calls.txt"), "TAKEN_FILE": str(taken_path), "REFUSED": refused,
+                       "MOVE_ANSWER": move_answer}
         run = subprocess.run(args=["bash", str(SCRIPT_FOLDER / "make_hours_on_pc.sh"), str(folder / "loop.mp4"), str(folder / "sound.wav"), "a-video"],
                              env=environment,
                              capture_output=True,
@@ -92,6 +99,53 @@ def test_a_pc_that_gets_busy_in_the_middle_loses_no_video_defect() -> None:
         code, printed, taken = _make_hours(refused=refused)
         is_ok = code == 0 and "HOURS MADE a-video" in printed and taken.count("ffmpeg.exe -nostdin") == 1 and taken.count("scp ") == 2
         harness.check(name=f"{what} makes the video", is_ok=is_ok, detail=f"{code}, {printed}, {taken}")
+
+
+def test_a_row_of_sleep_videos_does_not_fill_the_drive_it_is_made_on_defect() -> None:
+    # The defect: every finished sleep video of 5 to 14 GB stayed on D: until its upload, one a day, so a row of 19 would have stopped for want of space.
+    # The fix: a finished one moves to the folder of waiting videos on the large video drive; with that drive not there it stays, and the video counts as made.
+    code, printed, taken = _make_hours(refused="", move_answer="MOVED")
+    command = next((line for line in taken.splitlines() if "waiting-for-upload" in line), "")
+    is_ok = code == 0 and "a-video.mp4 waits on E:" in printed and "if exist E:\\MVS-VIDEO-DRIVE.txt" in command and "del D:\\sleep-videos\\a-video.mp4" in command
+    harness.check(name="a finished video moves to the video drive", is_ok=is_ok, detail=f"{code}, {printed}, {command}")
+
+    code, printed, _ = _make_hours(refused="", move_answer="")
+    is_ok = code == 0 and "a-video.mp4 stays on D:" in printed and "HOURS MADE a-video" in printed
+    harness.check(name="without the video drive it stays where it was made", is_ok=is_ok, detail=f"{code}, {printed}")
+
+
+def _find_sleep_video(held_files: str) -> tuple[int, str]:
+    """Give me how the search for a sleep video ended and the path it printed, on a PC that holds only these files."""
+
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        (folder / "ssh").write_text(data=PC_WITH_FILES, encoding="utf-8")
+        (folder / "ssh").chmod(0o755)
+        environment = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "HELD_FILES": held_files}
+        run = subprocess.run(args=["bash", "-c", f'. "{SCRIPT_FOLDER}/use_pc_videos.sh" && find_sleep_video a-video'],
+                             env=environment,
+                             capture_output=True,
+                             text=True,
+                             check=False)
+
+    return run.returncode, run.stdout.strip()
+
+
+def test_an_uploader_finds_a_sleep_video_on_either_drive() -> None:
+    waiting_path = "E:/media-vibe-studio/waiting-for-upload/sleep-videos/a-video.mp4"
+    made_path = "D:/sleep-videos/a-video.mp4"
+    for held_files, wanted, what in ((waiting_path, waiting_path, "one that waits on the video drive"),
+                                     (made_path, made_path, "one that lies where it was made"),
+                                     (f"{made_path} {waiting_path}", waiting_path, "one on both drives, the moved copy first")):
+        code, found = _find_sleep_video(held_files=held_files)
+        harness.check(name=what, is_ok=(code, found) == (0, wanted), detail=f"{code}, {found}")
+
+    code, found = _find_sleep_video(held_files="D:/sleep-videos/a-video-loop.mp4")
+    harness.check(name="a video that is on no drive is not found", is_ok=code != 0 and found == "", detail=f"{code}, {found}")
+
+    for script_name in ("upload_translated_sleep_video.sh", "upload_long_song.sh"):
+        script = (SCRIPT_FOLDER / script_name).read_text(encoding="utf-8")
+        harness.check(name=f"{script_name} looks on both drives", is_ok='find_sleep_video "$' in script)
 
 
 def test_a_pause_of_the_drawings_waits_for_a_busy_pc_defect() -> None:
