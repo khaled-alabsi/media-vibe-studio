@@ -11,7 +11,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Warm Hands, White Winter | 3:00, 3840 x 2160, and a Short 2160 x 3840 | in work |
+| Warm Hands, White Winter | 3:00, 3840 x 2160, and a Short 2160 x 3840 | [long video](https://www.youtube.com/watch?v=_VDdHLsC1eE), [Short](https://www.youtube.com/watch?v=Tq9ACovuqJE) |
 
 ## Inspiration
 
