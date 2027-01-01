@@ -1,0 +1,1052 @@
+{
+ "name": "Discovery too hard to explain: template",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-hard",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.1,
+ "music": "",
+ "thread": "One sentence: who left the riddle behind, how long people tried, and who or what settled it, in a way nobody expected.",
+ "pictures": [
+  {
+   "file": "template-s01-the-finding-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s01-the-finding-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-who-asked-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-who-asked-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-who-asked-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-who-asked-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s04-the-answer-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s04-the-answer-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s04-the-answer-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s04-the-answer-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s04-the-answer-5.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s04-the-answer-6.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-what-it-changes-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-what-it-changes-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-what-it-changes-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-what-it-changes-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s06-the-question-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-finding",
+   "title": "The finding",
+   "titleIsDefault": true,
+   "context": "The video opens: what was solved or overturned, and how long it had stood.",
+   "turn": "from believed, to settled",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "erdos",
+      "kind": "photo",
+      "src": "resource:template-s01-the-finding-1.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "phone",
+      "kind": "photo",
+      "src": "resource:template-s01-the-finding-2.jpg",
+      "move": "push_in"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "How long people believed it or looked for it, and what it is about in everyday words. Who or what settled it, and when.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "erdos"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "phone"
+       ],
+       "at": 0.62
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer heard what it is about; now the question itself on the board, small enough to try. The main scene.",
+   "turn": "from a small case, to the real question",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "low",
+      "strokes": [
+       "M 9 46.5 C 11.5 46.5, 12.8 48, 12.8 50 C 12.8 52.3, 11.2 53.6, 9 53.6 C 6.8 53.6, 5.3 52.2, 5.3 50 C 5.3 47.8, 6.8 46.5, 9 46.5 Z",
+       "M 9 48.4 C 10.4 48.4, 11 49.1, 11 50 C 11 51.2, 10.2 51.8, 9 51.8 C 7.8 51.8, 7.1 51, 7.1 50 C 7.1 49, 7.8 48.4, 9 48.4 Z",
+       "M 91 46.5 C 93.5 46.5, 94.8 48, 94.8 50 C 94.8 52.3, 93.2 53.6, 91 53.6 C 88.8 53.6, 87.3 52.2, 87.3 50 C 87.3 47.8, 88.8 46.5, 91 46.5 Z",
+       "M 91 48.4 C 92.4 48.4, 93 49.1, 93 50 C 93 51.2, 92.2 51.8, 91 51.8 C 89.8 51.8, 89.1 51, 89.1 50 C 89.1 49, 89.8 48.4, 91 48.4 Z"
+      ],
+      "x": 37.5,
+      "y": 82,
+      "size": 61
+     },
+     {
+      "id": "high",
+      "strokes": [
+       "M 9 46.5 C 11.5 46.5, 12.8 48, 12.8 50 C 12.8 52.3, 11.2 53.6, 9 53.6 C 6.8 53.6, 5.3 52.2, 5.3 50 C 5.3 47.8, 6.8 46.5, 9 46.5 Z",
+       "M 9 48.4 C 10.4 48.4, 11 49.1, 11 50 C 11 51.2, 10.2 51.8, 9 51.8 C 7.8 51.8, 7.1 51, 7.1 50 C 7.1 49, 7.8 48.4, 9 48.4 Z",
+       "M 91 46.5 C 93.5 46.5, 94.8 48, 94.8 50 C 94.8 52.3, 93.2 53.6, 91 53.6 C 88.8 53.6, 87.3 52.2, 87.3 50 C 87.3 47.8, 88.8 46.5, 91 46.5 Z",
+       "M 91 48.4 C 92.4 48.4, 93 49.1, 93 50 C 93 51.2, 92.2 51.8, 91 51.8 C 89.8 51.8, 89.1 51, 89.1 50 C 89.1 49, 89.8 48.4, 91 48.4 Z"
+      ],
+      "x": 37.5,
+      "y": 48.7,
+      "size": 61
+     },
+     {
+      "id": "side-low",
+      "strokes": [
+       "M 11 50 L 80 50",
+       "M 84 46 C 91 46, 91 54, 84 54 C 78 54, 78 46, 84 46 Z",
+       "M 81 50 L 88 50",
+       "M 82 48.4 L 87 48.4",
+       "M 82 51.6 L 87 51.6"
+      ],
+      "x": 37.5,
+      "y": 82,
+      "size": 50,
+      "colour": "orange"
+     },
+     {
+      "id": "sides",
+      "strokes": [
+       "M 8 79 L 8 23",
+       "M 4.5 20 C 4.5 14, 11.5 14, 11.5 20 C 11.5 25, 4.5 25, 4.5 20 Z",
+       "M 8 17 L 8 23",
+       "M 17 8 L 73 8",
+       "M 76 4.5 C 82 4.5, 82 11.5, 76 11.5 C 71 11.5, 71 4.5, 76 4.5 Z",
+       "M 73 8 L 79 8",
+       "M 92 79 L 92 23",
+       "M 88.5 20 C 88.5 14, 95.5 14, 95.5 20 C 95.5 25, 88.5 25, 88.5 20 Z",
+       "M 92 17 L 92 23"
+      ],
+      "x": 37.5,
+      "y": 65.3,
+      "size": 59.5,
+      "colour": "orange"
+     },
+     {
+      "id": "lean",
+      "strokes": [
+       "M 11.6 68.5 L 30.4 35.8",
+       "M 31.6 31.7 C 34.3 31.7, 34.3 35.7, 31.6 35.7 C 28.9 35.7, 28.9 31.7, 31.6 31.7 Z",
+       "M 31 34.7 L 32.2 32.7",
+       "M 42.6 25.9 L 80.6 25.9",
+       "M 82.8 23.9 C 85.5 23.9, 85.5 27.9, 82.8 27.9 C 80.1 27.9, 80.1 23.9, 82.8 23.9 Z",
+       "M 81.6 25.9 L 84 25.9",
+       "M 67.1 68.5 L 86 35.8",
+       "M 87.2 31.7 C 89.9 31.7, 89.9 35.7, 87.2 35.7 C 84.5 35.7, 84.5 31.7, 87.2 31.7 Z",
+       "M 86.6 34.7 L 87.8 32.7"
+      ],
+      "x": 50,
+      "y": 67.55,
+      "size": 90,
+      "colour": "orange"
+     },
+     {
+      "id": "fifth",
+      "strokes": [
+       "M 30.5 16.2 L 65 76",
+       "M 61.9 80.3 C 65.3 86.3, 73.3 81.8, 69.9 75.8 C 66.9 70.6, 58.9 75, 61.9 80.3 Z",
+       "M 64.4 75.2 L 67.6 80.8"
+      ],
+      "x": 50,
+      "y": 67.6,
+      "size": 50,
+      "colour": "pink"
+     },
+     {
+      "id": "paper",
+      "strokes": [
+       "M 5 0.5 L 5 99.5",
+       "M 14 0.5 L 14 99.5",
+       "M 23 0.5 L 23 99.5",
+       "M 32 0.5 L 32 99.5",
+       "M 41 0.5 L 41 99.5",
+       "M 50 0.5 L 50 99.5",
+       "M 59 0.5 L 59 99.5",
+       "M 68 0.5 L 68 99.5",
+       "M 77 0.5 L 77 99.5",
+       "M 86 0.5 L 86 99.5",
+       "M 95 0.5 L 95 99.5",
+       "M 0.5 5 L 99.5 5",
+       "M 0.5 14 L 99.5 14",
+       "M 0.5 23 L 99.5 23",
+       "M 0.5 32 L 99.5 32",
+       "M 0.5 41 L 99.5 41",
+       "M 0.5 50 L 99.5 50",
+       "M 0.5 59 L 99.5 59",
+       "M 0.5 68 L 99.5 68",
+       "M 0.5 77 L 99.5 77",
+       "M 0.5 86 L 99.5 86",
+       "M 0.5 95 L 99.5 95"
+      ],
+      "x": 50,
+      "y": 36,
+      "size": 100,
+      "colour": "blue"
+     },
+     {
+      "id": "dots-a",
+      "strokes": [
+       "M 50 20 C 70 20, 80 32, 80 50 C 80 70, 68 80, 50 80 C 30 80, 20 68, 20 50 C 20 32, 32 20, 50 20 Z"
+      ],
+      "shaded": true,
+      "x": 50,
+      "y": 12,
+      "size": 5.5,
+      "copies": {
+       "count": 33,
+       "columns": 11,
+       "gap": 1.6364
+      }
+     },
+     {
+      "id": "dots-b",
+      "strokes": [
+       "M 50 20 C 70 20, 80 32, 80 50 C 80 70, 68 80, 50 80 C 30 80, 20 68, 20 50 C 20 32, 32 20, 50 20 Z"
+      ],
+      "shaded": true,
+      "x": 50,
+      "y": 30,
+      "size": 5.5,
+      "copies": {
+       "count": 33,
+       "columns": 11,
+       "gap": 1.6364
+      }
+     },
+     {
+      "id": "dots-c",
+      "strokes": [
+       "M 50 20 C 70 20, 80 32, 80 50 C 80 70, 68 80, 50 80 C 30 80, 20 68, 20 50 C 20 32, 32 20, 50 20 Z"
+      ],
+      "shaded": true,
+      "x": 50,
+      "y": 48,
+      "size": 5.5,
+      "copies": {
+       "count": 33,
+       "columns": 11,
+       "gap": 1.6364
+      }
+     },
+     {
+      "id": "dots-d",
+      "strokes": [
+       "M 50 20 C 70 20, 80 32, 80 50 C 80 70, 68 80, 50 80 C 30 80, 20 68, 20 50 C 20 32, 32 20, 50 20 Z"
+      ],
+      "shaded": true,
+      "x": 50,
+      "y": 63,
+      "size": 5.5,
+      "copies": {
+       "count": 22,
+       "columns": 11,
+       "gap": 1.6364
+      }
+     },
+     {
+      "id": "star",
+      "strokes": [
+       "M 50 50 L 95 50",
+       "M 50 50 L 86 23",
+       "M 50 50 L 77 14",
+       "M 50 50 L 50 5",
+       "M 50 50 L 23 14",
+       "M 50 50 L 14 23",
+       "M 50 50 L 5 50",
+       "M 50 50 L 14 77",
+       "M 50 50 L 23 86",
+       "M 50 50 L 50 95",
+       "M 50 50 L 77 86",
+       "M 50 50 L 86 77"
+      ],
+      "x": 50,
+      "y": 36,
+      "size": 100,
+      "colour": "orange"
+     }
+    ],
+    "words": [
+     {
+      "id": "four",
+      "text": "4",
+      "x": 50,
+      "y": 20,
+      "size": 30
+     },
+     {
+      "id": "five",
+      "text": "5",
+      "x": 50,
+      "y": 20,
+      "size": 30,
+      "colour": "pink"
+     },
+     {
+      "id": "guess",
+      "text": "Paul Erdős, 1946",
+      "x": 50,
+      "y": 82,
+      "size": 13,
+      "colour": "yellow"
+     },
+     {
+      "id": "best",
+      "text": "Hardly any better",
+      "x": 50,
+      "y": 94,
+      "size": 12
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The smallest true case: say what to draw, ask the question, and give the first answer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "low",
+        "high"
+       ],
+       "at": 0.02,
+       "seconds": 1.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "side-low"
+       ],
+       "at": 0.42,
+       "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "sides"
+       ],
+       "at": 0.74,
+       "seconds": 1.3
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "four"
+       ],
+       "at": 0.9,
+       "seconds": 0.7
+      }
+     ]
+    },
+    {
+     "words": "The same case once more, with a better answer the viewer did not see.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "sides",
+        "four"
+       ],
+       "at": 0.0,
+       "seconds": 1
+      },
+      {
+       "action": "move",
+       "targets": [
+        "high"
+       ],
+       "x": 62.5,
+       "y": 53.1,
+       "at": 0.14,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "lean"
+       ],
+       "at": 0.3,
+       "seconds": 1.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "fifth"
+       ],
+       "at": 0.56,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "five"
+       ],
+       "at": 0.86,
+       "seconds": 0.7
+      }
+     ]
+    },
+    {
+     "words": "What the real question asks beyond it, who asked it and when, and what that person believed.",
+     "mood": "neutral",
+     "hold": 0.7,
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "low",
+        "high",
+        "side-low",
+        "lean",
+        "fifth",
+        "five"
+       ],
+       "at": 0.0,
+       "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "dots-a",
+        "dots-b",
+        "dots-c",
+        "dots-d"
+       ],
+       "at": 0.08,
+       "seconds": 1.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "paper"
+       ],
+       "at": 0.24,
+       "seconds": 1.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "star"
+       ],
+       "at": 0.42,
+       "seconds": 1.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "guess"
+       ],
+       "at": 0.66,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "best"
+       ],
+       "at": 0.86,
+       "seconds": 1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-who-asked",
+   "title": "Who asked",
+   "titleIsDefault": true,
+   "context": "The viewer heard the name; now who that was, in things the viewer remembers, and what hung on the answer.",
+   "turn": "from a strange life, to a prize",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:template-s03-who-asked-1.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:template-s03-who-asked-2.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:template-s03-who-asked-3.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:template-s03-who-asked-4.jpg",
+      "from_animation": 4
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "erdos",
+      "x": 0.32,
+      "y": 0.3,
+      "w": 0.45,
+      "h": 0.28,
+      "note": "Who it is, and the year",
+      "person": true
+     },
+     {
+      "id": "case",
+      "x": 0.08,
+      "y": 0.28,
+      "w": 0.84,
+      "h": 0.5,
+      "note": "What it is"
+     },
+     {
+      "id": "right",
+      "x": 0.53,
+      "y": 0.08,
+      "w": 0.2,
+      "h": 0.14,
+      "note": "Who of them it is, the year",
+      "person": true
+     },
+     {
+      "id": "writes",
+      "x": 0.15,
+      "y": 0.1,
+      "w": 0.6,
+      "h": 0.4,
+      "note": "Who it is, and the year",
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The strangest true thing of this life, in one short sentence.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "erdos"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "How they lived with it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "case"
+       ],
+       "at": 0.5,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "What they used to say, and what came of it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "right"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "What they offered for the answer, or what hung on it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "writes"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-answer",
+   "title": "The answer",
+   "titleIsDefault": true,
+   "context": "The prize is known; now how nobody got it, who found the answer, and who checked it.",
+   "turn": "from no answer, to one that holds",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "grave",
+      "kind": "photo",
+      "src": "resource:template-s04-the-answer-1.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "tried",
+      "kind": "photo",
+      "src": "resource:template-s04-the-answer-2.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "office",
+      "kind": "photo",
+      "src": "resource:template-s04-the-answer-3.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "pattern",
+      "kind": "photo",
+      "src": "resource:template-s04-the-answer-4.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "stars",
+      "kind": "photo",
+      "src": "resource:template-s04-the-answer-5.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "checker",
+      "kind": "photo",
+      "src": "resource:template-s04-the-answer-6.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "where",
+      "text": "Where this is",
+      "place": "top_left"
+     },
+     {
+      "id": "who",
+      "text": "Who worked on it",
+      "place": "top_left"
+     },
+     {
+      "id": "house",
+      "text": "Where it was found",
+      "place": "top_left"
+     },
+     {
+      "id": "small",
+      "text": "What this example is not",
+      "place": "top_left"
+     },
+     {
+      "id": "sky",
+      "text": "What this is",
+      "place": "top_left"
+     },
+     {
+      "id": "name",
+      "text": "Who it is, and their work",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What became of the one who asked, and what the others tried.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "grave"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "where"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "show",
+       "targets": [
+        "tried"
+       ],
+       "at": 0.6
+      },
+      {
+       "action": "text",
+       "targets": [
+        "who"
+       ],
+       "at": 0.64
+      }
+     ]
+    },
+    {
+     "words": "Who or what tried it another way, and what came out, in one picture.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "office"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "house"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "show",
+       "targets": [
+        "pattern"
+       ],
+       "at": 0.44
+      },
+      {
+       "action": "text",
+       "targets": [
+        "small"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "What of it nobody can show, and who checked it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stars"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "sky"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "checker"
+       ],
+       "at": 0.54
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.58
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-what-it-changes",
+   "title": "What it changes",
+   "titleIsDefault": true,
+   "context": "The answer holds; now what it did to one person whose work it touches.",
+   "turn": "from a first feeling, to the opposite one",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:template-s05-what-it-changes-1.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:template-s05-what-it-changes-2.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:template-s05-what-it-changes-3.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:template-s05-what-it-changes-4.jpg",
+      "from_animation": 4
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "gowers",
+      "x": 0.2,
+      "y": 0.08,
+      "w": 0.6,
+      "h": 0.45,
+      "note": "Who it is, and the year",
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Who heard of it, how, and what they took it for.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "gowers"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "What they felt then.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    },
+    {
+     "words": "What they learned later.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    },
+    {
+     "words": "What that meant to them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The story is told; after a silent moment the viewer answers a question of their own.",
+   "turn": "from the answer, to you",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:template-s06-the-question-1.jpg",
+    "face": {
+     "x": 0.33,
+     "y": 0.09,
+     "w": 0.34,
+     "h": 0.2
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "One question anybody can answer with an opinion?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}

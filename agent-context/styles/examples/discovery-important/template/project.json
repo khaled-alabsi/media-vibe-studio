@@ -1,0 +1,1524 @@
+{
+ "name": "Discovery that changes lives: template",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-important",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.08,
+ "music": "",
+ "thread": "One sentence: what nobody could do before, who does it now, and what they are afraid of.",
+ "pictures": [
+  {
+   "file": "template-s01-the-finding-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s01-the-finding-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s01-the-finding-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-the-idea-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-first-people-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-first-people-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-first-people-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-first-people-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-first-people-5.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s07-the-other-side-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s07-the-other-side-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s07-the-other-side-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s07-the-other-side-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s07-the-other-side-5.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s07-the-other-side-6.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s09-the-question-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-finding",
+   "title": "The finding",
+   "titleIsDefault": true,
+   "context": "The video opens: what changes and for whom, and what these people faced until now.",
+   "turn": "from how it was, to how it is",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "doctor",
+      "kind": "photo",
+      "src": "resource:template-s01-the-finding-1.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "patient",
+      "kind": "photo",
+      "src": "resource:template-s01-the-finding-2.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "vials",
+      "kind": "photo",
+      "src": "resource:template-s01-the-finding-3.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "chemo",
+      "text": "What they had before",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What changes, and for whom, in one plain sentence.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "doctor"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Who exactly these people are, and what they faced before, as something one can feel.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "patient"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "chemo"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "show",
+       "targets": [
+        "vials"
+       ],
+       "at": 0.74
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-what-stood-in-the-way",
+   "title": "What stood in the way",
+   "titleIsDefault": true,
+   "context": "The viewer knows how these people lived; now what the discovery goes after, and why nobody could do it before.",
+   "turn": "from a known cause, to no way to reach it",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "cell",
+      "strokes": [
+       "M 50 5 C 74 4, 94 22, 95 47 C 96 74, 77 95, 52 95 C 25 96, 5 77, 5 51 C 4 25, 25 5, 50 5 Z"
+      ],
+      "x": 50,
+      "y": 35,
+      "size": 98
+     },
+     {
+      "id": "plate",
+      "strokes": [
+       "M 26 6 L 74 6 C 79 6, 81 8, 81 13 L 81 87 C 81 92, 79 94, 74 94 L 26 94 C 21 94, 19 92, 19 87 L 19 13 C 19 8, 21 6, 26 6 Z",
+       "M 36 24 L 64 24 L 64 76 L 36 76 Z"
+      ],
+      "x": 38,
+      "y": 35,
+      "size": 58,
+      "colour": "yellow"
+     },
+     {
+      "id": "lever-off",
+      "strokes": [
+       "M 26 10 L 74 10 L 90 90 L 10 90 Z"
+      ],
+      "shaded": true,
+      "x": 38,
+      "y": 43,
+      "size": 21
+     },
+     {
+      "id": "lever-on",
+      "strokes": [
+       "M 10 10 L 90 10 L 74 90 L 26 90 Z"
+      ],
+      "shaded": true,
+      "x": 38,
+      "y": 27,
+      "size": 21,
+      "colour": "pink"
+     },
+     {
+      "id": "more",
+      "strokes": [
+       "M 50 5 C 74 4, 94 22, 95 47 C 96 74, 77 95, 52 95 C 25 96, 5 77, 5 51 C 4 25, 25 5, 50 5 Z",
+       "M 52 38 C 62 38, 66 46, 64 54 C 62 62, 50 64, 44 58 C 37 50, 41 39, 52 38 Z"
+      ],
+      "x": 50,
+      "y": 82,
+      "size": 15,
+      "colour": "pink",
+      "copies": {
+       "count": 12,
+       "columns": 6,
+       "gap": 1.1
+      }
+     },
+     {
+      "id": "ball",
+      "strokes": [
+       "M 50 5 C 74 4, 94 22, 95 47 C 96 74, 77 95, 52 95 C 25 96, 5 77, 5 51 C 4 25, 25 5, 50 5 Z",
+       "M 20 42 C 22 30, 30 21, 42 17",
+       "M 18 54 C 18 52, 18 51, 19 49",
+       "M 60 95 C 58 103, 63 105, 64 97",
+       "M 38 93 C 36 105, 42 107, 43 95"
+      ],
+      "x": 46,
+      "y": 42,
+      "size": 74,
+      "colour": "orange"
+     },
+     {
+      "id": "pill",
+      "strokes": [
+       "M 30 34 L 70 34 C 92 34, 92 66, 70 66 L 30 66 C 8 66, 8 34, 30 34 Z",
+       "M 50 34 L 50 66"
+      ],
+      "x": 46,
+      "y": 5,
+      "size": 30
+     }
+    ],
+    "words": [
+     {
+      "id": "on",
+      "text": "ON",
+      "x": 73,
+      "y": 35,
+      "size": 20,
+      "colour": "pink"
+     },
+     {
+      "id": "year",
+      "text": "1988",
+      "x": 50,
+      "y": 97.5,
+      "size": 13
+     },
+     {
+      "id": "greasy",
+      "text": "A greasy ball",
+      "x": 46,
+      "y": 84,
+      "size": 14,
+      "colour": "orange"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What it goes after, as a thing everybody has used, and since when people knew of it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "cell"
+       ],
+       "at": 0.0,
+       "seconds": 1.4
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "plate",
+        "lever-off"
+       ],
+       "at": 0.14,
+       "seconds": 1.6
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "lever-off"
+       ],
+       "at": 0.5,
+       "seconds": 0.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "lever-on",
+        "on"
+       ],
+       "at": 0.58,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "more"
+       ],
+       "at": 0.69,
+       "seconds": 1.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "year"
+       ],
+       "at": 0.88,
+       "seconds": 0.7
+      }
+     ]
+    },
+    {
+     "words": "Why nobody could do anything about it, in the researchers' own picture.",
+     "mood": "neutral",
+     "hold": 0.6,
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "cell",
+        "plate",
+        "lever-on",
+        "on",
+        "more",
+        "year"
+       ],
+       "at": 0.0,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "ball"
+       ],
+       "at": 0.17,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "pill"
+       ],
+       "at": 0.33,
+       "seconds": 0.7
+      },
+      {
+       "action": "move",
+       "targets": [
+        "pill"
+       ],
+       "x": 76,
+       "y": 16,
+       "at": 0.46,
+       "seconds": 0.7
+      },
+      {
+       "action": "move",
+       "targets": [
+        "pill"
+       ],
+       "x": 86,
+       "y": 68,
+       "at": 0.58,
+       "seconds": 0.9
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "greasy"
+       ],
+       "at": 0.78,
+       "seconds": 0.9
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-idea",
+   "title": "The idea",
+   "titleIsDefault": true,
+   "context": "Nobody could do it; now the person who looked for the way somewhere else.",
+   "turn": "from no way, to an idea",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:template-s03-the-idea-1.jpg",
+    "light": "none",
+    "spots": [
+     {
+      "id": "verdine",
+      "x": 0.2,
+      "y": 0.1,
+      "w": 0.6,
+      "h": 0.48,
+      "note": "Who it is, and where",
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Who it was, where they looked, what they saw there, and what came of it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "verdine"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-what-it-does",
+   "title": "What it does",
+   "titleIsDefault": true,
+   "context": "The idea is known; now what it does, which no camera can see.",
+   "turn": "from one part, to all of them together",
+   "template": "stage_3d",
+   "data": {
+    "objects": [
+     {
+      "id": "drug",
+      "size": 20.94,
+      "x": -5.63,
+      "y": 11.24,
+      "z": 11.08,
+      "material": "plastic",
+      "colour": "#f2b134",
+      "shape": "rock"
+     },
+     {
+      "id": "helper",
+      "size": 43.83,
+      "x": 0.28,
+      "y": 17.55,
+      "z": -0.18,
+      "material": "plastic",
+      "colour": "#4f8fd0",
+      "shape": "rock"
+     },
+     {
+      "id": "switch",
+      "size": 47.68,
+      "x": 1.04,
+      "y": -15.66,
+      "z": 1.14,
+      "material": "plastic",
+      "colour": "#d9594c",
+      "shape": "rock"
+     }
+    ],
+    "parts": [
+     {
+      "id": "the-drug",
+      "of": "drug",
+      "text": "The new thing",
+      "at": [
+       0.3,
+       -0.35,
+       0.6
+      ]
+     },
+     {
+      "id": "the-helper",
+      "of": "helper",
+      "text": "What it takes hold of",
+      "at": [
+       0.5,
+       0.6,
+       0.6
+      ]
+     },
+     {
+      "id": "the-switch",
+      "of": "switch",
+      "text": "The cause",
+      "at": [
+       0.4,
+       -0.3,
+       0.8
+      ]
+     }
+    ],
+    "backdrop": "light",
+    "stands": false
+   },
+   "animations": [
+    {
+     "words": "The first thing it does.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "helper"
+       ],
+       "near": 1,
+       "at": 0.0,
+       "seconds": 0.3
+      },
+      {
+       "action": "show",
+       "targets": [
+        "drug"
+       ],
+       "at": 0.04,
+       "seconds": 0.9
+      },
+      {
+       "action": "name",
+       "targets": [
+        "the-drug"
+       ],
+       "at": 0.22
+      },
+      {
+       "action": "name",
+       "targets": [
+        "the-helper"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "What that does to the cause.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "whole"
+       ],
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "show",
+       "targets": [
+        "switch"
+       ],
+       "at": 0.1,
+       "seconds": 1.2
+      },
+      {
+       "action": "name",
+       "targets": [
+        "the-switch"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-first-people",
+   "title": "The first people",
+   "titleIsDefault": true,
+   "context": "The viewer saw what it does; now what its makers were afraid of, and how the first people fared.",
+   "turn": "from fear, to a first result",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "cells",
+      "kind": "photo",
+      "src": "resource:template-s05-the-first-people-1.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "lab",
+      "kind": "photo",
+      "src": "resource:template-s05-the-first-people-2.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "first",
+      "kind": "photo",
+      "src": "resource:template-s05-the-first-people-3.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "tumour",
+      "kind": "photo",
+      "src": "resource:template-s05-the-first-people-4.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "hospital",
+      "kind": "photo",
+      "src": "resource:template-s05-the-first-people-5.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "healthy",
+      "text": "What one sees",
+      "place": "top_left"
+     },
+     {
+      "id": "drawing",
+      "text": "What this drawing shows",
+      "place": "top_left"
+     },
+     {
+      "id": "first-year",
+      "text": "What this place is",
+      "place": "top_left"
+     },
+     {
+      "id": "one",
+      "text": "One of the trial's hospitals",
+      "place": "top_left"
+     },
+     {
+      "id": "trial-month",
+      "text": "From October 2024",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Why it could do harm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cells"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "healthy"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "What had gone wrong before, and what its makers felt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lab"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "How carefully they began.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "first"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "first-year"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "What came out.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tumour"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "drawing"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "How many people were tested then, who paid for it, and who was left out.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hospital"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "trial-month"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "text",
+       "targets": [
+        "one"
+       ],
+       "at": 0.35
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-how-big-it-is",
+   "title": "How big it is",
+   "titleIsDefault": true,
+   "context": "The test is known; now the one number that counts, as dots one can count. The main scene.",
+   "turn": "from the number before, to the number now",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "chemo-a",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 11.5,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "chemo-b",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 27.45,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "chemo-c",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 39.4,
+      "size": 5.2,
+      "copies": {
+       "count": 20,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "drug-a",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 62,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "drug-b",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 77.95,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "drug-c",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 89.9,
+      "size": 5.2,
+      "copies": {
+       "count": 20,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-chemo",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "orange",
+      "x": 33,
+      "y": 5.52,
+      "size": 5.2,
+      "copies": {
+       "count": 10,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-nine",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "orange",
+      "x": 30.01,
+      "y": 9.51,
+      "size": 5.2,
+      "copies": {
+       "count": 9,
+       "columns": 9,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-drug",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "green",
+      "x": 33,
+      "y": 62,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-ten",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "green",
+      "x": 33,
+      "y": 71.97,
+      "size": 5.2,
+      "copies": {
+       "count": 10,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-three",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "green",
+      "x": 12.07,
+      "y": 75.96,
+      "size": 5.2,
+      "copies": {
+       "count": 3,
+       "columns": 3,
+       "gap": 1.15
+      }
+     }
+    ],
+    "words": [
+     {
+      "id": "chemo",
+      "text": "Chemo",
+      "x": 82,
+      "y": 9,
+      "size": 9
+     },
+     {
+      "id": "drug",
+      "text": "New drug",
+      "x": 82,
+      "y": 59.5,
+      "size": 7.5
+     },
+     {
+      "id": "nineteen",
+      "text": "19",
+      "x": 83,
+      "y": 28.5,
+      "size": 26,
+      "colour": "orange"
+     },
+     {
+      "id": "fifty",
+      "text": "53",
+      "x": 83,
+      "y": 79.5,
+      "size": 26,
+      "colour": "green"
+     },
+     {
+      "id": "alive",
+      "text": "Alive after a year",
+      "x": 33,
+      "y": 48.5,
+      "size": 8,
+      "colour": "yellow"
+     },
+     {
+      "id": "estimate",
+      "text": "Both are estimates",
+      "x": 33,
+      "y": 98.5,
+      "size": 6
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "How the people were split into two halves, and what each half got.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "chemo",
+        "chemo-a",
+        "chemo-b",
+        "chemo-c"
+       ],
+       "at": 0.02,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "drug",
+        "drug-a",
+        "drug-b",
+        "drug-c"
+       ],
+       "at": 0.32,
+       "seconds": 2
+      }
+     ]
+    },
+    {
+     "words": "How many of a hundred did well before, and how many of a hundred do now.",
+     "mood": "neutral",
+     "hold": 2.0,
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "alive-chemo",
+        "alive-nine"
+       ],
+       "at": 0.3,
+       "seconds": 1.4
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "nineteen"
+       ],
+       "at": 0.41,
+       "seconds": 0.7
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "alive"
+       ],
+       "at": 0.53,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "alive-drug",
+        "alive-ten",
+        "alive-three"
+       ],
+       "at": 0.69,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "fifty",
+        "estimate"
+       ],
+       "at": 0.87,
+       "seconds": 1.2
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-the-other-side",
+   "title": "The other side",
+   "titleIsDefault": true,
+   "context": "The number is good; now the limit and the harm, told as plainly, then what it was for one person.",
+   "turn": "from what it cannot do, to one person's life with it",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:template-s07-the-other-side-1.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:template-s07-the-other-side-2.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:template-s07-the-other-side-3.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:template-s07-the-other-side-4.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:template-s07-the-other-side-5.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:template-s07-the-other-side-6.jpg",
+      "from_animation": 6
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "back",
+      "x": 0.1,
+      "y": 0.1,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "What one sees"
+     },
+     {
+      "id": "clinic",
+      "x": 0.3,
+      "y": 0.2,
+      "w": 0.5,
+      "h": 0.5,
+      "note": "Where this is"
+     },
+     {
+      "id": "lung",
+      "x": 0.15,
+      "y": 0.1,
+      "w": 0.7,
+      "h": 0.5,
+      "note": "What one sees, from what"
+     },
+     {
+      "id": "italy",
+      "x": 0.05,
+      "y": 0.1,
+      "w": 0.9,
+      "h": 0.5,
+      "note": "Where this is"
+     },
+     {
+      "id": "hikers",
+      "x": 0.05,
+      "y": 0.2,
+      "w": 0.9,
+      "h": 0.4,
+      "note": "Who this is, and where"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Its limit, as exactly as its gain.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "back"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Its harm: how often, and how bad at worst.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "clinic"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "What that harm is, in everyday words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "lung"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "One person, and whether they did better or worse than most.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "italy"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "What they could do again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "hikers"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "How it went on, and what they said themselves.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "quote",
+       "targets": [],
+       "text": "a few words of their own",
+       "at": 0.72
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-how-near-it-is",
+   "title": "How near it is",
+   "titleIsDefault": true,
+   "context": "The viewer knows both sides; now who can have it, where, and what it costs.",
+   "turn": "from a test, to real life",
+   "template": "stage_3d",
+   "data": {
+    "objects": [
+     {
+      "id": "earth",
+      "size": 100,
+      "shape": "rock"
+     }
+    ],
+    "parts": [
+     {
+      "id": "america",
+      "of": "earth",
+      "text": "The first place",
+      "at": [
+       -0.471,
+       0.643,
+       0.604
+      ]
+     },
+     {
+      "id": "europe",
+      "of": "earth",
+      "text": "The second place",
+      "at": [
+       0.659,
+       0.731,
+       0.177
+      ]
+     },
+     {
+      "id": "price",
+      "of": "earth",
+      "text": "What it costs",
+      "at": [
+       -0.433,
+       0.5,
+       0.75
+      ]
+     }
+    ],
+    "backdrop": "dark",
+    "stands": false
+   },
+   "animations": [
+    {
+     "words": "Where it is allowed, for whom, and where one can have it already. When nobody can yet: what has to happen first.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "whole"
+       ],
+       "near": 1.05,
+       "up": 30,
+       "at": 0.0,
+       "seconds": 0.6
+      },
+      {
+       "action": "name",
+       "targets": [
+        "america"
+       ],
+       "at": 0.16
+      },
+      {
+       "action": "name",
+       "targets": [
+        "europe"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "earth"
+       ],
+       "degrees": -35,
+       "at": 0.72,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "What it costs.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "earth"
+       ],
+       "degrees": 60,
+       "at": 0.0,
+       "seconds": 2
+      },
+      {
+       "action": "name",
+       "targets": [
+        "price"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer knows what it gives and what it costs; after a silent moment they answer a question of their own.",
+   "turn": "from the price, to you",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:template-s09-the-question-1.jpg",
+    "face": {
+     "x": 0.44,
+     "y": 0.33,
+     "w": 0.12,
+     "h": 0.06
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "One question anybody can answer with an opinion?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}

@@ -16,6 +16,8 @@ made from it, both in this folder, in the same change that keeps the video.
 | chalkboard-lesson | none | none | none |
 | dancing-music | none | the design `design-playbook/dancer-in-the-hall-of-light-tubes.md` | none: each song has a stage of its own |
 | discovery-boring | `discovery-boring/` | the sample `studio/samples/legless-amphibian-maria/` | `discovery-boring/template/` |
+| discovery-hard | `discovery-hard/` | the sample `studio/samples/unit-distance-dots/` | `discovery-hard/template/` |
+| discovery-important | `discovery-important/` | the sample `studio/samples/pancreatic-cancer-pill/` | `discovery-important/template/` |
 | discovery-interesting | `discovery-interesting/` | the sample `studio/samples/naledi-no-male-marker/` | `discovery-interesting/template/` |
 | discovery-known | `discovery-known/` | the sample `studio/samples/control-of-fire/` | `discovery-known/template/` |
 | dream-dance | none | the design `design-playbook/dancer-in-the-garden-of-embers.md` | none: each song has a world of its own |
