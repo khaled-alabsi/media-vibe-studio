@@ -65,9 +65,11 @@ def wait_for_allowance(is_open: Callable[[], bool],
 
     nights = 0
     while is_refused or not is_open():
+        was_told = is_refused
         is_refused = False
         opening = find_next_opening(now=read_clock())
-        print(f"YOUTUBE'S ALLOWANCE IS USED UP: waits until {opening.astimezone():%Y-%m-%d %H:%M}", flush=True)
+        reason = "TOLD THAT YOUTUBE REFUSED AN UPLOAD, NOT ASKED AGAIN" if was_told else "YOUTUBE'S ALLOWANCE IS USED UP"
+        print(f"{reason}: waits until {opening.astimezone():%Y-%m-%d %H:%M}", flush=True)
         while read_clock() < opening:
             sleep(LOOK_EVERY)
         nights += 1

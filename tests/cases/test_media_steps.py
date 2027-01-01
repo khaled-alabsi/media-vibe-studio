@@ -100,9 +100,17 @@ def test_a_language_set_to_chatterbox_finds_it_as_its_engine():
         narration.engines["tr"], narration.voices["tr"] = old_engine, old_voice
 
 
-def test_turkish_speaks_with_the_voice_the_owner_chose_and_each_animation_in_its_own_mood():
-    harness.check("Turkish defaults to Pocket TTS female_1", tts_service.find_voice("tr") == ("pocket", "female_1"),
+def test_turkish_speaks_with_ema_lightning_and_its_second_voices_with_pocket_in_their_own_mood():
+    harness.check("Turkish defaults to EMA Lightning", tts_service.find_voice("tr") == ("ema", "lightning"),
                   str(tts_service.find_voice("tr")))
+    narrator_request = tts_service._build_speech_request(engine="ema", voice="lightning", speed=1.0, language="tr",
+                                                         mood="happy", text="Merhaba.")
+    harness.check("EMA Lightning, which acts no mood, is sent none", narrator_request.mood == "", str(narrator_request))
+    term_voice = config.settings.narration.term_voices["tr"]
+    term_request = tts_service._build_speech_request(engine="ema", voice=term_voice, speed=1.0, language="tr", mood="calm",
+                                                     text="Merhaba.")
+    harness.check("a new term is said by Pocket TTS, though EMA Lightning narrates",
+                  (term_request.engine, term_request.voice) == ("pocket", "male_1"), str(term_request))
     mood_list = [tts_service._build_speech_request(engine="pocket", voice="female_1", speed=1.0, language="tr", mood=mood,
                                                    text="Merhaba.").mood for mood in ("calm", "happy")]
     harness.check("each animation is asked for in its own mood", mood_list == ["calm", "happy"], str(mood_list))
@@ -350,10 +358,10 @@ def test_each_character_gets_a_voice_of_its_own_kind_and_none_takes_the_narrator
     characters = [{"id": "ayse", "name": "Ayşe", "voice": "female"}, {"id": "ali", "name": "Ali", "voice": "male"},
                   {"id": "elif", "name": "Elif", "voice": "female"}]
     voices = tts_service.find_speaker_voices(characters, "tr")
-    harness.check("the narrator keeps the chosen voice", voices["narrator"] == "female_1", str(voices))
+    harness.check("the narrator keeps the chosen voice", voices["narrator"] == "lightning", str(voices))
     harness.check("each speaker has a voice of their own", len(set(voices.values())) == 4, str(voices))
     harness.check("a woman speaks in a woman's voice, a man in a man's",
-                  voices["ayse"].startswith("female") and voices["ali"].startswith("male"), str(voices))
+                  voices["ayse"].startswith("pocket:female") and voices["ali"].startswith("pocket:male"), str(voices))
     lone = tts_service.find_speaker_voices([{"id": "hans", "name": "Hans", "voice": "male"}], "de")
     harness.check("a language with no voice of that kind falls back to the narrator's",
                   lone["hans"] == lone["narrator"], str(lone))

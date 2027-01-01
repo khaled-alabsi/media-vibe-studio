@@ -129,7 +129,8 @@ def mend_clean_copy(video: Path,
 
     # 1. Read the pictures around the sign, and mend them.
     clean_list, word_area_list = [], []
-    stream = replace_drawn_text.open_frame_stream(video=video, picture_filter="format=bgr24", first_second=0.0, length=None)
+    exact_picture = f"scale={replace_drawn_text.EXACT_COLOURS},format=bgr24"        # as the clean copy was read, or bright letters look changed
+    stream = replace_drawn_text.open_frame_stream(video=video, picture_filter=exact_picture, first_second=0.0, length=None)
     for number, clean in enumerate(replace_drawn_text.read_clean_copy(clean_copy=clean_copy, width=width, height=height)):
         frame = replace_drawn_text.read_frame(stream=stream, width=width, height=height)
         if number in frame_range:

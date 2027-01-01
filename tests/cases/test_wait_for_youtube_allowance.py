@@ -1,7 +1,9 @@
 """A row of uploads waits for the next midnight in California when YouTube's allowance for the day is used up, by `scripts/song-videos/wait_for_youtube_allowance.py`,
 and both scripts that upload sleep videos ask it before the upload and before what follows it."""
 
+import contextlib
 import importlib.util
+import io
 import os
 import subprocess
 import tempfile
@@ -61,6 +63,18 @@ def test_a_refused_upload_waits_without_asking() -> None:
 
     is_ok = nights == 1 and end.day == 1 and left_list == []
     harness.check(name="it waits for midnight first, then asks", is_ok=is_ok, detail=f"{nights} nights, {end}, {left_list}")
+
+
+def test_a_waiter_that_did_not_ask_never_says_the_allowance_is_used_up_defect() -> None:
+    # The defect: a waiter started with --refused said that the allowance was used up, though nobody had asked YouTube, and uploads were put off by a day.
+    # The fix: it says that it was told so and did not ask, and keeps the other words for a refusal it saw itself.
+    for is_refused, wanted, other in ((True, "NOT ASKED AGAIN", "USED UP"), (False, "USED UP", "NOT ASKED AGAIN")):
+        printed = io.StringIO()
+        answer_list = [True] if is_refused else [False, True]
+        with contextlib.redirect_stdout(printed):
+            _wait(answer_list=answer_list, is_refused=is_refused)
+        text = printed.getvalue()
+        harness.check(name=f"told {is_refused}: it says {wanted}", is_ok=wanted in text and other not in text, detail=text)
 
 
 def test_one_answer_among_refusals_is_no_open_allowance_defect() -> None:

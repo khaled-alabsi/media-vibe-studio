@@ -22,6 +22,34 @@ low ones before her feet, plants higher than she is at both sides, and more of t
 5. **Set the bed into the scene** and write down when it stands.
 6. **Look at a still of every scene that shows her whole,** wide and tall. Seven or more large flowers are seen in each, and none covers her.
 
+## The plants so far
+
+Take none of these again for another world. The last two of each world are the low ones.
+
+| World | Plant | What it looks like |
+| --- | --- | --- |
+| White paper | Scroll-petal spire | nine flowers up one stalk, petals rolled up at their ends, indigo and violet |
+| White paper | Crown | three stems, each with rings of long pointed petals, coral to yellow |
+| White paper | Seed lanterns | bent thin stems with hollow papery pods that glow saffron yellow |
+| White paper | Pinwheel | round flowers whose twelve narrow petals all turn one way, turquoise and magenta |
+| White paper | Plume | slender stalks that end in long soft hair, magenta to pale orange |
+| White paper | Silky bowl | five open bowls of ten thin petals, close over the ground |
+| White paper | Button cushion | about forty flowers like small wheels over a dome of moss |
+| Frozen waterfall | Torch | a long dense cone of narrow tubes, deep orange to yellow |
+| Frozen waterfall | Veil | five wide, crumpled petals, magenta with a dark spot at each root |
+| Frozen waterfall | Berry twigs | bare twigs full of half transparent berries, turquoise and violet |
+| Frozen waterfall | Ring wand | wreaths of small lipped blossoms, one above the other, violet blue |
+| Frozen waterfall | Sun disc | one wide flower of about forty long petals that looks at the viewer, golden yellow |
+| Frozen waterfall | Heath cushion | hundreds of small bells in one rounded cushion, pink and white |
+| Frozen waterfall | Star flower | open stars of eight pointed petals, close over the ground |
+| Paper moons | Globe | a loose ball of hundreds of small stars on fine spokes, violet and pink |
+| Paper moons | Fringed cup | a cup with torn, waved edges, flamed in orange and yellow |
+| Paper moons | Hanging drops | arching stems with a row of drops below each, magenta with a white inner drop |
+| Paper moons | Bent-back flame | petals bent all the way back, long threads below, golden and orange red |
+| Paper moons | Blue tower | towers of open round blossoms, turquoise blue |
+| Paper moons | Primrose cushion | about thirty round flowers over a flat rosette of wrinkled leaves |
+| Paper moons | Water cup | four deep cups of about twenty pointed petals, close over the ground |
+
 ## The code
 
 The words that all plants have in common, from the list of Two Suns, One River:
@@ -56,6 +84,35 @@ float petal = smoothstep(0.25, 0.70, (most - least) / max(most, 0.02)) * smooths
 lit += seen.rgb * petal * glow;
 ```
 
+## One or two plants that open while she dances
+
+A real bud that opens beside her makes the whole bed look alive. The open plant is already drawn, and the video model finds the way from the
+bud to it:
+
+1. **Draw the plant closed,** with the picture of the open one as the reference. Give the job `"look": "bud"`, since every job with the look
+   `bed` is packed as a plant of the bed. The words of the closed pinwheel:
+
+   ```text
+   The same photo as <Picture 1> taken two days earlier: the same plant with the same four green stems, the same fine dark green leaves and the
+   same moss, in the same place and the same size, before the same plain grey wall. Only its four flowers are new: each is still a tightly
+   closed slim pointed bud, its narrow turquoise petals with magenta tips folded upright against each other, so that no golden middle is seen.
+   ```
+
+2. **Film it in five seconds,** with the closed picture as `picture` and the open one as `picture_end`.
+3. **Cut it out** with `bash scripts/song-videos/cut_out_filmed_dances.sh <song> <scene>`, and pack it like a living plant.
+4. **Set it beside her at the edge of the bed.** `opens` is how many seconds it takes, and `comes` the second at which it begins. Give the same
+   list to `layBed`, so that no other plant grows in its place:
+
+   ```js
+   const BUD_LIST = [
+     {clip: "h3-open-wheel", aside: [-5.9, -4.5], z: -3.4, high: 9.2, foot: 0.09, opens: 7, comes: AT.chorus1 + 0.6},
+     {clip: "h3-open-bowl", aside: [6.8, 4.9], z: 0.8, high: 4.0, foot: 0.10, opens: 6, comes: AT.chorus1 + 2.6},
+   ];
+   const buds = buildLivingPlants(scene, dances, placeLivingPlants(BUD_LIST, {isTall, groundAt: () => 0}));
+   ```
+
+Raise `foot` until the moss at the plant's root, which the clip cuts off at its sides, lies under the ground.
+
 ## How it follows the sound
 
 | Sound | What changes |
@@ -81,8 +138,8 @@ lit += seen.rgb * petal * glow;
 - **A tiny plant stands lost among large ones:** let it fade near its full size instead of shrinking it.
 - **The plants look flat from above:** hide the bed in every view from high above.
 - **The bed covers a living plant or a name far behind:** pass the living plants to `layBed`, and give the name a place in `dancers` with `room`
-  and `above`.
-- **She and her flowers are small in a wide picture:** let the camera of each dance go through `comeNear(findCamera(t), {isTall})` from
+  and `above`. Make the clip of a living plant about 20 high, so that its head stands over the flowers.
+- **She and her flowers are small in the picture, wide or tall:** let the camera of each dance go through `comeNear(findCamera(t), {isTall})` from
   `kit/dance-distance.js`. It brings the eye and its aim towards her together, so the sky and far things stay where they are.
 - **A ring painted on the floor round her looks like a grey bar before her feet:** from low down the flowers hide its back half. Paint a ring
   only in a view from high above, where the bed is hidden.
