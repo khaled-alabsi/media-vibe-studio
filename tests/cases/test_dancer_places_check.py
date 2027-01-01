@@ -11,7 +11,7 @@ from support import harness
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "song-videos" / "dancer_places.mjs"
 BUILD_ROW = """
-const {findFlatParts, findPushedParts, findHiddenPlants, findRepeatedDances} = await import(FILE);
+const {findDancesSeenTwice, findFlatParts, findPushedParts, findHiddenPlants, findRepeatedDances} = await import(FILE);
 const lamp = {clip: "lamp", x: 0, z: -11, high: 13};
 const watchFrom = (findEye, more = {}) => findHiddenPlants(Array.from({length: 81}, (_, number) => {
   const t = number / 10, [x, z] = findEye(t);
@@ -19,10 +19,8 @@ const watchFrom = (findEye, more = {}) => findHiddenPlants(Array.from({length: 8
 }));
 const stand = (x, more = {}) => ({clip: "spin", x, z: 0, tall: 7, whole: 1, feet: [0, -0.6, 0.9], size: 0.5, ...more});
 const buildRow = (show, seconds = 4) => Array.from({length: seconds * 10 + 1}, (_, number) => ({t: number / 10, dancers: show(number / 10)}));
-const watchDance = (findSecond, findMore = () => ({})) => findRepeatedDances(Array.from({length: 121}, (_, number) => {
-  const t = number / 10;
-  return {t, eye: {x: 0, z: 20}, isCovered: false, dancers: [stand(0, {second: findSecond(t)})], ...findMore(t)};
-}));
+const buildScene = (findMore) => Array.from({length: 121}, (_, number) => ({t: number / 10, eye: {x: 0, z: 20}, isCovered: false, ...findMore(number / 10)}));
+const watchDance = (findSecond, findMore = () => ({})) => findRepeatedDances(buildScene((t) => ({dancers: [stand(0, {second: findSecond(t)})], ...findMore(t)})));
 """
 
 
@@ -132,6 +130,29 @@ def test_a_dance_that_plays_once_in_its_scene_is_right() -> None:
     }.items():
         part_list = _run_in_node(call=call)
         harness.check(f"{name} is not named", part_list == [], str(part_list))
+
+
+def test_a_dance_that_comes_again_in_a_later_scene_is_named_defect() -> None:
+    # Defect: a video showed the same dance in two or three of its parts, a viewer called it stuck on one dance, and the check said RIGHT.
+    # Fix: the check names each dance a later scene shows a second time, with the moment it was seen first.
+    spin = "dancers: [stand(0, {clip: 'spin', second: t % 8 * 0.5})]"
+    other = "dancers: [stand(0, {clip: 'bow', second: 1})]"
+    for name, more in {"after another dance": f"t > 4 && t < 8 ? {{{other}}} : {{{spin}}}",
+                       "right after a change of the camera": f"({{{spin}, eye: {{x: t < 7.95 ? 0 : 9, z: 20}}}})"}.items():
+        part_list = _run_in_node(call=f"findDancesSeenTwice(buildScene((t) => {more}))")
+        is_named = len(part_list) == 1 and part_list[0]["name"] == "spin" and part_list[0]["at"] in (8, 8.1) and part_list[0]["first"] == 0
+        harness.check(f"a dance that comes again {name} is named", is_named, str(part_list))
+
+
+def test_a_dance_that_goes_on_in_a_later_scene_is_right() -> None:
+    for name, more in {
+        "goes on after a close view": "({dancers: [stand(0, {second: t * 0.4})], isCovered: t > 5 && t < 7})",
+        "shows its later part in another scene": "({dancers: t > 4 && t < 8 ? [] : [stand(0, {second: t * 0.4})]})",
+        "is danced by a copy that starts later": "({dancers: [stand(0, {second: t * 0.4}), stand(5, {second: Math.max(0, t * 0.4 - 0.4)})], isCovered: t > 5 && t < 7})",
+        "follows the beat of a techno song": "({dancers: t > 4 && t < 8 ? [] : [stand(0)]})",
+    }.items():
+        part_list = _run_in_node(call=f"findDancesSeenTwice(buildScene((t) => {more}))")
+        harness.check(f"a dance that {name} is not named", part_list == [], str(part_list))
 
 
 def test_dancers_who_change_their_numbers_while_a_ring_turns_slowly_are_still_named_defect() -> None:

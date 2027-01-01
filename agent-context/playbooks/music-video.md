@@ -30,7 +30,7 @@ Styles:
 | `sport-film` | one athlete in pictures that look like photos and in short filmed scenes, cut on the beat | workout music |
 | `fractal-dive` | one flight without a cut into a world that opens inside itself again and again | techno, psychedelic techno |
 | `dancing-music` | one dancer whose moves are looped on the beat, on a stage of light and effects | techno and other music one dances to |
-| `dream-dance` | one dancer who moves slowly through a world that grows, with a few filmed close views of the same world | slow, dreaming songs such as psychedelic rock and soul |
+| `dream-dance` | two or three dancers in changing clothes who move slowly through a world that grows, with a few filmed close views of the same world | slow, dreaming songs such as psychedelic rock and soul |
 | `sleep-loop` | one dark picture that breathes and drifts for hours, over a sound that never surprises | sleep music, white noise and mixes of both, for babies or adults |
 | `3d-world` | a world built for one song, with one main figure and great moments | every other song |
 | `avatar-singer` | an avatar sings through scenes of effects that hide her: fire, thunder, breaking glass, her face floating among stars | a song whose singer shall be seen |

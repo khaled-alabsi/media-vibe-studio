@@ -610,6 +610,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - A video cut from filmed clips passes every check of its single shots, since no clip starts again inside a shot, and still gets boring: ten
   clips filled three minutes, and one of them came eleven times. The user had asked for less repetition of clips before. Count how often each
   clip comes over the whole video before the filming ends, while a new clip still costs only minutes.
+  It came back in three-minute films of one dancer: a rule against a clip that starts again inside a scene said that the same dance may come again in
+  another scene, and the films had one woman in one dress with seven dances, some of them two or three times. The user called it stuck on one dance, one
+  outfit and one character. When you forbid one kind of repetition, count the others over the whole video too: who, in which clothes, doing what.
 - A model chosen because its output looked best can have a licence that forbids the video's use: Vidu S3 Avatar made
   the singer the owner liked best, and its licence bans any use in the European Union, the United Kingdom, the United
   States and South Korea without its maker's written permission, which surfaced only when the clip was about to be

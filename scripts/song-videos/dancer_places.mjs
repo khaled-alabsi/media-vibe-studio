@@ -94,6 +94,27 @@ export function findRepeatedDances(pictureList) {
   return joinedList;
 }
 
+const SEEN_AGAIN = 0.6;      // seconds of a clip: copies of one dancer may start a little later than she does
+
+// `pictureList`: as for `findRepeatedDances`, each dancer with the `name` of its clip. Gives [{name, at, first}]: the dances a later scene shows a second time, `at` the moment it does and `first` the moment the
+// dance was seen first, each dance once. A dance that goes on after a close view, or whose later part comes in another scene, is right: nobody has seen that part
+export function findDancesSeenTwice(pictureList) {
+  const faultList = [], shownMap = new Map();
+  for (const [number, {t, eye, isCovered, dancers}] of pictureList.entries()) {
+    const before = pictureList[number - 1], isNewPicture = before && Math.hypot(eye.x - before.eye.x, eye.z - before.eye.z) > CUT;
+    for (const {clip, name = clip, second, whole} of isCovered ? [] : dancers) {
+      if (second === undefined || whole < 0.25) continue;
+      const shown = shownMap.get(name) ?? {first: t, furthest: second, seenBefore: -Infinity, number, isNamed: false};
+      shownMap.set(name, shown);
+      if (shown.number < number && (isNewPicture || shown.number < number - 1)) shown.seenBefore = shown.furthest;
+      if (second < shown.seenBefore - SEEN_AGAIN && !shown.isNamed) { shown.isNamed = true; faultList.push({name, at: t, first: shown.first}); }
+      Object.assign(shown, {furthest: Math.max(shown.furthest, second), number});
+    }
+  }
+
+  return faultList;
+}
+
 const BODY = 0.10;           // of her height: half as wide as she looks from the front, without her arms
 const PLANT = 0.06;          // of the height of a plant's frame: half as wide as the middle of a plant
 const LONGEST_BEHIND = 3;    // seconds: the camera may pass a plant behind her, but none stays there
