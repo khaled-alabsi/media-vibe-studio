@@ -55,7 +55,8 @@ SOLID_MASK = 242                                              # of 255: from her
 EDGE_REACHES = (2, 6, 18)                                     # pixels from which an edge pixel takes its colour, the nearest that hold some first
 EDGE_WEIGHT = 0.01                                            # so much of a solid person must lie within that reach
 COLOUR_REACH = 4                                              # frames before and after one that are measured with it when the colours are held
-GRASS_STREAK = 6                                             # how much lighter or darker (of 255) the grass's own streaks stay
+CUT_SHARE = 0.01                                              # of the clip's height: a longer straight edge is seen; the lichen cups of the winter had 1.2 to 4.8 percent
+GRASS_STREAK = 6                                           # how much lighter or darker (of 255) the grass's own streaks stay
 
 
 def _read_frames(clip_path: Path,
@@ -282,6 +283,19 @@ def measure_dancer(mask_list: list[np.ndarray],
             "feet": [round(foot, 3) for foot in find_dance_loops.measure_feet(mask_array=is_dancer_array, fps=fps)]}
 
 
+def describe_cut_sides(mask_list: list[np.ndarray],
+                       fps: float) -> list[str]:
+    """Give me each side of the clip that cuts a cut-out dancer or plant off in a straight line, with the first and the last second in which it does."""
+
+    description_list = []
+    for side, column in (("left", 0), ("right", -1)):
+        cut_list = [number for number, mask in enumerate(mask_list) if (mask[:, column] > 127).mean() > CUT_SHARE]
+        if cut_list:
+            description_list.append(f"the {side} side from {cut_list[0] / fps:.1f} to {cut_list[-1] / fps:.1f} s")
+
+    return description_list
+
+
 def _write_sheets(effect: str,
                   scene: dict,
                   folder: Path) -> dict:
@@ -312,6 +326,8 @@ def _write_sheets(effect: str,
         mask_list = read_masks(mask_folder=folder / f"{scene['id']}-masks", first=first, count=len(frame_list))
         frame_list = [cut_out_person(frame=frame, mask=mask) for frame, mask in zip(frame_list, mask_list)]
         dancer = measure_dancer(mask_list=mask_list, fps=fps, stands_only_at_start="picture_end" in scene)
+        for description in describe_cut_sides(mask_list=mask_list, fps=fps):
+            print(f"WARNING: {scene['id']} is cut off by {description}; play only the seconds without it", flush=True)
     columns, rows = LARGEST_SHEET // width, LARGEST_SHEET // height
     sheets = -(-len(frame_list) // (columns * rows))
     for number in range(sheets):

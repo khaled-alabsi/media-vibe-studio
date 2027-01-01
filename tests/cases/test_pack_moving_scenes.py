@@ -103,6 +103,22 @@ def test_a_dancer_who_steps_to_the_camera_keeps_her_shoes_on_the_floor_defect():
     harness.check("40 rows below her shoes at first, in the hop too, and 20 once she is nearer", feet == [0.1] * 4 + [0.05] * 4, str(feet))
 
 
+def test_a_plant_that_leans_out_of_its_clip_is_named_with_the_second_defect():
+    # Defect: a plant leaned out of its clip at the right side after 1.4 s, and its cups stood in the film cut off in a straight line until somebody saw it.
+    # Fix: packing names the side and the seconds, so that the film plays only the part before; the lower edge, which every near view crosses, is not named.
+    mask_list = []
+    for right in (150, 180, 200, 200, 190):
+        mask = np.zeros((400, 200), dtype=np.uint8)
+        mask[80:, 60:right] = 255
+        mask_list.append(mask)
+    said = pack_moving_scenes.describe_cut_sides(mask_list=mask_list, fps=2)
+    harness.check("the right side, from 1.0 to 1.5 s", said == ["the right side from 1.0 to 1.5 s"], str(said))
+    harness.check("a plant that stays inside is not named", pack_moving_scenes.describe_cut_sides(mask_list=mask_list[:2], fps=2) == [])
+    speck = np.zeros((400, 200), dtype=np.uint8)
+    speck[100:102, 199] = 255
+    harness.check("a hair's width at the edge is not seen", pack_moving_scenes.describe_cut_sides(mask_list=[speck], fps=2) == [])
+
+
 def test_a_kept_part_of_a_clip_takes_the_masks_of_its_own_frames():
     with tempfile.TemporaryDirectory() as folder_name:
         folder = Path(folder_name)
