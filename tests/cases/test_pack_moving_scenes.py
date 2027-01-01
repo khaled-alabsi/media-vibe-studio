@@ -77,6 +77,20 @@ def test_the_record_says_how_tall_the_dancer_stands_and_a_near_view_says_nothing
     harness.check("a clip that ends at the shins has no shoes to measure", pack_moving_scenes.measure_dancer(mask_list=[near] * 4, fps=24) == {})
 
 
+def test_a_dancer_who_ends_with_lifted_arms_keeps_her_own_height_defect():
+    # Defect: a dance that ends with both arms over her head was measured up to the hands, so she stood in the film smaller than in her other dances.
+    # Fix: a dance filmed towards a last picture is measured in its first half second, in which she stands with low arms.
+    standing = np.zeros((400, 200), dtype=np.uint8)
+    standing[120:360, 80:120] = 255
+    lifted = standing.copy()
+    lifted[60:120, 90:110] = 255
+    mask_list = [standing] * 12 + [lifted] * 48
+    measured = pack_moving_scenes.measure_dancer(mask_list=mask_list, fps=24, stands_only_at_start=True)
+    harness.check("240 of 400 rows, from her shoes to her hair", measured["tall"] == 0.6, str(measured))
+    whole = pack_moving_scenes.measure_dancer(mask_list=mask_list, fps=24)
+    harness.check("every other dance is measured over the whole clip as before", whole["tall"] == 0.75, str(whole))
+
+
 def test_a_dancer_who_steps_to_the_camera_keeps_her_shoes_on_the_floor_defect():
     # Defect: at the end of a 15 s dance her boots were sunk in the sand up to the ankles, since one height of the shoes stood for the whole clip.
     # Fix: the height is measured at every half second of the clip, and a hop inside it does not lift the floor.
@@ -87,6 +101,37 @@ def test_a_dancer_who_steps_to_the_camera_keeps_her_shoes_on_the_floor_defect():
         mask_list += [mask] * count
     feet = pack_moving_scenes.measure_dancer(mask_list=mask_list, fps=24)["feet"]
     harness.check("40 rows below her shoes at first, in the hop too, and 20 once she is nearer", feet == [0.1] * 4 + [0.05] * 4, str(feet))
+
+
+def test_a_plant_that_leans_out_of_its_clip_is_named_with_the_second_defect():
+    # Defect: a plant leaned out of its clip at the right side after 1.4 s, and its cups stood in the film cut off in a straight line until somebody saw it.
+    # Fix: packing names the side and the seconds, so that the film plays only the part before; the lower edge, which every near view crosses, is not named.
+    mask_list = []
+    for right in (150, 180, 200, 200, 190):
+        mask = np.zeros((400, 200), dtype=np.uint8)
+        mask[80:, 60:right] = 255
+        mask_list.append(mask)
+    said = pack_moving_scenes.describe_cut_sides(mask_list=mask_list, fps=2)
+    harness.check("the right side, from 1.0 to 1.5 s", said == ["the right side from 1.0 to 1.5 s"], str(said))
+    harness.check("a plant that stays inside is not named", pack_moving_scenes.describe_cut_sides(mask_list=mask_list[:2], fps=2) == [])
+    speck = np.zeros((400, 200), dtype=np.uint8)
+    speck[100:102, 199] = 255
+    harness.check("a hair's width at the edge is not seen", pack_moving_scenes.describe_cut_sides(mask_list=[speck], fps=2) == [])
+
+
+def test_a_thin_cord_at_a_dancers_back_is_left_out_and_her_fingers_stay_defect():
+    # Defect: the long solo of a winter dance had a thin black cord hanging at her back, copied from the filmed dancer, and the cut-out kept it.
+    # Fix: with `no_cord` a long thin thing without colour leaves the mask; fingers and strands of hair are thin too, but coloured.
+    frame = np.full((400, 300, 3), 128, dtype=np.uint8)
+    mask = np.zeros((400, 300), dtype=np.uint8)
+    frame[100:350, 100:200], mask[100:350, 100:200] = (90, 10, 30), 255         # the red dress
+    frame[150:230, 220:222], mask[150:230, 220:222] = (20, 18, 20), 255         # the cord, hanging free
+    frame[150:152, 200:222], mask[150:152, 200:222] = (20, 18, 20), 255         # and where it leaves her back
+    frame[120:124, 60:100], mask[120:124, 60:100] = (220, 160, 140), 255        # a finger
+    cleaned = pack_moving_scenes.drop_cord(frame=frame, mask=mask)
+    harness.check("the cord is gone", cleaned[160:230, 215:230].max() == 0, str(cleaned[160:230, 215:230].max()))
+    harness.check("the finger stays", cleaned[121:123, 65:95].min() == 255)
+    harness.check("the dress stays whole", cleaned[100:350, 100:200].min() == 255)
 
 
 def test_a_kept_part_of_a_clip_takes_the_masks_of_its_own_frames():

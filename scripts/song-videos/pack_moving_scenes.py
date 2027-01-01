@@ -17,7 +17,8 @@ the model left a patch with a hard edge; whoever runs before it keeps their own 
 `cut_out` (true) makes everything but the person see-through, by the masks in the folder `<id>-masks` beside the clip: one picture for each frame of the whole
 clip, 0000.png the first one, white where the person is. A dancer then stands on a stage the visualizer draws, which reads from the clip's record how tall the
 dancer stands in the picture (`tall`) and how much of it lies below the shoes (`foot`, and `feet` at every half second), so that clips of different sizes show
-the same person and the shoes stay on the floor. With --measure only these values are written again, for clips packed before.
+the same person and the shoes stay on the floor. A dance filmed towards a last picture (`picture_end`), which mostly ends with lifted arms, is measured in
+its first half second. `no_cord` (true) beside it leaves out a thin black cord or string that hangs at the dancer's back. With --measure only these values are written again, for clips packed before.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
   kit/<effect>-scenes.js               the number of frames, their speed and size, and how they lie in the sheets
@@ -54,7 +55,12 @@ SOLID_MASK = 242                                              # of 255: from her
 EDGE_REACHES = (2, 6, 18)                                     # pixels from which an edge pixel takes its colour, the nearest that hold some first
 EDGE_WEIGHT = 0.01                                            # so much of a solid person must lie within that reach
 COLOUR_REACH = 4                                              # frames before and after one that are measured with it when the colours are held
-GRASS_STREAK = 6                                             # how much lighter or darker (of 255) the grass's own streaks stay
+CUT_SHARE = 0.01                                              # of the clip's height: a longer straight edge is seen; the lichen cups of the winter had 1.2 to 4.8 percent
+CORD_WIDEST = 5                                               # pixels: the cord at her back in the winter's solo was 1 to 3 wide
+CORD_SHORTEST = 14                                            # pixels: a shorter thin piece is an edge of the cloth
+CORD_FAINTEST = 8                                             # of 255 in the mask: a cord is seen from here on
+CORD_WARMTH = 24                                              # so much more red than blue (of 255) has a thing with a colour: skin, blond hair and a red dress have more
+GRASS_STREAK = 6                                          # how much lighter or darker (of 255) the grass's own streaks stay
 
 
 def _read_frames(clip_path: Path,
@@ -227,6 +233,32 @@ def read_masks(mask_folder: Path,
     return mask_list
 
 
+def drop_cord(frame: np.ndarray,
+              mask: np.ndarray) -> np.ndarray:
+    """Give me the mask without a long thin cord that hangs at the dancer; fingers and strands of hair, which have a colour, stay."""
+
+    # 1. what is thinner than a cord can be: all that a round brush a little wider than a cord does not reach inside the mask
+    brush = cv2.getStructuringElement(shape=cv2.MORPH_ELLIPSE, ksize=(CORD_WIDEST + 2, CORD_WIDEST + 2))
+    seen = (mask > CORD_FAINTEST).astype(np.uint8)
+    body = cv2.dilate(src=cv2.morphologyEx(src=seen, op=cv2.MORPH_OPEN, kernel=brush), kernel=np.ones((3, 3), dtype=np.uint8))
+    thin = seen * (1 - body)
+
+    # 2. of that, each long piece without a colour
+    count, label_array, stats, _ = cv2.connectedComponentsWithStats(thin)
+    warmth = frame[..., 0].astype(np.int16) - frame[..., 2]
+    cord = np.zeros(mask.shape, dtype=np.uint8)
+    for number in range(1, count):
+        x, y, wide, high = stats[number, :4]
+        part = label_array[y:y + high, x:x + wide] == number
+        if max(wide, high) >= CORD_SHORTEST and np.median(warmth[y:y + high, x:x + wide][part]) < CORD_WARMTH:
+            cord[y:y + high, x:x + wide][part] = 1
+
+    # 3. with its faint edge, and nothing of the body
+    cord = cv2.dilate(src=cord, kernel=np.ones((7, 7), dtype=np.uint8)) * (1 - body)
+
+    return np.where(cord > 0, 0, mask).astype(np.uint8)
+
+
 def cut_out_person(frame: np.ndarray,
                    mask: np.ndarray) -> np.ndarray:
     """Give me the frame with everything but the person see-through, and none of the old ground's colour left at the person's edge."""
@@ -265,17 +297,33 @@ def hold_colours(frame_list: list[np.ndarray]) -> list[np.ndarray]:
 
 
 def measure_dancer(mask_list: list[np.ndarray],
-                   fps: float) -> dict:
-    """Give me how tall the dancer stands in the picture and how much of it lies below the shoes, or nothing for a near view that ends above the shoes."""
+                   fps: float,
+                   stands_only_at_start: bool = False) -> dict:
+    """Give me how tall the dancer stands in the picture and how much of it lies below the shoes, or nothing for a near view that ends above the shoes.
+    `stands_only_at_start`: the arms are low only in the first half second, so the height is measured there and not up to lifted hands."""
 
     is_dancer_array = np.stack(mask_list) > 127
     bottom_rows = max(1, is_dancer_array.shape[1] // 200)
     if is_dancer_array[:, -bottom_rows:].any(axis=(1, 2)).mean() > 0.5:
         return {}
+    is_standing_array = is_dancer_array[:max(1, round(fps / 2))] if stands_only_at_start else is_dancer_array
 
-    return {"tall": round(find_dance_loops.measure_height(mask_array=is_dancer_array), 3),
+    return {"tall": round(find_dance_loops.measure_height(mask_array=is_standing_array), 3),
             "foot": round(find_dance_loops.measure_foot(mask_array=is_dancer_array), 3),
             "feet": [round(foot, 3) for foot in find_dance_loops.measure_feet(mask_array=is_dancer_array, fps=fps)]}
+
+
+def describe_cut_sides(mask_list: list[np.ndarray],
+                       fps: float) -> list[str]:
+    """Give me each side of the clip that cuts a cut-out dancer or plant off in a straight line, with the first and the last second in which it does."""
+
+    description_list = []
+    for side, column in (("left", 0), ("right", -1)):
+        cut_list = [number for number, mask in enumerate(mask_list) if (mask[:, column] > 127).mean() > CUT_SHARE]
+        if cut_list:
+            description_list.append(f"the {side} side from {cut_list[0] / fps:.1f} to {cut_list[-1] / fps:.1f} s")
+
+    return description_list
 
 
 def _write_sheets(effect: str,
@@ -306,8 +354,12 @@ def _write_sheets(effect: str,
     if scene.get("cut_out"):
         first =round(scene["keep"][0] * fps) if scene.get("keep") else 0
         mask_list = read_masks(mask_folder=folder / f"{scene['id']}-masks", first=first, count=len(frame_list))
+        if scene.get("no_cord"):
+            mask_list = [drop_cord(frame=frame, mask=mask) for frame, mask in zip(frame_list, mask_list)]
         frame_list = [cut_out_person(frame=frame, mask=mask) for frame, mask in zip(frame_list, mask_list)]
-        dancer = measure_dancer(mask_list=mask_list, fps=fps)
+        dancer = measure_dancer(mask_list=mask_list, fps=fps, stands_only_at_start="picture_end" in scene)
+        for description in describe_cut_sides(mask_list=mask_list, fps=fps):
+            print(f"WARNING: {scene['id']} is cut off by {description}; play only the seconds without it", flush=True)
     columns, rows = LARGEST_SHEET // width, LARGEST_SHEET // height
     sheets = -(-len(frame_list) // (columns * rows))
     for number in range(sheets):
@@ -342,7 +394,7 @@ def main() -> None:
                 packed = scene_dict[scene["id"]]
                 first = round(scene["keep"][0] * packed["fps"]) if scene.get("keep") else 0
                 mask_list = read_masks(mask_folder=folder / f"{scene['id']}-masks", first=first, count=packed["frames"])
-                packed.update(measure_dancer(mask_list=mask_list, fps=packed["fps"]))
+                packed.update(measure_dancer(mask_list=mask_list, fps=packed["fps"], stands_only_at_start="picture_end" in scene))
                 print(f"measured {scene['id']}", flush=True)
         elif is_asked and (folder / f"{scene['id']}.mp4").exists():
             scene_dict[scene["id"]] = _write_sheets(effect=effect, scene=scene, folder=folder)

@@ -68,6 +68,7 @@ MOVE_FRAMES = 15                                                  # so many of t
 FEWEST_POINTS = 12                                                # that must be followed from one frame to the other
 AGREED_SHARE_TO_FILL = 0.3                                        # of these points that must move alike; things may move beside the camera
 AGREED_SHARE_FOR_NO_CUT = 0.5                                     # of these points, to say that two frames show one scene
+LARGEST_MOVE_AT_ONE_PLACE = 1.0                                   # pixels; a camera that went further shows the picture at another place
 SHARE_THAT_SAYS_THE_CAMERA_MOVES = 0.1                            # of the covered pixels, when so many are at no place of another frame
 OUTLINE_ROOM = 10                                                 # pixels around a letter in which its outline and shadow lie
 FEWEST_PIXELS_WORTH_A_MOVE = 30
@@ -455,6 +456,62 @@ class ShotCounter:
         return self.shot_number
 
 
+class PlaceCounter:
+    """The number of the place the camera stands at in each frame: two frames with one number show the picture around the words at the same place."""
+
+    def __init__(self) -> None:
+        self.place_number = 0
+        self.shot_number = 0
+        self.word_area = None                    # where the last words stood
+        self.first_picture = None                # of this place, with the pixels no word touched
+        self.is_first_untouched = None
+
+    def has_camera_moved(self, picture: np.ndarray, is_untouched: np.ndarray) -> bool:
+        """Tell me whether the picture around the words stands further than a pixel from where this place's first frame showed it."""
+
+        for box in split_into_lines(self.word_area):
+            part = picture[box]
+            grey = cv2.cvtColor(part, cv2.COLOR_BGR2GRAY)
+            may_look = cv2.erode(is_untouched[box].astype(np.uint8), np.ones((9, 9), np.uint8))
+            point_array = cv2.goodFeaturesToTrack(grey, maxCorners=200, qualityLevel=0.01, minDistance=7, mask=may_look)
+            if point_array is None or len(point_array) < FEWEST_POINTS:
+                continue
+            move = find_camera_move(grey=grey,
+                                    point_array=point_array,
+                                    other_picture=self.first_picture[box],
+                                    is_other_hidden=~self.is_first_untouched[box],
+                                    guessed_move=np.eye(3),
+                                    smallest_agreed_share=AGREED_SHARE_TO_FILL)
+            if move is None:
+                continue
+            distance_array = np.linalg.norm(cv2.perspectiveTransform(point_array, move) - point_array, axis=2)
+            if np.median(distance_array) > LARGEST_MOVE_AT_ONE_PLACE:
+                return True
+
+        return False
+
+    def count_frame(self,
+                    picture: np.ndarray,
+                    cover: np.ndarray,
+                    shot_number: int) -> int:
+        """Give me the number of the place this frame is seen from. A new shot is a new place."""
+
+        is_untouched = cover < COVER_THAT_LEAVES_A_TRACE
+        if not is_untouched.all():
+            self.word_area = ~is_untouched
+        is_new_shot = shot_number != self.shot_number
+        has_moved = not is_new_shot and self.word_area is not None and self.first_picture is not None
+        has_moved = has_moved and self.has_camera_moved(picture=picture, is_untouched=is_untouched)
+        if is_new_shot or has_moved:
+            self.place_number += 1
+            self.shot_number = shot_number
+        if is_new_shot or has_moved or self.word_area is None or self.first_picture is None:
+            self.first_picture = picture
+            self.is_first_untouched = is_untouched
+
+        return self.place_number
+
+
 class KnownPicture:
     """The newest colour of each pixel that no word touched, and beside it the least covered one since then, calculated back.
 
@@ -471,6 +528,7 @@ class KnownPicture:
         self.guess_cover = np.full((height, width), FULL_COVER, np.uint8)
         self.frames_since_covered = np.full((height, width), LONGEST_FADE, np.uint8)
         self.shot_number = 0
+        self.place_number = 0
         self.earlier_frames: collections.deque = collections.deque(maxlen=MOVE_FRAMES)   # every third one, with the pixels no word touched
         self.frame_count = 0
 
@@ -484,6 +542,14 @@ class KnownPicture:
             self.last_picture = None
             self.earlier_frames.clear()
             self.shot_number = shot_number
+
+    def start_place(self, place_number: int) -> None:
+        """Forget every colour that was seen before the camera moved on."""
+
+        if place_number != self.place_number:
+            self.is_known[:] = False
+            self.guess_cover[:] = FULL_COVER
+            self.place_number = place_number
 
     def follow_light(self, picture: np.ndarray, is_untouched: np.ndarray) -> None:
         """Move every colour that lies under a word now by the mean change around it since the last frame, as the wall's light changes."""
@@ -533,7 +599,7 @@ class KnownPicture:
 def find_fading_pixels(frame_queue: collections.deque, frames_since_covered: np.ndarray) -> np.ndarray:
     """Give me the pixels of the queue's first frame that lie under a word on its way in or out."""
 
-    _, is_covered, cover, shot_number = frame_queue[0]
+    _, is_covered, cover, shot_number, _ = frame_queue[0]
     is_half_covered = (cover > COVER_THAT_LEAVES_A_TRACE) & ~is_covered
     if not is_half_covered.any():
         return is_half_covered
@@ -562,7 +628,7 @@ def clean_frame(frame_queue: collections.deque,
                 filler: PictureFiller | None = None) -> np.ndarray:
     """Give me the queue's first frame with nothing of the words left on it. A filler paints what no frame shows."""
 
-    picture, is_covered, _, shot_number = frame_queue[0]
+    picture, is_covered, _, shot_number, place_number = frame_queue[0]
     is_fading = find_fading_pixels(frame_queue=frame_queue, frames_since_covered=known.frames_since_covered)
     is_unsure = is_covered | is_fading
     if not is_unsure.any():
@@ -574,7 +640,7 @@ def clean_frame(frame_queue: collections.deque,
     is_part_covered = is_unsure[box]
     is_missing = is_part_covered.copy()
 
-    # 2. Take the covered pixels from the last frame that showed them, then from the next ones of the same shot.
+    # 2. Take the covered pixels from the last frame that showed them, then from the next ones, as long as the camera stands at the same place.
     fill_from_other_frame(picture=part,
                           is_missing=is_missing,
                           is_covered=is_part_covered,
@@ -582,8 +648,8 @@ def clean_frame(frame_queue: collections.deque,
                           is_other_known=known.is_known[box],
                           must_stand_still=filler is not None)
     for step in range(4, len(frame_queue), 4):
-        later_picture, _, later_cover, later_shot_number = frame_queue[step]
-        if not is_missing.any() or later_shot_number != shot_number:
+        later_picture, _, later_cover, _, later_place_number = frame_queue[step]
+        if not is_missing.any() or later_place_number != place_number:
             break
         fill_from_other_frame(picture=part,
                               is_missing=is_missing,
@@ -616,7 +682,7 @@ def clean_frame(frame_queue: collections.deque,
         is_whole_missing[box] = is_missing
         later_list = []
         for step in range(MOVE_STEP, min(MOVE_STEP * MOVE_FRAMES + 1, len(frame_queue)), MOVE_STEP):
-            later_picture, _, later_cover, later_shot_number = frame_queue[step]
+            later_picture, _, later_cover, later_shot_number, _ = frame_queue[step]
             if later_shot_number != shot_number:
                 break
             later_list.append((1, later_picture, later_cover < COVER_THAT_LEAVES_A_TRACE))
@@ -702,6 +768,7 @@ def clean_all_frames(video: Path,
     frame_queue: collections.deque = collections.deque()
     known = KnownPicture(width=width, height=height)
     shot_counter = ShotCounter()
+    place_counter = PlaceCounter()
     uncovered_frames = uncover_all_frames(frame_list_stream=read_frame_lists(stream_list=stream_list, width=width, height=height),
                                           cover_room=read_cover_room(drawn_text))
     has_more = True
@@ -714,16 +781,18 @@ def clean_all_frames(video: Path,
             else:
                 picture, is_covered, cover = uncovered
                 shot_number = shot_counter.count_frame(picture=picture, is_covered=is_covered)
-                frame_queue.append((picture, is_covered, cover, shot_number))
+                place_number = place_counter.count_frame(picture=picture, cover=cover, shot_number=shot_number)
+                frame_queue.append((picture, is_covered, cover, shot_number, place_number))
         if not frame_queue:
             break
 
         # 2. Clean the first frame and give it.
         known.start_shot(shot_number=frame_queue[0][3])
+        known.start_place(place_number=frame_queue[0][4])
         yield clean_frame(frame_queue=frame_queue, known=known, filler=filler)
 
         # 3. Remember what this frame shows by itself.
-        picture, is_covered, cover, _ = frame_queue.popleft()
+        picture, is_covered, cover, _, _ = frame_queue.popleft()
         known.remember_frame(picture=picture, is_covered=is_covered, cover=cover)
 
     for stream in stream_list:

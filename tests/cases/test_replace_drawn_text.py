@@ -47,6 +47,7 @@ def _clean_frames(script, picture_list: list, has_word_list: list, filler: _Flat
     word_on_white[WORD] = 240
 
     shot_counter = script.ShotCounter()
+    place_counter = script.PlaceCounter()
     frame_queue = collections.deque()
     for picture, has_word in zip(picture_list, has_word_list):
         frame = picture.copy()
@@ -56,14 +57,16 @@ def _clean_frames(script, picture_list: list, has_word_list: list, filler: _Flat
                                                             words_on_black=word_on_black if has_word else words_on_black,
                                                             words_on_white=word_on_white if has_word else words_on_white)
         shot_number = shot_counter.count_frame(picture=uncovered, is_covered=is_covered)
-        frame_queue.append((uncovered, is_covered, cover, shot_number))
+        place_number = place_counter.count_frame(picture=uncovered, cover=cover, shot_number=shot_number)
+        frame_queue.append((uncovered, is_covered, cover, shot_number, place_number))
 
     known = script.KnownPicture(width=WIDTH, height=HEIGHT)
     cleaned_list = []
     while frame_queue:
         known.start_shot(shot_number=frame_queue[0][3])
+        known.start_place(place_number=frame_queue[0][4])
         cleaned_list.append(script.clean_frame(frame_queue=frame_queue, known=known, filler=filler))
-        picture, is_covered, cover, _ = frame_queue.popleft()
+        picture, is_covered, cover, _, _ = frame_queue.popleft()
         known.remember_frame(picture=picture, is_covered=is_covered, cover=cover)
 
     return cleaned_list
@@ -182,6 +185,25 @@ def test_torn_strips_of_another_moment_stood_in_a_dark_scene_with_a_moving_camer
     harness.check("each frame with a word is painted", len(moving_painter.pixel_count_list) == 6, str(moving_painter.pixel_count_list))
     harness.check("the whole word is painted", fewest >= word_size, f"{fewest} of {word_size} pixels")
     harness.check("a still dark picture with film grain is not painted", still_painter.pixel_count_list == [], str(still_painter.pixel_count_list))
+
+
+def test_patches_of_an_earlier_moment_stood_behind_a_title_while_the_camera_crept_defect():
+    # Defect: the camera crept by about a pixel a second, too little for the colours around a letter to differ much, so pixels from seconds before
+    # passed as the same picture: pieces of a wall's dark joint stood beside the joint, in the shape of the old letters.
+    # Fix: the camera's move since the pixels were seen is measured, and after one pixel of it nothing is taken from that moment any more.
+    script = _load_script()
+    noise = np.random.default_rng(seed=5).integers(low=0, high=256, size=(HEIGHT, WIDTH + 60, 3), dtype=np.uint8)
+    scene = cv2.normalize(cv2.GaussianBlur(noise, (0, 0), 5), None, 60, 200, cv2.NORM_MINMAX)
+    creeping_list = [scene[:, step:step + WIDTH].copy() for step in range(14)]
+    has_word_list = [False] * 3 + [True] * 11
+    word_size = scene[WORD][..., 0].size
+
+    painter = _FlatPainter()
+    cleaned_list = _clean_frames(script=script, picture_list=creeping_list, has_word_list=has_word_list, filler=painter)
+
+    for number in range(5, 14):
+        painted_count = int((cleaned_list[number][WORD].max(axis=2) == 0).sum())
+        harness.check(f"frame {number} takes nothing from another place", painted_count == word_size, f"{painted_count} of {word_size} pixels painted")
 
 
 def test_thin_lines_of_the_old_letters_stayed_around_the_painted_place_defect():
