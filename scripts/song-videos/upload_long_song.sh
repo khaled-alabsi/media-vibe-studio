@@ -11,7 +11,7 @@
 # A video whose picture shows PJ ABSI goes up as it is, with no watermark (song_watermark.py says which). Only for a video that shows the name nowhere, a
 # copy with the text MVS is made on the PC right before the upload and deleted there once the video is up (8K: about 3 GB, 5 to 10 minutes).
 #   `mark` in place of `upload` only makes that copy, so that the next video of a row is ready when its turn comes; it ends with MARKED.
-# A sleep video of hours has the effect `sleeploop`: it lies on the PC as D:\sleep-videos\<song>.mp4, holds the letters MVS already, and needs the line
+# A sleep video of hours has the effect `sleeploop`: it lies on the PC where find_sleep_video looks (use_pc_videos.sh), holds the letters MVS already, and needs the line
 # "<song> sleeploop" in accepted-sleep-videos.txt, the list of those that may go up. Only its raw copy goes to the video drive, since both files are the same.
 # It takes the next day with no sleep video, whatever else goes public that day. CHANNEL=pj-absi uploads it to the music channel PJ ABSI in place of Media Vibe
 # Studios: sleep videos alone go there by this script, fill_music_channel.py uploads the songs. That channel gets its own version, a little slower and in
@@ -64,10 +64,15 @@ echo "WATERMARK: $watermark"
 prepare_pc_reader || stop "the PC does not answer"
 
 # The best finished file of the video, its path without .mp4. ASKED says that the PC answered: a login that broke off must never read as "no 8K file".
-found="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "(for %f in (E:\\media-vibe-studio\\waiting-for-upload\\song-videos-8k\\$name-8k D:\\song-videos-8k\\$name-8k D:\\song-visualizer-out\\$name D:\\song-visualizer-films\\$name$([ "$3" = sleeploop ] && printf ' %s' "D:\\sleep-videos\\$song")) do @if exist %f.mp4 echo FOUND %f) & echo ASKED" 2>/dev/null | tr -d '\r')"
-printf '%s\n' "$found" | grep -q "^ASKED" || stop "the PC broke off while it looked for $name"
-video="$(printf '%s\n' "$found" | grep '^FOUND ' | head -1 | sed 's/^FOUND //; s/ *$//')"
-[ -n "$video" ] || stop "$name.mp4 is not on the PC"
+if [ "$3" = sleeploop ]; then
+  video="$(find_sleep_video "$song")" || stop "$song.mp4 is not on the PC, or the PC broke off while it looked for it"
+  video="${video%.mp4}"
+else
+  found="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "(for %f in (E:\\media-vibe-studio\\waiting-for-upload\\song-videos-8k\\$name-8k D:\\song-videos-8k\\$name-8k D:\\song-visualizer-out\\$name D:\\song-visualizer-films\\$name) do @if exist %f.mp4 echo FOUND %f) & echo ASKED" 2>/dev/null | tr -d '\r')"
+  printf '%s\n' "$found" | grep -q "^ASKED" || stop "the PC broke off while it looked for $name"
+  video="$(printf '%s\n' "$found" | grep '^FOUND ' | head -1 | sed 's/^FOUND //; s/ *$//')"
+  [ -n "$video" ] || stop "$name.mp4 is not on the PC"
+fi
 raw_video="${video//\\//}.mp4"
 marked_video="${video//\\//}-mvs.mp4"
 case "$video" in

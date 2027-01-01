@@ -92,6 +92,8 @@ One copy stands far behind the crowd, more than three times as tall as the other
 - **The last move of the guide is missing:** the dancer runs about 0.75 seconds behind her guide. End the guide later.
 - **A pale line of one width runs round her in a large picture:** give her `isRimMild`. The light on her edges then falls off step by step towards
   her middle and takes the colour of her clothes. In a hall of laser light the hard line may stay.
+- **Light hair burns to plain white:** a strong light from the side adds up on it. With `isRimMild` the shader presses that light together and the
+  strands stay. Look at her hair at full size in the brightest shot, since a small sheet hides it.
 - **A thin black cord hangs at her back:** the dancer of the guide wore one, and the model copied it. Lay her cut out on
   plain green once, look at her back and her waist, and give the scene `"no_cord": true` before you pack it.
 - **Stripes show in the light on her clothes:** read the outline from its small, soft copy, as `softCover` does.

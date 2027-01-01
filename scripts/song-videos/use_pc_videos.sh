@@ -14,3 +14,16 @@ is_on_pc() {
   size="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "$MVS_REMOTE_PYTHON" "$MVS_REMOTE_READER" "$1" size 2>/dev/null | tr -d '\r')"
   [ "${size:-0}" -gt 0 ] 2>/dev/null
 }
+
+# A finished sleep video waits on the large video drive for its upload (make_hours_on_pc.sh moves it there), or lies where it was made
+SLEEP_VIDEO_WAITING_FOLDER="E:/media-vibe-studio/waiting-for-upload/sleep-videos"
+SLEEP_VIDEO_MADE_FOLDER="D:/sleep-videos"
+
+# find_sleep_video <name>: prints the path of the finished video on the PC; it prints nothing and fails when no drive holds it
+find_sleep_video() {
+  local place
+  for place in "$SLEEP_VIDEO_WAITING_FOLDER" "$SLEEP_VIDEO_MADE_FOLDER"; do
+    is_on_pc "$place/$1.mp4" && { printf '%s\n' "$place/$1.mp4"; return 0; }
+  done
+  return 1
+}
