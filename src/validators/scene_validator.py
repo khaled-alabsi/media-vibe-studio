@@ -46,7 +46,8 @@ SAY_MOVER_PREFIX = "say:"                                     # a crossing whose
 THINK_MOVER_PREFIX = "think:"                                 # ... or a thought cloud
 PICTURE_HELD_FIX = ("give each sentence of that stretch a change a viewer sees: another photo, or a camera move to a part "
                     "of the picture that the words name and that looks plainly different (a box that shows mostly the same view is no change)")
-READING_CHARACTERS_PER_SECOND = 15.0                          # a viewer reads this many characters a second (English, German, Turkish)
+BOARD_TEMPLATES = ("chalk_drawing", "chalkboard")             # draw thin lines on one board: each new drawing is a change
+READING_CHARACTERS_PER_SECOND = 15.0                         # a viewer reads this many characters a second (English, German, Turkish)
 READING_FIND_S = 1.5                                          # and needs this long first to find the words on the screen
 FLASHED_TEXT_TEMPLATES = ("kinetic_text",)                    # flashes the spoken phrases on the beat: heard, not read
 READING_TEXT_FIX = ("keep the words on the screen longer (show them earlier in the animation, or leave them there until it "
@@ -641,8 +642,10 @@ def validate_scene(paths,
     if clip.is_file():
         own_voice_span_list = _find_own_voice_spans(timing_path=Path(paths.output_root) / output_contract.TIMING_FILE,
                                                     slug=slug)
+        is_drawn_on_board = _read_timeline(scene_dir).get("template") in BOARD_TEMPLATES
         held_from, held_s = picture_hold_service.find_longest_held_stretch(video=clip,
-                                                                           own_voice_span_list=own_voice_span_list)
+                                                                           own_voice_span_list=own_voice_span_list,
+                                                                           is_drawn_on_board=is_drawn_on_board)
         if held_s > picture_hold_service.HELD_LIMIT_S:
             report.add("PICTURE_HELD", f"from {held_from:.0f} s the picture hardly changes for {held_s:.0f} s, more than "
                                        f"{picture_hold_service.HELD_LIMIT_S:.0f} s (constitution rule 18)",

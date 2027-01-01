@@ -418,6 +418,25 @@ def test_a_scene_that_holds_one_picture_unchanged_past_ten_seconds_is_refused_de
                       (held_s > picture_hold_service.HELD_LIMIT_S) is is_refused, str(held_s))
 
 
+def test_thin_chalk_lines_drawn_on_a_board_are_a_change_defect():
+    # Defect: two chalkboard scenes drew something new at every sentence and were refused as one picture held for 18 and
+    # 26 s, since thin lines hardly move the mean grey of the whole frame. Fix: on a board the check counts the points that
+    # changed strongly. A photo keeps the old measure, where a caption is no change, and an empty board is still refused.
+    import subprocess
+    line_filter = ",".join(f"drawbox=x=35:y={100 + 60 * k}:w=200:h=4:color=white:t=fill:enable='gte(t,{4 * k + 3})'" for k in range(3))
+    for name, template, picture_filter, is_refused in (("lines on a board", "chalk_drawing", line_filter, False),
+                                                       ("lines on a photo", "spotlight_photo", line_filter, True),
+                                                       ("a board with nothing new", "chalk_drawing", "null", True)):
+        paths = _build_scene_folder(frames=420)
+        scene_dir = Path(paths.output_root) / output_contract.SCENES_DIR_NAME / SLUG
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x405040:s=270x480:r=30:d=14", "-vf", picture_filter,
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", str(scene_dir / "video.mp4")], check=True)
+        _write(scene_dir / "timeline.json", {"scene": SLUG, "template": template})
+        report = scene_validator.validate_scene(paths, SceneCheckRequest(slug=SLUG, scene_duration=14.0, fps=30, min_text_px=24))
+        harness.check(f"{name}: refused as held only when nothing new is seen",
+                      ("PICTURE_HELD" in harness.codes(report)) is is_refused, str(report.as_dict()))
+
+
 def test_a_persons_own_recording_playing_is_not_a_held_picture_defect():
     # Defect: an actor Short's scene held his clip's first picture under the narrator's lead-in, as rule 33 asks, then
     # played his own 8-second greeting from one still camera; the check read both as one picture held 17 s and refused
