@@ -1,0 +1,1302 @@
+{
+ "name": "Interesting discovery: template",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-interesting",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "",
+ "thread": "One sentence: the strange fact, what stood in the way, and what nobody can explain yet.",
+ "pictures": [
+  {
+   "file": "template-s01-the-strange-fact-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s01-the-strange-fact-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s02-where-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s02-where-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s04-who-took-it-up-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-work-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-work-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-work-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-work-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s09-what-settles-it-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s09-what-settles-it-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s10-the-question-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-strange-fact",
+   "title": "The strange fact",
+   "titleIsDefault": true,
+   "context": "The video opens on a real photo of the thing: the finding in one sentence, then what the thing is.",
+   "turn": "from nothing known, to the strange fact",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:template-s01-the-strange-fact-1.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:template-s01-the-strange-fact-2.jpg",
+      "from_animation": 2
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.09,
+      "y": 0.37,
+      "w": 0.61,
+      "h": 0.48,
+      "person": true,
+      "note": "What it is"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The strange fact, whole, in under fifteen words.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      }
+     ]
+    },
+    {
+     "words": "What the thing is, in words everybody knows.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "face"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it was",
+   "titleIsDefault": true,
+   "context": "The viewer knows the finding; now the place and the time it comes from.",
+   "turn": "from the thing, to the place it comes from",
+   "template": "place_dive",
+   "data": {
+    "name": "The place",
+    "country": "The country",
+    "lat": -26.02,
+    "lon": 27.7145,
+    "pictures": [
+     {
+      "id": "land",
+      "src": "resource:template-s02-where-1.jpg",
+      "width_km": 400
+     },
+     {
+      "id": "hills",
+      "src": "resource:template-s02-where-2.jpg",
+      "width_km": 170
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Where it was, and how long ago.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "land"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.7
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.8
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-how-it-was-found",
+   "title": "How it was found",
+   "titleIsDefault": true,
+   "context": "The viewer saw the place; now how somebody came upon the thing. The chalkboard shows what no photo holds.",
+   "turn": "from a chance, to the find",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "passage",
+      "strokes": [
+       "M 9 24 C 18 22, 30 25, 41 23",
+       "M 59 23 C 70 25, 82 22, 91 24",
+       "M 9 3 C 24 7, 36 1, 50 5 C 64 8, 78 2, 91 6"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 122
+     },
+     {
+      "id": "crack",
+      "strokes": [
+       "M 41 23 C 44 32, 39 38, 42 46 C 44 54, 40 60, 42 68 C 42 75, 32 76, 17 80",
+       "M 59 23 C 56 33, 61 40, 58 48 C 56 56, 60 61, 58 68 C 58 75, 68 76, 83 80"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 122
+     },
+     {
+      "id": "floor",
+      "strokes": [
+       "M 17 80 C 9 86, 11 99, 22 100 C 42 102, 60 99, 76 101 C 91 100, 90 86, 83 80"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 122
+     },
+     {
+      "id": "arrows",
+      "strokes": [
+       "M 4 50 L 27 50",
+       "M 18 39 L 29 50 L 18 61",
+       "M 96 50 L 73 50",
+       "M 82 39 L 71 50 L 82 61"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 46,
+      "colour": "yellow"
+     },
+     {
+      "id": "boots",
+      "strokes": [
+       "M 20 6 L 22 54 C 22 66, 15 76, 15 87 L 90 87 C 92 72, 82 66, 68 62 C 58 58, 55 50, 56 6 Z",
+       "M 13 88 L 92 88 L 92 98 L 48 98 L 46 94 L 38 94 L 36 98 L 13 98 Z",
+       "M 40 24 L 57 20 M 40 36 L 57 32 M 41 48 L 58 44 M 48 60 L 62 52"
+      ],
+      "x": 36,
+      "y": 16.5,
+      "size": 17,
+      "colour": "blue"
+     },
+     {
+      "id": "other-boots",
+      "strokes": [
+       "M 20 6 L 22 54 C 22 66, 15 76, 15 87 L 90 87 C 92 72, 82 66, 68 62 C 58 58, 55 50, 56 6 Z",
+       "M 13 88 L 92 88 L 92 98 L 48 98 L 46 94 L 38 94 L 36 98 L 13 98 Z",
+       "M 40 24 L 57 20 M 40 36 L 57 32 M 41 48 L 58 44 M 48 60 L 62 52"
+      ],
+      "x": 17,
+      "y": 16.5,
+      "size": 17,
+      "colour": "pink"
+     },
+     {
+      "id": "skull",
+      "strokes": [
+       "M 7 96 C 0 62, 12 28, 50 28 C 88 28, 100 62, 93 96",
+       "M 18 96 C 14 70, 44 68, 43 96",
+       "M 82 96 C 86 70, 56 68, 57 96"
+      ],
+      "x": 72,
+      "y": 79,
+      "size": 24,
+      "colour": "yellow"
+     }
+    ],
+    "words": [
+     {
+      "id": "width",
+      "text": "18 cm",
+      "x": 80,
+      "y": 37,
+      "size": 12,
+      "colour": "yellow"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Who came upon it, and by what chance.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "passage"
+       ],
+       "at": 0.0,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "boots"
+       ],
+       "at": 0.32,
+       "seconds": 0.9
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "other-boots"
+       ],
+       "at": 0.55,
+       "seconds": 0.8
+      },
+      {
+       "action": "move",
+       "targets": [
+        "boots"
+       ],
+       "x": 50,
+       "y": 16.5,
+       "at": 0.68,
+       "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "crack",
+        "floor"
+       ],
+       "at": 0.78,
+       "seconds": 2.0
+      }
+     ]
+    },
+    {
+     "words": "The one detail that made it hard.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "arrows",
+        "width"
+       ],
+       "at": 0.3,
+       "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "What they did about it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "arrows",
+        "width"
+       ],
+       "at": 0.0,
+       "seconds": 0.5
+      },
+      {
+       "action": "move",
+       "targets": [
+        "boots"
+       ],
+       "x": 50,
+       "y": 62,
+       "at": 0.25,
+       "seconds": 2.6
+      }
+     ]
+    },
+    {
+     "words": "What they saw there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "move",
+       "targets": [
+        "boots"
+       ],
+       "x": 42,
+       "y": 79.5,
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "skull"
+       ],
+       "at": 0.3,
+       "seconds": 1.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-who-took-it-up",
+   "title": "Who took it up",
+   "titleIsDefault": true,
+   "context": "The find is made; now the person who wanted to study it, and what stood in the way.",
+   "turn": "from the find, to somebody who has to solve a problem",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:template-s04-who-took-it-up-1.jpg",
+    "spots": [
+     {
+      "id": "berger",
+      "x": 0.25,
+      "y": 0.28,
+      "w": 0.45,
+      "h": 0.33,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Who saw it and wanted to study it. What stopped them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "berger"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "So what they did, with their own few words in quotation marks.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "quote",
+       "targets": [],
+       "text": "a few of their own words",
+       "at": 0.45
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-work",
+   "title": "The work",
+   "titleIsDefault": true,
+   "context": "The plan is made; now the people who did the work, its hardest moment and what they brought back.",
+   "turn": "from a plan, to the thing in their hands",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "two-women",
+      "kind": "photo",
+      "src": "resource:template-s05-the-work-1.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "inside",
+      "kind": "photo",
+      "src": "resource:template-s05-the-work-2.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "cave",
+      "kind": "photo",
+      "src": "resource:template-s05-the-work-3.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "ridge",
+        "x": 0.38,
+        "y": 0.27,
+        "w": 0.54,
+        "h": 0.27,
+        "named_by": "The hardest moment"
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "kind": "photo",
+      "src": "resource:template-s05-the-work-4.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "two",
+      "text": "Who they are",
+      "place": "top_left"
+     },
+     {
+      "id": "ridge-name",
+      "text": "The hard part's name",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Who did the work, and what is special about them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "two-women"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "two"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "The hardest moment, in the place itself.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "inside"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cave"
+       ],
+       "at": 0.28,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "ridge-name"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "ridge"
+       ],
+       "at": 0.45,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "What they brought back.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hand"
+       ],
+       "at": 0.42,
+       "how": "fade"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-what-was-tested",
+   "title": "What was tested",
+   "titleIsDefault": true,
+   "context": "The thing is there; now the one test, told with the real thing as a 3D scan.",
+   "turn": "from the thing, to the surprise",
+   "template": "stage_3d",
+   "data": {
+    "objects": [
+     {
+      "id": "jaw",
+      "size": 100,
+      "shape": "rock"
+     }
+    ],
+    "parts": [
+     {
+      "id": "molar",
+      "of": "jaw",
+      "text": "The part",
+      "at": [
+       0.6,
+       0.5,
+       0.2
+      ]
+     }
+    ],
+    "backdrop": "dark"
+   },
+   "animations": [
+    {
+     "words": "Who tested what, years later.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "jaw"
+       ],
+       "degrees": 90,
+       "at": 0.0,
+       "seconds": 5
+      }
+     ]
+    },
+    {
+     "words": "Why that part can tell it, in one plain sentence.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "molar"
+       ],
+       "near": 3,
+       "at": 0.0
+      },
+      {
+       "action": "name",
+       "targets": [
+        "molar"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "What the test showed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "jaw"
+       ],
+       "near": 1,
+       "up": 35,
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "jaw"
+       ],
+       "degrees": 120,
+       "at": 0.45,
+       "seconds": 3.5
+      }
+     ]
+    },
+    {
+     "words": "How the people who made it took it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "jaw"
+       ],
+       "degrees": 150,
+       "at": 0.0,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-can-it-be-chance",
+   "title": "Can it be chance?",
+   "titleIsDefault": true,
+   "context": "The result is strange; now how likely chance is, as something everybody has held.",
+   "turn": "from maybe chance, to hardly chance",
+   "template": "unit_chart",
+   "data": {
+    "total": 20,
+    "icon": "coin",
+    "columns": 4,
+    "caption": "**1 in a million**",
+    "groups": [
+     {
+      "id": "heads",
+      "count": 20
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Whether it can be chance, as a game everybody knows.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "fill",
+       "targets": [
+        "heads"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "The chance, as one number.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [],
+       "at": 0.7
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-the-explanations",
+   "title": "The explanations",
+   "titleIsDefault": true,
+   "context": "Chance is hardly an answer; now each explanation, with what speaks for it and what does not fit. The main scene.",
+   "turn": "from one riddle, to two answers",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "teeth",
+      "strokes": [
+       "M 18 30 C 12 10, 34 5, 50 13 C 66 5, 88 10, 82 30 C 84 46, 78 56, 76 66 C 73 82, 70 96, 63 96 C 55 96, 58 68, 50 68 C 42 68, 45 96, 37 96 C 30 96, 27 82, 24 66 C 22 56, 16 46, 18 30 Z"
+      ],
+      "x": 50,
+      "y": 27,
+      "size": 18.5,
+      "copies": {
+       "count": 20,
+       "columns": 5,
+       "gap": 1.08
+      }
+     },
+     {
+      "id": "female",
+      "strokes": [
+       "M 50 6 C 68 6, 78 18, 78 33 C 78 49, 66 60, 50 60 C 34 60, 22 49, 22 33 C 22 18, 32 6, 50 6 Z",
+       "M 50 60 L 50 96",
+       "M 32 79 L 68 79"
+      ],
+      "x": 50,
+      "y": 25.6,
+      "size": 8.5,
+      "colour": "pink",
+      "copies": {
+       "count": 20,
+       "columns": 5,
+       "gap": 2.351
+      }
+     },
+     {
+      "id": "male",
+      "strokes": [
+       "M 40 38 C 56 38, 66 50, 66 65 C 66 81, 54 92, 40 92 C 24 92, 12 81, 12 65 C 12 50, 24 38, 40 38 Z",
+       "M 59 46 L 90 14",
+       "M 66 12 L 92 12 L 92 38"
+      ],
+      "x": 50,
+      "y": 45.6,
+      "size": 8.5,
+      "colour": "blue",
+      "copies": {
+       "count": 5,
+       "columns": 5,
+       "gap": 2.351
+      }
+     },
+     {
+      "id": "cave",
+      "strokes": [
+       "M 2 24 C 14 22, 28 25, 42 23 C 45 32, 40 38, 43 46 C 45 54, 41 60, 43 66 C 43 73, 26 74, 11 78 C 3 84, 5 97, 16 98 C 40 100, 60 97, 80 99 C 96 98, 97 84, 89 78 C 74 74, 57 73, 57 66 C 59 60, 55 54, 57 46 C 60 38, 55 32, 58 23 C 72 25, 86 22, 98 24"
+      ],
+      "x": 50,
+      "y": 79,
+      "size": 60
+     },
+     {
+      "id": "large",
+      "strokes": [
+       "M 50 98 C 32 98, 28 84, 33 70 C 37 58, 22 52, 22 38 C 22 27, 38 23, 54 25 C 72 27, 78 37, 73 51 C 69 62, 66 68, 68 80 C 70 92, 63 98, 50 98 Z",
+       "M 82 11 C 82 22, 63 22, 63 10 C 63 -1, 82 0, 82 11 Z",
+       "M 59 11 C 59 18, 49 18, 49 10 C 49 3, 59 4, 59 11 Z",
+       "M 45 13 C 45 19, 36 19, 36 12 C 36 6, 45 7, 45 13 Z",
+       "M 32 18 C 32 23, 24 23, 24 17 C 24 12, 32 13, 32 18 Z",
+       "M 20 26 C 20 30, 13 30, 13 25 C 13 21, 20 22, 20 26 Z"
+      ],
+      "x": 24,
+      "y": 61.6,
+      "size": 19,
+      "colour": "blue"
+     },
+     {
+      "id": "small",
+      "strokes": [
+       "M 50 98 C 32 98, 28 84, 33 70 C 37 58, 22 52, 22 38 C 22 27, 38 23, 54 25 C 72 27, 78 37, 73 51 C 69 62, 66 68, 68 80 C 70 92, 63 98, 50 98 Z",
+       "M 77 12 C 77 20, 61 20, 61 11 C 61 2, 77 3, 77 12 Z",
+       "M 54 11 C 54 18, 43 18, 43 10 C 43 3, 54 4, 54 11 Z",
+       "M 36 16 C 36 22, 25 22, 25 15 C 25 8, 36 9, 36 16 Z",
+       "M 21 24 C 21 29, 12 29, 12 23 C 12 18, 21 19, 21 24 Z"
+      ],
+      "x": 76,
+      "y": 64,
+      "size": 11,
+      "colour": "blue"
+     }
+    ],
+    "words": [
+     {
+      "id": "open",
+      "text": "?",
+      "x": 50,
+      "y": 80,
+      "size": 30,
+      "colour": "yellow"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The first explanation, and the question it raises.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "teeth"
+       ],
+       "at": 0.0,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "female"
+       ],
+       "at": 0.3,
+       "seconds": 2.4
+      }
+     ]
+    },
+    {
+     "words": "What speaks against it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "cave",
+        "large"
+       ],
+       "at": 0.0,
+       "seconds": 1.6
+      },
+      {
+       "action": "move",
+       "targets": [
+        "large"
+       ],
+       "x": 50,
+       "y": 61.6,
+       "at": 0.2,
+       "seconds": 0.9
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "small"
+       ],
+       "at": 0.36,
+       "seconds": 0.5
+      },
+      {
+       "action": "move",
+       "targets": [
+        "large"
+       ],
+       "x": 24,
+       "y": 61.6,
+       "at": 0.42,
+       "seconds": 0.7
+      },
+      {
+       "action": "move",
+       "targets": [
+        "small"
+       ],
+       "x": 50,
+       "y": 64,
+       "at": 0.5,
+       "seconds": 0.6
+      },
+      {
+       "action": "move",
+       "targets": [
+        "small"
+       ],
+       "x": 50,
+       "y": 92.5,
+       "at": 0.58,
+       "seconds": 1.6
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "small"
+       ],
+       "at": 0.85,
+       "seconds": 0.8
+      }
+     ]
+    },
+    {
+     "words": "The second explanation.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "cave",
+        "large"
+       ],
+       "at": 0.0,
+       "seconds": 0.9
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "female"
+       ],
+       "numbers": [
+        16,
+        17,
+        18,
+        19,
+        20
+       ],
+       "at": 0.1,
+       "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "male"
+       ],
+       "at": 0.35,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "open"
+       ],
+       "at": 0.7,
+       "seconds": 0.7
+      }
+     ]
+    },
+    {
+     "words": "What speaks for it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "male"
+       ],
+       "at": 0.5,
+       "seconds": 1.6
+      }
+     ]
+    },
+    {
+     "words": "Why it is not enough, and which one the scientists lean towards.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "female"
+       ],
+       "numbers": [
+        16,
+        17,
+        18,
+        19,
+        20
+       ],
+       "at": 0.35,
+       "seconds": 1.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-what-settles-it",
+   "title": "What settles it",
+   "titleIsDefault": true,
+   "context": "Two answers stand there; now the find or the test that can decide, and where it may come from.",
+   "turn": "from two answers, to what can decide",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "block",
+      "kind": "photo",
+      "src": "resource:template-s09-what-settles-it-1.jpg",
+      "move": "push_in",
+      "x": 0.52,
+      "y": 0.5
+     },
+     {
+      "id": "ground",
+      "kind": "photo",
+      "src": "resource:template-s09-what-settles-it-2.jpg",
+      "move": "push_in",
+      "x": 0.47,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "bones",
+      "text": "What one sees there",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What alone can show which answer is right.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "block"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "bones"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Where that may come from, and who says so.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ground"
+       ],
+       "at": 0.15,
+       "how": "fade"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer knows both explanations; after a silent moment they choose.",
+   "turn": "from what the scientists think, to what the viewer believes",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:template-s10-the-question-1.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.26,
+     "w": 0.42,
+     "h": 0.2
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Which explanation the viewer believes, as one question?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
