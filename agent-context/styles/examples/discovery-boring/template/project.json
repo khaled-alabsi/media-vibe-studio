@@ -1,0 +1,547 @@
+{
+ "name": "Discovery few care about: template",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-boring",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.13,
+ "music": "",
+ "thread": "One sentence: the one thing anybody would repeat, and how the finding leads to it.",
+ "pictures": [
+  {
+   "file": "template-s01-the-finding-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s01-the-finding-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s02-the-odd-side-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s02-the-odd-side-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-the-mistake-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-the-mistake-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-the-mistake-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-the-mistake-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s04-the-one-thing-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s04-the-one-thing-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s04-the-one-thing-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-question-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-finding",
+   "title": "The finding",
+   "titleIsDefault": true,
+   "context": "The video opens on a real photo of the thing, or of its closest relative with a tag that says so: the finding with its odd side.",
+   "turn": "from what it looks like, to what it is",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "relative",
+      "kind": "photo",
+      "src": "resource:template-s01-the-finding-1.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "frog",
+      "kind": "photo",
+      "src": "resource:template-s01-the-finding-2.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "close",
+      "text": "What one sees",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What was found, and its odd side, in one sentence of under fifteen words.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "relative"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "close"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "frog"
+       ],
+       "at": 0.66,
+       "how": "slide"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-the-odd-side",
+   "title": "The odd side",
+   "titleIsDefault": true,
+   "context": "The viewer heard something odd; now the one picture that makes it believable. The main scene.",
+   "turn": "from how it was, to how it is",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:template-s02-the-odd-side-1.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:template-s02-the-odd-side-2.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "legs",
+      "x": 0.3,
+      "y": 0.5,
+      "w": 0.46,
+      "h": 0.3,
+      "note": "Painting: what it shows",
+      "named_by": "the odd part"
+     },
+     {
+      "id": "today",
+      "x": 0.05,
+      "y": 0.3,
+      "w": 0.9,
+      "h": 0.3,
+      "note": "What one sees today"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "How the odd part was once, and how long ago.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "legs"
+       ],
+       "at": 0.32
+      },
+      {
+       "action": "label",
+       "targets": [
+        "legs"
+       ],
+       "at": 0.45,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "How it is today, in one short sentence.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "today"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-mistake",
+   "title": "The mistake",
+   "titleIsDefault": true,
+   "context": "The viewer knows why it is odd; now how it was overlooked, and how somebody saw it.",
+   "turn": "from a mistake, to the one who sees it",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "mountains",
+      "kind": "photo",
+      "src": "resource:template-s03-the-mistake-1.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "other",
+      "kind": "photo",
+      "src": "resource:template-s03-the-mistake-2.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "rings",
+      "kind": "photo",
+      "src": "resource:template-s03-the-mistake-3.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "body",
+        "x": 0.2,
+        "y": 0.2,
+        "w": 0.45,
+        "h": 0.3,
+        "named_by": "small detail"
+       }
+      ]
+     },
+     {
+      "id": "jars",
+      "kind": "photo",
+      "src": "resource:template-s03-the-mistake-4.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "place",
+      "text": "The place, the country",
+      "place": "top_left"
+     },
+     {
+      "id": "species",
+      "text": "What it was taken for",
+      "place": "top_left"
+     },
+     {
+      "id": "whose",
+      "text": "Whose detail one sees",
+      "place": "top_left"
+     },
+     {
+      "id": "store",
+      "text": "Where this is",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Where it was found, and what it was taken for.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mountains"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "place"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "other"
+       ],
+       "at": 0.74
+      },
+      {
+       "action": "text",
+       "targets": [
+        "species"
+       ],
+       "at": 0.78
+      }
+     ]
+    },
+    {
+     "words": "Who looked closer, at which small detail, and what did not fit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rings"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "whose"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "body"
+       ],
+       "at": 0.45,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Where more of it had been lying, and since when.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "jars"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "store"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-one-thing",
+   "title": "The one thing",
+   "titleIsDefault": true,
+   "context": "The mistake is seen; now the one thing anybody would repeat to a friend, told as a small story.",
+   "turn": "from a thing without a story, to a person",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:template-s04-the-one-thing-1.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:template-s04-the-one-thing-2.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:template-s04-the-one-thing-3.jpg",
+      "from_animation": 3
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "animal",
+      "x": 0.2,
+      "y": 0.34,
+      "w": 0.75,
+      "h": 0.34,
+      "note": "What one sees"
+     },
+     {
+      "id": "fall",
+      "x": 0.25,
+      "y": 0.1,
+      "w": 0.45,
+      "h": 0.55,
+      "note": "The place"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What the finders did next, and the name or the act one remembers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "animal"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "The person or the place behind it, in one sentence.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "fall"
+       ],
+       "at": 0.55,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "What is left of that person today, and how the finding carries it on.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer knows the one thing; after a silent moment they answer a question of their own.",
+   "turn": "from their choice, to yours",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:template-s05-the-question-1.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.42,
+     "w": 0.5,
+     "h": 0.09
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "One question anybody can answer with an opinion?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}

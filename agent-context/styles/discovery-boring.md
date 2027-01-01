@@ -7,6 +7,10 @@ Playbook: `discovery` (`agent-context/playbooks/discovery.md`). Types: none yet 
 
 A project of this style names it (`"videoStyle": "discovery-boring"`). Follow the playbook first; this style adds only what is its own.
 
+Template: `agent-context/styles/examples/discovery-boring/template/`. Start a new video of this style as a copy of it (constitution rule
+39). Example: the Studio sample "Legless amphibian Maria" (`studio/samples/legless-amphibian-maria/`). `README.md` beside the template says
+what every video keeps.
+
 This file is a living blueprint: every piece of the owner's feedback on a video made in this style is written into the part of the
 worker it concerns, as how to do it right, in the turn it is given.
 

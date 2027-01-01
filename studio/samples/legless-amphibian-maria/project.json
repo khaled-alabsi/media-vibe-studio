@@ -1,0 +1,547 @@
+{
+ "name": "Legless amphibian Maria",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-boring",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.13,
+ "music": "maria-light-steps",
+ "thread": "An animal without legs and without a name passes for another one, until one man counts its rings and it gets the name of a woman of whom only the first name is left.",
+ "pictures": [
+  {
+   "file": "2024-siphonops-annulatus-tingua-2-tall.jpg",
+   "prompt": "",
+   "credit": "Siphonops annulatus, a close relative, Tinguá, 2024, Diogo Luiz, CC BY 4.0 (iNaturalist); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2024-boana-faber-tree-frog.jpg",
+   "prompt": "",
+   "credit": "Tree frog Boana faber, Brazil, 2024, Igor Viana Gusmao, CC0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2023-funcusvermis-life-reconstruction-tall.jpg",
+   "prompt": "",
+   "credit": "Painting of Funcusvermis gilmorei by Andrey Atuchin, in Kligman et al., Nature 2023, CC BY 4.0; cut to a tall picture"
+  },
+  {
+   "file": "2013-plos-microcaecilia-fig5-tall.jpg",
+   "prompt": "",
+   "credit": "Microcaecilia dermatophaga, a relative of today, Wilkinson et al., PLoS ONE 2013, CC BY 4.0; cut to one of its two photos"
+  },
+  {
+   "file": "2024-dedo-de-deus-serra-dos-orgaos-tall.jpg",
+   "prompt": "",
+   "credit": "Dedo de Deus in the Organ Mountains, 2024, Rafael Deminicis, CC BY 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2019-siphonops-hardyi-santa-teresa-tall.jpg",
+   "prompt": "",
+   "credit": "Siphonops hardyi, Ferreira et al., ZooKeys 2019, CC BY 4.0; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2024-siphonops-annulatus-tingua-3-tall.jpg",
+   "prompt": "",
+   "credit": "The rings of Siphonops annulatus, Tinguá, 2024, Diogo Luiz, CC BY 4.0 (iNaturalist); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2011-nhm-darwin-centre-tankroom-b-tall.jpg",
+   "prompt": "",
+   "credit": "Jars in the Darwin Centre, Natural History Museum, London, 2011, Cargo Cult, CC BY 2.0 (Flickr); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2025-siphonops-annulatus-teresopolis-1.jpg",
+   "prompt": "",
+   "credit": "Siphonops annulatus, a close relative, Teresópolis, 2025, Victor Hugo B. Galvão, CC BY 4.0 (iNaturalist)"
+  },
+  {
+   "file": "2012-tijuca-forest-c-tall.jpg",
+   "prompt": "",
+   "credit": "Waterfall in the Tijuca Forest, 2012, mk30, CC BY 2.0 (Flickr); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2012-tijuca-forest-b-tall.jpg",
+   "prompt": "",
+   "credit": "View over the Tijuca Forest, 2012, mk30, CC BY 2.0 (Flickr); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2024-siphonops-paulensis-ceara-tall.jpg",
+   "prompt": "",
+   "credit": "Siphonops paulensis, a close relative, Ceará, Salomão Janderson Ferreira Bispo, CC BY 4.0 (Wikimedia Commons); its plain ground made larger"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-finding",
+   "title": "The finding",
+   "titleIsDefault": true,
+   "context": "The video opens: a new animal that looks like a worm and belongs with the frogs.",
+   "turn": "from a worm, to a cousin of frogs",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "relative",
+      "kind": "photo",
+      "src": "resource:2024-siphonops-annulatus-tingua-2-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "frog",
+      "kind": "photo",
+      "src": "resource:2024-boana-faber-tree-frog.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "close",
+      "text": "A close relative",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "A new animal from Brazil looks like a worm, but frogs are its cousins.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "relative"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "close"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "frog"
+       ],
+       "at": 0.66,
+       "how": "slide"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-the-legs",
+   "title": "The legs",
+   "titleIsDefault": true,
+   "context": "The viewer heard that frogs are its cousins; now what the two have to do with each other: legs, long ago.",
+   "turn": "from legs, to none",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2023-funcusvermis-life-reconstruction-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2013-plos-microcaecilia-fig5-tall.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "legs",
+      "x": 0.3,
+      "y": 0.5,
+      "w": 0.46,
+      "h": 0.3,
+      "note": "Painting: an early relative",
+      "named_by": "had legs"
+     },
+     {
+      "id": "today",
+      "x": 0.05,
+      "y": 0.3,
+      "w": 0.9,
+      "h": 0.3,
+      "note": "A relative of today"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Like frogs, its early relatives had legs, about two hundred and twenty million years ago.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "frogs are its cousins"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "legs"
+       ],
+       "at": 0.32
+      },
+      {
+       "action": "label",
+       "targets": [
+        "legs"
+       ],
+       "at": 0.45,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Those of today have none, and they all look almost alike.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "had legs"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "today"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-rings",
+   "title": "The rings",
+   "titleIsDefault": true,
+   "context": "These animals all look alike; now how the new one was taken for another, and how one man saw the mistake.",
+   "turn": "from another animal's name, to one that does not fit",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "mountains",
+      "kind": "photo",
+      "src": "resource:2024-dedo-de-deus-serra-dos-orgaos-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "other",
+      "kind": "photo",
+      "src": "resource:2019-siphonops-hardyi-santa-teresa-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "rings",
+      "kind": "photo",
+      "src": "resource:2024-siphonops-annulatus-tingua-3-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "body",
+        "x": 0.2,
+        "y": 0.2,
+        "w": 0.45,
+        "h": 0.3,
+        "named_by": "body rings"
+       }
+      ]
+     },
+     {
+      "id": "jars",
+      "kind": "photo",
+      "src": "resource:2011-nhm-darwin-centre-tankroom-b-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "place",
+      "text": "Organ Mountains, Brazil",
+      "place": "top_left"
+     },
+     {
+      "id": "species",
+      "text": "The other species",
+      "place": "top_left"
+     },
+     {
+      "id": "whose",
+      "text": "Rings of a close relative",
+      "place": "top_left"
+     },
+     {
+      "id": "store",
+      "text": "A museum store in London",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The new one was found in twenty fifteen, and passed for another species.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "they all look almost alike"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mountains"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "place"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "other"
+       ],
+       "at": 0.74
+      },
+      {
+       "action": "text",
+       "targets": [
+        "species"
+       ],
+       "at": 0.78
+      }
+     ]
+    },
+    {
+     "words": "But the scientist Adriano Maciel counted its body rings. The number did not fit that species.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "passed for another species"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rings"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "whose"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "body"
+       ],
+       "at": 0.45,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Museums had more of these nameless animals. One was from nineteen hundred and two.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "did not fit that species"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "jars"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "store"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-name",
+   "title": "The name",
+   "titleIsDefault": true,
+   "context": "The animals have no name yet; now the one they got, and the woman it comes from.",
+   "turn": "from no name, to a woman's name",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2025-siphonops-annulatus-teresopolis-1.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2012-tijuca-forest-c-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2012-tijuca-forest-b-tall.jpg",
+      "from_animation": 3
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "animal",
+      "x": 0.2,
+      "y": 0.34,
+      "w": 0.75,
+      "h": 0.34,
+      "note": "A close relative"
+     },
+     {
+      "id": "fall",
+      "x": 0.25,
+      "y": 0.1,
+      "w": 0.45,
+      "h": 0.55,
+      "note": "Tijuca Forest, Rio"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His team published the find, and named the animal Maria.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these nameless animals"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "animal"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "The name honours an enslaved woman who helped replant a forest in Rio de Janeiro.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "named the animal Maria"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "fall"
+       ],
+       "at": 0.55,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Records give only her first name. Now a cousin of the frogs carries it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "an enslaved woman"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer knows why the animal is called Maria; now they choose a name themselves.",
+   "turn": "from his choice, to yours",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2024-siphonops-paulensis-ceara-tall.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.42,
+     "w": 0.5,
+     "h": 0.09
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Whose name would you give a new animal?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "named the animal Maria"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
