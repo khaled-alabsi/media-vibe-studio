@@ -13,7 +13,11 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
 
 1. **A world that grows.** A garden, a lake, a wood or a hill from the song's words. Something in it opens, rises or lights up with every slow
    beat, and the world is larger at the end than at the start.
-2. **One dancer,** the project's own singer, `assets/presenters/young-woman-nova.png`, in long thin cloth that floats behind her moves.
+2. **One, two or three dancers of our own,** in long thin cloth that floats behind their moves: Zuri (`assets/presenters/young-woman-zuri.png`),
+   Makena (`assets/presenters/young-woman-makena.png`) and the project's singer (`assets/presenters/young-woman-nova.png`). Choose them anew for each
+   video, and never the singer alone: the viewer has seen her in all earlier ones. Most videos have Zuri or Makena and no singer. A man may dance with
+   one of them. The rules below say "she" for each of them. In a video with two or three women, all wear clothes of the same colour and cut, each keeps
+   her own dances, and in the scene of three ("What every video of this style keeps", point 3) all of them stand side by side.
 3. **A world that answers her.** Light spreads from her feet, things open round her, and something of the place trails behind her hands.
 4. **Filmed close views,** 3 to 4 seconds each: an opening bud, a hand at a leaf, a face, a drop.
 5. **One colour of the air for each part of the song.**

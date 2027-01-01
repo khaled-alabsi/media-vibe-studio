@@ -202,5 +202,31 @@
     "prompt": "A natural, unedited studio photo of one person, head and shoulders, centred, square frame. A young woman singer of about 24 looks straight into the camera, mouth closed, calm, her whole face evenly lit and free. Straight platinum blonde hair to her shoulders with a blunt fringe above the eyebrows and a few cyan strands, light skin, thin silver hoop earrings, subtle dark eyeliner, a plain black high-neck top. Plain very dark background. Soft even light on her face from the front; a magenta rim light on her left side and a cyan rim light on her right side, like neon city lights at night. Nothing in front of her face, no hands, no microphone.",
     "sex": "female",
     "fits": "a singer of electronic, synthwave or pop music: a music video, a song's face inside an effect"
+  },
+  "young-woman-zuri.png": {
+    "listening": {"clip": "young-woman-zuri-listening.mp4", "made_by": "src/services/listening_clip_service.py, from this picture: a slow breathing lean (1.2 percent), a tilt of 1.5 degrees with a sway of 4 pixels the same way about a point under the chin, and a nod of 5 pixels; never the mouth", "model": "none", "size": "512 x 512, 85 frames at 25 per second (3.4 s), H.264 crf 18, played forward then backward"},
+    "author": "drawn for Media Vibe Studio by Z-Image Turbo (Alibaba Tongyi), a made person, not a real one",
+    "licence": "Apache 2.0 (the model's licence; the picture is the program's own)",
+    "licence_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "credit": "",
+    "display_name": "Zuri",
+    "title": "Zuri, an African woman of about 27 with a big round black afro, very dark skin and an orange sport top, 512 x 512 head and shoulders",
+    "made_by": "drawn with the Z-Image Turbo image model as a whole figure at 1088 x 1920 (seed 9985), head and shoulders cut out and scaled to 512",
+    "prompt": "A tall African woman of twenty-seven with a very big round black afro of tight small curls, wide as her shoulders. Very dark even skin, a long slim neck, high cheekbones, full lips, a calm proud look straight into the camera. The long lean strong body of a runner: long legs, slim waist, clear muscles in the arms. She wears a plain matt orange long-sleeved sport top, plain matt black ankle-long sport leggings and plain white running shoes. She stands upright, both arms hanging loosely at her sides, feet a little apart.",
+    "sex": "female",
+    "fits": "a dancer of slow, dreaming songs (the style dream-dance); an athlete"
+  },
+  "young-woman-makena.png": {
+    "listening": {"clip": "young-woman-makena-listening.mp4", "made_by": "src/services/listening_clip_service.py, from this picture: a slow breathing lean (1.2 percent), a tilt of 1.5 degrees with a sway of 4 pixels the same way about a point under the chin, and a nod of 5 pixels; never the mouth", "model": "none", "size": "512 x 512, 85 frames at 25 per second (3.4 s), H.264 crf 18, played forward then backward"},
+    "author": "drawn for Media Vibe Studio by Z-Image Turbo (Alibaba Tongyi), a made person, not a real one",
+    "licence": "Apache 2.0 (the model's licence; the picture is the program's own)",
+    "licence_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "credit": "",
+    "display_name": "Makena",
+    "title": "Makena, an African woman of about 28 with very long spiral curls, black at the roots and copper red at the ends, and a green sport top, 512 x 512 head and shoulders",
+    "made_by": "drawn with the Z-Image Turbo image model as a whole figure at 1088 x 1920 (seed 9988), head and shoulders cut out and scaled to 512",
+    "prompt": "A very tall African woman of twenty-eight with very long thick spiral curls that fall over her shoulders down to her waist, dark brown at the roots and copper red at the tips. Golden brown skin, green brown eyes, a slim face, straight dark eyebrows, a quiet look straight into the camera with a hint of a smile. A very long lean sporty body with extremely long legs. She wears a plain matt emerald green long-sleeved sport top, plain matt emerald green ankle-long sport leggings and plain white running shoes. She stands upright, both arms hanging loosely at her sides, feet a little apart.",
+    "sex": "female",
+    "fits": "a dancer of slow, dreaming songs (the style dream-dance); an athlete"
   }
 }
