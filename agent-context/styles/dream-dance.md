@@ -134,7 +134,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    clothes too. Take guides who dance on the spot, or film the steps that carry her on.
    Give at least half of them her whole body down to the shoes: a dance filmed down to the hips fits only a near shot.
    Film one or two as a gesture from the song's words (she kneels and touches the water, warms her hands with her breath), with no guide clip.
-   Write there only what her body does, with no comparison ("as if she draws a plant out of the ground"), and only in matt clothes. In clothes of
+   Write there only what her body does, with no comparison ("as if she draws a plant out of the ground", "as if they lifted the air"): the model paints the thing, or some
+   cloth or flag, into her hands. Say that her hands are open and empty the whole time. Film such a dance only in matt clothes. In clothes of
    shining cloth give such a dance a guide clip too: without one, the video model lays glowing lines or smoke round her in take after take, and
    other words do not stop it.
    Give a dance without a guide a last picture beside its first one when she is seen whole and lifts an arm or turns (`picture_end` in the list's
