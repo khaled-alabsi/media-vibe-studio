@@ -1,0 +1,86 @@
+"""A sign that the picture model painted wrong behind a subtitle gets its own letters back from a moment when no word covered it."""
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from support import harness
+
+SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "video-text" / "carry_sign_back.py"
+WIDTH, HEIGHT = 320, 200
+SIGN = (slice(60, 90), slice(120, 220))                   # where the sign stands in the scene
+STEP = 2                                                  # pixels the camera goes down from frame to frame
+
+
+def _load_script():
+    """Give me the script as a module."""
+
+    sys.path.insert(0, str(SCRIPT_PATH.parent))
+    try:
+        spec = importlib.util.spec_from_file_location("carry_sign_back_under_test", SCRIPT_PATH)
+        script = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(script)
+    finally:
+        sys.path.remove(str(SCRIPT_PATH.parent))
+
+    return script
+
+
+def _make_scene() -> np.ndarray:
+    """Give me a scene with a sign, higher than a frame, so that the camera can move over it."""
+
+    noise = np.random.default_rng(seed=5).integers(low=0, high=256, size=(HEIGHT + 40, WIDTH, 3), dtype=np.uint8)
+    scene = cv2.normalize(cv2.GaussianBlur(noise, (0, 0), 2), None, 20, 230, cv2.NORM_MINMAX)
+    scene[SIGN] = 150
+    cv2.putText(scene, "CHAMBER", (124, 82), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (30, 30, 30), 2)
+
+    return scene
+
+
+def test_the_letters_of_a_sign_were_broken_behind_a_subtitle_while_the_camera_moved_defect():
+    # Defect: a subtitle stood over a sign while the camera moved, and the picture model painted shapes that are no letters in its place.
+    # Fix: the sign is taken from the moment when it is free, moved as the camera moved, and laid only where the subtitle had covered it.
+    script = _load_script()
+    scene = _make_scene()
+    true_list = [scene[STEP * number:STEP * number + HEIGHT].copy() for number in range(10)]
+    clean_list, word_area_list = [], []
+    for number, picture in enumerate(true_list):
+        word_area = np.zeros((HEIGHT, WIDTH), bool)
+        if number < 9:
+            word_area[58:80, 130:210] = True
+        broken = (picture * (0.9 if number < 5 else 1.0)).astype(np.uint8)        # the light of the scene changes too
+        broken[word_area] = 0
+        clean_list.append(broken)
+        word_area_list.append(word_area)
+
+    last_box = (slice(SIGN[0].start - 18, SIGN[0].stop - 18), SIGN[1])
+    carried_list = script.carry_sign(clean_list=clean_list, word_area_list=word_area_list, box=last_box)
+
+    for number in (0, 4, 8):
+        sign_here = (slice(SIGN[0].start - STEP * number, SIGN[0].stop - STEP * number), SIGN[1])
+        light = 0.9 if number < 5 else 1.0
+        difference = float(np.abs(carried_list[number][sign_here].astype(float) - true_list[number][sign_here] * light).mean())
+        is_beside = np.ones((HEIGHT, WIDTH), bool)
+        is_beside[sign_here] = False
+        is_beside &= ~cv2.dilate(word_area_list[number].astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
+        harness.check(f"frame {number} shows the sign's own letters", difference < 4, f"{difference:.1f} colour steps away")
+        harness.check(f"frame {number} is untouched beside the sign",
+                      np.array_equal(carried_list[number][is_beside], clean_list[number][is_beside]), "it was changed")
+
+
+def test_a_sign_that_a_word_still_covers_at_the_chosen_moment_is_refused():
+    script = _load_script()
+    picture = _make_scene()[:HEIGHT]
+    word_area = np.zeros((HEIGHT, WIDTH), bool)
+    word_area[70:80, 130:150] = True
+
+    message = ""
+    try:
+        script.carry_sign(clean_list=[picture, picture], word_area_list=[word_area, word_area], box=SIGN)
+    except SystemExit as refusal:
+        message = str(refusal)
+
+    harness.check("the refusal says that a word covers the sign", "a word covers the sign" in message, message or "it was not refused")
