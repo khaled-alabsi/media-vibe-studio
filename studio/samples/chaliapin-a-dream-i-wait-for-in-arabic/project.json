@@ -1,0 +1,1154 @@
+{
+ "name": "Chaliapin a dream I wait for in Arabic",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "playbook": "who-is",
+ "videoStyle": "quotation",
+ "videoType": "gramophone",
+ "videoTypeReason": "He was a singer whose own records of 1921 and 1923 are free to use: his song stops when hunger has made his dream fade, and plays on when a teacher tells him that he must sing.",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "",
+ "musicRecordings": [
+  "resource:volga-boatmen-1923-part-1.wav",
+  "resource:flea-1921-part.wav",
+  "resource:volga-boatmen-1923-part-2.wav"
+ ],
+ "thread": "صبي اشترى تذكرة مسرح من صديق ولم يستطع أن يغادر؛ أراد أن يدخل وراء الستار، وكاد الجوع يأخذ منه هذه الرغبة، ثم أعادها إليه معلم بلا مقابل، وحتى وهو نجم كان ما زال ينتظر.",
+ "openingMeaning": "A fresh reader: in a theatre somebody saw the dream they had always waited for, and they still wait for it.",
+ "pictures": [
+  {
+   "file": "c01-opening-1896.jpg",
+   "credit": "Feodor Chaliapin, 1896 (cut), Maxim Dmitriev, public domain, https://commons.wikimedia.org/wiki/File:Shalyapin_in_NNovgorod.jpg"
+  },
+  {
+   "file": "c02-striped-suit-1920s.jpg",
+   "credit": "Feodor Chaliapin, 1920s (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Chaliapin_LCCN2014713933.jpg"
+  },
+  {
+   "file": "c03-boris-1915.jpg",
+   "credit": "Feodor Chaliapin as Boris Godunov, 1915 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Sergei Prokudin-Gorsky, public domain, https://commons.wikimedia.org/wiki/File:Sergei_Prokudin-Gorskii_-_Feodor_Chaliapin_as_Boris_Godunov_cr.jpg"
+  },
+  {
+   "file": "c04-barge-haulers.jpg",
+   "credit": "Barge Haulers on the Volga, painting, 1870 to 1873 (cut), Ilya Repin, public domain, https://commons.wikimedia.org/wiki/File:Ilya_Repin_-_Barge_Haulers_on_the_Volga_-_Google_Art_Project.jpg"
+  },
+  {
+   "file": "c05-kazan-1860s.jpg",
+   "credit": "Kazan, late 1860s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), A. A. Ronchevsky, public domain, https://commons.wikimedia.org/wiki/File:Казань._Вид_на_Николаевскую_площадь.jpg"
+  },
+  {
+   "file": "c06-theatre-building.jpg",
+   "credit": "A theatre in Nizhny Novgorod, 1896 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Maxim Dmitriev, CC0, https://commons.wikimedia.org/wiki/File:Ярмарочный_театр.jpg"
+  },
+  {
+   "file": "c07-ceiling.jpg",
+   "credit": "Ceiling of the Mariinsky Theatre, 2022 (cut), Mike like0708, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:MariinLustra.jpg"
+  },
+  {
+   "file": "c08-splendid-people.jpg",
+   "credit": "A Boyar Wedding Feast, painting, 1883 (cut), Konstantin Makovsky, public domain, https://commons.wikimedia.org/wiki/File:A_Boyar_Wedding_Feast_(Konstantin_Makovsky,_1883)_Google_Cultural_Institute.jpg"
+  },
+  {
+   "file": "c09-closed-curtain.jpg",
+   "credit": "The curtain of the Mariinsky Theatre, 2022 (cut), Voltmetro, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2022-05-18_-_the_Mariinsky_Main_Scene.jpg"
+  },
+  {
+   "file": "c10-evening-gallery.jpg",
+   "credit": "The Mariinsky Theatre, 2010 (cut), Sandra Cohen-Rose and Colin Rose, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Mariinsky_Theatre_interior.jpg"
+  },
+  {
+   "file": "c11-opera-house.jpg",
+   "credit": "A performance in the Bolshoi Theatre, 1856 (cut), Mihály Zichy, public domain, https://commons.wikimedia.org/wiki/File:Performance_in_the_Bolshoi_Theatre.JPG"
+  },
+  {
+   "file": "c12-the-cup.jpg",
+   "credit": "A Boyar Wedding Feast, painting, 1883 (cut), Konstantin Makovsky, public domain, https://commons.wikimedia.org/wiki/File:A_Boyar_Wedding_Feast_(Konstantin_Makovsky,_1883)_Google_Cultural_Institute.jpg"
+  },
+  {
+   "file": "c13-yard-sweeper.jpg",
+   "credit": "A yard sweeper in Moscow, before 1917 (cut), Main Archive Administration of Moscow, CC BY 4.0, https://commons.wikimedia.org/wiki/File:History_of_dvorniks_in_Moscow_01.jpg"
+  },
+  {
+   "file": "c14-a-devil.jpg",
+   "credit": "Pol Plançon as Mephistopheles, printed 1917 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), The Victrola Book of the Opera, no known copyright restrictions, https://commons.wikimedia.org/wiki/File:Gounod_-_Faust_-_Pol_Plançon_as_Mephistopheles_-_The_Victrola_book_of_the_opera.jpg"
+  },
+  {
+   "file": "c16-young-1893.jpg",
+   "credit": "Feodor Chaliapin, about 1893 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Photo_postcards._Chaliapin_F.I._img_32.jpg"
+  },
+  {
+   "file": "c17-tiflis-theatre.jpg",
+   "credit": "A theatre in Tiflis, 1890s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Dmitri Yermakov, public domain, https://commons.wikimedia.org/wiki/File:Caucase._Tiflis._Le_théâtre_-_(mission)_de_Baye_;_(photogr._de_M._Yermakoff)_;_(photogr._reprod._par)_Molteni_(pour_les_conférences_données_par)_de_Baye_-_btv1b53258856v.jpg"
+  },
+  {
+   "file": "c18-tiflis-1897.jpg",
+   "credit": "Tiflis, 1897 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Fernique et Fils, public domain, https://commons.wikimedia.org/wiki/File:View_of_Tiflis_(Fernique_%26_Fils,_1897).JPG"
+  },
+  {
+   "file": "c19-sleeve-1893.jpg",
+   "credit": "Feodor Chaliapin, 1893 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Chaliapin_F._(Шаляпин_Ф._И.)_1893.jpg"
+  },
+  {
+   "file": "c20-office.jpg",
+   "credit": "An old office in the museum of Třešť, 2015 (cut), Wolfgang Sauber, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Třešť_Stadtmuseum_-_Büro.jpg"
+  },
+  {
+   "file": "c21-portrait-1898.jpg",
+   "credit": "Feodor Chaliapin, 1898 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Chaliapin_F._(Шаляпин_Ф._И.)_1898.jpg"
+  },
+  {
+   "file": "c22-la-scala-curtain.jpg",
+   "credit": "The curtain of La Scala, 2025 (cut), Gerda Arendt, CC0, https://commons.wikimedia.org/wiki/File:La_Scala,_curtain_and_orchestra_pit_before_Rigoletto.jpg"
+  },
+  {
+   "file": "c23-the-devil-1915.jpg",
+   "credit": "Feodor Chaliapin as Mephistopheles, 1915 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Sergei Prokudin-Gorsky, public domain, https://commons.wikimedia.org/wiki/File:Sergei_Prokudin-Gorskii_-_Feodor_Chaliapin_as_Mephisto_cr.jpg"
+  },
+  {
+   "file": "c24-la-scala-boxes.jpg",
+   "credit": "Boxes of La Scala, 2018 (cut), Zairon, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Milano_Teatro_alla_Scala_Innen_Zuschauersaal_Loge_2.jpg"
+  },
+  {
+   "file": "c25-dark-devil-1905.jpg",
+   "credit": "Feodor Chaliapin as a devil, 1905 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Photo_postcards._Chaliapin_F.I._img_07.jpg"
+  },
+  {
+   "file": "c26-la-scala-house.jpg",
+   "credit": "The hall of La Scala from the stage, 2010 (cut), Ermell, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mailand_scala_view_from_stage_1300010_Pano.jpg"
+  },
+  {
+   "file": "c27-devil-1895.jpg",
+   "credit": "Feodor Chaliapin as Mephistopheles, 1895 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Chaliapin_F._(Шаляпин_Ф._И.)_1895_as_“Mefistofele”.jpg"
+  },
+  {
+   "file": "c28-boris-1934.jpg",
+   "credit": "Feodor Chaliapin in costume, Sofia, 1934 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bulgarian Archives State Agency, public domain, https://commons.wikimedia.org/wiki/File:BASA-1772K-1-1540-1-Feodor_Chaliapin.jpg"
+  },
+  {
+   "file": "c30-question-1925.jpg",
+   "credit": "Feodor Chaliapin, 1925 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Chaliapin_LCCN2014717995.jpg"
+  },
+  {
+   "file": "c31-signed-1908.jpg",
+   "credit": "Feodor Chaliapin, 1908 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Feodor_Chaliapin_(1908).jpg"
+  },
+  {
+   "file": "c32-studio-1900s.jpg",
+   "credit": "Feodor Chaliapin, signed studio photo, 1900s (cut), K. Fisher studio, Moscow, public domain, https://commons.wikimedia.org/wiki/File:Chaliapin_F.jpg"
+  },
+  {
+   "file": "volga-boatmen-1923-part-1.wav",
+   "credit": "The Song of the Volga Boatmen, sung by Feodor Chaliapin, 1923 (cut), folk song, arranged by Fyodor Koenemann and Feodor Chaliapin, public domain by age, https://archive.org/details/78_song-of-the-volga-boatmen_feodor-chaliapin-chaliapin-and-koenemann_gbia7040685a"
+  },
+  {
+   "file": "flea-1921-part.wav",
+   "credit": "Song of the Flea, sung by Feodor Chaliapin, 1921 (cut), words by Goethe, music by Modest Mussorgsky, public domain by age, https://archive.org/details/78_song-of-the-flea_feodor-chaliapin-goethe-moussorgsky_gbia0277215a"
+  },
+  {
+   "file": "volga-boatmen-1923-part-2.wav",
+   "credit": "The Song of the Volga Boatmen, sung by Feodor Chaliapin, 1923 (cut), folk song, arranged by Fyodor Koenemann and Feodor Chaliapin, public domain by age, https://archive.org/details/78_song-of-the-volga-boatmen_feodor-chaliapin-chaliapin-and-koenemann_gbia7040685a"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: a gramophone plays Chaliapin's own record, and on its sleeve his words come up under his portrait, before anything is said about them.",
+   "turn": "من صوت بلا اسم إلى شخص ما زال ينتظر حلما",
+   "template": "gramophone_quote",
+   "data": {
+    "src": "resource:c01-opening-1896.jpg",
+    "words": "أسدل الستار وأنا ما زلت واقفا، مسحورا بحلم لم أره قط، لكني انتظرته دائما، وأنتظره إلى اليوم.",
+    "record": {
+     "singer": "فيودور شاليابين",
+     "title_lines": [
+      "Song of the",
+      "Volga Boatmen"
+     ],
+     "year": "1923"
+    }
+   },
+   "animations": [
+    {
+     "words": "\"أُسْدِلَ السِّتَارُ وَأَنَا مَا زِلْتُ وَاقِفًا، مَسْحُورًا بِحُلْمٍ لَمْ أَرَهُ قَطّ، لَكِنِّي انْتَظَرْتُهُ دَائِمًا، وَأَنْتَظِرُهُ إِلَى اليَوْم.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "\"أسدل الستار وأنا ما زلت واقفا، مسحورا بحلم لم أره قط، لكني انتظرته دائما، وأنتظره إلى اليوم.\""
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who-said-it",
+   "title": "Who said it",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, what he was known for, and where the curtain hung.",
+   "turn": "من اسم مجهول إلى مغن مشهور كان يوما صبيا في مسرح",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "singer",
+      "kind": "photo",
+      "src": "resource:c02-striped-suit-1920s.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "tsar",
+      "kind": "photo",
+      "src": "resource:c03-boris-1915.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.35
+     },
+     {
+      "id": "haulers",
+      "kind": "photo",
+      "src": "resource:c04-barge-haulers.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "kazan",
+      "kind": "photo",
+      "src": "resource:c05-kazan-1860s.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "فيودور شاليابين",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "أَمْلَى المُغَنِّي الرُّوسِيُّ فْيُودُور شَالْيَابِين هَذِهِ الكَلِمَاتِ فِي مُذَكِّرَاتِه.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "وَأَنَا مَا زِلْتُ وَاقِفًا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "singer"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.18
+      }
+     ],
+     "subtitle": "أملى المغني الروسي فيودور شاليابين هذه الكلمات في مذكراته."
+    },
+    {
+     "words": "فِي أُوبِرَا بُورِيس غُودُونُوف غَنَّى دَوْرَ قَيْصَرٍ يُحَطِّمُهُ الذَّنْب.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "المُغَنِّي الرُّوسِيُّ"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tsar"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "في أوبرا بوريس غودونوف غنى دور قيصر يحطمه الذنب."
+    },
+    {
+     "words": "وَبِصَوْتِهِ العَمِيقِ عَرَفَ العَالَمُ أُغْنِيَةً قَدِيمَةً مِنْ نَهْرِ الفُولْغَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "غَنَّى دَوْرَ قَيْصَرٍ"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "haulers"
+       ],
+       "at": 0.25,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "وبصوته العميق عرف العالم أغنية قديمة من نهر الفولغا."
+    },
+    {
+     "words": "كَانَ ذَلِكَ السِّتَارُ فِي مَسْرَحٍ فِي قَازَان، عَلَى ذَلِكَ النَّهْر. وَكَانَ فِي نَحْوِ الثَّانِيَةَ عَشْرَة.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "نَهْرِ الفُولْغَا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "kazan"
+       ],
+       "at": 0.3,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "كان ذلك الستار في مسرح في قازان، على ذلك النهر. وكان في نحو الثانية عشرة."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-gallery",
+   "title": "The gallery",
+   "titleIsDefault": true,
+   "context": "He was about twelve, in Kazan; now the ticket, the gallery, the curtain that rose and fell, and the evening he came back.",
+   "turn": "من تذكرة لم يكد يريدها إلى حلم لا يستطيع تركه",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "theatre",
+      "src": "resource:c06-theatre-building.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.1,
+       "w": 0.74,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "ceiling",
+      "src": "resource:c07-ceiling.jpg",
+      "keep": {
+       "x": 0.08,
+       "y": 0.24,
+       "w": 0.72,
+       "h": 0.38
+      }
+     },
+     {
+      "id": "people",
+      "src": "resource:c08-splendid-people.jpg",
+      "keep": {
+       "x": 0.14,
+       "y": 0.18,
+       "w": 0.74,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "curtain",
+      "src": "resource:c09-closed-curtain.jpg",
+      "keep": {
+       "x": 0.14,
+       "y": 0.15,
+       "w": 0.72,
+       "h": 0.65
+      }
+     },
+     {
+      "id": "evening",
+      "src": "resource:c10-evening-gallery.jpg",
+      "keep": {
+       "x": 0.14,
+       "y": 0.2,
+       "w": 0.72,
+       "h": 0.65
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "بَاعَهُ صَدِيقٌ تَذْكِرَةً لِلْمَسْرَح.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "فِي نَحْوِ الثَّانِيَةَ عَشْرَة"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "theatre"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "باعه صديق تذكرة للمسرح."
+    },
+    {
+     "words": "وَقَفَ فِي أَعْلَى شُرْفَةٍ مُزْدَحِمَة، وَيَدَاهُ عَلَى السَّقْف.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "تَذْكِرَةً لِلْمَسْرَح"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "ceiling"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وقف في أعلى شرفة مزدحمة، ويداه على السقف."
+    },
+    {
+     "words": "رُفِعَ السِّتَارُ عَنْ أُنَاسٍ رَائِعِينَ يَتَكَلَّمُونَ كَلَامًا جَمِيلًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "أَعْلَى شُرْفَةٍ"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "people"
+       ],
+       "at": 0.2
+      }
+     ],
+     "subtitle": "رفع الستار عن أناس رائعين يتكلمون كلاما جميلا."
+    },
+    {
+     "words": "وَحِينَ أُسْدِل، ظَلَّ وَاقِفًا حَتَّى خَدِرَتْ سَاقَاه.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "أُنَاسٍ رَائِعِينَ"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "curtain"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وحين أسدل، ظل واقفا حتى خدرت ساقاه."
+    },
+    {
+     "words": "وَعَادَ فِي المَسَاءِ نَفْسِه، فَوَجَدَ فَمَهُ مَفْتُوحًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "خَدِرَتْ سَاقَاه"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "evening"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وعاد في المساء نفسه، فوجد فمه مفتوحا."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-devil",
+   "title": "The devil",
+   "titleIsDefault": true,
+   "context": "He cannot leave the theatre; now his father's ban, the opera he brings home in song, and the devil he meets backstage.",
+   "turn": "من مكان في الشرفة إلى ما وراء المسرح",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "sweeper",
+      "kind": "photo",
+      "src": "resource:c13-yard-sweeper.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     },
+     {
+      "id": "opera",
+      "kind": "photo",
+      "src": "resource:c11-opera-house.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.5
+     },
+     {
+      "id": "cup",
+      "kind": "photo",
+      "src": "resource:c12-the-cup.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.35
+     },
+     {
+      "id": "curtain",
+      "kind": "photo",
+      "src": "resource:c09-closed-curtain.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "devil",
+      "kind": "photo",
+      "src": "resource:c14-a-devil.jpg",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.25
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "لَكِنَّ أَبَاهُ مَنَعَهُ مِنَ المَسْرَح: «كُنْ كَنَّاسًا، يَكُنْ لَكَ كِسْرَةُ خُبْز.»",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "وَعَادَ فِي المَسَاءِ"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sweeper"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "لكن أباه منعه من المسرح: «كن كناسا، يكن لك كسرة خبز.»"
+    },
+    {
+     "words": "لَكِنَّ فْيُودُور ذَهَب. فِي الأُوبِرَا كَانُوا يُغَنُّونَ كُلَّ شَيْء. فَغَنَّى فِي البَيْت: «بَابَا، قُمْ إِلَى الشَّاي!»",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "مَنَعَهُ مِنَ المَسْرَح"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "opera"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cup"
+       ],
+       "at": 0.58,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "لكن فيودور ذهب. في الأوبرا كانوا يغنون كل شيء. فغنى في البيت: «بابا، قم إلى الشاي!»"
+    },
+    {
+     "words": "ثُمَّ أَرَادَ أَنْ يَدْخُلَ وَرَاءَ السِّتَار. وَهُنَاكَ قَابَلَ مُغَنِّيًا يُؤَدِّي دَوْرَ الشَّيْطَان.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "فِي الأُوبِرَا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "curtain"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "devil"
+       ],
+       "at": 0.42,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "ثم أراد أن يدخل وراء الستار. وهناك قابل مغنيا يؤدي دور الشيطان."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-chorus",
+   "title": "The chorus",
+   "titleIsDefault": true,
+   "context": "He wanted to get behind the curtain; now he joins a chorus, and hunger comes.",
+   "turn": "من صبي وراء الستار إلى مغن جائع بعيد عن بيته",
+   "template": "train_photo",
+   "data": {
+    "photos": [
+     {
+      "id": "young",
+      "src": "resource:c16-young-1893.jpg"
+     },
+     {
+      "id": "theatre",
+      "src": "resource:c17-tiflis-theatre.jpg"
+     },
+     {
+      "id": "tiflis",
+      "src": "resource:c18-tiflis-1897.jpg",
+      "caption": "تفليس"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "فِي السَّابِعَةَ عَشْرَة انْضَمَّ إِلَى فِرْقَةٍ مُتَجَوِّلَة.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "وَرَاءَ السِّتَار"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "في السابعة عشرة انضم إلى فرقة متجولة."
+    },
+    {
+     "words": "لَكِنَّ الفِرَقَ انْحَلَّت. وَفِي مَدِينَةِ تِفْلِيسَ بَقِيَ أَرْبَعَةَ أَيَّامٍ بِلَا طَعَام.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "فِرْقَةٍ مُتَجَوِّلَة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "theatre"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "tiflis"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "tiflis"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "لكن الفرق انحلت. وفي مدينة تفليس بقي أربعة أيام بلا طعام."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-the-teacher",
+   "title": "The teacher",
+   "titleIsDefault": true,
+   "context": "He went hungry in Tiflis; now bread comes, his dream fades and the record stops, until a teacher says that he must sing.",
+   "turn": "من موظف يترك حلمه من أجل الخبز إلى تلميذ للمسرح",
+   "template": "gramophone_table",
+   "data": {
+    "record": {
+     "singer": "فيودور شاليابين",
+     "title_lines": [
+      "Song of the",
+      "Volga Boatmen"
+     ],
+     "year": "1923"
+    },
+    "things": [
+     {
+      "id": "office",
+      "kind": "photo",
+      "src": "resource:c20-office.jpg"
+     },
+     {
+      "id": "voice",
+      "kind": "photo",
+      "src": "resource:c19-sleeve-1893.jpg"
+     },
+     {
+      "id": "sings",
+      "kind": "photo",
+      "src": "resource:c32-studio-1900s.jpg"
+     },
+     {
+      "id": "pupil",
+      "kind": "photo",
+      "src": "resource:c21-portrait-1898.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "ثُمَّ وَجَدَ عَمَلًا فِي مَكْتَبِ قِطَارَات. صَارَ عِنْدَهُ خُبْز، وَبَهَتَ حُلْمُه.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "أَرْبَعَةَ أَيَّامٍ بِلَا طَعَام"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "office"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [],
+       "at": 0.74
+      }
+     ],
+     "subtitle": "ثم وجد عملا في مكتب قطارات. صار عنده خبز، وبهت حلمه."
+    },
+    {
+     "words": "لَكِنَّ صَوْتَهُ أَعْجَبَ المُوَظَّفِين، فَدَلُّوهُ عَلَى مُعَلِّمٍ اسْمُهُ أُوسَاتُوف.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "وَبَهَتَ حُلْمُه"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "voice"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "لكن صوته أعجب الموظفين، فدلوه على معلم اسمه أوساتوف."
+    },
+    {
+     "words": "غَنَّى ثُمَّ سَأَل: «هَلْ أَتَعَلَّمُ الغِنَاء؟» قَالَ أُوسَاتُوف: «يَجِبُ أَنْ تَتَعَلَّم.»",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "فَدَلُّوهُ عَلَى مُعَلِّمٍ"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "sings"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.62
+      }
+     ],
+     "subtitle": "غنى ثم سأل: «هل أتعلم الغناء؟» قال أوساتوف: «يجب أن تتعلم.»"
+    },
+    {
+     "words": "وَلِأَنَّ فْيُودُور كَانَ فَقِيرًا، عَلَّمَهُ بِلَا مُقَابِل.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "يَجِبُ أَنْ تَتَعَلَّم"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "pupil"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "ولأن فيودور كان فقيرا، علمه بلا مقابل."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-milan",
+   "title": "Milan",
+   "titleIsDefault": true,
+   "context": "Usatov taught him free; now the night in Milan on which he himself sings the devil.",
+   "turn": "من الصبي الذي قابل الشيطان إلى الشيطان الذي تهتف له ميلانو",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "scala",
+      "src": "resource:c22-la-scala-curtain.jpg",
+      "keep": {
+       "x": 0.13,
+       "y": 0.25,
+       "w": 0.72,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "devil",
+      "src": "resource:c23-the-devil-1915.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.06,
+       "w": 0.6,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "boxes",
+      "src": "resource:c24-la-scala-boxes.jpg",
+      "keep": {
+       "x": 0.25,
+       "y": 0.3,
+       "w": 0.55,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "fear",
+      "src": "resource:c25-dark-devil-1905.jpg",
+      "keep": {
+       "x": 0.18,
+       "y": 0.14,
+       "w": 0.6,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "house",
+      "src": "resource:c26-la-scala-house.jpg",
+      "keep": {
+       "x": 0.14,
+       "y": 0.2,
+       "w": 0.72,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "cheered",
+      "src": "resource:c27-devil-1895.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.04,
+       "w": 0.7,
+       "h": 0.5
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "وَبَعْدَ تِسْعِ سَنَوَاتٍ غَنَّى فِي دَارِ أُوبِرَا مِيلَانُو الكُبْرَى. وَصَارَ هُوَ الشَّيْطَان.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "عَلَّمَهُ بِلَا مُقَابِل"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "scala"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "devil"
+       ],
+       "at": 0.74
+      }
+     ],
+     "subtitle": "وبعد تسع سنوات غنى في دار أوبرا ميلانو الكبرى. وصار هو الشيطان."
+    },
+    {
+     "words": "وَعَدَهُ بَوَّابٌ بِالنَّجَاح. لَكِنَّهُ ارْتَجَفَ خَوْفًا. ثُمَّ سَمِعَ طَقْطَقَةً فَانْحَنَى.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "وَصَارَ هُوَ الشَّيْطَان"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "boxes"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "fear"
+       ],
+       "at": 0.36
+      }
+     ],
+     "subtitle": "وعده بواب بالنجاح. لكنه ارتجف خوفا. ثم سمع طقطقة فانحنى."
+    },
+    {
+     "words": "هَلْ يَسْقُطُ الدِّيكُور؟ بَلْ كَانَ الجُمْهُورُ يَهْتِف. وَصَاحَ البَوَّاب: «أَلَمْ أَقُلْ لَك؟»",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "طَقْطَقَةً"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "house"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "cheered"
+       ],
+       "at": 0.58
+      }
+     ],
+     "subtitle": "هل يسقط الديكور؟ بل كان الجمهور يهتف. وصاح البواب: «ألم أقل لك؟»"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-still-waiting",
+   "title": "Still waiting",
+   "titleIsDefault": true,
+   "context": "Milan cheered him; now why he spoke the words, and how far he thought he had come.",
+   "turn": "من حلم تحقق إلى حلم بلا نهاية",
+   "template": "train_photo",
+   "data": {
+    "photos": [
+     {
+      "id": "waiting",
+      "src": "resource:c31-signed-1908.jpg"
+     },
+     {
+      "id": "curtain",
+      "src": "resource:c10-evening-gallery.jpg"
+     },
+     {
+      "id": "boris",
+      "src": "resource:c28-boris-1934.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "لَكِنَّ حُلْمَهُ لَمْ يَنْتَهِ. بَعْدَ خَمْسَ عَشْرَةَ سَنَة، وَهُوَ مَا زَالَ يَنْتَظِر، قَالَ هَذِهِ الكَلِمَات.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "كَانَ الجُمْهُورُ يَهْتِف"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "waiting"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "curtain"
+       ],
+       "at": 0.7
+      }
+     ],
+     "subtitle": "لكن حلمه لم ينته. بعد خمس عشرة سنة، وهو ما زال ينتظر، قال هذه الكلمات."
+    },
+    {
+     "words": "وَكَتَبَ لَاحِقًا أَنَّهُ لَمْ يَبْلُغْ إِلَّا بَابَ الفَنّ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "مَا زَالَ يَنْتَظِر"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boris"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وكتب لاحقا أنه لم يبلغ إلا باب الفن."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he spoke the words; they stand on the sleeve once more, while his record plays and nobody speaks.",
+   "turn": "من قصة عنه إلى كلمات يفهمها المشاهد الآن",
+   "template": "gramophone_quote",
+   "data": {
+    "src": "resource:c01-opening-1896.jpg",
+    "words": "أسدل الستار وأنا ما زلت واقفا، مسحورا بحلم لم أره قط، لكني انتظرته دائما، وأنتظره إلى اليوم.",
+    "record": {
+     "singer": "فيودور شاليابين",
+     "title_lines": [
+      "Song of the",
+      "Volga Boatmen"
+     ],
+     "year": "1923"
+    },
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4.7,
+     "events": [
+      {
+       "action": "write",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the sleeve once more; now one question to the viewer about their own dream.",
+   "turn": "من حلمه إلى حلم المشاهد",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:c30-question-1925.jpg",
+    "face": {
+     "x": 0.38,
+     "y": 0.12,
+     "w": 0.32,
+     "h": 0.24
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "أَيُّ حُلْمٍ مِنْ طُفُولَتِكَ مَا زِلْتَ تَنْتَظِرُه؟",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "لَمْ يَبْلُغْ إِلَّا بَابَ الفَنّ"
+     },
+     "events": [],
+     "subtitle": "أي حلم من طفولتك ما زلت تنتظره؟"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
