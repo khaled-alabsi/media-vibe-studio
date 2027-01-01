@@ -103,7 +103,7 @@ def test_the_texts_the_program_writes_for_a_dream_dance_name_no_unwanted_maker_a
     turn_dict = {"bell": 12.4, "out": 60.0}
 
     alone_dict = text_script.build_texts(name="a-song-snow", text_dict=film, turn_dict=turn_dict)
-    duet_dict = text_script.build_texts(name="a-song-snow", text_dict={**film, "is_duet": True}, turn_dict=turn_dict)
+    duet_dict = text_script.build_texts(name="a-song-snow", text_dict={**film, "dancer_count": 2}, turn_dict=turn_dict)
     for file_name, text in [*alone_dict.items(), *duet_dict.items()]:
         refusal = _find_refusal(upload_script.require_no_unwanted_credit, text=text)
         harness.check(f"{file_name} goes through", refusal == "", refusal)
@@ -113,3 +113,20 @@ def test_the_texts_the_program_writes_for_a_dream_dance_name_no_unwanted_maker_a
 
     refusal = _find_refusal(text_script.build_texts, name="a-song-snow", text_dict={**film, "tiktok": "snow falls"}, turn_dict=turn_dict)
     harness.check("a TikTok line that does not begin with the dance is refused", "a young woman dances" in refusal, refusal)
+
+
+def test_a_dream_dance_with_two_or_three_women_gets_its_texts_defect():
+    # Defect: a film in which two or three women dance was refused, since its TikTok line had to begin with one young woman who dances.
+    # Fix: the line may begin with two or three young women, and the credits name as many dancers as the film has.
+    with mock.patch.object(sys, "path", [str(SCRIPTS_DIR / "song-videos"), *sys.path]):
+        text_script = _load_script("song-videos/write_dream_dance_texts")
+    film = {"title": "A Song", "kind": "a slow song", "beat": "a bell", "story": "Snow falls.", "near": "the snow", "world": "The snow",
+            "quote": ["One", "Two"], "chapters": [["", "Snow"], ["bell", "A bell"], ["out", "Morning"]]}
+    for count, word in ((2, "two"), (3, "three")):
+        text_dict = text_script.build_texts(name="a-song-snow",
+                                            text_dict={**film, "dancer_count": count, "tiktok": f"{word} young women dance in the snow"},
+                                            turn_dict={"bell": 12.4, "out": 60.0})
+        harness.check(f"the caption of {word} dancers opens with them",
+                      text_dict["a-song-snow-tiktok.txt"].startswith(f"A Song by PJ ABSI: {word} young women dance in the snow."),
+                      text_dict["a-song-snow-tiktok.txt"])
+        harness.check(f"the credits name {word} dancers", f"The {word} dancers and the close views" in text_dict["a-song-snow.txt"])

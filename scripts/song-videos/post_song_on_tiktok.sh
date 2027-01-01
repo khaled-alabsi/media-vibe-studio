@@ -1,7 +1,7 @@
 #!/bin/bash
 # Plans a song's Short on TikTok for the first day that has no song yet: TikTok gets two videos a day, one of them a song, and one dancing video on top.
-# A dancing video, whose scene uses the dancer's kit, takes the first day that has no dancing video yet. Its caption opens "<Song> by PJ ABSI: a young woman dances",
-# by which the calendar knows it again.
+# A dancing video, whose scene uses the dancer's kit, takes the first day that has no dancing video yet. Its caption opens "<Song> by PJ ABSI: a young woman dances"
+# (or "two young women dance", "three young women dance"), by which the calendar knows it again.
 # Usage: bash post_song_on_tiktok.sh try|post <song> <effect> [now]
 #   try   fills in TikTok's page and posts nothing; look at the picture of the page it names
 #   post  plans the Short; TikTok makes it public by itself
@@ -29,7 +29,7 @@ scene="$HOME/projects/mvs-sp/song_visualizer/scenes/${3:-}.js"
 kind=--song
 if grep -q "dancing-dancer.js" "$scene"; then
   kind=--dancing
-  grep -q "PJ ABSI: a young woman dances" "$texts/$name-tiktok.txt" || stop "the caption of a dancing video opens with '<Song> by PJ ABSI: a young woman dances'"
+  grep -qE "PJ ABSI: (a young woman dances|(two|three) young women dance)" "$texts/$name-tiktok.txt" || stop "the caption of a dancing video opens with '<Song> by PJ ABSI: a young woman dances', or 'two young women dance', or 'three young women dance'"
 fi
 watermark="$(.venv/bin/python scripts/song-videos/song_watermark.py needed "$3")" || stop "it is not clear whether $3 needs a watermark"
 echo "WATERMARK: $watermark"
