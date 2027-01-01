@@ -83,6 +83,26 @@ def test_a_lost_connection_goes_on_at_the_same_byte():
             harness.check("a jump to the end reads the last bytes", opened_file.read() == content[-10:])
 
 
+def test_a_machine_that_was_away_for_minutes_is_a_lost_line_defect():
+    # Defect: the PC was away for four minutes, and the upload of a five hour video ended at once, although it waits half an hour for a lost line.
+    # Fix: the reader says "a lost line" (ConnectionError), which the upload knows and waits for.
+    module = _load_module(host=FakeHost())
+    with tempfile.TemporaryDirectory() as folder_name:
+        video_path = Path(folder_name) / "film.mp4"
+        video_path.write_bytes(b"film" * 100)
+        with module.RemoteFile(host="pc", file_path=str(video_path)).open("rb") as opened_file:
+            module.run_on_host = lambda host, command: [sys.executable, "-c", ""]      # the machine sends nothing
+            is_lost_line = False
+            try:
+                opened_file.read()
+            except ConnectionError:
+                is_lost_line = True
+            harness.check("the upload can wait for it", is_lost_line)
+            module.run_on_host = FakeHost().build_command                              # the machine is back
+            opened_file.seek(0)
+            harness.check("the same opened file reads on", opened_file.read() == b"film" * 100)
+
+
 def test_a_file_that_ends_too_early_is_an_error_never_a_short_video():
     module = _load_module(host=FakeHost())
     with tempfile.TemporaryDirectory() as folder_name:

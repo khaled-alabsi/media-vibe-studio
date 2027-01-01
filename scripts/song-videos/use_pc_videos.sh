@@ -4,14 +4,24 @@ export MVS_REMOTE_READER="C:/Users/Khale/song-visualizer/read_file_part.py"
 export MVS_REMOTE_PYTHON="C:/Users/Khale/AppData/Local/Programs/Python/Python312/python.exe"
 export MVS_REMOTE_FFPROBE="C:/Users/Khale/AppData/Local/Microsoft/WinGet/Links/ffprobe.exe"
 
+use_pc_videos_folder="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$use_pc_videos_folder/again_on_pc.sh"
+
+# A PC that nobody touches falls asleep while it sends a video of hours, so it is told to stay awake first
 prepare_pc_reader() {
-  scp -q -o BatchMode=yes -o ConnectTimeout=15 "$HOME/projects/media-vibe-studio/scripts/read_file_part.py" "pc:$MVS_REMOTE_READER"
+  bash "$use_pc_videos_folder/hold_pc_awake.sh" < /dev/null >&2 || echo "WARNING: the PC may fall asleep while it sends a video" >&2
+  again_on_pc scp -q -o BatchMode=yes -o ConnectTimeout=15 "$use_pc_videos_folder/../read_file_part.py" "pc:$MVS_REMOTE_READER"
 }
 
-# is_on_pc <path on the PC>: says whether the PC has that file, and that it is not empty
+# is_on_pc <path on the PC>: says whether the PC has that file, and that it is not empty. A refused login (ssh ends with 255) is asked again: it says nothing about the file
 is_on_pc() {
-  local size
-  size="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "$MVS_REMOTE_PYTHON" "$MVS_REMOTE_READER" "$1" size 2>/dev/null | tr -d '\r')"
+  local size try
+  for ((try = 1; try <= AGAIN_TRIES; try += 1)); do
+    size="$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 pc "$MVS_REMOTE_PYTHON" "$MVS_REMOTE_READER" "$1" size 2>/dev/null)"
+    [ "$?" = 255 ] || break
+    sleep "$AGAIN_PAUSE_S"
+  done
+  size="${size//$'\r'/}"
   [ "${size:-0}" -gt 0 ] 2>/dev/null
 }
 
