@@ -967,6 +967,43 @@ def test_a_label_goes_later_together_with_its_camera_move_defect():
     harness.check("the label before it stays", before["at"] == 0.05, str(before))
 
 
+def test_a_clip_under_a_longer_sentence_of_another_language_is_slowed_defect():
+    # Defect: a Short made again in Turkish was refused at its drawing, after its whole voice was made: its first scene showed a
+    # clip of 4.2 s for 4.35 s, since the Turkish sentence over it is longer.
+    # Fix: as the project is made, a clip that would end before the next picture comes is slowed so its seconds last.
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    photo = {"id": "ship", "kind": "photo", "src": "resource:ship.jpg"}
+
+    def make_scene(clip: dict, last_word_count: int, extra_event_list: list[dict]) -> dict:
+        show_clip = {"action": "show", "targets": ["sea"], "at": 0.0}
+        animation_list = [{"words": " ".join(["word"] * 9), "mood": "neutral", "events": [{"action": "show", "targets": ["ship"], "at": 0.0}]},
+                          {"words": " ".join(["word"] * last_word_count), "mood": "neutral", "events": [show_clip, *extra_event_list]}]
+
+        return {"id": "scene-sea", "title": "Sea", "template": "footage_mix", "data": {"footage": [photo, clip]}, "animations": animation_list}
+
+    clip = {"id": "sea", "kind": "clip", "src": "resource:sea.mp4", "clip_start": 0, "clip_end": 4.2}
+    back_to_photo = {"action": "show", "targets": ["ship"], "at": 0.5}
+    scene_dict = {"short": make_scene(clip=clip, last_word_count=7, extra_event_list=[]),
+                  "roomy": make_scene(clip={**clip, "clip_end": 12}, last_word_count=7, extra_event_list=[]),
+                  "left early": make_scene(clip=clip, last_word_count=7, extra_event_list=[back_to_photo]),
+                  "open end": make_scene(clip={"id": "sea", "kind": "clip", "src": "resource:sea.mp4"}, last_word_count=7, extra_event_list=[]),
+                  "far too long": make_scene(clip=clip, last_word_count=60, extra_event_list=[])}
+    slowed_dict, note_dict = {}, {}
+    for name, scene in scene_dict.items():
+        slowed, note_dict[name] = studio_project_service.slow_short_clips({**project, "language": "tr", "scenes": [scene]})
+        slowed_dict[name] = slowed["scenes"][0]["data"]["footage"][1]
+
+    # the seconds the refused video really showed it: from its sentence's start (5.058) to the scene's end (9.411)
+    harness.check("the short clip lasts the time the refused video showed it", 4.2 / slowed_dict["short"]["speed"] > 9.411 - 5.058,
+                  str(slowed_dict["short"]))
+    for name in ("roomy", "left early", "open end"):
+        harness.check(f"the clip stays as it is: {name}", "speed" not in slowed_dict[name] and note_dict[name] == [], str(note_dict[name]))
+    harness.check("a clip is never slowed under the tool's least speed", slowed_dict["far too long"]["speed"] == 0.4, str(slowed_dict["far too long"]))
+    harness.check("each change is told", len(note_dict["short"]) == 1 and len(note_dict["far too long"]) == 1, str(note_dict))
+    harness.check("the project given in is not changed", "speed" not in clip, str(clip))
+
+
 def test_a_camera_that_swings_back_and_forth_over_one_photo_is_refused_defect():
     # Defect: a place Short's camera crossed a shore panorama water (left), near bank, hills (middle), water again, torn
     # bank (right), hills again; the owner: "Never move left and right in image like drunk bitch".

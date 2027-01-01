@@ -181,12 +181,16 @@ FILM_WHOLE_LAYOUT = "full"                                    # its layout that 
 CAMERA_MOVE_ACTIONS = {"spotlight_photo": ("focus", "wide")}  # each photo tool's actions that move its camera
 WORDS_PER_SECOND_BY_LANGUAGE = {"ar": 1.68,                   # Higgs speaking the Arabic vowels text: 321 words in 191.2 s of speech (bench-lab records, 2026-12-22)
                                 "tr": 2.51}                   # EMA Lightning: 288 words in 114.9 s of speech; a language not listed is counted at WORDS_PER_SECOND
+SCENE_END_SECONDS = 1.8                                       # what a scene holds after its last word, measured on a Turkish Short
+CLIP_ROOM_SHARE = 1.2                                         # a clip gets this much more than its planned time, since a voice can speak slower than planned
+MIN_CLIP_SPEED = 0.4                                          # the slowest `speed` the footage tool's contract takes
 CAMERA_HOLD_MARGIN_SECONDS = 0.05                             # a move set apart from another one starts this much past the hold
 MIN_CAMERA_HOLD_SECONDS = 3.0                                # the camera rests at least this long before it moves again
 LATEST_MOVE_SHARE = 0.7                                       # a move set later starts at this share of its sentence at the latest
 EARLIEST_MOVE_SHARE = 0.1                                     # a move set earlier starts at this share of its sentence at the earliest
 LAST_EVENT_SHARE = 0.95                                       # an event that goes later with a move starts at this share of its sentence at the latest
 PULL_BACK_ACTION = "wide"                                   # the camera move that shows the whole photo again and goes to nothing the voice names
+FOOTAGE_TOOL = "footage_mix"                                  # the tool that mixes clips and photos on the words
 CAMERA_BOX_TOOLS = ("spotlight_photo", "footage_mix")          # the photo tools whose `focus` moves the camera onto a box
 MEDIA_RECORD_FILE = "00_resources_made_from.json"              # in a build's run folder: the size and time of the picture each copy was made from
 FACE_TOUR_TOOL = "face_tour"                                 # the group photo toured face by face: its `visit` moves the camera onto a face
@@ -1234,6 +1238,52 @@ def space_camera_moves(project: dict) -> tuple[dict, list[str]]:
         note_list += _space_scene_moves(scene=scene, words_per_second=words_per_second)
 
     return spaced_project, note_list
+
+
+def _list_shown_seconds(scene: dict,
+                        words_per_second: float) -> list[tuple[str, float]]:
+    """Give me each item the footage scene shows, in order, with the seconds it stays on the screen at the planning pace."""
+
+    show_list = []                                    # each item with the second it takes the screen
+    scene_seconds = 0.0
+    for animation in scene.get("animations", []):
+        spoken_seconds = len(str(animation.get("words") or "").split()) / words_per_second
+        for event in list_animation_events(animation):
+            if event.get("action") == "show" and event.get("targets"):
+                show_list.append((str(event["targets"][0]), scene_seconds + float(event.get("at") or 0.0) * spoken_seconds))
+        scene_seconds += spoken_seconds + LINE_PAUSE_SECONDS + float(animation.get("hold") or 0.0)
+    end_list = [start for _, start in show_list[1:]] + [scene_seconds - LINE_PAUSE_SECONDS + SCENE_END_SECONDS]
+
+    return [(item_id, end - start) for (item_id, start), end in zip(show_list, end_list, strict=True)]
+
+
+def slow_short_clips(project: dict) -> tuple[dict, list[str]]:
+    """Give me the project with each clip of its footage scenes slowed where its words last longer than its seconds up to
+    `clip_end`, and one sentence for each clip changed. A clip that is shown twice, cut or stretched keeps its speed."""
+
+    slowed_project = copy.deepcopy(project)
+    words_per_second = WORDS_PER_SECOND_BY_LANGUAGE.get(str(project.get("language") or ""), WORDS_PER_SECOND)
+    note_list = []
+    for scene in slowed_project["scenes"]:
+        if scene.get("template") != FOOTAGE_TOOL:
+            continue
+        shown_list = _list_shown_seconds(scene=scene, words_per_second=words_per_second)
+        event_list = [event for animation in scene.get("animations", []) for event in list_animation_events(animation)]
+        timed_id_list = [str(event["targets"][0]) for event in event_list
+                         if event.get("action") in ("cut", "insert", "stretch") and event.get("targets")]
+        for clip in (scene.get("data") or {}).get("footage") or []:
+            shown_seconds_list = [seconds for item_id, seconds in shown_list if item_id == clip.get("id")]
+            if clip.get("clip_end") is None or len(shown_seconds_list) != 1 or clip.get("id") in timed_id_list:
+                continue
+            clip_seconds = float(clip["clip_end"]) - float(clip.get("clip_start") or 0.0)
+            needed_seconds = shown_seconds_list[0] * CLIP_ROOM_SHARE
+            speed = max(MIN_CLIP_SPEED, math.floor(100 * clip_seconds / needed_seconds) / 100)
+            if speed < float(clip.get("speed") or 1.0):
+                clip["speed"] = speed
+                note_list.append(f"scene {scene.get('id')}: the clip {clip['id']} plays at {speed:.2f} times its speed, since its "
+                                 f"{clip_seconds:.1f} s stand under about {shown_seconds_list[0]:.1f} s")
+
+    return slowed_project, note_list
 
 
 def _list_camera_stops(scene: dict) -> list[tuple[str, str, float]]:
