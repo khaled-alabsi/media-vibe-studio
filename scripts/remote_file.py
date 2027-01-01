@@ -89,7 +89,8 @@ class RemoteReader(io.RawIOBase):
                 return count
             self._disconnect()
 
-        raise OSError(f"{self.remote_file} stopped at byte {self.position} of {self.size}")
+        # youtube_upload.py waits and goes on after a ConnectionError, and ends the upload at any other error
+        raise ConnectionError(f"{self.remote_file} stopped at byte {self.position} of {self.size}")
 
     def close(self) -> None:
         self._disconnect()

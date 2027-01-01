@@ -148,6 +148,59 @@ def test_an_uploader_finds_a_sleep_video_on_either_drive() -> None:
         harness.check(name=f"{script_name} looks on both drives", is_ok='find_sleep_video "$' in script)
 
 
+# A PC whose first login is refused: then it holds one video, lists a program that keeps it awake, and writes each command it took into TAKEN_FILE
+REFUSING_PC = """#!/bin/bash
+echo call >> "$CALL_FILE"
+[ "$(grep -c call "$CALL_FILE")" = 1 ] && { echo "Connection closed" >&2; exit 255; }
+echo "$(basename "$0") $*" >> "$TAKEN_FILE"
+case "$*" in *" size") echo 9000000000 ;; *"powercfg /requests"*) printf 'SYSTEM:\\npowershell.exe\\n\\nAWAYMODE:\\n' ;; *) ;; esac
+"""
+
+
+def _run_on_refusing_pc(command: str) -> tuple[int, str, str]:
+    """Give me how the command ended, what it printed, and what the PC took after it had refused the first login."""
+
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        for tool_name in ("ssh", "scp"):
+            (folder / tool_name).write_text(data=REFUSING_PC, encoding="utf-8")
+            (folder / tool_name).chmod(0o755)
+        taken_path = folder / "taken.txt"
+        environment = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "CALL_FILE": str(folder / "calls.txt"), "TAKEN_FILE": str(taken_path), "AGAIN_PAUSE_S": "0"}
+        run = subprocess.run(args=["bash", "-c", command], env=environment, capture_output=True, text=True, check=False)
+        taken = taken_path.read_text(encoding="utf-8") if taken_path.exists() else ""
+
+    return run.returncode, run.stdout, taken
+
+
+def test_one_refused_login_ends_no_row_of_uploads_defect() -> None:
+    # The defect: the PC refused one login, and a row of eight sleep videos ended with "the PC does not answer"; a refused question read as "the video is not there".
+    # The fix: both ask again, and the PC is told to stay awake before its videos are read.
+    source = f'. "{SCRIPT_FOLDER}/use_pc_videos.sh"'
+    code, _, taken = _run_on_refusing_pc(command=f"{source} && prepare_pc_reader")
+    is_ok = code == 0 and 0 <= taken.find("renew_keep_awake_pc.ps1") < taken.find("read_file_part.py")
+    harness.check(name="the reader reaches a PC that stays awake", is_ok=is_ok, detail=f"{code}, {taken}")
+
+    code, _, taken = _run_on_refusing_pc(command=f"{source} && is_on_pc D:/sleep-videos/a-video.mp4")
+    harness.check(name="a refused question is asked again", is_ok=code == 0 and taken.count(" size") == 1, detail=f"{code}, {taken}")
+
+
+def test_the_pc_is_held_awake_while_its_hold_is_renewed_defect() -> None:
+    # The defect: the running hold was ended three seconds before the next one started; a PC nobody had touched for a day fell asleep in between, twice, in the
+    # middle of a film, a drawing and an upload.
+    # The fix: a script on the PC holds it awake itself, ends the running copy, and lets go only once the new copy holds.
+    code, printed, taken = _run_on_refusing_pc(command=f'bash "{SCRIPT_FOLDER}/hold_pc_awake.sh"')
+    is_ok = code == 0 and "stays awake" in printed and "schtasks /end" not in taken and "renew_keep_awake_pc.ps1" in taken
+    harness.check(name="the Mac never ends the running hold by itself", is_ok=is_ok, detail=f"{code}, {printed}, {taken}")
+
+    renewal = (SCRIPT_FOLDER / "renew_keep_awake_pc.ps1").read_text(encoding="utf-8")
+    is_ok = 0 < renewal.find("SetThreadExecutionState([uint32]2147483649)") < renewal.find("schtasks /end") < renewal.find("schtasks /run")
+    harness.check(name="the PC holds before it ends the running copy", is_ok=is_ok)
+    copy = (SCRIPT_FOLDER / "keep_awake_while_working.ps1").read_text(encoding="utf-8")
+    is_ok = 0 < copy.find("SetThreadExecutionState([uint32]2147483649)") < copy.find("System.Threading.Mutex")
+    harness.check(name="the new copy holds before it says that it runs", is_ok=is_ok)
+
+
 def test_a_pause_of_the_drawings_waits_for_a_busy_pc_defect() -> None:
     # The defect: the drawings on the PC were to stand still while a dancer was cut out of a clip, the PC answered no login just then, and nothing was paused.
     # The fix: the script waits until the PC answers before it sends anything.
