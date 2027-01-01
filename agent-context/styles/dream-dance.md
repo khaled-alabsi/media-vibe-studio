@@ -146,6 +146,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    does not have: the check for flashes finds only light that jumps, never a glow that stays.
 6. Look at each moment of a near dance in which a hand passes her face, on 4K stills three tenths of a second apart. The video model often draws a
    second, crooked face on the hand, or changes the fingers, and a small still hides it. End the move before that moment, or begin it after.
+7. Look at her head in every second picture of each filmed clip, also where she is seen whole. When she turns her head quickly, the video model
+   draws two pairs of eyes or two mouths, and pictures drawn in between do not cure it. Play only the part before or after such a turn, or film
+   another dance. Choose guides and words in which her face stays towards us or turns slowly.
 
 **Go on when** each dance has at least 3 seconds without a fault, and the solo has 8 seconds or more.
 
