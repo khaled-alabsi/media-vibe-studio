@@ -7,6 +7,7 @@ where the subtitle had been. Afterwards, draw every language again on the mended
   python carry_sign_back.py <video.mp4> <clean.mkv> <mended.mkv> --corners <x> <y> <x> <y> <x> <y> ... --from <second> --to <second>
 The corners go round the sign in the frame at --to, where it must be free of words. Leave out what stands nearer or farther than the sign (a rail
 above it): it moves another way, and would be torn. All frames from --from to --to must be one shot.
+It mends a plain place the same way, where something that passed behind the words was kept. A plain wall gives nothing to follow: widen --room then.
 With --free-at-start the sign is free at --from instead, and is carried forward; the corners then go round it in that frame.
 Look at the mended copy, then put it in the place of the clean copy.
 """
@@ -108,12 +109,13 @@ def mend_clean_copy(video: Path,
                     out: Path,
                     corner_array: np.ndarray,
                     frame_range: range,
-                    is_free_at_start: bool) -> int:
+                    is_free_at_start: bool,
+                    room: int) -> int:
     """Write the clean copy again with the sign mended, and give me the number of its frames."""
 
     width, height, frame_rate = replace_drawn_text.read_video_shape(video)
-    left, top = np.maximum(corner_array.min(axis=0) - ROOM_AROUND_THE_SIGN, 0)
-    right, bottom = np.minimum(corner_array.max(axis=0) + ROOM_AROUND_THE_SIGN, (width, height))
+    left, top = np.maximum(corner_array.min(axis=0) - room, 0)
+    right, bottom = np.minimum(corner_array.max(axis=0) + room, (width, height))
     region = (slice(top, bottom), slice(left, right))
     is_sign = find_sign_area(corner_array=corner_array, height=height, width=width)[region]
 
@@ -159,6 +161,7 @@ def main() -> None:
     parser.add_argument("--from", dest="first_second", type=float, required=True)
     parser.add_argument("--to", dest="last_second", type=float, required=True)
     parser.add_argument("--free-at-start", action="store_true", help="the sign is free of words at --from, not at --to")
+    parser.add_argument("--room", type=int, default=ROOM_AROUND_THE_SIGN, help="pixels beside the sign that are looked at to follow the camera")
     arguments = parser.parse_args()
     if arguments.out.resolve() == arguments.clean_copy.resolve():
         raise SystemExit("write the mended copy to another file, and look at it before it takes the clean copy's place")
@@ -172,7 +175,8 @@ def main() -> None:
                                   out=arguments.out,
                                   corner_array=np.array(arguments.corners).reshape(-1, 2),
                                   frame_range=frame_range,
-                                  is_free_at_start=arguments.free_at_start)
+                                  is_free_at_start=arguments.free_at_start,
+                                  room=arguments.room)
     print(f"{arguments.out}: {frame_count} frames, {len(frame_range)} with the sign mended")
 
 
