@@ -42,7 +42,9 @@ The owner, of its first draft: "Okay, do this video. Save the design, but add a 
 
 - The project's `style` is `whiteboard`. The colours are the machine's own; set no others.
 - `musicRecordings` names the person's own records, the one on the label first. The label says the real singer, title and year of the
-  record that plays.
+  record that plays. With two records or more, cut each file so that the labelled one plays in every scene that shows the gramophone,
+  and check it on the voice's times (`03_timing.json`): the music runs on unheard while the needle is up, and each record begins 3
+  seconds before the one before it ends. Cut them again for every language, since each voice has its own length.
 - Let the record say what the voice says, and only that: it stops at the word where the person's life breaks off, stays silent while
   they have given up, and plays on at the word where they begin again. One stop and one new start are enough for a video.
 - Say in one sentence, in `tasteReason`, what the record tells about this person. ✅ "His song stops when his son dies, and plays on in
