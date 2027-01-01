@@ -1,6 +1,7 @@
-"""Name every sentence that will be too long for its place in the video, before its voice is made. The pace comes from the voices made so far.
+"""Name the sentences that are too long for their place in the video, before their voice is made. The pace comes from the voices made so far.
 
-Run it in the work folder of make_language_versions.py, with the same Python; without a line for a video, all its sentences fit:
+Run it in the work folder of make_language_versions.py, with the same Python. Without a line for a video, all its sentences fit, spoken faster or a little
+earlier or later; else shorten the named ones that need more seconds than they have:
   python tools/find_long_sentences.py <turkish|arabic> <video>:<spoken styles> [<video>:<spoken styles> ...]
 """
 import argparse
@@ -16,6 +17,7 @@ import numpy as np
 TOOL_DIR = Path(__file__).resolve().parent
 SAMPLE_RATE = 16000
 FEWEST_VOICES = 20              # to read a pace from
+SMALLEST_LACK = 0.1             # seconds a sentence lacks at least to be named as one that pushes the next ones
 
 
 def measure_pace(work_dir: Path, language: str) -> tuple[float, float]:
@@ -58,15 +60,22 @@ def main() -> None:
     parser.add_argument("video", nargs="+", help="<video>:<spoken styles>, such as chain-fountain:Speech")
     arguments = parser.parse_args()
 
+    largest_speed = mix_new_voice.LARGEST_SPEED_DICT.get(arguments.language, mix_new_voice.LARGEST_SPEED)
     seconds_a_sentence, seconds_a_letter = measure_pace(work_dir=Path("work"), language=arguments.language)
     print(f"the voice takes {seconds_a_sentence:.2f} s a sentence and {seconds_a_letter:.4f} s a letter")
     for entry in arguments.video:
         video, voice_styles = entry.split(":")
-        for number, sentence in enumerate(load_sentences(video=video, voice_styles=voice_styles, language=arguments.language)):
-            room = sentence["next_start"] - sentence["start"] - mix_new_voice.GAP_BEFORE_NEXT
-            needed = (seconds_a_sentence + seconds_a_letter * len(sentence["text"])) / mix_new_voice.LARGEST_SPEED
-            if needed > room:
-                print(f"{video} {number:02d}: needs about {needed:.2f} s, has {room:.2f} s: {sentence['text']}")
+        sentence_list = load_sentences(video=video, voice_styles=voice_styles, language=arguments.language)
+        seconds_list = [seconds_a_sentence + seconds_a_letter * len(sentence["text"]) for sentence in sentence_list]
+        placing = mix_new_voice.place_lines(sentence_list=sentence_list, seconds_list=seconds_list, largest_speed=largest_speed)
+        if not placing.late_list:
+            continue
+        for number in range(placing.late_list[-1] + 1):
+            sentence, needed = sentence_list[number], seconds_list[number] / placing.speed_list[number]
+            room = mix_new_voice.calculate_room(sentence)
+            if needed > room + SMALLEST_LACK or number in placing.late_list:
+                moved = placing.start_list[number] - sentence["start"]
+                print(f"{video} {number:02d}: needs about {needed:.2f} s, has {room:.2f} s, begins {moved:+.2f} s: {sentence['text']}")
 
 
 if __name__ == "__main__":
