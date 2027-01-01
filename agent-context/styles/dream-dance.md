@@ -142,6 +142,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 5. Look at a sheet of four frames a second of each dance before it is packed. Film it again when a light, a spark or a thing is in it that the studio
    does not have: the check for flashes finds only light that jumps, never a glow that stays.
+6. Look at each moment of a near dance in which a hand passes her face, on 4K stills three tenths of a second apart. The video model often draws a
+   second, crooked face on the hand, or changes the fingers, and a small still hides it. End the move before that moment, or begin it after.
 
 **Go on when** each dance has at least 3 seconds without a fault, and the solo has 8 seconds or more.
 
@@ -252,6 +254,7 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
   solo) and look at parts of them at 100 %. A small sheet hides these faults. Mend the scene and draw it again when you find one:
   - rows of dots or a chequered pattern on her or on a flower;
   - a pale line or a toothed edge round her;
+  - a second face or changed fingers where a hand passes her face;
   - petals with corners.
 - **Texts:** write what one hears and sees, the chapters and one line for TikTok into `internal/works/song-visualizer/dream-dance-texts.json`, then let
   `.venv/bin/python scripts/song-videos/write_dream_dance_texts.py <song>` make the three upload texts. Name only what the finished video shows. The credits say "an AI picture model" and "an AI video model",
