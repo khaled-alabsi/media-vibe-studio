@@ -54,6 +54,7 @@ COVER_FOR_ALL_OF_IT = 153                                       # above this, to
 COVER_THAT_LEAVES_A_TRACE = 8                                     # from here on a pixel calculated back is no true colour for another frame
 COVER_OF_A_WHOLE_WORD = 230                                       # a word whose darkest part covers less than this is fading in or out
 LONGEST_FADE = 14                                                 # frames
+FRAMES_A_TIME_MISSES = 2                                          # a word can be seen so many frames before or after its time
 NEW_SHOT_CHANGE = 12.0                                           # mean colour change from one frame to the next that says another shot begins
 SMALL_NEW_SHOT_CHANGE = 4.0                                       # in a dark video this much says it too, when it is a jump against the frame before
 JUMP_AGAINST_LAST_CHANGE = 4.0                                    # so many times the change before it is a jump
@@ -228,13 +229,46 @@ def find_words_with_room(words_on_black: np.ndarray,
     return cv2.dilate(is_word, np.ones((size, size), np.uint8)) > 0
 
 
+def cover_words_that_come_or_go(uncovered_frames: Iterator[tuple[np.ndarray, np.ndarray, np.ndarray]]) -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    """Give me every uncovered frame, where the place of a word that comes or goes within two frames counts as covered whole.
+
+    A video can show a word two frames before or after the time in its subtitle file, or leave it out for a frame beside that time.
+    """
+
+    near_list = collections.deque()                          # the frames around the one that is given, each with the place of its letters
+    waiting_count = 0                                        # so many of them, at the end, were not given yet
+    for uncovered in itertools.chain(uncovered_frames, [None] * FRAMES_A_TIME_MISSES):
+        if uncovered is not None:
+            _, is_covered, cover = uncovered
+            near_list.append((uncovered, find_letters_with_outline(is_covered=is_covered, cover=cover) if is_covered.any() else is_covered))
+            waiting_count += 1
+            if waiting_count <= FRAMES_A_TIME_MISSES:
+                continue
+        elif waiting_count == 0:
+            return
+
+        place = len(near_list) - waiting_count
+        letters_list = [letters for _, letters in itertools.islice(near_list, max(0, place - FRAMES_A_TIME_MISSES), place + FRAMES_A_TIME_MISSES + 1)]
+        picture, is_covered, cover = near_list[place][0]
+        if any(letters.any() for letters in letters_list):
+            is_changing = np.logical_or.reduce(letters_list) & ~np.logical_and.reduce(letters_list)
+            is_covered = is_covered | is_changing
+            cover = np.where(is_changing, np.uint8(FULL_COVER), cover)
+        yield picture, is_covered, cover
+
+        waiting_count -= 1
+        while len(near_list) - waiting_count > FRAMES_A_TIME_MISSES:
+            near_list.popleft()
+
+
 def uncover_all_frames(frame_list_stream: Iterator[list[np.ndarray]],
                        cover_room: int) -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray]]:
     """Give me every frame uncovered. With a room, the words of the frame before and after count too, since times written by hand miss by a frame."""
 
     if cover_room == 0:
-        for frame, words_on_black, words_on_white in frame_list_stream:
-            yield uncover_frame(frame=frame, words_on_black=words_on_black, words_on_white=words_on_white)
+        uncovered_frames = (uncover_frame(frame=frame, words_on_black=words_on_black, words_on_white=words_on_white)
+                            for frame, words_on_black, words_on_white in frame_list_stream)
+        yield from cover_words_that_come_or_go(uncovered_frames=uncovered_frames)
         return
 
     waiting_frame, waiting_words, earlier_words = None, None, None
