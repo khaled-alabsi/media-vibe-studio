@@ -240,7 +240,7 @@
 - Choose real clips of the place first; a photo goes where no clip shows the thing the words name, shown as if filmed with `move`.
 - Cut each clip to the seconds that show the thing (`clip_start`, `clip_end`): a clip still on screen past its `clip_end`, or past its file's end, is refused; `stretch` slows a short clip to fill its time.
 - A clip plays without its own sound: the video's music plays under the voice.
-- Words over the footage are short (a year, a name), never the words the voice says at that moment, and leave with their item.
+- Words over the footage are short (a year, a name), never the words the voice says at that moment, and leave with their item unless they hold for the next pictures too (`until`).
 
 ## `function_plot`
 

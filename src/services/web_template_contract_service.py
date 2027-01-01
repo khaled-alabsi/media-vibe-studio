@@ -344,6 +344,7 @@ FOOTAGE_CLIP_ONLY_FIELDS = ("clip_start", "clip_end", "speed", "crop", "as")
 FOOTAGE_PHOTO_ONLY_FIELDS = ("move", "x", "y", "boxes")
 FOOTAGE_CLIP_SUFFIX = ".mp4"
 FOOTAGE_SCREEN_ACTIONS = ("show", "insert", "cut", "stretch", "focus")
+FOOTAGE_TEXT_TO_THE_END = "end"                             # a text's `until` that keeps it to the scene's end
 
 
 def _check_footage_items(item_list: list[dict],
@@ -368,19 +369,42 @@ def _check_footage_items(item_list: list[dict],
                        fix="give `clip_end` a later second than `clip_start`")
 
 
+def _check_footage_text_ends(text_list: list[dict],
+                             ordered_event_list: list[dict],
+                             report: ValidationReport) -> None:
+    """Add to `report` each text of a `footage_mix` scene that stays `until` an item which never comes on the screen after it."""
+
+    for text in text_list:
+        until = text.get("until", FOOTAGE_TEXT_TO_THE_END)
+        if until == FOOTAGE_TEXT_TO_THE_END:
+            continue
+        is_written = False
+        is_ended = False
+        for event in ordered_event_list:
+            target_list = event.get("targets") or []
+            if event.get("action") == "text" and text["id"] in target_list:
+                is_written = True
+            is_ended = is_ended or (is_written and event.get("action") in ("show", "insert") and until in target_list)
+        if is_written and not is_ended:
+            report.add("FOOTAGE_TEXT", f"footage_mix: the words {text['id']} stay until {until}, which never comes on the screen after them",
+                       fix=f"name in `until` an item that a later `show` or `insert` brings, or `{FOOTAGE_TEXT_TO_THE_END}` for the scene's end")
+
+
 def check_footage_mix(scene_data: dict,
                       events: list[dict],
                       report: ValidationReport) -> None:
     """Add to `report` a `footage_mix` scene whose items do not fit their kinds, and whose events change the screen before any
     item is shown, cut a photo or a clip that is not the one on the screen, jump to a second the clip does not use, stretch a clip with no `clip_end`, or name more than
-    one item; the events are taken in the order of their animations."""
+    one item, or whose words stay until an item that never comes; the events are taken in the order of their animations."""
 
     _check_footage_items(item_list=scene_data["footage"], report=report)
+    ordered_event_list = sorted(events, key=lambda one: one.get("animation", 0))
+    _check_footage_text_ends(text_list=scene_data.get("texts") or [], ordered_event_list=ordered_event_list, report=report)
     item_by_id = {item["id"]: item for item in scene_data["footage"]}
     box_id_set = {box["id"] for item in scene_data["footage"] for box in item.get("boxes", [])}
     is_shown = False
     running_id = None                                       # the item the last `show` put on the screen, the only one a `cut` can move
-    for event in sorted(events, key=lambda one: one.get("animation", 0)):
+    for event in ordered_event_list:
         action = event.get("action")
         if action not in FOOTAGE_SCREEN_ACTIONS:
             continue

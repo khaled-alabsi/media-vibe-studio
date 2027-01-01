@@ -90,6 +90,10 @@ when it is relevant to your work. The constitution's opening says what this file
   look at once whether the other kinds have it.
 - "Most pictures show the person" fills an actor's video with photos from his other life (his band, a motor race). Count a photo
   only when what he does in it fits the words.
+- The first sentence and the title of a finding come out as the paper's own result ("Scientists tested twenty ancient humans, and could not find
+  a male"): a fresh listener had wanted another sentence more, and it was dropped since it did not say the finding. The owner called the intro
+  bad and named the picture he wanted to see first. The same video said no date at all: the notes held each one, every check asked whether the
+  words were true, and none asked when.
 
 - A thing a famous story is about (a coat, a guitar, a cabin) has several copies in museums, parks and films, and each free photo is
   named after the true one. A plan that takes "a photo of the coat" for each sentence ends with three different coats, and every

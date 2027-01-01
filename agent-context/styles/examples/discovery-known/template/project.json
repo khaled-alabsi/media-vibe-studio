@@ -1,0 +1,1365 @@
+{
+ "name": "Discovery everybody knows: template",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-known",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.1,
+ "music": "",
+ "thread": "One sentence: what people could not do before it, who changed that, and what hangs on it to this day.",
+ "pictures": [
+  {
+   "file": "template-s01-the-finding-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s01-the-finding-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s02-life-before-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s02-life-before-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s02-life-before-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s02-life-before-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s02-life-before-5.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-where-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-where-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s03-where-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-proof-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-proof-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-proof-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s05-the-proof-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s06-the-good-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s06-the-good-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s06-the-good-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s06-the-good-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s07-the-bad-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s07-the-bad-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s07-the-bad-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s07-the-bad-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s08-what-if-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s08-what-if-2.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s08-what-if-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s08-what-if-4.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s08-what-if-5.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s08-what-if-6.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s08-what-if-7.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
+   "file": "template-s09-the-question-1.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-finding",
+   "title": "The finding",
+   "titleIsDefault": true,
+   "context": "The video opens on a real picture of who made it: the discovery by its name, with a true fact few people know.",
+   "turn": "from what everybody thinks, to what is so",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:template-s01-the-finding-1.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:template-s01-the-finding-2.jpg",
+      "from_animation": 2
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "figure",
+      "x": 0.4,
+      "y": 0.18,
+      "w": 0.42,
+      "h": 0.36,
+      "person": true,
+      "note": "What one sees"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The discovery by its name, and the fact few people know, in under fifteen words.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "figure"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Who it was, where and when.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life-before",
+   "title": "Life before",
+   "titleIsDefault": true,
+   "context": "The viewer knows who it was; now how people lived without it.",
+   "turn": "from what people had, to what they could not do",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "flames",
+      "src": "resource:template-s02-life-before-1.jpg",
+      "focus": 50
+     },
+     {
+      "id": "cave",
+      "src": "resource:template-s02-life-before-2.jpg",
+      "caption": "Which place this is",
+      "focus": 70
+     },
+     {
+      "id": "lightning",
+      "src": "resource:template-s02-life-before-3.jpg",
+      "focus": 50
+     },
+     {
+      "id": "wildfire",
+      "src": "resource:template-s02-life-before-4.jpg",
+      "focus": 55
+     },
+     {
+      "id": "remains",
+      "src": "resource:template-s02-life-before-5.jpg",
+      "focus": 50
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What people had already, and for how long.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "flames"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The oldest trace of that.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "cave"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "cave"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "Where they got it from.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "lightning"
+       ],
+       "at": 0.28
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "wildfire"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "What went wrong when it was gone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "remains"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-where",
+   "title": "Where it was",
+   "titleIsDefault": true,
+   "context": "The viewer knows life before; now the question how anybody can tell, and the place where the answer lay.",
+   "turn": "from the whole earth, to one place",
+   "template": "place_dive",
+   "data": {
+    "name": "The place",
+    "country": "The country",
+    "lat": 52.373,
+    "lon": 0.745,
+    "pictures": [
+     {
+      "id": "region",
+      "src": "resource:template-s03-where-1.jpg",
+      "width_km": 170
+     },
+     {
+      "id": "near",
+      "src": "resource:template-s03-where-2.jpg",
+      "width_km": 95
+     }
+    ],
+    "photo": {
+     "src": "resource:template-s03-where-3.jpg",
+     "x": 0.5,
+     "y": 0.6
+    }
+   },
+   "animations": [
+    {
+     "words": "The question: how does anybody know?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "The place, who worked there, how long, and on what.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "region"
+       ],
+       "at": 0.0,
+       "seconds": 2.0
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "near"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.4
+      },
+      {
+       "action": "photo",
+       "targets": [],
+       "at": 0.66
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-how-it-happened",
+   "title": "How it happened",
+   "titleIsDefault": true,
+   "context": "The place is known; now the moment itself, slowly, drawn on the board. The main scene, the heart of the video.",
+   "turn": "from a trace, to a way of doing it",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "logs",
+      "strokes": [
+       "M 14 84 L 82 66 L 86 74 L 18 93 Z",
+       "M 86 84 L 18 66 L 14 74 L 82 93 Z",
+       "M 10 96 C 30 99, 70 99, 90 96"
+      ],
+      "x": 50,
+      "y": 50,
+      "size": 92
+     },
+     {
+      "id": "fire",
+      "strokes": [
+       "M 50 72 C 28 70, 22 52, 34 36 C 38 44, 42 44, 42 38 C 40 22, 48 10, 58 2 C 56 16, 64 22, 70 32 C 74 28, 74 26, 73 22 C 84 36, 84 66, 50 72 Z",
+       "M 50 68 C 40 64, 40 54, 49 42 C 51 49, 56 49, 58 44 C 65 54, 62 66, 50 68 Z"
+      ],
+      "x": 50,
+      "y": 50,
+      "size": 92,
+      "colour": "orange"
+     },
+     {
+      "id": "gold",
+      "strokes": [
+       "M 40 23 L 68 39 L 68 71 L 40 87 L 12 71 L 12 39 Z",
+       "M 12 39 L 40 55 L 68 39",
+       "M 40 55 L 40 87",
+       "M 66 38 L 66 22 L 80 14 L 94 22 L 94 38 L 80 46 L 68 39",
+       "M 66 22 L 80 30 L 94 22",
+       "M 80 30 L 80 46",
+       "M 68 62 L 78 57 L 93 65 L 93 82 L 78 90 L 62 82 L 62 75",
+       "M 69 69 L 78 74 L 93 65",
+       "M 78 74 L 78 90",
+       "M 18 50 L 35 60",
+       "M 18 58 L 35 68",
+       "M 18 66 L 35 76",
+       "M 46 62 L 62 53",
+       "M 46 70 L 62 61"
+      ],
+      "x": 36,
+      "y": 46,
+      "size": 64,
+      "colour": "yellow"
+     },
+     {
+      "id": "gold-two",
+      "strokes": [
+       "M 46 14 L 78 32 L 78 68 L 46 86 L 14 68 L 14 32 Z",
+       "M 14 32 L 46 50 L 78 32",
+       "M 46 50 L 46 86",
+       "M 22 46 L 40 56",
+       "M 22 58 L 40 68"
+      ],
+      "x": 9,
+      "y": 27,
+      "size": 22,
+      "colour": "yellow"
+     },
+     {
+      "id": "flint",
+      "strokes": [
+       "M 20 86 L 11 60 L 20 33 L 42 15 L 70 13 L 90 33 L 92 58 L 74 78 L 46 84 Z",
+       "M 20 33 L 45 40 L 42 15",
+       "M 45 40 L 72 36 L 70 13",
+       "M 72 36 L 90 33",
+       "M 45 40 L 38 66 L 11 60",
+       "M 38 66 L 20 86",
+       "M 38 66 L 68 60 L 72 36",
+       "M 68 60 L 74 78",
+       "M 68 60 L 92 58"
+      ],
+      "x": 80,
+      "y": 9,
+      "size": 70
+     },
+     {
+      "id": "sparks",
+      "strokes": [
+       "M 28 14 L 50 18",
+       "M 30 22 L 58 36",
+       "M 26 26 L 42 46",
+       "M 20 28 L 28 52",
+       "M 56 20 L 80 25",
+       "M 62 42 L 82 56",
+       "M 46 54 L 58 74",
+       "M 31 60 L 36 84",
+       "M 36 32 L 44 39",
+       "M 66 30 L 76 34",
+       "M 40 62 L 43 72"
+      ],
+      "x": 80,
+      "y": 62,
+      "size": 76,
+      "colour": "orange"
+     },
+     {
+      "id": "grass",
+      "strokes": [
+       "M 8.0 86.1 C 11.2 72.0, 18.6 60.3, 19.7 53.7",
+       "M 12.4 81.8 C 13.8 72.0, 17.2 55.9, 16.8 42.8",
+       "M 16.8 89.3 C 16.6 72.0, 16.1 60.3, 14.2 53.7",
+       "M 21.2 83.0 C 24.3 72.0, 31.4 55.5, 33.1 41.8",
+       "M 25.6 88.8 C 29.0 72.0, 37.0 55.2, 39.3 41.1",
+       "M 30.0 84.1 C 32.9 72.0, 39.7 55.9, 41.7 42.8",
+       "M 34.4 81.6 C 35.2 72.0, 37.2 56.7, 37.2 44.8",
+       "M 38.8 80.4 C 37.2 72.0, 33.3 52.7, 31.1 34.9",
+       "M 43.2 82.8 C 39.4 72.0, 30.5 54.7, 26.3 39.7",
+       "M 47.6 83.4 C 47.9 72.0, 48.6 56.3, 48.7 43.7",
+       "M 52.0 84.1 C 56.2 72.0, 65.9 59.2, 70.2 50.9",
+       "M 56.4 82.8 C 53.9 72.0, 48.1 54.6, 45.9 39.6",
+       "M 60.8 83.2 C 59.6 72.0, 56.8 53.4, 56.1 36.6",
+       "M 65.2 81.0 C 65.7 72.0, 66.8 51.8, 68.1 32.5",
+       "M 69.6 87.7 C 65.9 72.0, 57.3 58.8, 54.6 50.0",
+       "M 74.0 83.3 C 75.0 72.0, 77.2 58.7, 79.4 49.8",
+       "M 78.4 80.4 C 75.7 72.0, 69.4 56.4, 68.1 44.1",
+       "M 82.8 89.5 C 84.5 72.0, 88.3 51.9, 91.6 32.7",
+       "M 87.2 80.2 C 89.2 72.0, 93.8 51.2, 97.6 31.0",
+       "M 91.6 87.8 C 89.8 72.0, 85.7 51.2, 86.0 30.9"
+      ],
+      "x": 66,
+      "y": 90,
+      "size": 72,
+      "colour": "yellow"
+     },
+     {
+      "id": "flame",
+      "strokes": [
+       "M 50 92 C 26 90, 20 70, 32 54 C 36 62, 40 62, 40 56 C 38 38, 46 22, 58 8 C 56 26, 64 34, 70 46 C 74 42, 74 38, 73 34 C 84 50, 86 84, 50 92 Z",
+       "M 50 88 C 38 84, 38 72, 48 58 C 50 66, 56 66, 58 60 C 66 72, 62 86, 50 88 Z"
+      ],
+      "x": 64,
+      "y": 80,
+      "size": 66,
+      "colour": "orange",
+      "shaded": true
+     }
+    ],
+    "words": [
+     {
+      "id": "w-gold",
+      "text": "fool's gold",
+      "x": 24,
+      "y": 67,
+      "size": 12,
+      "colour": "yellow"
+     },
+     {
+      "id": "w-flint",
+      "text": "flint",
+      "x": 36,
+      "y": 9,
+      "size": 12
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What the first trace shows.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "logs",
+        "fire"
+       ],
+       "at": 0.02,
+       "seconds": 1.6
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.52,
+       "seconds": 0.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.72,
+       "seconds": 0.8
+      }
+     ]
+    },
+    {
+     "words": "Why that is not enough, and what else lay there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "fire",
+        "logs"
+       ],
+       "at": 0.36,
+       "seconds": 1.0
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "gold",
+        "gold-two",
+        "w-gold"
+       ],
+       "at": 0.6,
+       "seconds": 2.2
+      }
+     ]
+    },
+    {
+     "words": "How one uses it: take it into your hands and do it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "flint",
+        "w-flint"
+       ],
+       "at": 0.36,
+       "seconds": 1.4
+      },
+      {
+       "action": "move",
+       "targets": [
+        "flint"
+       ],
+       "x": 80,
+       "y": 20,
+       "at": 0.64
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "sparks"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "What comes of it, and what of today it works like.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "grass"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "flame"
+       ],
+       "at": 0.36
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-proof",
+   "title": "The proof",
+   "titleIsDefault": true,
+   "context": "The viewer saw how it works; now whether it was really done so, and who doubts it.",
+   "turn": "from a thing that may mean nothing, to a thing that means something",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:template-s05-the-proof-1.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:template-s05-the-proof-2.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:template-s05-the-proof-3.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:template-s05-the-proof-4.jpg",
+      "from_animation": 4
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "cube",
+      "x": 0.05,
+      "y": 0.1,
+      "w": 0.88,
+      "h": 0.52,
+      "note": "What it is, where from"
+     },
+     {
+      "id": "heath",
+      "x": 0.1,
+      "y": 0.35,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "Where this is"
+     },
+     {
+      "id": "tool",
+      "x": 0.03,
+      "y": 0.08,
+      "w": 0.85,
+      "h": 0.85,
+      "note": "What it is"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The simplest other explanation.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "cube"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "How that was checked.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "heath"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "What came out, and what it means.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    },
+    {
+     "words": "Who is not convinced, and why.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "tool"
+       ],
+       "at": 0.42,
+       "place": "top_left"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-the-good",
+   "title": "The good",
+   "titleIsDefault": true,
+   "context": "The proof and the doubt are told; now what the discovery gave people, in one example the viewer can feel.",
+   "turn": "from being able to do it, to a life with it",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "flame",
+      "kind": "photo",
+      "src": "resource:template-s06-the-good-1.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.7
+     },
+     {
+      "id": "listeners",
+      "kind": "photo",
+      "src": "resource:template-s06-the-good-2.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "hunter",
+      "kind": "photo",
+      "src": "resource:template-s06-the-good-3.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "firelight",
+      "kind": "photo",
+      "src": "resource:template-s06-the-good-4.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "san",
+      "text": "Who they are, where",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What people could do from then on.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "flame"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The question what that gives, and who went to find out.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "listeners"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "text",
+       "targets": [
+        "san"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "How life is without it, and how with it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hunter"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "firelight"
+       ],
+       "at": 0.42
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-the-bad",
+   "title": "The bad",
+   "titleIsDefault": true,
+   "context": "The viewer knows the good side; now the harm, told as plainly, and what helps against it.",
+   "turn": "from a gift, to a danger",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "bushfire",
+      "src": "resource:template-s07-the-bad-1.jpg",
+      "focus": 60
+     },
+     {
+      "id": "kitchen",
+      "src": "resource:template-s07-the-bad-2.jpg",
+      "caption": "Where this is",
+      "focus": 60
+     },
+     {
+      "id": "sun",
+      "src": "resource:template-s07-the-bad-3.jpg",
+      "focus": 70
+     },
+     {
+      "id": "gas",
+      "src": "resource:template-s07-the-bad-4.jpg",
+      "focus": 75
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That it harms too, and how many people live with that today.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "bushfire"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "kitchen"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "kitchen"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "How large the harm is.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    },
+    {
+     "words": "What would help.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "sun"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "gas"
+       ],
+       "at": 0.66
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-what-if",
+   "title": "What if",
+   "titleIsDefault": true,
+   "context": "The viewer knows both sides; now the world without the discovery. Every picture says that it is imagined. The second main scene.",
+   "turn": "from our world, to one without it, and back",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "lights",
+      "kind": "photo",
+      "src": "resource:template-s08-what-if-1.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "raw",
+      "kind": "photo",
+      "src": "resource:template-s08-what-if-2.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "dark",
+      "kind": "photo",
+      "src": "resource:template-s08-what-if-3.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "clay",
+      "kind": "photo",
+      "src": "resource:template-s08-what-if-4.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "ore",
+      "kind": "photo",
+      "src": "resource:template-s08-what-if-5.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "road",
+      "kind": "photo",
+      "src": "resource:template-s08-what-if-6.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "boy",
+      "kind": "photo",
+      "src": "resource:template-s08-what-if-7.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.45
+     }
+    ],
+    "texts": [
+     {
+      "id": "imagined-1",
+      "text": "Imagined",
+      "place": "top_left"
+     },
+     {
+      "id": "imagined-2",
+      "text": "Imagined: without it",
+      "place": "top_left"
+     },
+     {
+      "id": "imagined-3",
+      "text": "Imagined: without it",
+      "place": "top_left"
+     },
+     {
+      "id": "imagined-4",
+      "text": "Imagined: without it",
+      "place": "top_left"
+     },
+     {
+      "id": "imagined-5",
+      "text": "Imagined: without it",
+      "place": "top_left"
+     },
+     {
+      "id": "imagined-6",
+      "text": "Imagined: without it",
+      "place": "top_left"
+     },
+     {
+      "id": "imagined-7",
+      "text": "Imagined",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That one imagines it, and the first two things that are gone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lights"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "imagined-1"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "insert",
+       "targets": [
+        "raw"
+       ],
+       "at": 0.42,
+       "seconds": 1.7
+      },
+      {
+       "action": "text",
+       "targets": [
+        "imagined-2"
+       ],
+       "at": 0.43
+      },
+      {
+       "action": "text",
+       "targets": [
+        "imagined-7"
+       ],
+       "at": 0.69
+      },
+      {
+       "action": "show",
+       "targets": [
+        "dark"
+       ],
+       "at": 0.82
+      },
+      {
+       "action": "text",
+       "targets": [
+        "imagined-3"
+       ],
+       "at": 0.83
+      }
+     ]
+    },
+    {
+     "words": "Three more things that are gone, each resting on a fact.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "clay"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "imagined-4"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ore"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "text",
+       "targets": [
+        "imagined-5"
+       ],
+       "at": 0.43
+      },
+      {
+       "action": "show",
+       "targets": [
+        "road"
+       ],
+       "at": 0.72
+      },
+      {
+       "action": "text",
+       "targets": [
+        "imagined-6"
+       ],
+       "at": 0.73
+      }
+     ]
+    },
+    {
+     "words": "Back to our world, in one short sentence.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.04,
+       "how": "fade"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer saw the world without it; after a silent moment they answer a question of their own.",
+   "turn": "from the first ones, to you",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:template-s09-the-question-1.jpg",
+    "face": {
+     "x": 0.08,
+     "y": 0.02,
+     "w": 0.6,
+     "h": 0.33
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "One question anybody can answer with an opinion?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words before that this line answers"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}

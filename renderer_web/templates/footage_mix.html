@@ -33,7 +33,7 @@
 <script src="../kit/photo_camera_kit.js"></script>
 <script src="../kit/place_tag_kit.js"></script>
 <script>
-  // data: {footage: [{id, kind: clip|photo, src, clip_start?, clip_end?, speed?, crop?, move?, x?, y?, boxes?}], texts?: [{id, text, place?}]}
+  // data: {footage: [{id, kind: clip|photo, src, clip_start?, clip_end?, speed?, crop?, move?, x?, y?, boxes?}], texts?: [{id, text, place?, until?}]}
   // a text is the place tools' shared tag (place_tag_kit.js); its `place` top_left (the default) is the tag's corner, top and bottom
   // keep it at the left in a band across the top or the bottom of the film's place
   // events: show [item] the item takes the screen (`how`: fade|slide|zoom_through); insert [item] (`seconds`, `how`) the item takes
@@ -367,6 +367,20 @@
     // the bottom of the film's place
     const wordsLayer = document.getElementById("words");
     const accent = kit.resolveColour("accent", "#f2b84b");
+    // words leave with the item they came in on; with `until` they stay over every picture up to the named item's next show or insert
+    const findWordsEnd = ({text, start, shot}) => {
+      if (text.until === undefined) {
+        return shot ? shot.end : sceneEnd;
+      }
+      if (text.until === "end") {
+        return sceneEnd;
+      }
+      const last = shotList.find((one) => one.entry.item.id === text.until && one.start > start && !one.isReturn && !one.isCut);
+      if (!last) {
+        throw new Error(`footage_mix: the words ${text.id} stay \`until\` ${text.until}, which never comes on the screen after them`);
+      }
+      return last.start;
+    };
     await PlaceTagKit.loadLetters(data.tag);
     for (const entry of textList) {
       const tag = PlaceTagKit.makeTag({parent: wordsLayer, text: entry.text.text, frameWidth: FRAME_W, isTall, wideEdge: WIDE_TAG_EDGE,
@@ -390,7 +404,7 @@
       kit.registerText(`text:${entry.text.id}`, element);
       kit.markField(element, `texts.${(data.texts || []).indexOf(entry.text)}`, `texts.${(data.texts || []).indexOf(entry.text)}.text`);
       entry.element = element;
-      entry.end = entry.shot ? entry.shot.end : sceneEnd;
+      entry.end = findWordsEnd(entry);
       entry.corner = element.style.top;
     }
     // words at one place: those of one moment stand under each other (low ones above each other), and later ones take the place of the earlier

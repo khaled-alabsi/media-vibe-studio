@@ -84,7 +84,7 @@
         "type": "array",
         "maxItems": 8,
         "shown_text": "text",
-        "hint": "They come in with the clip or photo of their animation and leave with it",
+        "hint": "They leave with their clip or photo, or stay until a later one",
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -96,7 +96,10 @@
             "place": {"title": "Where", "enum": ["top_left", "bottom", "top"], "default": "top_left",
                       "enum_titles": {"top_left": "Top left corner", "bottom": "Low, above the subtitles", "top": "High, under the top"},
                       "hint": "Later words at the same place take the place of the earlier ones",
-                      "description": "`top_left` (the default) puts the words in the top left corner, where a year, a date or a name blocks no view; `bottom` and `top` put them at the left of a band low or high in the picture. On a close portrait the top left corner lies on the face: choose `bottom`, under the chin. The build refuses words that lie on a face"}
+                      "description": "`top_left` (the default) puts the words in the top left corner, where a year, a date or a name blocks no view; `bottom` and `top` put them at the left of a band low or high in the picture. On a close portrait the top left corner lies on the face: choose `bottom`, under the chin. The build refuses words that lie on a face"},
+            "until": {"title": "Stay until", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24,
+                      "hint": "Left out: they leave with their clip or photo",
+                      "description": "the id of a later item of `footage`: the words stay over every clip and photo in between and leave as that item comes on the screen; `end` keeps them to the scene's end. Give it to words that hold for several pictures in a row (\"Imagined\" over a what if), never one text for each picture: between two of them the words are gone for a moment"}
           }
         }
       }
@@ -158,7 +161,7 @@
       "hint": "Words come in over the footage",
       "targets": "text ids",
       "target_ids": "text",
-      "does": "each named words come in as a tag (a dark plate with an accent bar, the same tag the other place tools draw) at the word that names them, in the top left corner unless their `place` says otherwise, and go with the item they came in on"
+      "does": "each named words come in as a tag (a dark plate with an accent bar, the same tag the other place tools draw) at the word that names them, in the top left corner unless their `place` says otherwise, and go with the item they came in on, or as the item of their `until` comes"
     }
   },
   "design_notes": [
@@ -166,7 +169,7 @@
     "Choose real clips of the place first; a photo goes where no clip shows the thing the words name, shown as if filmed with `move`.",
     "Cut each clip to the seconds that show the thing (`clip_start`, `clip_end`): a clip still on screen past its `clip_end`, or past its file's end, is refused; `stretch` slows a short clip to fill its time.",
     "A clip plays without its own sound: the video's music plays under the voice.",
-    "Words over the footage are short (a year, a name), never the words the voice says at that moment, and leave with their item."
+    "Words over the footage are short (a year, a name), never the words the voice says at that moment, and leave with their item unless they hold for the next pictures too (`until`)."
   ],
   "example": {
     "data": {

@@ -129,19 +129,27 @@ made nothing of this video and gets only what its part names.
 
 - Write one first sentence for each way in that fits this discovery: the strange fact, what it can do, what its odd name means, the long
   wait for it, the people, the size or age.
-- Each says the finding as a whole fact in under 15 words. Never open with a definition, a formula, a journal's name, "scientists have
-  discovered", a question or a promise (constitution rule 2).
+- Each says the finding as a whole fact in under 15 words. Never open with a definition, a formula, a journal's name, a question or a
+  promise (constitution rule 2).
+- Say the strange thing itself, as somebody would see it who stands before it. Never say how it came out: no scientists, no study, no
+  test and no "could not find" in the first sentence. ❌ "Scientists tested twenty ancient humans from one cave, and could not find a
+  male." ✅ "This cave is full of ancient skeletons, and all of them seem to be female." Keep the word that says how sure it is
+  ("seems").
 - For a known discovery the sentence names it and says a true fact about it most people have not heard.
-- Fresh check: a subagent hears the sentences alone, in another order, and says for each what it understood and whether it would listen
-  on. Take the one it understood rightly and wants most.
+- Fresh check: a subagent hears the sentences alone, in another order, and says for each what it sees before its eyes, what it
+  understood and whether it would listen on. A sentence that lets it see only people at work on a test goes back. Take the one it
+  understood rightly and wants most. When that one does not say the finding, put its picture and the finding into one sentence and ask
+  again, and never fall back to a duller one because it is clearer.
 
 ## Idea order
 
 - Write the outline from the chosen opening, the parts and their seconds, in the order the style gives. Move a part only when it is not
   understood in its place, and write why.
 - Write beside each scene the one new idea it brings, its seconds, and the facts it tells. No scene brings two new ideas.
-- Write the title here: the fact as it is, in plain words.
-- Fresh check: a subagent reads the outline and names every place where an idea comes before what it needs. Mend until it names none.
+- Write the title here: the strange thing of the opening, as a plain statement, never the test that showed it. ❌ "No male found among 20
+  ancient humans from one cave" ✅ "The cave where every skeleton seems to be female"
+- Fresh check: a subagent reads the title alone first and says what it sees and whether it would tap it. Then it reads the outline and
+  names every place where an idea comes before what it needs. Mend until it would tap the title and names no such place.
 
 ## Scriptwriter
 
@@ -150,6 +158,10 @@ made nothing of this video and gets only what its part names.
 - Keep to the one comparison of the simple explanation, and never use the side on which it is wrong.
 - Put a fact inside what somebody did, where the story holds it.
 - Say once how sure the finding is, where the story tells it.
+- Say when each important event happened, in the line that tells it first: the find, the test, its publication, an approval, a price, a
+  quarrel, a death. Give the month and the year for what happened in the last two years, and the year for the rest. "Years later", "now"
+  and "recently" are no dates. ❌ "Years later, scientists tested teeth from this cave." ✅ "In June twenty twenty-six, scientists
+  published a test of teeth from this cave." When two such lines follow each other, put the date at the end of one of them.
 - The last line is one question the viewer can answer with an opinion.
 
 ## Script validation
@@ -181,6 +193,9 @@ A fresh subagent plays this step. Give it the script, the full explanation and t
 - Write for each spoken line the sentence of the explanation it rests on. A line with none, or one that says more than its sentence
   (surer, larger, first, only, always, because), is a fault.
 - Check that the words say how sure the finding is, and say it no surer than the explanation.
+- List every event the words tell (somebody finds, tests, publishes, approves, pays, quarrels, dies), one row each: `| <line> | <the event> |
+  <its date in the notes> | <the spoken words that say when> |`. An important event with an empty last cell, or with "years later", "now" or
+  "recently" in it, is a wrong fact. An event is important when the story cannot be told without it. The steps of one moment share its date.
 - Close the file with `Wrong facts: <count>`. The voice waits until it is 0.
 
 ## Script quality gate
@@ -210,7 +225,9 @@ marriages, parents, children).
   discovery; 3D, for what no camera can see; a picture of the image model last.
 - Fill the frame with real pictures between the board and the 3D. Neither comes in two scenes in a row, and each in at most two scenes
   (constitution rule 37).
-- The first picture is a real photo or film of the discovery or its thing (constitution rule 27).
+- Write each date the voice says on the picture at that word ("June 2026"), as the tool's tag or a word on the board.
+- The first picture is a real photo or film of the discovery or its thing (constitution rule 27), and shows what the first sentence lets
+  one see.
 - A drawing on the board explains with its shapes: as few words as possible, and no formula unless the formula is the discovery.
 - A 3D scene shows one thing, moves for a reason the words give, and names at most three parts.
 
@@ -224,7 +241,7 @@ marriages, parents, children).
 ## Scene review
 
 Follow "Scene review" of the who-is playbook where it speaks of pictures, moves, sound and words, and leave out what it asks of a person's
-life. Then ask of each scene whether the picture makes the sentence easier to understand than the words alone. When it does not, the
+life. List every date the voice says beside the date written on its picture: a missing or different one is a fault. Then ask of each scene whether the picture makes the sentence easier to understand than the words alone. When it does not, the
 picture goes back to the scene plan.
 
 ## Fresh viewer

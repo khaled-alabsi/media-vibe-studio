@@ -37,6 +37,7 @@ from services import award_wall_service
 from services import clip_band_service
 from services import drawing_look_service
 from services import drawn_cast_service
+from services import finding_words_service
 from services import music_bed_service
 from services import named_award_service
 from services import named_people_service
@@ -150,7 +151,8 @@ CLOSING_TOOL_SETTING = "closing_question_tool"               # a playbook's desi
 START_INTRO_SETTING = "start_intro"                           # a playbook's design setting: every video opens on a short animated intro
 START_INTRO_SOURCE = "resource:series-intro"                  # the intro's film among the project's files (scripts/series-intros)
 SCRIPT_VALIDATED_SETTING = "script_validated"                # a playbook's design setting: the script says its thread, each scene's turn and each line's link
-NAMED_PEOPLE_SETTING = "named_people_shown"                   # a style's design setting: each person the words name is on screen while they are named
+FINDING_TOLD_SETTING = "finding_told"                         # a playbook's design setting: the words say when the events happened and open on the thing found
+NAMED_PEOPLE_SETTING ="named_people_shown"                   # a style's design setting: each person the words name is on screen while they are named
 WON_AWARDS_SETTING = "won_awards_shown"                       # a playbook's design setting: an award the words say somebody won is shown in that scene
 LONGEST_VIDEO_SETTING = "longest_video_seconds"             # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
@@ -572,7 +574,7 @@ def check_project(project: dict) -> None:
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
         + list_missing_credit_refusals(project) + list_music_refusals(project) + placed_sound_service.list_refusals(project) \
         + recording_music_service.list_refusals(project) + record_player_sound_service.list_refusals(project) + list_scene_data_refusals(project) \
-        + list_repeated_quotation_refusals(project) + list_script_validation_refusals(project) \
+        + list_repeated_quotation_refusals(project) + list_script_validation_refusals(project) + list_finding_words_refusals(project) \
         + award_wall_service.list_refusals(project["scenes"])
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
@@ -1589,6 +1591,17 @@ def list_script_validation_refusals(project: dict) -> list[str]:
         return []
 
     return script_validation_service.list_refusals(project)
+
+
+def list_finding_words_refusals(project: dict) -> list[str]:
+    """Give me what is wrong with the words of a video about a finding, when its playbook asks for them (`finding_told` in its
+    workflow's design settings): no year said, a "years later", an opening on the test. English words only, one sentence each."""
+
+    if str(project.get("language") or "en") != "en" or not _is_design_set(project=project, setting=FINDING_TOLD_SETTING):
+        return []
+    word_list = [str(animation.get("words") or "").strip() for scene in project["scenes"] for animation in scene.get("animations", [])]
+
+    return finding_words_service.list_faults([words for words in word_list if words])
 
 
 def list_unseen_people_refusals(project: dict) -> list[str]:

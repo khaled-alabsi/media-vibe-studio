@@ -36,6 +36,6 @@
   "settings": {
     "design": {"background_music_required": true, "narrator_without_moods": true, "no_sound_effects": true,
                "closing_question_scene": true, "video_style_named": true, "no_scene_titles": true,
-               "script_validated": true, "step_files_kept": true, "longest_video_seconds": 178}
+               "script_validated": true, "finding_told": true, "step_files_kept": true, "longest_video_seconds": 178}
   }
 }

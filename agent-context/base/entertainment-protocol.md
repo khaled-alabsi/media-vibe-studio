@@ -175,6 +175,8 @@ Save and share the row as `in progress` before you start, so that nobody else ma
 
 - The first sentence names the subject and says the strongest true thing of this story that needs no explanation. ❌ "Ada Lund was
   born in 1931 in a small town." ✅ "Ada Lund sang her last concert with a broken rib, and told nobody."
+- It lets the listener see the strange thing itself, and so does the title. How somebody found it out comes later. ❌ "Experts examined the
+  wreck's cargo and identified no weapons." ✅ "A warship lies on the sea floor, and there is not one weapon on it."
 - It says a whole fact whose reason the story then tells. Somebody who was told nothing wonders about nothing, and a promise in the place
   of the fact is the teaser constitution rule 2 forbids. ❌ "What she did next changed everything." ❌ "Why did she do it?" as the first words.
 - What the playbook says of every opening holds too: `playbooks/who-is.md`, "A video of one angle", says how the best-known work and this

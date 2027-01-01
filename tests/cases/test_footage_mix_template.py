@@ -221,6 +221,16 @@ def test_an_event_naming_no_item_box_or_text_of_the_scene_is_refused():
     harness.check("a show of an unknown item is refused", "EVENT_TARGET_UNKNOWN" in code_list, str(code_list))
 
 
+def test_words_that_stay_until_an_item_that_never_comes_are_refused_before_the_voice():
+    event_list = [[{"action": "show", "targets": ["clip-a"]}, {"action": "text", "targets": ["sign"], "at": 0.3}],
+                  [{"action": "show", "targets": ["photo-b"]}],
+                  [{"action": "show", "targets": ["clip-c"]}]]
+    for until, is_refused in (("clip-c", False), ("end", False), ("clip-a", True), ("clip-x", True)):
+        code_list = _find_codes(spec=_build_spec(footage=BASE_FOOTAGE, animation_list=event_list, texts=[{"id": "sign", "text": "Imagined", "until": until}]),
+                                seconds_list=[3, 3, 3])
+        harness.check(f"words until {until} {'are refused' if is_refused else 'pass'}", code_list == (["FOOTAGE_TEXT"] if is_refused else []), str(code_list))
+
+
 # ---- the page (integration cases) --------------------------------------------------------------------------------------
 
 MIX_SECONDS = [3, 4, 4]
@@ -590,6 +600,24 @@ def test_the_words_stay_where_a_short_shows_them_at_34_px_or_more():
     harness.check("every word stands inside the part a Short's player leaves free", outside == [], str(outside))
     small = [(text["text"], round(text["screenLineHeightPx"] / 1.2, 1)) for text in texts if text["screenLineHeightPx"] / 1.2 < MIN_WORD_PX - 0.5]
     harness.check(f"every word is at least {MIN_WORD_PX} px", small == [], str(small))
+
+
+def test_words_with_until_stay_over_every_picture_up_to_the_named_one_defect():
+    # Defect: words left with the picture they came in on, so "Imagined" over seven pictures needed seven texts, and between two of
+    # them a Short showed an imagined picture with no such word for 0.75 s. Fix: `until` keeps one text over the pictures that follow.
+    events = [[{"action": "show", "targets": ["clip-a"]}, {"action": "text", "targets": ["sign"], "at": 0.0}, {"action": "insert", "targets": ["clip-c"], "at": 0.4, "seconds": 1}],
+              [{"action": "show", "targets": ["photo-b"]}],
+              [{"action": "show", "targets": ["clip-c"]}]]
+    for until, last_second in (("photo-b", 3.0), ("end", 10.0), (None, 1.2)):
+        text = {"id": "sign", "text": "Imagined", **({"until": until} if until else {})}
+        result = _read_page(spec=_build_spec(footage=BASE_FOOTAGE, animation_list=events, texts=[text]), seconds_list=[3, 4, 3])
+        if "value" not in result:
+            harness.check(f"until {until}: the page draws the scene", False, str(result.get("error"))[:600])
+            continue
+        time_list = [state["time"] for state in result["value"]["states"] if any(tag["id"] == "sign" and tag["shown"] > 0.5 for tag in state["tags"])]
+        gap_list = [earlier for earlier, later in zip(time_list, time_list[1:]) if later - earlier > 1.5 * SAMPLE_SECONDS]
+        harness.check(f"until {until}: the words stand with no gap", time_list != [] and gap_list == [], str(gap_list))
+        harness.check(f"until {until}: the words leave at {last_second} s", time_list != [] and abs(time_list[-1] - last_second) < 0.4, str(time_list[-1:]))
 
 
 def test_a_name_on_the_photos_face_is_refused_and_one_at_the_bottom_is_not_defect():
