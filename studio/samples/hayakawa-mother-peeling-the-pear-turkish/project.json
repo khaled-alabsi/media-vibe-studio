@@ -1,0 +1,956 @@
+{
+ "name": "Hayakawa mother peeling the pear Turkish",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "tr",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "taste": "cinema",
+ "tasteReason": "He is known by his face on the silent screen, and his own film of 1919 shows a young man and an old one in a Japanese house at night: it tells the evening nobody photographed.",
+ "voice": "pocket:female_3",
+ "voiceSpeed": 1.0,
+ "music": "sessue-hayakawa-farewell-shakuhachi-koto",
+ "thread": "Evdeki son akşamında genç bir adam annesinin yaşlandığını ilk kez gördü; gitti, denizin öte yanında ünlü oldu ve annesini de babasını da bir daha hiç görmedi.",
+ "openingMeaning": "A fresh reader: somebody sees a mother's hair turning white the night before a farewell.",
+ "pictures": [
+  {
+   "file": "p01-opening-1920-whole.jpg",
+   "credit": "Sessue Hayakawa, about 1920 (faded to dark at the bottom), Taizo Kato, public domain, https://commons.wikimedia.org/wiki/File:Taizo_Kato_Portr%C3%A4t.jpg",
+   "planned_second_use": "the words again, silent, on the opening's portrait"
+  },
+  {
+   "file": "p02-filmplay-1922.jpg",
+   "credit": "Sessue Hayakawa, 1922 (cut), Paul Grenbeaux, public domain, https://commons.wikimedia.org/wiki/File:Filmplay0622_Sessue_Hayakawa.jpg"
+  },
+  {
+   "file": "p03-bridge.jpg",
+   "credit": "The bridge over the river Kwai in Kanchanaburi, Thailand, 2007 (cut), Vincent Teeuwen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Bridge_over_the_River_Kwai,_Kanchanaburi.jpg"
+  },
+  {
+   "file": "p04-stare-1918.jpg",
+   "credit": "Sessue Hayakawa, 1918 (cut), Apeda Studio, public domain, https://commons.wikimedia.org/wiki/File:Sessue_Hayakawa,_1918,_by_Apeda_Studio.jpg"
+  },
+  {
+   "file": "p05-profile-1910.jpg",
+   "credit": "Sessue Hayakawa, 1910s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Albert Witzel, public domain, https://commons.wikimedia.org/wiki/File:Sessue_Hayakawa_1910s.jpg"
+  },
+  {
+   "file": "p06-peeled-pear.jpg",
+   "credit": "Japanese pears from Katori, Chiba, 2007 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), katorisi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Nashi-pear,katori-city,japan.JPG"
+  },
+  {
+   "file": "p07-pear.jpg",
+   "credit": "A Japanese pear (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), author not named on the page, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Nashi_pear.jpg"
+  },
+  {
+   "file": "p08-aki-maru.jpg",
+   "credit": "The steamship Aki Maru (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), State Library of Queensland, public domain, https://commons.wikimedia.org/wiki/File:StateLibQld_1_125523_Aki_Maru_(ship).jpg"
+  },
+  {
+   "file": "p09-fire.jpg",
+   "credit": "A bonfire on a beach, 2020 (cut), Esteban16, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Bonfire_on_the_beach_(night).jpg"
+  },
+  {
+   "file": "p10-yokohama-1922.jpg",
+   "credit": "Canals of Yokohama, 1922 (cut), New York Public Library, public domain, https://commons.wikimedia.org/wiki/File:Canals_of_Yokohama_(NYPL_Hades-2360418-4044217).jpg"
+  },
+  {
+   "file": "p11-on-the-ship-1922.jpg",
+   "credit": "Sessue Hayakawa on a ship, 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Sessue_Hayakawa_and_wife_LCCN2014715172.jpg"
+  },
+  {
+   "file": "p12-star-1917.jpg",
+   "credit": "Sessue Hayakawa, 1917 (cut), Fred Hartsook, public domain, https://commons.wikimedia.org/wiki/File:Sessue_Hayakawa_by_Hartsook.jpg"
+  },
+  {
+   "file": "p13-question-1922.jpg",
+   "credit": "Sessue Hayakawa, 1922 (cut), Ichiro E. Hori, public domain, https://commons.wikimedia.org/wiki/File:Sessue_Hayakawa_by_Ichiro_E._Hori.jpg"
+  },
+  {
+   "file": "s01-letter.jpg",
+   "credit": "The Dragon Painter, 1919 (a frame, cut, in grey, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "s02-empty-room.jpg",
+   "credit": "The Dragon Painter, 1919 (a frame, cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "s03-lit-window.jpg",
+   "credit": "The Dragon Painter, 1919 (a frame, cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "s05-garden.jpg",
+   "credit": "The Dragon Painter, 1919 (a frame, cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-table.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-old-man-and-son.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-turns-head.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-old-man-reads.mp4",
+   "credit": "The Dragon Painter, 1919 (cut, in grey), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-old-man-alone.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-writes.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-gate.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-ill.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-ill-face.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  },
+  {
+   "file": "film-sad-face.mp4",
+   "credit": "The Dragon Painter, 1919 (cut), directed by William Worthington, public domain, https://archive.org/details/the-dragon-painter-1919"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Hayakawa's poem over his portrait, before anything is said about it.",
+   "turn": "adı olmayan bir sesten, evden ayrılan bir oğula",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-opening-1920-whole.jpg",
+    "face": {
+     "x": 0.24,
+     "y": 0.175,
+     "w": 0.47,
+     "h": 0.305
+    },
+    "words": "Anne, bana armut soyan anne, vedadan önceki gece, saçlarının ağardığını ilk kez fark ediyorum."
+   },
+   "animations": [
+    {
+     "words": "\"Anne, bana armut soyan anne, vedadan önceki gece, saçlarının ağardığını ilk kez fark ediyorum.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who wrote it",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them, where and when, what he is known for, and that he was still unknown.",
+   "turn": "ünlü bir addan, anne babasının sofrasındaki tanınmayan oğula",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p02-filmplay-1922.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:p03-bridge.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p04-stare-1918.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:p05-profile-1910.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "name",
+      "x": 0.18,
+      "y": 0.05,
+      "w": 0.66,
+      "h": 0.52,
+      "person": true,
+      "note": "Sessue Hayakawa"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Japon oyuncu Sessue Hayakawa bu sözleri bin dokuz yüz yedide, Japonya'da yazdı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "vedadan önceki gece"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "name"
+       ],
+       "at": 0.22
+      }
+     ]
+    },
+    {
+     "words": "Kwai Köprüsü filminde bir esir kampının komutanını oynar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "oyuncu"
+     },
+     "events": []
+    },
+    {
+     "words": "Ondan çok önce, sessiz bir film olan The Cheat onu dünyaca ünlü yaptı. O filmde kötü adamı oynar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Kwai Köprüsü filminde"
+     },
+     "events": []
+    },
+    {
+     "words": "Ama armudun soyulduğu akşam onu henüz kimse tanımıyordu. Okumak için Amerika'ya gidiyordu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "dünyaca ünlü"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-last-evening",
+   "title": "The last evening",
+   "titleIsDefault": true,
+   "context": "He was unknown and about to leave for America; now his last evening at home, told over scenes of his own film of 1919.",
+   "turn": "yolculuğa verilen bir evetten, son bir vedaya",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "table",
+      "kind": "clip",
+      "src": "resource:film-table.mp4",
+      "clip_start": 0.0,
+      "clip_end": 5.5,
+      "speed": 0.8,
+      "crop": {
+       "x": 0.49,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "two",
+      "kind": "clip",
+      "src": "resource:film-old-man-and-son.mp4",
+      "clip_start": 0.9,
+      "clip_end": 10.8,
+      "speed": 0.9,
+      "crop": {
+       "x": 0.33,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "pear",
+      "kind": "photo",
+      "src": "resource:p07-pear.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "peeled",
+      "kind": "photo",
+      "src": "resource:p06-peeled-pear.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "turns",
+      "kind": "clip",
+      "src": "resource:film-turns-head.mp4",
+      "clip_start": 0.0,
+      "clip_end": 8.8,
+      "speed": 0.9,
+      "crop": {
+       "x": 0.41,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "old-man",
+      "kind": "clip",
+      "src": "resource:film-old-man-reads.mp4",
+      "clip_start": 0.3,
+      "clip_end": 8.8,
+      "speed": 0.9,
+      "crop": {
+       "x": 0.28,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "alone",
+      "kind": "clip",
+      "src": "resource:film-old-man-alone.mp4",
+      "clip_start": 0.9,
+      "clip_end": 5.5,
+      "speed": 0.62,
+      "crop": {
+       "x": 0.21,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "writes",
+      "kind": "clip",
+      "src": "resource:film-writes.mp4",
+      "clip_start": 0.9,
+      "clip_end": 4.1,
+      "speed": 0.65,
+      "crop": {
+       "x": 0.34,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "gate",
+      "kind": "clip",
+      "src": "resource:film-gate.mp4",
+      "clip_start": 0.9,
+      "clip_end": 5.3,
+      "speed": 0.63,
+      "crop": {
+       "x": 0.055,
+       "y": 0.02,
+       "width": 0.404,
+       "height": 0.96
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "film",
+      "text": "Film: The Dragon Painter, 1919",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Babası gitmesine izin vermemişti. Ama annesi babasının fikrini değiştirmişti.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Amerika'ya gidiyordu"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "table"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "film"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "O akşam babası ona, on yıl uzakta kal ve kendini göster, dedi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "babasının fikrini değiştirmişti"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "two"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Annesi başını eğmiş, ona armut soyuyordu. Küçük bıçağını ince kabuğun altından yavaşça geçiriyordu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "babası ona"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pear"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "peeled"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "Annesine döndü. Saçlarının beyaz olduğunu ilk kez gördü. Şimdi anne babasının ne kadar yaşlandığını görüyordu. Babası yetmiş yaşındaydı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ona armut soyuyordu"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "turns"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "old-man"
+       ],
+       "at": 0.53
+      }
+     ]
+    },
+    {
+     "words": "Sonra babasının çok alçak sesle kendi kendine konuştuğunu duydu. \"On yıl sonra seksen yaşında olacağım.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Babası yetmiş yaşındaydı"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "alone"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Oğlu, annesinin beyaz saçlarını anlatan şiiri o gece yazdı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "seksen yaşında olacağım"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "writes"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Ertesi sabah, kapının önünde, babası ona bir daha hiç görüşemeyeceklerini söyledi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "o gece yazdı"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gate"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-across-the-sea",
+   "title": "Across the sea",
+   "titleIsDefault": true,
+   "context": "His father said they would never meet again; now the ship, the fire on the beach in 1907, and the letter of 1909.",
+   "turn": "bir vedadan, babasının haklı çıktığı habere",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "ship",
+      "src": "resource:p08-aki-maru.jpg",
+      "year": 1907,
+      "caption": "Aki Maru"
+     },
+     {
+      "id": "fire",
+      "src": "resource:p09-fire.jpg",
+      "year": 1907
+     },
+     {
+      "id": "letter",
+      "src": "resource:s01-letter.jpg",
+      "year": 1909
+     },
+     {
+      "id": "garden",
+      "src": "resource:s05-garden.jpg",
+      "year": 1909
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Oğlu gemiyle Amerika'ya doğru yola çıktı. O akşam memleketinin sahilinde bir ateş gördü. Ateş, babasının isteğiyle yakılmıştı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "bir daha hiç görüşemeyeceklerini"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "Bin dokuz yüz dokuzda bir arkadaşı ona Amerika'ya mektup yazdı. Hayakawa'nın babası ölmüştü. Ailesi ona haber vermemişti.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "babasının isteğiyle"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "letter"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "garden"
+       ],
+       "at": 0.49
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-his-mother",
+   "title": "His mother",
+   "titleIsDefault": true,
+   "context": "His father has died; now his mother, whom he had not seen again, and the influenza of 1918.",
+   "turn": "bir umuttan, onu bitiren bir mektuba",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "star",
+      "kind": "photo",
+      "src": "resource:p12-star-1917.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "ill",
+      "kind": "clip",
+      "src": "resource:film-ill.mp4",
+      "clip_start": 0.0,
+      "clip_end": 8.8,
+      "speed": 0.9,
+      "crop": {
+       "x": 0.19,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "ill-face",
+      "kind": "clip",
+      "src": "resource:film-ill-face.mp4",
+      "clip_start": 3.6,
+      "clip_end": 7.9,
+      "speed": 0.76,
+      "crop": {
+       "x": 0.29,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     },
+     {
+      "id": "sad",
+      "kind": "clip",
+      "src": "resource:film-sad-face.mp4",
+      "clip_start": 0.2,
+      "clip_end": 7.9,
+      "speed": 0.9,
+      "crop": {
+       "x": 0.29,
+       "y": 0.0,
+       "width": 0.42,
+       "height": 1.0
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "year",
+      "text": "1918",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Ama annesi hâlâ yaşıyordu ve onu bir daha görmemişti.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "babası ölmüştü"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Bin dokuz yüz on sekizde, annesinden hâlâ uzakta, gripten hasta yatıyordu. Annesinin fotoğrafına baktı ve onun öldüğünü hissetti.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "onu bir daha görmemişti"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ill"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "year"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ill-face"
+       ],
+       "at": 0.54
+      }
+     ]
+    },
+    {
+     "words": "Mektup ancak daha sonra geldi. Annesi aynı hastalıktan ölmüştü.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "onun öldüğünü hissetti"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sad"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-japan-again",
+   "title": "Japan again",
+   "titleIsDefault": true,
+   "context": "His mother has died too; now he sees Japan again in 1922, without them, and why he had written of the pear.",
+   "turn": "ünden, sofradaki boş bir yere",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "yokohama",
+      "src": "resource:p10-yokohama-1922.jpg",
+      "year": "1922",
+      "caption": "Yokohama"
+     },
+     {
+      "id": "cheered",
+      "src": "resource:p11-on-the-ship-1922.jpg",
+      "year": "1922",
+      "keep": {
+       "x": 0.04,
+       "y": 0.21,
+       "w": 0.42,
+       "h": 0.33
+      }
+     },
+     {
+      "id": "room",
+      "src": "resource:s02-empty-room.jpg"
+     },
+     {
+      "id": "window",
+      "src": "resource:s03-lit-window.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Annesinin ölümünden dört yıl sonra Japonya'yı yeniden gördü. Kalabalıklar onu alkışladı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "aynı hastalıktan ölmüştü"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "yokohama"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "yokohama"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "cheered"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "Ama onu uğurlayan anne babası orada değildi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Kalabalıklar onu alkışladı"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "room"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Armudu yazmıştı, çünkü annesinin beyaz saçları ona dokunmuştu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "onu uğurlayan anne babası"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "window"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he wrote of the pear; the poem comes back once on the opening's portrait, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-opening-1920-whole.jpg",
+    "face": {
+     "x": 0.24,
+     "y": 0.175,
+     "w": 0.47,
+     "h": 0.305
+    },
+    "words": "Anne, bana armut soyan anne, vedadan önceki gece, saçlarının ağardığını ilk kez fark ediyorum.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7.0,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The poem stood on the screen once more; now one question to the viewer about their own parents.",
+   "turn": "from his life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:p13-question-1922.jpg",
+    "face": {
+     "x": 0.24,
+     "y": 0.16,
+     "w": 0.56,
+     "h": 0.45
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Evden ayrılmadan önceki gece anne babanızda ne fark ettiniz?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
