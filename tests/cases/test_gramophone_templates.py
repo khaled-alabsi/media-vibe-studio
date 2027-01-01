@@ -118,9 +118,10 @@ def test_the_longest_line_stays_inside_a_phones_picture_after_the_view_drifted_c
     # Defect: a line as wide as the sleeve ended at x 994 at the end of Chaliapin's opening, where a phone shows nothing after 960: the view
     # drifts closer while it holds, and the turned sleeve's words stood right of the middle, so the build refused the scene.
     # Fix: the view stands a little further back and in the middle of the words (`CLOSER` in `gramophone_quote.html`).
-    words = "The curtain fell, and I still stood, spellbound by a waking dream I'd never seen, but always waited for, and wait for to this day."
-    data = {"src": _write_photo(), "words": words, "record": RECORD}
-    state_list = page_probe.probe([_make_case("gramophone_quote", {**data, **extra}, [_event(1, "write")], time=8.9) for extra in ({}, {"still": True})])
+    words_list = ["The curtain fell, and I still stood, spellbound by a waking dream I'd never seen, but always waited for, and wait for to this day.",
+                  "Birinci kontralto olacağım ... hem de bütün dünyada!"]
+    data_list = [{"src": _write_photo(), "words": words, "record": RECORD, **extra} for words in words_list for extra in ({}, {"still": True})]
+    state_list = page_probe.probe([_make_case("gramophone_quote", data, [_event(1, "write")], time=8.9) for data in data_list])
     for state in state_list:
         harness.check("every line stands inside a phone's picture",
                       all(row["x"] >= 120 and row["x"] + row["width"] <= 960 for row in state["rowList"]), str(state["rowList"]))

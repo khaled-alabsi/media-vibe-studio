@@ -1341,6 +1341,28 @@ def test_an_arabic_part_that_goes_on_ends_on_its_question_and_says_so_defect():
                   len(question_only_refusal_list) == 1 and "part 2" in question_only_refusal_list[0], str(question_only_refusal_list))
 
 
+def test_a_turkish_part_that_goes_on_ends_on_its_question_and_says_so_defect():
+    # Defect: the Turkish versions of two videos told in parts were refused, since the check knew the word for "part" in English and Arabic only.
+    # Fix: the Turkish word stands in `NEXT_PART_WORD_DICT` too.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    *story_scene_list, last_scene = [{**scene, "context": "The viewer knows the story so far."} for scene in project["scenes"]]
+    animation_list = [{"words": "", "seconds": 1.5, "events": []},
+                      {"words": "Siz masanızda Pikar'a bir yer ayırır mıydınız?", "events": []},
+                      {"words": "Pikar'a ikinci bölümde devam ediyoruz.", "events": [{"action": "continued", "targets": []}]}]
+    part_scene = {**last_scene, "data": {"continued": "Devamı 2. bölümde"}, "animations": animation_list}
+    part_project = {**project, "language": "tr", "playbook": "film-and-series-character", "videoStyle": "star-trek", "nextPart": 2,
+                    "scenes": [*story_scene_list, part_scene]}
+    refusal_list = studio_project_service.list_closing_question_refusals(part_project)
+    harness.check("a Turkish part that goes on passes", refusal_list == [], str(refusal_list))
+
+    english_label_scene = {**part_scene, "data": {"continued": "To be continued in part 2"}}
+    english_label_project = {**part_project, "scenes": [*story_scene_list, english_label_scene]}
+    label_refusal_list = studio_project_service.list_closing_question_refusals(english_label_project)
+    harness.check("a Turkish video with the English label on its last picture is refused",
+                  len(label_refusal_list) == 1 and "continued" in label_refusal_list[0], str(label_refusal_list))
+
+
 def test_a_series_video_opens_on_its_start_intro_and_a_photo_follows_it_defect():
     # Defect: a video about a film character had no start intro, and a check that looks at the first picture would have taken
     # an intro's drawing for it. The owner: "I want a start intro like two or three second max". Fix: the playbook asks for the

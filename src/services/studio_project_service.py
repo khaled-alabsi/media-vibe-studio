@@ -145,7 +145,7 @@ LINE_PAUSE_SECONDS = 0.9                                       # the pause after
 # a word, its mark and the next word with no space between: a full stop counts only before a capital letter, so a web address passes
 MISSING_SPACE_PATTERN = re.compile(pattern=r"[A-Za-zÀ-ɏ]{3,}(?:[.!?][„“\"‚‘]?[A-ZÀ-ÖØ-Þ]|[,;:][„“\"‚‘]?[A-Za-zÀ-ɏ])[A-Za-zÀ-ɏ]*")
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a playbook's design setting: its closing question has its own last scene after a pause
-NEXT_PART_WORD_DICT = {"en": "part", "ar": "الجزء"}             # by language: the word that says a video's story goes on in its next part
+NEXT_PART_WORD_DICT = {"en": "part", "ar": "الجزء", "tr": "bölüm"}   # by language: the word that says a video's story goes on in its next part
 CLOSING_TOOL_SETTING = "closing_question_tool"               # a playbook's design setting: the tool that shows the photo of the closing question's scene
 START_INTRO_SETTING = "start_intro"                           # a playbook's design setting: every video opens on a short animated intro
 START_INTRO_SOURCE = "resource:series-intro"                  # the intro's film among the project's files (scripts/series-intros)
@@ -1536,8 +1536,8 @@ def list_closing_question_refusals(project: dict) -> list[str]:
     next_part = project.get(script_validation_service.NEXT_PART_KEY)
     if next_part:
         language = str(project.get("language") or "en")
-        part_word = NEXT_PART_WORD_DICT.get(language, NEXT_PART_WORD_DICT["en"])
-        label_word = f"{part_word} {next_part}" if part_word == NEXT_PART_WORD_DICT["en"] else part_word   # Arabic writes the number as a word
+        part_word = script_validation_service.spell_plain(NEXT_PART_WORD_DICT.get(language, NEXT_PART_WORD_DICT["en"]))
+        label_word = f"{part_word} {next_part}" if part_word == NEXT_PART_WORD_DICT["en"] else part_word   # Arabic writes the number as a word, Turkish before the word
         goes_on_words = said_list[-1] if said_list else ""
         if (goes_on_words.endswith(script_validation_service.QUESTION_MARKS)
                 or part_word not in script_validation_service.spell_plain(goes_on_words)):

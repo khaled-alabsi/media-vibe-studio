@@ -15,8 +15,10 @@ STYLE_FOLDER = ROOT / "agent-context" / "styles"
 SERIES_PLAYBOOK = "film-and-series-character"
 HEADING = "EARLIER VIDEOS OF THIS SERIES, FROM THE FIRST ONE"
 PLAYLIST_NOTE = "All of them are in the playlist \"{name}\" on this channel."
-HEADING_DICT = {"ar": "الفيديوهات السابقة من هذه السلسلة، من الأول"}          # a channel's language, when it is not English
-PLAYLIST_NOTE_DICT = {"ar": "كل الفيديوهات في قائمة التشغيل \"{name}\" على هذه القناة."}
+HEADING_DICT = {"ar": "الفيديوهات السابقة من هذه السلسلة، من الأول",          # a channel's language, when it is not English
+                "tr": "BU SERİNİN ÖNCEKİ VİDEOLARI, İLKİNDEN BAŞLAYARAK"}
+PLAYLIST_NOTE_DICT = {"ar": "كل الفيديوهات في قائمة التشغيل \"{name}\" على هذه القناة.",
+                      "tr": "Hepsi bu kanaldaki \"{name}\" oynatma listesinde."}
 LONGEST_BYTES = 4900                                                # YouTube takes 5000 bytes of description
 CREDITS_LINE = re.compile(r"^CREDITS\b", re.MULTILINE)
 

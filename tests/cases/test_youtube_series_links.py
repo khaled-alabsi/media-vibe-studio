@@ -77,6 +77,12 @@ def test_an_arabic_series_video_names_the_earlier_ones_in_arabic():
                   series_links.add_earlier_links(description=text, link_list=_make_links(200), playlist_name="قائمة", language="ar") == text)
 
 
+def test_a_turkish_series_video_names_the_earlier_ones_in_turkish():
+    text = series_links.add_earlier_links(description=TEXT, link_list=_make_links(200), playlist_name="kısa videolar", language="tr")
+    harness.check("the heading is Turkish", "BU SERİNİN ÖNCEKİ VİDEOLARI" in text and series_links.HEADING not in text, text[:600])
+    harness.check("the playlist line is Turkish", "\"kısa videolar\" oynatma listesinde" in text, text[-900:])
+
+
 def test_star_trek_and_stargate_have_a_playlist_on_all_three_channels():
     # the owner: "I need this video to be uploaded in the [MVS] channel, in the Atlas of Everything channel, and in the Arabic channel".
     accepted_list = json.loads(REAL_CHANNEL_FILE.read_text(encoding="utf-8"))["arabic-atlas"]["styles"]
