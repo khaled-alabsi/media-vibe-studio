@@ -145,6 +145,7 @@ MARKED_AT_THE_END = {
     "medal_quote": ["src", "words"],
     "medal_case": ["medals"],
     "chalk_drawing": ["drawings.0", "words.0"],
+    "stage_3d": ["objects", "parts.0"],
     "hands_quote": ["src", "words"],
     "hands_wall": ["photos"],
     "workshop_quote": ["src", "words"],

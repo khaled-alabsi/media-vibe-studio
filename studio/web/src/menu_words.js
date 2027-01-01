@@ -150,6 +150,7 @@ const TOOL_ACTION_WORDS = {
   medal_quote: {write: "Bring the words up on the card"},
   medal_case: {hang: "Hang up medals", melt: "Melt the medals", coins: "Let coins fall"},
   chalk_drawing: {draw: "Draw in chalk", erase: "Wipe away", move: "Move to another place", ring: "Draw a ring round"},
+  stage_3d: {show: "Bring things in", hide: "Take things away", turn: "Turn things round", cut: "Cut things open", look: "Go close to something", name: "Write names beside parts"},
   hands_quote: {write: "Bring the words up under the photo"},
   verse_quote: {write: "Bring the words up on the paper"},
   verse_desk: {write: "Write the lines", look: "Go close to the paper", back: "Go back to the desk", face: "Look up from the desk", say: "Let the words rise"},
@@ -210,7 +211,7 @@ const PART_WORDS = {
   rocket_launch: "Rocket launch", booster_return: "Booster comes back", orbit_refuel: "Refuel in orbit", transfer_window: "When to fly to Mars", trip: "The trip to Mars", mars_landing: "Landing on Mars",
   faint_grid: "The grid that stays", basis: "The two unit arrows", ghost: "The start shape, faint", eigen: "The arrows that keep their line", determinant: "The area (determinant)",
   between: "The middle sign", stake: "The line at the bottom", marquee: "The sign on top", machine: "The machine", screen: "The screen", desktop: "The cabinet's screen", phone: "The phone",
-  x: "Across (x)", y: "Up (y)", z: "To you (z)", both: "Both ways", all: "All ways", diagonal: "The diagonal", anti: "The other diagonal", prev: "Previous (prev)",
+  whole: "Everything on the stage", x: "Across (x)", y: "Up (y)", z: "To you (z)", both: "Both ways", all: "All ways", diagonal: "The diagonal", anti: "The other diagonal", prev: "Previous (prev)",
 };
 
 // Give me the words of a fixed part an action names ("faint_grid"); a pair of axes ("xy") is said as it is.
@@ -227,6 +228,7 @@ export function sayAction(toolName, actionName, action) {
 const WORDS_FOR_ONE = {
   arcade_machine: {judge: "Mark it good or bad"},
   chalk_drawing: {draw: "Draw it in chalk", erase: "Wipe it away", move: "Move it", ring: "Draw a ring round it"},
+  stage_3d: {show: "Bring it in", hide: "Take it away", turn: "Turn it round", cut: "Cut it open", look: "Go close to it", name: "Write its name"},
   function_plot: {draw: "Draw it", formula: "Write its formula", roots: "Ring its roots", maxima: "Ring its tops", minima: "Ring its bottoms"},
   gantt: {grow: "Grow its bar", highlight: "Light it up"},
   geometry: {place: "Show it", draw: "Draw it", label: "Write its name", measure: "Write how large it is"},
