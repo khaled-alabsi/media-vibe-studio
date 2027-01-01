@@ -242,9 +242,9 @@ def find_next_public_time(row_list: list[dict],
 
 
 def read_search_words(row: dict) -> dict | None:
-    """The words people search for that every video of this song's style carries, or nothing."""
+    """The words people search for that every video of this song's style or music type carries, or nothing."""
 
-    return style_search_words.find_words(song_title=row["song"], style_dict=song_playlists.load_styles())
+    return style_search_words.load_words(song_title=row["song"])
 
 
 def build_description(row: dict) -> str:
