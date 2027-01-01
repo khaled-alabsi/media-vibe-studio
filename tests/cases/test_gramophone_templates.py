@@ -44,10 +44,10 @@ def _event(animation: int, action: str, *target_list: str, at: float = 0.0) -> t
     return animation, {"action": action, "targets": list(target_list), "at": at}
 
 
-def _make_case(tool: str, data: dict, event_list: list[tuple[int, dict]], time: float = page_probe.LATE) -> dict:
+def _make_case(tool: str, data: dict, event_list: list[tuple[int, dict]], time: float = page_probe.LATE, script: str = READ_STATE) -> dict:
     """Give me a probe case of the tall frame, drawn in the quick way the layout checks use."""
 
-    case = page_probe.make_case(tool, data, event_list, READ_STATE, time=time, resolution=page_probe.TALL)
+    case = page_probe.make_case(tool, data, event_list, script, time=time, resolution=page_probe.TALL)
     source_list = [data.get("src"), *[thing.get("src") for thing in data.get("things", [])]]
     case["timeline"]["data"]["photo_faces"] = [{"src": source, "faces": [FACE]} for source in dict.fromkeys(filter(None, source_list))]
     case["timeline"]["layoutOnly"] = True
@@ -136,6 +136,24 @@ def test_an_arabic_quotation_stands_on_the_sleeve_between_guillemets_inside_the_
                   " ".join(row["text"] for row in state["rowList"]) == f"«{words}»", str(state["rowList"]))
     harness.check("every line stands inside a phone's picture",
                   all(row["width"] > 0 and row["x"] >= 120 and row["x"] + row["width"] <= 960 for row in state["rowList"]), str(state["rowList"]))
+
+
+def test_the_copy_the_checks_read_is_as_wide_as_the_drawn_words_defect():
+    # Defect: Chaliapin's Arabic opening was refused for words at x 107, while its letters were drawn from x 130: the unseen copy of a line is set
+    # in another typeface, whose wider letters ran out of the line's room, to the left in Arabic and to the right in English.
+    # Fix: each line of the copy is drawn together to the width of the drawn line (`addPageTexts` in `book_page_texts.mjs`).
+    read_boxes = """return {rowList: window.gramophoneState.rowList, copyList: [...document.querySelectorAll("#texts > div > div")].map((line) => {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      const box = range.getBoundingClientRect();
+      return {left: box.left, right: box.right};
+    })};"""
+    words_list = ["أسدل الستار وأنا ما زلت واقفا، مسحورا بحلم لم أره قط، لكني انتظرته دائما، وأنتظره إلى اليوم.", QUOTE]
+    case_list = [_make_case("gramophone_quote", {"src": _write_photo(), "words": words, "record": RECORD, "still": True}, [_event(1, "write")], time=8.9, script=read_boxes) for words in words_list]
+    for state in page_probe.probe(case_list):
+        harness.check("every drawn line has its copy", len(state["copyList"]) == len(state["rowList"]) > 1, str(state))
+        harness.check("the copy ends where the drawn line ends, on both sides",
+                      all(abs(copy["left"] - row["x"]) <= 6 and abs(copy["right"] - row["x"] - row["width"]) <= 6 for copy, row in zip(state["copyList"], state["rowList"])), str(state))
 
 
 def test_the_sleeve_at_the_end_holds_every_word_from_its_first_moment():
