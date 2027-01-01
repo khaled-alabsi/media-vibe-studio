@@ -17,7 +17,9 @@ Small plants with calm eyes, which look like close-up photos of felt, moss and l
    rays or rings.
 3. **Draw it twice.** Once from near, wide, before cold blurred mist with the lights of the world far behind. Once whole and alone, tall, on its
    cushion of moss before a plain grey wall. Draw the tall one second, with the finished near picture as its reference (`"ref": "beads.png"`), and
-   write "with exactly the same eyes as in <Picture 1>, no white in the eyes". Drawn from words alone, the same plant gets white toy eyes.
+   write "with exactly the same eyes as in <Picture 1>, no white in the eyes". Drawn from words alone, a plant gets white toy eyes. The near
+   picture needs such a reference too: an earlier plant whose eyes came out right, with the words "Only the eyes come from <Picture 1>, the plant
+   and the place are new". Keep one with two dark eyes and one with a single eye of glowing rays.
 4. **Film one slow deed in each.** The near one does what the line says. The tall one tilts its head a hand's width to
    the left and to the right and blinks, while its face stays towards us and its foot stays in its place.
 5. **Show the near one as a close view** at its line of the song.
