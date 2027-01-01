@@ -57,13 +57,13 @@ def list_missing_files(line: str) -> list[str]:
     film, *word_list = line.removeprefix(DRAW_WORD).split()
     film_plan = json.loads((WORKS_FOLDER / "sport-style" / f"{film}.json").read_text(encoding="utf-8"))
     if line.startswith(DRAW_WORD):
-        needed_list = [job["ref"] for job in film_plan["jobs"] if job["id"] in word_list[1:] and "ref" in job]
+        picture_list = [job["ref"].removesuffix(".png") for job in film_plan["jobs"] if job["id"] in word_list[1:] and "ref" in job]
+        guide_list = []
     else:
         scene = next((entry for entry in film_plan["scenes"] if entry["id"] == word_list[0]), {})
         picture_list = [scene[key] for key in ("picture", "picture_end") if key in scene]
-        needed_list = [re.sub(r"-wide(-high)?$", "", picture) + ".png" for picture in picture_list]  # a wide one is made from it
-        if "guide" in scene:
-            needed_list.append(f"{scene['guide']}.mp4")
+        guide_list = [f"{scene['guide']}.mp4"] if "guide" in scene else []
+    needed_list = [re.sub(r"-wide(-high)?$", "", picture) + ".png" for picture in picture_list] + guide_list  # a wide one is made from it
     film_folder = Path(film_plan["ref_dir"])
 
     return [name for name in dict.fromkeys(needed_list) if not (film_folder / name).exists()]
