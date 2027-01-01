@@ -12,7 +12,7 @@
  "videoStyle": "quotation",
  "videoType": "red-thread",
  "videoTypeReason": "Her grandmother sewed the doll she sang to, and few free films of her exist: still photos on linen and one thread tell it.",
- "voice": "pocket:female_3",
+ "voice": "ema:lightning",
  "voiceSpeed": 1.0,
  "music": "umm-kulthum-tender-oud-qanun",
  "thread": "Beş yaşında bir kız bir tabak muhallebi için yabancılara şarkı söyledi ve kimseden korkmadı; büyüdü, Arap dünyasının dört bir yanında insanlar onu tanıdı ve dinleyicisine saygı duyduğu için hep korktu.",
@@ -349,7 +349,8 @@
      ]
     },
     {
-     "words": "Uzun aşk şarkısı Inta Omri, yani Ömrümsün, en bilinen şarkılarından biri oldu.",
+     "words": "Uzun aşk şarkısı İnta Omri, yani Ömrümsün, en bilinen şarkılarından biri oldu.",
+     "subtitle": "Uzun aşk şarkısı Inta Omri, yani Ömrümsün, en bilinen şarkılarından biri oldu.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -380,7 +381,8 @@
      ]
     },
     {
-     "words": "Radyo onun konserlerini neredeyse kırk yıl yayımladı. Konser gecelerinde Arap sokakları sessizleşirdi.",
+     "words": "Radyo, onun konserlerini neredeyse kırk yıl yayımladı. Konser gecelerinde Arap sokakları sessizleşirdi.",
+     "subtitle": "Radyo onun konserlerini neredeyse kırk yıl yayımladı. Konser gecelerinde Arap sokakları sessizleşirdi.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
