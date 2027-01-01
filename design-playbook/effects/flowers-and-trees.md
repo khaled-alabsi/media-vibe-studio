@@ -687,6 +687,9 @@ A shoot winds round a post, and on short stalks sit flowers as full as a cabbage
   and fainter on pale petals, and leave them out on bark.
 - **Grass ends in hard dark steps on the ground:** sink the foot of each blade into the ground, let its lowest part take the colour of the
   ground, and darken the ground between the tufts. Set the tufts so close that no pale ground shows between them.
+- **Stalks that stand in water end like cut pipes:** let them grow out of a low mat of dark wet roots, with brown scales round the foot of each. On a
+  painted or misty ground let the lowest part run out into the colour of the ground instead.
+- **Tufts at the water have a pale ragged edge:** the foot takes the colour of dry sand. Make it dark and wet near the water and in the mirror image.
 - **Feathery leaves look like a torn web:** build them from a rib and many narrow fingers, never from one sheet with notches.
 - **Shadows on the ground have saw teeth:** blur them more the farther they lie from what throws them.
 - **A flower on a long stalk looks like a palm tree:** let its arms stand up like a goblet, with only the tips rolled outward.

@@ -113,6 +113,9 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 - **The shore shows through the lake as a pale slab.** Leave out the ground below the water level in the mirror image and behind the rim alike.
 - **Rock that looks rough in a small picture is a blurred stain in 4K.** Give it relief down to the size of one point of the picture, and fade each
   size out where the camera is too far to see it.
+- **Snow on a steep slope is drawn out into long streaks.** Break its edge up with the roughness of the rock, and take height and depth against each
+  other when you measure a slope that looks at the camera, since added up they cancel out there.
+- **Snow near the eye looks like blue paper.** Let it lie in small drifts with crumbs on them, and let the turf look out where it is thin.
 - **Cracks drawn from soft noise turn into curly loops.** Let them follow the layers of the rock.
 - **Stone of one grey looks like a model without paint.** Give its beds two colours, blue slate and rose, let grass grow on the ledges, and lay
   drifts of violet heather over the slopes once the snow has gone.
