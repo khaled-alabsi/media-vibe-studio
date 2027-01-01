@@ -6,7 +6,8 @@
 
 `lines.json` is `{"<scene id>": ["<the words of its first spoken animation>", ...], ...}`; a silent animation (a pause, a rise)
 keeps its place and takes no line. `texts.json` is `{"<an on-screen text of the sample>": "<its words in the new language>"}`.
-The project is made in the Studio's projects folder (`output/`), owned by `admin` as the Studio's own projects are.
+The project is made in the Studio's projects folder (`output/`), owned by `admin` as the Studio's own projects are. Camera
+moves that the new language's shorter sentences bring under 3 seconds of each other are set apart, and each one is printed.
 """
 
 from __future__ import annotations
@@ -21,12 +22,14 @@ from pathlib import Path
 REPOSITORY_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY_DIR / "studio" / "server"))
 
-import repo_paths  # noqa: E402  (the studio server's folder is on the path first)
+import project_store  # noqa: E402  (the studio server's folder is on the path first)
+import repo_paths  # noqa: E402
 import sample_store  # noqa: E402
 
 sys.path.insert(0, str(REPOSITORY_DIR / "src"))
 
 from services import step_file_service  # noqa: E402  (the program's own folder, on the path after the studio server's)
+from services import studio_project_service  # noqa: E402
 
 OWNER_NAME = "admin"                                          # the owner's projects in the Studio are made under this name
 BUILD_NAME_PATTERN = re.compile(r"video-(\d+)\.mp4")          # a build itself, never a copy made from it (`video-1-watermark.mp4`)
@@ -86,7 +89,13 @@ def main() -> int:
     project = sample_store.start_from_sample(projects_dir=repo_paths.DEFAULT_PROJECTS_DIR,
                                              samples_dir=repo_paths.DEFAULT_SAMPLES_DIR, folder_name=arguments.sample,
                                              user_name=OWNER_NAME, language_version=language_version)
+    spaced_project, move_note_list = studio_project_service.space_camera_moves(project)
+    if move_note_list:
+        project = project_store.save_project(projects_dir=repo_paths.DEFAULT_PROJECTS_DIR, folder_name=project["folder"],
+                                             project=spaced_project, user_name=OWNER_NAME)
     print(f"made the project {project['name']!r} in {repo_paths.DEFAULT_PROJECTS_DIR / project['folder']}")
+    for move_note in move_note_list:
+        print(f"  {move_note}")
     version_of = write_version_of_file(projects_dir=repo_paths.DEFAULT_PROJECTS_DIR, sample_folder=arguments.sample,
                                        project_folder=project["folder"], samples_dir=repo_paths.DEFAULT_SAMPLES_DIR)
     print(f"a new version of the finished video {version_of}" if version_of else "no finished video of the sample found: do the flow steps")
