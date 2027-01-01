@@ -33,7 +33,8 @@ snapshot=$(mktemp -d) || exit 1
 trap 'rm -r "$snapshot"' EXIT
 mkdir "$snapshot/kit" "$snapshot/assets" "$snapshot/scenes" || exit 1
 for file in "${files[@]}"; do
-  cp "$file" "$snapshot/$file" || { echo "STOPPED: $file could not be read"; exit 1; }
+  # `-c` shares the file's blocks on a Mac's disk, so several hundred pictures take no space on a full one
+  cp -c "$file" "$snapshot/$file" 2> /dev/null || cp "$file" "$snapshot/$file" || { echo "STOPPED: $file could not be copied"; exit 1; }
 done
 cd "$snapshot" || exit 1
 # The PC's queues (render_loved_queue_pc.cmd, render_8k_queue_pc.cmd) start the drawing program under a second name
