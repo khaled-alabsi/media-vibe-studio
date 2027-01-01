@@ -52,7 +52,8 @@ ATTEMPT_FILES = ("timeline.json", "custom_scene.py", "video.mp4", "render.log", 
                  scene_validator.RENDER_REPORT_FILE, scene_validator.LAYOUT_REPORT_FILE, scene_validator.REVIEW_FILE,
                  scene_validator.CASTING_FILE, animation_cue_check_service.TIMES_FILE)
 OPEN_TIMELINE_FILE = "open-timeline.json"                     # the timeline a scene's page is only opened with, before any drawing
-KEYFRAME_DIR = "keyframes"                                   # one still per animation, what the reviewer is shown
+OPEN_ONLY_FIELDS = ("layoutOnly", "openOnly")                 # its fields that keep the page from making a video; the second is a retired name
+KEYFRAME_DIR = "keyframes"                                  # one still per animation, what the reviewer is shown
 KEYFRAME_LEAD_S = 0.15                                        # an animation's still is cut this long before the animation ends
 EDITS_DIR_NAME = "_edits"                                    # under 05_scenes/: each scene's render before a re-render
 BUILD_SEED_FIELD = "videoSeed"                               # the timeline's field that holds the video's name
@@ -167,6 +168,12 @@ def _build_cache_key(timeline: dict,
         + _compute_renderer_hash(template_name)
 
     return hashlib.sha256(key_source.encode("utf-8")).hexdigest()[:24]
+
+
+def read_opened_timeline(text: str) -> dict:
+    """Give me the timeline the build draws from, out of the one it only opened the scene's page with."""
+
+    return {name: value for name, value in json.loads(text).items() if name not in OPEN_ONLY_FIELDS}
 
 
 def find_drawing_folder(timeline: dict) -> Path:

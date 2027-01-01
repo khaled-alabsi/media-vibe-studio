@@ -108,8 +108,7 @@ def _pack_scene(scene_dir: Path,
                 remote_scene: PureWindowsPath) -> bytes:
     """Give me the scene's timeline, look and pictures as one archive that unpacks into its folder of the other machine."""
 
-    timeline = json.loads((scene_dir / WEB_TIMELINE_FILE).read_text(encoding="utf-8"))
-    timeline.pop("openOnly", None)
+    timeline = scene_build_service.read_opened_timeline((scene_dir / WEB_TIMELINE_FILE).read_text(encoding="utf-8"))
     file_dict: dict[str, Path] = {}
     timeline = replace_local_files(value=timeline, remote_folder=remote_scene, file_dict=file_dict)
     buffer = io.BytesIO()
@@ -141,8 +140,7 @@ def _draw_scene(scene_dir: Path,
                 args: argparse.Namespace) -> bool:
     """Draw one scene on the other machine and keep its drawing here; give me whether it worked."""
 
-    timeline = json.loads((scene_dir / scene_build_service.OPEN_TIMELINE_FILE).read_text(encoding="utf-8"))
-    timeline.pop("openOnly", None)
+    timeline = scene_build_service.read_opened_timeline((scene_dir / scene_build_service.OPEN_TIMELINE_FILE).read_text(encoding="utf-8"))
     target = scene_build_service.find_drawing_folder(timeline)
     if (target / VIDEO_FILE).is_file():
         print(f"{scene_dir.name}: drawn already", flush=True)

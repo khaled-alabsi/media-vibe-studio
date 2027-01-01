@@ -108,6 +108,10 @@ project whose video 1 is finished needs the next one.
   `MVS_CONTAINER_CPUS=4` in front of the command change that.
 - **A refused scene:** the command ends with the reasons and brings back no video. Change the scene and give the same
   command again, which draws only the changed scenes.
+- **3D scenes:** without a graphics card the other machine can take longer over a 3D scene than the build allows. When your own
+  machine has one, wait until the log says "opened N scenes", and let it draw the 3D scenes for the build with
+  `.venv/bin/python scripts/draw_container_scenes_here.py anna@192.168.1.20 /data/mvs my-video 1`. When the build has refused
+  a 3D scene already, run this first and give the build command again.
 - **A new version of a finished video:** name that video's file in `flow/version-of.md` beside the project, and it is sent along,
   since the build asks for it.
 - **A full disk:** when the video would leave less than 200 MB free on your machine, it stays on the other one, and the

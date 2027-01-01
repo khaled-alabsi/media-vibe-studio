@@ -13,6 +13,7 @@ import config
 
 sys.path.insert(0, str(config.PLAYBOOK_ROOT / "scripts"))
 
+import draw_container_scenes_here  # noqa: E402
 import draw_scenes_elsewhere  # noqa: E402
 from steps import scene_build_service  # noqa: E402
 from validators import scene_validator  # noqa: E402
@@ -49,6 +50,45 @@ def test_a_packed_scene_names_its_pictures_by_their_place_on_the_other_machine()
     harness.check("the picture itself is sent", picture_bytes == b"a picture", str(picture_bytes))
     harness.check("words stay as they are", photo["caption"] == "Dennis Hopper", photo["caption"])
     harness.check("the scene is drawn, not only opened", "openOnly" not in sent, str(sent))
+
+
+def test_a_scene_the_build_only_measured_is_drawn_elsewhere_defect():
+    # Defect: the build came to open a scene's page under another mark, `layoutOnly`, and a scene sent to another machine kept it: that
+    # machine made no video, and the build looked for the drawing under another name. Fix: both marks are taken out in one place.
+    with tempfile.TemporaryDirectory() as folder:
+        scene_dir, timeline = _make_scene(Path(folder))
+        opened_text = json.dumps({**timeline, "layoutOnly": True})
+        (scene_dir / "web-timeline.json").write_text(opened_text, encoding="utf-8")
+        packed = draw_scenes_elsewhere._pack_scene(scene_dir=scene_dir, remote_scene=REMOTE_SCENE)
+        read_folder = scene_build_service.find_drawing_folder(scene_build_service.read_opened_timeline(opened_text))
+        right_folder = scene_build_service.find_drawing_folder(timeline)
+    with tarfile.open(fileobj=io.BytesIO(packed)) as archive:
+        sent = json.loads(archive.extractfile("web-timeline.json").read())
+
+    harness.check("the sent scene is drawn, not only measured", "layoutOnly" not in sent, str(sent))
+    harness.check("its drawing stands where the build looks", read_folder == right_folder, f"{read_folder} {right_folder}")
+
+
+def test_a_containers_scene_finds_its_files_here_and_keeps_its_drawings_name():
+    timeline = {"template": "stage_3d", "duration": 2.0, "data": {"objects": [{"id": "jaw", "src": "/app/output/cave/full/video-3/00_resources/jaw.stl"}],
+                                                                   "backdrop": "/app/assets/fonts/none.ttf", "when": "June 2026"}}
+    with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as other_folder:
+        for each in (folder, other_folder):
+            jaw = Path(each) / "output/cave/full/video-3/00_resources/jaw.stl"
+            jaw.parent.mkdir(parents=True)
+            jaw.write_bytes(b"a jaw")
+        placed = draw_container_scenes_here.place_files_here(value=timeline, build_folder=Path(folder))
+        placed_elsewhere = draw_container_scenes_here.place_files_here(value=timeline, build_folder=Path(other_folder))
+        is_jaw_here = Path(placed["data"]["objects"][0]["src"]).read_bytes() == b"a jaw"
+        name_list = [scene_build_service.find_drawing_folder(each).name for each in (placed, placed_elsewhere)]
+
+    harness.check("the build's files to fetch are found", draw_container_scenes_here.list_build_files(timeline) == ["/app/output/cave/full/video-3/00_resources/jaw.stl"])
+    harness.check("a build's file is read in the folder it was fetched to", is_jaw_here, str(placed))
+    harness.check("the program's own file is read in this program", placed["data"]["backdrop"] == str(config.PLAYBOOK_ROOT / "assets/fonts/none.ttf"), str(placed))
+    harness.check("words stay as they are", placed["data"]["when"] == "June 2026")
+    harness.check("the drawing has the same name wherever the file lies", name_list[0] == name_list[1], str(name_list))
+    harness.check("the 3D stage is drawn where a graphics card is", draw_container_scenes_here.needs_graphics_card("stage_3d"))
+    harness.check("a film reel is left to the build", not draw_container_scenes_here.needs_graphics_card("film_reel"))
 
 
 def test_the_other_machine_gets_the_libraries_the_pages_load_defect():
