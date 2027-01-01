@@ -144,7 +144,12 @@ def test_a_black_ribbon_the_mask_lost_is_whole_again_defect():
     frame[100:102, 20:380] = (54, 54, 54)                                      # its soft edge
     frame[200:400, 300:360] = (80, 80, 80)                                     # her shadow on the wall
     frame[20:24, 20:24] = (12, 12, 12)                                         # a speck
+    frame[0:40, 340:400] = (58, 58, 58)                                        # the dark corner of a studio wall
+    frame[300:330, 60:90] = (10, 10, 10)                                       # a black shoe
+    frame[330:334, 20:140] = (52, 52, 52)                                      # and the thin dark shadow it throws
     kept = pack_moving_scenes.keep_black(frame=frame, mask=mask)
+    harness.check("the dark corner stays out", kept[0:40, 340:400].max() == 0, str(kept[0:40, 340:400].max()))
+    harness.check("the shoe's shadow stays out beside the shoe", kept[330:334, 110:140].max() == 0, str(kept[330:334, 110:140].max()))
     harness.check("the ribbon is whole", kept[62:98, 22:378].min() == 255, str(kept[62:98, 22:378].min()))
     harness.check("its edge is soft", 60 < kept[101, 200] < 200, str(kept[101, 200]))
     harness.check("the shadow stays out", kept[200:400, 300:360].max() == 0)
