@@ -185,7 +185,8 @@ CAMERA_HOLD_MARGIN_SECONDS = 0.05                             # a move set apart
 MIN_CAMERA_HOLD_SECONDS = 3.0                                # the camera rests at least this long before it moves again
 LATEST_MOVE_SHARE = 0.7                                       # a move set later starts at this share of its sentence at the latest
 EARLIEST_MOVE_SHARE = 0.1                                     # a move set earlier starts at this share of its sentence at the earliest
-PULL_BACK_ACTION = "wide"                                     # the camera move that shows the whole photo again and goes to nothing the voice names
+LAST_EVENT_SHARE = 0.95                                       # an event that goes later with a move starts at this share of its sentence at the latest
+PULL_BACK_ACTION = "wide"                                   # the camera move that shows the whole photo again and goes to nothing the voice names
 CAMERA_BOX_TOOLS = ("spotlight_photo", "footage_mix")          # the photo tools whose `focus` moves the camera onto a box
 MEDIA_RECORD_FILE = "00_resources_made_from.json"              # in a build's run folder: the size and time of the picture each copy was made from
 FACE_TOUR_TOOL = "face_tour"                                 # the group photo toured face by face: its `visit` moves the camera onto a face
@@ -1168,6 +1169,23 @@ def _find_move_second(move: dict) -> float:
     return move["start"] + float(move["event"].get("at") or 0.0) * move["seconds"]
 
 
+def _set_move_share(move: dict,
+                    share: float) -> None:
+    """Start this camera move at this share of its sentence, in place. What is written after it in the sentence and would now come
+    before it keeps its distance to it (a year beside the part the camera goes to), and what is written before it never comes after."""
+
+    event_list = move["animation"]["events"]
+    place = next(index for index, event in enumerate(event_list) if event is move["event"])
+    shift = share - float(move["event"].get("at") or 0.0)
+    move["event"]["at"] = round(share, 3)
+    for event in event_list[:place]:
+        if event.get("at") is not None and float(event["at"]) > share:
+            event["at"] = round(share, 3)
+    for event in event_list[place + 1:]:
+        if event.get("at") is not None and float(event["at"]) < share:
+            event["at"] = round(min(LAST_EVENT_SHARE, float(event["at"]) + shift), 3)
+
+
 def _space_scene_moves(scene: dict,
                        words_per_second: float) -> list[str]:
     """Set the scene's camera moves apart in place, and give me one sentence per change."""
@@ -1190,11 +1208,11 @@ def _space_scene_moves(scene: dict,
         wanted_second = _find_move_second(move) - hold_seconds
         place = f"scene {scene.get('id')}, sentence"
         if later_share <= LATEST_MOVE_SHARE:
-            move["event"]["at"] = round(later_share, 3)
+            _set_move_share(move=move, share=later_share)
             note_list.append(f"{place} {move['number']}: the camera moves later, at {later_share:.2f} of the sentence")
         elif wanted_second >= earliest_second and before["seconds"]:
             earlier_share = max(0.0, (wanted_second - before["start"]) / before["seconds"])
-            before["event"]["at"] = round(earlier_share, 3)
+            _set_move_share(move=before, share=earlier_share)
             note_list.append(f"{place} {before['number']}: the camera moves earlier, at {earlier_share:.2f} of the sentence")
         elif pull_back := next((item for item in (move, before) if item["event"].get("action") == PULL_BACK_ACTION), None):
             pull_back["animation"]["events"].remove(pull_back["event"])
