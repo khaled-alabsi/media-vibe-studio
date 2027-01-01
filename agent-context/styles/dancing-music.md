@@ -149,7 +149,7 @@ all four.
 5. Write down the moves of each clip that can be looped: the second where a move starts, the second where the body is back in the same pose,
    and the second of its strongest point. After you cut the dancer out, this prints the loops with the jump at their seam, the seconds in
    which the dancer moves least, those in which the picture's edge cuts a hand or a shoe off, the height of the floor and of the dancer.
-   Take a loop whose seam is 40% or less. Where a clip has none, play a move forward and backward between two seconds of least movement.
+   Take a loop whose seam is 40% or less. Where a clip has none, film the dance again or play it once: a dance that runs backwards looks broken.
    Give each clip its own size from the dancer's height, so that the dancer stays as tall when the move changes:
 
    ```bash
@@ -163,9 +163,8 @@ all four.
 1. Cut the dancer out of every clip, so that the stage shows behind the body, between the arms and between the legs.
 2. Lay each move on 2, 4 or 8 beats of the song, with its strongest point on a kick. Play it faster or slower for this, between 0.7 and 1.4
    times its own speed. Never change the song.
-3. Close each loop. When the last pose is not the first one, play the move forward and then backward, or turn the dancer round (left becomes
-   right) at the pose in the middle. Begin and end such a move at frames that show her face: it stands still for a moment at both ends, so a
-   back or a hidden head there is seen twice as long.
+3. Close each loop: loop only a move whose last pose is its first one. Never play a move backwards, since the viewer sees the same dance run back.
+   When the last pose is not the first one, change the view or the move on the beat on which it ends. The same move may come again in another view.
 4. Change something at the end of every 8 or 16 beats: the move, the view, the side, or how many dancers there are.
 5. Let the dancer move faster when the song does, and slowly where it calms down.
 6. In the wide video, fill the width with the stage and with a row of dancers. In the tall video, one dancer fills the height.
@@ -210,7 +209,7 @@ all four.
 ## Song draft
 
 - Listen with the picture and count: the strongest points of the dance lie on the kicks from the first to the last loop.
-- Lay 10 frames a second of every loop's end side by side. Send the draft back when the body jumps.
+- Lay 10 frames a second of every loop's end side by side. Send the draft back when the body jumps or the dance runs backwards.
 - Run `check_dancer_places.mjs` ("Loops", step 9) on the scene as it was drawn. Send the draft back for each part it names, and for each place where
   a dancer slides, floats or is carried without a step, also one the check did not name.
 - Lay two frames a second of the whole draft on sheets, about 240 pixels wide each. Send the draft back when you cannot tell at once in one of
