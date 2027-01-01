@@ -71,7 +71,8 @@
         }
       },
       "backdrop": {"title": "The studio", "type": "string", "enum": ["light", "dark", "blue"], "description": "a pale studio when left out; `dark` for a thing that is pale or glows, `blue` for what lies in water or the sky"},
-      "stands": {"title": "It stands on a floor", "type": "boolean", "default": true, "description": "false lets the things float, such as a planet or a cell"}
+      "stands": {"title": "It stands on a floor", "type": "boolean", "default": true, "description": "false lets the things float, such as a planet or a cell"},
+      "when": {"title": "A date in the corner", "type": "string", "minLength": 1, "maxLength": 32, "description": "the month and the year, or the year, the voice says in this scene (`June 2026`): `when` shows it as the photo tools' tag in the top left corner. Never a part's name: a date belongs to no place on a thing"}
     }
   },
   "ids": {"object": "objects[].id", "part": "parts[].id"},
@@ -132,6 +133,13 @@
       "targets": "ids of parts",
       "target_ids": "part",
       "does": "a line runs from each part to its name, which follows it and stays"
+    },
+    "when": {
+      "menu_title": "Show the date",
+      "hint": "The date comes in as a tag in the top left corner",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the words of `when` come in as a tag in the top left corner, the same tag the photo tools draw, and stay to the scene's end. Put it on the words that say the date"
     }
   },
   "design_notes": [

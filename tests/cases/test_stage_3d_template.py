@@ -93,6 +93,21 @@ def test_a_name_stands_inside_a_phones_picture():
     harness.check("no part of it is cut off by a phone", late["left"] >= PHONE_SIDE and late["right"] <= 1080 - PHONE_SIDE and late["top"] >= 240, str(late))
 
 
+def test_a_date_stands_in_the_corner_from_its_word_to_the_end():
+    read_tag = """const tag = document.querySelector(".place-tag"); if (!tag) { return {shown: false, count: 0}; }
+                  const box = tag.getBoundingClientRect(); return {shown: getComputedStyle(tag).display !== "none", count: document.querySelectorAll(".place-tag").length,
+                  text: tag.textContent, left: box.left, top: box.top, listed: D2V.listShownTexts().length};"""
+    data = {**DATA, "when": "June 2026"}
+    early, late = _read([_event(2, "when")], 1.0, page_probe.LATE, script=read_tag, data=data)
+    harness.check("it is not there before its word", not early["shown"], str(early))
+    harness.check("then it stands in the photo tools' corner", late["shown"] and late["text"] == "June 2026" and (late["left"], late["top"]) == (120, 120), str(late))
+    harness.check("the check of a scene's words reads it", late["listed"] == 1, str(late))
+    [close] = _read([_event(1, "when"), _event(2, "look", "side", near=4)], page_probe.LATE, script=read_tag, data=data)
+    harness.check("it stays when the viewer goes close", close["shown"], str(close))
+    [without] = _read([], page_probe.LATE, script=read_tag)
+    harness.check("a stage with no date has no tag", without["count"] == 0, str(without))
+
+
 def test_a_model_file_stands_there_at_its_size():
     with tempfile.TemporaryDirectory() as folder:
         data = {"objects": [{"id": "wedge", "src": str(_write_wedge(folder=folder)), "size": 60}], "parts": []}

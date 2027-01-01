@@ -21,12 +21,16 @@
 <div id="stage"><div id="room"><canvas id="picture"></canvas><svg id="lines"></svg></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
+<script src="../kit/place_tag_kit.js"></script>
 <script type="module">
-  // data: {objects: [{id, src | shape, ...}], parts?: [{id, of, text, at}], backdrop?, stands?}
+  // data: {objects: [{id, src | shape, ...}], parts?: [{id, of, text, at}], backdrop?, stands?, when?}
   // events: show, hide, turn {degrees}, cut, look {near, side, up} (object or part ids), name (part ids). What they do is in `stage_kit.mjs`.
+  //         when: the date of `data.when` comes in as the photo tools' tag (place_tag_kit.js) and stays.
   import {isQuickView} from "../kit/book_page_texts.mjs";
   import {openStage} from "../kit/stage_kit.mjs";
   import {layNames} from "../kit/stage_names.mjs";
+
+  const WIDE_TAG_EDGE = {left: 100, top: 80};               // the date's corner in a wide frame, where the names' room begins too
 
   D2V.defineTemplate(async ({timeline, kit}) => {
     kit.keepWholeFrame();
@@ -34,14 +38,28 @@
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     const canvas = Object.assign(document.getElementById("picture"), {width, height});
     const eventList = timeline.events.map((event) => ({...event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
-    const stage = await openStage({canvas, width, height, objectList, partList, eventList, backdrop, stands, isQuick: isQuickView(timeline)});
+    const stageEventList = eventList.filter((event) => event.action !== "when");      // the date is no thing on the stage
+    const stage = await openStage({canvas, width, height, objectList, partList, eventList: stageEventList, backdrop, stands, isQuick: isQuickView(timeline)});
     const names = layNames({room: document.getElementById("room"), lines: document.getElementById("lines"), partList, width, height, kit});
     kit.markField(canvas, "objects", "objects");
+    const {when} = timeline.data, whenEvent = eventList.find((event) => event.action === "when");
+    if (whenEvent && !when) {
+      throw new Error("stage_3d: the event `when` has no date to show; write it into the scene's `when`");
+    }
+    const dateTag = whenEvent && PlaceTagKit.makeTag({parent: document.getElementById("room"), text: when, frameWidth: width, isTall: width < height,
+                                                      wideEdge: WIDE_TAG_EDGE, accent: kit.resolveColour("accent", "#f6c453"), toolName: "stage_3d"});
+    if (dateTag) {
+      kit.registerText("when", dateTag.element);
+      kit.markField(dateTag.element, "when", "when");
+    }
 
     kit.onSeek((time) => {
       const state = stage.readStage(time);
       stage.draw(time);
       names.show(time, state);
+      if (dateTag) {
+        PlaceTagKit.drawTag(dateTag.element, time, whenEvent.start, Infinity);
+      }
       window.stageState = state;
     });
     stage.draw(0);
