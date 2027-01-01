@@ -1,10 +1,12 @@
 """A sample made again in another language knows which finished video it is a new version of."""
 
 import importlib.util
+import json
 import tempfile
 import time
 from pathlib import Path
 
+from services import step_file_service
 from support import harness
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[2] / "scripts"
@@ -58,6 +60,28 @@ def test_a_new_language_project_names_the_build_and_not_its_watermarked_copy_def
                                                            project_folder="the-new-project")
 
     harness.check("the file names the newest build and no copy of it", written_text == "../the-sample/full/video-10.mp4", written_text)
+
+
+def test_a_sample_whose_uploaded_video_was_deleted_is_still_a_finished_video_defect():
+    # The defect: a video's file is deleted once it is uploaded, and its version in another language was then refused for
+    # steps that left no file. The fix: a sample that holds the video's YouTube link is named in the file's place, and counts.
+    script_module = _load_script_module()
+    with tempfile.TemporaryDirectory() as folder_name:
+        projects_dir, samples_dir = Path(folder_name) / "output", Path(folder_name) / "studio" / "samples"
+        (projects_dir / "the-new-project").mkdir(parents=True)
+        (samples_dir / "the-sample").mkdir(parents=True)
+        sample_file = samples_dir / "the-sample" / "sample.json"
+        answer_dict = {}
+        for link in ("https://www.youtube.com/watch?v=abc", ""):
+            sample_file.write_text(json.dumps({"title": "The sample", "youtube": link}), encoding="utf-8")
+            written_text = script_module.write_version_of_file(projects_dir=projects_dir, samples_dir=samples_dir,
+                                                               sample_folder="the-sample", project_folder="the-new-project")
+            answer_dict[link] = (written_text, step_file_service.is_version_of_finished_video(projects_dir / "the-new-project"))
+
+    harness.check("the uploaded sample is named and counts as finished",
+                  answer_dict["https://www.youtube.com/watch?v=abc"] == ("../../studio/samples/the-sample/sample.json", True),
+                  str(answer_dict))
+    harness.check("a sample with no link counts as no finished video", answer_dict[""] == ("", False), str(answer_dict))
 
 
 def test_a_sample_with_no_finished_video_writes_no_version_file():

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -23,21 +24,31 @@ sys.path.insert(0, str(REPOSITORY_DIR / "studio" / "server"))
 import repo_paths  # noqa: E402  (the studio server's folder is on the path first)
 import sample_store  # noqa: E402
 
+sys.path.insert(0, str(REPOSITORY_DIR / "src"))
+
+from services import step_file_service  # noqa: E402  (the program's own folder, on the path after the studio server's)
+
 OWNER_NAME = "admin"                                          # the owner's projects in the Studio are made under this name
 BUILD_NAME_PATTERN = re.compile(r"video-(\d+)\.mp4")          # a build itself, never a copy made from it (`video-1-watermark.mp4`)
 
 
 def write_version_of_file(projects_dir: Path,
                           sample_folder: str,
-                          project_folder: str) -> str:
+                          project_folder: str,
+                          samples_dir: Path | None = None) -> str:
     """Give me what I wrote into the new project's `flow/version-of.md`: the newest finished video of the sample's own folder, seen
-    from the new project, so the build knows this project is a new version of a finished video; empty when there is none."""
+    from the new project, or the sample itself when its video is uploaded and its file is gone, so the build knows this project is
+    a new version of a finished video; empty when there is none."""
 
     build_list = [video for video in (projects_dir / sample_folder / "full").glob("video-*.mp4") if BUILD_NAME_PATTERN.fullmatch(video.name)]
     finished_list = sorted(build_list, key=lambda video: int(BUILD_NAME_PATTERN.fullmatch(video.name).group(1)))
-    if not finished_list:
+    sample_file = samples_dir / sample_folder / sample_store.SAMPLE_FILE if samples_dir else None
+    if finished_list:
+        version_text = f"../{sample_folder}/full/{finished_list[-1].name}"
+    elif sample_file and step_file_service.is_uploaded_sample(sample_file):
+        version_text = Path(os.path.relpath(sample_file, projects_dir / project_folder)).as_posix()
+    else:
         return ""
-    version_text = f"../{sample_folder}/full/{finished_list[-1].name}"
     flow_dir = projects_dir / project_folder / "flow"
     flow_dir.mkdir(exist_ok=True)
     (flow_dir / "version-of.md").write_text(version_text + "\n", encoding="utf-8")
@@ -77,7 +88,7 @@ def main() -> int:
                                              user_name=OWNER_NAME, language_version=language_version)
     print(f"made the project {project['name']!r} in {repo_paths.DEFAULT_PROJECTS_DIR / project['folder']}")
     version_of = write_version_of_file(projects_dir=repo_paths.DEFAULT_PROJECTS_DIR, sample_folder=arguments.sample,
-                                       project_folder=project["folder"])
+                                       project_folder=project["folder"], samples_dir=repo_paths.DEFAULT_SAMPLES_DIR)
     print(f"a new version of the finished video {version_of}" if version_of else "no finished video of the sample found: do the flow steps")
 
     return 0
