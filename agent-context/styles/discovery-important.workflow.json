@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {"add": "how-near", "after": "discovery-effect"}
+  ],
+  "reads": {
+    "explain-in-full": ["how-near"],
+    "script": ["how-near"],
+    "script-facts": ["how-near"]
+  }
+}

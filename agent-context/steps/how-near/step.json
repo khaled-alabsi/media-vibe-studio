@@ -1,0 +1,9 @@
+{
+  "short": "how near the discovery is to people's lives: who gets it, when, and what it costs or harms",
+  "does": "Finds out for whom the discovery works, whether people can have it today, what still has to happen first, and its harms and limits, each with its source, so the video promises nothing it cannot keep.",
+  "runner": "tools",
+  "tools": ["web-search", "write-file"],
+  "reads": ["chosen-discovery", "research-note", "effect-note"],
+  "writes": ["how-near"],
+  "parts": ["How near it is"]
+}

@@ -1,0 +1,11 @@
+{
+  "steps": [
+    {"add": "rival-explanations", "after": "discovery-facts"}
+  ],
+  "reads": {
+    "explain-in-full": ["rival-explanations"],
+    "score-parts": ["rival-explanations"],
+    "script": ["rival-explanations"],
+    "script-facts": ["rival-explanations"]
+  }
+}

@@ -15,9 +15,12 @@ Every video of this concept:
 
 Styles:
 
-- `discovery-recent`: a discovery of about the last two years that most people have not heard of: what was found and why it matters.
-- `discovery-known`: a discovery that is not recent, above all one everybody knows, such as fire: who made it and how, what it did to
-  life, and what if it had never been made.
+- `discovery-important`: it changes people's lives or will: what changes, for whom, how near it is, and its harm.
+- `discovery-interesting`: it surprises, also with no use: the strange fact and the explanations the viewer can weigh.
+- `discovery-boring`: few people care: under a minute, built round the one thing anybody would repeat.
+- `discovery-hard`: too mathematical or too deep to explain: the question, the people and what the answer changes, never the method.
+- `discovery-known`: not recent, above all one everybody knows, such as fire: who made it and how, what it did to life, and what if it had
+  never been made.
 
 A project of this concept names its style in `videoStyle`. `mvs workflow --style <style>` prints the steps. Each step makes one
 decision, leaves one file and is checked before the next one starts. A step whose check is "fresh" is judged by a subagent that
@@ -36,10 +39,15 @@ made nothing of this video and gets only what its part names.
 
 - Take the one the request names. When it names none, take it from the pending list your project keeps; when there is no list, or
   every entry is done, search for new ones as the research protocol says, newest first, and never take one that was covered before.
-- Decide whether it is recent or known, since the flow and the design follow from it. It is recent when it was published in about
-  the last two years and an average person has not heard of it. It is known when it is older, above all when an average person can
-  say what it is. An older one most people never heard of is told like a known one, with one more sentence that says what it is.
-- When the kind does not fit the style the video was started in, stop and start it in the other style.
+- Decide what kind of discovery it is, since the steps, the flow and the design follow from it. Ask these questions in order and stop at
+  the first yes:
+  1. Is it older than about two years? `known`. One most people never heard of gets one more sentence that says what it is.
+  2. Is its method beyond one plain comparison, as with a proof? `hard`.
+  3. Does it change how somebody lives, or will it soon? `important`.
+  4. Would an average person tell a friend about it? `interesting`.
+  5. None of these: `boring`.
+- Judge as the average person, never by what the field or its press release says. Each kind has its style, `discovery-<kind>`. When the kind
+  does not fit the style the video was started in, stop and start it in the right one.
 - Write `chosen-discovery.md`: the discovery in one plain sentence, its date, who made it, its first source, the kind and why.
 
 ## Discovery facts
@@ -62,7 +70,7 @@ made nothing of this video and gets only what its part names.
 
 - Find what the discovery changed in life, the good and the bad, each with one example an average person can feel.
 - Find what people do now because of it, and what they build or test next.
-- For a recent discovery a few lines are enough: what it can be used for, and what is tested next.
+- For a new discovery a few lines are enough: what it can be used for, and what is tested next.
 
 ## Discovery media
 
@@ -86,8 +94,8 @@ made nothing of this video and gets only what its part names.
 - Choose one comparison with a thing everybody has held or seen, and write where the comparison is wrong, so the script never uses
   that side of it.
 - Write the level: `open` (understood in one sentence), `one step` (one idea has to be explained first) or `closed` (the method is too
-  mathematical or too deep). A `closed` discovery never gets its method explained in the video: it tells what was asked, why people
-  cared, who did it and what it changes.
+  mathematical or too deep). A `closed` discovery belongs to the style `discovery-hard`: when this video is in another style, go back to
+  "Choose the discovery".
 - Fresh check: a subagent reads only the simple explanation and tells it back in its own words. What comes back wrong or is missing
   was explained badly: write that part anew and give it to another subagent.
 

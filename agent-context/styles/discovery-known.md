@@ -1,7 +1,7 @@
 # Style: discovery-known
 
 Fits: a YouTube Short about a discovery that is not recent, above all one everybody knows, such as fire: who made it and how, what it did
-to life, and what if it had never been made. Not for a new finding most people have not heard of (`discovery-recent`).
+to life, and what if it had never been made. Not for a new finding most people have not heard of (the concept's other styles).
 
 Concept: `discovery` (`agent-context/concepts/discovery.md`). Tastes: none yet (`agent-context/tastes/discovery-known/`).
 

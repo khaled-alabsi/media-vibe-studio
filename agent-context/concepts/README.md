@@ -162,8 +162,10 @@ designs so far; it is read first and kept up to date.
   before the voice, the drawings and the build; styles `star-trek` and `stargate`.
 - `discovery`: one discovery told to the average person, entertainment first; its workflow (`discovery.workflow.json`) makes many small
   steps: research in four parts, a full and a simple explanation, a score and its seconds for each part, the opening a fresh listener
-  picks, the order of the ideas, and a gate that hears whether the words are too hard or talk down; styles `discovery-recent` (new and
-  little known) and `discovery-known` (not recent, above all one everybody knows, with a step that argues the what if).
+  picks, the order of the ideas, and a gate that hears whether the words are too hard or talk down; one style for each kind of
+  discovery, each with a step of its own: `discovery-important` (how near it is to people's lives), `discovery-interesting` (the
+  explanations the viewer weighs), `discovery-boring` (the one thing anybody would repeat), `discovery-hard` (the question anybody can
+  try) and `discovery-known` (the what if).
 - `review`: someone who checked a thing tells the viewer how good it is, with a verdict, the evidence, the good and the bad,
   and a score card; style `app-review`.
 - `benchmarking`: several contenders given the same task and checked the same way, ranked with the evidence for each,

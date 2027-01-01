@@ -1,0 +1,9 @@
+{
+  "short": "what could explain the strange finding, each explanation with what speaks for and against it",
+  "does": "Collects the explanations experts give for the strange finding, what speaks for and against each, and what would settle it, so the video lets the viewer weigh them.",
+  "runner": "tools",
+  "tools": ["web-search", "write-file"],
+  "reads": ["chosen-discovery", "research-note"],
+  "writes": ["rival-explanations"],
+  "parts": ["Rival explanations"]
+}
