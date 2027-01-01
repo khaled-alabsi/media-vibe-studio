@@ -16,9 +16,6 @@
  "voiceTake": 42,
  "voiceSpeed": 1.1,
  "music": "umm-kulthum-tender-oud-qanun",
- "musicRecordings": [
-  "resource:1924-song-mali-futint.mp3"
- ],
  "thread": "A girl of five sang to strangers for a dish of pudding and feared nobody; she grew up, people across the Arab world came to know her, and because she respected her audience, she was always afraid.",
  "openingMeaning": "A fresh reader: somebody was surer of themselves at five than now, and thinks experience teaches fear.",
  "pictures": [
@@ -30,10 +27,6 @@
   {
    "file": "b01-smiling-1938.jpg",
    "credit": "Umm Kulthum, 1938 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Umm_Kulthum_in_1938.jpg"
-  },
-  {
-   "file": "b02-profile-1924.jpg",
-   "credit": "Umm Kulthum, 1924 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Umm-kulthoum1924.png"
   },
   {
    "file": "b03-gramophone.jpg",
@@ -142,10 +135,6 @@
   {
    "file": "f01-question-1938.jpg",
    "credit": "Umm Kulthum, 1938 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Singer_Umm_Kulthum.jpg"
-  },
-  {
-   "file": "1924-song-mali-futint.mp3",
-   "credit": "\"Mali futint\", Umm Kulthum's first record, 1920s (cut), words by Ali al-Jarim, music by Ahmad Sabri al-Najridi, public domain by age, https://archive.org/details/1926-2021121521939"
   }
  ],
  "scenes": [
@@ -186,7 +175,7 @@
    "id": "s02-the-doll",
    "title": "The singer, and the girl with the doll",
    "titleIsDefault": true,
-   "context": "The words were just heard; now who said them and when, her first record, and how she began to sing as a girl of five in a village in the Nile Delta.",
+   "context": "The words were just heard; now who said them and when, one of her best-known songs, and how she began to sing as a girl of five in a village in the Nile Delta.",
    "turn": "from words with no owner, to a famous singer who is afraid, and the girl she was",
    "template": "thread_cloth",
    "data": {
@@ -206,13 +195,13 @@
      },
      {
       "id": "profile",
-      "src": "resource:b02-profile-1924.jpg",
+      "src": "resource:b03-gramophone.jpg",
       "way": "right",
       "items": [
        {
         "id": "song",
         "kind": "band",
-        "text": "Mali Futint",
+        "text": "Inta Omri",
         "y": 0.68
        },
        {
@@ -221,44 +210,6 @@
         "x": 0.22,
         "y": 0.585,
         "width": 0.15
-       }
-      ]
-     },
-     {
-      "id": "gramophone",
-      "src": "resource:b03-gramophone.jpg",
-      "way": "right",
-      "items": [
-       {
-        "id": "string",
-        "kind": "line",
-        "colour": "cream",
-        "points": [
-         {
-          "x": -0.05,
-          "y": 0.36
-         },
-         {
-          "x": 0.15,
-          "y": 0.33
-         },
-         {
-          "x": 0.35,
-          "y": 0.36
-         },
-         {
-          "x": 0.55,
-          "y": 0.33
-         },
-         {
-          "x": 0.75,
-          "y": 0.36
-         },
-         {
-          "x": 1.05,
-          "y": 0.34
-         }
-        ]
        }
       ]
      },
@@ -399,7 +350,7 @@
      "subtitle": "Die Sängerin Umm Kulthum aus Ägypten sagte das in den 1960er-Jahren in Kairo."
     },
     {
-     "words": "You hear her first record, Mali Futint, a love song about a deadly glance.",
+     "words": "Inta Omri, You Are My Life, is a long love song, and one of her best known.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -428,54 +379,14 @@
        "at": 0.53
       }
      ],
-     "subtitle": "Das ist ihre erste Schallplatte, Mali Futint, ein Liebeslied über einen tödlichen Blick."
-    },
-    {
-     "words": "Mali futint bi-lahziki l-fattak",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "her first record"
-     },
-     "recording": "resource:1924-song-mali-futint.mp3@28.0-35.2",
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "gramophone"
-       ],
-       "at": 0.0
-      },
-      {
-       "action": "sew",
-       "targets": [
-        "string"
-       ],
-       "at": 0.1
-      },
-      {
-       "action": "shake",
-       "targets": [
-        "string"
-       ],
-       "at": 0.4
-      },
-      {
-       "action": "shake",
-       "targets": [
-        "string"
-       ],
-       "at": 0.7
-      }
-     ],
-     "subtitle": "„Warum hat mich dein tödlicher Blick verzaubert?“"
+     "subtitle": "Inta Omri, „Du bist mein Leben“, ist ein langes Liebeslied und eines ihrer bekanntesten."
     },
     {
      "words": "For almost forty years, radio carried her concerts. On those nights, Arab streets grew quiet.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "Mali futint"
+      "picksUp": "one of her best known"
      },
      "events": [
       {
@@ -1070,7 +981,7 @@
      "subtitle": "Diese fünfzehn Gäste waren nur der Anfang. Mit der Zeit kannten sie Menschen in der ganzen arabischen Welt."
     },
     {
-     "words": "But she knew them too, and now she was afraid of them.",
+     "words": "But now she was afraid of the audience that knew her.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -1096,17 +1007,17 @@
        "targets": [
         "fear"
        ],
-       "at": 0.74
+       "at": 0.45
       }
      ],
-     "subtitle": "Doch auch sie kannte ihr Publikum, und nun hatte sie Angst vor ihm."
+     "subtitle": "Doch nun hatte sie Angst vor dem Publikum, das ihren Namen kannte."
     },
     {
      "words": "She took this fear to Paris, in nineteen sixty-seven. At first, no tickets were sold for her concert there.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "she was afraid of them"
+      "picksUp": "she was afraid of the audience"
      },
      "events": [
       {
