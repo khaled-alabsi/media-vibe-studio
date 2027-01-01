@@ -57,6 +57,7 @@ from services import sound_effect_service
 from services import space_picture_service
 from services import step_file_service
 from services import subtitle_image_service
+from services import unchanged_picture_service
 from services import unchosen_picture_service
 from services import video_design_service
 from services import video_format_service
@@ -1284,6 +1285,28 @@ def slow_short_clips(project: dict) -> tuple[dict, list[str]]:
                                  f"{clip_seconds:.1f} s stand under about {shown_seconds_list[0]:.1f} s")
 
     return slowed_project, note_list
+
+
+def list_held_pictures(project: dict) -> list[str]:
+    """Give me one line for each stretch of a scene in which nothing new comes on screen for too long, counted from the words at the
+    planning pace, before a voice exists."""
+
+    words_per_second = WORDS_PER_SECOND_BY_LANGUAGE.get(str(project.get("language") or ""), WORDS_PER_SECOND)
+    note_list = []
+    for scene in project["scenes"]:
+        planned_list, spoken_list = [], []                     # the scene's actions, and when each sentence is spoken
+        scene_seconds = 0.0
+        for number, animation in enumerate(scene.get("animations", []), start=1):
+            words = str(animation.get("words") or "")
+            spoken_seconds = len(words.split()) / words_per_second if words else find_silent_seconds(animation) or 0.0
+            planned_list.append({"animation": number, "events": list_animation_events(animation)})
+            spoken_list.append({"index": number, "start": scene_seconds, "end": scene_seconds + spoken_seconds, "text": words})
+            scene_seconds += spoken_seconds + LINE_PAUSE_SECONDS + float(animation.get("hold") or 0.0)
+        scene_spec = {"template": scene.get("template"), "web_data": scene.get("data"), "animations": planned_list}
+        planned_scene = {"slug": scene.get("id"), "duration": scene_seconds - LINE_PAUSE_SECONDS + SCENE_END_SECONDS, "animations": spoken_list}
+        note_list += unchanged_picture_service.list_scene_stretches(scene_spec=scene_spec, scene=planned_scene)
+
+    return note_list
 
 
 def _list_camera_stops(scene: dict) -> list[tuple[str, str, float]]:

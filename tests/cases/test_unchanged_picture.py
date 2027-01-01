@@ -7,6 +7,7 @@ from pathlib import Path
 
 from support import harness
 
+from services import studio_project_service
 from services import unchanged_picture_service
 
 SLUG = "s02-story"
@@ -84,6 +85,20 @@ def test_a_caption_that_says_the_spoken_words_again_is_named_defect():
     note_list = unchanged_picture_service.find_unchanged_stretches(timing=timing, output_root=output_root)
     harness.check("the phrase is named and the person's name passes",
                   len(note_list) == 1 and "No money for coffee" in note_list[0], str(note_list))
+
+
+def test_a_photo_held_too_long_is_named_from_the_words_before_any_voice_defect():
+    # Defect: a video made again in another language held one photo for 11 seconds, and it was seen only after its voice was made.
+    # Fix: the same stretches are found from the project's words at the language's planning pace.
+    long_line = " ".join(["kelime"] * 15)
+    first = {"words": long_line, "events": [{"action": "focus", "targets": ["a"], "at": 0.1}]}
+    project = {"language": "tr", "scenes": [{"id": "s01", "template": "spotlight_photo", "data": {}, "animations": [first, {"words": long_line, "events": []}]}]}
+    note_list = studio_project_service.list_held_pictures(project)
+    harness.check("the scene that holds its photo over two sentences is named", len(note_list) == 1 and "s01" in note_list[0], str(note_list))
+
+    project["scenes"][0]["animations"].pop()
+    project["scenes"][0]["animations"][0]["events"].append({"action": "focus", "targets": ["b"], "at": 0.7})
+    harness.check("one sentence with two moves passes", studio_project_service.list_held_pictures(project) == [])
 
 
 def test_a_scene_with_a_change_at_every_sentence_or_two_passes():
