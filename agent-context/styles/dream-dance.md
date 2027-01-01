@@ -84,6 +84,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    - **Tree:** a trunk that divides into boughs and twigs, each thinner than the one it grows from; bark one can see the relief of; roots that go
      into the ground; leaves or blossoms one by one, never a ball of leaves.
 2. Give them their light, then build the world round it: a near, a middle and a far distance, each with things worth looking at.
+   Draw two stills in 4K and look at the ground, the rock, the bark, the grass and every edge where one thing stands in another at 100 %. A small
+   still hides blurred stains, woven bark, grass that ends in steps and walls that look like cloth.
 3. Close the place with hills, trees or mist. Let one see the ground in every view.
 4. Leave a flat, mirroring stage of about ten steps free for her, with the thing that grows all round it.
 5. Let the camera flow. It takes at least 8 seconds for one way, and never turns round on it.
@@ -130,6 +132,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    her skin in it at full size too: a dark patch that looks like a bruise stays through the whole clip. Lift it to the skin's own colour before
    you film (`scripts/song-videos/paint_marks_out.py <picture> <left,top,right,bottom in shares of the picture> --skin`).
 3. Film one slow deed in each: a bud opens, her hand touches a leaf and its light runs into her sleeve, a drop falls, she opens her eyes.
+   Write a light on her as what one sees on her skin ("the glow on her cheeks grows, the sky over her head stays empty"). When the words name a lamp
+   above her, the model brings it down onto her head like a hat. Let a light that lies on her hands stay there to the end of the clip: where it
+   leaves, the model paints a dark patch on her skin.
 4. Show at least two with her face and two with her hands, in the clothes she dances in.
 
    ```bash

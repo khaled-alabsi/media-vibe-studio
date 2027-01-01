@@ -41,7 +41,8 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
    card mixes them, so that he can turn over within ten seconds.
 4. **Keep a third number for each place: how much it moves with his breath.** His chest moves most and his hand not at all, so the dancer stands still
    while the mountain behind her rises.
-5. **Stand every tree on the moving ground.** The 7,200 firs read their height from the same texture as the rock.
+5. **Stand every tree on the moving ground.** The 8,600 spruces read their height from the same texture as the rock. Let them grow in groves that
+   end at one height below the snow, and keep them away from the letters of the name.
 6. **Make the hand of its own shapes:** four fingers with narrow joints and round tips that curl up, and a thumb in two parts. Cover its sides with grass.
 7. **Hide the hand from the start.** From the shore the fingers look like low hills. Show the whole hand once, late, from straight above.
 8. **Let mist fill the valley** with a soft upper edge that rises and sinks with the breath, and keep it lower round the hand.
@@ -109,6 +110,9 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 - **Thin fingers with sloping sides look like the rays of a sun.** Give a finger a flat round back and steep sides.
 - **Mist that begins at the hand drowns the fingers.** Let it begin a finger's length further out.
 - **The mirror image shows the bare side of the bank,** which one does not see from above. Cover it with grass, or a pale plate lies on the water.
+- **The shore shows through the lake as a pale slab.** Leave out the ground below the water level in the mirror image and behind the rim alike.
+- **Rock that looks rough in a small picture is a blurred stain in 4K.** Give it relief down to the size of one point of the picture, and fade each
+  size out where the camera is too far to see it.
 - **Cracks drawn from soft noise turn into curly loops.** Let them follow the layers of the rock.
 - **Stone of one grey looks like a model without paint.** Give its beds two colours, blue slate and rose, let grass grow on the ledges, and lay
   drifts of violet heather over the slopes once the snow has gone.

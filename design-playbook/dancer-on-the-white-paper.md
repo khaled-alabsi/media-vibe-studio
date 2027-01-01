@@ -88,4 +88,6 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 - **An empty sheet is boring for longer than about ten seconds.** Without the flowers of colour, the first 36 seconds held one small dancer on grey.
 - **Large flat flowers in the sky look like stickers** once mountains stand below them. They belong to the empty sheet and to the black flood.
 - **Thick ink swallows every pigment.** Make the river's black about 60 percent thinner where the colour runs, or it stays grey.
+- **On the black sheet the river is one flat blue.** Make it dark in its middle and light at its banks, and let veils of ink and thin bright threads
+  run with the stream.
 - **From above, the plants cover the round flower.** Hide all of them in that part.

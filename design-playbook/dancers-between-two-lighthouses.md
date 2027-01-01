@@ -38,8 +38,9 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 3. **Write each beam as one formula,** which says how much light reaches any place. The clouds, the grass, the flowers and the dancers all ask it, so
    that a passing beam really lights whatever it touches.
 4. **Draw the beam itself as a long bright sheet in the air,** soft at its edges and weaker far away, with a second one behind the lamp.
-5. **Build one cliff as a height,** with a rough outline, worn layers in its wall and grass combed by the wind. His is the same one turned round, in
-   dark stone. Leave the wall out wherever it lies inside a cloud.
+5. **Build one cliff as a height,** with a rough outline, five broken ledges in its steep wall and grass combed by the wind. His is the same one
+   turned round, in dark stone. For each point of the wall, look through the clouds before it the same way as for the sky, so that its foot sinks
+   into them softly.
 6. **Give both towers a lamp room of 64 panes,** one for each pitch of the song, round a lens of glass rings. Hers is round and white with a red
    band, his has eight sides and is built of dark stone.
 7. **Lay rainwater on a round flat rock for the dance.** It mirrors the sky, the towers and the dancers, and its stone shines through.
@@ -106,7 +107,9 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 
 - **A lit window at a tower's foot looks like a door.** Start the windows 5 units above the ground.
 - **A cliff with a smooth outline and a flat top looks like a cake.** Break its outline with a large slow noise, and let its top rise and sink.
-- **The end of the cliff shows as a sawtooth over the clouds.** Leave out every part of the wall that lies deep in a cloud.
+- **The end of the cliff looks like torn cloth in the clouds.** This comes from leaving out the wall's points that lie deep in a cloud. Draw all of
+  the wall and let the clouds before it cover it.
+- **A wall that falls in one soft curve looks like a cloth over a table.** Let it fall steeply from ledge to ledge, with cracks and broken corners.
 - **Sea holly in a strong blue looks like plastic.** Use a greyed steel blue, and let only the small flowers have more colour.
 - **Letters in the clouds reach the edge of a tall screen.** Raise the camera there until a tenth of the width stays free on both sides.
 - **Flowers fill the whole picture when the camera stands among them.** Stay five units away from the nearest one.
