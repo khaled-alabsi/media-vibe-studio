@@ -9,7 +9,7 @@
 import {after, before, describe, test} from "node:test";
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
-import {mkdirSync, mkdtempSync, rmSync} from "node:fs";
+import {mkdirSync, mkdtempSync, readdirSync, rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
@@ -20,6 +20,7 @@ import {expectNoSidewaysOverflow} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "draft-for-me");
+const ACTOR_TYPES_DIR = path.join(REPO_ROOT, "agent-context", "types", "who-is-actor");
 const SPEECH_FILE = path.join(REPO_ROOT, "studio", "tests", "fixtures", "speech-heart-chambers.wav");
 const READY_LIMIT_MS = 180000;
 const SEEN_LIMIT_MS = 15000;
@@ -300,14 +301,16 @@ describe("Draft for me", () => {
         const asked = page.waitForRequest((request) => request.url().endsWith("/api/make/plan"));
         await page.getByRole("button", {name: "Draft the scenes"}).click();
         const request = (await asked).postDataJSON();
-        assert.deepEqual([request.style, request.type], ["large-language-model", "dual-retro"]);
+        assert.deepEqual([request.style, request.videoType], ["large-language-model", "dual-retro"]);
         await page.getByRole("list", {name: "The planned scenes"}).locator(".plan-row").first().waitFor({timeout: SEEN_LIMIT_MS});
         await page.getByLabel("Kind of video to draft").selectOption("news");
         await typeMenu.waitFor({state: "detached", timeout: SEEN_LIMIT_MS});
         await shot("no-type-menu");
         await page.getByLabel("Kind of video to draft").selectOption("who-is-actor");
         await typeMenu.waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await typeMenu.locator("option").allTextContents(), ["The style as it is", "Film reel", "Film set (the default)"]);
+        const actorTypeList = readdirSync(ACTOR_TYPES_DIR).filter((name) => name.endsWith(".md")).map((name) => name.slice(0, -3)).sort();
+        assert.deepEqual(await typeMenu.locator("option").evaluateAll((list) => list.map((option) => option.value)), ["", ...actorTypeList]);
+        assert.equal(await typeMenu.locator('option[value="film-set"]').textContent(), "Film set (the default)");
         assert.equal(await typeMenu.inputValue(), "film-set", "the actor kind of video starts on its default type");
         await page.getByText(/^Changes the look and the tools of five scenes/).waitFor({timeout: SEEN_LIMIT_MS});
         await typeMenu.scrollIntoViewIfNeeded();
