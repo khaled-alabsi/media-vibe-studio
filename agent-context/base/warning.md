@@ -612,7 +612,7 @@ when it is relevant to your work. The constitution's opening says what this file
   clip comes over the whole video before the filming ends, while a new clip still costs only minutes.
   It came back in three-minute films of one dancer: a rule against a clip that starts again inside a scene said that the same dance may come again in
   another scene, and the films had one woman in one dress with seven dances, some of them two or three times. The user called it stuck on one dance, one
-  outfit and one character. When you forbid one kind of repetition, count the others over the whole video too: who, in which clothes, doing what.
+  outfit and one character. When you forbid one kind of repetition, look at the others over the whole video too: who, in which clothes, doing what. What comes back with a reason may stay.
 - A model chosen because its output looked best can have a licence that forbids the video's use: Vidu S3 Avatar made
   the singer the owner liked best, and its licence bans any use in the European Union, the United Kingdom, the United
   States and South Korea without its maker's written permission, which surfaced only when the clip was about to be

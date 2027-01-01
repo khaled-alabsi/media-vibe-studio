@@ -1,6 +1,6 @@
 # Style: dream dance
 
-Fits: slow, dreaming songs such as psychedelic rock and soul, as a long video and a Short. One world grows in 3D, two or three dancers move through it as
+Fits: slow, dreaming songs such as psychedelic rock and soul, as a long video and a Short. One world grows in 3D, one or more dancers move through it as
 slowly as the plants open, and a few filmed close views show the same world from very near, so that one no longer sees where the drawn world ends
 and the filmed one begins. Take `dancing-music` for techno, and `3d-world` for a song with no place for a dancer.
 
@@ -13,12 +13,13 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
 
 1. **A world that grows.** A garden, a lake, a wood or a hill from the song's words. Something in it opens, rises or lights up with every slow
    beat, and the world is larger at the end than at the start.
-2. **Two or three dancers of our own,** never one alone for a whole video: Zuri (`assets/presenters/young-woman-zuri.png`),
+2. **Dancers of our own,** most often two or three, one alone when the song is about one person: Zuri (`assets/presenters/young-woman-zuri.png`),
    Makena (`assets/presenters/young-woman-makena.png`), the project's singer (`assets/presenters/young-woman-nova.png`) and a man. Choose them anew for
    each video. Most videos have Zuri or Makena and no singer, whom the viewer has seen in all earlier ones. The rules below say "she" for each of them.
-   **Their clothes change during the video:** there are at least three outfits, each in a colour and a cut of its own (a long dress, a jumpsuit, a tunic over
-   wide trousers), and no two dancers in one picture wear the same. The cloth is long and wide, so that it floats behind their moves.
-   **Each dance comes once.** Every part of the song shows a dance the viewer has not seen yet.
+   **The video does not feel stuck on one dancer, one outfit or one dance.** What changes, and how often, is a choice for each song: another dancer, other
+   clothes (a long dress, a jumpsuit, a tunic over wide trousers, each in a colour of its own), another dance, or the world alone. Any of them may come back
+   where it helps, such as the chorus dance in the next chorus. Two dancers in one picture look best in different clothes. The cloth is long and wide, so that it
+   floats behind their moves.
 3. **A world that answers her.** Light spreads from her feet, things open round her, and something of the place trails behind her hands.
 4. **Filmed close views,** 3 to 4 seconds each: an opening bud, a hand at a leaf, a face, a drop.
 5. **One colour of the air for each part of the song.**
@@ -50,7 +51,6 @@ scene `emberdance.js`: read the page before you plan a video, for how the three 
 | --- | --- |
 | A techno move, a jump on each kick, a loop of two beats | it breaks the dream |
 | A dance that starts again or runs backwards in the same scene | the viewer sees a broken loop |
-| The same dance, the same clothes or the same dancer all through the video | the viewer feels stuck on it |
 | A flower bent out of shapes by the graphics card, close to the dancer | beside a filmed person it looks made by a computer |
 | A cut on every beat | a slow song needs a picture one can stay in |
 | A close view of a thing the drawn world does not have | the viewer then sees two videos |
@@ -78,8 +78,10 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 4. Write down for each part of the song the colour of the air, where she is, how near the camera comes, and what grows.
 5. Choose the place of the long solo (the instrumental solo), of the breath (the quietest part) and of two or three great moments (the song's own
    loudest places, since a gentle song has no very loud ones).
-6. Choose the dancers and their clothes: write beside each part with a dance who dances, in which outfit and which dance. Each dance stands in the list once.
-   No dancer and no outfit has more than two thirds of these parts. Change an outfit where the picture changes, never inside a scene. Each
+6. Choose the dancers and their clothes: write beside each part with a dance who dances, in which outfit and which dance. Read
+   the list from top to bottom as a viewer who sees it for the first time. Where dancer, outfit and dance all stay the same for long, change the one that helps
+   the song most there. Let something come back when it means something (the same chorus, the same person at the start and the end), and give it then another
+   place, light or view. Change an outfit where the picture changes, never inside a scene. Each
    outfit has long sleeves or a wide hem and a bright colour that stands out from the world behind it at that hour.
 7. Write the main thing of each part beside it: a flower, a tree, another thing of the world, or the dancer. She is the main thing of at most half
    of the song's time, and never of more than two parts one after the other.
@@ -199,8 +201,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 1. Cut her out of every clip, so that the world shows through between arm and body.
 2. Play each dance once in its scene, forwards, at 0.35 to 0.8 of its own speed, so that it ends together with the scene (`scene: [from, to]` of
    `showDancer` in `kit/dream-stage.js`). Never let it start again or run backwards while the picture stays: the viewer sees a broken loop. Where a
-   scene is longer than its dance can fill, change the picture when the dance ends: to a close view, to the world alone, or to another dance. Show
-   no dance a second time in the video, also not in another scene. Draw frames in between for it (`scripts/song-videos/add_between_frames.sh`), and draw them a second time for a move under 0.6 of its
+   scene is longer than its dance can fill, change the picture when the dance ends: to a close view, to the world alone, or to another dance. A
+   dance may come again in another scene when "Song idea", step 6, gives a reason for it. Draw frames in between for it (`scripts/song-videos/add_between_frames.sh`), and draw them a second time for a move under 0.6 of its
    speed: a fast hand shows double there.
 3. Lay the strongest point of each move on a slow beat. A move lasts 8 to 20 slow beats.
 4. Begin and end a move at frames that show her face.
@@ -218,7 +220,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    them round the middle.
 8. Test it: `node scripts/song-videos/check_dancer_places.mjs ~/projects/mvs-sp <effect> <song>` draws the whole song small, wide and tall, and names
    each part in which a dancer is pushed over the ground with her feet in the picture, each part in which the camera looks down on her so steeply that
-   she looks pressed flat, each dance that starts again or runs backwards in the same scene, each dance a later scene shows a second time, each living plant that stands behind her head, and each clip the scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
+   she looks pressed flat, each dance that starts again or runs backwards in the same scene, each living plant that stands behind her head, and each clip the scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
+   It also lists each dance that comes again in a later scene, for you to weigh: keep it when it has its reason, film another when it feels like the same picture.
 
 **Go on when** the check says `RIGHT`, every dance ends with its scene, and her feet stand on the ground in every view.
 
@@ -250,8 +253,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
   moves backwards, or when she stands still because the dance is over.
 - Run `check_dancer_places.mjs` ("Loops", step 8) on the scene as it was drawn. Send the draft back for each part it names, and for each place where
   she slides, floats or is carried without a step, also one the check did not name.
-- Write down for each scene who dances, in which clothes and which dance. Send the draft back when a dance stands there twice, when one dancer or one
-  outfit has more than two thirds of the scenes, or when there are fewer than two dancers or three outfits.
+- Write down for each scene who dances, in which clothes and which dance, then watch the draft once from start to end. Name the second at which you have the
+  feeling of seeing the same picture again, and say which change would help there. Send the draft back when the video feels stuck for a large part of the song,
+  never for a count alone: one dancer, or a dance that returns with its chorus, can be right.
 - Time the long solo: one dance of 12 seconds or more, with no cut and no second dancer.
 - Look for a thing that a stranger takes for flesh, and for an eye or an animal that is not one of the living plants of the plan.
 - Look at each plant enlarged: one sees fibres, hair or scales on it, its colours glow, and the mist behind it is cold and blurred. Send the draft

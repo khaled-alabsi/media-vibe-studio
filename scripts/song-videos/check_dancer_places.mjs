@@ -5,7 +5,7 @@
 // It names each living plant that stands behind a dancer for three seconds or more too, since it then grows out of her head like feelers.
 // It names each part in which the camera looks so steeply down on a dancer that she looks pressed flat: she is a picture that stands upright.
 // It names each dance that starts again or runs backwards before the picture changes, in the scenes built on kit/dream-stage.js, whose dances follow no loop on the beat.
-// It names each dance that a later scene of the same video shows a second time.
+// It lists each dance that comes again in a later scene, for a person to weigh: such a dance is no fault, and the check still ends with RIGHT.
 // It also names each clip the scene asks for that is not packed, since the scene leaves such a clip out without a word.
 // The song's measured beats are read from <mvs-sp folder>/temp/loved/<song>.json.
 import {mkdir, readFile, writeFile} from "node:fs/promises";
@@ -98,7 +98,7 @@ if (faultCount) console.log(`${faultCount} parts to change: hide her feet, let h
 if (hiddenCount) console.log(`${hiddenCount} plants behind her: give each another place for that shot (\`moved\` in the scene's LIVING_LIST)`);
 if (flatCount) console.log(`${flatCount} parts seen too steeply from above: lower the camera there or take it further away, to 50 degrees at most`);
 if (repeatedCount) console.log(`${repeatedCount} dances that start again or run backwards in the same scene: give showDancer the \`scene\` [from, to] it plays in, or change the picture or the dance when it ends`);
-if (seenTwiceCount) console.log(`${seenTwiceCount} dances that come a second time in the video: film another dance for the later scene, in other clothes`);
-if (!faultCount && !hiddenCount && !flatCount && !repeatedCount && !seenTwiceCount) console.log(missingSet.size ? "her places are right" : "RIGHT");
+if (seenTwiceCount) console.log(`${seenTwiceCount} dances that come again in a later scene: keep each one that has a reason, such as the same chorus, and change one that feels like the same picture`);
+if (!faultCount && !hiddenCount && !flatCount && !repeatedCount) console.log(missingSet.size ? "her places are right" : "RIGHT");
 if (missingSet.size) console.log(`MISSING CLIPS, the video leaves them out: ${[...missingSet].join(" ")}. Film and pack them, or mend their names in the scene`);
-process.exitCode = faultCount || hiddenCount || flatCount || repeatedCount || seenTwiceCount || missingSet.size ? 1 : 0;
+process.exitCode = faultCount || hiddenCount || flatCount || repeatedCount || missingSet.size ? 1 : 0;
