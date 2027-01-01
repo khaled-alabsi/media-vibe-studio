@@ -26,7 +26,8 @@ SPOKEN_WORD_PATTERN = re.compile(r"\w+")                      # two spellings of
 ENTERTAINMENT_STEP = "script-entertainment"                   # the step whose file holds each turn of its two subagents
 ENTERTAINMENT_TURN_LIST = ["Improvement 1", "Critic 1", "Improvement 2", "Critic 2", "Improvement 3"]   # its headings, in their order
 VERSION_FILE = "version-of.md"                               # names the finished video this project is a new version of
-RECORDING_SETTING = "person_recording_played"                 # a level's design setting: a free recording of the person is in the video when one exists
+SAMPLE_FILE = "sample.json"                                  # a Studio sample's record, which holds its video's YouTube link
+RECORDING_SETTING ="person_recording_played"                 # a level's design setting: a free recording of the person is in the video when one exists
 MEDIA_STEP = "research-enhancement"                           # the step whose file says which recording was found, or where it was searched
 RECORDING_PATTERN = re.compile(r"^[-*\s]*recording of the person:\s*(\S.*)$", re.IGNORECASE | re.MULTILINE)
 MUSIC_PATTERN = re.compile(r"^[-*\s]*music of the person:\s*(\S.*)$", re.IGNORECASE | re.MULTILINE)      # a free song or piece of theirs, one line each
@@ -184,10 +185,20 @@ def _find_recording_refusal(research_text: str,
     return ""
 
 
+def is_uploaded_sample(sample_file: Path) -> bool:
+    """Tell me whether this `sample.json` of the Studio holds the YouTube link of its finished video."""
+
+    if not sample_file.is_file():
+        return False
+
+    return bool(json.loads(sample_file.read_text(encoding="utf-8")).get("youtube"))
+
+
 def is_version_of_finished_video(project_dir: Path,
                                  is_voice_only: bool = False) -> bool:
-    """Tell me whether this project is a new version of a video that was finished before: `flow/version-of.md` names its file.
-    When only the voice is asked for, a first video whose narration is spoken is enough."""
+    """Tell me whether this project is a new version of a video that was finished before: `flow/version-of.md` names its file, or
+    the `sample.json` of a sample whose video is uploaded, since an uploaded video's file is deleted. When only the voice is asked
+    for, a first video whose narration is spoken is enough."""
 
     version_file = project_dir / STEP_FILES_DIR / VERSION_FILE
     if not version_file.is_file():
@@ -196,6 +207,8 @@ def is_version_of_finished_video(project_dir: Path,
     if not finished_name:
         return False
     finished_video = project_dir / finished_name[0].strip()
+    if finished_video.name == SAMPLE_FILE:
+        return is_uploaded_sample(finished_video)
     if is_voice_only and (finished_video.with_suffix("") / output_contract.TIMING_FILE).is_file():
         return True
 
