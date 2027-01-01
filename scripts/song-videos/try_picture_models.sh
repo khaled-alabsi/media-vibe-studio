@@ -1,7 +1,8 @@
 #!/bin/bash
 # Draws pictures of a sport film's list on the PC with another picture model, to lay them beside those of the model in use.
 # Usage: bash try_picture_models.sh <list.json> <zimage|qwen|h3-image> <0 = RTX 5060 Ti, 1 = RTX 3060> <WIDTHxHEIGHT> <folder for the pictures> <picture id> ...
-# Words, seed and reference picture are the list's own, as `mvs draw` sends them, and a picture whose own size in the list is tall is drawn tall. It writes <id>-<model>.png and ends with PICTURES DRAWN or STOPPED.
+# Words, seed and reference picture are the list's own, as `mvs draw` sends them. A picture whose job asks for another shape (wide, tall or square) than the
+# size named here keeps the shape of its job. It writes <id>-<model>.png and ends with PICTURES DRAWN or STOPPED.
 set -u
 list=${1:?the list of the film}
 model=${2:?the picture model}
@@ -29,10 +30,12 @@ from pathlib import Path
 from services import drawing_list_service
 job_list = drawing_list_service.load_drawing_jobs(list_path=Path(sys.argv[2]), asked_id_list=sys.argv[4:])
 own_size_dict = {job["id"]: job.get("size", "") for job in json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))["jobs"]}
-width, height = sorted((int(side) for side in sys.argv[3].split("x")), reverse=True)
+width, height = (int(side) for side in sys.argv[3].split("x"))
 def choose_size(job_id):
-    sides = [int(side) for side in own_size_dict[job_id].split("x") if side]
-    return f"{height}x{width}" if sides and sides[0] < sides[1] else sys.argv[3]
+    own_width, own_height = (int(side) for side in (own_size_dict[job_id] or sys.argv[3]).split("x"))
+    if (own_width > own_height) == (width > height) and (own_width < own_height) == (width < height):
+        return sys.argv[3]
+    return own_size_dict[job_id] if width == height or own_width == own_height else f"{height}x{width}"
 print(json.dumps([{"id": job.job_id, "prompt": job.build_full_prompt(), "seed": job.seed, "size": choose_size(job.job_id),
                    "reference": job.reference_path.name if job.reference_path else ""} for job in job_list]))'
 "$root/.venv/bin/python" -c "$build" "$root" "$list" "$size" "$@" > "$work/pictures.json" || { echo "STOPPED: the list was not read"; exit 1; }
