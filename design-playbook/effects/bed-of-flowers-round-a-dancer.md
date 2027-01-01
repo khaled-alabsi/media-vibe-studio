@@ -84,6 +84,35 @@ float petal = smoothstep(0.25, 0.70, (most - least) / max(most, 0.02)) * smooths
 lit += seen.rgb * petal * glow;
 ```
 
+## One or two plants that open while she dances
+
+A real bud that opens beside her makes the whole bed look alive. The open plant is already drawn, and the video model finds the way from the
+bud to it:
+
+1. **Draw the plant closed,** with the picture of the open one as the reference. Give the job `"look": "bud"`, since every job with the look
+   `bed` is packed as a plant of the bed. The words of the closed pinwheel:
+
+   ```text
+   The same photo as <Picture 1> taken two days earlier: the same plant with the same four green stems, the same fine dark green leaves and the
+   same moss, in the same place and the same size, before the same plain grey wall. Only its four flowers are new: each is still a tightly
+   closed slim pointed bud, its narrow turquoise petals with magenta tips folded upright against each other, so that no golden middle is seen.
+   ```
+
+2. **Film it in five seconds,** with the closed picture as `picture` and the open one as `picture_end`.
+3. **Cut it out** with `bash scripts/song-videos/cut_out_filmed_dances.sh <song> <scene>`, and pack it like a living plant.
+4. **Set it beside her at the edge of the bed.** `opens` is how many seconds it takes, and `comes` the second at which it begins. Give the same
+   list to `layBed`, so that no other plant grows in its place:
+
+   ```js
+   const BUD_LIST = [
+     {clip: "h3-open-wheel", aside: [-5.9, -4.5], z: -3.4, high: 9.2, foot: 0.09, opens: 7, comes: AT.chorus1 + 0.6},
+     {clip: "h3-open-bowl", aside: [6.8, 4.9], z: 0.8, high: 4.0, foot: 0.10, opens: 6, comes: AT.chorus1 + 2.6},
+   ];
+   const buds = buildLivingPlants(scene, dances, placeLivingPlants(BUD_LIST, {isTall, groundAt: () => 0}));
+   ```
+
+Raise `foot` until the moss at the plant's root, which the clip cuts off at its sides, lies under the ground.
+
 ## How it follows the sound
 
 | Sound | What changes |
