@@ -12,7 +12,7 @@ const LINE_WIDTH = 0.0095;                    // a chalk line's width as a share
 const LARGE_SIZE = 40, THICKEST = 1.5;         // a drawing of this size (hundredths) and larger gets a line this much thicker
 const DRAW_SECONDS = {one: 1.2, more: 0.28, most: 4}, ERASE_SECONDS = 1, MOVE_SECONDS = 1.2, RING_SECONDS = 0.8;
 const HATCH_STEP = 7, HATCH_SHARE = 0.35;      // the gap between two hatching lines in the box of 100, and their share of the drawing's time
-const SMEAR_SHARE = 0.3, GHOST = 0.05;         // how clearly the smear and the wiped chalk stay to be seen
+const SMEAR_SHARE = 0.17, GHOST = 0.03;        // how clearly the smear and the wiped chalk stay to be seen
 const RING_ROOM = 0.035;                       // a ring stands this far outside what it rings, as a share of the same 840 px
 const USUAL_GAP = 1.15;                        // from the middle of one copy to the middle of the next, in sizes of the drawing
 const HAND_FADE = 0.18;                       // the chalk or the eraser comes and goes in this many seconds
@@ -236,7 +236,7 @@ export function planHand({eventList, board, masterTimeline}) {
     const state = {share: 0};
     masterTimeline.to(state, {share: 1, duration: seconds, ease: "none", onUpdate: () => show(state.share)}, from);
   };
-  const isFirstDraw = new Set();
+  const hasStarted = new Set(), isWiped = new Set();          // the pieces an event so far drew or wiped, and those that are wiped off now
   const placeDict = new Map(board.pieceList.map((piece) => [piece, {...piece.place}]));          // where each piece stands once the events so far are done
 
   for (const event of eventList) {
@@ -244,17 +244,26 @@ export function planHand({eventList, board, masterTimeline}) {
     if (event.action === "draw") {
       const each = seconds / pieceList.length;
       pieceList.forEach((piece, k) => {
-        if (!isFirstDraw.has(piece)) {
-          isFirstDraw.add(piece);
+        if (!hasStarted.has(piece)) {
+          hasStarted.add(piece);
           setDrawn(piece, 0);
         }
-        drive(start + k * each, each, (share) => setDrawn(piece, share));
+        // a thing that was wiped off is drawn anew: until the chalk comes its ghost stays, whole, as the eraser left it
+        const isAnew = isWiped.delete(piece);
+        drive(start + k * each, each, (share) => {
+          setDrawn(piece, isAnew && share === 0 ? 1 : share);
+          if (isAnew) {
+            piece.outer.setAttribute("opacity", share === 0 ? GHOST : 1);
+          }
+        });
         board.moveList.push({from: start + k * each, to: start + (k + 1) * each, findPlace: (share) => findTip(piece, share)});
       });
       joinMoves(board.moveList, pieceList.length);
     } else if (event.action === "erase") {
       const each = seconds / pieceList.length;
       pieceList.forEach((piece, k) => {
+        hasStarted.add(piece);
+        isWiped.add(piece);
         const smear = addSmear(board, {place: placeDict.get(piece), half: piece.half}, board.smearLayer.childElementCount);
         drive(start + k * each, each, (share) => {
           piece.outer.setAttribute("opacity", 1 - (1 - GHOST) * ease(share));

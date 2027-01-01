@@ -41,6 +41,15 @@
     background: var(--node-fill);
     border: 5px solid var(--node-stroke);
   }
+  .unit-table {                         /* the table top coins lie on, lit from above its middle; its edges are darker */
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--frame-w, 1920px);
+    height: var(--frame-h, 1080px);
+    background: radial-gradient(ellipse 75% 60% at 50% 40%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.62) 100%),
+                url("../../assets/template-pictures/coin/table-top.jpg") center / cover;   /* credits: assets/template-pictures/credits.json */
+  }
   .unit-item {                          /* a thing in the room: its picture over the places it holds, its name under it */
     position: absolute;
     display: flex;
@@ -67,7 +76,9 @@
 <script>
   // A unit chart: a count made visible as a grid of small dots or squares, some of them coloured ("1 in 10 people");
   // a person is never drawn as an icon, so a count of people is dots too.
-  // data: {total: 100, columns?: 20, icon: "dot" | "square", caption?: "**1 in 10** people",
+  // `icon: "coin"` counts tosses of a coin: photos of a real coin lie on their tails side, and `fill` tosses the group's coins one
+  // after another until each has landed on heads; a coin of no group stays on tails.
+  // data: {total: 100, columns?: 20, icon: "dot" | "square" | "coin", caption?: "**1 in 10** people",
   //        groups: [{id, count, style, label}]}   groups fill the grid from the first figure on, in order
   //        look: show_legend (a dot and the label per named group under the grid, appearing as the group is filled),
   //        show_counts (the count in the legend), icon_size (the largest figure in pixels), gap (between figures, as a
@@ -135,6 +146,13 @@
   const PUT_SECONDS = 0.6;                // the room's own times, divided by `things_speed`
   const ARRANGE_SECONDS = 0.7;
   const TAKE_OUT_SECONDS = 0.8;
+  const COIN_PICTURES = {tails: "../../assets/template-pictures/coin/quarter-tails.jpg", heads: "../../assets/template-pictures/coin/quarter-heads.jpg"};   // credits: assets/template-pictures/credits.json
+  const COIN_CUT = "circle(49.2% at 50% 50%)";    // the photo's corners and the rim's last pixels are left out
+  const COIN_HALF_TURNS = 5;              // an odd number: a coin that lies on tails lands on heads
+  const COIN_TOSS_SECONDS = 0.9;
+  const COIN_TOSS_RISE_SHARE = 0.6;       // a tossed coin rises this share of a coin,
+  const COIN_TOSS_SCALE = 1.16;           // and comes this much nearer to the eye
+  const COIN_STEP_SECONDS = 0.3;          // the next coin is tossed this long after the one before, sooner when many have to fit
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
@@ -163,6 +181,14 @@
     const availableWidth = Math.min(GRID_WIDTH_SHARE * frame.width, frame.width - 2 * SIDE_MARGIN_PX);
     const availableHeight = isTall ? content.height - tallCaptionRoom : GRID_HEIGHT_SHARE * frame.height;
     const stage = document.getElementById("stage");
+    if (data.icon === "coin") {
+      // the coins lie on a dark table in every look, so the words over it are light in every look
+      const table = document.createElement("div");
+      table.className = "unit-table";
+      document.body.insertBefore(table, document.body.firstChild);
+      document.documentElement.style.setProperty("--text", "#f6f1e6");
+      document.documentElement.style.setProperty("--accent", "#ffd34d");
+    }
     // does a `grow` shove a thing out of the room? the events are followed the way the page plays them: the things in
     // the order they hold places, each with its places, a thing that no longer fits pushed out
     const isAnyThingPushed = () => {
@@ -336,12 +362,40 @@
     // 3. The figures, all in the resting colour; each group owns a run of them from the start of the grid.
     const figureList = [];
     const figureCornerList = [];          // each figure's top-left corner, where a thing put in its place stands
+    const makeSvg = (name, attributes, parent) => {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+      for (const [key, value] of Object.entries(attributes)) {
+        element.setAttribute(key, String(value));
+      }
+      parent.appendChild(element);
+      return element;
+    };
+    // one coin: its shadow on the ground, and over it the two photos of its sides, the tails side up
+    const drawCoin = (x, y) => {
+      const coin = makeSvg("g", {class: "unit-coin"}, svg);
+      const shadow = makeSvg("ellipse", {cx: x + size * 0.53, cy: y + size * 0.57, rx: size * 0.48, ry: size * 0.47, fill: "#000000"}, coin);
+      shadow.style.filter = `blur(${size * 0.035}px)`;
+      const body = makeSvg("g", {class: "unit-coin-body"}, coin);
+      const sideMap = {};
+      for (const side of ["tails", "heads"]) {
+        sideMap[side] = makeSvg("image", {href: COIN_PICTURES[side], x, y, width: size, height: size, class: `unit-coin-${side}`}, body);
+        sideMap[side].style.clipPath = COIN_CUT;
+      }
+      gsap.set(shadow, {opacity: 0.55});
+      gsap.set(sideMap.heads, {opacity: 0});
+      // the turning point is set once: set again inside a turn, GSAP moves the coin to make up for it, and it left the frame
+      gsap.set(body, {svgOrigin: `${x + size / 2} ${y + size / 2}`, x: 0, y: 0, scaleX: 1, scaleY: 1});
+      coin.parts = {shadow, body, ...sideMap};
+      return coin;
+    };
     for (let index = 0; index < data.total; index += 1) {
       const x = left + (index % columns) * (size + gap);
       const y = top + Math.floor(index / columns) * (placeHeight + gap);
       figureCornerList.push({x, y});
       let figure;
-      if (data.icon === "square") {
+      if (data.icon === "coin") {
+        figure = drawCoin(x, y);
+      } else if (data.icon === "square") {
         figure = document.createElementNS("http://www.w3.org/2000/svg", "rect");
         figure.setAttribute("x", x);
         figure.setAttribute("y", y);
@@ -548,6 +602,23 @@
       return found;
     };
     const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
+    // a toss: the coin rises and turns over its own middle, each half turn showing its other side, and lands on heads
+    const tossCoin = (coin, start, seconds) => {
+      const {shadow, body, tails, heads} = coin.parts;
+      const halfTurn = seconds / COIN_HALF_TURNS;
+      masterTimeline.to(body, {y: -size * COIN_TOSS_RISE_SHARE, scaleX: COIN_TOSS_SCALE, duration: seconds / 2, ease: "power2.out"}, start);
+      masterTimeline.to(body, {y: 0, scaleX: 1, duration: seconds / 2, ease: "power2.in"}, start + seconds / 2);
+      masterTimeline.to(shadow, {opacity: 0.2, duration: seconds / 2, ease: "power2.out"}, start);
+      masterTimeline.to(shadow, {opacity: 0.55, duration: seconds / 2, ease: "power2.in"}, start + seconds / 2);
+      for (let turn = 0; turn < COIN_HALF_TURNS; turn += 1) {
+        const from = start + turn * halfTurn;
+        const isHeadsNext = turn % 2 === 0;
+        masterTimeline.to(body, {scaleY: 0.02, duration: halfTurn / 2, ease: "sine.in"}, from);
+        masterTimeline.set(heads, {opacity: isHeadsNext ? 1 : 0}, from + halfTurn / 2);
+        masterTimeline.set(tails, {opacity: isHeadsNext ? 0 : 1}, from + halfTurn / 2);
+        masterTimeline.to(body, {scaleY: 1, duration: halfTurn / 2, ease: "sine.out"}, from + halfTurn / 2);
+      }
+    };
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       const span = animationEnd(event.animation) - start;
@@ -556,7 +627,12 @@
                                        stagger: kit.readEventStep(event, Math.min(0.02, span * 0.6 / data.total))}, start);
       } else if (event.action === "fill") {
         const found = findGroup(event.targets[0]);
-        masterTimeline.to(found.figures, {fill: found.colour, duration: kit.readEventSeconds(event, 0.3),
+        if (data.icon === "coin") {
+          const tossSeconds = kit.readEventSeconds(event, COIN_TOSS_SECONDS);
+          const roomForSteps = Math.max(0, span * 0.9 - tossSeconds) / Math.max(found.figures.length - 1, 1);
+          const stepSeconds = kit.readEventStep(event, Math.min(COIN_STEP_SECONDS, roomForSteps));
+          found.figures.forEach((coin, at) => tossCoin(coin, start + at * stepSeconds, tossSeconds));
+        } else masterTimeline.to(found.figures, {fill: found.colour, duration: kit.readEventSeconds(event, 0.3),
                                           stagger: kit.readEventStep(
                                             event, Math.min(0.08, span * 0.6 / Math.max(found.figures.length, 1)))},
                           start);

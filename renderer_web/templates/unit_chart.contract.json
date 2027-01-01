@@ -1,7 +1,7 @@
 {
   "template": "unit_chart",
-  "hint": "A count made visible as a grid of dots or squares, such as 1 in 3 people",
-  "use_for": "a count made visible as a grid of small dots or squares, some coloured: \"1 in 3 people\" (a person is never drawn as an icon, so people are dots too); or a room of a few places that hold things, shown by their pictures, where one thing grows into more places and pushes another out: \"room for about four things, and one big worry takes three\"",
+  "hint": "A count made visible as a grid of dots, squares or coins, such as 1 in 3 people",
+  "use_for": "a count made visible as a grid of small dots or squares, some coloured: \"1 in 3 people\" (a person is never drawn as an icon, so people are dots too); or how likely something is, told with a coin: photos of a real coin lie there and are tossed one after another, and each lands on heads (`icon` `coin`: \"like tossing a coin twenty times and getting only heads\"); or a room of a few places that hold things, shown by their pictures, where one thing grows into more places and pushes another out: \"room for about four things, and one big worry takes three\"",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -9,7 +9,8 @@
     "properties": {
       "total": {"title": "Number of icons in all", "type": "integer", "minimum": 2, "maximum": 200, "picked_name": "All the dots"},
       "columns": {"title": "Icons in a row", "type": "integer", "minimum": 2, "maximum": 25},
-      "icon": {"title": "Dots or squares", "enum": ["dot", "square"]},
+      "icon": {"title": "Dots, squares or coins", "enum": ["dot", "square", "coin"], "enum_titles": {"dot": "Dots", "square": "Squares", "coin": "Coins to toss"},
+               "description": "`coin`: photos of a real coin lie with their tails side up, and `fill` tosses a group's coins until each lands on heads; a coin of no group stays on tails, and the colours do nothing. Take it only when the words speak of tossing a coin, with a `total` of at most 40"},
       "caption": {"title": "Caption of the chart", "type": "string", "maxLength": 48, "word_sizes": {"**": "Large"}, "description": "**words** in it are written large in the accent colour"},
       "groups": {"title": "Groups of icons", "comes_with": "fill", "type": "array", "minItems": 0, "maxItems": 3, "shown_text": "label",
                  "picked_choice": "style", "typed_beside": "count", "look_of_place": {"style": ["primary", "warning", "success"]},
@@ -70,7 +71,7 @@
     "show": {"hint": "The grid appears figure by figure; with things in the room, the empty places appear", "targets": "none", "does": "the grid appears figure by figure; with `items`, the empty places of the room",
              "event_fields": {"seconds": {"title": "How long each icon takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.25},
                               "step": {"title": "Gap between the icons", "type": "number", "minimum": 0, "maximum": 0.5, "default": 0.02}}},
-    "fill": {"targets": "one group id", "target_ids": "group", "max_targets": 1, "does": "the group's figures take its colour, one after another",
+    "fill": {"targets": "one group id", "target_ids": "group", "max_targets": 1, "does": "the group's figures take its colour, one after another; coins are tossed one after another and land on heads, all inside the animation",
              "event_fields": {"seconds": {"title": "How long each icon takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3},
                               "step": {"title": "Gap between the icons", "type": "number", "minimum": 0, "maximum": 0.5, "default": 0.08}}},
     "highlight": {"targets": "one group id", "target_ids": "group", "max_targets": 1, "does": "the other figures fade back",
@@ -100,6 +101,9 @@
     "card_hint": "A few places that hold things, where one thing grows and pushes another out",
     "other_cards": [{"title": "Counted dots","hint": "A share as dots to count, such as 1 in 3 people",
                      "data": {"total": 3, "icon": "dot", "caption": "**1 in 3** people", "groups": [{"id": "share", "count": 1, "label": "Have a pet"}]},
-                     "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "caption"}, {"animation": 2, "action": "fill", "targets": ["share"]}]}]
+                     "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "caption"}, {"animation": 2, "action": "fill", "targets": ["share"]}]},
+                    {"title": "Tossed coins", "hint": "Real coins are tossed and land on heads",
+                     "data": {"total": 6, "icon": "coin", "caption": "**1 in 64**", "groups": [{"id": "heads", "count": 6}]},
+                     "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "fill", "targets": ["heads"]}, {"animation": 3, "action": "caption"}]}]
   }
 }
