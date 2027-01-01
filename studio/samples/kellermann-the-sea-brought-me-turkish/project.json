@@ -12,7 +12,7 @@
  "videoStyle": "quotation",
  "videoType": "cinema",
  "videoTypeReason": "She was a film star who dived from cliffs before the camera, and her story is a fight: steel braces, seasick hours in the sea, a comeback.",
- "voice": "pocket:female_3",
+ "voice": "ema:lightning",
  "voiceSpeed": 1.0,
  "music": "annette-kellermann-brave-strings-harp",
  "thread": "Çelik destekli bir kız yüzmekten çok korkuyordu; babası vazgeçmedi, su onu güçlü ve ünlü yaptı, sonunda da yürüyemeyen çocuklara yardım eden biri oldu.",
@@ -234,7 +234,8 @@
    },
    "animations": [
     {
-     "words": "Avustralyalı yüzücü Annette Kellermann bu sözleri bin dokuz yüz on sekizde, kitabında yazdı.",
+     "words": "Avustralyalı yüzücü Anet Kellerman bu sözleri bin dokuz yüz on sekizde, kitabında yazdı.",
+     "subtitle": "Avustralyalı yüzücü Annette Kellermann bu sözleri bin dokuz yüz on sekizde, kitabında yazdı.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -260,7 +261,8 @@
      "events": []
     },
     {
-     "words": "A Daughter of the Gods adlı fantastik filmde yirmi sekiz metreden denize atladı.",
+     "words": "E Dotır of dı Gods adlı fantastik filmde yirmi sekiz metreden denize atladı.",
+     "subtitle": "A Daughter of the Gods adlı fantastik filmde yirmi sekiz metreden denize atladı.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -354,7 +356,8 @@
      ]
     },
     {
-     "words": "Annette yüzmekten çok korkuyordu. Onu göndermesin diye babasına yalvardı.",
+     "words": "Anet yüzmekten çok korkuyordu. Onu göndermesin diye babasına yalvardı.",
+     "subtitle": "Annette yüzmekten çok korkuyordu. Onu göndermesin diye babasına yalvardı.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -388,7 +391,8 @@
      ]
     },
     {
-     "words": "Kardeşlerine dört beş ders yetti. Annette'e on sekiz ders gerekti.",
+     "words": "Kardeşlerine dört beş ders yetti. Anet'e on sekiz ders gerekti.",
+     "subtitle": "Kardeşlerine dört beş ders yetti. Annette'e on sekiz ders gerekti.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -514,7 +518,8 @@
      ]
     },
     {
-     "words": "Babası güldü. Ama Annette, çevredeki en hızlı kızı geçti.",
+     "words": "Babası güldü. Ama Anet, çevredeki en hızlı kızı geçti.",
+     "subtitle": "Babası güldü. Ama Annette, çevredeki en hızlı kızı geçti.",
      "mood": "neutral",
      "link": {
       "kind": "question",
