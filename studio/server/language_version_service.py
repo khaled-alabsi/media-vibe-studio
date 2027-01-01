@@ -9,7 +9,11 @@ import unicodedata
 FIXED_KEY_SET = frozenset({"id", "src", "kind"})                     # fields of a scene's data that name a thing and are never words a viewer reads
 VOWELLED_LANGUAGE_SET = frozenset({"ar"})                                        # the languages whose spoken words carry vowel marks the subtitles leave out
 PLAIN_MOOD = "neutral"                                                               # the mood that asks the voice for none, which a who-is video wants in every line
-NONSPACING_MARK_CATEGORY = "Mn"                                                     # the category of an Arabic vowel mark (fatha, damma, kasra, sukun, shadda)
+BRUSH_TOOL = "brush_photo"                                                           # the tool no new video uses (constitution rule 37)
+TOUR_TOOL = "spotlight_photo"                                                        # the photo tour that takes over a brush scene's sentences
+TOUR_ITEM_LIMIT = 6                                                                  # the most photos, and the most parts of photos, one tour holds
+TOUR_MOVE_SECONDS = 2.5                                                              # how long the camera takes to the part the brush circled
+NONSPACING_MARK_CATEGORY = "Mn"                                                    # the category of an Arabic vowel mark (fatha, damma, kasra, sukun, shadda)
 
 
 def _strip_vowel_marks(words: str) -> str:
@@ -95,6 +99,48 @@ def _translate_texts(node: object,
                 _translate_texts(node=item, text_dict=text_dict)
 
 
+def _list_photos(scene: dict) -> list[dict]:
+    """Give me the scene's photos, each with the sentence it starts at, also when the scene holds a single one (`src`)."""
+
+    data = scene.get("data", {})
+
+    return data.get("photos") or ([{"src": data["src"], "from_animation": 1}] if data.get("src") else [])
+
+
+def _join_brush_scene(tour: dict,
+                      brush: dict) -> bool:
+    """Put the sentences and photos of a brush scene at the end of the photo tour before it, in place, the brush's circle now a
+    camera move to the same part. Tell me whether the tour had room for them; when it had none, nothing is changed."""
+
+    photo_list = _list_photos(tour) + [{"src": photo["src"], "from_animation": photo["from_animation"] + len(tour["animations"])}
+                                       for photo in _list_photos(brush)]
+    spot_list = tour["data"].get("spots", []) + brush["data"].get("spots", [])
+    spot_id_set = {spot["id"] for spot in spot_list}
+    if max(len(photo_list), len(spot_list)) > TOUR_ITEM_LIMIT or len(spot_id_set) < len(spot_list):
+        return False
+    for animation in brush["animations"]:
+        animation["events"] = [{**event, "action": "focus", "seconds": TOUR_MOVE_SECONDS} for event in animation.get("events", [])
+                               if event["action"] == "circle"]
+    tour["animations"] += brush["animations"]
+    tour["data"].pop("src", None)
+    tour["data"].update({"photos": photo_list, "spots": spot_list})
+
+    return True
+
+
+def _replace_brush_scenes(scene_list: list[dict]) -> list[dict]:
+    """Give me the scenes with each brush scene that follows a photo tour joined to it: no new video shows the brush."""
+
+    kept_scene_list = []
+    for scene in scene_list:
+        is_after_tour = bool(kept_scene_list) and kept_scene_list[-1].get("template") == TOUR_TOOL
+        if scene.get("template") == BRUSH_TOOL and is_after_tour and _join_brush_scene(tour=kept_scene_list[-1], brush=scene):
+            continue
+        kept_scene_list.append(scene)
+
+    return kept_scene_list
+
+
 def build_language_content(content: dict,
                            language: str,
                            voice: str,
@@ -153,5 +199,6 @@ def build_language_content(content: dict,
             _set_validation(scene=scene, spoken_animation_list=spoken_animation_list, validation=validation)
     if validation is not None:
         made["thread"] = validation["thread"]
+    made["scenes"] = _replace_brush_scenes(made["scenes"])
 
     return made

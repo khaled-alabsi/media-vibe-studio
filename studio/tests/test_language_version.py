@@ -205,6 +205,44 @@ def test_a_spoken_animation_left_out_takes_its_events_with_it():
     assert made["scenes"][0]["animations"][0]["events"] == [], "the first sentence's `show` event went with it"
 
 
+def _make_brush_content(tour_photo_count: int) -> dict:
+    """Give me a project whose photo tour of so many photos, one a sentence, is followed by a brush scene of two photos."""
+
+    photo_list = [{"src": f"resource:{number}.jpg", "from_animation": number} for number in range(1, tour_photo_count + 1)]
+    tour = {"id": "s01", "template": "spotlight_photo", "data": {"photos": photo_list, "spots": [{"id": "sea", "x": 0.1}]},
+            "animations": [{"words": "A line.", "events": []} for _ in photo_list]}
+    brush = {"id": "s02", "template": "brush_photo",
+             "data": {"photos": [{"src": "resource:split.jpg", "from_animation": 1, "focus": {"x": 0.6, "y": 0.4}},
+                                 {"src": "resource:cannery.jpg", "from_animation": 2}], "spots": [{"id": "split", "x": 0.5}]},
+             "animations": [{"words": "It split.", "events": [{"action": "paint_in", "targets": [], "at": 0.0},
+                                                              {"action": "circle", "targets": ["split"], "at": 0.45, "seconds": 1.0}]},
+                            {"words": "A cannery.", "events": [{"action": "paint_in", "targets": [], "at": 0.0}]}]}
+
+    return {"name": "n", "scenes": [tour, brush]}
+
+
+def test_a_brush_scene_of_an_older_sample_joins_the_photo_tour_before_it_defect():
+    # Defect: a video made again in Arabic kept the brush scene of its older sample, though the brush stands in no new video.
+    # Fix: its sentences and photos go on in the photo tour before it, and the brush's circle becomes a camera move to that part.
+    made = _build(content=_make_brush_content(tour_photo_count=4), language="tr",
+                  line_dict={"s01": ["a", "b", "c", "d"], "s02": ["e", "f"]}, text_dict={})
+
+    [tour] = made["scenes"]
+    assert tour["template"] == "spotlight_photo"
+    assert [animation["words"] for animation in tour["animations"]] == ["a", "b", "c", "d", "e", "f"]
+    assert tour["data"]["photos"][4:] == [{"src": "resource:split.jpg", "from_animation": 5}, {"src": "resource:cannery.jpg", "from_animation": 6}]
+    assert [spot["id"] for spot in tour["data"]["spots"]] == ["sea", "split"]
+    assert tour["animations"][4]["events"] == [{"action": "focus", "targets": ["split"], "at": 0.45, "seconds": 2.5}]
+    assert tour["animations"][5]["events"] == []
+
+
+def test_a_brush_scene_stays_where_the_tour_has_no_room_for_its_photos():
+    made = _build(content=_make_brush_content(tour_photo_count=5), language="tr",
+                  line_dict={"s01": ["a", "b", "c", "d", "e"], "s02": ["f", "g"]}, text_dict={})
+
+    assert [scene["template"] for scene in made["scenes"]] == ["spotlight_photo", "brush_photo"]
+
+
 def test_the_content_it_was_made_from_is_not_changed():
     _build()
 

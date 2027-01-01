@@ -4,7 +4,7 @@ Usage, from the program folder, in the background: .venv/bin/python -u scripts/s
 It reads internal/works/song-visualizer/scenes-to-film.txt before every scene, so lines can be added, moved or taken out while it runs. A line is
 "<film> <scene>", with a word behind it for a new take ("round-twelve h3-guard again"). A line
 "draw <film> <WIDTHxHEIGHT> <picture> <picture> ..." draws pictures of that film's list on the same card between two scenes, into the film's folder
-new/: look at them and put the good ones beside it before the scenes that start from them come. A line
+new/: look at them and put the good ones beside it. A scene whose pictures are not there yet is passed over, and filmed once they are. A line
 "songs <list file> | <genre> | <album>" has the songs of that list made on the same card, saved and sent to the owner. What is filmed stands in
 temp/filming/filmed-scenes.txt, so a new start goes on where the last one ended. A scene whose picture is meant to flash (lightning) holds
 "light_changes": true in its film's list. A scene with a "guide" clip whose light flashes fails at once, before a take. Prints FILMED or FAILED for each line, and LIST ENDED at the end. A failed scene is left out until the
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -32,19 +33,59 @@ SEED_STEP = 10000                                                        # moves
 DRAW_WORD = "draw "                                                      # opens a line that asks for pictures instead of a scene
 SONGS_WORD = "songs "                                                     # opens a line that asks for the songs of a list
 SONG_FAULT_LIST = ["FAILED:", "NOT TECHNO:", "NOT SAVED:"]                # what the song maker prints of a song that is missing at the end
-MAX_FAILURES_IN_A_ROW = 2                                             # one failure is the scene's; two in a row mean the PC films nothing
+WAIT_S = 20                                                              # our choice: how soon a picture placed by hand is seen
+MAX_FAILURES_IN_A_ROW = 2                                            # one failure is the scene's; two in a row mean the PC films nothing
 
 
-def _find_next_line(failed_list: list[str],
-                    only_film: str) -> str | None:
-    """Give me the first line of the list, or of one film's lines, that is not filmed yet and did not fail since this program started."""
+def _list_open_lines(failed_list: list[str],
+                     only_film: str) -> list[str]:
+    """Give me the lines of the list, or of one film, that are not filmed yet and did not fail since this program started."""
 
     filmed_list = FILMED_PATH.read_text(encoding="utf-8").splitlines() if FILMED_PATH.exists() else []
     line_list = [line.strip() for line in LIST_PATH.read_text(encoding="utf-8").splitlines()]
     if only_film:
         line_list = [line for line in line_list if line.removeprefix(DRAW_WORD).split()[:1] == [only_film]]
 
-    return next((line for line in line_list if line and line not in filmed_list and line not in failed_list), None)
+    return [line for line in line_list if line and line not in filmed_list and line not in failed_list]
+
+
+def list_missing_files(line: str) -> list[str]:
+    """Give me the pictures and guide clips that this line starts from and that nobody placed in the film's folder yet."""
+
+    if line.startswith(SONGS_WORD):
+        return []
+    film, *word_list = line.removeprefix(DRAW_WORD).split()
+    film_plan = json.loads((WORKS_FOLDER / "sport-style" / f"{film}.json").read_text(encoding="utf-8"))
+    if line.startswith(DRAW_WORD):
+        needed_list = [job["ref"] for job in film_plan["jobs"] if job["id"] in word_list[1:] and "ref" in job]
+    else:
+        scene = next((entry for entry in film_plan["scenes"] if entry["id"] == word_list[0]), {})
+        picture_list = [scene[key] for key in ("picture", "picture_end") if key in scene]
+        needed_list = [re.sub(r"-wide(-high)?$", "", picture) + ".png" for picture in picture_list]  # a wide one is made from it
+        if "guide" in scene:
+            needed_list.append(f"{scene['guide']}.mp4")
+    film_folder = Path(film_plan["ref_dir"])
+
+    return [name for name in dict.fromkeys(needed_list) if not (film_folder / name).exists()]
+
+
+def _find_next_line(failed_list: list[str],
+                    only_film: str,
+                    told_set: set[str]) -> str | None:
+    """Give me the first open line whose pictures are there, and wait while every open line lacks one. A line without its pictures once
+    held the card for a quarter of an hour; `told_set` keeps what was printed about such lines."""
+
+    while open_line_list := _list_open_lines(failed_list=failed_list, only_film=only_film):
+        for line in open_line_list:
+            missing_list = list_missing_files(line=line)
+            if not missing_list:
+                return line
+            if line not in told_set:
+                print(f"{time.strftime('%H:%M')} PASSED OVER until it is placed: {line} needs {', '.join(missing_list)}", flush=True)
+                told_set.add(line)
+        time.sleep(WAIT_S)
+
+    return None
 
 
 def _film_take(film: str,
@@ -154,7 +195,11 @@ def main() -> None:
     FILMED_PATH.parent.mkdir(parents=True, exist_ok=True)
     failed_list = []
     failures_in_a_row = 0
-    while failures_in_a_row < MAX_FAILURES_IN_A_ROW and (line := _find_next_line(failed_list=failed_list, only_film=options.only)) is not None:
+    told_set = set()
+    while failures_in_a_row < MAX_FAILURES_IN_A_ROW:
+        line = _find_next_line(failed_list=failed_list, only_film=options.only, told_set=told_set)
+        if line is None:
+            break
         print(f"{time.strftime('%H:%M')} starts {line}", flush=True)
         is_made = _make_line(line=line, card_number=card_number)
         print(f"{time.strftime('%H:%M')} {'FILMED' if is_made else 'FAILED'} {line}", flush=True)

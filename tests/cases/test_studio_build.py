@@ -948,6 +948,25 @@ def test_camera_moves_that_a_faster_language_brings_together_are_set_apart_defec
     harness.check("the project given in is not changed", scene_dict["later"]["animations"][1]["events"][0]["at"] == 0.1, "")
 
 
+def test_a_label_goes_later_together_with_its_camera_move_defect():
+    # Defect: a camera move was set later and the year written after it kept its place, so the scene was refused before its
+    # drawing ("`at` 0.1 comes before the `at` 0.665 of an event written ahead of it").
+    # Fix: what is written after a move in the same sentence keeps its distance to it, and what is written before never comes after it.
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    scene = _make_move_scene(word_count_list=[6, 12], move_list=[{"action": "focus", "targets": ["anchors"], "at": 0.1},
+                                                                 {"action": "focus", "targets": ["sign"], "at": 0.1}])
+    label = {"action": "label", "targets": ["sign"], "at": 0.15}
+    scene["animations"][1]["events"] = [{"action": "label", "targets": ["anchors"], "at": 0.05}, *scene["animations"][1]["events"], label]
+
+    moved, _ = studio_project_service.space_camera_moves({**project, "language": "tr", "scenes": [scene]})
+
+    before, move, after = moved["scenes"][0]["animations"][1]["events"]
+    harness.check("the move went later", move["at"] > 0.15, str(move))
+    harness.check("the label after it kept its distance", abs(after["at"] - move["at"] - 0.05) < 0.002, str(after))
+    harness.check("the label before it stays", before["at"] == 0.05, str(before))
+
+
 def test_a_camera_that_swings_back_and_forth_over_one_photo_is_refused_defect():
     # Defect: a place Short's camera crossed a shore panorama water (left), near bank, hills (middle), water again, torn
     # bank (right), hills again; the owner: "Never move left and right in image like drunk bitch".

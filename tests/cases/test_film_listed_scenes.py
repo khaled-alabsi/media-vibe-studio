@@ -153,7 +153,8 @@ def _film_list(line_list: list[str],
     with tempfile.TemporaryDirectory() as folder_name:
         list_path, filmed_path = Path(folder_name) / "list.txt", Path(folder_name) / "filming" / "filmed.txt"
         list_path.write_text("\n".join(line_list), encoding="utf-8")
-        with mock.patch.multiple(film_listed_scenes, LIST_PATH=list_path, FILMED_PATH=filmed_path, film_scene=film_scene), \
+        with mock.patch.multiple(film_listed_scenes, LIST_PATH=list_path, FILMED_PATH=filmed_path, film_scene=film_scene,
+                                 list_missing_files=lambda line: []), \
                 mock.patch.object(sys, "argv", ["film_listed_scenes.py", *option_list]):
             film_listed_scenes.main()
         filmed_list = filmed_path.read_text(encoding="utf-8").splitlines() if filmed_path.exists() else []
@@ -167,6 +168,35 @@ def test_a_failed_scene_is_left_out_and_the_next_one_is_filmed_defect():
     tried_list, filmed_list = _film_list(line_list=["hill one", "hill two", "hill three"], failing_list=["one"])
     harness.check("each scene is tried once", tried_list == ["one", "two", "three"], str(tried_list))
     harness.check("the failed one is not noted as filmed", filmed_list == ["hill two", "hill three"], str(filmed_list))
+
+
+def test_a_scene_whose_picture_is_not_placed_yet_is_passed_over_defect():
+    # Defect: a dance whose last picture nobody had placed yet was asked for again and again, and the card stood still for a quarter of an hour.
+    # Fix: such a line is passed over, the next ready one is filmed, and it gets its turn once the picture is there.
+    plan = {"jobs": [{"id": "land-end", "ref": "ivory-room.png"}],
+            "scenes": [{"id": "land", "picture": "ivory-wide-high", "picture_end": "land-end"}, {"id": "wing", "picture": "wing"}, {"id": "drop", "picture": "wing", "guide": "guide-drop"}]}
+    tried_list = []
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        (folder / "sport-style").mkdir()
+        (folder / "sport-style" / "glass.json").write_text(json.dumps({"ref_dir": folder_name, **plan}))
+        (folder / "list.txt").write_text("glass land\ndraw glass 832x1024 land-end\nglass drop\nglass wing\n")
+        for name in ("ivory.png", "wing.png"):
+            (folder / name).write_text("a picture")
+
+        def film_scene(film: str, scene_id: str, card_number: str) -> bool:
+            tried_list.append(scene_id)
+            return True
+
+        def place_pictures(_seconds: float) -> None:
+            for name in ("land-end.png", "ivory-room.png", "guide-drop.mp4"):
+                (folder / name).write_text("placed by hand")
+
+        with mock.patch.multiple(film_listed_scenes, LIST_PATH=folder / "list.txt", FILMED_PATH=folder / "filming" / "filmed.txt", WORKS_FOLDER=folder,
+                                 film_scene=film_scene, draw_pictures=lambda **wish: tried_list.append("drawn") is None), \
+                mock.patch.object(film_listed_scenes.time, "sleep", place_pictures), mock.patch.object(sys, "argv", ["film_listed_scenes.py"]):
+            film_listed_scenes.main()
+    harness.check("the ready scene first, the others once their pictures are there", tried_list == ["wing", "land", "drawn", "drop"], str(tried_list))
 
 
 def test_only_the_named_film_is_filmed():
