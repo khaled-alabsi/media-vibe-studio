@@ -5,7 +5,8 @@ low ones before her feet, plants higher than she is at both sides, and more of t
 
 ## Which program makes it
 
-- **Picture model:** MiniMax H3-Image draws each plant once, whole and alone.
+- **Picture model:** Z-Image draws each plant once, whole and alone, in about 70 seconds at 1152 x 2016. It runs on the second card beside the
+  filming. MiniMax H3-Image, which drew the first four beds, makes them larger, but they look less like photos and the filming has to wait.
 - **Cut-out model:** BEN3 takes the grey wall away behind it.
 - **three.js and shader:** `song_visualizer/kit/flower-bed.js` of `mvs-sp` sets the plants on the ground, lets them grow and lean in the wind,
   and mirrors them in the floor.
@@ -16,7 +17,8 @@ low ones before her feet, plants higher than she is at both sides, and more of t
    bell, a wide star, a flat umbrella. Take their colours from the world, and none from the dancer's dress.
 2. **Write each as a job with `"look": "bed"`** in the song's list. Give a high one a tall size (`768x1344`) and a low one a wide size
    (`1344x768`).
-3. **Draw them, and look at each at full size.** Keep a plant that is whole, looks like a photo of something that grew by itself, and holds
+3. **Draw them** in the background, `bash scripts/song-videos/try_picture_models.sh <list.json> zimage 1 1152x2016 <folder> <plant> ...`, and place
+   each good one in the film's folder as `<plant>.png`. **Look at each at full size.** Keep a plant that is whole, looks like a photo of something that grew by itself, and holds
    nothing like an eye or flesh.
 4. **Cut them out and pack them:** `bash scripts/song-videos/cut_out_bed_plants.sh <song>`. It ends with `BED PACKED`.
 5. **Set the bed into the scene** and write down when it stands.
@@ -56,6 +58,13 @@ Take none of these again for another world. The last two of each world are the l
 | Coloured windows | Ringed candle | candles of small plump blossoms in even rings, violet, cobalt blue and turquoise |
 | Coloured windows | Sun ray | twelve open flat flowers with a dark stripe down each petal, close over the ground |
 | Coloured windows | Flame flower | about twenty flowers with petals swept back, over leaves like marble, magenta and white |
+| Two suns | Lemon funnels | wide, waved funnel flowers that look to all sides, lemon yellow |
+| Two suns | Speckled bunch | a tall bunch of crumpled flowers with orange speckles, golden yellow, over dark leaves with rose veins |
+| Two suns | Red star wheel | a tower of large round flowers, deep red with a white star in the middle |
+| Two suns | Orange claw | a dense column of pointed orange flowers that all look down |
+| Two suns | Blue umbrella | round bunches of turquoise flowers, one above the other |
+| Two suns | Marigold cushion | a round cushion of small golden flowers |
+| Two suns | Star rosette | flat pink stars with a blue middle, close over the ground |
 
 ## The code
 
@@ -63,10 +72,13 @@ The words that all plants have in common, from the list of Two Suns, One River:
 
 ```text
 Real photo of a living wild plant that no one has ever seen, taken with a macro lens, whole from its highest tip to the ground it stands on,
-free space above it and at both sides, before a plain even middle grey wall and nothing else, every vein, hair and grain of pollen tack
-sharp. It grew by itself and is not perfect: no two petals and no two leaves are alike. Its flowers glow in full saturated colours because
-warm light shines through the thin petals from behind, like the paper of a lantern. Real petals and real leaves, no felt, no fabric, no
-wool, no plush, nothing made by hand, nothing like flesh, no eyes, no face, no animal. No text, no letters, no logo.
+before a plain even middle grey wall and nothing else, every vein, hair and grain of pollen tack sharp. It is a lush, dense, strong old plant
+with very many large open flowers close together, and it fills nearly the whole picture with only a narrow free border round it. It grew by
+itself and is not perfect: no two petals and no two leaves are alike. Its flowers are fresh, in their best hour. Strong bright sunlight from
+behind the plant passes through every thin petal, so that all its flowers shine brilliantly in vivid, pure, saturated colours, much brighter
+than the leaves and the wall, with a fine bright rim of light on every petal. No lamp, no bulb and no source of light is seen. Real petals and
+real leaves, no felt, no fabric, no wool, no plush, nothing made by hand, nothing like flesh, no eyes, no face, no animal. No text, no letters,
+no logo.
 ```
 
 The bed in a scene, from `scenes/icebloom.js`. `BED_TIMES` holds the seconds in which the bed stands:
@@ -141,6 +153,9 @@ Raise `foot` until the moss at the plant's root, which the clip cuts off at its 
 ## What to look out for
 
 - **A plant looks like a toy of felt:** write "real photo of a living wild plant", and name felt, fabric and plush as things it is not.
+- **The plants are thin and small:** ask for a dense old plant that fills nearly the whole picture, and leave out words on free space round it.
+- **A lamp stands in a flower:** the words "like the paper of a lantern" bring one. Write sunlight from behind, and that no lamp is seen.
+- **The flowers do not glow:** say that they are much brighter than the leaves and the wall.
 - **A plant stands before a dancer:** give `show` the place of each dancer in `dancers`. A plant between the camera and one of them then fades.
 - **A tiny plant stands lost among large ones:** let it fade near its full size instead of shrinking it.
 - **The plants look flat from above:** hide the bed in every view from high above.
