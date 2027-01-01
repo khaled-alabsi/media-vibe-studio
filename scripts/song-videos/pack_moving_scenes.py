@@ -18,7 +18,8 @@ the model left a patch with a hard edge; whoever runs before it keeps their own 
 clip, 0000.png the first one, white where the person is. A dancer then stands on a stage the visualizer draws, which reads from the clip's record how tall the
 dancer stands in the picture (`tall`) and how much of it lies below the shoes (`foot`, and `feet` at every half second), so that clips of different sizes show
 the same person and the shoes stay on the floor. A dance filmed towards a last picture (`picture_end`), which mostly ends with lifted arms, is measured in
-its first half second. `no_cord` (true) beside it leaves out a thin black cord or string that hangs at the dancer's back. With --measure only these values are written again, for clips packed before.
+its first half second. `no_cord` (true) beside it leaves out a thin black cord or string that hangs at the dancer's back.
+`keep_black` (true) puts all black cloth before the grey wall into the cut-out, for a flying black ribbon the masks lose; never for a clip with black bars. With --measure only these values are written again, for clips packed before.
 It writes, into ~/projects/mvs-sp/song_visualizer/:
   assets/<effect>-<id>-<number>.webp   the frames, 3 beside each other and 5 below each other
   kit/<effect>-scenes.js               the number of frames, their speed and size, and how they lie in the sheets
@@ -60,7 +61,10 @@ CORD_WIDEST = 5                                               # pixels: the cord
 CORD_SHORTEST = 14                                            # pixels: a shorter thin piece is an edge of the cloth
 CORD_FAINTEST = 8                                             # of 255 in the mask: a cord is seen from here on
 CORD_WARMTH = 24                                              # so much more red than blue (of 255) has a thing with a colour: skin, blond hair and a red dress have more
-GRASS_STREAK = 6                                          # how much lighter or darker (of 255) the grass's own streaks stay
+BLACK_WHOLE = 35                                              # of 255: the black ribbons of Ink River are darker than this in nine of ten pixels
+BLACK_GONE = 70                                               # and the grey wall behind them, its shadows too, is lighter than this
+BLACK_SMALLEST = 0.0005                                       # of the frame: a smaller black spot is none of the dancer's cloth
+GRASS_STREAK = 6                                         # how much lighter or darker (of 255) the grass's own streaks stay
 
 
 def _read_frames(clip_path: Path,
@@ -259,6 +263,19 @@ def drop_cord(frame: np.ndarray,
     return np.where(cord > 0, 0, mask).astype(np.uint8)
 
 
+def keep_black(frame: np.ndarray,
+               mask: np.ndarray) -> np.ndarray:
+    """Give me the mask with all black cloth in it that stands before the grey wall, such as a ribbon the mask lost while it flew fast."""
+
+    brightness = frame.max(axis=2)
+    count, label_array, stats, _ = cv2.connectedComponentsWithStats((brightness < BLACK_GONE).astype(np.uint8))
+    cloth_list = [number for number in range(1, count) if stats[number, cv2.CC_STAT_AREA] > BLACK_SMALLEST * mask.size]
+    blackness = np.clip((BLACK_GONE - brightness.astype(np.float32)) / (BLACK_GONE - BLACK_WHOLE), 0, 1) * 255
+    black = np.where(np.isin(label_array, cloth_list), blackness, 0).astype(np.uint8)
+
+    return np.maximum(mask, black)
+
+
 def cut_out_person(frame: np.ndarray,
                    mask: np.ndarray) -> np.ndarray:
     """Give me the frame with everything but the person see-through, and none of the old ground's colour left at the person's edge."""
@@ -356,6 +373,8 @@ def _write_sheets(effect: str,
         mask_list = read_masks(mask_folder=folder / f"{scene['id']}-masks", first=first, count=len(frame_list))
         if scene.get("no_cord"):
             mask_list = [drop_cord(frame=frame, mask=mask) for frame, mask in zip(frame_list, mask_list)]
+        if scene.get("keep_black"):
+            mask_list = [keep_black(frame=frame, mask=mask) for frame, mask in zip(frame_list, mask_list)]
         frame_list = [cut_out_person(frame=frame, mask=mask) for frame, mask in zip(frame_list, mask_list)]
         dancer = measure_dancer(mask_list=mask_list, fps=fps, stands_only_at_start="picture_end" in scene)
         for description in describe_cut_sides(mask_list=mask_list, fps=fps):
