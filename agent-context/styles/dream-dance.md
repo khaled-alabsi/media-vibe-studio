@@ -163,6 +163,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    long solo included: write "her face to us all the time", and let her bend, sway, sink and rise instead.
 8. Dress her like the guide in the part below the waist. A dancer in trousers whose guide wears a skirt grows a skirt over her trousers the
    moment she turns. Look at her legs on the sheet from the first to the last frame.
+9. Take a guide whose hair is as long as hers. When a guide with long loose hair turns, a dancer with short curls gets the long hair too, and keeps it to the
+   end of the clip. Lay a sheet of each guide beside her standing picture before you film. When none fits, film the dance without a guide.
 
 **Go on when** each dance has at least 3 seconds without a fault, and the solo has 8 seconds or more.
 
