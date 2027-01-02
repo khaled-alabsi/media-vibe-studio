@@ -6,6 +6,8 @@
 //     that keep them readable on any picture, a white sky too; the line draws from the left and the words are wiped in.
 //   - look `sign`: the words on a blue enamel station sign with a cream edge and two screws, the sign the night train's scenes carry
 //     (train_kit.css), with no bar and no line; it rises in as the plate does. The page awaits `loadLetters` before it makes the tag.
+//   - look `bare`: the words alone, heavy white letters straight on the picture with a soft dark shadow, no plate, no bar and no line:
+//     the discovery videos' look, so that they do not wear the actor videos' plate; it rises in as the plate does.
 //   - left, top: in a tall frame, the tag's top left corner in px from the frame's left and top. Left out: 120 and 120, the
 //     corner with a small equal margin (constitution rule 8 lets the tag stand above row 240). In a wide frame each tool
 //     gives its usual edge.
@@ -13,10 +15,11 @@
 (function () {
   const TALL_LEFT_PX = 120;               // the Short's safe frame: a phone's player cuts about 100 px off each side
   const TALL_TOP_PX = 120;                // the corner, with the same margin as the side: constitution rule 8 lets the tag stand above row 240
-  const LOOKS = ["plate", "line", "sign"];   // the looks a `tag` setting can name; the first is the default
+  const LOOKS = ["plate", "line", "sign", "bare"];   // the looks a `tag` setting can name; the first is the default
   const SIGN_FACE = "Limelight";          // the letters of the night train's station signs (train_kit.js)
   const FONT_PX = 56;
-  const MIN_FONT_PX = 40;                 // a long tag shrinks to fit its line, never under this (a Short's least is 34)
+  const BARE_FONT_PX = 88;                // the bare look stands without a plate, so its words are larger
+  const MIN_FONT_PX = 40;                // a long tag shrinks to fit its line, never under this (a Short's least is 34)
   const IN_SECONDS = 0.35;
   const OUT_SECONDS = 0.25;
   const RISE_PX = 18;                     // the plate comes up this far as it fades in
@@ -36,7 +39,9 @@
     .place-tag.look-line::after { content: ""; position: absolute; left: 0; bottom: 0; height: 8px; border-radius: 4px;
                                   width: calc(100% * var(--place-tag-drawn, 1)); background: var(--place-tag-accent, #f2b84b);
                                   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
-    @font-face { font-family: "${SIGN_FACE}"; src: url("../../assets/downloaded/fonts/Limelight-Regular.ttf"); }
+    .place-tag.look-bare { padding: 0 6px 6px 0; font-size: ${BARE_FONT_PX}px; line-height: 1; letter-spacing: -0.02em;
+                           text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75), 0 0 22px rgba(0, 0, 0, 0.7), 0 6px 44px rgba(0, 0, 0, 0.55); }
+    @font-face { font-family: "${SIGN_FACE}";src: url("../../assets/downloaded/fonts/Limelight-Regular.ttf"); }
     .place-tag.look-sign { padding: 10px 46px 14px; border: 7px solid #f6ecd2; border-radius: 18px; color: #f6ecd2;
                            font-family: "${SIGN_FACE}", "Inter", serif; font-weight: 400; letter-spacing: 0.015em;
                            background: radial-gradient(circle at 20px 50%, #f6ecd2 5px, transparent 6px),
@@ -102,7 +107,7 @@
     const left = isTall ? (setting?.left ?? TALL_LEFT_PX) : wideEdge.left;
     const top = isTall ? (setting?.top ?? TALL_TOP_PX) : wideEdge.top;
     const room = frameWidth - 2 * left;
-    let size = FONT_PX;
+    let size = look === "bare" ? BARE_FONT_PX : FONT_PX;
     while (element.offsetWidth > room && size > MIN_FONT_PX) {
       size -= 2;
       element.style.fontSize = `${size}px`;
