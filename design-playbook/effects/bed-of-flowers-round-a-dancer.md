@@ -206,6 +206,7 @@ Raise `foot` until the moss at the plant's root, which the clip cuts off at its 
 - **A lamp stands in a flower:** the words "like the paper of a lantern" bring one. Write sunlight from behind, and that no lamp is seen.
 - **The flowers do not glow:** say that they are much brighter than the leaves and the wall.
 - **A plant stands before a dancer:** give `show` the place of each dancer in `dancers`. A plant between the camera and one of them then fades.
+- **A low plant hides a hand that reaches to the ground:** add `isBent: true` to that dancer's place. Otherwise low plants may stand before the shins.
 - **A tiny plant stands lost among large ones:** let it fade near its full size instead of shrinking it.
 - **The plants look flat from above:** hide the bed in every view from high above.
 - **The bed covers a living plant or a name far behind:** pass the living plants to `layBed`, and give the name a place in `dancers` with `room`
