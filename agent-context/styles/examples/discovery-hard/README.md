@@ -1,6 +1,6 @@
 # Example and template of the style discovery-hard
 
-**The example** is the Studio sample "Unit distance dots" (`studio/samples/unit-distance-dots/`): a riddle of dots on paper that an AI settled
+**The example** is the Studio sample "Unit distance dots" (`studio/samples/unit-distance-dots/`): a guess about dots on paper that an AI broke
 after eighty years. Open its `project.json` before you plan a video of this style: take how the question becomes a case the viewer can try,
 how the person who asked it carries the story, and how the answer is told without its method.
 
