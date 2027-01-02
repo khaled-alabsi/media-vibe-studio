@@ -1,0 +1,1592 @@
+{
+ "name": "Cancer pill in Turkish",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "tr",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-important",
+ "voice": "ema:lightning",
+ "voiceSpeed": 1.0,
+ "music": "pill-one-more-year",
+ "thread": "Hiçbir ilacın tutamadığı bir düğme sonunda kavranıyor, ve bunu yapanlar sağlıklı hücrelere ne olacağından korkuyor.",
+ "pictures": [
+  {
+   "file": "2000s-dolomites-heiligkreuzkofel-traverse-tall.jpg",
+   "prompt": "",
+   "credit": "Hikers below the Heiligkreuzkofel in the Dolomites, Cactus26, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2013-ibuprofen-tablets-in-palm-tall.jpg",
+   "prompt": "",
+   "credit": "Tablets of a painkiller in a hand, in the place of the new drug, 2013, Derrick Coetzee, CC0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2008-nci-patient-receives-chemotherapy-tall.jpg",
+   "prompt": "",
+   "credit": "A patient receives chemotherapy, National Cancer Institute, public domain; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1986-nci-chemotherapy-vials-tall.jpg",
+   "prompt": "",
+   "credit": "Chemotherapy vials, 1986, Bill Branson, National Cancer Institute, public domain; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2017-gregory-verdine-tall.jpg",
+   "prompt": "",
+   "credit": "Gregory Verdine, Stapledpeptide, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2006-pancreas-cancer-vs-normal-cells-tall.jpg",
+   "prompt": "",
+   "credit": "Cells of the pancreas, 2006, Ed Uthman, CC BY 2.0; cut to its healthy part and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2008-nci-researchers-microscope-tall.jpg",
+   "prompt": "",
+   "credit": "Researchers at a microscope, National Cancer Institute, public domain; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2008-nci-doctor-explains-scan-tall.jpg",
+   "prompt": "",
+   "credit": "A talk with a doctor, National Cancer Institute, public domain; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2018-pancreas-tumor-illustration-tall.jpg",
+   "prompt": "",
+   "credit": "Drawing of a tumour of the pancreas, Scientific Animations, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2025-dana-farber-building-tall.jpg",
+   "prompt": "",
+   "credit": "Dana-Farber Cancer Institute, Boston, 2025, ajay_suresh, CC BY 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2016-ct-pancreatic-cancer-recurrence-tall.jpg",
+   "prompt": "",
+   "credit": "Scan of a pancreatic cancer that came back, James Heilman, MD, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2008-oncologist-hallway-tall.jpg",
+   "prompt": "",
+   "credit": "Hallway of a cancer clinic, 2008, Liz West, CC BY 2.0 (Flickr); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2014-dolomites-mont-dal-ega-tall.jpg",
+   "prompt": "",
+   "credit": "Mont dal Ega in the Dolomites, 2014, Wolfgang Moroder, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2019-dolomites-hikers-via-alpina-tall.jpg",
+   "prompt": "",
+   "credit": "Hikers in the Dolomites, 2019, Friedrich Haag, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2024-hiker-last-metres-to-summit-tall.jpg",
+   "prompt": "",
+   "credit": "The last metres to the summit, 2024, Jörg Braukmann, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2010-woman-hikes-lovrenc-lakes-tall.jpg",
+   "prompt": "",
+   "credit": "A woman hikes at the Lovrenc Lakes, Slovenia, 2010, Mojpe, CC0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "9ax6-drug.stl",
+   "prompt": "",
+   "credit": "The drug in the grip, surface made from the structure PDB 9AX6, RCSB Protein Data Bank, CC0"
+  },
+  {
+   "file": "9ax6-helper.stl",
+   "prompt": "",
+   "credit": "The protein cyclophilin A, surface made from the structure PDB 9AX6, RCSB Protein Data Bank, CC0"
+  },
+  {
+   "file": "9ax6-switch.stl",
+   "prompt": "",
+   "credit": "The switch KRAS, surface made from the structure PDB 9AX6, RCSB Protein Data Bank, CC0"
+  },
+  {
+   "file": "earth-blue-marble.glb",
+   "prompt": "",
+   "credit": "The Earth, made from the Blue Marble map, NASA, public domain"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-finding",
+   "title": "The finding",
+   "titleIsDefault": true,
+   "context": "The video opens on a woman with months to live who took a pill that can kill and went hiking, then says what the pill is for and how long people live with it and without it.",
+   "turn": "birkaç aylık ömürden, dağlarda bir yürüyüşe",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "hikers",
+      "kind": "photo",
+      "src": "resource:2019-dolomites-hikers-via-alpina-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "pills",
+      "kind": "photo",
+      "src": "resource:2013-ibuprofen-tablets-in-palm-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "valley",
+      "kind": "photo",
+      "src": "resource:2014-dolomites-mont-dal-ega-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "patient",
+      "kind": "photo",
+      "src": "resource:2008-nci-patient-receives-chemotherapy-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "vials",
+      "kind": "photo",
+      "src": "resource:1986-nci-chemotherapy-vials-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "other",
+      "text": "Başka haplar",
+      "place": "top_left"
+     },
+     {
+      "id": "italy",
+      "text": "Dolomitler",
+      "place": "top_left"
+     },
+     {
+      "id": "chemo",
+      "text": "Kemoterapi",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Yalnızca birkaç ay ömrü kaldığı söylenen kanserli bir kadın, öldürebilen bir hap aldı ve İtalya'nın dağlarında yürüyüşe çıktı.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hikers"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "insert",
+       "targets": [
+        "pills"
+       ],
+       "at": 0.38,
+       "seconds": 2.2
+      },
+      {
+       "action": "text",
+       "targets": [
+        "other"
+       ],
+       "at": 0.38
+      },
+      {
+       "action": "text",
+       "targets": [
+        "italy"
+       ],
+       "at": 0.7
+      }
+     ],
+     "subtitle": "Yalnızca birkaç ay ömrü kaldığı söylenen kanserli bir kadın, öldürebilen bir hap aldı ve İtalya'nın dağlarında yürüyüşe çıktı."
+    },
+    {
+     "words": "Bu, yayılmış ve kemoterapiden sonra yeniden büyümüş pankreas kanserine karşı yeni bir ilaç.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "öldürebilen bir hap"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "patient"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "chemo"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Bu, yayılmış ve kemoterapiden sonra yeniden büyümüş pankreas kanserine karşı yeni bir ilaç."
+    },
+    {
+     "words": "Yeniden kemoterapi alan hastalar tipik olarak yarım yıl kadar yaşadı, yeni ilacı alanlar ise bir yıl kadar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "kemoterapiden sonra yeniden büyümüş"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "vials"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "valley"
+       ],
+       "at": 0.54,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "Yeniden kemoterapi alan hastalar tipik olarak yarım yıl kadar yaşadı, yeni ilacı alanlar ise bir yıl kadar."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-the-switch",
+   "title": "The switch",
+   "titleIsDefault": true,
+   "context": "The viewer heard that people live longer with the new drug; now what the new drug goes after, and why nobody could do it before.",
+   "turn": "bilinen bir arızadan, onu tutmanın yolu olmamasına",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "cell",
+      "strokes": [
+       "M 50 5 C 74 4, 94 22, 95 47 C 96 74, 77 95, 52 95 C 25 96, 5 77, 5 51 C 4 25, 25 5, 50 5 Z"
+      ],
+      "x": 50,
+      "y": 35,
+      "size": 98
+     },
+     {
+      "id": "plate",
+      "strokes": [
+       "M 26 6 L 74 6 C 79 6, 81 8, 81 13 L 81 87 C 81 92, 79 94, 74 94 L 26 94 C 21 94, 19 92, 19 87 L 19 13 C 19 8, 21 6, 26 6 Z",
+       "M 36 24 L 64 24 L 64 76 L 36 76 Z"
+      ],
+      "x": 38,
+      "y": 35,
+      "size": 58,
+      "colour": "yellow"
+     },
+     {
+      "id": "lever-off",
+      "strokes": [
+       "M 26 10 L 74 10 L 90 90 L 10 90 Z"
+      ],
+      "shaded": true,
+      "x": 38,
+      "y": 43,
+      "size": 21
+     },
+     {
+      "id": "lever-on",
+      "strokes": [
+       "M 10 10 L 90 10 L 74 90 L 26 90 Z"
+      ],
+      "shaded": true,
+      "x": 38,
+      "y": 27,
+      "size": 21,
+      "colour": "pink"
+     },
+     {
+      "id": "more",
+      "strokes": [
+       "M 50 5 C 74 4, 94 22, 95 47 C 96 74, 77 95, 52 95 C 25 96, 5 77, 5 51 C 4 25, 25 5, 50 5 Z",
+       "M 52 38 C 62 38, 66 46, 64 54 C 62 62, 50 64, 44 58 C 37 50, 41 39, 52 38 Z"
+      ],
+      "x": 50,
+      "y": 82,
+      "size": 15,
+      "colour": "pink",
+      "copies": {
+       "count": 12,
+       "columns": 6,
+       "gap": 1.1
+      }
+     },
+     {
+      "id": "ball",
+      "strokes": [
+       "M 50 5 C 74 4, 94 22, 95 47 C 96 74, 77 95, 52 95 C 25 96, 5 77, 5 51 C 4 25, 25 5, 50 5 Z",
+       "M 20 42 C 22 30, 30 21, 42 17",
+       "M 18 54 C 18 52, 18 51, 19 49",
+       "M 60 95 C 58 103, 63 105, 64 97",
+       "M 38 93 C 36 105, 42 107, 43 95"
+      ],
+      "x": 46,
+      "y": 42,
+      "size": 74,
+      "colour": "orange"
+     },
+     {
+      "id": "pill",
+      "strokes": [
+       "M 30 34 L 70 34 C 92 34, 92 66, 70 66 L 30 66 C 8 66, 8 34, 30 34 Z",
+       "M 50 34 L 50 66"
+      ],
+      "x": 46,
+      "y": 5,
+      "size": 30
+     }
+    ],
+    "words": [
+     {
+      "id": "on",
+      "text": "AÇIK",
+      "x": 76.5,
+      "y": 35,
+      "size": 14,
+      "colour": "pink"
+     },
+     {
+      "id": "year",
+      "text": "1988",
+      "x": 50,
+      "y": 97.5,
+      "size": 13
+     },
+     {
+      "id": "greasy",
+      "text": "Yağlı bir top",
+      "x": 46,
+      "y": 84,
+      "size": 14,
+      "colour": "orange"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Yeni ilaç, hücrelerimizdeki bir büyüme düğmesini hedef alıyor. Pankreas tümörlerinin neredeyse hepsinde bu düğme açık takılı kalmış. Bu, bin dokuz yüz seksen sekizde görüldü.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "yeni ilacı"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "cell"
+       ],
+       "at": 0.0,
+       "seconds": 1.4
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "plate",
+        "lever-off"
+       ],
+       "at": 0.14,
+       "seconds": 1.6
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "lever-off"
+       ],
+       "at": 0.5,
+       "seconds": 0.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "lever-on",
+        "on"
+       ],
+       "at": 0.58,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "more"
+       ],
+       "at": 0.69,
+       "seconds": 1.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "year"
+       ],
+       "at": 0.88,
+       "seconds": 0.7
+      }
+     ],
+     "subtitle": "Yeni ilaç, hücrelerimizdeki bir büyüme düğmesini hedef alıyor. Pankreas tümörlerinin neredeyse hepsinde bu düğme açık takılı kalmış. Bu, bin dokuz yüz seksen sekizde görüldü."
+    },
+    {
+     "words": "Ama onlarca yıl hiçbir ilaç ona tutunamadı. Araştırmacılar ona yağlı bir top dedi.",
+     "mood": "neutral",
+     "hold": 0.6,
+     "link": {
+      "kind": "contrast",
+      "picksUp": "bin dokuz yüz seksen sekizde görüldü"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "cell",
+        "plate",
+        "lever-on",
+        "on",
+        "more",
+        "year"
+       ],
+       "at": 0.0,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "ball"
+       ],
+       "at": 0.17,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "pill"
+       ],
+       "at": 0.33,
+       "seconds": 0.7
+      },
+      {
+       "action": "move",
+       "targets": [
+        "pill"
+       ],
+       "x": 76,
+       "y": 16,
+       "at": 0.46,
+       "seconds": 0.7
+      },
+      {
+       "action": "move",
+       "targets": [
+        "pill"
+       ],
+       "x": 86,
+       "y": 68,
+       "at": 0.58,
+       "seconds": 0.9
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "greasy"
+       ],
+       "at": 0.78,
+       "seconds": 0.9
+      }
+     ],
+     "subtitle": "Ama onlarca yıl hiçbir ilaç ona tutunamadı. Araştırmacılar ona yağlı bir top dedi."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-glue",
+   "title": "The glue",
+   "titleIsDefault": true,
+   "context": "No drug could get a grip on the switch; now the man who looked at nature's glues to do it.",
+   "turn": "tutunamamaktan, bir fikre",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2017-gregory-verdine-tall.jpg",
+    "light": "none",
+    "spots": [
+     {
+      "id": "verdine",
+      "x": 0.2,
+      "y": 0.1,
+      "w": 0.6,
+      "h": 0.48,
+      "note": "Greg Verdine, Harvard",
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Harvırd'dan Greg Verdayn doğadan bir fikir aldı: iki proteini birbirine yapıştıran bir yapıştırıcı. Bu fikir yeni ilaca götürdü.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "hiçbir ilaç ona tutunamadı"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "verdine"
+       ],
+       "at": 0.14,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Harvard'dan Greg Verdine doğadan bir fikir aldı: iki proteini birbirine yapıştıran bir yapıştırıcı. Bu fikir yeni ilaca götürdü."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-grip",
+   "title": "The grip",
+   "titleIsDefault": true,
+   "context": "The idea is a glue that sticks two proteins together; now what the drug sticks to the switch.",
+   "turn": "tutunamamaktan, ikisinin birlikte kavramasına",
+   "template": "stage_3d",
+   "data": {
+    "objects": [
+     {
+      "id": "drug",
+      "src": "resource:9ax6-drug.stl",
+      "size": 20.94,
+      "x": -5.63,
+      "y": 11.24,
+      "z": 11.08,
+      "material": "plastic",
+      "colour": "#f2b134"
+     },
+     {
+      "id": "helper",
+      "src": "resource:9ax6-helper.stl",
+      "size": 43.83,
+      "x": 0.28,
+      "y": 17.55,
+      "z": -0.18,
+      "material": "plastic",
+      "colour": "#4f8fd0"
+     },
+     {
+      "id": "switch",
+      "src": "resource:9ax6-switch.stl",
+      "size": 47.68,
+      "x": 1.04,
+      "y": -15.66,
+      "z": 1.14,
+      "material": "plastic",
+      "colour": "#d9594c"
+     }
+    ],
+    "parts": [
+     {
+      "id": "the-drug",
+      "of": "drug",
+      "text": "İlaç",
+      "at": [
+       0.3,
+       -0.35,
+       0.6
+      ]
+     },
+     {
+      "id": "the-helper",
+      "of": "helper",
+      "text": "Her hücredeki bir protein",
+      "at": [
+       0.5,
+       0.6,
+       0.6
+      ]
+     },
+     {
+      "id": "the-switch",
+      "of": "switch",
+      "text": "Düğme",
+      "at": [
+       0.4,
+       -0.3,
+       0.8
+      ]
+     }
+    ],
+    "backdrop": "light",
+    "stands": false
+   },
+   "animations": [
+    {
+     "words": "İlaç önce bir yardımcıya yapışıyor, her hücrede bulunan bir proteine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "yeni ilaca"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "helper"
+       ],
+       "near": 1,
+       "at": 0.0,
+       "seconds": 0.3
+      },
+      {
+       "action": "show",
+       "targets": [
+        "drug"
+       ],
+       "at": 0.04,
+       "seconds": 0.9
+      },
+      {
+       "action": "name",
+       "targets": [
+        "the-drug"
+       ],
+       "at": 0.22
+      },
+      {
+       "action": "name",
+       "targets": [
+        "the-helper"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "İlaç önce bir yardımcıya yapışıyor, her hücrede bulunan bir proteine."
+    },
+    {
+     "words": "İkisi birlikte düğmeyi kavrıyor ve sinyalini kesiyor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "bir yardımcıya yapışıyor"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "whole"
+       ],
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "show",
+       "targets": [
+        "switch"
+       ],
+       "at": 0.1,
+       "seconds": 1.2
+      },
+      {
+       "action": "name",
+       "targets": [
+        "the-switch"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "İkisi birlikte düğmeyi kavrıyor ve sinyalini kesiyor."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-first-dose",
+   "title": "The first dose",
+   "titleIsDefault": true,
+   "context": "The drug blocks the switch, and every cell has one; now what the makers were afraid of, and how the first patients fared.",
+   "turn": "korkudan, küçülen tümörlere",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "cells",
+      "kind": "photo",
+      "src": "resource:2006-pancreas-cancer-vs-normal-cells-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "lab",
+      "kind": "photo",
+      "src": "resource:2008-nci-researchers-microscope-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "first",
+      "kind": "photo",
+      "src": "resource:2008-nci-doctor-explains-scan-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "tumour",
+      "kind": "photo",
+      "src": "resource:2018-pancreas-tumor-illustration-tall.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "hospital",
+      "kind": "photo",
+      "src": "resource:2025-dana-farber-building-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "healthy",
+      "text": "Düz bölge: sağlıklı",
+      "place": "top_left"
+     },
+     {
+      "id": "drawing",
+      "text": "Çizim: bir tümör",
+      "place": "top_left"
+     },
+     {
+      "id": "first-year",
+      "text": "2022",
+      "place": "top_left"
+     },
+     {
+      "id": "one",
+      "text": "Denemenin hastanelerinden biri",
+      "place": "top_left"
+     },
+     {
+      "id": "trial-month",
+      "text": "Ekim 2024'ten itibaren",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Ama bu düğme sağlıklı hücrelerde de var.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "sinyalini kesiyor"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cells"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "healthy"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Ama bu düğme sağlıklı hücrelerde de var."
+    },
+    {
+     "words": "Onu kapatmanın benzer yolları fareleri öldürmüştü. Bu, ilacı yapanları tedirgin etti.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "sağlıklı hücrelerde de var"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lab"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Onu kapatmanın benzer yolları fareleri öldürmüştü. Bu, ilacı yapanları tedirgin etti."
+    },
+    {
+     "words": "Bu yüzden iki bin yirmi ikide ilk hastalar, adım adım artırılan çok düşük bir dozla başladı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "ilacı yapanları tedirgin etti",
+      "because": "düğmeyi kapatmanın hastaların sağlıklı hücrelerine de zarar vermesinden korkuyorlardı"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "first"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "first-year"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Bu yüzden iki bin yirmi ikide ilk hastalar, adım adım artırılan çok düşük bir dozla başladı."
+    },
+    {
+     "words": "Tümörler küçüldü, yan etkiler de katlanılabilir kaldı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "çok düşük bir dozla"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tumour"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "drawing"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Tümörler küçüldü, yan etkiler de katlanılabilir kaldı."
+    },
+    {
+     "words": "Ekim iki bin yirmi dörtten itibaren, hâlâ oldukça güçlü beş yüz hasta, parasını ilacı yapanların ödediği bir denemeye katıldı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Tümörler küçüldü"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hospital"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "trial-month"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "text",
+       "targets": [
+        "one"
+       ],
+       "at": 0.35
+      }
+     ],
+     "subtitle": "Ekim iki bin yirmi dörtten itibaren, hâlâ oldukça güçlü beş yüz hasta, parasını ilacı yapanların ödediği bir denemeye katıldı."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-the-count",
+   "title": "The count",
+   "titleIsDefault": true,
+   "context": "Five hundred patients joined the trial; now how many of them lived longer than a year, with the old treatment and with the new one.",
+   "turn": "on dokuzdan, elli üçe",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "chemo-a",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 11.5,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "chemo-b",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 27.45,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "chemo-c",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 39.4,
+      "size": 5.2,
+      "copies": {
+       "count": 20,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "drug-a",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 62,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "drug-b",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 77.95,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "drug-c",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 89.9,
+      "size": 5.2,
+      "copies": {
+       "count": 20,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-chemo",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "orange",
+      "x": 33,
+      "y": 5.52,
+      "size": 5.2,
+      "copies": {
+       "count": 10,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-nine",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "orange",
+      "x": 30.01,
+      "y": 9.51,
+      "size": 5.2,
+      "copies": {
+       "count": 9,
+       "columns": 9,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-drug",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "green",
+      "x": 33,
+      "y": 62,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-ten",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "green",
+      "x": 33,
+      "y": 71.97,
+      "size": 5.2,
+      "copies": {
+       "count": 10,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-three",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "green",
+      "x": 12.07,
+      "y": 75.96,
+      "size": 5.2,
+      "copies": {
+       "count": 3,
+       "columns": 3,
+       "gap": 1.15
+      }
+     }
+    ],
+    "words": [
+     {
+      "id": "chemo",
+      "text": "Kemo",
+      "x": 82,
+      "y": 9,
+      "size": 9
+     },
+     {
+      "id": "drug",
+      "text": "Yeni ilaç",
+      "x": 82,
+      "y": 59.5,
+      "size": 7.5
+     },
+     {
+      "id": "nineteen",
+      "text": "19",
+      "x": 83,
+      "y": 28.5,
+      "size": 26,
+      "colour": "orange"
+     },
+     {
+      "id": "fifty",
+      "text": "53",
+      "x": 83,
+      "y": 79.5,
+      "size": 26,
+      "colour": "green"
+     },
+     {
+      "id": "alive",
+      "text": "Bir yıl sonra hayatta",
+      "x": 33,
+      "y": 48.5,
+      "size": 8,
+      "colour": "yellow"
+     },
+     {
+      "id": "estimate",
+      "text": "Tahminler, Mayıs 2026",
+      "x": 33,
+      "y": 98.5,
+      "size": 6
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Yarısı yeniden kemoterapi aldı, yarısı yeni ilacı. Neredeyse hepsinde aynı tür takılı kalmış düğme vardı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "bir denemeye katıldı"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "chemo",
+        "chemo-a",
+        "chemo-b",
+        "chemo-c"
+       ],
+       "at": 0.02,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "drug",
+        "drug-a",
+        "drug-b",
+        "drug-c"
+       ],
+       "at": 0.32,
+       "seconds": 2
+      }
+     ],
+     "subtitle": "Yarısı yeniden kemoterapi aldı, yarısı yeni ilacı. Neredeyse hepsinde aynı tür takılı kalmış düğme vardı."
+    },
+    {
+     "words": "Sonuçlar Mayıs iki bin yirmi altıda geldi. Kemoterapi alan yüz kişiden yaklaşık on dokuzu bir yıl sonra hayattaydı. Yeni ilaçla ise yaklaşık elli üçü.",
+     "mood": "neutral",
+     "hold": 2.0,
+     "link": {
+      "kind": "question",
+      "picksUp": "aynı tür takılı kalmış düğme"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "estimate"
+       ],
+       "at": 0.1,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "alive-chemo",
+        "alive-nine"
+       ],
+       "at": 0.33,
+       "seconds": 1.3
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "nineteen"
+       ],
+       "at": 0.46,
+       "seconds": 0.7
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "alive"
+       ],
+       "at": 0.58,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "alive-drug",
+        "alive-ten",
+        "alive-three"
+       ],
+       "at": 0.76,
+       "seconds": 1.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "fifty"
+       ],
+       "at": 0.92,
+       "seconds": 0.7
+      }
+     ],
+     "subtitle": "Sonuçlar Mayıs iki bin yirmi altıda geldi. Kemoterapi alan yüz kişiden yaklaşık on dokuzu bir yıl sonra hayattaydı. Yeni ilaçla ise yaklaşık elli üçü."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-one-year",
+   "title": "One year",
+   "titleIsDefault": true,
+   "context": "More people are alive after a year with the drug; now what it cannot do, what it does to the body, and what a year with it was for one woman.",
+   "turn": "ilacın yapamadıklarından, bir kadının yılına",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2016-ct-pancreatic-cancer-recurrence-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2008-oncologist-hallway-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2000s-dolomites-heiligkreuzkofel-traverse-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2024-hiker-last-metres-to-summit-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "back",
+      "x": 0.1,
+      "y": 0.1,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "Tarama: geri dönen kanser"
+     },
+     {
+      "id": "clinic",
+      "x": 0.3,
+      "y": 0.2,
+      "w": 0.5,
+      "h": 0.5,
+      "note": "Bir kanser kliniği"
+     },
+     {
+      "id": "hikers",
+      "x": 0.05,
+      "y": 0.5,
+      "w": 0.9,
+      "h": 0.3,
+      "note": "Dolomitler'de yürüyüşçüler"
+     },
+     {
+      "id": "month",
+      "x": 0.1,
+      "y": 0.2,
+      "w": 0.8,
+      "h": 0.4,
+      "note": "Mart 2026"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Yine de ilaç hastalığı yok etmiyor. Alanların yarısında kanser yaklaşık yedi ay içinde yeniden büyüdü.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Yeni ilaçla ise yaklaşık elli üçü"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "back"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Yine de ilaç hastalığı yok etmiyor. Alanların yarısında kanser yaklaşık yedi ay içinde yeniden büyüdü."
+    },
+    {
+     "words": "Yan etkileri, on kişiden neredeyse dokuzunda döküntü, nadiren de iltihaplı bir akciğer ya da delinen bir bağırsak yüzünden ölüm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "hastalığı yok etmiyor"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "clinic"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Yan etkileri, on kişiden neredeyse dokuzunda döküntü, nadiren de iltihaplı bir akciğer ya da delinen bir bağırsak yüzünden ölüm."
+    },
+    {
+     "words": "Yürüyüşe çıkan kadının durumu çoğundan iyiydi. Yüzünde sivilceler çıktı ve ilacın onu ergenliğine döndürdüğünü söyleyip şaka yaptı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "yüzünden ölüm"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "hikers"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Yürüyüşe çıkan kadının durumu çoğundan iyiydi. Yüzünde sivilceler çıktı ve ilacın onu ergenliğine döndürdüğünü söyleyip şaka yaptı."
+    },
+    {
+     "words": "Ama on üç ay sonra, Mart iki bin yirmi altıda yeni bir tümör çıktı ve ilacı bıraktı. \"Normal geçen koca bir yıl\" yaşadığını söyledi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "durumu çoğundan iyiydi"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "month"
+       ],
+       "at": 0.18,
+       "place": "top_left"
+      },
+      {
+       "action": "quote",
+       "targets": [],
+       "text": "Normal geçen koca bir yıl",
+       "at": 0.72
+      }
+     ],
+     "subtitle": "Ama on üç ay sonra, Mart iki bin yirmi altıda yeni bir tümör çıktı ve ilacı bıraktı. \"Normal geçen koca bir yıl\" yaşadığını söyledi."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-the-price",
+   "title": "The price",
+   "titleIsDefault": true,
+   "context": "One woman got a year of normal life; now who can get the drug today, and what it costs.",
+   "turn": "bir denemeden, bir fiyata",
+   "template": "stage_3d",
+   "data": {
+    "objects": [
+     {
+      "id": "earth",
+      "src": "resource:earth-blue-marble.glb",
+      "size": 100
+     }
+    ],
+    "parts": [
+     {
+      "id": "america",
+      "of": "earth",
+      "text": "Ağustos 2026",
+      "at": [
+       -0.471,
+       0.643,
+       0.604
+      ]
+     },
+     {
+      "id": "europe",
+      "of": "earth",
+      "text": "Kasım 2026",
+      "at": [
+       0.659,
+       0.731,
+       0.177
+      ]
+     },
+     {
+      "id": "price",
+      "of": "earth",
+      "text": "Ayda neredeyse 40.000 dolar",
+      "at": [
+       -0.433,
+       0.5,
+       0.75
+      ]
+     }
+    ],
+    "backdrop": "dark",
+    "stands": false
+   },
+   "animations": [
+    {
+     "words": "Amerika ilacı Ağustos iki bin yirmi altıda, Avrupa ise kasımda onayladı, çoğunlukla daha önce tedavi görmüş kişiler için.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Normal geçen koca bir yıl"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "whole"
+       ],
+       "near": 1.05,
+       "up": 30,
+       "at": 0.0,
+       "seconds": 0.6
+      },
+      {
+       "action": "name",
+       "targets": [
+        "america"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "name",
+       "targets": [
+        "europe"
+       ],
+       "at": 0.56
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "earth"
+       ],
+       "degrees": -35,
+       "at": 0.62,
+       "seconds": 2
+      }
+     ],
+     "subtitle": "Amerika ilacı Ağustos iki bin yirmi altıda, Avrupa ise kasımda onayladı, çoğunlukla daha önce tedavi görmüş kişiler için."
+    },
+    {
+     "words": "Amerika'da liste fiyatı ayda neredeyse kırk bin dolar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Amerika ilacı"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "earth"
+       ],
+       "degrees": 60,
+       "at": 0.0,
+       "seconds": 2
+      },
+      {
+       "action": "name",
+       "targets": [
+        "price"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Amerika'da liste fiyatı ayda neredeyse kırk bin dolar."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer knows what a month of the drug costs; now they say who should pay for it.",
+   "turn": "fiyattan, size",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2010-woman-hikes-lovrenc-lakes-tall.jpg",
+    "face": {
+     "x": 0.44,
+     "y": 0.33,
+     "w": 0.12,
+     "h": 0.06
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Onunki gibi bir yılın parasını kim ödemeli?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ayda neredeyse kırk bin dolar"
+     },
+     "events": [],
+     "subtitle": "Onunki gibi bir yılın parasını kim ödemeli?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
