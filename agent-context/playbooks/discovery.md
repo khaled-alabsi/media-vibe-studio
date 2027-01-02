@@ -157,7 +157,8 @@ Think like a curious reporter who hears of this discovery for the first time and
   ("seems").
 - A finding that is a number (how much longer, how many percent, how often) cannot be seen. Open on one real person, animal or thing behind
   the number and on what it did, and tell the number in the lines after. ❌ "With a new pill, people dying of pancreatic cancer typically
-  lived about half a year longer." ✅ "A woman dying of cancer took a new pill, and went hiking in the mountains."
+  lived about half a year longer." ✅ "A woman went hiking in Italy's mountains, after a doctor had told her she had
+  only months to live."
 - For a known discovery the sentence names it and says a true fact about it most people have not heard.
 - Fresh check: a subagent hears the sentences alone, in another order, and says for each what it sees before its eyes, what it
   understood and whether it would listen on. A sentence that lets it see only people at work on a test, a doctor talking or a number goes
