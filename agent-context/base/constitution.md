@@ -99,7 +99,10 @@ What the narration says and what facts appear.
    that hides the subject's name and says its strongest true fact instead (the owner, for a place style: "let's make
    the YouTube title more mysterious by hiding the name"); the video's own first words still name it. A playbook may ask for the
    most dramatic name its story carries, such as the worst thing that happens in it, still a fact the video tells (the owner, for
-   discoveries: "the most horror, dramatic, extreme name"). A scene whose picture already says what it shows has no title. A title that stays is heavy
+   discoveries: "the most horror, dramatic, extreme name"). A scene whose picture already says what it shows has no title. The words written over a picture - a tag, a label, a
+note on a photo - stand under the same rule: a word that only names what the picture shows is no title and no label, it is
+a caption for a viewer who can see (the owner, 2027-01-02, "Some titles text are not necessarily and useless and make the
+video feel cheap", of "A burnt-out campfire" over a photo of a burnt-out campfire). A title that stays is heavy
    type with a bar in the accent colour on its left, on one line that fits between the frame's edges, as big as the picture allows. A title is dynamic design, never static text: size, place and weight are chosen per scene so it fits that scene visually. One thing has one name in every title, label and spoken word.
 
 5. **Talk like a person.** Whole sentences that run on the way one person explains something to another, at most one

@@ -328,6 +328,7 @@ marriages, parents, children).
 - Every other picture is a full screen photo or film in its natural colours. No film strip, no light that searches a dark photo for a face, no plate, pill
   or box: these belong to the videos about people, and the build refuses them (`tag_look`, `words_without_box`, `tools_left_out`).
 - Names and dates are large white letters straight on the picture (`"tag": {"look": "bare"}`). One stands on a part of the picture that is calm.
+- Weigh every other word you mean to write over a picture (constitution rule 2): it stays when the photo, its caption and the voice together do not tell it (where the thing is from, when it was made, which of several like pictures this is, what scale it has); it goes when it only names what can be seen. ❌ "A burnt-out campfire" over a burnt-out campfire, "Another cave, South Africa" while the subtitle says an African cave (the owner, 2027-01-02: "Useless title").
 - Put the main thing of two pictures in a row at about the same place of the frame, so that the eye stays where it was.
 - Write "Drawing" on a picture an artist made of what nobody could photograph.
 - **Show a bug, a snake or something disgusting only where the story needs it, and then small or as a cartoon**: a colourful, abstract character, drawn by
@@ -361,7 +362,7 @@ sheet in order. Give it the sheet, this part, and nothing else: no plan, no titl
 - Say what kind of video this is and what it is about, from the pictures alone. A life story, an old film, a news report or a slide show is a fault,
   and so is each part that made you think so: a strip of film, words on a plate, a pill or a box, a light that searches for a face.
 - Say what the one colour stands for. It is a fault when you cannot, when it lies on more than one kind of thing, or when it is in more than three pictures.
-- Name what looks cheap, pasted on or flat, each name or date that is hard to read, and each picture one would look away from.
+- Name what looks cheap, pasted on or flat, each name or date that is hard to read, and each picture one would look away from. A word over a photo that only names what the photo shows is one of these: say so and name the word.
 - Say which still would stop you while you swipe, and which one you would swipe past.
 - Close the file with `Design faults: <count>`.
 - The maker mends the plan, and another subagent judges the new sheet. The scenes are drawn when the count is 0.
@@ -383,6 +384,8 @@ life.
 - List every date the voice says beside the date written on its picture: a missing or different one is a fault.
 - Ask of each scene whether the picture makes the sentence easier to understand than the words alone. When it does not, the picture goes back
   to the scene plan.
+- Write each word standing over a photo beside the sentence the voice says there and the photo itself: a word that names only what the photo shows,
+  or what the subtitle has just said, is a fault (constitution rule 2). Say for each word you keep what it tells that the three do not.
 
 ## Fresh viewer
 
