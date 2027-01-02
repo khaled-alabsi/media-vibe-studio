@@ -201,7 +201,7 @@
    },
    "animations": [
     {
-     "words": "The discovery by its name, and the fact few people know, in under fifteen words.",
+     "words": "When and where somebody did it, told as a moment one can see.",
      "mood": "neutral",
      "events": [
       {
@@ -215,7 +215,7 @@
      ]
     },
     {
-     "words": "Who it was, where and when.",
+     "words": "That nobody is known to have done it earlier, and who that somebody was: the fact few people know.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -263,6 +263,7 @@
      {
       "id": "remains",
       "src": "resource:template-s02-life-before-5.jpg",
+      "caption": "What one sees",
       "focus": 50
      }
     ]
@@ -347,6 +348,13 @@
         "remains"
        ],
        "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "remains"
+       ],
+       "at": 0.15
       }
      ]
     }
@@ -602,6 +610,13 @@
       "colour": "yellow"
      },
      {
+      "id": "w-year",
+      "text": "2017",
+      "x": 20,
+      "y": 77,
+      "size": 9
+     },
+     {
       "id": "w-flint",
       "text": "flint",
       "x": 36,
@@ -647,7 +662,7 @@
      ]
     },
     {
-     "words": "Why that is not enough, and what else lay there.",
+     "words": "Why that is not enough, and what else lay there, found in which year.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -660,7 +675,7 @@
         "fire",
         "logs"
        ],
-       "at": 0.36,
+       "at": 0.28,
        "seconds": 1.0
       },
       {
@@ -670,8 +685,16 @@
         "gold-two",
         "w-gold"
        ],
-       "at": 0.6,
+       "at": 0.47,
        "seconds": 2.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "w-year"
+       ],
+       "at": 0.82,
+       "seconds": 0.6
       }
      ]
     },
@@ -786,6 +809,22 @@
       "note": "Where this is"
      },
      {
+      "id": "peru",
+      "x": 0.1,
+      "y": 0.2,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "What it is, where from"
+     },
+     {
+      "id": "published",
+      "x": 0.03,
+      "y": 0.08,
+      "w": 0.85,
+      "h": 0.85,
+      "note": "Month and year"
+     },
+     {
       "id": "tool",
       "x": 0.03,
       "y": 0.08,
@@ -839,10 +878,19 @@
       "kind": "question",
       "picksUp": "the words before that this line answers"
      },
-     "events": []
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "peru"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
     },
     {
-     "words": "Who is not convinced, and why.",
+     "words": "When it was published, who is not convinced, and why.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -852,9 +900,17 @@
       {
        "action": "label",
        "targets": [
+        "published"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      },
+      {
+       "action": "label",
+       "targets": [
         "tool"
        ],
-       "at": 0.42,
+       "at": 0.6,
        "place": "top_left"
       }
      ]
@@ -904,6 +960,11 @@
     ],
     "texts": [
      {
+      "id": "when",
+      "text": "The year or the decade",
+      "place": "top_left"
+     },
+     {
       "id": "san",
       "text": "Who they are, where",
       "place": "bottom"
@@ -941,14 +1002,21 @@
        "targets": [
         "listeners"
        ],
-       "at": 0.4
+       "at": 0.3
+      },
+      {
+       "action": "text",
+       "targets": [
+        "when"
+       ],
+       "at": 0.38
       },
       {
        "action": "text",
        "targets": [
         "san"
        ],
-       "at": 0.5
+       "at": 0.6
       }
      ]
     },
@@ -1143,39 +1211,20 @@
     ],
     "texts": [
      {
-      "id": "imagined-1",
+      "id": "imagined",
       "text": "Imagined",
-      "place": "top_left"
+      "place": "top_left",
+      "until": "boy"
      },
      {
-      "id": "imagined-2",
-      "text": "Imagined: without it",
-      "place": "top_left"
+      "id": "iron-ore",
+      "text": "What one sees",
+      "place": "bottom"
      },
      {
-      "id": "imagined-3",
-      "text": "Imagined: without it",
-      "place": "top_left"
-     },
-     {
-      "id": "imagined-4",
-      "text": "Imagined: without it",
-      "place": "top_left"
-     },
-     {
-      "id": "imagined-5",
-      "text": "Imagined: without it",
-      "place": "top_left"
-     },
-     {
-      "id": "imagined-6",
-      "text": "Imagined: without it",
-      "place": "top_left"
-     },
-     {
-      "id": "imagined-7",
-      "text": "Imagined",
-      "place": "top_left"
+      "id": "ember",
+      "text": "What one sees",
+      "place": "bottom"
      }
     ]
    },
@@ -1198,7 +1247,7 @@
       {
        "action": "text",
        "targets": [
-        "imagined-1"
+        "imagined"
        ],
        "at": 0.02
       },
@@ -1211,32 +1260,11 @@
        "seconds": 1.7
       },
       {
-       "action": "text",
-       "targets": [
-        "imagined-2"
-       ],
-       "at": 0.43
-      },
-      {
-       "action": "text",
-       "targets": [
-        "imagined-7"
-       ],
-       "at": 0.69
-      },
-      {
        "action": "show",
        "targets": [
         "dark"
        ],
        "at": 0.82
-      },
-      {
-       "action": "text",
-       "targets": [
-        "imagined-3"
-       ],
-       "at": 0.83
       }
      ]
     },
@@ -1256,13 +1284,6 @@
        "at": 0.0
       },
       {
-       "action": "text",
-       "targets": [
-        "imagined-4"
-       ],
-       "at": 0.02
-      },
-      {
        "action": "show",
        "targets": [
         "ore"
@@ -1272,9 +1293,9 @@
       {
        "action": "text",
        "targets": [
-        "imagined-5"
+        "iron-ore"
        ],
-       "at": 0.43
+       "at": 0.44
       },
       {
        "action": "show",
@@ -1282,13 +1303,6 @@
         "road"
        ],
        "at": 0.72
-      },
-      {
-       "action": "text",
-       "targets": [
-        "imagined-6"
-       ],
-       "at": 0.73
       }
      ]
     },
@@ -1307,6 +1321,13 @@
        ],
        "at": 0.04,
        "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "ember"
+       ],
+       "at": 0.3
       }
      ]
     }

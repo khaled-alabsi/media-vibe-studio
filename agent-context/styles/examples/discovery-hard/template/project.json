@@ -124,6 +124,13 @@
       "src": "resource:template-s01-the-finding-2.jpg",
       "move": "push_in"
      }
+    ],
+    "texts": [
+     {
+      "id": "when",
+      "text": "The month and the year",
+      "place": "top_left"
+     }
     ]
    },
    "animations": [
@@ -144,6 +151,13 @@
         "phone"
        ],
        "at": 0.62
+      },
+      {
+       "action": "text",
+       "targets": [
+        "when"
+       ],
+       "at": 0.66
       }
      ]
     }

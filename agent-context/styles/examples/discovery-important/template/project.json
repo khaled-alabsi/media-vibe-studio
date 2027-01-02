@@ -697,17 +697,17 @@
      },
      {
       "id": "first-year",
-      "text": "What this place is",
+      "text": "The year",
       "place": "top_left"
      },
      {
       "id": "one",
-      "text": "One of the trial's hospitals",
+      "text": "What this place is",
       "place": "top_left"
      },
      {
       "id": "trial-month",
-      "text": "From October 2024",
+      "text": "The month and the year",
       "place": "bottom"
      }
     ]
@@ -1246,7 +1246,7 @@
       "y": 0.2,
       "w": 0.8,
       "h": 0.4,
-      "note": "March 2026"
+      "note": "The month and the year"
      }
     ]
    },
