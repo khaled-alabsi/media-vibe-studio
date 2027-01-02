@@ -99,6 +99,17 @@ def _translate_texts(node: object,
                 _translate_texts(node=item, text_dict=text_dict)
 
 
+def _translate_event_texts(scene: dict,
+                           text_dict: dict[str, str]) -> None:
+    """Replace in place the text each camera event of the scene writes on the picture (a caption, a quote) with its value in
+    `text_dict`; the names of the frames and parts it stands on stay."""
+
+    for animation in scene["animations"]:
+        for event in animation.get("events") or []:
+            if "text" in event:
+                event["text"] = text_dict.get(event["text"], event["text"])
+
+
 def _list_photos(scene: dict) -> list[dict]:
     """Give me the scene's photos, each with the sentence it starts at, also when the scene holds a single one (`src`)."""
 
@@ -195,6 +206,7 @@ def build_language_content(content: dict,
             for animation, line in zip(spoken_animation_list, line_list):
                 animation["subtitle"] = _strip_vowel_marks(words=line)
         _translate_texts(node=scene.get("data", {}), text_dict=text_dict)
+        _translate_event_texts(scene=scene, text_dict=text_dict)
         if validation is not None:
             _set_validation(scene=scene, spoken_animation_list=spoken_animation_list, validation=validation)
     if validation is not None:

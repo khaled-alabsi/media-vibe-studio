@@ -77,6 +77,22 @@ def test_the_words_of_a_quote_card_and_the_lines_of_a_list_are_shown_in_the_new_
     assert made["scenes"][0]["data"] == {"words": "أبدا!", "author": "آدا", "lines": ["أخيرا"], "src": "Ada Lund"}
 
 
+def test_the_captions_and_quotes_of_a_film_reel_are_shown_in_the_new_language_defect():
+    # Defect: a long video made again in Turkish, and its Arabic version, kept every caption and quote of the film reel in English,
+    # since those stand in the camera's events and only the scene's data was translated. Fix: an event's text is replaced too, and
+    # the name of the frame it stands on stays, also when that name is a text of the video.
+    content = {"name": "n", "scenes": [{"id": "s01", "data": {}, "animations": [
+        {"words": "One night.", "events": [{"action": "roll", "targets": ["Kili"], "at": 0.0},
+                                           {"action": "caption", "targets": ["Kili"], "text": "Kili", "at": 0.4},
+                                           {"action": "quote", "targets": ["Kili"], "text": "March 1948", "at": 0.5}]}]}]}
+
+    made = _build(content=content, line_dict={"s01": ["ليلة واحدة."]}, text_dict={"Kili": "كيلي", "March 1948": "مارس ١٩٤٨"})
+
+    assert made["scenes"][0]["animations"][0]["events"] == [{"action": "roll", "targets": ["Kili"], "at": 0.0},
+                                                            {"action": "caption", "targets": ["Kili"], "text": "كيلي", "at": 0.4},
+                                                            {"action": "quote", "targets": ["Kili"], "text": "مارس ١٩٤٨", "at": 0.5}]
+
+
 def test_subtitle_lines_are_set_on_the_spoken_animations_while_the_spoken_words_stay():
     made = _build(subtitle_dict={"s01-hook": ["ليلة واحدة", "ثم البحيرة"], "s08-closing": ["منذ تلك الليلة"]})
 
