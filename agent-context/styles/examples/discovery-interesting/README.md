@@ -1,8 +1,8 @@
 # Example and template of the style discovery-interesting
 
-**The example** is the Studio sample "Naledi no male marker" (`studio/samples/naledi-no-male-marker/`): twenty ancient humans from one cave,
-and no male among them. Open its `project.json` before you plan a video of this style: take how each explanation is shown, how the chance
-becomes something one has held, and its pace.
+**The example** is the Studio sample "Naledi no male marker" (`studio/samples/naledi-no-male-marker/`): a cave full of ancient skeletons
+that all seem to be female. Open its `project.json` before you plan a video of this style: take how it opens on the strange thing itself, how
+each date stands on its picture, how each explanation is shown, and how the chance becomes something one has held.
 
 | What | Where |
 | --- | --- |

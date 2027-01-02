@@ -27,6 +27,11 @@
    "credit": ""
   },
   {
+   "file": "template-s01-the-strange-fact-3.jpg",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
    "file": "template-s02-where-1.jpg",
    "prompt": "template placeholder",
    "credit": ""
@@ -82,43 +87,63 @@
    "id": "s01-the-strange-fact",
    "title": "The strange fact",
    "titleIsDefault": true,
-   "context": "The video opens on a real photo of the thing: the finding in one sentence, then what the thing is.",
-   "turn": "from nothing known, to the strange fact",
-   "template": "spotlight_photo",
+   "context": "The video opens in the real place: what is strange there, as one sees it who stands before it, then what the thing is.",
+   "turn": "from a place, to the strange thing in it",
+   "template": "footage_mix",
    "data": {
-    "photos": [
+    "footage": [
      {
+      "id": "floor",
+      "kind": "photo",
       "src": "resource:template-s01-the-strange-fact-1.jpg",
-      "from_animation": 1
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.62
      },
      {
+      "id": "skeletons",
+      "kind": "photo",
       "src": "resource:template-s01-the-strange-fact-2.jpg",
-      "from_animation": 2
-     }
-    ],
-    "light": "none",
-    "spots": [
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.42
+     },
      {
       "id": "face",
-      "x": 0.09,
-      "y": 0.37,
-      "w": 0.61,
-      "h": 0.48,
-      "person": true,
-      "note": "What it is"
+      "kind": "photo",
+      "src": "resource:template-s01-the-strange-fact-3.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     }
+    ],
+    "texts": [
+     {
+      "id": "artist",
+      "text": "What it is",
+      "place": "top_left"
      }
     ]
    },
    "animations": [
     {
-     "words": "The strange fact, whole, in under fifteen words.",
+     "words": "The strange thing itself, as one would see it there, in under fifteen words.",
      "mood": "neutral",
      "events": [
       {
-       "action": "light_up",
-       "targets": [],
-       "at": 0.0,
-       "seconds": 0.8
+       "action": "show",
+       "targets": [
+        "floor"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "skeletons"
+       ],
+       "at": 0.36,
+       "how": "fade"
       }
      ]
     },
@@ -131,12 +156,19 @@
      },
      "events": [
       {
-       "action": "label",
+       "action": "show",
        "targets": [
         "face"
        ],
-       "at": 0.3,
-       "place": "top_left"
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "artist"
+       ],
+       "at": 0.3
       }
      ]
     }
@@ -194,16 +226,16 @@
        "at": 0.42
       },
       {
+       "action": "name",
+       "targets": [],
+       "at": 0.5
+      },
+      {
        "action": "zoom",
        "targets": [
         "hills"
        ],
        "at": 0.7
-      },
-      {
-       "action": "name",
-       "targets": [],
-       "at": 0.8
       }
      ]
     }
@@ -311,12 +343,26 @@
       "y": 37,
       "size": 12,
       "colour": "yellow"
+     },
+     {
+      "id": "month",
+      "text": "Month",
+      "x": 20.5,
+      "y": 33,
+      "size": 6
+     },
+     {
+      "id": "year",
+      "text": "Year",
+      "x": 20.5,
+      "y": 39,
+      "size": 10
      }
     ]
    },
    "animations": [
     {
-     "words": "Who came upon it, and by what chance.",
+     "words": "Who came upon it, in which month and year, and by what chance.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -334,9 +380,18 @@
       {
        "action": "draw",
        "targets": [
+        "month",
+        "year"
+       ],
+       "at": 0.24,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
         "boots"
        ],
-       "at": 0.32,
+       "at": 0.48,
        "seconds": 0.9
       },
       {
@@ -344,7 +399,7 @@
        "targets": [
         "other-boots"
        ],
-       "at": 0.55,
+       "at": 0.64,
        "seconds": 0.8
       },
       {
@@ -354,7 +409,7 @@
        ],
        "x": 50,
        "y": 16.5,
-       "at": 0.68,
+       "at": 0.74,
        "seconds": 0.8
       },
       {
@@ -363,8 +418,8 @@
         "crack",
         "floor"
        ],
-       "at": 0.78,
-       "seconds": 2.0
+       "at": 0.8,
+       "seconds": 1.8
       }
      ]
     },
@@ -467,13 +522,14 @@
       "y": 0.28,
       "w": 0.45,
       "h": 0.33,
-      "person": true
+      "person": true,
+      "note": "Month Year"
      }
     ]
    },
    "animations": [
     {
-     "words": "Who saw it and wanted to study it. What stopped them.",
+     "words": "When somebody saw it and wanted to study it, and who. What stopped them.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -487,11 +543,19 @@
        "seconds": 0.8
       },
       {
+       "action": "label",
+       "targets": [
+        "berger"
+       ],
+       "at": 0.08,
+       "place": "top_left"
+      },
+      {
        "action": "focus",
        "targets": [
         "berger"
        ],
-       "at": 0.5
+       "at": 0.55
       }
      ]
     },
@@ -573,6 +637,12 @@
       "place": "top_left"
      },
      {
+      "id": "november",
+      "text": "Month Year",
+      "place": "bottom",
+      "until": "hand"
+     },
+     {
       "id": "ridge-name",
       "text": "The hard part's name",
       "place": "top_left"
@@ -605,7 +675,7 @@
      ]
     },
     {
-     "words": "The hardest moment, in the place itself.",
+     "words": "When they went. The hardest moment, in the place itself.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -620,11 +690,18 @@
        "at": 0.0
       },
       {
+       "action": "text",
+       "targets": [
+        "november"
+       ],
+       "at": 0.13
+      },
+      {
        "action": "show",
        "targets": [
         "cave"
        ],
-       "at": 0.28,
+       "at": 0.33,
        "how": "fade"
       },
       {
@@ -632,14 +709,14 @@
        "targets": [
         "ridge-name"
        ],
-       "at": 0.42
+       "at": 0.47
       },
       {
        "action": "focus",
        "targets": [
         "ridge"
        ],
-       "at": 0.45,
+       "at": 0.49,
        "seconds": 2.5
       }
      ]
@@ -684,6 +761,7 @@
       "shape": "rock"
      }
     ],
+    "when": "Month Year",
     "parts": [
      {
       "id": "molar",
@@ -700,7 +778,7 @@
    },
    "animations": [
     {
-     "words": "Who tested what, years later.",
+     "words": "In which month and year who published a test of what.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -714,7 +792,12 @@
        ],
        "degrees": 90,
        "at": 0.0,
-       "seconds": 5
+       "seconds": 6
+      },
+      {
+       "action": "when",
+       "targets": [],
+       "at": 0.06
       }
      ]
     },
@@ -835,7 +918,7 @@
        "targets": [
         "heads"
        ],
-       "at": 0.5
+       "at": 0.42
       }
      ]
     },
@@ -1176,31 +1259,27 @@
    "titleIsDefault": true,
    "context": "Two answers stand there; now the find or the test that can decide, and where it may come from.",
    "turn": "from two answers, to what can decide",
-   "template": "footage_mix",
+   "template": "spotlight_photo",
    "data": {
-    "footage": [
+    "photos": [
      {
-      "id": "block",
-      "kind": "photo",
       "src": "resource:template-s09-what-settles-it-1.jpg",
-      "move": "push_in",
-      "x": 0.52,
-      "y": 0.5
+      "from_animation": 1
      },
      {
-      "id": "ground",
-      "kind": "photo",
       "src": "resource:template-s09-what-settles-it-2.jpg",
-      "move": "push_in",
-      "x": 0.47,
-      "y": 0.5
+      "from_animation": 2
      }
     ],
-    "texts": [
+    "light": "none",
+    "spots": [
      {
-      "id": "bones",
-      "text": "What one sees there",
-      "place": "top_left"
+      "id": "block",
+      "x": 0.3,
+      "y": 0.3,
+      "w": 0.4,
+      "h": 0.4,
+      "note": "What one sees there"
      }
     ]
    },
@@ -1214,18 +1293,12 @@
      },
      "events": [
       {
-       "action": "show",
+       "action": "label",
        "targets": [
         "block"
        ],
-       "at": 0.0
-      },
-      {
-       "action": "text",
-       "targets": [
-        "bones"
-       ],
-       "at": 0.3
+       "at": 0.3,
+       "place": "top_left"
       }
      ]
     },
@@ -1236,16 +1309,7 @@
       "kind": "question",
       "picksUp": "the words before that this line answers"
      },
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "ground"
-       ],
-       "at": 0.15,
-       "how": "fade"
-      }
-     ]
+     "events": []
     }
    ],
    "avatar": {

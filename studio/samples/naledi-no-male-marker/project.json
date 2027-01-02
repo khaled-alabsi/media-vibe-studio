@@ -14,8 +14,13 @@
  "voiceTake": 43,
  "voiceSpeed": 1.0,
  "music": "naledi-cave-riddle",
- "thread": "Twenty ancient humans lay behind a crack so narrow that the scientist who was shown them could not get in, and now that their teeth are tested, nobody can find a male among them.",
+ "thread": "A cave full of ancient skeletons lay behind a crack so narrow that the scientist who was shown them could not get in, and now that their teeth are tested, nobody can find a male among them.",
  "pictures": [
+  {
+   "file": "2025-elife-burial-fig12-cave-floor-tall.jpg",
+   "prompt": "",
+   "credit": "Bones of Homo naledi in the floor of the Dinaledi Chamber, Berger et al., eLife 2025, CC BY 4.0; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
   {
    "file": "2015-elife-species-fig1.jpg",
    "prompt": "",
@@ -87,43 +92,63 @@
    "id": "s01-the-strange-fact",
    "title": "The strange fact",
    "titleIsDefault": true,
-   "context": "The video opens: the bones found in one cave, the fact that no male is among the twenty tested humans, then what kind of human they were.",
-   "turn": "from nothing known, to twenty humans and no male",
-   "template": "spotlight_photo",
+   "context": "The video opens in the cave: bones in its floor, the skeletons laid out, the fact that all of them seem to be female, then what kind of human they were.",
+   "turn": "from a cave full of bones, to skeletons that all seem female",
+   "template": "footage_mix",
    "data": {
-    "photos": [
+    "footage": [
      {
-      "src": "resource:2015-elife-species-fig1.jpg",
-      "from_animation": 1
+      "id": "floor",
+      "kind": "photo",
+      "src": "resource:2025-elife-burial-fig12-cave-floor-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.62
      },
      {
-      "src": "resource:2016-moraes-facial-reconstruction-tall.jpg",
-      "from_animation": 2
-     }
-    ],
-    "light": "none",
-    "spots": [
+      "id": "skeletons",
+      "kind": "photo",
+      "src": "resource:2015-elife-species-fig1.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.42
+     },
      {
       "id": "face",
-      "x": 0.09,
-      "y": 0.37,
-      "w": 0.61,
-      "h": 0.48,
-      "person": true,
-      "note": "Reconstruction"
+      "kind": "photo",
+      "src": "resource:2016-moraes-facial-reconstruction-tall.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     }
+    ],
+    "texts": [
+     {
+      "id": "artist",
+      "text": "Reconstruction",
+      "place": "top_left"
      }
     ]
    },
    "animations": [
     {
-     "words": "Scientists tested twenty ancient humans from one cave, and could not find a male.",
+     "words": "This cave is full of ancient skeletons, and all of them seem to be female.",
      "mood": "neutral",
      "events": [
       {
-       "action": "light_up",
-       "targets": [],
-       "at": 0.0,
-       "seconds": 0.8
+       "action": "show",
+       "targets": [
+        "floor"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "skeletons"
+       ],
+       "at": 0.36,
+       "how": "fade"
       }
      ]
     },
@@ -132,16 +157,23 @@
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "twenty ancient humans"
+      "picksUp": "ancient skeletons"
      },
      "events": [
       {
-       "action": "label",
+       "action": "show",
        "targets": [
         "face"
        ],
-       "at": 0.3,
-       "place": "top_left"
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "artist"
+       ],
+       "at": 0.3
       }
      ]
     }
@@ -156,7 +188,7 @@
    "id": "s02-where-they-lived",
    "title": "Where they lived",
    "titleIsDefault": true,
-   "context": "The viewer knows who the twenty were; now where and when they lived.",
+   "context": "The viewer knows who the skeletons were; now where and when they lived.",
    "turn": "from a kind of human, to the hills where they lived",
    "template": "place_dive",
    "data": {
@@ -199,16 +231,16 @@
        "at": 0.42
       },
       {
+       "action": "name",
+       "targets": [],
+       "at": 0.5
+      },
+      {
        "action": "zoom",
        "targets": [
         "hills"
        ],
        "at": 0.7
-      },
-      {
-       "action": "name",
-       "targets": [],
-       "at": 0.8
       }
      ]
     }
@@ -316,12 +348,26 @@
       "y": 37,
       "size": 12,
       "colour": "yellow"
+     },
+     {
+      "id": "month",
+      "text": "September",
+      "x": 20.5,
+      "y": 32.5,
+      "size": 6
+     },
+     {
+      "id": "year",
+      "text": "2013",
+      "x": 20.5,
+      "y": 40,
+      "size": 10
      }
     ]
    },
    "animations": [
     {
-     "words": "Their bones turned up by chance. The caver Steven Tucker made room for another one, and stepped into a crack.",
+     "words": "Their bones turned up by chance, in September twenty thirteen. The caver Steven Tucker made room for another one, and stepped into a crack.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -339,9 +385,18 @@
       {
        "action": "draw",
        "targets": [
+        "month",
+        "year"
+       ],
+       "at": 0.24,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
         "boots"
        ],
-       "at": 0.32,
+       "at": 0.48,
        "seconds": 0.9
       },
       {
@@ -349,7 +404,7 @@
        "targets": [
         "other-boots"
        ],
-       "at": 0.55,
+       "at": 0.64,
        "seconds": 0.8
       },
       {
@@ -359,7 +414,7 @@
        ],
        "x": 50,
        "y": 16.5,
-       "at": 0.68,
+       "at": 0.74,
        "seconds": 0.8
       },
       {
@@ -368,8 +423,8 @@
         "crack",
         "floor"
        ],
-       "at": 0.78,
-       "seconds": 2.0
+       "at": 0.8,
+       "seconds": 1.8
       }
      ]
     },
@@ -472,13 +527,14 @@
       "y": 0.28,
       "w": 0.45,
       "h": 0.33,
-      "person": true
+      "person": true,
+      "note": "October 2013"
      }
     ]
    },
    "animations": [
     {
-     "words": "The scientist Lee Berger saw the cavers' photos. But he was too big for the crack.",
+     "words": "That October, the scientist Lee Berger saw the cavers' photos. But he was too big for the crack.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -492,11 +548,19 @@
        "seconds": 0.8
       },
       {
+       "action": "label",
+       "targets": [
+        "berger"
+       ],
+       "at": 0.08,
+       "place": "top_left"
+      },
+      {
        "action": "focus",
        "targets": [
         "berger"
        ],
-       "at": 0.5
+       "at": 0.55
       }
      ]
     },
@@ -579,6 +643,12 @@
       "place": "top_left"
      },
      {
+      "id": "november",
+      "text": "November 2013",
+      "place": "bottom",
+      "until": "hand"
+     },
+     {
       "id": "ridge-name",
       "text": "Dragon's Back",
       "place": "top_left"
@@ -611,7 +681,7 @@
      ]
     },
     {
-     "words": "In the cave, they had to climb over a sharp ridge. Berger said: \"If you fall off either side you die.\"",
+     "words": "In the cave that November, they had to climb over a sharp ridge. Berger said: \"If you fall off either side you die.\"",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -626,11 +696,18 @@
        "at": 0.0
       },
       {
+       "action": "text",
+       "targets": [
+        "november"
+       ],
+       "at": 0.13
+      },
+      {
        "action": "show",
        "targets": [
         "cave"
        ],
-       "at": 0.28,
+       "at": 0.33,
        "how": "fade"
       },
       {
@@ -638,20 +715,20 @@
        "targets": [
         "ridge-name"
        ],
-       "at": 0.42
+       "at": 0.47
       },
       {
        "action": "focus",
        "targets": [
         "ridge"
        ],
-       "at": 0.45,
+       "at": 0.49,
        "seconds": 2.5
       }
      ]
     },
     {
-     "words": "All six got down there, and brought up bones and teeth.",
+     "words": "They got down there, and brought up bones and teeth.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -690,6 +767,7 @@
       "size": 100
      }
     ],
+    "when": "June 2026",
     "parts": [
      {
       "id": "molar",
@@ -706,7 +784,7 @@
    },
    "animations": [
     {
-     "words": "Years later, scientists led by Palesa Madupe tested teeth from this cave.",
+     "words": "In June twenty twenty-six, scientists led by Palesa Madupe published a test of teeth from twenty of these ancient humans.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -720,7 +798,12 @@
        ],
        "degrees": 90,
        "at": 0.0,
-       "seconds": 5
+       "seconds": 6
+      },
+      {
+       "action": "when",
+       "targets": [],
+       "at": 0.06
       }
      ]
     },
@@ -729,7 +812,7 @@
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "tested teeth"
+      "picksUp": "a test of teeth"
      },
      "events": [
       {
@@ -750,7 +833,7 @@
      ]
     },
     {
-     "words": "None of the twenty humans clearly had it, not even one long thought male.",
+     "words": "None of the twenty clearly had it, not even one long thought male.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -824,7 +907,7 @@
    },
    "animations": [
     {
-     "words": "All twenty looked female. Could that be luck? It would be like tossing a coin twenty times, and getting only heads.",
+     "words": "Could that be luck? It would be like tossing a coin twenty times, and getting only heads.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -841,7 +924,7 @@
        "targets": [
         "heads"
        ],
-       "at": 0.5
+       "at": 0.42
       }
      ]
     },
@@ -1183,37 +1266,33 @@
    "titleIsDefault": true,
    "context": "Two answers stand there and neither is proven; now the find that can settle it, and where it may lie.",
    "turn": "from two answers, to the one skeleton that helps",
-   "template": "footage_mix",
+   "template": "spotlight_photo",
    "data": {
-    "footage": [
+    "photos": [
      {
-      "id": "block",
-      "kind": "photo",
       "src": "resource:2025-elife-burial-app6-fig6.jpg",
-      "move": "push_in",
-      "x": 0.52,
-      "y": 0.5
+      "from_animation": 1
      },
      {
-      "id": "ground",
-      "kind": "photo",
       "src": "resource:2025-elife-burial-app6-fig4.jpg",
-      "move": "push_in",
-      "x": 0.47,
-      "y": 0.5
+      "from_animation": 2
      }
     ],
-    "texts": [
+    "light": "none",
+    "spots": [
      {
-      "id": "bones",
-      "text": "Bones still in the earth",
-      "place": "top_left"
+      "id": "block",
+      "x": 0.3,
+      "y": 0.3,
+      "w": 0.4,
+      "h": 0.4,
+      "note": "Bones still in the earth"
      }
     ]
    },
    "animations": [
     {
-     "words": "Only a surely male skeleton can show if Homo naledi males had the protein.",
+     "words": "Only a skeleton that is clearly male can show whether the males of this kind had the protein.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -1221,18 +1300,12 @@
      },
      "events": [
       {
-       "action": "show",
+       "action": "label",
        "targets": [
         "block"
        ],
-       "at": 0.0
-      },
-      {
-       "action": "text",
-       "targets": [
-        "bones"
-       ],
-       "at": 0.3
+       "at": 0.3,
+       "place": "top_left"
       }
      ]
     },
@@ -1241,18 +1314,9 @@
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "a surely male skeleton"
+      "picksUp": "a skeleton that is clearly male"
      },
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "ground"
-       ],
-       "at": 0.15,
-       "how": "fade"
-      }
-     ]
+     "events": []
     }
    ],
    "avatar": {
