@@ -10,6 +10,10 @@ LINE_CHARS = 42                                               # the usual subtit
 CUE_CHARS = 80                                                # two lines per cue at most, and one line of a wide video (`subtitle_image_service.WIDE_LINE_CHARS`): a second line there covers the picture's own captions
 SHORT_PIECE_CHARS = 20                                        # a cue shorter than this passes before it is read
 SHORTEST_ENDED_CUE_S = 0.6                                    # a cue ended early that stands shorter than this only flashes
+CUE_PAUSE_S = 0.45                                            # the caption leaves the screen this long between two cues: a
+                                                            # pause after each sentence is real in the voice and in the caption
+                                                            # (constitution rule 5)
+SHORTEST_SPOKEN_CUE_S = 1.0                                   # a cue is never shaved under this long on the screen
 JOINING_WORD_CHARS = 3                                       # "and", "the", "of", "der": a word this short belongs to the next one
 SENTENCE_ENDS =(".", "!", "?")
 QUOTATION_MARKS =("“", "”", "„", "\"", "«", "»")
@@ -88,7 +92,27 @@ def build_cues(animations: list[dict],
             cues.append({"start": round(start, 3), "end": round(end, 3), "text": piece})
             start = end
 
-    return cues
+    return _leave_cue_pauses(cues)
+
+
+def _leave_cue_pauses(cues: list[dict]) -> list[dict]:
+    """Give me the cues with the screen left empty for `CUE_PAUSE_S` between two of them: the voice already pauses at every
+    break a cue ends on, so a caption that runs straight into the next one writes a wall of text over the picture (the
+    owner, 2027-01-02: "Crawded [crowded] information start short before this scenes, and keep happening"). The last cue
+    keeps its end, so the video's closing words stand until the voice is done. A cue is never shaved under
+    `SHORTEST_SPOKEN_CUE_S` on the screen."""
+
+    paused = []
+    for number, cue in enumerate(cues):
+        end = cue["end"]
+        if number + 1 < len(cues):
+            next_start = cues[number + 1]["start"]
+            # the least time the cue keeps on the screen: its own length, never under the shortest readable one
+            least_end = cue["start"] + min(cue["end"] - cue["start"], SHORTEST_SPOKEN_CUE_S)
+            end = min(cue["end"], max(next_start - CUE_PAUSE_S, least_end))
+        paused.append({**cue, "end": round(end, 3)})
+
+    return paused
 
 
 def end_cues_at(cues: list[dict],

@@ -88,3 +88,40 @@ def test_every_part_fits_two_lines_and_no_word_is_lost():
 
     harness.check("every part fits the limit", all(len(piece) <= srt_utils.CUE_CHARS for piece in pieces), str(pieces))
     harness.check("the parts together are the whole line", " ".join(pieces) == long_line, str(pieces))
+
+
+def _cue_times(animations: list[dict]) -> list[tuple[float, float]]:
+    cues = srt_utils.build_cues(animations=animations, offset=0.0)
+
+    return [(cue["start"], cue["end"]) for cue in cues]
+
+
+def test_two_cues_leave_the_screen_between_them_defect():
+    # Defect: the caption of a Short stood on the screen without one break - each cue started at the second the last one
+    # ended, so the viewer read a wall of text (the owner, 2027-01-02: "Crawded [crowded] information start short before
+    # this scenes, and keep happening"). Fix: every cue leaves the screen for CUE_PAUSE_S before the next one comes, and
+    # the video's last cue keeps its end.
+    spans = _cue_times(animations=[{"text": AUDITION_LINE, "start": 0.0, "end": 6.0}])
+    breaks = [round(spans[index + 1][0] - spans[index][1], 3) for index in range(len(spans) - 1)]
+    harness.check("the cues of one line leave a pause between them",
+                  all(value >= srt_utils.CUE_PAUSE_S for value in breaks), str(breaks))
+    harness.check("the cue still stands a second on the screen, or as long as it can", 
+                  all(end - start >= 1.0 for start, end in spans), str(spans))
+    harness.check("the last cue of a line keeps its end, so the closing words stand to the voice's end",
+                  spans[-1][1] == 6.0, str(spans))
+
+    across = _cue_times(animations=[{"text": "He closed the book.", "start": 0.0, "end": 2.0},
+                                    {"text": "He walked out into the rain.", "start": 2.0, "end": 4.0}])
+    harness.check("a cue before another animation is not lengthened over its own end",
+                  across[0][1] <= 2.0 and across[1][1] == 4.0, str(across))
+    many = _cue_times(animations=[{"text": " ".join([AUDITION_LINE.rstrip(".")] * 4) + ".", "start": 0.0, "end": 12.0}])
+    harness.check("the long line is cut into several cues", len(many) >= 4, str(len(many)))
+    harness.check("a cue keeps at least the shortest time it can be read",
+                  all(end - start >= srt_utils.SHORTEST_SPOKEN_CUE_S for start, end in many), str(many))
+    harness.check("every break of the long line leaves the screen empty, or the cue was too short to spare a pause",
+                  all(round(many[index + 1][0] - many[index][1], 3) >= min(srt_utils.CUE_PAUSE_S,
+                          round((many[index][1] - many[index][0]) - srt_utils.SHORTEST_SPOKEN_CUE_S, 3))
+                      for index in range(len(many) - 1)), str(many))
+    tight = _cue_times(animations=[{"text": "One. Two.", "start": 0.0, "end": 1.2}])
+    harness.check("a cue too short to spare a pause keeps its whole time on the screen",
+                  all(end - start >= 0.5 for start, end in tight), str(tight))
