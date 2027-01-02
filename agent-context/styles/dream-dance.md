@@ -182,7 +182,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 3. Film one slow deed in each: a bud opens, her hand touches a leaf and its light runs into her sleeve, a drop falls, she opens her eyes.
    Write a light on her as what one sees on her skin ("the glow on her cheeks grows, the sky over her head stays empty"). When the words name a lamp
    above her, the model brings it down onto her head like a hat. Let a light that lies on her hands stay there to the end of the clip: where it
-   leaves, the model paints a dark patch on her skin.
+   leaves, the model paints a dark patch on her skin. Write no sparks or points of light that drift past her face: the model sets them right before the
+   camera, where they become large discs and bars that cover her. Say that the air between her and the camera stays clear.
 4. Show at least two with her face and two with her hands, in the clothes she dances in.
 
    ```bash
