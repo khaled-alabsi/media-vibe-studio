@@ -189,6 +189,13 @@ Think like a curious reporter who hears of this discovery for the first time and
 - Write the outline from the chosen opening, the parts and their seconds, in the order the style gives. Move a part only when it is not
   understood in its place, and write why.
 - Write beside each scene the one new idea it brings, its seconds, and the facts it tells. No scene brings two new ideas.
+- Every scene stays on this discovery and its evidence: the people, the find, what the find shows, how sure it is. A scene that leaves the find
+  and starts on the field's general story (what fire gives people today, how many die of smoke, what other researchers once found) starts another
+  video inside this one, and goes (the design critic of the fire Short, 2027-01-02: "the story is over and a different video starts"; the owner, on
+  its turn from the campfire to a modern kitchen: "What the fuck is this transition").
+- A sentence that changes the time, the place or the kind of people is a scene change, and a scene change falls in a pause of the voice
+  (constitution rule 5): never cut the picture while a line stands there, and never let the last 10 seconds before a change carry more than the
+  line the next picture can pay for.
 - Tell the story in one line: what is normal, what is different here, and why anybody cares. Hold each scene against that line, and take out a side
   fact that it does not need (relatives of the thing, its history, a second odd side), however nice it is alone.
 - Write a working title here: the strange thing of the opening, as a plain statement, never the test that showed it. ❌ "No male found among 20
@@ -379,6 +386,9 @@ life.
 - Judge the opening first, as somebody who swipes past it. Write what happens in its first picture and its first sentence, in one line: who or
   what does or is something one would stop for. When all you can write is a number, a test or somebody talking, the opening is a fault and
   goes back to "Name and opening".
+- Write each scene change with the line that leads into it and the second it falls at: a change whose words were not said before it, a change on top
+  of a caption line, or a scene that has left the discovery and its evidence for the field's general story is a fault (the owner, of the fire Short
+  cutting from a modern researcher to a kitchen and a bushfire: "What the fuck is this transition").
 - Read the name and the first two sentences as somebody who never heard of the topic, and write each word or thing that makes you ask "what is that,
   and why should I care?". One is a fault. So is a name when the story holds something more extreme, or when the first scene does not show its thing.
 - Write each picture one would look away from (blood, parasites, an open body, a mouth full of teeth, a real bug or snake that fills the screen). One is a
