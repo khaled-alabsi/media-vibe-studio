@@ -93,7 +93,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - The first sentence and the title of a finding come out as the paper's own result ("Scientists tested twenty ancient humans, and could not find
   a male"): a fresh listener had wanted another sentence more, and it was dropped since it did not say the finding. The owner called the intro
   bad and named the picture he wanted to see first. The same video said no date at all: the notes held each one, every check asked whether the
-  words were true, and none asked when.
+  words were true, and none asked when. The bad intro came back in the next video, which was mended after that remark: "people typically lived
+  about half a year longer", over a doctor at his desk. Two fresh listeners had passed it, since they were asked whether they understood it. Its
+  best picture, a dying woman who went hiking, stood two minutes later. Before you settle the opening, look for the strongest picture of the whole script.
 - A remark that something is missing turns into a rule that everything of its kind has to be there: a video told too little about an animal, and
   the first rule written for it wanted every question of a viewer answered and stopped the video until none was left. The user: "No black white
   thinking", which he had said before of a hint that became a rule. Write such a rule as a choice: when the thing helps the story, when it stays

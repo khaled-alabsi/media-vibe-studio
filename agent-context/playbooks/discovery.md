@@ -7,7 +7,7 @@ Entertainment comes first, keeping up to date second. The viewer does not have t
 
 Every video of this playbook:
 
-- Is about one discovery, and says first what was found, in plain words, over a real photo or film.
+- Is about one discovery, and opens on what one can see of it, over a real photo or film. Its first two sentences say what was found.
 - Is made for the average person ("For every worker").
 - Gives the interesting parts most of the time and makes the others short, by score.
 - Says how sure the finding is.
@@ -155,11 +155,14 @@ Think like a curious reporter who hears of this discovery for the first time and
   later, unless that is the strangest part of this story. ❌ "Scientists tested twenty ancient humans from one cave, and could not find a
   male." ✅ "This cave is full of ancient skeletons, and all of them seem to be female." Keep the word that says how sure it is
   ("seems").
+- A finding that is a number (how much longer, how many percent, how often) cannot be seen. Open on one real person, animal or thing behind
+  the number and on what it did, and tell the number in the lines after. ❌ "With a new pill, people dying of pancreatic cancer typically
+  lived about half a year longer." ✅ "A woman dying of cancer took a new pill, and went hiking in the mountains."
 - For a known discovery the sentence names it and says a true fact about it most people have not heard.
 - Fresh check: a subagent hears the sentences alone, in another order, and says for each what it sees before its eyes, what it
-  understood and whether it would listen on. A sentence that lets it see only people at work on a test goes back. Take the one it
-  understood rightly and wants most. When that one does not say the finding, put its picture and the finding into one sentence and ask
-  again, and never fall back to a duller one because it is clearer.
+  understood and whether it would listen on. A sentence that lets it see only people at work on a test, a doctor talking or a number goes
+  back. Take the one it understood rightly and wants most. When that one does not say the finding, the second sentence says it. Never fall
+  back to a duller one because it is clearer or holds more of the finding.
 
 ## Idea order
 
@@ -262,7 +265,7 @@ marriages, parents, children).
   (constitution rule 37).
 - Write each date the voice says on the picture at that word ("June 2026"), as the tool's tag or a word on the board.
 - The first picture is a real photo or film of the discovery or its thing (constitution rule 27), and shows what the first sentence lets
-  one see.
+  one see. ❌ A doctor at his desk, under a sentence on what a medicine did for people.
 - A drawing on the board explains with its shapes: as few words as possible, and no formula unless the formula is the discovery.
 - A 3D scene shows one thing, moves for a reason the words give, and names at most three parts.
 
@@ -276,8 +279,14 @@ marriages, parents, children).
 ## Scene review
 
 Follow "Scene review" of the who-is playbook where it speaks of pictures, moves, sound and words, and leave out what it asks of a person's
-life. List every date the voice says beside the date written on its picture: a missing or different one is a fault. Then ask of each scene whether the picture makes the sentence easier to understand than the words alone. When it does not, the
-picture goes back to the scene plan.
+life.
+
+- Judge the opening first, as somebody who swipes past it. Write what happens in its first picture and its first sentence, in one line: who or
+  what does or is something one would stop for. When all you can write is a number, a test or somebody talking, the opening is a fault and
+  goes back to "Choose the opening".
+- List every date the voice says beside the date written on its picture: a missing or different one is a fault.
+- Ask of each scene whether the picture makes the sentence easier to understand than the words alone. When it does not, the picture goes back
+  to the scene plan.
 
 ## Fresh viewer
 

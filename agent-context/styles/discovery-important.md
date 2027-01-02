@@ -28,7 +28,9 @@ worker it concerns, as how to do it right, in the turn it is given.
 
 ## Idea order
 
-1. **What changes, and for whom**, in one sentence.
+1. **One person and what they did because of it**, in one sentence one can see: a woman dying of cancer who went hiking in the mountains. The
+   second sentence says what changes, for whom, and that not everybody does as well. Take a person a source tells of, and no photo of
+   somebody else is said to show them. When no source tells of a person, open on the thing the discovery does, as one would see it.
 2. **Life before it**: what these people faced until now, in one or two sentences a viewer can feel.
 3. **What it does**: one idea and one picture.
 4. **How big the change is**: the one number that counts, shown as something one can see.
