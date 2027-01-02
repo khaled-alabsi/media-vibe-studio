@@ -673,3 +673,8 @@ when it is relevant to your work. The constitution's opening says what this file
   the viewer sees one glide left and one glide right on the same photo (the constitution's "on one picture the camera
   travels one way"). The camera check of the build lets it through. Plan a pull-back only after a focus that truly
   zooms in (a spot of a quarter of the photo or smaller), and otherwise let the photo hold on its focused part.
+- A rule that forbids a title over a telling picture does not reach the words a worker writes as a label, a note or a
+  text: a scene plan's small words over photos slipped through the maker, the design critic and the scene reviewer of
+  fire until the owner called them "useless" and "cheap". When you plan any word over a picture, write beside it what
+  it tells that the photo, its caption and the voice do not; if nothing, it goes. A program cannot check this, only a
+  reader can - so it is a critic's gate, and the critics of the playbook name it since 2027-01-02.
