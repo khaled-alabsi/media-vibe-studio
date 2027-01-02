@@ -29,7 +29,10 @@ worker it concerns, as how to do it right, in the turn it is given.
 
 ## Idea order
 
-1. **What was solved or overturned, and how long it had stood**, in one sentence.
+1. **What it did to people**, in one sentence anybody understands: who feared, who lost, who was wrong for a lifetime, and who or what beat them. The
+   second sentence says what was solved or overturned, and how long it had stood. The thing it is about (dots, knots, a formula) is named only in part 2,
+   since nobody knows yet why it matters. The user, of an opening on "one man's guess about dots on paper": "What the fuck are dot in paper? Is this
+   [common] knowledge?"
 2. **The question**, on the board, so that the viewer tries it.
 3. **The people**: who asked it, who tried, and who or what solved it.
 4. **What the answer is**, in one sentence and one picture, with no word on how it was found beyond what the viewer can follow.

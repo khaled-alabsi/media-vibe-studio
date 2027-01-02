@@ -47,7 +47,8 @@ worker it concerns, as how to do it right, in the turn it is given.
 
 ## Idea order
 
-1. **The finding with its odd side**, in one sentence.
+1. **The worst or oddest thing in its story**, in one sentence one can see: a dead animal that lay in a jar under a wrong name for years, how it
+   kills, what nearly wiped it out. The second sentence says what was found.
 2. **The thing itself**: what it is like and how it lives or works.
 3. **How it was discovered, and why only now**: who looked closer, at what, and what it had been taken for until then.
 4. **The one thing**, told as a small story. Move it forward when the others are better understood after it.

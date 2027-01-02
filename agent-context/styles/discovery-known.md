@@ -30,7 +30,8 @@ worker it concerns, as how to do it right, in the turn it is given.
 
 ## Idea order
 
-1. **The discovery and a fact few people know**, in one sentence.
+1. **The discovery and the most extreme fact few people know of it**, in one sentence one can see: whom it killed or saved, what it cost, who was
+   robbed of it.
 2. **Life before it**: one thing people could not do.
 3. **Who it was**: the background of the person or the people, and what they were looking for.
 4. **How it happened**: the moment, told slowly, in at least four short sentences. This is the heart of the video.

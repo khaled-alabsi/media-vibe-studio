@@ -170,8 +170,8 @@ Think like a curious reporter who hears of this discovery for the first time and
 - Write the outline from the chosen opening, the parts and their seconds, in the order the style gives. Move a part only when it is not
   understood in its place, and write why.
 - Write beside each scene the one new idea it brings, its seconds, and the facts it tells. No scene brings two new ideas.
-- Write the title here: the strange thing of the opening, as a plain statement, never the test that showed it. ❌ "No male found among 20
-  ancient humans from one cave" ✅ "The cave where every skeleton seems to be female"
+- Write a working title here: the strange thing of the opening, as a plain statement, never the test that showed it. ❌ "No male found among 20
+  ancient humans from one cave" ✅ "The cave where every skeleton seems to be female" The step "Name and opening" picks the name the video gets.
 - Fresh check: a subagent reads the title alone first and says what it sees and whether it would tap it. Then it reads the outline and
   names every place where an idea comes before what it needs. Mend until it would tap the title and names no such place.
 
@@ -189,6 +189,27 @@ Think like a curious reporter who hears of this discovery for the first time and
 - Tell the chosen answers of `viewer-questions.md` inside the story, each where the line before makes one want it. ❌ "It was found in twenty
   fifteen. It eats worms. It is small." ✅ "It lives under the ground, where it hunts worms, and that is why hardly anybody ever saw one."
 - The last line is one question the viewer can answer with an opinion.
+
+## Name and opening
+
+Do this when the whole script is written, before anybody checks it. The critics after you judge the new name and the new introduction.
+
+- Look through the script, the explanation and the notes for the worst thing the story holds: a death, a disaster, a loss, a danger, a
+  terrible mistake, somebody given up. Write down each one with its source. Where nothing bad happened, take the most extreme thing it holds.
+- Write at least ten names from them, each at most 100 characters: the most provocative, dramatic and horrible ones, which make somebody stop.
+  Put the worst word near the front, and leave out what calms it: the method, the journal, the name of the field. ❌ "No male marker found in
+  the teeth of 20 ancient humans" ✅ "A cave full of the dead, and no trace of a single male"
+- A name is extreme through the fact you pick, never through a word you add. Each part of it stands in the notes, and the video tells it. A
+  name that says more than its source, asks a question or only promises something is dropped (constitution rules 1 and 2).
+- Use only what anybody knows without the video, in the name and in the first two sentences: the thing of the discovery comes in once the viewer
+  knows why it matters. ❌ "An AI broke a guess about dots on paper" (who guesses about dots, and why would anybody care?)
+- Fresh check: a subagent that knows nothing of the topic gets the names alone, in a mixed order, with the title of the outline among them. It
+  says what each one tells it, which words leave it asking "what is that?", which one it would tap first and what it expects to see then. Take the
+  first one that it understood and whose video gives it that. Then it hears the new introduction, and says in the same way what it did not follow.
+- Write the introduction anew from that name: the first sentence says its thing as something one sees happen, and the second says what was
+  found. Judge it by "Choose the opening". Then mend the lines after it, so that each still follows and no fact is said twice.
+- Write `name-and-opening.md`: the worst things with their sources, all names, what the subagent said, the introduction before and after, and
+  at its end `Name: <the name>` and `Second name: <another of the ten, for the second channel>`.
 
 ## Script validation
 
@@ -230,7 +251,7 @@ A fresh subagent plays this step. Give it the bare spoken words and this part, a
 A fresh subagent plays this step. Give it the script, the full explanation and the notes.
 
 - Write for each spoken line the sentence of the explanation it rests on. A line with none, or one that says more than its sentence
-  (surer, larger, first, only, always, because), is a fault.
+  (surer, larger, first, only, always, because), is a fault. Check the name of the video in the same way, as if it were the first line.
 - Check that the words say how sure the finding is, and say it no surer than the explanation.
 - List every event the words tell (somebody finds, tests, publishes, approves, pays, quarrels, dies), one row each: `| <line> | <the event> |
   <its date in the notes> | <the spoken words that say when> |`. An important event with an empty last cell, or with "years later", "now" or
@@ -284,7 +305,9 @@ life.
 
 - Judge the opening first, as somebody who swipes past it. Write what happens in its first picture and its first sentence, in one line: who or
   what does or is something one would stop for. When all you can write is a number, a test or somebody talking, the opening is a fault and
-  goes back to "Choose the opening".
+  goes back to "Name and opening".
+- Read the name and the first two sentences as somebody who never heard of the topic, and write each word or thing that makes you ask "what is that,
+  and why should I care?". One is a fault. So is a name when the story holds something more extreme, or when the first scene does not show its thing.
 - List every date the voice says beside the date written on its picture: a missing or different one is a fault.
 - Ask of each scene whether the picture makes the sentence easier to understand than the words alone. When it does not, the picture goes back
   to the scene plan.

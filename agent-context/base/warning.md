@@ -96,6 +96,8 @@ when it is relevant to your work. The constitution's opening says what this file
   words were true, and none asked when. The bad intro came back in the next video, which was mended after that remark: "people typically lived
   about half a year longer", over a doctor at his desk. Two fresh listeners had passed it, since they were asked whether they understood it. Its
   best picture, a dying woman who went hiking, stood two minutes later. Before you settle the opening, look for the strongest picture of the whole script.
+  A third video came back for its opening the same night, on "one man's guess about dots on paper": everybody who made and checked it had read what the
+  dots are, and two fresh listeners had only been asked which sentence they liked. Ask a stranger which words mean nothing to them.
 - A remark that something is missing turns into a rule that everything of its kind has to be there: a video told too little about an animal, and
   the first rule written for it wanted every question of a viewer answered and stopped the video until none was left. The user: "No black white
   thinking", which he had said before of a hint that became a rule. Write such a rule as a choice: when the thing helps the story, when it stays

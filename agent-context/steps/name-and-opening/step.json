@@ -1,0 +1,8 @@
+{
+  "short": "the introduction written anew and the video named after the most extreme thing its story holds",
+  "does": "Looks through the finished script and the notes for the worst thing the story holds, writes at least ten extreme names from it, has a fresh subagent say which one it would tap first, and writes the introduction anew so that it opens on the thing of that name. It runs before every critic, so they judge the new name and the new introduction.",
+  "runner": "worker",
+  "reads": ["script", "outline", "explanation", "people-note", "effect-note", "usable-media"],
+  "writes": ["name-and-opening"],
+  "parts": ["Name and opening"]
+}

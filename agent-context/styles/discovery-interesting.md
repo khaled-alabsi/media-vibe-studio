@@ -30,8 +30,8 @@ worker it concerns, as how to do it right, in the turn it is given.
 
 ## Idea order
 
-1. **The strange fact**, in one sentence that lets the viewer see it: the cave full of skeletons, all of them female as it seems, before
-   any word on teeth, tests or scientists.
+1. **The strange fact from its darkest side**, in one sentence that lets the viewer see it: the cave full of the dead, all of them female as it
+   seems, before any word on teeth, tests or scientists.
 2. **The thing and its place**: what it is, where it was, and when and how people came upon it.
 3. **What was tested**, and when: one idea and one picture.
 4. **The explanations**, one after the other, each with the one thing that speaks for it and the one that speaks against it.
