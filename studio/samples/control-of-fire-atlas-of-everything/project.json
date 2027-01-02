@@ -1,0 +1,1417 @@
+{
+ "name": "Control of fire, Atlas of Everything",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-known",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "fire-first-evening",
+ "thread": "People had to take their fire from nature and wait for it when it died, until somebody carried a stone to make fire with, and that was probably no human of our kind.",
+ "pictures": [
+  {
+   "file": "2008-neanderthal-figure-mr-n-tall.jpg",
+   "prompt": "",
+   "credit": "Figure of a Neanderthal, Neanderthal-Museum, Mettmann, 2008, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2026-campfire-midnight-tall.jpg",
+   "prompt": "",
+   "credit": "Midnight campfire at the beach, 2026, SutKartonu, CC0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2014-sterkfontein-cave-lights-tall.jpg",
+   "prompt": "",
+   "credit": "In the Sterkfontein caves, 2014, photograph by Mike Peel (www.mikepeel.net), CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2010-ankara-lightning-tall.jpg",
+   "prompt": "",
+   "credit": "Lightning over Ankara, smyr1, CC BY 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2021-brush-fire-night-tall.jpg",
+   "prompt": "",
+   "credit": "California brush fire at night, 2021, Russ Allison Loar, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2006-fire-remains-stones-tall.jpg",
+   "prompt": "",
+   "credit": "Camp fire remains at Shofet Stream, 2006, Havelock, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-barnham-170km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-barnham-95km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2014-flint-and-steel-flame-tall.jpg",
+   "prompt": "",
+   "credit": "A flame lit with flint and steel, 2014, Joseph, Cabin On The Road, CC BY-SA 2.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2017-barnham-arable-fields-tall.jpg",
+   "prompt": "",
+   "credit": "Arable fields at Barnham, Suffolk, 2017, Hugh Venables, CC BY-SA 2.0 (geograph.org.uk); cut to a tall picture"
+  },
+  {
+   "file": "2016-pyrite-cube-elba-tall.jpg",
+   "prompt": "",
+   "credit": "Pyrite from Elba, Albarubescens, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2017-barnham-grassy-heath-tall.jpg",
+   "prompt": "",
+   "credit": "Byway and grassy heath near Barnham, Suffolk, 2017, Hugh Venables, CC BY-SA 2.0 (geograph.org.uk); cut to a tall picture"
+  },
+  {
+   "file": "2025-pyrite-paris-tall.jpg",
+   "prompt": "",
+   "credit": "Pyrite, Musée de Minéralogie, Paris, 2025, Animalculum, CC BY 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2026-handaxe-southern-england-tall.jpg",
+   "prompt": "",
+   "credit": "Acheulean handaxe found in southern England, 2026, Tim Sheerman-Chase, CC BY 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2008-neanderthal-hunter-figure-tall.jpg",
+   "prompt": "",
+   "credit": "Figure of a Neanderthal hunter, Neanderthal-Museum, Mettmann, 2008, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2011-san-family-tall.jpg",
+   "prompt": "",
+   "credit": "San people of southern Africa, 2011, Aino Tuominen, CC0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2017-san-hunter-bow-tall.jpg",
+   "prompt": "",
+   "credit": "San hunter with a bow, Botswana, 2017, Andy Maano, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2013-campfire-flames-tall.jpg",
+   "prompt": "",
+   "credit": "Campfire flames at night, 2013, Marc-Lautenbacher, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2012-kites-at-fire-tall.jpg",
+   "prompt": "",
+   "credit": "Birds at a bush fire, Australia, 2012, Mark Marathon, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2019-gas-stove-flame-tall.jpg",
+   "prompt": "",
+   "credit": "Gas stove flame, 2019, Ivan Radic, CC BY 2.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2018-cooking-india-tall.jpg",
+   "prompt": "",
+   "credit": "Cooking in villages, India, 2018, Vasanth bantakal, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2007-solar-cookers-refugee-camp-tall.jpg",
+   "prompt": "",
+   "credit": "Solar cookers in a refugee camp, 2007, Maarten Olthof, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2012-europe-night-tall.jpg",
+   "prompt": "",
+   "credit": "Europe at night, 2012, NASA Scientific Visualization Studio, public domain; cut to a tall picture"
+  },
+  {
+   "file": "2012-europe-night-no-lights-tall.jpg",
+   "prompt": "",
+   "credit": "Europe at night, 2012, NASA Scientific Visualization Studio, public domain; its lights taken out for the imagined world"
+  },
+  {
+   "file": "2007-root-vegetables-tall.jpg",
+   "prompt": "",
+   "credit": "Root vegetables, 2007, Alex Lomas, CC BY 2.0 (Wikimedia Commons); cut to a tall picture, its colours made colder"
+  },
+  {
+   "file": "2016-pottery-wheel-tall.jpg",
+   "prompt": "",
+   "credit": "Pottery wheel, 2016, Quino Al, CC0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2025-hematite-paris-tall.jpg",
+   "prompt": "",
+   "credit": "Hematite, Musée de Minéralogie, Paris, 2025, Animalculum, CC BY 4.0 (Wikimedia Commons); cut to a tall picture, its colours made colder"
+  },
+  {
+   "file": "2016-empty-highway-tall.jpg",
+   "prompt": "",
+   "credit": "Empty highway, Serres, Greece, 2016, Jason Blackeye, CC0 (Wikimedia Commons)"
+  },
+  {
+   "file": "1572-el-greco-boy-blowing-ember-tall.jpg",
+   "prompt": "",
+   "credit": "El Soplón, painting by El Greco, public domain (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2014-man-blows-on-tinder-tall.jpg",
+   "prompt": "",
+   "credit": "A man blows on tinder, 2014, Joseph, Cabin On The Road, CC BY-SA 2.0 (Wikimedia Commons); cut to a tall picture"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-finding",
+   "title": "The finding",
+   "titleIsDefault": true,
+   "context": "The video opens: who made the oldest fire known to be made by people.",
+   "turn": "from us, to another kind of human",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2008-neanderthal-figure-mr-n-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2008-neanderthal-hunter-figure-tall.jpg",
+      "from_animation": 2
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "figure",
+      "x": 0.4,
+      "y": 0.18,
+      "w": 0.42,
+      "h": 0.36,
+      "person": true,
+      "note": "Museum figure"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In England, somebody probably struck two stones together to make a fire, four hundred thousand years ago.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "figure"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "In England schlug vor vierhunderttausend Jahren wahrscheinlich jemand zwei Steine aneinander, um Feuer zu machen."
+    },
+    {
+     "words": "Nobody is known to have made fire any earlier. And this somebody was probably a Neanderthal, a kind of human that no longer exists.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "make a fire"
+     },
+     "events": [],
+     "subtitle": "Von niemandem ist bekannt, dass er schon früher Feuer gemacht hat. Und dieser Jemand war wahrscheinlich ein Neandertaler, eine Menschenart, die es nicht mehr gibt."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-taken-fire",
+   "title": "Taken fire",
+   "titleIsDefault": true,
+   "context": "The viewer heard of fire makers four hundred thousand years ago; now what people did with fire before that.",
+   "turn": "from a fire one finds, to a fire one must not lose",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "flames",
+      "src": "resource:2026-campfire-midnight-tall.jpg",
+      "focus": 50
+     },
+     {
+      "id": "cave",
+      "src": "resource:2014-sterkfontein-cave-lights-tall.jpg",
+      "caption": "A similar cave in South Africa",
+      "focus": 70
+     },
+     {
+      "id": "lightning",
+      "src": "resource:2010-ankara-lightning-tall.jpg",
+      "focus": 50
+     },
+     {
+      "id": "wildfire",
+      "src": "resource:2021-brush-fire-night-tall.jpg",
+      "focus": 55
+     },
+     {
+      "id": "remains",
+      "src": "resource:2006-fire-remains-stones-tall.jpg",
+      "caption": "A burnt-out campfire",
+      "focus": 50
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Yet people had used fire long before that.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "made fire any earlier"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "flames"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch Menschen nutzten Feuer schon lange davor."
+    },
+    {
+     "words": "Deep in a cave in Africa, a fire burnt over a million years ago.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "used fire long before that"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "cave"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "cave"
+       ],
+       "at": 0.25
+      }
+     ],
+     "subtitle": "Tief in einer Höhle in Afrika brannte vor mehr als einer Million Jahren ein Feuer."
+    },
+    {
+     "words": "It had probably come from lightning or a wildfire, and people had carried it in.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a fire burnt"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "lightning"
+       ],
+       "at": 0.28
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "wildfire"
+       ],
+       "at": 0.56
+      }
+     ],
+     "subtitle": "Es stammte wahrscheinlich von einem Blitz oder einem Waldbrand, und Menschen hatten es hineingetragen."
+    },
+    {
+     "words": "Once it went out, they probably had to wait for another wildfire.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "come from lightning or a wildfire",
+      "because": "people who can only take a fire from nature have none once it goes out"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "remains"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "remains"
+       ],
+       "at": 0.15
+      }
+     ],
+     "subtitle": "Ging das Feuer aus, mussten die Menschen wahrscheinlich auf den nächsten Waldbrand warten."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-barnham",
+   "title": "Barnham",
+   "titleIsDefault": true,
+   "context": "Early fire was taken from nature; now why the one in England should be another case, and where it lay.",
+   "turn": "from the whole earth, to one field in England",
+   "template": "place_dive",
+   "data": {
+    "name": "Barnham",
+    "country": "England",
+    "lat": 52.373,
+    "lon": 0.745,
+    "pictures": [
+     {
+      "id": "region",
+      "src": "resource:2016-space-sentinel2-cloudless-barnham-170km.jpg",
+      "width_km": 170
+     },
+     {
+      "id": "near",
+      "src": "resource:2016-space-sentinel2-cloudless-barnham-95km.jpg",
+      "width_km": 95
+     }
+    ],
+    "photo": {
+     "src": "resource:2017-barnham-arable-fields-tall.jpg",
+     "x": 0.5,
+     "y": 0.6
+    }
+   },
+   "animations": [
+    {
+     "words": "So what makes researchers think that the fire in England was made?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "wait for another wildfire"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Warum glauben Forscher dann, dass das Feuer in England selbst gemacht war?"
+    },
+    {
+     "words": "For four years, a British Museum team tested burnt clay from a place called Barnham.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the fire in England"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "region"
+       ],
+       "at": 0.0,
+       "seconds": 2.0
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "near"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.4
+      },
+      {
+       "action": "photo",
+       "targets": [],
+       "at": 0.66
+      }
+     ],
+     "subtitle": "Vier Jahre lang untersuchte ein Team des British Museum gebrannten Lehm aus einem Ort namens Barnham."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-two-stones",
+   "title": "The two stones",
+   "titleIsDefault": true,
+   "context": "The researchers tested burnt clay for four years; now what the tests say, and what lay there too.",
+   "turn": "from a campfire, to a way of lighting it",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "logs",
+      "strokes": [
+       "M 14 84 L 82 66 L 86 74 L 18 93 Z",
+       "M 86 84 L 18 66 L 14 74 L 82 93 Z",
+       "M 10 96 C 30 99, 70 99, 90 96"
+      ],
+      "x": 50,
+      "y": 50,
+      "size": 92
+     },
+     {
+      "id": "fire",
+      "strokes": [
+       "M 50 72 C 28 70, 22 52, 34 36 C 38 44, 42 44, 42 38 C 40 22, 48 10, 58 2 C 56 16, 64 22, 70 32 C 74 28, 74 26, 73 22 C 84 36, 84 66, 50 72 Z",
+       "M 50 68 C 40 64, 40 54, 49 42 C 51 49, 56 49, 58 44 C 65 54, 62 66, 50 68 Z"
+      ],
+      "x": 50,
+      "y": 50,
+      "size": 92,
+      "colour": "orange"
+     },
+     {
+      "id": "gold",
+      "strokes": [
+       "M 40 23 L 68 39 L 68 71 L 40 87 L 12 71 L 12 39 Z",
+       "M 12 39 L 40 55 L 68 39",
+       "M 40 55 L 40 87",
+       "M 66 38 L 66 22 L 80 14 L 94 22 L 94 38 L 80 46 L 68 39",
+       "M 66 22 L 80 30 L 94 22",
+       "M 80 30 L 80 46",
+       "M 68 62 L 78 57 L 93 65 L 93 82 L 78 90 L 62 82 L 62 75",
+       "M 69 69 L 78 74 L 93 65",
+       "M 78 74 L 78 90",
+       "M 18 50 L 35 60",
+       "M 18 58 L 35 68",
+       "M 18 66 L 35 76",
+       "M 46 62 L 62 53",
+       "M 46 70 L 62 61"
+      ],
+      "x": 36,
+      "y": 46,
+      "size": 64,
+      "colour": "yellow"
+     },
+     {
+      "id": "gold-two",
+      "strokes": [
+       "M 46 14 L 78 32 L 78 68 L 46 86 L 14 68 L 14 32 Z",
+       "M 14 32 L 46 50 L 78 32",
+       "M 46 50 L 46 86",
+       "M 22 46 L 40 56",
+       "M 22 58 L 40 68"
+      ],
+      "x": 9,
+      "y": 27,
+      "size": 22,
+      "colour": "yellow"
+     },
+     {
+      "id": "flint",
+      "strokes": [
+       "M 20 86 L 11 60 L 20 33 L 42 15 L 70 13 L 90 33 L 92 58 L 74 78 L 46 84 Z",
+       "M 20 33 L 45 40 L 42 15",
+       "M 45 40 L 72 36 L 70 13",
+       "M 72 36 L 90 33",
+       "M 45 40 L 38 66 L 11 60",
+       "M 38 66 L 20 86",
+       "M 38 66 L 68 60 L 72 36",
+       "M 68 60 L 74 78",
+       "M 68 60 L 92 58"
+      ],
+      "x": 80,
+      "y": 9,
+      "size": 70
+     },
+     {
+      "id": "sparks",
+      "strokes": [
+       "M 28 14 L 50 18",
+       "M 30 22 L 58 36",
+       "M 26 26 L 42 46",
+       "M 20 28 L 28 52",
+       "M 56 20 L 80 25",
+       "M 62 42 L 82 56",
+       "M 46 54 L 58 74",
+       "M 31 60 L 36 84",
+       "M 36 32 L 44 39",
+       "M 66 30 L 76 34",
+       "M 40 62 L 43 72"
+      ],
+      "x": 80,
+      "y": 62,
+      "size": 76,
+      "colour": "orange"
+     },
+     {
+      "id": "grass",
+      "strokes": [
+       "M 8.0 86.1 C 11.2 72.0, 18.6 60.3, 19.7 53.7",
+       "M 12.4 81.8 C 13.8 72.0, 17.2 55.9, 16.8 42.8",
+       "M 16.8 89.3 C 16.6 72.0, 16.1 60.3, 14.2 53.7",
+       "M 21.2 83.0 C 24.3 72.0, 31.4 55.5, 33.1 41.8",
+       "M 25.6 88.8 C 29.0 72.0, 37.0 55.2, 39.3 41.1",
+       "M 30.0 84.1 C 32.9 72.0, 39.7 55.9, 41.7 42.8",
+       "M 34.4 81.6 C 35.2 72.0, 37.2 56.7, 37.2 44.8",
+       "M 38.8 80.4 C 37.2 72.0, 33.3 52.7, 31.1 34.9",
+       "M 43.2 82.8 C 39.4 72.0, 30.5 54.7, 26.3 39.7",
+       "M 47.6 83.4 C 47.9 72.0, 48.6 56.3, 48.7 43.7",
+       "M 52.0 84.1 C 56.2 72.0, 65.9 59.2, 70.2 50.9",
+       "M 56.4 82.8 C 53.9 72.0, 48.1 54.6, 45.9 39.6",
+       "M 60.8 83.2 C 59.6 72.0, 56.8 53.4, 56.1 36.6",
+       "M 65.2 81.0 C 65.7 72.0, 66.8 51.8, 68.1 32.5",
+       "M 69.6 87.7 C 65.9 72.0, 57.3 58.8, 54.6 50.0",
+       "M 74.0 83.3 C 75.0 72.0, 77.2 58.7, 79.4 49.8",
+       "M 78.4 80.4 C 75.7 72.0, 69.4 56.4, 68.1 44.1",
+       "M 82.8 89.5 C 84.5 72.0, 88.3 51.9, 91.6 32.7",
+       "M 87.2 80.2 C 89.2 72.0, 93.8 51.2, 97.6 31.0",
+       "M 91.6 87.8 C 89.8 72.0, 85.7 51.2, 86.0 30.9"
+      ],
+      "x": 66,
+      "y": 90,
+      "size": 72,
+      "colour": "yellow"
+     },
+     {
+      "id": "flame",
+      "strokes": [
+       "M 50 92 C 26 90, 20 70, 32 54 C 36 62, 40 62, 40 56 C 38 38, 46 22, 58 8 C 56 26, 64 34, 70 46 C 74 42, 74 38, 73 34 C 84 50, 86 84, 50 92 Z",
+       "M 50 88 C 38 84, 38 72, 48 58 C 50 66, 56 66, 58 60 C 66 72, 62 86, 50 88 Z"
+      ],
+      "x": 64,
+      "y": 80,
+      "size": 66,
+      "colour": "orange",
+      "shaded": true
+     }
+    ],
+    "words": [
+     {
+      "id": "w-gold",
+      "text": "fool's gold",
+      "x": 24,
+      "y": 67,
+      "size": 12,
+      "colour": "yellow"
+     },
+     {
+      "id": "w-year",
+      "text": "2017",
+      "x": 20,
+      "y": 77,
+      "size": 9
+     },
+     {
+      "id": "w-flint",
+      "text": "flint",
+      "x": 36,
+      "y": 9,
+      "size": 12
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The tests point to a campfire that burnt there many times.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "tested burnt clay"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "logs",
+        "fire"
+       ],
+       "at": 0.02,
+       "seconds": 1.6
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.52,
+       "seconds": 0.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.72,
+       "seconds": 0.8
+      }
+     ],
+     "subtitle": "Die Untersuchungen sprechen für ein Lagerfeuer, das dort viele Male brannte."
+    },
+    {
+     "words": "Even so, that fire could have been taken. But two pieces of fool's gold were found there too, the first in twenty seventeen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a campfire that burnt there many times"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "fire",
+        "logs"
+       ],
+       "at": 0.28,
+       "seconds": 1.0
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "gold",
+        "gold-two",
+        "w-gold"
+       ],
+       "at": 0.47,
+       "seconds": 2.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "w-year"
+       ],
+       "at": 0.82,
+       "seconds": 0.6
+      }
+     ],
+     "subtitle": "Trotzdem könnte auch dieses Feuer aus der Natur geholt worden sein. Dort wurden aber auch zwei Stücke Katzengold gefunden, das erste im Jahr 2017."
+    },
+    {
+     "words": "Hold this shiny yellow stone in one hand, flint in the other. Strike one with the other, and you get sparks.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "fool's gold"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "flint",
+        "w-flint"
+       ],
+       "at": 0.36,
+       "seconds": 1.4
+      },
+      {
+       "action": "move",
+       "targets": [
+        "flint"
+       ],
+       "x": 80,
+       "y": 20,
+       "at": 0.64
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "sparks"
+       ],
+       "at": 0.8
+      }
+     ],
+     "subtitle": "Nimm diesen glänzenden gelben Stein in die eine Hand und Feuerstein in die andere. Schlag die Steine aneinander, und es sprühen Funken."
+    },
+    {
+     "words": "A single spark can light dry grass. So fool's gold and flint do the work of a lighter.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "you get sparks"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "grass"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "flame"
+       ],
+       "at": 0.36
+      }
+     ],
+     "subtitle": "Ein einziger Funke kann trockenes Gras anzünden. Katzengold und Feuerstein funktionieren also wie ein Feuerzeug."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-missing-stone",
+   "title": "The missing stone",
+   "titleIsDefault": true,
+   "context": "The viewer saw what the two stones can do; now whether anybody brought them there.",
+   "turn": "from a stone that may mean nothing, to a stone somebody carried",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2016-pyrite-cube-elba-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2017-barnham-grassy-heath-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2025-pyrite-paris-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2026-handaxe-southern-england-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "cube",
+      "x": 0.05,
+      "y": 0.1,
+      "w": 0.88,
+      "h": 0.52,
+      "note": "Fool's gold, here from Italy"
+     },
+     {
+      "id": "heath",
+      "x": 0.1,
+      "y": 0.35,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "Land around Barnham"
+     },
+     {
+      "id": "peru",
+      "x": 0.1,
+      "y": 0.2,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "Fool's gold, here from Peru"
+     },
+     {
+      "id": "published",
+      "x": 0.03,
+      "y": 0.08,
+      "w": 0.85,
+      "h": 0.85,
+      "note": "Published in December 2025"
+     },
+     {
+      "id": "tool",
+      "x": 0.03,
+      "y": 0.08,
+      "w": 0.85,
+      "h": 0.85,
+      "note": "A flint tool from England"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Maybe, though, fool's gold had always been in the ground at Barnham. Then the find would prove nothing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "do the work of a lighter"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "cube"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Vielleicht lag in Barnham aber schon immer Katzengold im Boden. Dann würde der Fund nichts beweisen."
+    },
+    {
+     "words": "So the team went through thirty-six years of finds from the area.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "always been in the ground",
+      "because": "fool's gold that lay there by nature would turn up in the other finds too"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "heath"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Deshalb ging das Team die Funde aus sechsunddreißig Jahren aus der Gegend durch."
+    },
+    {
+     "words": "There was no other fool's gold in them. Somebody must have carried those two pieces there, to make fire.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "thirty-six years of finds"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "peru"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Anderes Katzengold war nicht dabei. Jemand muss die beiden Stücke dorthin getragen haben, um Feuer zu machen."
+    },
+    {
+     "words": "That was published in December twenty twenty-five. One expert still has doubts, since no flint there bears the marks of striking.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Somebody must have carried those two pieces there"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "published"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      },
+      {
+       "action": "label",
+       "targets": [
+        "tool"
+       ],
+       "at": 0.6,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Veröffentlicht wurde das im Dezember 2025. Ein Fachmann zweifelt noch, denn kein Feuerstein von dort zeigt Spuren vom Funkenschlagen."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-the-evening",
+   "title": "The evening",
+   "titleIsDefault": true,
+   "context": "One expert doubts it; now what it would mean for those people if the researchers are right.",
+   "turn": "from work, to stories",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "flame",
+      "kind": "photo",
+      "src": "resource:2014-flint-and-steel-flame-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.7
+     },
+     {
+      "id": "listeners",
+      "kind": "photo",
+      "src": "resource:2011-san-family-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "hunter",
+      "kind": "photo",
+      "src": "resource:2017-san-hunter-bow-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "firelight",
+      "kind": "photo",
+      "src": "resource:2013-campfire-flames-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "when",
+      "text": "1970s",
+      "place": "top_left"
+     },
+     {
+      "id": "san",
+      "text": "San people, southern Africa",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "If the team is right, however, the people there could light a fire whenever they wanted.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "still has doubts"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "flame"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Wenn das Team aber recht hat, konnten die Menschen dort Feuer machen, wann immer sie wollten."
+    },
+    {
+     "words": "And what do people get from a fire? In the nineteen seventies, a researcher listened to hunters and gatherers in southern Africa.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "light a fire whenever they wanted"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "listeners"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "text",
+       "targets": [
+        "when"
+       ],
+       "at": 0.38
+      },
+      {
+       "action": "text",
+       "targets": [
+        "san"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Und was haben Menschen von einem Feuer? In den 1970er-Jahren hörte eine Forscherin Jägern und Sammlern im südlichen Afrika zu."
+    },
+    {
+     "words": "Their talk by day was about work. By the fire, there were stories, songs and dances.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a researcher listened"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hunter"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "firelight"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Am Tag sprachen die Menschen über die Arbeit. Am Feuer gab es Geschichten, Lieder und Tänze."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-the-smoke",
+   "title": "The smoke",
+   "titleIsDefault": true,
+   "context": "Fire gave people their evenings; now the harm it does to this day.",
+   "turn": "from a gift, to a danger",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "bushfire",
+      "src": "resource:2012-kites-at-fire-tall.jpg",
+      "focus": 60
+     },
+     {
+      "id": "kitchen",
+      "src": "resource:2018-cooking-india-tall.jpg",
+      "caption": "A kitchen in India",
+      "focus": 60
+     },
+     {
+      "id": "sun",
+      "src": "resource:2007-solar-cookers-refugee-camp-tall.jpg",
+      "focus": 70
+     },
+     {
+      "id": "gas",
+      "src": "resource:2019-gas-stove-flame-tall.jpg",
+      "focus": 75
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Fire is a killer too, though. Over two billion people still cook on open fires or smoky stoves.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "stories, songs and dances"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "bushfire"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "kitchen"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "kitchen"
+       ],
+       "at": 0.55
+      }
+     ],
+     "subtitle": "Feuer tötet aber auch. Mehr als zwei Milliarden Menschen kochen noch über offenem Feuer oder auf rauchenden Öfen."
+    },
+    {
+     "words": "Nearly three million people a year die early because of that smoke.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "cook on open fires or smoky stoves",
+      "because": "people breathe in the smoke of the fire they cook on"
+     },
+     "events": [],
+     "subtitle": "Fast drei Millionen Menschen im Jahr sterben wegen dieses Rauchs zu früh."
+    },
+    {
+     "words": "It would help to cook with electricity, the sun or gas.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "die early because of that smoke",
+      "because": "cooking without an open fire makes little or no smoke in the home"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "sun"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "gas"
+       ],
+       "at": 0.66
+      }
+     ],
+     "subtitle": "Mit Strom, Sonne oder Gas zu kochen würde helfen."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-without-fire",
+   "title": "Without fire",
+   "titleIsDefault": true,
+   "context": "The viewer knows what fire gives and what it costs; now the world with no fire at all.",
+   "turn": "from our world, to one without fire, and back",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "lights",
+      "kind": "photo",
+      "src": "resource:2012-europe-night-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "raw",
+      "kind": "photo",
+      "src": "resource:2007-root-vegetables-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "dark",
+      "kind": "photo",
+      "src": "resource:2012-europe-night-no-lights-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "clay",
+      "kind": "photo",
+      "src": "resource:2016-pottery-wheel-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "ore",
+      "kind": "photo",
+      "src": "resource:2025-hematite-paris-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "road",
+      "kind": "photo",
+      "src": "resource:2016-empty-highway-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "boy",
+      "kind": "photo",
+      "src": "resource:1572-el-greco-boy-blowing-ember-tall.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.45
+     }
+    ],
+    "texts": [
+     {
+      "id": "imagined",
+      "text": "Imagined",
+      "place": "top_left",
+      "until": "boy"
+     },
+     {
+      "id": "iron-ore",
+      "text": "Iron ore",
+      "place": "bottom"
+     },
+     {
+      "id": "ember",
+      "text": "A boy blows on an ember",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now imagine a world where nobody ever used fire. All food is raw, and at sunset, the day is over.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "cook with electricity, the sun or gas"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lights"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "imagined"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "insert",
+       "targets": [
+        "raw"
+       ],
+       "at": 0.42,
+       "seconds": 1.7
+      },
+      {
+       "action": "show",
+       "targets": [
+        "dark"
+       ],
+       "at": 0.82
+      }
+     ],
+     "subtitle": "Stell dir nun eine Welt vor, in der nie jemand Feuer genutzt hat. Jede Mahlzeit ist roh, und mit dem Sonnenuntergang endet der Tag."
+    },
+    {
+     "words": "There are no pots of baked clay, and metal is still in the rock. No car runs on fuel.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "All food is raw"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "clay"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ore"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "text",
+       "targets": [
+        "iron-ore"
+       ],
+       "at": 0.44
+      },
+      {
+       "action": "show",
+       "targets": [
+        "road"
+       ],
+       "at": 0.72
+      }
+     ],
+     "subtitle": "Es gibt keine Töpfe aus gebranntem Ton, und Metall steckt noch im Gestein. Kein Auto verbrennt Kraftstoff."
+    },
+    {
+     "words": "Our world is not like that. Here, people did learn to make fire.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "No car runs on fuel"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.04,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "ember"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Unsere Welt ist anders. Hier haben Menschen gelernt, Feuer zu machen."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer saw the world with no fire; now they say what they would miss.",
+   "turn": "from the first fire makers, to you",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2014-man-blows-on-tinder-tall.jpg",
+    "face": {
+     "x": 0.08,
+     "y": 0.02,
+     "w": 0.6,
+     "h": 0.33
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Without fire, what would you miss the most?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "learn to make fire"
+     },
+     "events": [],
+     "subtitle": "Was würdest du ohne Feuer am meisten vermissen?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
