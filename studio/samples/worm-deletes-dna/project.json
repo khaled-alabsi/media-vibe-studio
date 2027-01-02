@@ -1,0 +1,1138 @@
+{
+ "name": "Worm deletes DNA",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-interesting",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "worm-inside-the-egg",
+ "thread": "A scientist's bait brings up a worm that destroys its own DNA, others miss it for years, see it inside the egg at last, and weigh two ideas on why.",
+ "findingToldWhy": "The strange thing itself is the blood-filled ticks in the soil and the worm that destroys its own DNA: of six first sentences a stranger wanted this one most (8 of 10), and the second sentence says the finding. The scientist only buries the bait.",
+ "pictures": [
+  {
+   "file": "2023-sea-lamprey-tall.jpg",
+   "prompt": "",
+   "credit": "A sea lamprey in shallow water, Stephanie Tran, 2023, CC BY 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2005-adult-deer-tick-tall.jpg",
+   "prompt": "",
+   "credit": "An adult deer tick, Scott Bauer, USDA, public domain (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2026-embryo-4-cells-tall.jpg",
+   "prompt": "",
+   "credit": "Embryo of Auanema rhodense with four cells, from figure 4 of Gonzalez de la Rosa and others, PNAS, 2026, CC BY 4.0 (https://pmc.ncbi.nlm.nih.gov/articles/PMC13896753); turned upright, letters painted out"
+  },
+  {
+   "file": "2009-related-worm-crawling.mp4",
+   "prompt": "",
+   "credit": "The worm Caenorhabditis elegans, film by Manoj Prajwal, 2009, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2026-embryo-8-cells-tall.jpg",
+   "prompt": "",
+   "credit": "Embryo of Auanema rhodense with eight cells, from figure 4 of Gonzalez de la Rosa and others, PNAS, 2026, CC BY 4.0; turned upright, letters painted out"
+  },
+  {
+   "file": "2026-embryo-12-cells-tall.jpg",
+   "prompt": "",
+   "credit": "Embryo of Auanema rhodense with twelve cells, from figure 4 of Gonzalez de la Rosa and others, PNAS, 2026, CC BY 4.0; turned upright, letters painted out"
+  },
+  {
+   "file": "2026-embryo-64-cells-tall.jpg",
+   "prompt": "",
+   "credit": "Embryo of Auanema rhodense with more than 64 cells, from figure 4 of Gonzalez de la Rosa and others, PNAS, 2026, CC BY 4.0; turned upright, letters and a dashed frame painted out"
+  },
+  {
+   "file": "2015-related-worms-moving.mp4",
+   "prompt": "",
+   "credit": "Worms of the kind Caenorhabditis elegans, film by Cornaglia and others, Scientific Reports, 2015, CC BY 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2000s-human-cells-tall.jpg",
+   "prompt": "",
+   "credit": "Human cells with their DNA in blue, National Institutes of Health, public domain (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "1908-boveri-portrait-tall.jpg",
+   "prompt": "",
+   "credit": "Theodor Boveri, 1908, unknown photographer, public domain (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "1899-boveri-plate-tall.jpg",
+   "prompt": "",
+   "credit": "The dividing egg of a worm of horses, drawn by Theodor Boveri, 1899, public domain (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2015-sea-lamprey-mouth.mp4",
+   "prompt": "",
+   "credit": "A sea lamprey in the aquarium of Gijón, film by Vassia Atanassova, 2015, CC BY 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2026-embryo-4-cells-green-tall.jpg",
+   "prompt": "",
+   "credit": "Embryo of Auanema rhodense with four cells, from figure 4 of Gonzalez de la Rosa and others, PNAS, 2026, CC BY 4.0; turned upright, letters painted out"
+  },
+  {
+   "file": "2026-embryo-4-cells-green-cutout.png",
+   "prompt": "",
+   "credit": "Embryo of Auanema rhodense with four cells, from figure 4 of Gonzalez de la Rosa and others, PNAS, 2026, CC BY 4.0; turned upright, letters painted out, cut out along its egg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-bait",
+   "title": "The bait",
+   "titleIsDefault": true,
+   "context": "The video opens on ticks full of blood, buried as bait, and on the worm that came and destroys its own DNA.",
+   "turn": "from a bait, to an animal that destroys its own DNA",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2005-adult-deer-tick-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2026-embryo-4-cells-tall.jpg",
+      "from_animation": 2
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "tick",
+      "x": 0.2,
+      "y": 0.3,
+      "w": 0.6,
+      "h": 0.4,
+      "note": "United States, 2001"
+     },
+     {
+      "id": "egg",
+      "x": 0.1,
+      "y": 0.1,
+      "w": 0.8,
+      "h": 0.8,
+      "note": "The worm in its egg, dyed"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "A scientist buried ticks full of blood as bait for worms, in the United States, in two thousand and one.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "tick"
+       ],
+       "at": 0.6,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "A tiny worm was found on them. Before such a worm is even born, it destroys most of the DNA in its body.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "as bait for worms"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "egg"
+       ],
+       "at": 0.35,
+       "place": "top_left"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-the-worm",
+   "title": "The worm",
+   "titleIsDefault": true,
+   "context": "A tiny worm came to the bait; now what kind of animal it is.",
+   "turn": "from a tiny worm, to a worm with three sexes",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "crawling",
+      "kind": "clip",
+      "src": "resource:2009-related-worm-crawling.mp4",
+      "clip_start": 0,
+      "clip_end": 4.9,
+      "speed": 0.74
+     },
+     {
+      "id": "from-above",
+      "kind": "clip",
+      "src": "resource:2009-related-worm-crawling.mp4",
+      "clip_start": 6.1,
+      "clip_end": 7.9,
+      "speed": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "relative",
+      "text": "A related worm",
+      "place": "top_left",
+      "until": "from-above"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "It was a new kind, about a millimetre long. It has males, females, and a third sex that can have young all alone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "A tiny worm"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crawling"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "relative"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "from-above"
+       ],
+       "at": 0.72,
+       "how": "fade"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-gap",
+   "title": "The gap",
+   "titleIsDefault": true,
+   "context": "The viewer knows the worm; now how scientists first missed most of its DNA, and read it at last.",
+   "turn": "from two thirds of the DNA missed, to a look inside the egg",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "read",
+      "strokes": [
+       "M 0 50 C 12 10, 38 10, 50 50 C 62 90, 88 90, 100 50",
+       "M 0 50 C 12 90, 38 90, 50 50 C 62 10, 88 10, 100 50",
+       "M 16 27 L 16 73 M 34 27 L 34 73 M 66 27 L 66 73 M 84 27 L 84 73"
+      ],
+      "x": 50,
+      "y": 36,
+      "size": 32,
+      "colour": "blue",
+      "copies": {
+       "count": 3,
+       "columns": 3,
+       "gap": 1.0
+      }
+     },
+     {
+      "id": "repeats",
+      "strokes": [
+       "M 0 50 C 12 10, 38 10, 50 50 C 62 90, 88 90, 100 50",
+       "M 0 50 C 12 90, 38 90, 50 50 C 62 10, 88 10, 100 50",
+       "M 16 27 L 16 73 M 34 27 L 34 73 M 66 27 L 66 73 M 84 27 L 84 73"
+      ],
+      "x": 50,
+      "y": 70,
+      "size": 32,
+      "colour": "pink",
+      "copies": {
+       "count": 6,
+       "columns": 3,
+       "gap": 1.0
+      }
+     },
+     {
+      "id": "egg",
+      "strokes": [
+       "M 50 2 C 76 2, 86 28, 86 51 C 86 78, 70 98, 50 98 C 30 98, 14 78, 14 51 C 14 28, 24 2, 50 2 Z"
+      ],
+      "x": 50,
+      "y": 60,
+      "size": 104
+     },
+     {
+      "id": "inside",
+      "strokes": [
+       "M 0 50 C 12 10, 38 10, 50 50 C 62 90, 88 90, 100 50",
+       "M 0 50 C 12 90, 38 90, 50 50 C 62 10, 88 10, 100 50",
+       "M 16 27 L 16 73 M 34 27 L 34 73 M 66 27 L 66 73 M 84 27 L 84 73"
+      ],
+      "x": 50,
+      "y": 60,
+      "size": 24,
+      "colour": "pink",
+      "copies": {
+       "count": 4,
+       "columns": 2,
+       "gap": 1.0
+      }
+     }
+    ],
+    "words": [
+     {
+      "id": "first",
+      "text": "2019",
+      "x": 50,
+      "y": 12,
+      "size": 18
+     },
+     {
+      "id": "second",
+      "text": "December 2026",
+      "x": 50,
+      "y": 12,
+      "size": 13,
+      "colour": "yellow"
+     },
+     {
+      "id": "missing",
+      "text": "?",
+      "x": 50,
+      "y": 70,
+      "size": 30,
+      "colour": "pink"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But what it does to its DNA stayed hidden at first. In twenty nineteen, scientists in England read that DNA. Where the same short piece repeats, over and over, their method got lost. It missed two thirds.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a new kind"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "read"
+       ],
+       "at": 0.06,
+       "seconds": 2.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "first"
+       ],
+       "at": 0.33,
+       "seconds": 0.9
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "repeats"
+       ],
+       "at": 0.58,
+       "seconds": 2.6
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "repeats"
+       ],
+       "at": 0.86,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "missing"
+       ],
+       "at": 0.95,
+       "seconds": 0.6
+      }
+     ]
+    },
+    {
+     "words": "A newer method read all of it. In December twenty twenty-six, the scientists published what happens to the repeats, inside the worm's egg.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "missed two thirds"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "missing",
+        "first"
+       ],
+       "at": 0.0,
+       "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "repeats"
+       ],
+       "at": 0.1,
+       "seconds": 1.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "second"
+       ],
+       "at": 0.34,
+       "seconds": 1.2
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "read",
+        "repeats"
+       ],
+       "at": 0.62,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "egg"
+       ],
+       "at": 0.74,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "inside"
+       ],
+       "at": 0.87,
+       "seconds": 1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-inside-the-egg",
+   "title": "Inside the egg",
+   "titleIsDefault": true,
+   "context": "The scientists looked into the worm's egg; now what happens in it, cell by cell.",
+   "turn": "from a full set of DNA in every cell, to only two cells that keep it",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2026-embryo-8-cells-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2026-embryo-12-cells-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2026-embryo-64-cells-tall.jpg",
+      "from_animation": 3
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "eight",
+      "x": 0.05,
+      "y": 0.1,
+      "w": 0.9,
+      "h": 0.8,
+      "note": "8 cells, repeats in yellow"
+     },
+     {
+      "id": "twelve",
+      "x": 0.05,
+      "y": 0.12,
+      "w": 0.9,
+      "h": 0.7,
+      "note": "12 cells"
+     },
+     {
+      "id": "two",
+      "x": 0.3,
+      "y": 0.17,
+      "w": 0.34,
+      "h": 0.24,
+      "note": "More than 64 cells",
+      "named_by": "only two cells"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "There, one cell divides, and divides again. At eight cells, each still has all the DNA.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "inside the worm's egg"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "eight"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "But at about twelve, most of them have thrown out long parts, mostly repeats, in little packets.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "still has all the DNA"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "twelve"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Soon, only two cells seem to keep everything.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "thrown out long parts"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "two"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "two"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Eggs and sperm probably come from those two. So the next worms would get all of it again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "only two cells seem to keep everything"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.55
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-not-alone",
+   "title": "Not alone",
+   "titleIsDefault": true,
+   "context": "Only two cells keep all the DNA; now the worm's own body, yours, and two other animals that do the same.",
+   "turn": "from your own body, to a fish that does the same as the worm",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "worms",
+      "kind": "clip",
+      "src": "resource:2015-related-worms-moving.mp4",
+      "clip_start": 0,
+      "clip_end": 4.5,
+      "speed": 0.9
+     },
+     {
+      "id": "human",
+      "kind": "photo",
+      "src": "resource:2000s-human-cells-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "boveri",
+      "kind": "photo",
+      "src": "resource:1908-boveri-portrait-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "plate",
+      "kind": "photo",
+      "src": "resource:1899-boveri-plate-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "lamprey",
+      "kind": "clip",
+      "src": "resource:2015-sea-lamprey-mouth.mp4",
+      "clip_start": 1.5,
+      "clip_end": 9.5,
+      "speed": 0.9
+     },
+     {
+      "id": "whole",
+      "kind": "photo",
+      "src": "resource:2023-sea-lamprey-tall.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "relatives",
+      "text": "Related worms",
+      "place": "top_left"
+     },
+     {
+      "id": "cells",
+      "text": "Human cells, DNA in blue",
+      "place": "top_left"
+     },
+     {
+      "id": "year",
+      "text": "1887",
+      "place": "top_left"
+     },
+     {
+      "id": "drawn",
+      "text": "Drawn by Boveri",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But the worm's own body has to live without those repeats. In your body, almost every kind of cell keeps everything.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "get all of it again"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "worms"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "relatives"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "human"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "cells"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "Still, the worm is not alone. In eighteen eighty-seven, the German scientist Theodor Boveri saw such a loss in a worm from horses.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "keeps everything"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boveri"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "year"
+       ],
+       "at": 0.27
+      },
+      {
+       "action": "show",
+       "targets": [
+        "plate"
+       ],
+       "at": 0.66,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "drawn"
+       ],
+       "at": 0.69
+      }
+     ]
+    },
+    {
+     "words": "Even a fish with a round mouth full of teeth does it. It is called the sea lamprey.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "not alone"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lamprey"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "So why would an animal do that? Scientists have several ideas. Here are two.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Even a fish"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "whole"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-two-ideas",
+   "title": "Two ideas",
+   "titleIsDefault": true,
+   "context": "Several animals throw their DNA away; now two ideas on why, and how one could learn more.",
+   "turn": "from a clean-up, to a pile that grew by itself",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "body",
+      "strokes": [
+       "M 50 2 C 76 2, 92 24, 92 51 C 92 78, 74 98, 50 98 C 26 98, 8 78, 8 51 C 8 24, 24 2, 50 2 Z"
+      ],
+      "x": 27,
+      "y": 24,
+      "size": 54
+     },
+     {
+      "id": "between",
+      "strokes": [
+       "M 0 50 C 30 47, 70 53, 100 50"
+      ],
+      "x": 50,
+      "y": 48,
+      "size": 96
+     },
+     {
+      "id": "dna",
+      "strokes": [
+       "M 0 50 C 12 10, 38 10, 50 50 C 62 90, 88 90, 100 50",
+       "M 0 50 C 12 90, 38 90, 50 50 C 62 10, 88 10, 100 50",
+       "M 16 27 L 16 73 M 34 27 L 34 73 M 66 27 L 66 73 M 84 27 L 84 73"
+      ],
+      "x": 27,
+      "y": 18,
+      "size": 17,
+      "colour": "blue",
+      "copies": {
+       "count": 2,
+       "columns": 2,
+       "gap": 1.0
+      }
+     },
+     {
+      "id": "dirt",
+      "strokes": [
+       "M 0 50 C 12 10, 38 10, 50 50 C 62 90, 88 90, 100 50",
+       "M 0 50 C 12 90, 38 90, 50 50 C 62 10, 88 10, 100 50",
+       "M 16 27 L 16 73 M 34 27 L 34 73 M 66 27 L 66 73 M 84 27 L 84 73"
+      ],
+      "x": 27,
+      "y": 30,
+      "size": 17,
+      "colour": "pink",
+      "copies": {
+       "count": 2,
+       "columns": 2,
+       "gap": 1.0
+      }
+     },
+     {
+      "id": "broom",
+      "strokes": [
+       "M 88 4 L 50 58",
+       "M 38 50 L 62 66 L 48 96 L 8 74 Z",
+       "M 44 58 L 22 82 M 52 64 L 34 90"
+      ],
+      "x": 66,
+      "y": 33,
+      "size": 28,
+      "colour": "yellow"
+     },
+     {
+      "id": "ancestor",
+      "strokes": [
+       "M 50 2 C 76 2, 92 24, 92 51 C 92 78, 74 98, 50 98 C 26 98, 8 78, 8 51 C 8 24, 24 2, 50 2 Z"
+      ],
+      "x": 18,
+      "y": 72,
+      "size": 40
+     },
+     {
+      "id": "kept",
+      "strokes": [
+       "M 0 50 C 12 10, 38 10, 50 50 C 62 90, 88 90, 100 50",
+       "M 0 50 C 12 90, 38 90, 50 50 C 62 10, 88 10, 100 50",
+       "M 16 27 L 16 73 M 34 27 L 34 73 M 66 27 L 66 73 M 84 27 L 84 73"
+      ],
+      "x": 18,
+      "y": 72,
+      "size": 22,
+      "colour": "blue"
+     },
+     {
+      "id": "arrow",
+      "strokes": [
+       "M 4 50 L 90 50",
+       "M 62 22 L 94 50 L 62 78"
+      ],
+      "x": 46,
+      "y": 72,
+      "size": 14,
+      "colour": "orange"
+     },
+     {
+      "id": "bin",
+      "strokes": [
+       "M 2 14 L 98 14",
+       "M 7 14 L 15 98 L 85 98 L 93 14"
+      ],
+      "x": 78,
+      "y": 73,
+      "size": 46
+     },
+     {
+      "id": "pile",
+      "strokes": [
+       "M 0 50 C 12 10, 38 10, 50 50 C 62 90, 88 90, 100 50",
+       "M 0 50 C 12 90, 38 90, 50 50 C 62 10, 88 10, 100 50",
+       "M 16 27 L 16 73 M 34 27 L 34 73 M 66 27 L 66 73 M 84 27 L 84 73"
+      ],
+      "x": 78,
+      "y": 76,
+      "size": 14,
+      "colour": "pink",
+      "copies": {
+       "count": 4,
+       "columns": 2,
+       "gap": 1.0
+      }
+     },
+     {
+      "id": "stop",
+      "strokes": [
+       "M 14 14 L 86 86",
+       "M 86 14 L 14 86"
+      ],
+      "x": 46,
+      "y": 72,
+      "size": 20,
+      "colour": "yellow"
+     }
+    ],
+    "words": [
+     {
+      "id": "doubt",
+      "text": "?",
+      "x": 90,
+      "y": 32,
+      "size": 26,
+      "colour": "pink"
+     },
+     {
+      "id": "untested",
+      "text": "?",
+      "x": 46,
+      "y": 92,
+      "size": 24,
+      "colour": "orange"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Maybe the worm cleans up. Repeats could do harm, so it keeps them out of its body. But nobody has shown that they hurt this worm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Here are two"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "body",
+        "dna",
+        "dirt"
+       ],
+       "at": 0.0,
+       "seconds": 2.4
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "broom"
+       ],
+       "at": 0.26,
+       "seconds": 1
+      },
+      {
+       "action": "move",
+       "targets": [
+        "dirt"
+       ],
+       "x": 80,
+       "y": 14,
+       "at": 0.42,
+       "seconds": 1.4
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "doubt"
+       ],
+       "at": 0.72,
+       "seconds": 0.7
+      }
+     ]
+    },
+    {
+     "words": "The scientists behind the study prefer the other idea. They think the throwing away came first. Repeats then piled up in the parts that get thrown away, since little stopped them there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "nobody has shown that they hurt this worm"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "between",
+        "ancestor",
+        "kept"
+       ],
+       "at": 0.12,
+       "seconds": 2.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "arrow",
+        "bin"
+       ],
+       "at": 0.38,
+       "seconds": 1.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "pile"
+       ],
+       "numbers": [
+        3,
+        4
+       ],
+       "at": 0.58,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "pile"
+       ],
+       "numbers": [
+        1,
+        2
+       ],
+       "at": 0.76,
+       "seconds": 1.2
+      }
+     ]
+    },
+    {
+     "words": "But that is untested. To learn what the throwing away does, scientists could stop it, and see what the worm loses.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "They think the throwing away came first"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "untested"
+       ],
+       "at": 0.1,
+       "seconds": 0.7
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "stop"
+       ],
+       "at": 0.68,
+       "seconds": 0.8
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "Two ideas stand side by side; now the viewer weighs them, over the worm in its egg.",
+   "turn": "from the scientists, to you",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2026-embryo-4-cells-green-tall.jpg",
+    "cutout": {
+     "src": "resource:2026-embryo-4-cells-green-cutout.png"
+    },
+    "face": {
+     "x": 0.2,
+     "y": 0.2,
+     "w": 0.6,
+     "h": 0.5
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.2,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "So think of that tiny worm in its egg. Which came first, the repeats or the throwing away?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "what the throwing away does"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
