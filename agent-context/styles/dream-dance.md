@@ -231,11 +231,13 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    - let her appear there: she fades out in one place and in at the other, or the picture changes to a close view and back;
    - lay an effect over the change: she falls into sparks here and forms again there, a wave or petals pass before her.
 
+   Where two dancers stand side by side and their arms meet, set one clearly nearer to the camera for the whole scene. When both are equally far away,
+   the one in front changes while the camera passes, and an arm jumps from behind the other dancer to before them.
    Move the camera when only the view shall change. The same holds for each of her copies in a ring or a row: turn the camera round them, never
    them round the middle.
 8. Test it: `node scripts/song-videos/check_dancer_places.mjs ~/projects/mvs-sp <effect> <song>` draws the whole song small, wide and tall, and names
    each part in which a dancer is pushed over the ground with her feet in the picture, each part in which the camera looks down on her so steeply that
-   she looks pressed flat, each dance that starts again or runs backwards in the same scene, each living plant that stands behind her head, and each clip the scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
+   she looks pressed flat, each dance that starts again or runs backwards in the same scene, each living plant that stands behind her head, each moment at which the one in front of two dancers changes, and each clip the scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
    It also lists each dance that comes again in a later scene, for you to weigh: keep it when it has its reason, film another when it feels like the same picture.
 
 **Go on when** the check says `RIGHT`, every dance ends with its scene, and her feet stand on the ground in every view.
