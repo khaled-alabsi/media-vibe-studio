@@ -143,7 +143,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    inside. Write into the words one move after the other up to the end, most of them in her hips, knees and shoulders with her hands lower than her
    shoulders, and a wide skirt she lifts close to her body, since the edge of the clip cuts one she holds far out.
    Lead the dance from one leg to the other, and give the two arms different things to do. Where both knees sink together while both arms hang bent at
-   the sides, the model lets the dancer bob in a squat for the whole clip, which looks clumsy and as if the film laughed at him. Then close with "still swaying in the last moment. She dances the whole time without a stop, her face stays turned to the camera."
+   the sides, the model lets the dancer bob in a squat for the whole clip, which looks clumsy and as if the film laughed at him. Wide steps and deep bends of
+   the knees do the same to a dancer in trousers: let the dancer stand tall with the feet close together, and keep the deep bend for a long skirt. Then close with "still swaying in the last moment. She dances the whole time without a stop, her face stays turned to the camera."
    Name the colour of both sleeves for each outfit in the list's `clothes`, by the file name of the standing picture (`"zuri-wide-high.png": "... the whole left
    sleeve and the whole right sleeve. Both sleeves are equally magenta ..."`): every picture drawn from it gets these words. Name no other colour there, not even
    to forbid it: the words "nothing black" gave one black sleeve in three pictures out of three.
