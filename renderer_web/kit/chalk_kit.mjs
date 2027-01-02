@@ -299,7 +299,8 @@ export function planHand({eventList, board, masterTimeline}) {
         setPlace(piece);
       }));
     } else if (event.action === "ring") {
-      addRing(board, event, {pieceList, placeDict, seconds, drive});
+      const hasNeighbour = board.pieceList.some((piece) => event.targets.includes(piece.id) && !pieceList.includes(piece) && !isWiped.has(piece));
+      addRing(board, event, {pieceList, placeDict, seconds, drive, hasNeighbour});
     } else {
       throw new Error(`chalk_drawing has no action ${event.action}; it knows draw, erase, move and ring`);
     }
@@ -313,15 +314,15 @@ function joinMoves(moveList, count) {
   });
 }
 
-function addRing(board, event, {pieceList, placeDict, seconds, drive}) {
-  const gapList = event.numbers ? pieceList.map(({gapRoom}) => gapRoom) : [];            // round some copies the ring runs halfway to the ones beside them
+function addRing(board, event, {pieceList, placeDict, seconds, drive, hasNeighbour}) {
+  const gapList = hasNeighbour ? pieceList.map(({gapRoom}) => gapRoom) : [];            // round some copies the ring runs halfway to the ones that still stand beside them
   const room = Math.min(board.handSize * RING_ROOM, ...gapList), boxList = pieceList.map((piece) => ({...placeDict.get(piece), half: piece.half}));
   const left = Math.min(...boxList.map(({x, half}) => x - half.x)) - room, right = Math.max(...boxList.map(({x, half}) => x + half.x)) + room;
   const top = Math.min(...boxList.map(({y, half}) => y - half.y)) - room, foot = Math.max(...boxList.map(({y, half}) => y + half.y)) + room;
   // round one thing the ring is a circle; round many it runs along their sides, so no corner of it crosses a thing. It closes a little beside where it began
   const corner = pieceList.length > 1 ? room * 1.6 : Math.min(right - left, foot - top) / 2, slip = room * 0.3, across = (left + right) / 2;
   const d = `M ${across} ${top} L ${right - corner} ${top} Q ${right} ${top}, ${right} ${top + corner} L ${right} ${foot - corner} Q ${right} ${foot}, ${right - corner} ${foot} `
-    + `L ${left + corner} ${foot} Q ${left} ${foot}, ${left} ${foot - corner} L ${left} ${top + corner} Q ${left} ${top}, ${left + corner} ${top - slip / 2} L ${across + corner} ${top - slip}`;
+    + `L ${left + corner} ${foot} Q ${left} ${foot}, ${left} ${foot - corner} L ${left} ${top + corner} Q ${left} ${top}, ${left + corner} ${top - slip / 2} L ${across + Math.min(corner, room)} ${top - slip}`;
   const ring = {progress: 0}, stroke = board.addStroke(make("g", {}, board.chalkLayer), d, {colour: CHALK[event.colour || "yellow"], lineWidth: board.ringWidth});
   const show = (share) => {
     ring.progress = share;

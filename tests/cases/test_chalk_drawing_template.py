@@ -102,6 +102,24 @@ def test_a_ring_closes_and_everything_stays_in_a_phones_picture():
                       piece["left"] >= PHONE_SIDE and piece["right"] <= 1080 - PHONE_SIDE and piece["bottom"] <= SUBTITLE_TOP, str(piece))
 
 
+def test_a_ring_round_the_last_copy_left_is_a_wide_circle_defect():
+    # Defect: a ring round the one candle left of a hundred hugged it and ran on past its start, so it looked like a knot.
+    # Fix: only copies that still stand narrow the ring, and its line ends a little beside where it began.
+    wipe_rest = _event(1, "erase", "boxes", numbers=[1, 3, 4, 5, 6, 7, 8])
+    read_script = """const path = [...document.querySelectorAll("#ink path[stroke-dasharray]")].at(-1), box = path.getBBox(), length = path.getTotalLength();
+                     const start = path.getPointAtLength(0), end = path.getPointAtLength(length);
+                     return {width: box.width, height: box.height, overlap: end.x - start.x};"""
+    ring = _event(2, "ring", "boxes", numbers=[2])
+    case_list = [page_probe.make_case(TOOL, DATA, event_list, read_script, time=page_probe.LATE, resolution=page_probe.TALL)
+                 for event_list in ([wipe_rest, ring], [_event(1, "draw", "dot"), ring])]
+    alone, beside = page_probe.probe(case_list)
+    copy_side = 840 * 0.16                                     # a copy of the boxes is 16 hundredths of a tall board wide
+    harness.check("with its neighbours gone the ring has its full room", alone["width"] >= copy_side + 50, str(alone))
+    harness.check("with its neighbours there it stays between them", beside["width"] <= copy_side * 1.3, str(beside))
+    for name, found in (("alone", alone), ("beside others", beside)):
+        harness.check(f"{name}: the line ends close to where it began", 0 < found["overlap"] < copy_side / 3, str(found))
+
+
 def test_a_word_near_a_side_is_written_inside_the_part_a_phone_shows_defect():
     # Defect: a long word placed near the board's side ran into the 120 px a phone cuts off, and the video was refused after its voice was made.
     # Fix: the board moves such a word inwards, where it is written and where it is moved to; a word with room stays where it was put.
