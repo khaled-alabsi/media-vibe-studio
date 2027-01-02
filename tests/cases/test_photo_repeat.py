@@ -160,6 +160,25 @@ def test_the_board_and_the_figure_of_a_board_game_are_no_photos_shown_again_defe
     assert len(overused_refusal_list) == 1 and "3 times (person.png)" in overused_refusal_list[0], overused_refusal_list
 
 
+def test_a_closing_photo_and_its_own_cutout_are_one_showing_defect() -> None:
+    # The defect: a video that opened on a photo and closed on a wider cut of it, whose middle comes forward, was refused as "the same photo
+    # comes 3 times", since the piece cut out of the closing photo counted as a photo of its own. The fix counts the two as one picture.
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        for name, head_left in (("close.png", 55), ("wide.png", 75), ("cutout.png", 75)):
+            _write_photo(path=media_dir / name, background=(210, 200, 160), clothes=(150, 140, 110), head_left=head_left)
+        opening_scene = {"id": "s01", "template": "footage_mix", "data": {"footage": [{"id": "close", "src": "resource:close.png"}]}}
+        closing_scene = {"id": "s02", "template": "depth_photo",
+                         "data": {"src": "resource:wide.png", "cutout": {"src": "resource:cutout.png"}}}
+        project = {"scenes": [opening_scene, closing_scene], "pictures": []}
+        overused_project = {"scenes": [opening_scene, opening_scene, closing_scene], "pictures": []}
+        refusal_list = studio_project_service.list_repeated_photo_refusals(project=project, media_dir=media_dir)
+        overused_refusal_list = studio_project_service.list_repeated_photo_refusals(project=overused_project, media_dir=media_dir)
+
+    assert refusal_list == [], refusal_list
+    assert len(overused_refusal_list) == 1 and "3 times (close.png, wide.png)" in overused_refusal_list[0], overused_refusal_list
+
+
 def test_a_photo_too_large_to_read_is_refused_by_name_defect() -> None:
     # The defect: a satellite photo of 235 million pixels stopped the build's photo check with a traceback from the
     # picture library, naming no photo. The fix refuses that photo by name and asks for it cut to what the video shows.
