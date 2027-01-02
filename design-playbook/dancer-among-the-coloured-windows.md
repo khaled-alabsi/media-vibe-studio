@@ -11,7 +11,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Glass Butterflies | 3:00, 3840 x 2160, and a Short 2160 x 3840 | in work |
+| Glass Butterflies | 3:00, 3840 x 2160, and a Short 2160 x 3840 | [long video](https://www.youtube.com/watch?v=s6tMnwRcwgA), [Short](https://www.youtube.com/watch?v=7IoKJV9LH4s) |
 
 ## Inspiration
 
