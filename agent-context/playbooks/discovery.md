@@ -148,8 +148,8 @@ Think like a curious reporter who hears of this discovery for the first time and
 - Keep about 12 seconds for the opening and the closing question. Share the rest by interest: 9 or 10 gets three shares, 7 or 8 two, 5
   or 6 one, a `needed` part under 5 half a share, and every other part is left out.
 - A part with under 6 for ease, yours or the subagent's, is told anew in everyday words and scored again by another subagent. With 7 or more for interest
-  it also gets the best picture of the video. When it still stays under 6, it is left out, also when it is `needed` or the style asks for it: the
-  viewer gets one plain sentence in its place.
+  it also gets the best picture of the video. When it still stays under 6 and its interest is under 7, it is left out, also when it is `needed` or the
+  style asks for it: the viewer gets one plain sentence in its place.
 - Write the seconds beside each part and add them up. About 90 seconds is normal, and no Short passes 170.
 
 ## One video or several
@@ -273,8 +273,11 @@ A fresh subagent plays this step. Give it the bare spoken words and this part, a
   words never gave, and for an explanation you could not tell a friend.
 - Mark each line, and each thing it lets you see, `disgusting` when you would look away.
 - Count the new things you wrote down. When there are more than you could tell a friend tomorrow, name the lines to take out, and count them as `lost`.
-- Close the file with `Level faults: <count>`, all marks but `ok` added up. The maker mends every fault, then another subagent hears the whole script. The voice waits
-  until the count is 0.
+- Close the file with `Level faults: <count>`, all marks but `ok` added up.
+- The maker mends each `disgusting`, `too hard` and `talks down`, and a missing answer to what is different or why one would care. It weighs each `lost`
+  line: mend it or take it out when the story hangs on it or many stand close together, and keep it, with the reason beside it, when one can miss
+  it and still follow. The user liked a video on the first stars in which a listener had been lost at some lines, and turned down one in which nobody could say
+  why it mattered. Then another subagent hears the whole script. The voice waits until no fault is open that had to be mended.
 
 ## Script facts
 
@@ -307,7 +310,8 @@ marriages, parents, children).
 
 - Lines changed after the level gate and the fact check. Give the whole script to the subagent that passed the level gate and to the one
   that passed the facts, with the changed lines named. Each writes its count again in `script-recheck.md`.
-- The voice is made only when both counts are 0 and the script quality gate has heard the final words.
+- The voice is made only when no wrong fact is left, every level fault is mended or weighed as "Level gate" says, and the script quality gate has heard the
+  final words.
 
 ## Scene plan
 
