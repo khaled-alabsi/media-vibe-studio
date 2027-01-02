@@ -25,6 +25,11 @@
             font-family: "Inter", sans-serif; line-height: 1; opacity: 0; }
   .pd-tag { padding: 14px 30px 16px; border-radius: 40px; font-size: 60px; box-shadow: 0 10px 26px rgba(20, 50, 80, 0.3); }
   .pd-tag::before { content: ""; position: absolute; left: calc(50% - 2px); top: -16px; width: 4px; height: 16px; background: #fffdf8; }
+  /* the `bare` look (place_tag_kit.js): the discovery videos' tag stands with no plate, in the same big white letters as the place's name */
+  .pd-tag.pd-tag-bare { padding: 0; border-radius: 0; background: none; color: #fff; font-size: 88px; line-height: 1;
+                        letter-spacing: -0.02em; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75), 0 0 22px rgba(0, 0, 0, 0.7),
+                        0 6px 44px rgba(0, 0, 0, 0.55); box-shadow: none; }
+  .pd-tag.pd-tag-bare::before { content: none; }
   .pd-city { position: absolute; width: 0; height: 0; pointer-events: none; opacity: 0; }
   .pd-city .dot { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; box-sizing: border-box;
                   background: #fffdf8; border: 5px solid #23395b; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
@@ -584,6 +589,11 @@
     const cityDot = document.getElementById("city");
     const cityTag = document.getElementById("city-tag");
     const route = document.getElementById("route");
+    // the country's and the city's tags wear the scene's tag look: in `bare` they stand with no plate, like the place's name
+    if (data.tag?.look === "bare") {
+      tag.classList.add("pd-tag-bare");
+      cityTag.classList.add("pd-tag-bare");
+    }
     cityTag.textContent = data.city ? data.city.name : "";
     if (cityStep) {
       kit.registerText("city", cityTag);

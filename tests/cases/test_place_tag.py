@@ -46,6 +46,7 @@ READ_SCRIPT = """
       const glow = getComputedStyle(shown[0], "::before");
       return {time, text: shown[0].textContent, shownText: shown[0].innerText, left: box.left, top: box.top, width: box.width, height: box.height,
               fontPx: parseFloat(getComputedStyle(shown[0]).fontSize), count: shown.length, look: shown[0].dataset.look,
+              classes: shown[0].className, color: getComputedStyle(shown[0]).color,
               background: getComputedStyle(shown[0]).backgroundColor, lineWidth: parseFloat(line.width) || 0,
               textTransform: getComputedStyle(shown[0]).textTransform, glowImage: glow.backgroundImage,
               direction: getComputedStyle(shown[0]).direction,
@@ -190,6 +191,83 @@ def _check_sign_tag(tool: str) -> None:
                   f"before {tag['beforeContent']}, after {tag['afterContent']}")
     harness.check(f"{tool}: the sign stands in the tag's corner", abs(tag["left"] - TAG_LEFT_PX) <= EDGE_TOLERANCE_PX
                   and abs(tag["top"] - TAG_TOP_PX) <= EDGE_TOLERANCE_PX, f"{tag['left']:.1f}, {tag['top']:.1f}")
+
+
+PLACE_TAG_SCAN = """
+  for (let time = %(from)s; time < %(end)s; time += %(step)s) {
+    await window.D2V.seek(time);
+    const shown = [...document.querySelectorAll(".pd-tag")]
+      .filter((element) => element.textContent && element.style.display !== "none" && Number(element.style.opacity) >= 0.999);
+    if (shown.length) {
+      const box = shown[0].getBoundingClientRect();
+      const style = getComputedStyle(shown[0]);
+      return {time, text: shown[0].textContent, left: box.left, top: box.top, width: box.width, height: box.height,
+              fontPx: parseFloat(style.fontSize), classes: shown[0].className, color: style.color,
+              background: style.backgroundColor, borderRadius: style.borderRadius,
+              beforeContent: getComputedStyle(shown[0], "::before").content, boxShadow: style.boxShadow};
+    }
+  }
+  return null;
+"""
+
+
+def _read_place_dive_tag(window_seconds: tuple[float, float], city: dict | None) -> dict | None:
+    """Open a tall place_dive scene with a country and (when given) a city, and give me the first of the template's own
+    tags (the country's or the city's) that stands whole between these seconds: its words, its classes and its box."""
+
+    data, _, _ = _build_plain_scene(tool="place_dive")
+    data["tag"] = {"look": "bare"}
+    event_list = [[{"action": "country", "targets": []}]]
+    if city:
+        data["city"] = city
+        event_list.append([{"action": "city", "targets": []}])
+    event_list += [[{"action": "map", "targets": []}], [{"action": "zoom", "targets": ["region"]}], [{"action": "name", "targets": []}]]
+    animation_list = [{"index": number, "start": SECONDS_PER_ANIMATION * (number - 1), "end": SECONDS_PER_ANIMATION * number}
+                      for number in range(1, len(event_list) + 1)]
+    spec = {"template": "place_dive", "header": "", "web_data": data,
+            "animations": [{"animation": number, "events": events} for number, events in enumerate(event_list, start=1)]}
+    plan = ScenePlanRequest(template="place_dive", cast_dict={}, on_screen_dict={}, resource_dir=_write_pictures())
+    duration = SECONDS_PER_ANIMATION * len(event_list)
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s01-bare", "duration": duration, "animations": animation_list},
+                                                                 page_probe.TALL, 15, plan)
+    harness.check("the place_dive scene with a bare tag setting compiles", report.ok,
+                  str([finding.as_dict() for finding in report.findings]))
+    if timeline is None:
+        return None
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
+    look["NAME"] = page_probe.STYLE_NAME
+    look["HEADER"] = page_probe.theme.find_header_colour()
+    script = PLACE_TAG_SCAN % {"from": window_seconds[0], "end": window_seconds[1], "step": SCAN_STEP_SECONDS}
+    (value,) = page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
+                                  "expression": f"async () => {{{script}}}"}])
+    return value
+
+
+def test_a_place_dive_country_and_city_tag_bare_stands_with_no_pill_defect():
+    # Defect: fire version 5 showed "England" in a white pill, since place_dive draws its country's and city's tags in the
+    # template's own `pd-tag` pill whatever the scene's tag look says. Fix: a `bare` look gives those tags no plate, large
+    # white letters and a soft shadow, the same words as the place's name.
+    country_tag = _read_place_dive_tag(window_seconds=(2.4, 2.95), city=None)
+    harness.check("the country's tag stands whole", bool(country_tag) and country_tag["text"] == "Greece", str(country_tag))
+    if country_tag:
+        harness.check("the country's bare tag wears the bare class, has no plate behind it and its dark letters are gone",
+                      "pd-tag-bare" in country_tag["classes"] and country_tag["background"] == "rgba(0, 0, 0, 0)"
+                      and country_tag["beforeContent"] == "none" and country_tag["color"] == "rgb(255, 255, 255)"
+                      and country_tag["borderRadius"] == "0px" and country_tag["boxShadow"] == "none",
+                      f"{country_tag['classes']} {country_tag['background']} {country_tag['beforeContent']} {country_tag['color']} {country_tag['borderRadius']} {country_tag['boxShadow']}")
+        harness.check("the country's bare tag keeps the name's letter size, at least 60 px", country_tag["fontPx"] >= 60,
+                      str(country_tag["fontPx"]))
+    city_tag = _read_place_dive_tag(window_seconds=(4.1, 5.9), city={"name": "Athens", "lat": 37.98, "lon": 23.73})
+    harness.check("the city's tag stands whole", bool(city_tag) and city_tag["text"] == "Athens", str(city_tag))
+    if city_tag:
+        harness.check("the city's bare tag wears the bare class with no plate and white letters",
+                      "pd-tag-bare" in city_tag["classes"] and city_tag["background"] == "rgba(0, 0, 0, 0)"
+                      and city_tag["beforeContent"] == "none" and city_tag["color"] == "rgb(255, 255, 255)"
+                      and city_tag["borderRadius"] == "0px" and city_tag["boxShadow"] == "none",
+                      f"{city_tag['classes']} {city_tag['background']} {city_tag['beforeContent']} {city_tag['color']} {city_tag['borderRadius']} {city_tag['boxShadow']}")
 
 
 # ---- the contracts and the pages (unit cases) ----------------------------------------------------------------------------
