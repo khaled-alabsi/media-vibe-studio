@@ -16,6 +16,7 @@ import io
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -37,6 +38,7 @@ OUTPUT_FOLDER = BUILD_FOLDERS[0]
 VIDEO_FILE = "video.mp4"
 TIMELINE_FILE = "timeline.json"
 NEW_DRAWING_ENDING = ".new"                      # a drawing on its way there has another name until it is whole
+SPARE_ROOM_MB = 300                              # with less free here no scene is started: the build draws it itself
 
 
 def list_build_files(value: object) -> list[str]:
@@ -168,8 +170,14 @@ def main() -> int:
         if name not in opened_list:
             print(f"{name}: not opened by the build, which has its drawing already or draws it without a page", flush=True)
     wanted_list = [name for name in args.scenes or opened_list if name in opened_list]
-    failed_list = [name for name in wanted_list
-                   if not _draw_scene(scene_name=name, there_dir=there_dir, args=args)]
+    failed_list = []
+    for name in wanted_list:
+        free_mb = shutil.disk_usage(tempfile.gettempdir()).free // (1024 * 1024)
+        if free_mb < SPARE_ROOM_MB:
+            print(f"{name}: left to the build, since this disk has only {free_mb} MB free", flush=True)
+            failed_list.append(name)
+        elif not _draw_scene(scene_name=name, there_dir=there_dir, args=args):
+            failed_list.append(name)
     if failed_list:
         print(f"not drawn: {', '.join(failed_list)}")
 

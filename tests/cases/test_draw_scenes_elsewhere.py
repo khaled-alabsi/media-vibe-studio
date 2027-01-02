@@ -1,11 +1,13 @@
 """A scene drawn on another machine: its pictures are named by their place there, and the drawing that comes back is taken by the next build."""
 
+import contextlib
 import io
 import json
 import sys
 import tarfile
 import tempfile
 from pathlib import Path, PureWindowsPath
+from types import SimpleNamespace
 
 from support import harness
 
@@ -118,6 +120,31 @@ def test_a_named_scene_the_container_has_drawn_is_passed_over_defect():
 
     harness.check("only the scene the build opened is drawn", drawn_list == ["s02-taken-fire"], str(drawn_list))
     harness.check("a scene the build has already is no failure", exit_code == 0, str(exit_code))
+
+
+def test_a_scene_is_left_to_the_build_when_this_disk_is_nearly_full_defect():
+    # Defect: scenes were drawn here on a disk with no room left; each one failed halfway with "no space left on device", after it had taken
+    # the last room from everybody else's work. Fix: the free room is read before each scene, and without enough the build draws it.
+    drawn_list = []
+    real_run, real_draw, real_argv = draw_container_scenes_here._run_there, draw_container_scenes_here._draw_scene, sys.argv
+    real_usage = draw_container_scenes_here.shutil.disk_usage
+    scenes_dir = "/app/output/dots/full/video-1/05_scenes"
+    free_mb_list = [900, 120]
+    draw_container_scenes_here._run_there = lambda container_command, args: f"{scenes_dir}/s01/open-timeline.json\n{scenes_dir}/s02/open-timeline.json\n".encode()
+    draw_container_scenes_here._draw_scene = lambda scene_name, there_dir, args: drawn_list.append(scene_name) is None
+    draw_container_scenes_here.shutil.disk_usage = lambda path: SimpleNamespace(free=free_mb_list.pop(0) * 1024 * 1024)
+    sys.argv = ["draw_container_scenes_here.py", "me@there", "/videos", "dots", "1"]
+    printed = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(printed):
+            exit_code = draw_container_scenes_here.main()
+    finally:
+        draw_container_scenes_here._run_there, draw_container_scenes_here._draw_scene, sys.argv = real_run, real_draw, real_argv
+        draw_container_scenes_here.shutil.disk_usage = real_usage
+
+    harness.check("the scene with room is drawn, the one without is not", drawn_list == ["s01"], str(drawn_list))
+    harness.check("the free room is said", "s02: left to the build, since this disk has only 120 MB free" in printed.getvalue(), printed.getvalue())
+    harness.check("the scene counts as not drawn", exit_code == 1, str(exit_code))
 
 
 def test_the_other_machine_gets_the_libraries_the_pages_load_defect():
