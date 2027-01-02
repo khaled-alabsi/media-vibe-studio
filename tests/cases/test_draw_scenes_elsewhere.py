@@ -91,6 +91,17 @@ def test_a_containers_scene_finds_its_files_here_and_keeps_its_drawings_name():
     harness.check("a film reel is left to the build", not draw_container_scenes_here.needs_graphics_card("film_reel"))
 
 
+def test_a_containers_closing_photo_brings_its_cut_out_person_defect():
+    # Defect: a photo whose person comes forward failed to draw here, or was drawn with another cut-out than the build's, so the build did
+    # not take it. Fix: what the build cut out is fetched with its pictures.
+    cutout = "/app/.cache/cutouts/4410-server.png"
+    timeline = {"template": "depth_photo", "data": {"src": "/app/output/pill/full/video-1/00_resources/hiker.jpg", "cutout": {"src": cutout}}}
+    placed = draw_container_scenes_here.place_files_here(value=timeline, build_folder=Path("/fetched"))
+
+    harness.check("the cut-out is fetched", cutout in draw_container_scenes_here.list_build_files(timeline))
+    harness.check("the page reads the fetched one", placed["data"]["cutout"]["src"] == "/fetched/.cache/cutouts/4410-server.png", str(placed))
+
+
 def test_the_other_machine_gets_the_libraries_the_pages_load_defect():
     # Defect: every scene failed on a machine whose folder held Playwright alone ("gsap is not defined").
     # Fix: the first call sends each library a page names, beside the fonts and surfaces.

@@ -32,7 +32,8 @@ from validators import scene_validator  # noqa: E402
 
 CONTAINER_ROOT = PurePosixPath("/app")           # where the container of `build_in_container.sh` holds the program
 CONTAINER_IMAGE = "mvs-tools"                    # its tools; its files there belong to the container, so they are read and written through it
-OUTPUT_FOLDER = "output"                         # the builds' own files: they exist on the other machine alone
+BUILD_FOLDERS = ("output", ".cache")             # the build's own files (its pictures, the people it cut out of them): only the other machine has them
+OUTPUT_FOLDER = BUILD_FOLDERS[0]
 VIDEO_FILE = "video.mp4"
 TIMELINE_FILE = "timeline.json"
 NEW_DRAWING_ENDING = ".new"                      # a drawing on its way there has another name until it is whole
@@ -45,7 +46,7 @@ def list_build_files(value: object) -> list[str]:
         return [path for part in value.values() for path in list_build_files(part)]
     if isinstance(value, list):
         return [path for part in value for path in list_build_files(part)]
-    is_build_file = isinstance(value, str) and value.startswith(f"{CONTAINER_ROOT / OUTPUT_FOLDER}/")
+    is_build_file = isinstance(value, str) and any(value.startswith(f"{CONTAINER_ROOT / folder}/") for folder in BUILD_FOLDERS)
 
     return [value] if is_build_file else []
 
@@ -62,7 +63,7 @@ def place_files_here(value: object,
     if not isinstance(value, str) or not value.startswith(f"{CONTAINER_ROOT}/"):
         return value
     place = PurePosixPath(value).relative_to(CONTAINER_ROOT)
-    root = build_folder if place.parts[0] == OUTPUT_FOLDER else PROGRAM_ROOT
+    root = build_folder if place.parts[0] in BUILD_FOLDERS else PROGRAM_ROOT
 
     return str(root / place)
 
