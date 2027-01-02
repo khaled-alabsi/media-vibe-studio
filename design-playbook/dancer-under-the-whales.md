@@ -12,7 +12,7 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Whales Over the Wheat | 3:00, 3840 x 2160, and a Short 2160 x 3840 | in work |
+| Whales Over the Wheat | 3:00, 3840 x 2160, and a Short 2160 x 3840 | [long video](https://www.youtube.com/watch?v=r7HP_119sB0), [Short](https://www.youtube.com/watch?v=eYavt_2qzSk) |
 
 ## Inspiration
 

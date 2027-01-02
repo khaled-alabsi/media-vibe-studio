@@ -16,7 +16,7 @@ Its effects have pages of their own, with their code: [dust and mist](effects/em
 
 | Video | Length and size | Link |
 | --- | --- | --- |
-| Scared and Doing It | long video 1920 x 1080 and a Short 1080 x 1920 | in work |
+| Scared and Doing It | long video 1920 x 1080 and a Short 1080 x 1920 | [long video](https://www.youtube.com/watch?v=SKmyWPLCKmA), [Short](https://www.youtube.com/watch?v=lJj_vct82eQ) |
 
 ## Inspiration
 
