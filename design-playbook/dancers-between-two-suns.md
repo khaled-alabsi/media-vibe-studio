@@ -42,7 +42,9 @@ lit stands in the effect [dancer cut out of a clip](effects/dancer-cut-out-of-a-
 6. **Let the rings in the water answer both.** They start at his feet on one beat and at hers on the next.
 7. **Write the artist's name in gold into the red water,** and look down on it from high up.
 8. **Take all light away once.** In the quiet place of the song both suns sink, one drop falls, and where it hits the river begins to shine.
-9. **Let the suns pass before each other in the long solo,** and raise two ribbons of coloured water that wind round both dancers.
+9. **Let the suns pass before each other in the long solo,** and raise two ribbons of coloured water that wind round both dancers. They
+   climb side by side, and their turn follows the camera, so that they cross in front of the dancers only at the height of the feet and above the heads, and behind them
+   at the height of the faces.
 10. **Rise until the river is one flower,** whose petals are red and golden in turn.
 
 ### The code
@@ -106,3 +108,5 @@ the plants with eyes are made in [living plants](effects/living-plants.md).
 - **By night the gold turns to yellow sand.** Deepen both colours as their own light grows.
 - **Rings that start between the dancers belong to nobody.** Start them at the feet.
 - **A round drop that falls looks like a moon.** Give it a pointed upper end.
+- **A thick ribbon of water with a blunt end looks like a bone.** Make it slim (a quarter of a unit), let its last third run out into a point, and draw its light as long
+  threads along it, since a net of light on it reads as the skin of an animal.
