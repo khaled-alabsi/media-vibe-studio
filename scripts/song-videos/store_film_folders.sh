@@ -20,37 +20,7 @@ done < <(grep "^$song " "$lists/scenes-to-film.txt" | cut -d' ' -f2 | sort -u)
 others=$(grep -l "sportfilm/$song/\|\.\./$song/" "$lists"/sport-style/*.json | grep -v "/$song.json")
 [ -z "$others" ] || { echo "STOPPED: another film uses pictures of $song: $others"; exit 1; }
 
-# The files of a folder with their fingerprints, one a line, the same way on both computers: fingerprint, a space, the path with /
-list_here() { (cd "$1" && find . -type f ! -name .DS_Store -exec md5 -r {} + | sed 's# \./# #' | LC_ALL=C sort); }
-list_there() {
-  again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "powershell -NoProfile -Command \"[Console]::OutputEncoding = [Text.Encoding]::UTF8; \$top = '$1'; Get-ChildItem -LiteralPath \$top -Recurse -File -Force | ForEach-Object { (Get-FileHash -Algorithm MD5 -LiteralPath \$_.FullName).Hash.ToLower() + ' ' + \$_.FullName.Substring(\$top.Length + 1).Replace('\\', '/') }\"" | tr -d '\r' | LC_ALL=C sort
-}
-
-store_folder() {
-  local folder=$1 target="$store\\$2" mine theirs missing
-  [ -d "$folder" ] || { echo "there is no $folder"; return 0; }
-  mine=$(list_here "$folder")
-  [ -n "$mine" ] || { echo "$folder is empty"; return 0; }
-  again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist $target mkdir $target" || return 1
-  COPYFILE_DISABLE=1 tar -C "$folder" --no-xattrs --exclude .DS_Store -cf - . | ssh -o ConnectTimeout=20 -o BatchMode=yes pc "tar -xf - -C $target" || return 1
-  theirs=$(list_there "$target")
-  missing=$(LC_ALL=C comm -23 <(printf '%s\n' "$mine") <(printf '%s\n' "$theirs") | head -3) # a file only there is from an earlier store
-  [ -z "$missing" ] || { echo "the copy of $folder is not equal: $missing"; return 1; }
-  echo "equal: $(printf '%s\n' "$mine" | wc -l | tr -d ' ') files of $folder in $target"
-  rm -r "$folder"
-}
-
-bring_folder_back() {
-  local folder=$1 target="$store\\$2" mine theirs
-  [ ! -e "$folder" ] || { echo "$folder is here already"; return 1; }
-  theirs=$(list_there "$target")
-  [ -n "$theirs" ] || { echo "nothing is stored in $target"; return 1; }
-  mkdir -p "$folder"
-  ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "tar -cf - -C $target ." | tar -C "$folder" -xf - || return 1
-  mine=$(list_here "$folder")
-  [ "$mine" = "$theirs" ] || { echo "the files that came back to $folder are not equal to the stored ones"; return 1; }
-  echo "equal: $(printf '%s\n' "$mine" | wc -l | tr -d ' ') files back in $folder; the stored copy stays there"
-}
+source "$here/store_folder_on_pc.sh"
 
 if [ "${BACK:-no}" = yes ]; then
   bring_folder_back "$sp_folder/temp/sportfilm/$song" "$song-pictures-and-clips" || { echo "STOPPED: $song is not back"; exit 1; }
