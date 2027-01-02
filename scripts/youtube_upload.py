@@ -36,6 +36,8 @@ A video about a film or a series (a style of the playbook film-and-series-charac
   for the next one (scripts/series_links.py).
 An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or old for the lists in
 scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
+An upload and an update tell YouTube the language of the text and the sound: YT_LANGUAGE, else the channel's own language, else
+  the one the video has already.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
 A song on another channel than the music channel gets that channel's `advertising_line` (channels.json) as its text's first line.
 A song (YT_STYLE=song) is refused when the channel already has it in the same shape, public or planned.
@@ -323,6 +325,21 @@ def add_series_links(channel: str,
                                           language=channel_language)
 
 
+def build_language_fields(channel: str,
+                          requested: str,
+                          current: dict,
+                          channel_file: Path = CHANNEL_LIST_FILE) -> dict:
+    """Give me the fields that tell YouTube the language of a video's text and of its sound: `requested` (YT_LANGUAGE) when
+    given, else the one language the channel takes, else what the video has in `current`, its snippet on YouTube. A language
+    nobody knows is left out."""
+
+    channel_language = json.loads(channel_file.read_text(encoding="utf-8")).get(channel, {}).get("language")
+    known_language = requested or channel_language
+    language_dict = {field: known_language or current.get(field) for field in ("defaultLanguage", "defaultAudioLanguage")}
+
+    return {field: language for field, language in language_dict.items() if language}
+
+
 def update(video_id: str, title: str, description: str) -> None:
     youtube = build("youtube", "v3", credentials=read_credentials())
     current = youtube.videos().list(part="snippet", id=video_id).execute()["items"][0]["snippet"]
@@ -341,7 +358,12 @@ def update(video_id: str, title: str, description: str) -> None:
                             tag_list=tags)
     _require_checked_description(title=title,
                                  description=full_description)
-    snippet = {"title": title, "description": full_description, "categoryId": current["categoryId"], "tags": tags}
+    # a change that names no language makes YouTube call the sound English, also of an Arabic video
+    language_dict = build_language_fields(channel=CHANNEL or FIRST_CHANNEL_NAME,
+                                          requested=VIDEO_LANGUAGE,
+                                          current=current,
+                                          channel_file=CHANNEL_LIST_FILE)
+    snippet = {"title": title, "description": full_description, "categoryId": current["categoryId"], "tags": tags, **language_dict}
     youtube.videos().update(part="snippet", body={"id": video_id, "snippet": snippet}).execute()
     print(f"updated https://www.youtube.com/watch?v={video_id}")
 
@@ -828,6 +850,11 @@ def upload(video: Path | remote_file.RemoteFile, title: str, description: str, p
         print("made for kids: yes")
     location = choose_video_location(channel=CHANNEL or FIRST_CHANNEL_NAME, requested=VIDEO_LOCATION)
     parts, body = build_upload_body(title=title, description=description, tag_list=TAGS, status=status, location=location)
+    language_dict = build_language_fields(channel=CHANNEL or FIRST_CHANNEL_NAME,
+                                          requested=VIDEO_LANGUAGE,
+                                          current={},
+                                          channel_file=CHANNEL_LIST_FILE)
+    body["snippet"].update(language_dict)
     if location:
         print(f"the video's location: {location}")
     if isinstance(video, remote_file.RemoteFile):           # read over SSH piece by piece, nothing saved here
