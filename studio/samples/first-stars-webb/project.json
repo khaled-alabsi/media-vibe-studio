@@ -1,0 +1,1209 @@
+{
+ "name": "First stars Webb",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-interesting",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "stars-first-light",
+ "thread": "A blue spot may be the glow of some of the first stars, which were deadly and made the first oxygen, and astronomers look at it again to see whether the stripe of oxygen is missing.",
+ "findingToldWhy": "The strange thing itself is a star that would burn you to death in our Sun's place, and the second sentence says the finding: the blue spot may be the glow of such stars. The astronomers come in scene 4.",
+ "pictures": [
+  {
+   "file": "2015-sun-turning.mp4",
+   "prompt": "",
+   "credit": "The Sun, filmed by the Solar Dynamics Observatory, NASA's Goddard Space Flight Center, 2016, public domain; cut to a tall picture and slowed"
+  },
+  {
+   "file": "2026-blue-spot-close-tall.jpg",
+   "prompt": "",
+   "credit": "The glowing gas near the galaxy GN-z11, Webb telescope, NASA, ESA, CSA, STScI, 2026; cut to a tall picture, lines painted out"
+  },
+  {
+   "file": "2026-field-of-galaxies-tall.jpg",
+   "prompt": "",
+   "credit": "Field of galaxies round GN-z11, Webb telescope, NASA, ESA, CSA, STScI, 2026; cut to a tall picture"
+  },
+  {
+   "file": "2019-atoms-in-the-fog.mp4",
+   "prompt": "",
+   "credit": "The Universe's First Molecule, NASA's Ames Research Center, 2019, public domain; cut to a tall picture and slowed"
+  },
+  {
+   "file": "2019-first-star-lights-up.mp4",
+   "prompt": "",
+   "credit": "The Universe's First Molecule, NASA's Ames Research Center, 2019, public domain; cut to a tall picture and slowed"
+  },
+  {
+   "file": "2022-first-star-by-an-artist-tall.jpg",
+   "prompt": "",
+   "credit": "An artist's picture of one of the first stars, NOIRLab/NSF/AURA/J. da Silva/Spaceengine/M. Zamani, 2022, CC BY 4.0; cut to a tall picture"
+  },
+  {
+   "file": "2015-the-sun-tall.jpg",
+   "prompt": "",
+   "credit": "The Sun, Solar Dynamics Observatory, NASA's Goddard Space Flight Center, public domain; cut to a tall picture"
+  },
+  {
+   "file": "2022-explosion-by-an-artist-tall.jpg",
+   "prompt": "",
+   "credit": "An artist's picture of a first star exploding, NOIRLab/NSF/AURA/J. da Silva/Spaceengine/M. Zamani, 2022, CC BY 4.0; cut to a tall picture"
+  },
+  {
+   "file": "hand-tall.jpg",
+   "prompt": "",
+   "credit": "Right Hand Palm, Eyefive45, CC BY-SA 4.0 (Wikimedia Commons); cut out and laid on a dark ground"
+  },
+  {
+   "file": "2015-far-galaxy-by-an-artist-tall.jpg",
+   "prompt": "",
+   "credit": "An artist's picture of the galaxy CR7, ESO/M. Kornmesser, 2015, CC BY 4.0; cut to a tall picture"
+  },
+  {
+   "file": "2003-spitzer-telescope-tall.jpg",
+   "prompt": "",
+   "credit": "The Spitzer Space Telescope before its launch, NASA, public domain (PIA23644); cut to a tall picture"
+  },
+  {
+   "file": "2021-webb-launch-tall.jpg",
+   "prompt": "",
+   "credit": "The launch of the Webb telescope, NASA/Bill Ingalls, 25 December 2021, public domain; cut to a tall picture"
+  },
+  {
+   "file": "2017-webb-mirror-tall.jpg",
+   "prompt": "",
+   "credit": "The mirror of the Webb telescope, NASA, public domain; cut to a tall picture"
+  },
+  {
+   "file": "2025-helium-peak-tall.jpg",
+   "prompt": "",
+   "credit": "Webb's measurement of the glow's helium, NASA, ESA, CSA, STScI, 2026; cut to a tall picture, letters painted out"
+  },
+  {
+   "file": "2024-flight-through-galaxies.mp4",
+   "prompt": "",
+   "credit": "Flight through galaxies of the JADES survey, NASA, ESA, CSA, STScI, C. Nieves, F. Summers, A. Pagan, G. Bacon, K. Hainline, JADES Team, 2024; cut to a tall picture"
+  },
+  {
+   "file": "2025-hydrogen-and-no-oxygen-tall.jpg",
+   "prompt": "",
+   "credit": "Webb's measurement of the glow's hydrogen and of the empty place of oxygen, NASA, ESA, CSA, STScI, 2026; cut to a tall picture, letters painted out"
+  },
+  {
+   "file": "2026-field-with-bright-star-tall.jpg",
+   "prompt": "",
+   "credit": "Another part of the field round GN-z11, Webb telescope, NASA, ESA, CSA, STScI, 2026; cut to a tall picture"
+  },
+  {
+   "file": "2026-blue-spot-wider-tall.jpg",
+   "prompt": "",
+   "credit": "The glowing gas near the galaxy GN-z11, Webb telescope, NASA, ESA, CSA, STScI, 2026; cut to a tall picture, lines painted out"
+  },
+  {
+   "file": "2026-blue-spot-wider-cutout.png",
+   "prompt": "",
+   "credit": "The glowing gas near the galaxy GN-z11, Webb telescope, NASA, ESA, CSA, STScI, 2026; the glow cut out"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-glow",
+   "title": "The glow",
+   "titleIsDefault": true,
+   "context": "The video opens on our Sun, on a first star in its place, and on the blue spot that may be the glow of such stars.",
+   "turn": "from a glow of dead stars, back to the dark fog before them, to the first light",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "sun",
+      "kind": "clip",
+      "src": "resource:2015-sun-turning.mp4",
+      "clip_start": 0,
+      "clip_end": 11
+     },
+     {
+      "id": "spot",
+      "kind": "photo",
+      "src": "resource:2026-blue-spot-close-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.52
+     },
+     {
+      "id": "field",
+      "kind": "photo",
+      "src": "resource:2026-field-of-galaxies-tall.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "fog",
+      "kind": "clip",
+      "src": "resource:2019-atoms-in-the-fog.mp4",
+      "clip_start": 0,
+      "clip_end": 9.8
+     },
+     {
+      "id": "lights-up",
+      "kind": "clip",
+      "src": "resource:2019-first-star-lights-up.mp4",
+      "clip_start": 0,
+      "clip_end": 7.1
+     },
+     {
+      "id": "giant",
+      "kind": "photo",
+      "src": "resource:2022-first-star-by-an-artist-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "webb",
+      "text": "Seen by the Webb telescope",
+      "place": "top_left",
+      "until": "fog"
+     },
+     {
+      "id": "animation",
+      "text": "Animation by NASA",
+      "place": "top_left",
+      "until": "giant"
+     },
+     {
+      "id": "artist",
+      "text": "Artist's picture",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In our Sun's place, one of the first giant stars would burn you to death. This blue spot may be the glow of such stars.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sun"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "spot"
+       ],
+       "at": 0.62,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "webb"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "They are long dead, but light needs time to travel. This glow set out more than thirteen billion years ago, when they still burned.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the glow of such stars"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "field"
+       ],
+       "at": 0.4,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Before them, there was not a single star. The whole universe was a cold, dark fog of hydrogen and helium.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "more than thirteen billion years ago"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fog"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "animation"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Within a few hundred million years of the beginning, the first stars lit up. Many were probably giants. One of them could shine like a million Suns.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "not a single star"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lights-up"
+       ],
+       "at": 0.02,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "giant"
+       ],
+       "at": 0.53,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "artist"
+       ],
+       "at": 0.57
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-the-end-of-the-giants",
+   "title": "The end of the giants",
+   "titleIsDefault": true,
+   "context": "The viewer has seen a giant light up; now what became of such stars, and what they left behind.",
+   "turn": "from stars that lived fast, to the stuff in your hand",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2015-the-sun-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2022-explosion-by-an-artist-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:hand-tall.jpg",
+      "from_animation": 3
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "sun",
+      "x": 0.05,
+      "y": 0.1,
+      "w": 0.9,
+      "h": 0.8,
+      "note": "Our Sun"
+     },
+     {
+      "id": "explosion",
+      "x": 0.2,
+      "y": 0.35,
+      "w": 0.6,
+      "h": 0.3,
+      "note": "Artist's picture"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Our Sun lives for billions of years. But such a giant burned out after a few million.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "shine like a million Suns"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "sun"
+       ],
+       "at": 0.04,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Many giants probably exploded, and threw out the first oxygen and carbon.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "burned out after a few million"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "explosion"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Look at your hand. Its oxygen and carbon came out of stars.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the first oxygen and carbon"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-stripes",
+   "title": "The stripes in the light",
+   "titleIsDefault": true,
+   "context": "Exploding giants threw out the first oxygen; now why its absence tells a first star.",
+   "turn": "from a beam of light, to the stripe that must be missing",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "star",
+      "strokes": [
+       "M 50 14 C 70 14, 86 30, 86 50 C 86 70, 70 86, 50 86 C 30 86, 14 70, 14 50 C 14 30, 30 14, 50 14 Z",
+       "M 50 1 L 50 8 M 85 15 L 80 20 M 99 50 L 92 50 M 85 85 L 80 80 M 50 99 L 50 92 M 15 85 L 20 80 M 1 50 L 8 50 M 15 15 L 20 20"
+      ],
+      "x": 50,
+      "y": 34,
+      "size": 84,
+      "colour": "yellow"
+     },
+     {
+      "id": "crossed",
+      "strokes": [
+       "M 2 62 L 98 38",
+       "M 2 38 L 98 62"
+      ],
+      "x": 50,
+      "y": 84,
+      "size": 46,
+      "colour": "yellow"
+     },
+     {
+      "id": "gas",
+      "strokes": [
+       "M 20 72 C 2 72, 2 46, 20 46 C 20 24, 46 18, 54 34 C 68 20, 90 32, 84 50 C 98 54, 96 72, 80 72 Z"
+      ],
+      "x": 50,
+      "y": 13,
+      "size": 44,
+      "colour": "orange"
+     },
+     {
+      "id": "ray",
+      "strokes": [
+       "M 50 0 L 50 100"
+      ],
+      "x": 50,
+      "y": 27,
+      "size": 12
+     },
+     {
+      "id": "prism",
+      "strokes": [
+       "M 50 8 L 96 90 L 4 90 Z"
+      ],
+      "x": 50,
+      "y": 37,
+      "size": 24
+     },
+     {
+      "id": "fan",
+      "strokes": [
+       "M 38 0 L 4 100",
+       "M 50 0 L 50 100",
+       "M 62 0 L 96 100"
+      ],
+      "x": 50,
+      "y": 50,
+      "size": 20
+     },
+     {
+      "id": "band",
+      "strokes": [
+       "M 1 28 L 99 28 L 99 72 L 1 72 Z"
+      ],
+      "x": 50,
+      "y": 71,
+      "size": 98
+     },
+     {
+      "id": "stripe-hydrogen",
+      "strokes": [
+       "M 46 2 L 46 98",
+       "M 54 2 L 54 98",
+       "M 50 2 L 50 98"
+      ],
+      "x": 18,
+      "y": 71,
+      "size": 38,
+      "colour": "yellow"
+     },
+     {
+      "id": "stripe-helium",
+      "strokes": [
+       "M 46 2 L 46 98",
+       "M 54 2 L 54 98",
+       "M 50 2 L 50 98"
+      ],
+      "x": 50,
+      "y": 71,
+      "size": 38,
+      "colour": "blue"
+     },
+     {
+      "id": "stripe-oxygen",
+      "strokes": [
+       "M 46 2 L 46 98",
+       "M 54 2 L 54 98",
+       "M 50 2 L 50 98"
+      ],
+      "x": 82,
+      "y": 71,
+      "size": 38,
+      "colour": "pink"
+     }
+    ],
+    "words": [
+     {
+      "id": "in-hydrogen",
+      "text": "Hydrogen",
+      "x": 50,
+      "y": 28,
+      "size": 11
+     },
+     {
+      "id": "in-helium",
+      "text": "Helium",
+      "x": 50,
+      "y": 40,
+      "size": 11
+     },
+     {
+      "id": "no-oxygen",
+      "text": "Oxygen",
+      "x": 50,
+      "y": 84,
+      "size": 11,
+      "colour": "pink"
+     },
+     {
+      "id": "name-hydrogen",
+      "text": "Hydrogen",
+      "x": 18,
+      "y": 92,
+      "size": 8,
+      "colour": "yellow"
+     },
+     {
+      "id": "name-helium",
+      "text": "Helium",
+      "x": 50,
+      "y": 92,
+      "size": 8,
+      "colour": "blue"
+     },
+     {
+      "id": "name-oxygen",
+      "text": "Oxygen",
+      "x": 82,
+      "y": 92,
+      "size": 8,
+      "colour": "pink"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But the first stars were born from gas with no oxygen. That is a clue to find them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Its oxygen and carbon"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "star",
+        "in-hydrogen",
+        "in-helium"
+       ],
+       "at": 0.02,
+       "seconds": 2.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "no-oxygen",
+        "crossed"
+       ],
+       "at": 0.48,
+       "seconds": 1.3
+      }
+     ]
+    },
+    {
+     "words": "Hot stars make gas glow. Spread that glow like a rainbow, and bright stripes appear. Each stripe belongs to one element.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a clue to find them"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "star",
+        "in-hydrogen",
+        "in-helium",
+        "no-oxygen",
+        "crossed"
+       ],
+       "at": 0.0,
+       "seconds": 0.9
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "gas"
+       ],
+       "at": 0.12,
+       "seconds": 0.7
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "ray",
+        "prism",
+        "fan",
+        "band"
+       ],
+       "at": 0.24,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "stripe-hydrogen",
+        "stripe-helium",
+        "stripe-oxygen"
+       ],
+       "at": 0.53,
+       "seconds": 1.3
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "name-hydrogen",
+        "name-helium",
+        "name-oxygen"
+       ],
+       "at": 0.73,
+       "seconds": 1.7
+      }
+     ]
+    },
+    {
+     "words": "Around the first stars, hydrogen and helium should leave their stripes. Oxygen's stripe should be missing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Each stripe belongs to one element"
+     },
+     "events": [
+      {
+       "action": "ring",
+       "targets": [
+        "name-hydrogen",
+        "name-helium"
+       ],
+       "at": 0.24,
+       "colour": "white"
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "stripe-oxygen",
+        "name-oxygen"
+       ],
+       "at": 0.7,
+       "seconds": 1.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-two-tries",
+   "title": "Two tries",
+   "titleIsDefault": true,
+   "context": "The viewer knows the clue, the missing stripe of oxygen; now who looked for it, and what they found.",
+   "turn": "from a claim that fell apart, to a stripe that stays missing",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "far-galaxy",
+      "kind": "photo",
+      "src": "resource:2015-far-galaxy-by-an-artist-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "spitzer",
+      "kind": "photo",
+      "src": "resource:2003-spitzer-telescope-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "launch",
+      "kind": "photo",
+      "src": "resource:2021-webb-launch-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "mirror",
+      "kind": "photo",
+      "src": "resource:2017-webb-mirror-tall.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "helium",
+      "kind": "photo",
+      "src": "resource:2025-helium-peak-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "flight",
+      "kind": "clip",
+      "src": "resource:2024-flight-through-galaxies.mp4",
+      "clip_start": 0,
+      "clip_end": 7.9
+     },
+     {
+      "id": "hydrogen",
+      "kind": "photo",
+      "src": "resource:2025-hydrogen-and-no-oxygen-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "bright-field",
+      "kind": "photo",
+      "src": "resource:2026-field-with-bright-star-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "first-try",
+      "text": "2015, artist's picture",
+      "place": "top_left"
+     },
+     {
+      "id": "doubt",
+      "text": "Spitzer telescope, 2017",
+      "place": "top_left"
+     },
+     {
+      "id": "start",
+      "text": "December 2021",
+      "place": "top_left"
+     },
+     {
+      "id": "found",
+      "text": "2023",
+      "place": "top_left"
+     },
+     {
+      "id": "one-stripe",
+      "text": "Helium's stripe",
+      "place": "top_left"
+     },
+     {
+      "id": "again",
+      "text": "Spring 2025",
+      "place": "top_left"
+     },
+     {
+      "id": "two-stripes",
+      "text": "Hydrogen, and no oxygen",
+      "place": "top_left"
+     },
+     {
+      "id": "said",
+      "text": "December 2026",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In twenty fifteen, astronomers reported strong signs of first stars in a far galaxy. By twenty seventeen, others saw signs of oxygen there. So the claim fell apart.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Oxygen's stripe should be missing"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "far-galaxy"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "first-try"
+       ],
+       "at": 0.04
+      },
+      {
+       "action": "show",
+       "targets": [
+        "spitzer"
+       ],
+       "at": 0.55,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "doubt"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "But at the end of twenty twenty-one, the Webb telescope flew into space.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the claim fell apart"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "launch"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "start"
+       ],
+       "at": 0.22
+      }
+     ]
+    },
+    {
+     "words": "In twenty twenty-three, a team led from Cambridge found helium's stripe in our blue spot. One stripe left them unsure.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the Webb telescope"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mirror"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "found"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "show",
+       "targets": [
+        "helium"
+       ],
+       "at": 0.44,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "one-stripe"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "So they stared again in spring twenty twenty-five, for over forty hours. Hydrogen's stripe showed up. Oxygen's stripe was still missing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "left them unsure",
+      "because": "one stripe \"left them unsure\""
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "flight"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "again"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "show",
+       "targets": [
+        "hydrogen"
+       ],
+       "at": 0.55,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "two-stripes"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "In December twenty twenty-six, they said first stars explain the glow best.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Oxygen's stripe was still missing"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bright-field"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "said"
+       ],
+       "at": 0.08
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-two-explanations",
+   "title": "Two explanations",
+   "titleIsDefault": true,
+   "context": "The team says first stars explain the glow best; now what that means, and what else could light it up.",
+   "turn": "from a crowd of giants, to a hungry black hole",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "cloud",
+      "strokes": [
+       "M 18 80 C -2 80, -2 52, 15 50 C 10 28, 34 18, 44 30 C 52 12, 80 16, 80 36 C 98 36, 104 62, 88 66 C 88 80, 76 84, 68 80 Z"
+      ],
+      "x": 50,
+      "y": 23,
+      "size": 92,
+      "colour": "blue"
+     },
+     {
+      "id": "stars",
+      "strokes": [
+       "M 50 4 L 61 38 L 96 38 L 68 58 L 79 92 L 50 71 L 21 92 L 32 58 L 4 38 L 39 38 Z"
+      ],
+      "x": 50,
+      "y": 23,
+      "size": 13,
+      "colour": "yellow",
+      "copies": {
+       "count": 6,
+       "columns": 3,
+       "gap": 1.35
+      }
+     },
+     {
+      "id": "between",
+      "strokes": [
+       "M 0 50 C 30 47, 70 53, 100 50"
+      ],
+      "x": 50,
+      "y": 48,
+      "size": 96
+     },
+     {
+      "id": "falling",
+      "strokes": [
+       "M 4 40 C 20 8, 74 4, 92 36 C 104 62, 76 88, 48 84 C 24 80, 18 54, 36 42",
+       "M 96 66 C 78 96, 26 96, 9 66 C -2 42, 24 18, 52 20 C 76 22, 82 48, 66 60",
+       "M 26 43 L 37 42 L 35 53 M 77 60 L 65 61 L 68 49"
+      ],
+      "x": 50,
+      "y": 74,
+      "size": 64,
+      "colour": "orange"
+     },
+     {
+      "id": "hole",
+      "strokes": [
+       "M 50 4 C 76 4, 96 24, 96 50 C 96 76, 76 96, 50 96 C 24 96, 4 76, 4 50 C 4 24, 24 4, 50 4 Z"
+      ],
+      "x": 50,
+      "y": 74,
+      "size": 15
+     }
+    ],
+    "words": [
+     {
+      "id": "doubt",
+      "text": "?",
+      "x": 91,
+      "y": 62,
+      "size": 22,
+      "colour": "orange"
+     },
+     {
+      "id": "hidden",
+      "text": "Oxygen?",
+      "x": 50,
+      "y": 25,
+      "size": 12,
+      "colour": "pink"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "They think a crowd of hot giants lights up the gas around them. We see only that glowing gas, not the stars.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "first stars explain the glow best"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "stars"
+       ],
+       "at": 0.08,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "cloud"
+       ],
+       "at": 0.38,
+       "seconds": 1.6
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "stars"
+       ],
+       "at": 0.84,
+       "seconds": 1.2
+      }
+     ]
+    },
+    {
+     "words": "But something else could light it up. Gas that falls towards a small black hole shines too. That explains these stripes less well.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "only that glowing gas"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "between"
+       ],
+       "at": 0.06,
+       "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "falling"
+       ],
+       "at": 0.3,
+       "seconds": 1.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "hole"
+       ],
+       "at": 0.56,
+       "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "doubt"
+       ],
+       "at": 0.8,
+       "seconds": 0.7
+      }
+     ]
+    },
+    {
+     "words": "Some oxygen could still hide in the glow. If a longer look finds it, first stars look less likely.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "explains these stripes less well"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "hidden"
+       ],
+       "at": 0.05,
+       "seconds": 1.1
+      },
+      {
+       "action": "ring",
+       "targets": [
+        "hidden"
+       ],
+       "at": 0.56,
+       "colour": "yellow"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "Two explanations stand side by side; now the viewer weighs them, over the blue spot.",
+   "turn": "from the scientists, to you",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2026-blue-spot-wider-tall.jpg",
+    "cutout": {
+     "src": "resource:2026-blue-spot-wider-cutout.png"
+    },
+    "face": {
+     "x": 0.41,
+     "y": 0.4,
+     "w": 0.17,
+     "h": 0.17
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.2,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "So this is a strong sign, and no proof. What do you believe it is, a crowd of deadly giants or a black hole?",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "could still hide in the glow",
+      "because": "oxygen \"could still hide in the glow\", so nobody can be sure"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
