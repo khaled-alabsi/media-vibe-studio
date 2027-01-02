@@ -190,7 +190,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 5. Film the living plants in two ways: from near before blurred mist, as close views at the sung lines that speak of them, and whole and alone before a
    plain grey wall in a tall clip. Write for the second kind that its head tilts a little and its face stays towards us all the time: a plant that
    turns round comes back with other eyes. Let its eyes look out between its own hairs, petals or grains, open and friendly. Dark shining eyes laid on velvet look like
-   glued beads, and lids with brows turn the plant into a hand puppet. Cut it out like a dancer, and set it on the ground beside her (`kit/living-plants.js`), larger than she
+   glued beads, and lids with brows turn the plant into a hand puppet. A plant of long loose hairs holds no eyes: give them to one with a round, firm head, and
+   let the other live by its movement alone. Cut it out like a dancer, and set it on the ground beside her (`kit/living-plants.js`), larger than she
    is. Leave it out of every view from above, where it looks flat.
 6. Enlarge each close view before you pack it, since it fills a 4K picture and is filmed much smaller:
 
