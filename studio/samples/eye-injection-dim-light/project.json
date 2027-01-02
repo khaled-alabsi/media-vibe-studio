@@ -1,0 +1,1340 @@
+{
+ "name": "Eye injection dim light",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-important",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.05,
+ "music": "eye-first-star",
+ "thread": "A broken gene leaves people almost blind, chickens show that a working one can be brought in, and people then see in the dark what they never saw, at a risk to the eye.",
+ "findingToldWhy": "The strange thing itself is a virus put into a girl's eye: of seven first sentences a stranger wanted this one most (8 of 10), and the next words say what came of it, the snowflakes.",
+ "pictures": [
+  {
+   "file": "2010s-eye-close-up-tall.jpg",
+   "prompt": "",
+   "credit": "A human eye, not a patient's, Liam Welch, CC0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2019-falling-snow.mp4",
+   "prompt": "",
+   "credit": "Snowfall in Washington state, film by Cody Logan, 2019, CC BY 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2010s-virus-particles-tall.jpg",
+   "prompt": "",
+   "credit": "Adeno-associated viruses under the electron microscope, Graham Beards, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2024-moon-in-clouds-tall.jpg",
+   "prompt": "",
+   "credit": "The moon in clouds, David Saddler, 2024, CC BY 2.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2018-printed-letters-tall.jpg",
+   "prompt": "",
+   "credit": "A printed eye chart, Jeff Dahl and Psiĥedelisto, 2018, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2000s-retina-cells-tall.jpg",
+   "prompt": "",
+   "credit": "The cells of a retina, National Institutes of Health, public domain (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2006-blind-chick.mp4",
+   "prompt": "",
+   "credit": "An untreated blind chick, video S2 of Williams and others, PLoS Medicine, 2006, CC BY 4.0 (https://doi.org/10.1371/journal.pmed.0030201); shortened"
+  },
+  {
+   "file": "1978-egg-lit-from-behind-tall.jpg",
+   "prompt": "",
+   "credit": "A hen's egg of 11 days, lit from behind, CDC / Dr. Joseph McDade, 1978, public domain (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2006-treated-chick-stripes.mp4",
+   "prompt": "",
+   "credit": "A treated chick follows moving stripes, video S3 of Williams and others, PLoS Medicine, 2006, CC BY 4.0; shortened"
+  },
+  {
+   "file": "2006-treated-chick-pecks.mp4",
+   "prompt": "",
+   "credit": "A treated chick pecks, video S4 of Williams and others, PLoS Medicine, 2006, CC BY 4.0; shortened"
+  },
+  {
+   "file": "2010s-casey-eye-institute-tall.jpg",
+   "prompt": "",
+   "credit": "The Casey Eye Institute in Portland, M.O. Stevens, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2020s-eye-operation-tall.jpg",
+   "prompt": "",
+   "credit": "An eye operation of another kind, Reese Brown, US military, public domain (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2026-eye-from-the-side-tall.jpg",
+   "prompt": "",
+   "credit": "The eye from the side, from an animation by Natomy, 2026, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2010s-healthy-retina-tall.jpg",
+   "prompt": "",
+   "credit": "A healthy retina seen through the pupil, Meri Vukicevic, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2020-bonfire-tall.jpg",
+   "prompt": "",
+   "credit": "A bonfire on a beach in Panama, Esteban16, 2020, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2015-person-under-stars-tall.jpg",
+   "prompt": "",
+   "credit": "A person under the Milky Way, not a patient, Marcelo Zurita, 2015, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2013-snowflakes-tall.jpg",
+   "prompt": "",
+   "credit": "Snowflakes on a car in Calgary, Calgary Reviews, 2013, CC BY 2.0 (Wikimedia Commons); cut to a tall picture and enlarged"
+  },
+  {
+   "file": "2018-blurry-eye-chart-tall.jpg",
+   "prompt": "",
+   "credit": "A blurred eye chart, Jeff Dahl and Psiĥedelisto, 2018, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2020s-eye-chart-light-tall.jpg",
+   "prompt": "",
+   "credit": "An eye chart light box at Moorfields Eye Hospital, No Swan So Fine, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2016-operation-close-tall.jpg",
+   "prompt": "",
+   "credit": "An eye operation that removes the gel, US National Institutes of Health, public domain (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2023-hole-in-retina-tall.jpg",
+   "prompt": "",
+   "credit": "A hole in a retina, another patient's, Amaris5, 2023, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture and enlarged"
+  },
+  {
+   "file": "2023-loose-retina-tall.jpg",
+   "prompt": "",
+   "credit": "A retina that came off, another patient's, Amaris5, 2023, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture and enlarged"
+  },
+  {
+   "file": "2010s-white-cane-walking-tall.jpg",
+   "prompt": "",
+   "credit": "A man with a white cane, Jay Galvin, CC BY 2.0 (Wikimedia Commons); cut to a tall picture"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-virus",
+   "title": "The virus",
+   "titleIsDefault": true,
+   "context": "The video opens on what doctors did to one almost blind girl, what she saw after it, and what the virus was for.",
+   "turn": "from a virus in an eye, to snowflakes",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "eye",
+      "kind": "photo",
+      "src": "resource:2010s-eye-close-up-tall.jpg",
+      "move": "push_in",
+      "x": 0.52,
+      "y": 0.48
+     },
+     {
+      "id": "snow",
+      "kind": "clip",
+      "src": "resource:2019-falling-snow.mp4",
+      "clip_start": 0,
+      "clip_end": 5.3,
+      "speed": 0.8
+     },
+     {
+      "id": "virus",
+      "kind": "photo",
+      "src": "resource:2010s-virus-particles-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "moon",
+      "kind": "photo",
+      "src": "resource:2024-moon-in-clouds-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "month",
+      "text": "January 2023",
+      "place": "top_left"
+     },
+     {
+      "id": "balls",
+      "text": "Such viruses, enlarged",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Doctors put a virus into the eye of a girl who was born almost blind. Nine months later, in January twenty twenty-three, she saw snowflakes for the first time.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "eye"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "snow"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "text",
+       "targets": [
+        "month"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "The virus carried a working copy of a gene that is broken in her. On the strongest dose, most patients saw far fainter light.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a virus into the eye"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "virus"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "balls"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "show",
+       "targets": [
+        "moon"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-before",
+   "title": "Before",
+   "titleIsDefault": true,
+   "context": "The viewer knows a gene is broken in the girl; now what that did to her sight, and what is left in such eyes.",
+   "turn": "from an almost blind girl, to eyes that are not lost",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2018-printed-letters-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2000s-retina-cells-tall.jpg",
+      "from_animation": 2
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "letter",
+      "x": 0.28,
+      "y": 0.03,
+      "w": 0.4,
+      "h": 0.22,
+      "named_by": "one letter"
+     },
+     {
+      "id": "cells",
+      "x": 0.05,
+      "y": 0.05,
+      "w": 0.9,
+      "h": 0.27,
+      "note": "Cells of a retina, dyed"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That broken gene is why she saw so little. To make out one letter, she held paper about a centimetre from her eyes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a gene that is broken in her"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "letter"
+       ],
+       "at": 0.46,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "But in eyes like hers, many cells that catch light are still there. Without the gene, they hardly work.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she saw so little"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "cells"
+       ],
+       "at": 0.27,
+       "place": "top_left"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-chickens",
+   "title": "The chickens",
+   "titleIsDefault": true,
+   "context": "The cells are still there and lack one gene; now the first animals that got a working one.",
+   "turn": "from blind chickens, to chickens that peck",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "blind",
+      "kind": "clip",
+      "src": "resource:2006-blind-chick.mp4",
+      "clip_start": 0,
+      "clip_end": 12.8,
+      "as": "film_strip"
+     },
+     {
+      "id": "egg",
+      "kind": "photo",
+      "src": "resource:1978-egg-lit-from-behind-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "stripes",
+      "kind": "clip",
+      "src": "resource:2006-treated-chick-stripes.mp4",
+      "clip_start": 0,
+      "clip_end": 8.8,
+      "as": "film_strip"
+     },
+     {
+      "id": "pecks",
+      "kind": "clip",
+      "src": "resource:2006-treated-chick-pecks.mp4",
+      "clip_start": 0,
+      "clip_end": 5.8,
+      "as": "film_strip"
+     }
+    ],
+    "texts": [
+     {
+      "id": "florida",
+      "text": "A blind chick, 2006",
+      "place": "bottom"
+     },
+     {
+      "id": "lit",
+      "text": "A lit egg",
+      "place": "top_left"
+     },
+     {
+      "id": "treated",
+      "text": "A treated chick",
+      "place": "bottom",
+      "until": "end"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Could a working gene help? In two thousand six, researchers in Florida reported a test on chickens that hatch blind. In them, the same gene is broken.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Without the gene, they hardly work"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "blind"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "florida"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "cut",
+       "targets": [
+        "blind"
+       ],
+       "jump_to": 8,
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "A working gene went into the eggs. Six of seven chickens followed moving stripes, and pecked at things.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "chickens that hatch blind"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "egg"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "lit"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "show",
+       "targets": [
+        "stripes"
+       ],
+       "at": 0.34
+      },
+      {
+       "action": "text",
+       "targets": [
+        "treated"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "show",
+       "targets": [
+        "pecks"
+       ],
+       "at": 0.8
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-operation",
+   "title": "The operation",
+   "titleIsDefault": true,
+   "context": "It worked in chickens; now how people got the gene.",
+   "turn": "from eggs, to human eyes",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "hospital",
+      "src": "resource:2010s-casey-eye-institute-tall.jpg",
+      "caption": "From 2019",
+      "focus": 50
+     },
+     {
+      "id": "patient",
+      "src": "resource:2020s-eye-operation-tall.jpg",
+      "caption": "An eye operation",
+      "focus": 55
+     },
+     {
+      "id": "gel",
+      "src": "resource:2026-eye-from-the-side-tall.jpg",
+      "caption": "The eye from the side",
+      "focus": 50
+     },
+     {
+      "id": "retina",
+      "src": "resource:2010s-healthy-retina-tall.jpg",
+      "caption": "A retina, from the front",
+      "focus": 50
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Then came people. From twenty nineteen, doctors treated fifteen patients, each in one eye.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Six of seven chickens"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hospital"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "hospital"
+       ],
+       "at": 0.17
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "patient"
+       ],
+       "at": 0.48
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "patient"
+       ],
+       "at": 0.52
+      }
+     ]
+    },
+    {
+     "words": "The surgeon removes the gel inside the eye. Then about six drops carry the gene under the retina, which catches light.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "each in one eye"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "gel"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "gel"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "retina"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "retina"
+       ],
+       "at": 0.62
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-candles",
+   "title": "The candles",
+   "titleIsDefault": true,
+   "context": "The gene is in the eye; now how much fainter the light may be that it still notices. The main scene.",
+   "turn": "from a hundred candles, to one",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "eye",
+      "strokes": [
+       "M 4 50 C 22 22, 78 22, 96 50 C 78 78, 22 78, 4 50 Z",
+       "M 50 31 C 62 31, 69 40, 69 50 C 69 61, 61 69, 50 69 C 39 69, 31 61, 31 50 C 31 39, 39 31, 50 31 Z",
+       "M 50 43 C 54 43, 57 46, 57 50 C 57 54, 54 57, 50 57 C 46 57, 43 54, 43 50 C 43 46, 46 43, 50 43 Z"
+      ],
+      "x": 50,
+      "y": 82,
+      "size": 46
+     },
+     {
+      "id": "candles-a",
+      "strokes": [
+       "M 36 46 L 64 46 L 64 96 L 36 96 Z",
+       "M 50 4 C 62 18, 64 30, 50 40 C 36 30, 38 18, 50 4 Z"
+      ],
+      "x": 50,
+      "y": 12.5,
+      "size": 9.2,
+      "colour": "yellow",
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.05
+      }
+     },
+     {
+      "id": "candles-b",
+      "strokes": [
+       "M 36 46 L 64 46 L 64 96 L 36 96 Z",
+       "M 50 4 C 62 18, 64 30, 50 40 C 36 30, 38 18, 50 4 Z"
+      ],
+      "x": 50,
+      "y": 38.3,
+      "size": 9.2,
+      "colour": "yellow",
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.05
+      }
+     },
+     {
+      "id": "candles-c",
+      "strokes": [
+       "M 36 46 L 64 46 L 64 96 L 36 96 Z",
+       "M 50 4 C 62 18, 64 30, 50 40 C 36 30, 38 18, 50 4 Z"
+      ],
+      "x": 50,
+      "y": 57.6,
+      "size": 9.2,
+      "colour": "yellow",
+      "copies": {
+       "count": 20,
+       "columns": 10,
+       "gap": 1.05
+      }
+     },
+     {
+      "id": "circle",
+      "strokes": [
+       "M 50 5 C 76 5, 95 25, 95 50 C 95 76, 76 95, 50 95 C 24 95, 5 76, 5 50 C 5 25, 24 5, 50 5 Z"
+      ],
+      "x": 45.2,
+      "y": 28.9,
+      "size": 20
+     }
+    ],
+    "words": [
+     {
+      "id": "needs",
+      "text": "Needs 100",
+      "x": 50,
+      "y": 97,
+      "size": 9,
+      "colour": "yellow"
+     },
+     {
+      "id": "after",
+      "text": "After a year:",
+      "x": 42,
+      "y": 97,
+      "size": 9
+     },
+     {
+      "id": "one",
+      "text": "1",
+      "x": 76,
+      "y": 97,
+      "size": 12,
+      "colour": "yellow"
+     },
+     {
+      "id": "month",
+      "text": "December 2026",
+      "x": 50,
+      "y": 97,
+      "size": 9,
+      "colour": "blue"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Think of an eye that needs a hundred candles to notice light. A year after the strongest dose, it needs only one, on average.",
+     "mood": "neutral",
+     "hold": 1.0,
+     "link": {
+      "kind": "question",
+      "picksUp": "carry the gene under the retina"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "eye"
+       ],
+       "at": 0.02,
+       "seconds": 1.3
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "candles-a",
+        "candles-b",
+        "candles-c"
+       ],
+       "at": 0.19,
+       "seconds": 2.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "needs"
+       ],
+       "at": 0.3,
+       "seconds": 0.8
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "needs"
+       ],
+       "at": 0.47,
+       "seconds": 0.5
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "after"
+       ],
+       "at": 0.54,
+       "seconds": 0.8
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "candles-a"
+       ],
+       "at": 0.72,
+       "seconds": 1.0
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "candles-b"
+       ],
+       "numbers": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40
+       ],
+       "at": 0.74,
+       "seconds": 1.1
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "candles-c"
+       ],
+       "at": 0.77,
+       "seconds": 0.9
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "one"
+       ],
+       "at": 0.86,
+       "seconds": 0.5
+      }
+     ]
+    },
+    {
+     "words": "Did it last? In December twenty twenty-six, the doctors reported on the third year. Most of the gain remained.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "it needs only one"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "after",
+        "one"
+       ],
+       "at": 0.02,
+       "seconds": 0.7
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "month"
+       ],
+       "at": 0.2,
+       "seconds": 1.0
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "circle"
+       ],
+       "at": 0.78,
+       "seconds": 0.9
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-at-midnight",
+   "title": "At midnight",
+   "titleIsDefault": true,
+   "context": "Such eyes notice far fainter light; now what that meant outdoors, for two moments and for the girl of the opening.",
+   "turn": "from candles in a test, to a night outdoors",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2013-snowflakes-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2020-bonfire-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2015-person-under-stars-tall.jpg",
+      "from_animation": 3
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "fire",
+      "x": 0.22,
+      "y": 0.2,
+      "w": 0.56,
+      "h": 0.52,
+      "note": "Told in 2024"
+     },
+     {
+      "id": "sky",
+      "x": 0.1,
+      "y": 0.02,
+      "w": 0.8,
+      "h": 0.28,
+      "named_by": "her first star"
+     },
+     {
+      "id": "flakes",
+      "x": 0.1,
+      "y": 0.1,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "Snowflakes, enlarged"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What is that good for? The girl's mother filmed her in the snow. Big snowflakes, the girl said.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Most of the gain"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "flakes"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "In twenty twenty-four, researchers told of a patient's walk at midnight, by a bonfire's light.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "What is that good for?"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.08,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "And a patient saw her first star.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a patient's walk at midnight"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sky"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-the-harm",
+   "title": "The harm",
+   "titleIsDefault": true,
+   "context": "The gain is told; now what it does not give, and what it did to two eyes.",
+   "turn": "from a first star, to an eye that was harmed",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "blurred",
+      "src": "resource:2018-blurry-eye-chart-tall.jpg",
+      "focus": 40
+     },
+     {
+      "id": "chart",
+      "src": "resource:2020s-eye-chart-light-tall.jpg",
+      "focus": 55
+     },
+     {
+      "id": "knife",
+      "src": "resource:2016-operation-close-tall.jpg",
+      "caption": "Inside such an operation",
+      "focus": 50
+     },
+     {
+      "id": "hole",
+      "src": "resource:2023-hole-in-retina-tall.jpg",
+      "caption": "A hole in a retina",
+      "focus": 50
+     },
+     {
+      "id": "loose",
+      "src": "resource:2023-loose-retina-tall.jpg",
+      "caption": "A retina that came off",
+      "focus": 50
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But seeing fainter light is not seeing sharply. On an eye chart, treated eyes were not clearly better than untreated ones, on average.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "saw her first star"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "blurred"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "chart"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "The operation can do harm. Within a year, it seriously hurt two eyes. One kept a hole in the retina.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "treated eyes were not clearly better"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "knife"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "knife"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "hole"
+       ],
+       "at": 0.7
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "hole"
+       ],
+       "at": 0.78
+      }
+     ]
+    },
+    {
+     "words": "A child's eye got infected, and its retina came off. Surgeons put it back, but scars stayed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "seriously hurt two eyes"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "loose"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "loose"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-how-near",
+   "title": "How near it is",
+   "titleIsDefault": true,
+   "context": "The viewer knows both sides; now who can have it, and what comes next.",
+   "turn": "from fifteen people, to the next thirty",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "bottle",
+      "strokes": [
+       "M 36 22 L 64 22 L 64 32 C 64 38, 76 40, 76 50 L 76 88 C 76 93, 73 96, 68 96 L 32 96 C 27 96, 24 93, 24 88 L 24 50 C 24 40, 36 38, 36 32 Z",
+       "M 32 8 L 68 8 L 68 22 L 32 22 Z",
+       "M 24 62 L 76 62"
+      ],
+      "x": 24,
+      "y": 17,
+      "size": 44
+     },
+     {
+      "id": "cross",
+      "strokes": [
+       "M 6 10 L 94 94",
+       "M 94 10 L 6 94"
+      ],
+      "x": 24,
+      "y": 17,
+      "size": 46,
+      "colour": "pink"
+     },
+     {
+      "id": "gene",
+      "strokes": [
+       "M 30 2 C 30 16, 70 18, 70 32 C 70 38, 62 42, 55 45",
+       "M 70 2 C 70 16, 30 18, 30 32 C 30 38, 36 42, 42 44",
+       "M 36 10 L 64 10",
+       "M 34 29 L 66 29",
+       "M 40 57 C 34 60, 30 63, 30 69 C 30 83, 70 85, 70 98",
+       "M 57 56 C 64 60, 70 63, 70 69 C 70 83, 30 85, 30 98",
+       "M 34 72 L 66 72",
+       "M 36 91 L 64 91"
+      ],
+      "x": 76,
+      "y": 17,
+      "size": 44,
+      "colour": "blue"
+     },
+     {
+      "id": "people",
+      "strokes": [
+       "M 4 50 C 22 20, 78 20, 96 50 C 78 80, 22 80, 4 50 Z",
+       "M 50 34 C 60 34, 66 42, 66 50 C 66 59, 59 66, 50 66 C 41 66, 34 59, 34 50 C 34 41, 41 34, 50 34 Z"
+      ],
+      "x": 50,
+      "y": 62,
+      "size": 9.4,
+      "copies": {
+       "count": 30,
+       "columns": 10,
+       "gap": 1.05
+      }
+     },
+     {
+      "id": "die",
+      "strokes": [
+       "M 50 6 L 90 26 L 50 46 L 10 26 Z",
+       "M 10 26 L 10 72 L 50 94 L 50 46",
+       "M 90 26 L 90 72 L 50 94",
+       "M 46 26 C 46 23, 54 23, 54 26 C 54 29, 46 29, 46 26 Z",
+       "M 19 42 C 19 38, 24 40, 24 45 C 24 49, 19 47, 19 42 Z",
+       "M 36 74 C 36 70, 41 72, 41 77 C 41 81, 36 79, 36 74 Z",
+       "M 76 42 C 76 47, 81 45, 81 41 C 81 36, 76 38, 76 42 Z",
+       "M 67 60 C 67 65, 72 63, 72 59 C 72 54, 67 56, 67 60 Z",
+       "M 58 78 C 58 83, 63 81, 63 77 C 63 72, 58 74, 58 78 Z"
+      ],
+      "x": 50,
+      "y": 88,
+      "size": 24,
+      "colour": "yellow"
+     }
+    ],
+    "words": [
+     {
+      "id": "year",
+      "text": "2027",
+      "x": 50,
+      "y": 43,
+      "size": 15,
+      "colour": "yellow"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Who can have this treatment? Nobody can buy it yet, and it is only for one broken gene.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "scars stayed"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "bottle"
+       ],
+       "at": 0.02,
+       "seconds": 1.0
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "cross"
+       ],
+       "at": 0.24,
+       "seconds": 0.7
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "gene"
+       ],
+       "at": 0.68,
+       "seconds": 1.5
+      }
+     ]
+    },
+    {
+     "words": "The next trial is planned for twenty twenty-seven, with thirty people. Chance decides who is treated.",
+     "mood": "neutral",
+     "hold": 0.6,
+     "link": {
+      "kind": "question",
+      "picksUp": "Nobody can buy it yet"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "year"
+       ],
+       "at": 0.3,
+       "seconds": 0.7
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "people"
+       ],
+       "at": 0.56,
+       "seconds": 1.4
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "die"
+       ],
+       "at": 0.8,
+       "seconds": 1.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer knows what it gives and what it can do to an eye; after a silent moment they choose for themselves.",
+   "turn": "from the patients, to you",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2010s-white-cane-walking-tall.jpg",
+    "face": {
+     "x": 0.12,
+     "y": 0.09,
+     "w": 0.18,
+     "h": 0.14
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "The treatment could bring snowflakes, or scar an eye. If you were born like that girl, would you join that trial?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Chance decides who is treated"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
