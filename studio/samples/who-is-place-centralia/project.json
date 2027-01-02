@@ -113,6 +113,15 @@
     "critic_saw": "A hole in a snowy yard between wooden houses, with a bare tree growing out of it and a tall column of white smoke or steam rising from the hole into the sky: smoke coming out of a sinkhole in a snowy neighborhood; 1980s United States, a small northeastern or Appalachian town in winter; no religion or culture by mistake.",
     "accepted": true,
     "best_of_tries": 6,
+    "try_scores": [
+     {"file": "hole-1981.png", "refused_by_maker": "the root lay as a loose branch on the grass, and the hole was far wider than four feet"},
+     {"file": "hole-1981-b.png", "refused_by_maker": "the root read as a cut log laid over the hole, and small marks on the porch beam read as letters"},
+     {"file": "hole-1981-c.png", "score": 5, "prompt": 5, "real": 9, "story": 5, "people": 10, "blind": 8},
+     {"file": "hole-1981-d.png", "refused_by_maker": "the hole was drawn as a huge cut-open pit, with steam coming out of the top of the root"},
+     {"file": "hole-1981-e.png", "refused_by_maker": "the root ran past the hole on the ground, and the steam read as a heap of snow"},
+     {"file": "hole-1981-f.png", "score": 5, "prompt": 5, "real": 6, "story": 7, "people": 9, "blind": 8}
+    ],
+    "rule_42": "The best of six tries, chosen by its maker: the only one whose story check passed. Its people check passed too; the prompt critic missed that the trunk stands in the hole, that no single root bends over the rim and that the hole is wide, and the real critic saw small squiggles above a basement window.",
     "prompt_passes": [
      "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. A fresh round hole in a backyard breathes thick white steam. The hole is about as wide as a front door, its edges broken soil and torn grass, and inside it drops away into black darkness. Thick white steam rises out of it and drifts across the yard. At its near edge, the bare roots of a small leafless tree hang down into the hole. Behind the hole stand a low wooden fence and the back of a house with a small back porch, its windows dark. Late winter: bare trees, flat brown grass, a grey overcast sky. Seen from standing height, a few steps from the hole.",
      "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. A fresh round hole in a backyard of a small Pennsylvania coal town in 1981 breathes thick white steam. The hole is about as wide as a front door, its edges broken soil and torn grass, and inside it drops away into black darkness. Thick white steam rises out of it and drifts across the yard. At its near edge, the bare roots of a small leafless tree hang down into the hole. Behind the hole stand a low wooden picket fence and the back of a narrow two-storey wooden row house of the early twentieth century, with clapboard siding, a small back porch with wooden steps and a tin roof, its windows dark. Late winter: bare trees, flat brown grass, a grey overcast sky. No cars, no people, no signs. Seen from standing height, a few steps from the hole.",
