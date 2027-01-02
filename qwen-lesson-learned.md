@@ -11,6 +11,18 @@ in `~/.agents/skills/_usecases/` or a repository's `AGENTS.md` goes there too, i
 
 # Session 2027-01-02, discovery-style task on the Mac
 
+## Judging my own video
+
+- **Wrong:** I sent the fire Short for a fourth time after finding faults in its own frames, and fixed them after he rejected it
+  ("You failed / Video rejected"). **Should have:** before a video goes to the owner, list the faults my own frame sheets show,
+  fix every one that is a fault of the picture or the words, and only then send. If I can see it in a still, he should not have
+  to say it.
+- **Wrong:** I built four versions of one scene set one at a time, each fix taking ten minutes, instead of looking at the whole
+  sheet of stills once and writing all the faults down first. **Should have:** one look at the whole sheet, one list, one build.
+- **Wrong:** I wrote the story's seconds in the outline and let the spoken video come out shorter, so the captions stood while the
+  next line's picture was already up. **Should have:** after the first build, read the `.srt` against the scene changes and re-time
+  the animations before looking at the pictures.
+
 ## Git
 
 - **Wrong:** `git show HEAD:renderer_web/templates/place_dive.html > temp/...` to get the file's old form for a
