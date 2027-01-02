@@ -787,7 +787,7 @@
       "y": 0.1,
       "w": 0.45,
       "h": 0.55,
-      "note": "Tijuca Forest, Rio"
+      "note": "Replanted in the 1860s"
      }
     ]
    },
@@ -831,7 +831,7 @@
        "targets": [
         "fall"
        ],
-       "at": 0.6,
+       "at": 0.45,
        "place": "top_left"
       }
      ]
