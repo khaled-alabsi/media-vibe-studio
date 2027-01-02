@@ -2,8 +2,8 @@
 # Waits for each named dance of a film, then draws its frames in between and cuts the dancer out on the PC's RTX 3060, whose drawings stand still meanwhile.
 # Usage, in the background, beside film_listed_scenes.py: bash cut_out_filmed_dances.sh <film> <dance> ...
 # It waits by temp/filming/filmed-scenes.txt, so the filming program may end and start again. Prints READY <dance> for each, and DANCES CUT OUT at the end.
-# A near dance, whose clip is square, and a dance with "is_slow": true in the film's list get four times as many frames, every other one twice as many. Mark a dance so
-# when its scene plays it at less than about 0.45 of its speed: with twice as many, one sees two pairs of eyes and double hands in 4K.
+# A near dance, whose clip is square, and a dance named in "slow_dances" at the top of the film's list get four times as many frames, every other one twice as many. Name a
+# dance there when its scene plays it at less than about 0.46 of its speed: with twice as many, one sees two pairs of eyes and double hands in 4K.
 set -u
 film=${1:?the film, such as rain-remembers-me}
 shift
@@ -14,7 +14,7 @@ filmed="$root/temp/filming/filmed-scenes.txt"
 list="$root/internal/works/song-visualizer/sport-style/$film.json"
 folder=$(/usr/bin/python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["ref_dir"])' "$list") || { echo "STOPPED: $list was not read"; exit 1; }
 find_times() {
-  /usr/bin/python3 -c 'import json, sys; scene = next((one for one in json.load(open(sys.argv[1]))["scenes"] if one["id"] == sys.argv[2]), {}); wide, _, high = scene.get("size", "").partition("x"); print(4 if scene.get("is_slow") or (wide and wide == high) else 2)' "$list" "$1"
+  /usr/bin/python3 -c 'import json, sys; film = json.load(open(sys.argv[1])); scene = next((one for one in film["scenes"] if one["id"] == sys.argv[2]), {}); wide, _, high = scene.get("size", "").partition("x"); print(4 if sys.argv[2] in film.get("slow_dances", []) or (wide and wide == high) else 2)' "$list" "$1"
 }
 echo "waits for $1; filmed so far: $(grep -c "^$film " "$filmed") scenes of $film"
 for dance in "$@"; do
