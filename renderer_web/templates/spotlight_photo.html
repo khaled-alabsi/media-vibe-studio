@@ -200,18 +200,15 @@
       return best;
     };
     // The band with the faces' full room when no face is cut by it; else the room narrowed step by step down to the bare faces, so two
-    // faces that fit bare both stand whole (a couple's photo cut the man's cheek when the full room of both could not fit).
+    // faces that fit bare both stand whole (a couple's photo cut the man's cheek when the full room of both could not fit). A band that
+    // leaves every face out cuts none either, so it is taken only when no room shows a whole one (an admiral stood there as a chest with no head).
     const findWideMiddleWithRoom = (startList, sizeList, roomBefore, roomAfter, narrowShare, wideShare) => {
-      let best = null;
-      for (const roomShare of PhotoCameraKit.ROOM_STEP_LIST) {
-        best = findWideMiddle(startList.map((start, index) => start - roomShare * roomBefore * sizeList[index]),
-                              startList.map((start, index) => start + sizeList[index] * (1 + roomShare * roomAfter)), narrowShare, wideShare);
-        if (best.cutCount === 0) {
-          break;
-        }
-      }
+      const bandList = PhotoCameraKit.ROOM_STEP_LIST.map((roomShare) => (
+        findWideMiddle(startList.map((start, index) => start - roomShare * roomBefore * sizeList[index]),
+                       startList.map((start, index) => start + sizeList[index] * (1 + roomShare * roomAfter)), narrowShare, wideShare)));
+      const uncutList = bandList.filter((band) => band.cutCount === 0);
 
-      return best.middle;
+      return (uncutList.find((band) => band.wholeCount > 0) || uncutList[0] || bandList[bandList.length - 1]).middle;
     };
     for (const segment of segmentList) {
       const largestScale = segment.baseScale * (1 + PUSH_IN_SHARE);

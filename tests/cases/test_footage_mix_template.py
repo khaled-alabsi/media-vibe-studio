@@ -562,6 +562,22 @@ def test_a_focus_beside_a_face_never_rests_with_the_face_cut_defect():
     harness.check("a face the view leaves wholly out does not hold the camera back", abs(last_widths[0] - last_widths[1]) < 1, str(last_widths))
 
 
+def test_a_tall_portrait_in_a_wide_frame_shows_the_whole_face_defect():
+    # Defect: a wide video showed an admiral's tall portrait from his mouth down, since the photo's middle filled the frame.
+    # Fix: a photo that would cut its largest face, or leave it out, is moved until that face stands whole in the frame.
+    spec = _build_spec(footage=[_with_item(1)[1]], animation_list=[[{"action": "show", "targets": ["photo-b"]}]])
+    for name, face in (("cut by the frame's top", {"x": 0.36, "y": 0.2, "w": 0.25, "h": 0.2}),
+                       ("above the frame", {"x": 0.36, "y": 0.05, "w": 0.25, "h": 0.2})):
+        result = _read_page(spec=spec, seconds_list=[4.0], frame=page_probe.WIDE, face_list=[face])
+        harness.check("the page draws the scene", "value" in result, str(result.get("error"))[:600])
+        state_list = result["value"]["states"] if "value" in result else []
+        seen_list = [(state["layers"][-1]["rect"], state["place"]["height"]) for state in state_list]
+        cut_list = [round(rect["top"] + face["y"] * rect["height"]) for rect, place_height in seen_list
+                    if rect["top"] + face["y"] * rect["height"] < -0.5
+                    or rect["top"] + (face["y"] + face["h"]) * rect["height"] > place_height + 0.5]
+        harness.check(f"a face that stood {name} is whole at every moment", seen_list != [] and cut_list == [], str(cut_list[:3]))
+
+
 CLOSE_FACE = {"x": 0.2, "y": 0.2, "w": 0.6, "h": 0.34}           # a close portrait: the face alone takes 60% of the photo's width
 CHIN_BOX = {"id": "chin", "x": 0.3, "y": 0.45, "w": 0.4, "h": 0.15}  # a box round the chin and the neck under it
 

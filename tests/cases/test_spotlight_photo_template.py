@@ -234,6 +234,21 @@ def test_on_a_close_photo_the_camera_stays_while_the_light_moves_defect():
     harness.check("the focus still lights the face", state_list[-1]["litSpot"] == "face", str(state_list[-1]["litSpot"]))
 
 
+def test_a_portrait_much_taller_than_the_frame_shows_the_face_and_not_the_body_under_it_defect():
+    # Defect: a portrait showed a man's chest with no head: his face fitted the frame, its room for the hair and the chin did not,
+    # and a view that leaves the face out counted as good as one that shows it. Fix: that room is narrowed until the face is shown.
+    face = {**SPOT_LIST[0], "x": 0.36, "y": 0.105, "w": 0.25, "h": 0.28}
+    state_list = _read_pages(photo_size=(1080, 4270), event_list=[{"action": "light_up", "targets": []}], time_list=[0.5, 2.9],
+                             extra_data={"spots": [face]})
+    if not all(state_list):
+        harness.check("the page draws every moment", False, str(state_list)[:300])
+        return
+    edge_list = [(round(state["photoRect"]["top"] + face["y"] * state["photoRect"]["height"]),
+                  round(state["photoRect"]["top"] + (face["y"] + face["h"]) * state["photoRect"]["height"])) for state in state_list]
+    harness.check("the face stands whole in the frame from the first moment to the last",
+                  all(top >= 0 and bottom <= state_list[0]["frame"]["height"] for top, bottom in edge_list), str(edge_list))
+
+
 def test_a_move_toward_a_part_at_the_edge_eases_over_its_whole_time_defect():
     # Defect: the camera eased toward a middle the photo's edge did not allow, hit the edge early and stopped dead. Fix: the
     # move's end is held inside the photo, so the whole move is eased.

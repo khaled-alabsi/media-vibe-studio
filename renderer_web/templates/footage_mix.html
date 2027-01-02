@@ -459,6 +459,13 @@
       const faceEntry = (data.photo_faces || []).find((one) => one.src === item.src);
       const faceList = faceEntry ? faceEntry.faces : [];
       const shownAt = (zoom) => ({x: Math.min(1, placeW / (entry.width * entry.coverScale * zoom)), y: Math.min(1, placeH / (entry.height * entry.coverScale * zoom))});
+      // a tall portrait in a wide place shows only a band of its height: when its middle band holds no whole face, the band goes to one
+      // (an admiral was shown from his mouth down); a height the scene names itself is kept
+      const closestShown = shownAt(1 + entry.moveShare);
+      const isWholeInBand = (face) => face.y >= state.y - closestShown.y / 2 && face.y + face.h <= state.y + closestShown.y / 2;
+      if (item.y === undefined && faceList.length > 0 && !faceList.some(isWholeInBand)) {
+        state.y = PhotoCameraKit.aimAtFaces({faceList, aim: {x: state.x, y: state.y}, shown: closestShown}).y;
+      }
       // drawn-in subtitles cover the place's lowest rows: a photo with a face there stands higher, at one middle for the whole move
       const coveredShare = PhotoCameraKit.findCoveredShare({band, areaTop: 0, areaHeight: placeH});
       state.y = PhotoCameraKit.raiseFacesAbove({middleY: state.y, faceList, shownY: shownAt(1 + entry.moveShare).y, coveredShare});
