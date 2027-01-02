@@ -106,6 +106,9 @@
    "turn": "from the worst that hung over one person, to what changes for all of them",
    "template": "footage_mix",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "footage": [
      {
       "id": "doctor",
@@ -447,6 +450,9 @@
    "turn": "from no way, to an idea",
    "template": "spotlight_photo",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "src": "resource:template-s03-the-idea-1.jpg",
     "light": "none",
     "spots": [
@@ -495,6 +501,9 @@
    "turn": "from one part, to all of them together",
    "template": "stage_3d",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "objects": [
      {
       "id": "drug",
@@ -652,6 +661,9 @@
    "turn": "from fear, to a first result",
    "template": "footage_mix",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "footage": [
      {
       "id": "cells",
@@ -1172,6 +1184,9 @@
    "turn": "from what it cannot do, to one person's life with it",
    "template": "spotlight_photo",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "photos": [
      {
       "src": "resource:template-s07-the-other-side-1.jpg",
@@ -1380,6 +1395,9 @@
    "turn": "from a test, to real life",
    "template": "stage_3d",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "objects": [
      {
       "id": "earth",

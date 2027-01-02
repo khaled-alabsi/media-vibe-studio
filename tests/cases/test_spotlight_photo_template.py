@@ -379,7 +379,7 @@ NATURAL_EVENT = {"action": "natural_colours", "targets": []}
 
 def test_a_grey_photo_s_thing_takes_its_colour_on_its_own_photo_or_the_scene_is_refused():
     for name, event_list, is_refused in (("coloured on its photo", [[COLOUR_EVENT], [NATURAL_EVENT], []], False),
-                                         ("never coloured", [[], [], []], True),
+                                         ("never coloured", [[NATURAL_EVENT], [], []], True),
                                          ("a colour on the photo with no thing", [[COLOUR_EVENT], [], [NATURAL_EVENT]], True)):
         _, report = _compile_grey_photo(event_list=event_list)
         code_list = [finding.code for finding in report.findings]

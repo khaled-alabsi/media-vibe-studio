@@ -27,6 +27,11 @@
    "credit": ""
   },
   {
+   "file": "template-s01-the-strange-fact-2-thing.png",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
    "file": "template-s01-the-strange-fact-3.jpg",
    "prompt": "template placeholder",
    "credit": ""
@@ -91,6 +96,9 @@
    "turn": "from the darkest side of it, to what it is",
    "template": "footage_mix",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "footage": [
      {
       "id": "floor",
@@ -104,6 +112,7 @@
       "id": "skeletons",
       "kind": "photo",
       "src": "resource:template-s01-the-strange-fact-2.jpg",
+      "thing": "resource:template-s01-the-strange-fact-2-thing.png",
       "move": "push_in",
       "x": 0.5,
       "y": 0.42
@@ -144,6 +153,13 @@
        ],
        "at": 0.36,
        "how": "fade"
+      },
+      {
+       "action": "colour_thing",
+       "targets": [
+        "skeletons"
+       ],
+       "at": 0.6
       }
      ]
     },
@@ -187,6 +203,9 @@
    "turn": "from the thing, to the place it comes from",
    "template": "place_dive",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "name": "The place",
     "country": "The country",
     "lat": -26.02,
@@ -514,6 +533,10 @@
    "turn": "from the find, to somebody who has to solve a problem",
    "template": "spotlight_photo",
    "data": {
+    "light": "none",
+    "tag": {
+     "look": "bare"
+    },
     "src": "resource:template-s04-who-took-it-up-1.jpg",
     "spots": [
      {
@@ -590,6 +613,9 @@
    "turn": "from a plan, to the thing in their hands",
    "template": "footage_mix",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "footage": [
      {
       "id": "two-women",
@@ -754,6 +780,9 @@
    "turn": "from the thing, to the surprise",
    "template": "stage_3d",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "objects": [
      {
       "id": "jaw",
@@ -1261,6 +1290,9 @@
    "turn": "from two answers, to what can decide",
    "template": "spotlight_photo",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "photos": [
      {
       "src": "resource:template-s09-what-settles-it-1.jpg",

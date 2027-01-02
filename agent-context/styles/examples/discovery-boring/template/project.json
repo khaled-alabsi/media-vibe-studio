@@ -27,6 +27,11 @@
    "credit": ""
   },
   {
+   "file": "template-s01-the-finding-1-thing.png",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
    "file": "template-s02-the-thing-itself-1.jpg",
    "prompt": "template placeholder",
    "credit": ""
@@ -77,6 +82,11 @@
    "credit": ""
   },
   {
+   "file": "template-s04-how-it-was-discovered-4-thing.png",
+   "prompt": "template placeholder",
+   "credit": ""
+  },
+  {
    "file": "template-s04-how-it-was-discovered-5.jpg",
    "prompt": "template placeholder",
    "credit": ""
@@ -116,6 +126,7 @@
       "id": "relative",
       "kind": "photo",
       "src": "resource:template-s01-the-finding-1.jpg",
+      "thing": "resource:template-s01-the-finding-1-thing.png",
       "move": "push_in"
      },
      {
@@ -133,7 +144,10 @@
       "text": "What one sees",
       "place": "top_left"
      }
-    ]
+    ],
+    "tag": {
+     "look": "bare"
+    }
    },
    "animations": [
     {
@@ -155,6 +169,13 @@
        "at": 0.12
       },
       {
+       "action": "colour_thing",
+       "targets": [
+        "relative"
+       ],
+       "at": 0.3
+      },
+      {
        "action": "show",
        "targets": [
         "frog"
@@ -173,10 +194,10 @@
   },
   {
    "id": "s02-the-thing-itself",
-   "title": "The thing itself",
+   "title": "The thing itself, and how it lives",
    "titleIsDefault": true,
-   "context": "The viewer heard something odd; now the picture that makes it believable, and what the thing is like.",
-   "turn": "from how it was once, to how it is and lives",
+   "context": "The viewer heard something odd; now the picture that makes it believable, what the thing is like, and what a curious person asks next, such as what it eats.",
+   "turn": "from how it was once, to a surprising answer on how it lives",
    "template": "spotlight_photo",
    "data": {
     "photos": [
@@ -191,8 +212,24 @@
      {
       "src": "resource:template-s02-the-thing-itself-3.jpg",
       "from_animation": 3
+     },
+     {
+      "src": "resource:template-s03-how-it-lives-1.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:template-s03-how-it-lives-2.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:template-s03-how-it-lives-3.jpg",
+      "from_animation": 6
      }
     ],
+    "light": "none",
+    "tag": {
+     "look": "bare"
+    },
     "spots": [
      {
       "id": "legs",
@@ -218,6 +255,22 @@
       "w": 0.9,
       "h": 0.42,
       "note": "Whose part one sees"
+     },
+     {
+      "id": "everyday",
+      "x": 0.1,
+      "y": 0.25,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "What one sees"
+     },
+     {
+      "id": "surprise",
+      "x": 0.1,
+      "y": 0.25,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "What one sees"
      }
     ]
    },
@@ -282,43 +335,7 @@
        "place": "top_left"
       }
      ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   }
-  },
-  {
-   "id": "s03-how-it-lives",
-   "title": "How it lives",
-   "titleIsDefault": true,
-   "context": "The viewer knows what it is like; now what a curious person asks next, such as what it eats.",
-   "turn": "from an everyday answer, to a surprising one",
-   "template": "film_reel",
-   "data": {
-    "frames": [
-     {
-      "id": "worm",
-      "src": "resource:template-s03-how-it-lives-1.jpg",
-      "caption": "What one sees",
-      "focus": 50
-     },
-     {
-      "id": "young",
-      "src": "resource:template-s03-how-it-lives-2.jpg",
-      "caption": "What one sees",
-      "focus": 30
-     },
-     {
-      "id": "rare",
-      "src": "resource:template-s03-how-it-lives-3.jpg",
-      "focus": 50
-     }
-    ]
-   },
-   "animations": [
+    },
     {
      "words": "The question a curious person asks, and the answer.",
      "mood": "neutral",
@@ -328,18 +345,12 @@
      },
      "events": [
       {
-       "action": "roll",
+       "action": "label",
        "targets": [
-        "worm"
+        "everyday"
        ],
-       "at": 0.0
-      },
-      {
-       "action": "caption",
-       "targets": [
-        "worm"
-       ],
-       "at": 0.35
+       "at": 0.35,
+       "place": "top_left"
       }
      ]
     },
@@ -352,18 +363,12 @@
      },
      "events": [
       {
-       "action": "roll",
+       "action": "label",
        "targets": [
-        "young"
+        "surprise"
        ],
-       "at": 0.0
-      },
-      {
-       "action": "caption",
-       "targets": [
-        "young"
-       ],
-       "at": 0.08
+       "at": 0.1,
+       "place": "top_left"
       }
      ]
     },
@@ -374,15 +379,7 @@
       "kind": "question",
       "picksUp": "the words before that this line answers"
      },
-     "events": [
-      {
-       "action": "roll",
-       "targets": [
-        "rare"
-       ],
-       "at": 0.0
-      }
-     ]
+     "events": []
     }
    ],
    "avatar": {
@@ -399,6 +396,9 @@
    "turn": "from a mistake, to the one who sees it",
    "template": "footage_mix",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "footage": [
      {
       "id": "mountains",
@@ -432,6 +432,7 @@
       "id": "hands",
       "kind": "photo",
       "src": "resource:template-s04-how-it-was-discovered-4.jpg",
+      "thing": "resource:template-s04-how-it-was-discovered-4-thing.png",
       "move": "push_in"
      },
      {
@@ -578,6 +579,20 @@
         "small"
        ],
        "at": 0.1
+      },
+      {
+       "action": "colour_thing",
+       "targets": [
+        "hands"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "natural_colours",
+       "targets": [
+        "hands"
+       ],
+       "at": 0.75
       }
      ]
     },
@@ -748,6 +763,9 @@
    "turn": "from a thing without a story, to a person",
    "template": "spotlight_photo",
    "data": {
+    "tag": {
+     "look": "bare"
+    },
     "photos": [
      {
       "src": "resource:template-s06-the-one-thing-1.jpg",
