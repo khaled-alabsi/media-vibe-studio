@@ -655,7 +655,7 @@
     "words": [
      {
       "id": "rings",
-      "text": "rings",
+      "text": "clue 1",
       "x": 15,
       "y": 97,
       "size": 12,
@@ -663,7 +663,7 @@
      },
      {
       "id": "teeth",
-      "text": "teeth",
+      "text": "clue 2",
       "x": 50,
       "y": 97,
       "size": 12,
@@ -671,7 +671,7 @@
      },
      {
       "id": "genes",
-      "text": "genes",
+      "text": "clue 3",
       "x": 85,
       "y": 97,
       "size": 12,

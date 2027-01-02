@@ -280,7 +280,7 @@
     "words": [
      {
       "id": "on",
-      "text": "ON",
+      "text": "State",
       "x": 73,
       "y": 35,
       "size": 20,
@@ -288,14 +288,14 @@
      },
      {
       "id": "year",
-      "text": "1988",
+      "text": "Year",
       "x": 50,
       "y": 97.5,
       "size": 13
      },
      {
       "id": "greasy",
-      "text": "A greasy ball",
+      "text": "Their picture",
       "x": 46,
       "y": 84,
       "size": 14,
@@ -1017,21 +1017,21 @@
     "words": [
      {
       "id": "chemo",
-      "text": "Chemo",
+      "text": "Before",
       "x": 82,
       "y": 9,
       "size": 9
      },
      {
       "id": "drug",
-      "text": "New drug",
+      "text": "Now",
       "x": 82,
       "y": 59.5,
       "size": 7.5
      },
      {
       "id": "nineteen",
-      "text": "19",
+      "text": "00",
       "x": 83,
       "y": 28.5,
       "size": 26,
@@ -1039,7 +1039,7 @@
      },
      {
       "id": "fifty",
-      "text": "53",
+      "text": "00",
       "x": 83,
       "y": 79.5,
       "size": 26,
@@ -1047,7 +1047,7 @@
      },
      {
       "id": "alive",
-      "text": "Alive after a year",
+      "text": "What is counted",
       "x": 33,
       "y": 48.5,
       "size": 8,
@@ -1055,7 +1055,7 @@
      },
      {
       "id": "estimate",
-      "text": "Estimates, May 2026",
+      "text": "Month and year",
       "x": 33,
       "y": 98.5,
       "size": 6

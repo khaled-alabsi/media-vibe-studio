@@ -603,7 +603,7 @@
     "words": [
      {
       "id": "w-gold",
-      "text": "fool's gold",
+      "text": "thing 1",
       "x": 24,
       "y": 67,
       "size": 12,
@@ -611,14 +611,14 @@
      },
      {
       "id": "w-year",
-      "text": "2017",
+      "text": "Year",
       "x": 20,
       "y": 77,
       "size": 9
      },
      {
       "id": "w-flint",
-      "text": "flint",
+      "text": "thing 2",
       "x": 36,
       "y": 9,
       "size": 12

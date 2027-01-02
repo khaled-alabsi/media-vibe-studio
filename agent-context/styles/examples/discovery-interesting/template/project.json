@@ -338,7 +338,7 @@
     "words": [
      {
       "id": "width",
-      "text": "18 cm",
+      "text": "Size",
       "x": 80,
       "y": 37,
       "size": 12,
@@ -348,14 +348,14 @@
       "id": "month",
       "text": "Month",
       "x": 20.5,
-      "y": 33,
+      "y": 32.5,
       "size": 6
      },
      {
       "id": "year",
       "text": "Year",
       "x": 20.5,
-      "y": 39,
+      "y": 40,
       "size": 10
      }
     ]
