@@ -4,7 +4,7 @@
 # It waits by temp/filming/filmed-scenes.txt, so the filming program may end and start again, and while the disk has less than 400 MB free.
 # Prints READY <dance> or FAILED <dance> for each, and DANCES CUT OUT at the end. Start it again with the names of the failed ones.
 # A near dance, whose clip is square, and a dance named in "slow_dances" at the top of the film's list get four times as many frames, every other one twice as many. Name a
-# dance there when its scene plays it at less than about 0.46 of its speed: with twice as many, one sees two pairs of eyes and double hands in 4K.
+# dance there when its scene plays it at less than about 0.6 of its speed: with twice as many, one sees two pairs of eyes and double hands in 4K.
 set -uo pipefail
 film=${1:?the film, such as rain-remembers-me}
 shift
