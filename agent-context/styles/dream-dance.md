@@ -142,6 +142,9 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    scene, size `832x1024`). Draw both from the same picture of her, small in a wide empty studio with open arms, and let the last one show her at the
    top of the move. Look at both sleeves in it at full size. With only a first picture the model makes up the side of the sleeves it has not seen, and
    paints it black or grows a second sleeve. End the words at the last picture.
+   Name the colour of both sleeves for each outfit in the list's `clothes`, by the file name of the standing picture (`"zuri-wide-high.png": "... the whole left
+   sleeve and the whole right sleeve. Both sleeves are equally magenta ..."`): every picture drawn from it gets these words. Name no other colour there, not even
+   to forbid it: the words "nothing black" gave one black sleeve in three pictures out of three.
 3. Film them, and check them, as `agent-context/styles/dancing-music.md`, "Dances", says. A dance with no guide is filmed by
    itself with more wall beside her and over her head. The picture model draws her too large for that in a near picture: give each one its room
    with `.venv/bin/python scripts/song-videos/add_wall_round_dancer.py <picture> <new picture>`, film from the new one, and write into the words
@@ -184,7 +187,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 5. Film the living plants in two ways: from near before blurred mist, as close views at the sung lines that speak of them, and whole and alone before a
    plain grey wall in a tall clip. Write for the second kind that its head tilts a little and its face stays towards us all the time: a plant that
-   turns round comes back with other eyes. Cut it out like a dancer, and set it on the ground beside her (`kit/living-plants.js`), larger than she
+   turns round comes back with other eyes. Let its eyes look out between its own hairs, petals or grains, open and friendly. Dark shining eyes laid on velvet look like
+   glued beads, and lids with brows turn the plant into a hand puppet. Cut it out like a dancer, and set it on the ground beside her (`kit/living-plants.js`), larger than she
    is. Leave it out of every view from above, where it looks flat.
 6. Enlarge each close view before you pack it, since it fills a 4K picture and is filmed much smaller:
 

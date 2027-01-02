@@ -135,6 +135,30 @@ def test_a_drawings_words_open_with_the_videos_look_defect():
                   str(job_list))
 
 
+def test_the_clothes_of_a_reference_photo_are_named_in_every_drawing_made_from_it_defect():
+    # Defect: a dancer in a magenta top came back with one black sleeve in three drawings out of three, since their words never named the sleeves' colour.
+    # Fix: the list says once what the person on a reference photo wears (`clothes`), and every drawing made from that photo gets these words.
+    with tempfile.TemporaryDirectory() as folder:
+        list_path = _write_list(folder=Path(folder))
+        list_dict = json.loads(list_path.read_text(encoding="utf-8"))
+        list_dict["jobs"].append({"id": "flower", "look": "strip", "seed": 9, "prompt": "A flower."})
+        clothes = "Both sleeves are bright magenta."
+        list_path.write_text(json.dumps({**list_dict, "clothes": {"actor-2008.jpg": clothes}}), encoding="utf-8")
+        job_list = drawing_list_service.load_drawing_jobs(list_path=list_path)
+        harness.check("the clothes stand between the look and the prompt, only where the photo is used",
+                      [job.build_full_prompt() for job in job_list] == [f"{LOOK} {clothes} A captain seen from behind on a bridge.",
+                                                                        f"{LOOK} {clothes} A surgeon seen from behind.",
+                                                                        f"{LOOK} A flower."],
+                      str(job_list))
+        list_path.write_text(json.dumps({**list_dict, "clothes": {"actor-2009.jpg": clothes}}), encoding="utf-8")
+        refusal = ""
+        try:
+            drawing_list_service.load_drawing_jobs(list_path=list_path, asked_id_list=["strip-1"])
+        except ValueError as error:  # the refusal this check reads
+            refusal = str(error)
+        harness.check("clothes of a photo no drawing uses are refused by the photo's name", "actor-2009.jpg" in refusal, refusal)
+
+
 def test_a_drawing_with_no_person_is_drawn_without_a_reference_photo_defect():
     # Defect: every drawing of a list had to name a reference photo, so a drawing of things alone (a song page on a
     # piano) was refused, and with it every other drawing of the list.

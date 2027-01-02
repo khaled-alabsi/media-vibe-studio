@@ -3,7 +3,9 @@ the list a worker writes by the picture protocol, one picture at a time, each sa
 
 The list is a JSON file: `ref_dir` (the folder of the reference photos), one look sentence per look as `<look>_look`
 (`"strip_look": "..."`), and `jobs`, each with `id`, `look`, `ref` (a photo in `ref_dir`; left out when the picture shows
-no person: it is then drawn from its words alone, `POST /v1/images/generations`), `seed` and `prompt`.
+no person: it is then drawn from its words alone, `POST /v1/images/generations`), `seed` and `prompt`. It may hold
+`clothes`, what the person on a reference photo wears, by the photo's file name (`{"zuri.png": "Both sleeves are magenta."}`):
+every drawing made from that photo gets these words, since a model paints a part whose colour nobody names in another one.
 """
 
 from __future__ import annotations
@@ -45,7 +47,12 @@ def _read_job(job: dict,
         if reference_path.suffix.lower() not in MEDIA_TYPE_BY_SUFFIX:
             raise ValueError(f"drawing {job_id!r}: its reference photo {reference_path.name} is no PNG, JPEG or WebP")
 
-    return DrawingJobSpec(job_id=job_id, prompt=job["prompt"], look_sentence=list_dict[look_key],
+    look_sentence = list_dict[look_key]
+    clothes = list_dict.get("clothes", {}).get(job.get("ref", ""), "")
+    if clothes:
+        look_sentence = f"{look_sentence} {clothes}"
+
+    return DrawingJobSpec(job_id=job_id, prompt=job["prompt"], look_sentence=look_sentence,
                           reference_path=reference_path, seed=int(job.get("seed", 0)))
 
 
@@ -56,6 +63,9 @@ def load_drawing_jobs(list_path: Path,
 
     list_dict = json.loads(list_path.read_text(encoding="utf-8-sig"))
     raw_job_list = list_dict.get("jobs", [])
+    unused_photo_list = sorted(set(list_dict.get("clothes", {})) - {job.get("ref", "") for job in raw_job_list})
+    if unused_photo_list:
+        raise ValueError(f"the list's clothes name {', '.join(unused_photo_list)}, and no drawing is made from it")
     if asked_id_list:
         unknown_id_list = sorted(set(asked_id_list) - {job.get("id", "") for job in raw_job_list})
         if unknown_id_list:
