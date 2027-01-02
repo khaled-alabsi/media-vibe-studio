@@ -2,7 +2,11 @@
 # store='F:\<folder of the drive>'. Every file is compared by its content, and a folder is deleted here only when all of its files are equal there.
 
 # The files of a folder with their fingerprints, one a line, the same way on both computers: fingerprint, a space, the path with /
-list_here() { (cd "$1" && find . -type f ! -name .DS_Store -exec md5 -r {} + | sed 's# \./# #' | LC_ALL=C sort); }
+list_here() {
+  local fingerprint=(md5 -r) # the Mac's program; Windows and Linux have md5sum, which puts a space or a star before the path
+  command -v md5 > /dev/null || fingerprint=(md5sum)
+  (cd "$1" && find . -type f ! -name .DS_Store -exec "${fingerprint[@]}" {} + | sed -E 's# [ *]?\./# #' | LC_ALL=C sort)
+}
 list_there() {
   again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "powershell -NoProfile -Command \"[Console]::OutputEncoding = [Text.Encoding]::UTF8; \$top = '$1'; Get-ChildItem -LiteralPath \$top -Recurse -File -Force | ForEach-Object { (Get-FileHash -Algorithm MD5 -LiteralPath \$_.FullName).Hash.ToLower() + ' ' + \$_.FullName.Substring(\$top.Length + 1).Replace('\\', '/') }\"" | tr -d '\r' | LC_ALL=C sort
 }
@@ -14,7 +18,8 @@ store_folder() {
   mine=$(list_here "$folder")
   [ -n "$mine" ] || { echo "$folder is empty"; return 0; }
   again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "if not exist $target mkdir $target" || return 1
-  COPYFILE_DISABLE=1 tar -C "$folder" --no-xattrs --exclude .DS_Store -cf - . | ssh -o ConnectTimeout=20 -o BatchMode=yes pc "tar -xf - -C $target" || return 1
+  # The posix format marks a file name as UTF-8, so the PC writes an Arabic or Turkish name as it is
+  COPYFILE_DISABLE=1 tar -C "$folder" --format=posix --no-xattrs --exclude .DS_Store -cf - . | ssh -o ConnectTimeout=20 -o BatchMode=yes pc "tar -xf - -C $target" || return 1
   theirs=$(list_there "$target")
   missing=$(LC_ALL=C comm -23 <(printf '%s\n' "$mine") <(printf '%s\n' "$theirs") | head -3) # a file only there is from an earlier store
   [ -z "$missing" ] || { echo "the copy of $folder is not equal: $missing"; return 1; }
