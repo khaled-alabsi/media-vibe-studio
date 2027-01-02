@@ -107,8 +107,8 @@
    "id": "s01-the-finding",
    "title": "The finding",
    "titleIsDefault": true,
-   "context": "The video opens on a real photo of the thing, or of its closest relative with a tag that says so: the finding with its odd side.",
-   "turn": "from what it looks like, to what it is",
+   "context": "The video opens on the worst or oddest thing in the story, over a real photo of it, or of its closest relative with a tag that says so, in words a stranger knows.",
+   "turn": "from the worst or oddest thing, to what was found",
    "template": "footage_mix",
    "data": {
     "footage": [
@@ -137,7 +137,7 @@
    },
    "animations": [
     {
-     "words": "What was found, and its odd side, in one sentence of under fifteen words.",
+     "words": "The worst or oddest thing in its story, as something one sees happen, in under fifteen words. Then what was found.",
      "mood": "neutral",
      "events": [
       {

@@ -7,7 +7,8 @@ Entertainment comes first, keeping up to date second. The viewer does not have t
 
 Every video of this playbook:
 
-- Is about one discovery, and opens on what one can see of it, over a real photo or film. Its first two sentences say what was found.
+- Is about one discovery. Its name and its first sentence say the worst or most extreme thing its story holds, as something one can see, in words
+  a stranger to the topic understands, over a real photo or film. The second sentence says what was found.
 - Is made for the average person ("For every worker").
 - Gives the interesting parts most of the time and makes the others short, by score.
 - Says how sure the finding is.
@@ -79,6 +80,8 @@ Think like a curious reporter who hears of this discovery for the first time and
 ## Discovery people
 
 - Find who did it, what they were looking for, what stood in the way, what went wrong, and the moment it turned.
+- Search for the worst that happened around it: who died, who lost everything, who was in danger, robbed, laughed at or wrong for a lifetime. The
+  name and the introduction are made from it.
 - For a known discovery, find the background of the person or the people too: where they came from, what they did before, and what
   the discovery brought them or cost them. Where no single person is known, find the people who used it first and the traces they left.
 - Write each event with its year, its place and its source. An event with no source is not written.
@@ -147,9 +150,10 @@ Think like a curious reporter who hears of this discovery for the first time and
 
 ## Choose the opening
 
-- Write one first sentence for each way in that fits this discovery: the strange fact, what it can do, what its odd name means, the long
-  wait for it, the people, the size or age.
-- Each says the finding as a whole fact in under 15 words. Never open with a definition, a formula, a journal's name, a question or a
+- Write one first sentence for each way in that fits this discovery: the worst thing in its story (a death, a loss, a danger), the strange fact,
+  what it can do, what its odd name means, the long wait for it, the people, the size or age.
+- Each says one whole fact in under 15 words, with things a stranger to the topic knows. A thing nobody knows yet (a formula, dots on paper, a
+  marker) waits until the viewer knows why it matters. Never open with a definition, a formula, a journal's name, a question or a
   promise (constitution rule 2).
 - Say the strange thing itself, as somebody would see it who stands before it. How it came out (the scientists, the study, the test) is told
   later, unless that is the strangest part of this story. ❌ "Scientists tested twenty ancient humans from one cave, and could not find a
@@ -161,8 +165,8 @@ Think like a curious reporter who hears of this discovery for the first time and
   only months to live."
 - For a known discovery the sentence names it and says a true fact about it most people have not heard.
 - Fresh check: a subagent hears the sentences alone, in another order, and says for each what it sees before its eyes, what it
-  understood and whether it would listen on. A sentence that lets it see only people at work on a test, a doctor talking or a number goes
-  back. Take the one it understood rightly and wants most. When that one does not say the finding, the second sentence says it. Never fall
+  understood, which words leave it asking "what is that, and why should I care?", and whether it would listen on. A sentence with such a word, or
+  one that lets it see only people at work on a test, a doctor talking or a number, goes back. Take the one it understood rightly and wants most. When that one does not say the finding, the second sentence says it. Never fall
   back to a duller one because it is clearer or holds more of the finding.
 
 ## Idea order
@@ -218,9 +222,12 @@ people who made it. What it says of marriages, children, works and deaths holds 
 
 ## Curious listener
 
-A fresh subagent plays this step. Give it the title, the bare spoken words and this part, and nothing else.
+A fresh subagent plays this step. Give it the name, the bare spoken words and this part, and nothing else.
 
-- You are a curious person who knows nothing of this topic. Hear the words once, then write what you would still ask the narrator, the one you
+- You are a curious person who knows nothing of this topic. Read the name and hear the first two sentences alone, before the rest. Write what you
+  see happen in them, each word that makes you ask "what is that, and why should I care?", and whether you would watch on or swipe away. One such
+  word, or a swipe, sends the name and the introduction back to "Name and opening".
+- Hear the rest of the words once, then write what you would still ask the narrator, the one you
   want answered most first. Ask as you would a friend who tells you this: what does it eat, how does it work, how did they find it, why did
   nobody find it before?
 - Mark each `missed` when you feel the video should have told it, or `curious` when you would only like to know more. A good video leaves some
@@ -314,9 +321,11 @@ life.
 
 ## Fresh viewer
 
-- Give a subagent the finished video's stills, one each second, with the words spoken then, once. It is the average person of this playbook.
-- It tells the discovery to a friend in three or four sentences, names the moment it would have swiped away, and what it would like to ask.
-- Compare what it tells with the simple explanation. A thing told wrongly goes back to the step that owns it. When it tells it rightly, the
+- Give a subagent the name alone first. It says whether it would tap it and what it expects to see. Then give it the finished video's stills, one
+  each second, with the words spoken then, once. It is the average person of this playbook.
+- It says whether the video gave it what the name promised. It tells the discovery to a friend in three or four sentences, names the moment it would have swiped away, and what it would like to ask.
+- Compare what it tells with the simple explanation. A thing told wrongly goes back to the step that owns it, and a name it would
+  not tap, or whose promise the video did not keep, goes back to "Name and opening". When it tells it rightly, the
   video is finished.
 
 ## Assembly

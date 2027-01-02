@@ -102,8 +102,8 @@
    "id": "s01-the-finding",
    "title": "The finding",
    "titleIsDefault": true,
-   "context": "The video opens: what changes and for whom, and what these people faced until now.",
-   "turn": "from how it was, to how it is",
+   "context": "The video opens on one person, the worst that hung over them and what they did, in words a stranger knows; then what changes, for whom, and what these people faced until now.",
+   "turn": "from the worst that hung over one person, to what changes for all of them",
    "template": "footage_mix",
    "data": {
     "footage": [
@@ -136,7 +136,7 @@
    },
    "animations": [
     {
-     "words": "What changes, and for whom, in one plain sentence.",
+     "words": "One person a source tells of, the worst that hung over them, and what they did, as something one sees happen.",
      "mood": "neutral",
      "events": [
       {
@@ -149,7 +149,7 @@
      ]
     },
     {
-     "words": "Who exactly these people are, and what they faced before, as something one can feel.",
+     "words": "What changes, for whom, and what these people faced before, as something one can feel.",
      "mood": "neutral",
      "link": {
       "kind": "question",

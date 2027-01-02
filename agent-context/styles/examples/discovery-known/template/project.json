@@ -172,8 +172,8 @@
    "id": "s01-the-finding",
    "title": "The finding",
    "titleIsDefault": true,
-   "context": "The video opens on a real picture of who made it: the discovery by its name, with a true fact few people know.",
-   "turn": "from what everybody thinks, to what is so",
+   "context": "The video opens on a real picture of who made it: the discovery by its name, with the most extreme true fact few people know, in words a stranger knows.",
+   "turn": "from what everybody thinks, to the worst few people know",
    "template": "spotlight_photo",
    "data": {
     "photos": [
@@ -201,7 +201,7 @@
    },
    "animations": [
     {
-     "words": "When and where somebody did it, told as a moment one can see.",
+     "words": "The discovery by its name and the most extreme fact few people know of it: whom it killed or saved, what it cost, who was robbed of it.",
      "mood": "neutral",
      "events": [
       {
@@ -215,7 +215,7 @@
      ]
     },
     {
-     "words": "That nobody is known to have done it earlier, and who that somebody was: the fact few people know.",
+     "words": "Who made it, when and where, told as a moment one can see.",
      "mood": "neutral",
      "link": {
       "kind": "question",

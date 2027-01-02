@@ -107,8 +107,8 @@
    "id": "s01-the-finding",
    "title": "The finding",
    "titleIsDefault": true,
-   "context": "The video opens: what was solved or overturned, and how long it had stood.",
-   "turn": "from believed, to settled",
+   "context": "The video opens on what it did to people, in words a stranger knows. The thing it is about (dots, knots, a formula) is not named yet.",
+   "turn": "from what somebody risked or lost, to who beat them",
    "template": "footage_mix",
    "data": {
     "footage": [
@@ -135,7 +135,7 @@
    },
    "animations": [
     {
-     "words": "How long people believed it or looked for it, and what it is about in everyday words. Who or what settled it, and when.",
+     "words": "What it did to somebody: who feared, who lost, who was wrong for a lifetime. Then who or what settled it, when, and how long it had stood.",
      "mood": "neutral",
      "events": [
       {
@@ -172,7 +172,7 @@
    "id": "s02-the-question",
    "title": "The question",
    "titleIsDefault": true,
-   "context": "The viewer heard what it is about; now the question itself on the board, small enough to try. The main scene.",
+   "context": "The viewer wants to know what these people fought over; now the question itself on the board, small enough to try. The main scene.",
    "turn": "from a small case, to the real question",
    "template": "chalk_drawing",
    "data": {

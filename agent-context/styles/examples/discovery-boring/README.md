@@ -10,6 +10,6 @@ discovered, why only now) follow from each other.
 | The template: seven scenes with their tools and events, every picture a grey card that names what goes there, every spoken line a sentence that says what it tells | `template/project.json` |
 
 A new video starts as a copy of `template/` in `output/<name>/`: put the pictures into `media/`, name each with its credit in `pictures`,
-give it music of its own, and write the words. Three parts stay in every video: a real photo under the finding, a label on each picture that
+give it music of its own, and write the words. Three parts stay in every video: a real photo under the worst or oddest thing in the story, a label on each picture that
 shows something else than the thing itself, and the closing question after a silent moment. Every other scene is guidance and follows the
 discovery's own story.

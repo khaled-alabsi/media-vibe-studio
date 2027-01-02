@@ -87,8 +87,8 @@
    "id": "s01-the-strange-fact",
    "title": "The strange fact",
    "titleIsDefault": true,
-   "context": "The video opens in the real place: what is strange there, as one sees it who stands before it, then what the thing is.",
-   "turn": "from a place, to the strange thing in it",
+   "context": "The video opens on the strange thing from its darkest side, as one sees it who stands before it, in words a stranger knows; then what was found.",
+   "turn": "from the darkest side of it, to what it is",
    "template": "footage_mix",
    "data": {
     "footage": [
@@ -127,7 +127,7 @@
    },
    "animations": [
     {
-     "words": "The strange thing itself, as one would see it there, in under fifteen words.",
+     "words": "The strange thing from its darkest side, as one would see it there, in under fifteen words.",
      "mood": "neutral",
      "events": [
       {
@@ -148,7 +148,7 @@
      ]
     },
     {
-     "words": "What the thing is, in words everybody knows.",
+     "words": "What was found, and what the thing is, in words everybody knows.",
      "mood": "neutral",
      "link": {
       "kind": "question",
