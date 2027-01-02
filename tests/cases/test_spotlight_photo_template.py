@@ -78,7 +78,8 @@ def _compile(photo_size: tuple[int, int],
 def _read_pages(photo_size: tuple[int, int],
                 event_list: list[dict],
                 time_list: list[float],
-                extra_data: dict | None = None) -> list[dict | None]:
+                extra_data: dict | None = None,
+                script: str = READ_SCRIPT) -> list[dict | None]:
     """Open the page on a scene over a photo of `photo_size`, seek to each of `time_list` and give me the page's state at each."""
 
     timeline, report = _compile(photo_size=photo_size, event_list=event_list, extra_data=extra_data)
@@ -91,7 +92,28 @@ def _read_pages(photo_size: tuple[int, int],
     look["HEADER"] = page_probe.theme.find_header_colour()
 
     return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
-                              "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list])
+                              "expression": f"async () => {{{script}}}"} for time in time_list])
+
+
+def test_an_arabic_quote_over_a_photo_runs_right_to_left_between_its_own_marks_defect():
+    # Defect: an Arabic video's words over a photo stood between “ and ” as in English, laid out left to right, so the first mark came
+    # at the end of the first line and the last one before the last word. Fix: the kit writes every quotation; Arabic words run right to
+    # left, upright, between « and ».
+    quote_script = """
+      const quote = document.querySelector(".sp-quote"), look = getComputedStyle(quote);
+      return {words: quote.textContent, direction: look.direction, slant: look.fontStyle};
+    """
+    for name, words, expected in (("Arabic", "نحفاء، ويفضل أن يكونوا صغار الحجم", {"words": "«نحفاء، ويفضل أن يكونوا صغار الحجم»", "direction": "rtl", "slant": "normal"}),
+                                  ("English", "“skinny and preferably small”", {"words": "“skinny and preferably small”", "direction": "ltr", "slant": "italic"})):
+        (found,) = _read_pages(photo_size=(1080, 1920), event_list=[{"action": "quote", "text": words}], time_list=[2.0], script=quote_script)
+        harness.check(f"the {name} quote is written as its language writes it", found == expected, str(found))
+
+
+def test_no_tool_writes_the_marks_of_a_quotation_by_itself():
+    name_list = ["spotlight_photo", "film_reel", "clipping_photo"]
+    for name in name_list:
+        page_text = (PAGE.parent / f"{name}.html").read_text(encoding="utf-8")
+        harness.check(f"{name}: the kit writes the quotation", "kit.writeQuote(" in page_text and "= `“${" not in page_text, name)
 
 
 def _is_apart(first: dict,

@@ -84,7 +84,7 @@
     const clipping = document.getElementById("clipping");
     clipping.querySelector(".paper").textContent = data.paper;
     clipping.querySelector(".year").textContent = data.year ? String(data.year) : "";
-    clipping.querySelector(".quote").textContent = `“${data.quote}”`;
+    kit.writeQuote(clipping.querySelector(".quote"), data.quote);
     // the clipping's own paper counts as its quote, so a click on it never reaches the photo behind it
     const showMarks = kit.makeMarkLayer(canvas);      // the photo is picked by its own rectangle, never by the black round it
     [[clipping, "quote"], ...["paper", "year", "quote"].map((key) => [clipping.querySelector(`.${key}`), key])]

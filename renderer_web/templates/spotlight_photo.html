@@ -299,7 +299,7 @@
       one.endAt = Math.min(nextStart, segmentList[segmentAt(one.start)].end);
       one.element = document.createElement("div");
       one.element.className = isTall ? "sp-quote is-tall" : "sp-quote";
-      one.element.textContent = `“${one.text.replace(/^["“]|["”]$/g, "")}”`;
+      kit.writeQuote(one.element, one.text);
       tagLayer.appendChild(one.element);
       kit.registerText(`quote:${one.start.toFixed(2)}`, one.element);
       kit.markField(one.element, one.path, `${one.path}.text`);

@@ -958,6 +958,17 @@
     return Number(value).toLocaleString(document.documentElement.lang || "en", options);
   }
 
+  // A person's words between their quotation marks. Arabic words run right to left, in upright letters between « and ».
+  function writeQuote(element, words) {
+    const bareWords = String(words).trim().replace(/^["“«]|["”»]$/g, "");
+    const isArabic = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/.test(bareWords);
+    element.dir = isArabic ? "rtl" : "ltr";
+    element.textContent = isArabic ? `«${bareWords}»` : `“${bareWords}”`;
+    if (isArabic) {
+      element.style.fontStyle = "normal";
+    }
+  }
+
   function isShown(element, stage) {
     // seen when neither it nor a parent up to the stage is transparent, hidden or not displayed
     for (let node = element; node && node !== stage; node = node.parentElement) {
@@ -1731,6 +1742,7 @@
     listFieldMoments,
     findCrossings,
     formatNumber,
+    writeQuote,
     findEventStart,
     findEventPath,
     findEventSpan,

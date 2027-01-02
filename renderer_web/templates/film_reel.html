@@ -586,7 +586,7 @@
       quote.className = "fr-quote";
       const eventPlace = kit.findEventPath(timeline, event);
       kit.markField(quote, eventPlace, `${eventPlace}.text`);
-      quote.textContent = `“${event.text.replace(/^["“]|["”]$/g, "")}”`;
+      kit.writeQuote(quote, event.text);
       const captionBottom = parseFloat(getComputedStyle(entry.box).getPropertyValue("--caption-bottom")) || 26;
       if (area.isTall) {
         // its words stand where a caption would, above the subtitles and the player's bottom bar

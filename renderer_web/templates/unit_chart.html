@@ -229,6 +229,7 @@
     if (data.caption) {
       caption = document.createElement("div");
       caption.className = "unit-caption";
+      caption.dir = "auto";               // "1 في المليون" reads right to left, its number first
       for (const [index, piece] of data.caption.split("**").entries()) {
         const span = document.createElement(index % 2 === 1 ? "strong" : "span");
         span.textContent = piece;

@@ -149,6 +149,27 @@ def test_every_tossed_coin_lands_on_heads():
             harness.check(f"the caption waits for its words {name}, {frame_name}", found["caption"] == (1 if moment > 8 else 0), str(found["caption"]))
 
 
+CAPTION_SCRIPT = """
+  const caption = document.querySelector(".unit-caption"), words = [...caption.childNodes].flatMap((span) => [...span.childNodes]).find((node) => node.length);
+  const boxOf = (from, to) => { const range = document.createRange(); range.setStart(words, from); range.setEnd(words, to); return range.getBoundingClientRect(); };
+  return {first: boxOf(0, 1).left, last: boxOf(words.length - 1, words.length).left};
+"""
+
+
+def test_an_arabic_caption_starts_with_its_number_at_the_right_defect():
+    # Defect: the caption "1 في المليون" of an Arabic video was laid out left to right, so its number stood at the left, after the words.
+    # Fix: the caption takes its direction from its first letter; an English one still starts at the left.
+    def make_coins(caption: str) -> dict:
+        return {"total": 20, "icon": "coin", "caption": caption, "groups": [{"id": "heads", "count": 20}]}
+
+    event_list = SHOW + [(2, {"action": "caption"})]
+    case_list = [make_case("unit_chart", make_coins(caption), event_list, CAPTION_SCRIPT, time=5.5, resolution=TALL)
+                 for caption in ("**1 في المليون**", "**1 in a million**")]
+    arabic, english = probe(case_list)
+    harness.check("the Arabic caption starts at the right", bool(arabic) and arabic["first"] > arabic["last"], str(arabic))
+    harness.check("the English caption starts at the left", bool(english) and english["first"] < english["last"], str(english))
+
+
 SIZE_SCRIPT = """
   const boxes = [...document.querySelectorAll("#stage svg circle")].map((one) => one.getBoundingClientRect());
   const rows = new Map();
