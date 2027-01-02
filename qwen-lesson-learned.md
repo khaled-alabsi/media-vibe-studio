@@ -35,12 +35,30 @@ in `~/.agents/skills/_usecases/` or a repository's `AGENTS.md` goes there too, i
 
 ## Shell writes
 
+- **Wrong (again, 2027-01-02 14:40):** `sed 's/video-8/video-9/' build8.cmd > build9.cmd` to make the next build script.
+  A `>` into a file is the banned shell edit; it bit me twice in one session. **Should have:** read the old file with the
+  read tool and write the new one with the write tool, every time, with no exception for a scratch file under `temp/`.
 - **Wrong:** created the Dell helper script with `printf '...' > temp/.../hashes.cmd` (a shell redirect into a file),
   which the ban on shell file edits forbids; the `printf` also died on a `%)` in its format string and silently left an
   empty log. **Should have:** used the write tool for any new file, including a scratch script under `temp/`.
 
 ## Commands against another machine
 
+- **Wrong:** the first detached launch of the build on the Dell passed the whole command line through PowerShell's
+  `Start-Process -ArgumentList`, and the `&&`/`>` inside it died before writing any log. **Should have:** written a
+  small `.cmd` with the write tool, `scp`ed it, and started it with cmd's own `start /b`.
+- **Wrong:** after starting the build I ran `sleep 25` in the foreground to wait for its log. While connected, no
+  foreground command may wait (telegram-link).
+- **Wrong:** read the empty `build-6.log` as a failure: Python buffers its output into a redirected file, so the log
+  stays 0 bytes until it flushes. **Should have:** check the process list and the run folder for progress instead.
+- **Wrong:** unpacked a video pulled from the Dell with `tar xf -` while the working directory was the repository root, so
+  `video-7.mp4`, `flow/` and `full/` appeared at the root of the repository (and later `video-9.srt`). **Should have:**
+  `cd` into `temp/<job>/` in the same command before unpacking, and check `git status --short` (read on its own) after any
+  extract to see what landed where it should not.
+- **Wrong:** pulled the built video from the Dell with `scp "khale@host:C:\\path"` and with `"...:\\path"`: Windows
+  backslash paths in an scp remote spec fail with "No such file or directory", and a `tar cf -` over SSH arrived as no
+  file at all. **Should have:** used forward slashes in the remote path
+  (`scp khale@host:C:/Users/Khale/.../video-7.mp4 out/`), which works in one call.
 - **Wrong:** piped a bash heredoc script to the Dell's SSH (`bash -s`); Windows has no bash. **Should have:** checked
   first what shell the target answers with, and used `cmd` or `powershell` there.
 - **Wrong:** a PowerShell one-liner reading `[Console]::In` produced no output; two more tries failed before I saw the

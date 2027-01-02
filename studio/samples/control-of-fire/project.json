@@ -233,9 +233,7 @@
      {"id": "hunter", "kind": "photo", "src": "resource:2017-san-hunter-bow-tall.jpg", "move": "push_in"},
      {"id": "firelight", "kind": "photo", "src": "resource:2013-campfire-flames-tall.jpg", "thing": "resource:2013-campfire-flames-tall-thing.png", "move": "push_in"},
      {"id": "bushfire", "kind": "photo", "src": "resource:2012-kites-at-fire-tall.jpg", "thing": "resource:2012-kites-at-fire-tall-thing.png", "move": "push_in", "x": 0.45, "y": 0.6},
-     {"id": "kitchen", "kind": "photo", "src": "resource:2018-cooking-india-tall.jpg", "thing": "resource:2018-cooking-india-tall-thing.png", "move": "push_in", "x": 0.5, "y": 0.7},
-     {"id": "sun", "kind": "photo", "src": "resource:2007-solar-cookers-refugee-camp-tall.jpg", "move": "push_in"},
-     {"id": "gas", "kind": "photo", "src": "resource:2019-gas-stove-flame-tall.jpg", "move": "push_in", "x": 0.5, "y": 0.75}
+     {"id": "kitchen", "kind": "photo", "src": "resource:2018-cooking-india-tall.jpg", "thing": "resource:2018-cooking-india-tall-thing.png", "move": "push_in", "x": 0.5, "y": 0.7}
     ],
     "texts": [
      {"id": "when", "text": "1970s", "place": "top_left"},
@@ -261,11 +259,7 @@
      {"action": "show", "targets": ["kitchen"], "at": 0.42},
      {"action": "colour_thing", "targets": ["kitchen"], "at": 0.74}
     ]},
-    {"words": "The smoke causes almost three million early deaths a year.", "mood": "neutral", "link": {"kind": "cause", "picksUp": "cook over open fires or smoky stoves"}, "events": []},
-    {"words": "Cooking with electricity, sun or gas would help.", "mood": "neutral", "link": {"kind": "cause", "picksUp": "The smoke causes almost three million early deaths"}, "events": [
-     {"action": "show", "targets": ["sun"], "at": 0.0},
-     {"action": "show", "targets": ["gas"], "at": 0.66}
-    ]}
+    {"words": "The smoke causes almost three million early deaths a year.", "mood": "neutral", "link": {"kind": "cause", "picksUp": "cook over open fires or smoky stoves"}, "events": []}
    ],
    "avatar": {"shape": "none", "corner": "top-right", "size": "small"}
   },
@@ -290,7 +284,7 @@
     "words": [{"id": "imagined", "text": "Imagined", "x": 50, "y": 3, "size": 13}]
    },
    "animations": [
-    {"words": "Now imagine that nobody had ever used fire. Every meal is raw, and the day ends at sunset.", "mood": "neutral", "link": {"kind": "question", "picksUp": "Cooking with electricity, sun or gas"}, "events": [
+    {"words": "Now imagine that nobody had ever used fire. Every meal is raw.", "mood": "neutral", "link": {"kind": "question", "picksUp": "early deaths"}, "events": [
      {"action": "draw", "targets": ["imagined", "house", "lamp", "hammer", "pot", "flames", "car"], "at": 0.0, "seconds": 2.8},
      {"action": "erase", "targets": ["flames"], "at": 0.52, "seconds": 0.8},
      {"action": "erase", "targets": ["lamp"], "at": 0.84, "seconds": 0.8}
