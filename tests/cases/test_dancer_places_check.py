@@ -157,16 +157,16 @@ def test_a_dance_that_goes_on_in_a_later_scene_is_right() -> None:
 
 def test_two_dancers_who_change_which_one_is_in_front_are_named_defect() -> None:
     # Defect: two dancers stood equally far from the passing camera, so her arm jumped from behind him to before him, and the check said RIGHT.
-    # Fix: the check lists each moment in a scene at which the nearer of two dancers who can touch each other becomes the farther one.
-    pair = "dancers: [stand(-2, {id: 'her', far: FAR}), stand(2, {id: 'him', far: 24})]"
-    swapped = pair.replace("FAR", "24.3 - t * 0.1")
+    # Fix: the check lists each moment in a scene at which the one drawn in front of two dancers who can touch each other changes.
+    pair = "dancers: [stand(-2, {id: 'her', drawn: DRAWN}), stand(2, {id: 'him', drawn: 1})]"
+    swapped = pair.replace("DRAWN", "t > 3.05 ? 2 : 0")
     part_list = _run_in_node(call=f"findSwappedDancers(buildScene((t) => ({{{swapped}}})))")
     harness.check("the moment she comes before him is named", [part["at"] for part in part_list] == [3.1], str(part_list))
 
     for name, more in {
-        "one stays in front": pair.replace("FAR", "23.5"),
+        "one stays in front": pair.replace("DRAWN", "2"),
         "they are too far apart to touch": swapped.replace("stand(2,", "stand(9,"),
-        "the order changes with the picture": pair.replace("FAR", "t < 6 ? 23 : 25") + ", eye: {x: t < 6 ? 0 : 9, z: 20}",
+        "the order changes with the picture": pair.replace("DRAWN", "t < 6 ? 2 : 0") + ", eye: {x: t < 6 ? 0 : 9, z: 20}",
         "one of them has faded out": swapped.replace("id: 'her'", "id: 'her', whole: 0.1"),
     }.items():
         part_list = _run_in_node(call=f"findSwappedDancers(buildScene((t) => ({{{more}}})))")

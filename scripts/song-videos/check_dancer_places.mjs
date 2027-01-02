@@ -50,12 +50,13 @@ window.places = {
   read(secondList) {
     return secondList.map((t) => {
       const seen = new Map();
-      let plants = [], eye = {x: 0, z: 0}, isCovered = false;
-      globalThis.watchDancer = (place) => seen.set(place.id, place);
+      let plants = [], eye = {x: 0, z: 0}, isCovered = false, count = 0;
+      globalThis.watchDancer = (place) => seen.set(place.id, {...place, drawn: count++});
       globalThis.watchPlants = ({x, z}, plantList) => { eye = {x, z}; plants = plantList; };
       globalThis.watchFilm = () => { isCovered = true; };
       scene.draw(t, song.at(t));
-      return {t, eye, isCovered, plants, dancers: [...seen.values()]};
+      // a living plant is drawn like a dancer, and is none
+      return {t, eye, isCovered, plants, dancers: [...seen.values()].filter((one) => !plants.some(({x, z}) => x === one.x && z === one.z))};
     });
   },
 };

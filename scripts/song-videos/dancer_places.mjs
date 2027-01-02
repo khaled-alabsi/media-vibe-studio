@@ -62,8 +62,8 @@ export function findFlatParts(pictureList) {
 const REACH = 0.9;           // of her height between two dancers: nearer ones can touch each other with their arms
 const MOST_IN_ORDER = 3;     // dancers in one picture: a ring of copies changes its order whenever the camera goes round it, and that is right
 
-// `pictureList`: as above, with `eye` {x, z} where the camera stands, each dancer with its `id` and `far`, how far from the camera it is. Gives [{at, from}]: the moments in a scene
-// at which the nearer one of two dancers who can touch each other becomes the farther one, so that an arm jumps from behind the other dancer to before them
+// `pictureList`: as above, with `eye` {x, z} where the camera stands, each dancer with its `id` and `drawn`, its number in the order of drawing: who is drawn later lies in front. Gives [{at, from}]: the moments
+// in a scene at which the one in front of two dancers who can touch each other changes, so that an arm jumps from behind the other dancer to before them
 export function findSwappedDancers(pictureList) {
   const faultList = [];
   let frontMap = new Map(), from = 0;
@@ -73,7 +73,7 @@ export function findSwappedDancers(pictureList) {
     const seenList = isCovered ? [] : dancers.filter(({size, whole}) => whole > 0.25 && size > SMALLEST), stillFrontMap = new Map();
     if (seenList.length <= MOST_IN_ORDER) for (const one of seenList) for (const two of seenList) {
       if (!(one.id < two.id) || measureWay(one, two) > REACH * one.tall) continue;
-      const pair = `${one.id} ${two.id}`, front = one.far < two.far ? one.id : two.id;
+      const pair = `${one.id} ${two.id}`, front = one.drawn > two.drawn ? one.id : two.id;
       if (frontMap.has(pair) && frontMap.get(pair) !== front) faultList.push({at: t, from});
       stillFrontMap.set(pair, front);
     }
