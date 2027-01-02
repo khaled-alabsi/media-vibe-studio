@@ -50,7 +50,8 @@ copy "$track" "$machine:$program_dir/assets/sound/music/"
 copy --exclude full "$project_dir/" "$machine:$program_dir/output/$name/"
 if [ -s "$project_dir/flow/version-of.md" ]; then          # a new version is only built where the finished video it names is there too
     finished_video=$(head -n 1 "$project_dir/flow/version-of.md" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
-    if [ -f "$project_dir/$finished_video" ]; then
+    # one that was built there is there already, in a folder that belongs to the container and takes no copy
+    if [ -f "$project_dir/$finished_video" ] && ! on_machine "test -s '$program_dir/output/$name/$finished_video'"; then
         (cd "$project_dir" && copy --relative "./$finished_video" "$machine:$program_dir/output/$name/")
     fi
 fi
