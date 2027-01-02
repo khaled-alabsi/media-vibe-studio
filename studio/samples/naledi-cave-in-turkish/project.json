@@ -1,0 +1,1374 @@
+{
+ "name": "Naledi cave in Turkish",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "tr",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-interesting",
+ "voice": "ema:lightning",
+ "voiceSpeed": 1.0,
+ "music": "naledi-cave-riddle",
+ "thread": "Çok eski iskeletlerle dolu bir mağara öyle dar bir yarığın arkasındaydı ki, fotoğrafları gören bilim insanı içeri giremedi; şimdi dişler test edildi ve aralarında tek bir erkek bulunamıyor.",
+ "pictures": [
+  {
+   "file": "2025-elife-burial-fig12-cave-floor-tall.jpg",
+   "prompt": "",
+   "credit": "Bones of Homo naledi in the floor of the Dinaledi Chamber, Berger et al., eLife 2025, CC BY 4.0; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2015-elife-species-fig1.jpg",
+   "prompt": "",
+   "credit": "Homo naledi, the bones of the Dinaledi Chamber, Berger et al., eLife 2015, CC BY 4.0"
+  },
+  {
+   "file": "2016-moraes-facial-reconstruction-tall.jpg",
+   "prompt": "",
+   "credit": "Homo naledi, facial reconstruction, Cicero Moraes et al., 2016, CC BY 4.0 (Wikimedia Commons); its black ground made taller"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-rising-star-400km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-rising-star-170km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2006-lee-berger-tour-tall.jpg",
+   "prompt": "",
+   "credit": "Lee Berger, 2006, Profberger, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2014-03-sfu-peixotto-elliott-first-day.jpg",
+   "prompt": "",
+   "credit": "Becca Peixotto and Marina Elliott, Rising Star Expedition, March 2014, SFU Communications, CC BY 2.0 (Flickr)"
+  },
+  {
+   "file": "2014-03-sfu-command-central-tall.jpg",
+   "prompt": "",
+   "credit": "The command centre of the Rising Star Expedition in the cave, March 2014, SFU Communications, CC BY 2.0 (Flickr); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2015-animalparty-cave-cross-section-rock.jpg",
+   "prompt": "",
+   "credit": "Cross-section of the Rising Star cave system, after the drawing by Animalparty, 2015, CC BY-SA 4.0 (Wikimedia Commons), its rock filled with the earth of a photo by Berger et al., eLife 2025, CC BY 4.0; this picture: CC BY-SA 4.0"
+  },
+  {
+   "file": "2015-elife-species-fig6-one-hand.jpg",
+   "prompt": "",
+   "credit": "Homo naledi, right hand, Berger et al., eLife 2015, CC BY 4.0; cut to one of its two views"
+  },
+  {
+   "file": "homo-naledi-lower-jaw.stl",
+   "prompt": "",
+   "credit": "3D model of a Homo naledi lower jaw (DH1), darryl ricketts, 2015, CC BY 4.0 (Thingiverse, Internet Archive)"
+  },
+  {
+   "file": "2025-elife-burial-app6-fig6.jpg",
+   "prompt": "",
+   "credit": "A block of earth with bones in the Dinaledi Chamber, Berger et al., eLife 2025, CC BY 4.0"
+  },
+  {
+   "file": "2025-elife-burial-app6-fig4.jpg",
+   "prompt": "",
+   "credit": "The cave's floor before digging, Berger et al., eLife 2025, CC BY 4.0"
+  },
+  {
+   "file": "2015-martinvl-skull-cast-wide-ground.jpg",
+   "prompt": "",
+   "credit": "Homo naledi, skull built from casts of two specimens, 2015, Martinvl, CC BY-SA 4.0 (Wikimedia Commons); its plain ground made larger"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-strange-fact",
+   "title": "The strange fact",
+   "titleIsDefault": true,
+   "context": "The video opens in the cave: bones in its floor, the skeletons laid out, the fact that all of them seem to be female, then what kind of human they were.",
+   "turn": "kemik dolu bir mağaradan, hepsi dişi gibi görünen iskeletlere",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "floor",
+      "kind": "photo",
+      "src": "resource:2025-elife-burial-fig12-cave-floor-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.62
+     },
+     {
+      "id": "skeletons",
+      "kind": "photo",
+      "src": "resource:2015-elife-species-fig1.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.42
+     },
+     {
+      "id": "face",
+      "kind": "photo",
+      "src": "resource:2016-moraes-facial-reconstruction-tall.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     }
+    ],
+    "texts": [
+     {
+      "id": "artist",
+      "text": "Canlandırma",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Bu mağara çok eski iskeletlerle dolu ve hepsi dişi gibi görünüyor.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "floor"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "skeletons"
+       ],
+       "at": 0.36,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Bunlar Homo naledi'ydi: beyni bir şempanzeninki kadar olan, soyu tükenmiş bir insan türü.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "çok eski iskeletlerle"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "artist"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-where-they-lived",
+   "title": "Where they lived",
+   "titleIsDefault": true,
+   "context": "The viewer knows who the skeletons were; now where and when they lived.",
+   "turn": "bir insan türünden, yaşadıkları tepelere",
+   "template": "place_dive",
+   "data": {
+    "name": "Rising Star",
+    "country": "Güney Afrika",
+    "lat": -26.02,
+    "lon": 27.7145,
+    "pictures": [
+     {
+      "id": "land",
+      "src": "resource:2016-space-sentinel2-cloudless-rising-star-400km.jpg",
+      "width_km": 400
+     },
+     {
+      "id": "hills",
+      "src": "resource:2016-space-sentinel2-cloudless-rising-star-170km.jpg",
+      "width_km": 170
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Yaklaşık üç yüz bin yıl önce Afrika'nın güneyinde yaşadılar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "soyu tükenmiş bir insan türü"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "land"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.58
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.7
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-crack",
+   "title": "The crack",
+   "titleIsDefault": true,
+   "context": "The viewer saw where the cave lies; now how the bones in it were found.",
+   "turn": "bir yarığa atılan adımdan, yarım bir kafatasına",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "passage",
+      "strokes": [
+       "M 9 24 C 18 22, 30 25, 41 23",
+       "M 59 23 C 70 25, 82 22, 91 24",
+       "M 9 3 C 24 7, 36 1, 50 5 C 64 8, 78 2, 91 6"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 122
+     },
+     {
+      "id": "crack",
+      "strokes": [
+       "M 41 23 C 44 32, 39 38, 42 46 C 44 54, 40 60, 42 68 C 42 75, 32 76, 17 80",
+       "M 59 23 C 56 33, 61 40, 58 48 C 56 56, 60 61, 58 68 C 58 75, 68 76, 83 80"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 122
+     },
+     {
+      "id": "floor",
+      "strokes": [
+       "M 17 80 C 9 86, 11 99, 22 100 C 42 102, 60 99, 76 101 C 91 100, 90 86, 83 80"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 122
+     },
+     {
+      "id": "arrows",
+      "strokes": [
+       "M 4 50 L 27 50",
+       "M 18 39 L 29 50 L 18 61",
+       "M 96 50 L 73 50",
+       "M 82 39 L 71 50 L 82 61"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 46,
+      "colour": "yellow"
+     },
+     {
+      "id": "boots",
+      "strokes": [
+       "M 20 6 L 22 54 C 22 66, 15 76, 15 87 L 90 87 C 92 72, 82 66, 68 62 C 58 58, 55 50, 56 6 Z",
+       "M 13 88 L 92 88 L 92 98 L 48 98 L 46 94 L 38 94 L 36 98 L 13 98 Z",
+       "M 40 24 L 57 20 M 40 36 L 57 32 M 41 48 L 58 44 M 48 60 L 62 52"
+      ],
+      "x": 36,
+      "y": 16.5,
+      "size": 17,
+      "colour": "blue"
+     },
+     {
+      "id": "other-boots",
+      "strokes": [
+       "M 20 6 L 22 54 C 22 66, 15 76, 15 87 L 90 87 C 92 72, 82 66, 68 62 C 58 58, 55 50, 56 6 Z",
+       "M 13 88 L 92 88 L 92 98 L 48 98 L 46 94 L 38 94 L 36 98 L 13 98 Z",
+       "M 40 24 L 57 20 M 40 36 L 57 32 M 41 48 L 58 44 M 48 60 L 62 52"
+      ],
+      "x": 17,
+      "y": 16.5,
+      "size": 17,
+      "colour": "pink"
+     },
+     {
+      "id": "skull",
+      "strokes": [
+       "M 7 96 C 0 62, 12 28, 50 28 C 88 28, 100 62, 93 96",
+       "M 18 96 C 14 70, 44 68, 43 96",
+       "M 82 96 C 86 70, 56 68, 57 96"
+      ],
+      "x": 72,
+      "y": 79,
+      "size": 24,
+      "colour": "yellow"
+     }
+    ],
+    "words": [
+     {
+      "id": "width",
+      "text": "18 cm",
+      "x": 80,
+      "y": 37,
+      "size": 12,
+      "colour": "yellow"
+     },
+     {
+      "id": "month",
+      "text": "Eylül",
+      "x": 20.5,
+      "y": 32.5,
+      "size": 6
+     },
+     {
+      "id": "year",
+      "text": "2013",
+      "x": 20.5,
+      "y": 40,
+      "size": 10
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Kemikleri iki bin on üç yılının eylül ayında tesadüfen bulundu. Mağaracı Steven Tucker arkadaşına yer açarken bir yarığa adım attı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Afrika'nın güneyinde yaşadılar"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "passage"
+       ],
+       "at": 0.0,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "month",
+        "year"
+       ],
+       "at": 0.24,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "boots"
+       ],
+       "at": 0.48,
+       "seconds": 0.9
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "other-boots"
+       ],
+       "at": 0.64,
+       "seconds": 0.8
+      },
+      {
+       "action": "move",
+       "targets": [
+        "boots"
+       ],
+       "x": 50,
+       "y": 16.5,
+       "at": 0.74,
+       "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "crack",
+        "floor"
+       ],
+       "at": 0.8,
+       "seconds": 1.8
+      }
+     ]
+    },
+    {
+     "words": "Yarık yalnızca on sekiz santimetre kadar genişti.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "bir yarığa adım attı"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "arrows",
+        "width"
+       ],
+       "at": 0.3,
+       "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "Tucker önce ayaklarını sokup aşağı indi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "on sekiz santimetre kadar genişti"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "arrows",
+        "width"
+       ],
+       "at": 0.0,
+       "seconds": 0.5
+      },
+      {
+       "action": "move",
+       "targets": [
+        "boots"
+       ],
+       "x": 50,
+       "y": 62,
+       "at": 0.25,
+       "seconds": 2.6
+      }
+     ]
+    },
+    {
+     "words": "En dipte, yerden yarım bir kafatası çıkıyordu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "aşağı indi"
+     },
+     "events": [
+      {
+       "action": "move",
+       "targets": [
+        "boots"
+       ],
+       "x": 42,
+       "y": 79.5,
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "skull"
+       ],
+       "at": 0.3,
+       "seconds": 1.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-advert",
+   "title": "The advert",
+   "titleIsDefault": true,
+   "context": "The cavers found half a skull; now the scientist they showed it to, who could not get down there himself.",
+   "turn": "bilim insanının ulaşamadığı kemiklerden, ufak tefek insanlar arayan bir ilana",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2006-lee-berger-tour-tall.jpg",
+    "spots": [
+     {
+      "id": "berger",
+      "x": 0.25,
+      "y": 0.28,
+      "w": 0.45,
+      "h": 0.33,
+      "person": true,
+      "note": "Ekim 2013"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Ekim ayında bilim insanı Lee Berger mağaracıların fotoğraflarını gördü. Ama Berger yarığa sığmayacak kadar iriydi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "yarım bir kafatası"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      },
+      {
+       "action": "label",
+       "targets": [
+        "berger"
+       ],
+       "at": 0.08,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "berger"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "Bu yüzden Facebook'a ilan verdi: \"zayıf ve tercihen ufak tefek\" bilim insanları arıyordu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "yarığa sığmayacak kadar iriydi",
+      "because": "yarığa sığmadığı için kemiklere kendisi ulaşamıyordu"
+     },
+     "events": [
+      {
+       "action": "quote",
+       "targets": [],
+       "text": "zayıf ve tercihen ufak tefek",
+       "at": 0.45
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-six",
+   "title": "The six",
+   "titleIsDefault": true,
+   "context": "The advert is out; now who came, and what they had to climb over to reach the bones.",
+   "turn": "bir ilandan, gün ışığına çıkan kemiklere ve dişlere",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "two-women",
+      "kind": "photo",
+      "src": "resource:2014-03-sfu-peixotto-elliott-first-day.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "inside",
+      "kind": "photo",
+      "src": "resource:2014-03-sfu-command-central-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "cave",
+      "kind": "photo",
+      "src": "resource:2015-animalparty-cave-cross-section-rock.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "ridge",
+        "x": 0.38,
+        "y": 0.27,
+        "w": 0.54,
+        "h": 0.27,
+        "named_by": "keskin bir sırtı"
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "kind": "photo",
+      "src": "resource:2015-elife-species-fig6-one-hand.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "two",
+      "text": "Altıdan ikisi",
+      "place": "top_left"
+     },
+     {
+      "id": "november",
+      "text": "Kasım 2013",
+      "place": "bottom",
+      "until": "hand"
+     },
+     {
+      "id": "ridge-name",
+      "text": "Ejderha Sırtı",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Ücret yoktu, yine de altmıştan fazla kişi başvurdu. Seçtiği altı kişinin hepsi kadındı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Facebook'a ilan verdi"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "two-women"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "two"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "Kasım ayında mağarada keskin bir sırtı aşmaları gerekiyordu. Berger şöyle demişti: \"İki taraftan hangisine düşersen düş, ölürsün.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Seçtiği altı kişinin"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "inside"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "november"
+       ],
+       "at": 0.13
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cave"
+       ],
+       "at": 0.33,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "ridge-name"
+       ],
+       "at": 0.47
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "ridge"
+       ],
+       "at": 0.49,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "Kadınlar aşağı indi, kemikleri ve dişleri yukarı çıkardı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "keskin bir sırtı aşmaları"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hand"
+       ],
+       "at": 0.42,
+       "how": "fade"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-the-teeth",
+   "title": "The teeth",
+   "titleIsDefault": true,
+   "context": "Bones and teeth are out of the cave; now what a test of the teeth showed.",
+   "turn": "gün ışığındaki dişlerden, şaşkına dönen bir ekibe",
+   "template": "stage_3d",
+   "data": {
+    "objects": [
+     {
+      "id": "jaw",
+      "src": "resource:homo-naledi-lower-jaw.stl",
+      "size": 100
+     }
+    ],
+    "when": "Haziran 2026",
+    "parts": [
+     {
+      "id": "molar",
+      "of": "jaw",
+      "text": "Diş",
+      "at": [
+       0.6,
+       0.5,
+       0.2
+      ]
+     }
+    ],
+    "backdrop": "dark"
+   },
+   "animations": [
+    {
+     "words": "Haziran iki bin yirmi altıda bilim insanları, bu insanlardan yirmisinin dişlerine uygulanan bir testi yayımladı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "kemikleri ve dişleri"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "jaw"
+       ],
+       "degrees": 90,
+       "at": 0.0,
+       "seconds": 6
+      },
+      {
+       "action": "when",
+       "targets": [],
+       "at": 0.06
+      }
+     ]
+    },
+    {
+     "words": "Eski dişler, normalde yalnızca erkeklerde bulunan bir proteini saklayabilir.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "dişlerine uygulanan bir testi"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "molar"
+       ],
+       "near": 3,
+       "at": 0.0
+      },
+      {
+       "action": "name",
+       "targets": [
+        "molar"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Yirmisinin hiçbirinde bu protein açıkça bulunmadı; uzun süre erkek sanılan birinde bile.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "yalnızca erkeklerde"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "jaw"
+       ],
+       "near": 1,
+       "up": 35,
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "jaw"
+       ],
+       "degrees": 120,
+       "at": 0.45,
+       "seconds": 3.5
+      }
+     ]
+    },
+    {
+     "words": "Bütün ekip şaşkına döndü.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "erkek sanılan birinde"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "jaw"
+       ],
+       "degrees": 150,
+       "at": 0.0,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-the-chance",
+   "title": "The chance",
+   "titleIsDefault": true,
+   "context": "No male was found among the twenty, and the team is shocked; now whether that can be luck.",
+   "turn": "belki bir tesadüften, milyonda bire",
+   "template": "unit_chart",
+   "data": {
+    "total": 20,
+    "icon": "coin",
+    "columns": 4,
+    "caption": "**Milyonda 1**",
+    "groups": [
+     {
+      "id": "heads",
+      "count": 20
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Bu bir tesadüf olabilir mi? Yirmi kez yazı tura atıp her seferinde tura getirmek gibi bir şey olurdu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ekip şaşkına döndü"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "fill",
+       "targets": [
+        "heads"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "Erkekler dişiler kadar çok olsaydı, bunun olasılığı yaklaşık milyonda bir olurdu.",
+     "mood": "neutral",
+     "hold": 0.6,
+     "link": {
+      "kind": "question",
+      "picksUp": "her seferinde tura getirmek"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [],
+       "at": 0.7
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-two-answers",
+   "title": "Two answers",
+   "titleIsDefault": true,
+   "context": "Luck is hardly an answer any more; now the two explanations, and which one the scientists lean towards.",
+   "turn": "tek bir bilmeceden, iki yanıta",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "teeth",
+      "strokes": [
+       "M 18 30 C 12 10, 34 5, 50 13 C 66 5, 88 10, 82 30 C 84 46, 78 56, 76 66 C 73 82, 70 96, 63 96 C 55 96, 58 68, 50 68 C 42 68, 45 96, 37 96 C 30 96, 27 82, 24 66 C 22 56, 16 46, 18 30 Z"
+      ],
+      "x": 50,
+      "y": 27,
+      "size": 18.5,
+      "copies": {
+       "count": 20,
+       "columns": 5,
+       "gap": 1.08
+      }
+     },
+     {
+      "id": "female",
+      "strokes": [
+       "M 50 6 C 68 6, 78 18, 78 33 C 78 49, 66 60, 50 60 C 34 60, 22 49, 22 33 C 22 18, 32 6, 50 6 Z",
+       "M 50 60 L 50 96",
+       "M 32 79 L 68 79"
+      ],
+      "x": 50,
+      "y": 25.6,
+      "size": 8.5,
+      "colour": "pink",
+      "copies": {
+       "count": 20,
+       "columns": 5,
+       "gap": 2.351
+      }
+     },
+     {
+      "id": "male",
+      "strokes": [
+       "M 40 38 C 56 38, 66 50, 66 65 C 66 81, 54 92, 40 92 C 24 92, 12 81, 12 65 C 12 50, 24 38, 40 38 Z",
+       "M 59 46 L 90 14",
+       "M 66 12 L 92 12 L 92 38"
+      ],
+      "x": 50,
+      "y": 45.6,
+      "size": 8.5,
+      "colour": "blue",
+      "copies": {
+       "count": 5,
+       "columns": 5,
+       "gap": 2.351
+      }
+     },
+     {
+      "id": "cave",
+      "strokes": [
+       "M 2 24 C 14 22, 28 25, 42 23 C 45 32, 40 38, 43 46 C 45 54, 41 60, 43 66 C 43 73, 26 74, 11 78 C 3 84, 5 97, 16 98 C 40 100, 60 97, 80 99 C 96 98, 97 84, 89 78 C 74 74, 57 73, 57 66 C 59 60, 55 54, 57 46 C 60 38, 55 32, 58 23 C 72 25, 86 22, 98 24"
+      ],
+      "x": 50,
+      "y": 79,
+      "size": 60
+     },
+     {
+      "id": "large",
+      "strokes": [
+       "M 50 98 C 32 98, 28 84, 33 70 C 37 58, 22 52, 22 38 C 22 27, 38 23, 54 25 C 72 27, 78 37, 73 51 C 69 62, 66 68, 68 80 C 70 92, 63 98, 50 98 Z",
+       "M 82 11 C 82 22, 63 22, 63 10 C 63 -1, 82 0, 82 11 Z",
+       "M 59 11 C 59 18, 49 18, 49 10 C 49 3, 59 4, 59 11 Z",
+       "M 45 13 C 45 19, 36 19, 36 12 C 36 6, 45 7, 45 13 Z",
+       "M 32 18 C 32 23, 24 23, 24 17 C 24 12, 32 13, 32 18 Z",
+       "M 20 26 C 20 30, 13 30, 13 25 C 13 21, 20 22, 20 26 Z"
+      ],
+      "x": 24,
+      "y": 61.6,
+      "size": 19,
+      "colour": "blue"
+     },
+     {
+      "id": "small",
+      "strokes": [
+       "M 50 98 C 32 98, 28 84, 33 70 C 37 58, 22 52, 22 38 C 22 27, 38 23, 54 25 C 72 27, 78 37, 73 51 C 69 62, 66 68, 68 80 C 70 92, 63 98, 50 98 Z",
+       "M 77 12 C 77 20, 61 20, 61 11 C 61 2, 77 3, 77 12 Z",
+       "M 54 11 C 54 18, 43 18, 43 10 C 43 3, 54 4, 54 11 Z",
+       "M 36 16 C 36 22, 25 22, 25 15 C 25 8, 36 9, 36 16 Z",
+       "M 21 24 C 21 29, 12 29, 12 23 C 12 18, 21 19, 21 24 Z"
+      ],
+      "x": 76,
+      "y": 64,
+      "size": 11,
+      "colour": "blue"
+     }
+    ],
+    "words": [
+     {
+      "id": "open",
+      "text": "?",
+      "x": 50,
+      "y": 80,
+      "size": 30,
+      "colour": "yellow"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "O halde belki de o mağaraya yalnızca dişiler girdi. Peki erkekleri dışarıda tutan neydi?",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "milyonda bir",
+      "because": "olasılık milyonda birse tesadüf artık pek bir açıklama değil"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "teeth"
+       ],
+       "at": 0.0,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "female"
+       ],
+       "at": 0.3,
+       "seconds": 2.4
+      }
+     ]
+    },
+    {
+     "words": "Yarık için fazla mı iriydiler? Ama erkek çocuklar sığardı ve testte hiçbir çocuk da erkek çıkmadı.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "erkekleri dışarıda tutan"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "cave",
+        "large"
+       ],
+       "at": 0.0,
+       "seconds": 1.6
+      },
+      {
+       "action": "move",
+       "targets": [
+        "large"
+       ],
+       "x": 50,
+       "y": 61.6,
+       "at": 0.2,
+       "seconds": 0.9
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "small"
+       ],
+       "at": 0.36,
+       "seconds": 0.5
+      },
+      {
+       "action": "move",
+       "targets": [
+        "large"
+       ],
+       "x": 24,
+       "y": 61.6,
+       "at": 0.42,
+       "seconds": 0.7
+      },
+      {
+       "action": "move",
+       "targets": [
+        "small"
+       ],
+       "x": 50,
+       "y": 64,
+       "at": 0.5,
+       "seconds": 0.6
+      },
+      {
+       "action": "move",
+       "targets": [
+        "small"
+       ],
+       "x": 50,
+       "y": 92.5,
+       "at": 0.58,
+       "seconds": 1.6
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "small"
+       ],
+       "at": 0.85,
+       "seconds": 0.8
+      }
+     ]
+    },
+    {
+     "words": "Ya da belki erkekler vardı ve test onları göremiyor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "hiçbir çocuk da erkek çıkmadı"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "cave",
+        "large"
+       ],
+       "at": 0.0,
+       "seconds": 0.9
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "female"
+       ],
+       "numbers": [
+        16,
+        17,
+        18,
+        19,
+        20
+       ],
+       "at": 0.1,
+       "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "male"
+       ],
+       "at": 0.35,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "open"
+       ],
+       "at": 0.7,
+       "seconds": 0.7
+      }
+     ]
+    },
+    {
+     "words": "Günümüzde az sayıda erkek bu protein olmadan doğuyor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "test onları göremiyor"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "male"
+       ],
+       "at": 0.5,
+       "seconds": 1.6
+      }
+     ]
+    },
+    {
+     "words": "Ama bu nadirdir. Bu yüzden bilim insanları hepsinin dişi olmasını daha olası görüyor. Bu kanıtlanmış değil.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "az sayıda erkek"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "female"
+       ],
+       "numbers": [
+        16,
+        17,
+        18,
+        19,
+        20
+       ],
+       "at": 0.35,
+       "seconds": 1.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-what-comes-next",
+   "title": "What comes next",
+   "titleIsDefault": true,
+   "context": "Two answers stand there and neither is proven; now the find that can settle it, and where it may lie.",
+   "turn": "iki yanıttan, işe yarayacak tek iskelete",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2025-elife-burial-app6-fig6.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2025-elife-burial-app6-fig4.jpg",
+      "from_animation": 2
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "block",
+      "x": 0.3,
+      "y": 0.3,
+      "w": 0.4,
+      "h": 0.4,
+      "note": "Hâlâ toprakta duran kemikler"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Bunu ancak erkek olduğu kesin olan bir iskelet çözebilir.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Bu kanıtlanmış değil"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "block"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Berger, aşağıda karanlıkta onlarca iskeletin daha yatıyor olabileceğini düşünüyor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "erkek olduğu kesin olan bir iskelet"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer knows both explanations and that more skeletons may lie in the cave; now they choose.",
+   "turn": "bilim insanlarının düşündüğünden, izleyicinin inandığına",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2015-martinvl-skull-cast-wide-ground.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.26,
+     "w": 0.42,
+     "h": 0.2
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Sizce yirmisi de dişi miydi, yoksa test erkekleri gözden mi kaçırdı?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "onlarca iskeletin daha"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
