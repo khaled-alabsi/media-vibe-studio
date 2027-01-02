@@ -15,6 +15,7 @@
  "voiceSpeed": 1.1,
  "music": "dots-open-brain",
  "thread": "A man with no home leaves a riddle behind and money for whoever settles it; people look for a proof that he was right, and a machine settles it by looking for the opposite.",
+ "findingToldWhy": "The finding itself, a pattern of dots, means nothing to a stranger, as the owner said of the version before. The story is the man who offered money for an answer and was beaten by a machine after his death, so the video opens on him.",
  "pictures": [
   {
    "file": "1985-erdos-with-terence-tao-tall.jpg",
@@ -108,7 +109,7 @@
    "id": "s01-the-finding",
    "title": "The finding",
    "titleIsDefault": true,
-   "context": "The video opens: a guess about dots on paper that experts believed for eighty years is wrong, and an AI showed it.",
+   "context": "The video opens on a man who offered money to whoever settled his riddle, died without an answer, and was proved wrong by an AI.",
    "turn": "from believed, to wrong",
    "template": "footage_mix",
    "data": {
@@ -136,7 +137,7 @@
    },
    "animations": [
     {
-     "words": "Nobody could break one man's guess about dots on paper for eighty years. In May twenty twenty-six, an AI did.",
+     "words": "A mathematician offered five hundred dollars to whoever proved him right or wrong. He died without an answer. In May twenty twenty-six, eighty years after his guess, an AI proved him wrong.",
      "mood": "neutral",
      "events": [
       {
@@ -151,14 +152,14 @@
        "targets": [
         "phone"
        ],
-       "at": 0.62
+       "at": 0.54
       },
       {
        "action": "text",
        "targets": [
         "when"
        ],
-       "at": 0.66
+       "at": 0.56
       }
      ]
     }
@@ -173,7 +174,7 @@
    "id": "s02-the-question",
    "title": "The question",
    "titleIsDefault": true,
-   "context": "The viewer heard of a guess about dots; now the riddle itself, small enough to try, then the guess.",
+   "context": "The viewer heard of a guess that stood for eighty years; now they try its riddle themselves, then hear the guess.",
    "turn": "from four dots, to very many",
    "template": "chalk_drawing",
    "data": {
@@ -424,11 +425,11 @@
    },
    "animations": [
     {
-     "words": "Draw four dots. How many pairs can you put exactly one matchstick apart? In a square it is four.",
+     "words": "His guess was about a riddle that anybody can try. Draw four dots. How many pairs can you put exactly one matchstick apart? In a square it is four.",
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "guess about dots on paper"
+      "picksUp": "his guess"
      },
      "events": [
       {
@@ -437,7 +438,7 @@
         "low",
         "high"
        ],
-       "at": 0.02,
+       "at": 0.24,
        "seconds": 1.8
       },
       {
@@ -445,7 +446,7 @@
        "targets": [
         "side-low"
        ],
-       "at": 0.42,
+       "at": 0.62,
        "seconds": 0.8
       },
       {
@@ -453,15 +454,15 @@
        "targets": [
         "sides"
        ],
-       "at": 0.74,
-       "seconds": 1.3
+       "at": 0.83,
+       "seconds": 1.2
       },
       {
        "action": "draw",
        "targets": [
         "four"
        ],
-       "at": 0.9,
+       "at": 0.93,
        "seconds": 0.7
       }
      ]
@@ -520,9 +521,9 @@
      ]
     },
     {
-     "words": "But what about very many dots? On squared paper, with small squares of just the right size, lots of pairs are one matchstick apart. In nineteen forty-six, the mathematician Paul Erdős guessed that no other pattern gives many more.",
+     "words": "But with very many dots, how many pairs can you get? In nineteen forty-six, our man, Paul Erdős, guessed that nothing does much better than neat rows, spaced just right.",
      "mood": "neutral",
-     "hold": 0.9,
+     "hold": 0.4,
      "link": {
       "kind": "contrast",
       "picksUp": "That makes five pairs"
@@ -555,25 +556,9 @@
       {
        "action": "draw",
        "targets": [
-        "paper"
-       ],
-       "at": 0.24,
-       "seconds": 1.6
-      },
-      {
-       "action": "draw",
-       "targets": [
-        "star"
-       ],
-       "at": 0.42,
-       "seconds": 1.8
-      },
-      {
-       "action": "draw",
-       "targets": [
         "guess"
        ],
-       "at": 0.66,
+       "at": 0.36,
        "seconds": 1
       },
       {
@@ -581,8 +566,24 @@
        "targets": [
         "best"
        ],
-       "at": 0.82,
+       "at": 0.6,
        "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "paper"
+       ],
+       "at": 0.72,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "star"
+       ],
+       "at": 0.86,
+       "seconds": 1.4
       }
      ]
     }
@@ -664,7 +665,7 @@
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "the mathematician Paul Erdős guessed"
+      "picksUp": "our man, Paul Erdős"
      },
      "events": [
       {
@@ -714,7 +715,7 @@
      ]
     },
     {
-     "words": "Yet in nineteen eighty-five, he offered five hundred dollars to whoever proved his guess right or wrong.",
+     "words": "Yet he gave away most of what he earned, and in nineteen eighty-five, he offered those five hundred dollars.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -726,7 +727,7 @@
        "targets": [
         "writes"
        ],
-       "at": 0.1,
+       "at": 0.44,
        "place": "top_left"
       }
      ]
@@ -819,11 +820,11 @@
    },
    "animations": [
     {
-     "words": "In nineteen ninety-six, he died of a heart attack at a mathematics meeting, still without an answer. Most work on it probably went into proving him right.",
+     "words": "In nineteen ninety-six, a heart attack killed him at a mathematics meeting. Most work on his riddle probably went into proving him right.",
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "proved his guess right or wrong"
+      "picksUp": "he offered those five hundred dollars"
      },
      "events": [
       {
@@ -845,19 +846,19 @@
        "targets": [
         "tried"
        ],
-       "at": 0.6
+       "at": 0.52
       },
       {
        "action": "text",
        "targets": [
         "who"
        ],
-       "at": 0.64
+       "at": 0.53
       }
      ]
     },
     {
-     "words": "Then an AI from OpenAI did the opposite. It found dot patterns that do much better than squared paper.",
+     "words": "Then an AI from OpenAI did the opposite. It found dot patterns that do much better than neat rows.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -980,7 +981,7 @@
    },
    "animations": [
     {
-     "words": "The mathematician Tim Gowers heard the news on a video call. He thought the AI had proved Erdős right.",
+     "words": "The mathematician Tim Gowers heard the news, but he thought the AI had proved Erdős right.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -1002,12 +1003,12 @@
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "He thought the AI had proved Erdős right"
+      "picksUp": "he thought the AI had proved Erdős right"
      },
      "events": []
     },
     {
-     "words": "The next morning, an email showed him that the AI had proved Erdős wrong.",
+     "words": "The next morning, he learned that the AI had proved Erdős wrong.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -1016,7 +1017,7 @@
      "events": []
     },
     {
-     "words": "He was relieved, since proving Erdős right seemed harder for a machine.",
+     "words": "He was relieved, since he thought proving Erdős right would be harder.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -1050,7 +1051,7 @@
    "animations": [
     {
      "words": "",
-     "seconds": 1.5,
+     "seconds": 1.0,
      "events": [
       {
        "action": "pop",

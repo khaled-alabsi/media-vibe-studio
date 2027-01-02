@@ -17,9 +17,14 @@
  "thread": "A switch no drug could grip is gripped at last, and the people who do it are afraid of what it may do to healthy cells.",
  "pictures": [
   {
-   "file": "1990-nci-doctor-with-patient-tall.jpg",
+   "file": "2000s-dolomites-heiligkreuzkofel-traverse-tall.jpg",
    "prompt": "",
-   "credit": "A doctor talks with a patient, 1990, Bill Branson, National Cancer Institute, public domain; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+   "credit": "Hikers below the Heiligkreuzkofel in the Dolomites, Cactus26, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2013-ibuprofen-tablets-in-palm-tall.jpg",
+   "prompt": "",
+   "credit": "Tablets of a painkiller in a hand, in the place of the new drug, 2013, Derrick Coetzee, CC0 (Wikimedia Commons); cut to a tall picture"
   },
   {
    "file": "2008-nci-patient-receives-chemotherapy-tall.jpg",
@@ -72,11 +77,6 @@
    "credit": "Hallway of a cancer clinic, 2008, Liz West, CC BY 2.0 (Flickr); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
   },
   {
-   "file": "2015-drug-pneumonitis-ct-tall.jpg",
-   "prompt": "",
-   "credit": "Scan of a lung inflamed by another cancer drug, Hellerhoff, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
-  },
-  {
    "file": "2014-dolomites-mont-dal-ega-tall.jpg",
    "prompt": "",
    "credit": "Mont dal Ega in the Dolomites, 2014, Wolfgang Moroder, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
@@ -122,15 +122,27 @@
    "id": "s01-the-finding",
    "title": "The finding",
    "titleIsDefault": true,
-   "context": "The video opens: a new drug helps people with pancreatic cancer live longer, and what they had before it.",
-   "turn": "from half a year, to longer",
+   "context": "The video opens on a woman with months to live who took a pill that can kill and went hiking, then says what the pill is for and how long people live with it and without it.",
+   "turn": "from months to live, to a hike in the mountains",
    "template": "footage_mix",
    "data": {
     "footage": [
      {
-      "id": "doctor",
+      "id": "hikers",
       "kind": "photo",
-      "src": "resource:1990-nci-doctor-with-patient-tall.jpg",
+      "src": "resource:2019-dolomites-hikers-via-alpina-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "pills",
+      "kind": "photo",
+      "src": "resource:2013-ibuprofen-tablets-in-palm-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "valley",
+      "kind": "photo",
+      "src": "resource:2014-dolomites-mont-dal-ega-tall.jpg",
       "move": "push_in"
      },
      {
@@ -148,6 +160,16 @@
     ],
     "texts": [
      {
+      "id": "other",
+      "text": "Other pills",
+      "place": "top_left"
+     },
+     {
+      "id": "italy",
+      "text": "The Dolomites",
+      "place": "top_left"
+     },
+     {
       "id": "chemo",
       "text": "Chemotherapy",
       "place": "top_left"
@@ -156,24 +178,46 @@
    },
    "animations": [
     {
-     "words": "With a new pill, people dying of pancreatic cancer typically lived about half a year longer.",
+     "words": "Told she had only months to live, a woman with cancer took a pill that can kill, and went hiking in Italy's mountains.",
      "mood": "neutral",
      "events": [
       {
        "action": "show",
        "targets": [
-        "doctor"
+        "hikers"
        ],
        "at": 0.0
+      },
+      {
+       "action": "insert",
+       "targets": [
+        "pills"
+       ],
+       "at": 0.42,
+       "seconds": 2.6
+      },
+      {
+       "action": "text",
+       "targets": [
+        "other"
+       ],
+       "at": 0.43
+      },
+      {
+       "action": "text",
+       "targets": [
+        "italy"
+       ],
+       "at": 0.77
       }
      ]
     },
     {
-     "words": "They are people whose cancer has spread, and has grown again after chemotherapy. For them, more chemotherapy typically means about half a year to live.",
+     "words": "It is a new drug for cancer of the pancreas that has spread, and has grown again after chemotherapy.",
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "people dying of pancreatic cancer"
+      "picksUp": "a pill that can kill"
      },
      "events": [
       {
@@ -188,14 +232,32 @@
        "targets": [
         "chemo"
        ],
-       "at": 0.42
-      },
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "With more chemotherapy, these patients typically lived about half a year. With the new drug, they typically lived about a year.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "grown again after chemotherapy"
+     },
+     "events": [
       {
        "action": "show",
        "targets": [
         "vials"
        ],
-       "at": 0.74
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "valley"
+       ],
+       "at": 0.54,
+       "how": "fade"
       }
      ]
     }
@@ -210,7 +272,7 @@
    "id": "s02-the-switch",
    "title": "The switch",
    "titleIsDefault": true,
-   "context": "The viewer heard that these people live about half a year; now what the new drug goes after, and why nobody could do it before.",
+   "context": "The viewer heard that people live longer with the new drug; now what the new drug goes after, and why nobody could do it before.",
    "turn": "from a known fault, to no way to grip it",
    "template": "chalk_drawing",
    "data": {
@@ -329,7 +391,7 @@
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "about half a year to live"
+      "picksUp": "With the new drug"
      },
      "events": [
       {
@@ -707,7 +769,7 @@
     "texts": [
      {
       "id": "healthy",
-      "text": "The flat patch: healthy cells",
+      "text": "Flat patch: healthy",
       "place": "top_left"
      },
      {
@@ -1203,20 +1265,12 @@
       "from_animation": 2
      },
      {
-      "src": "resource:2015-drug-pneumonitis-ct-tall.jpg",
+      "src": "resource:2000s-dolomites-heiligkreuzkofel-traverse-tall.jpg",
       "from_animation": 3
      },
      {
-      "src": "resource:2014-dolomites-mont-dal-ega-tall.jpg",
-      "from_animation": 4
-     },
-     {
-      "src": "resource:2019-dolomites-hikers-via-alpina-tall.jpg",
-      "from_animation": 5
-     },
-     {
       "src": "resource:2024-hiker-last-metres-to-summit-tall.jpg",
-      "from_animation": 6
+      "from_animation": 4
      }
     ],
     "light": "none",
@@ -1238,27 +1292,11 @@
       "note": "A cancer clinic"
      },
      {
-      "id": "lung",
-      "x": 0.15,
-      "y": 0.1,
-      "w": 0.7,
-      "h": 0.5,
-      "note": "Inflamed by another drug"
-     },
-     {
-      "id": "italy",
-      "x": 0.05,
-      "y": 0.1,
-      "w": 0.9,
-      "h": 0.5,
-      "note": "The Dolomites, in Italy"
-     },
-     {
       "id": "hikers",
       "x": 0.05,
-      "y": 0.2,
+      "y": 0.5,
       "w": 0.9,
-      "h": 0.4,
+      "h": 0.3,
       "note": "Hikers in the Dolomites"
      },
      {
@@ -1291,7 +1329,7 @@
      ]
     },
     {
-     "words": "It has side effects, too. Nearly nine in ten got a rash, and in rare cases, the drug can kill.",
+     "words": "The side effects are a rash in nearly nine of ten, and rare deaths from an inflamed lung or a hole in the gut.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -1309,47 +1347,11 @@
      ]
     },
     {
-     "words": "It can inflame a lung or make a hole in the gut.",
-     "mood": "neutral",
-     "link": {
-      "kind": "question",
-      "picksUp": "the drug can kill"
-     },
-     "events": [
-      {
-       "action": "label",
-       "targets": [
-        "lung"
-       ],
-       "at": 0.1,
-       "place": "top_left"
-      }
-     ]
-    },
-    {
-     "words": "One woman of sixty-five did better than most. The drug gave her spots on her face. She joked that it brought her back to her teens.",
+     "words": "The woman who went hiking did better than most. The drug gave her spots on her face. She joked that it brought her back to her teens.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
-      "picksUp": "inflame a lung or make a hole in the gut"
-     },
-     "events": [
-      {
-       "action": "label",
-       "targets": [
-        "italy"
-       ],
-       "at": 0.1,
-       "place": "top_left"
-      }
-     ]
-    },
-    {
-     "words": "And she had the energy to hike in Italy's mountains.",
-     "mood": "neutral",
-     "link": {
-      "kind": "question",
-      "picksUp": "did better than most"
+      "picksUp": "rare deaths"
      },
      "events": [
       {
@@ -1367,7 +1369,7 @@
      "mood": "neutral",
      "link": {
       "kind": "contrast",
-      "picksUp": "she had the energy to hike"
+      "picksUp": "did better than most"
      },
      "events": [
       {
@@ -1445,7 +1447,7 @@
    },
    "animations": [
     {
-     "words": "America approved the drug in August twenty twenty-six, and Europe in November, mostly for people treated before. In Germany, it has been on sale since December.",
+     "words": "America approved the drug in August twenty twenty-six, and Europe in November, mostly for people treated before.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -1467,14 +1469,14 @@
        "targets": [
         "america"
        ],
-       "at": 0.16
+       "at": 0.24
       },
       {
        "action": "name",
        "targets": [
         "europe"
        ],
-       "at": 0.36
+       "at": 0.56
       },
       {
        "action": "turn",
@@ -1482,8 +1484,8 @@
         "earth"
        ],
        "degrees": -35,
-       "at": 0.72,
-       "seconds": 2.5
+       "at": 0.62,
+       "seconds": 2
       }
      ]
     },
@@ -1492,7 +1494,7 @@
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "it has been on sale"
+      "picksUp": "America approved the drug"
      },
      "events": [
       {
