@@ -11,7 +11,7 @@ list_there() {
   again_on_pc ssh -n -o ConnectTimeout=20 -o BatchMode=yes pc "powershell -NoProfile -Command \"[Console]::OutputEncoding = [Text.Encoding]::UTF8; \$top = '$1'; Get-ChildItem -LiteralPath \$top -Recurse -File -Force | ForEach-Object { (Get-FileHash -Algorithm MD5 -LiteralPath \$_.FullName).Hash.ToLower() + ' ' + \$_.FullName.Substring(\$top.Length + 1).Replace('\\', '/') }\"" | tr -d '\r' | LC_ALL=C sort
 }
 
-# Usage: store_folder <folder here> <its name in the store>
+# Usage: store_folder <folder here> <its name in the store>   KEEP_HERE=yes before it copies and compares, and deletes nothing here
 store_folder() {
   local folder=$1 target="$store\\$2" mine theirs missing
   [ -d "$folder" ] || { echo "there is no $folder"; return 0; }
@@ -24,7 +24,7 @@ store_folder() {
   missing=$(LC_ALL=C comm -23 <(printf '%s\n' "$mine") <(printf '%s\n' "$theirs") | head -3) # a file only there is from an earlier store
   [ -z "$missing" ] || { echo "the copy of $folder is not equal: $missing"; return 1; }
   echo "equal: $(printf '%s\n' "$mine" | wc -l | tr -d ' ') files of $folder in $target"
-  rm -r "$folder"
+  [ "${KEEP_HERE:-no}" = yes ] || rm -r "$folder"
 }
 
 # Usage: bring_folder_back <folder here> <its name in the store>
