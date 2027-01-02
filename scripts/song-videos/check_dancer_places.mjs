@@ -6,13 +6,14 @@
 // It names each part in which the camera looks so steeply down on a dancer that she looks pressed flat: she is a picture that stands upright.
 // It names each dance that starts again or runs backwards before the picture changes, in the scenes built on kit/dream-stage.js, whose dances follow no loop on the beat.
 // It lists each dance that comes again in a later scene, for a person to weigh: such a dance is no fault, and the check still ends with RIGHT.
+// It names each moment at which the one in front of two dancers near each other changes in a scene: an arm then jumps from behind the other dancer to before them.
 // It also names each clip the scene asks for that is not packed, since the scene leaves such a clip out without a word.
 // The song's measured beats are read from <mvs-sp folder>/temp/loved/<song>.json.
 import {mkdir, readFile, writeFile} from "node:fs/promises";
 import {createRequire} from "node:module";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
-import {findDancesSeenTwice, findFlatParts, findHiddenPlants, findPushedParts, findRepeatedDances} from "./dancer_places.mjs";
+import {findDancesSeenTwice, findFlatParts, findHiddenPlants, findPushedParts, findRepeatedDances, findSwappedDancers} from "./dancer_places.mjs";
 
 const STEP = 0.1;            // seconds between two pictures
 const AT_ONCE = 100;         // pictures in one call to the page
@@ -64,7 +65,7 @@ const pageFile = path.join(pageFolder, `${effect}.html`);
 await writeFile(pageFile, pageText);
 
 const browser = await chromium.launch({args: ["--allow-file-access-from-files", `--use-angle=${process.platform === "win32" ? "d3d11" : "metal"}`, "--enable-gpu", "--ignore-gpu-blocklist"]});
-let faultCount = 0, hiddenCount = 0, flatCount = 0, repeatedCount = 0, seenTwiceCount = 0;
+let faultCount = 0, hiddenCount = 0, flatCount = 0, repeatedCount = 0, seenTwiceCount = 0, swappedCount = 0;
 const missingSet = new Set();
 for (const [shape, [width, height]] of Object.entries(SIZE_DICT)) {
   if ((readWord("only") ?? shape) !== shape) continue;
@@ -80,8 +81,9 @@ for (const [shape, [width, height]] of Object.entries(SIZE_DICT)) {
   for (let first = 0; first < secondList.length; first += AT_ONCE) pictureList.push(...await page.evaluate((part) => window.places.read(part), secondList.slice(first, first + AT_ONCE)));
   for (const name of await page.evaluate(() => window.places.listMissingClips())) missingSet.add(name);
   await page.close();
-  const seenCount = pictureList.filter(({dancers}) => dancers.length).length, pushedList = findPushedParts(pictureList), hiddenList = findHiddenPlants(pictureList), flatList = findFlatParts(pictureList), repeatedList = findRepeatedDances(pictureList), seenTwiceList = findDancesSeenTwice(pictureList);
+  const seenCount = pictureList.filter(({dancers}) => dancers.length).length, pushedList = findPushedParts(pictureList), hiddenList = findHiddenPlants(pictureList), flatList = findFlatParts(pictureList), repeatedList = findRepeatedDances(pictureList), seenTwiceList = findDancesSeenTwice(pictureList), swappedList = findSwappedDancers(pictureList);
   faultCount += pushedList.length;
+  swappedCount += swappedList.length;
   seenTwiceCount += seenTwiceList.length;
   repeatedCount += repeatedList.length;
   flatCount += flatList.length;
@@ -91,6 +93,7 @@ for (const [shape, [width, height]] of Object.entries(SIZE_DICT)) {
   for (const part of repeatedList) console.log(`  STARTS AGAIN OR RUNS BACKWARDS at ${part.at.toFixed(1)} s: the dance of ${part.dancers} dancer${part.dancers > 1 ? "s" : ""}, in the scene that began at ${part.from.toFixed(1)} s`);
   for (const part of seenTwiceList) console.log(`  SEEN BEFORE at ${part.at.toFixed(1)} s: the dance ${part.name}, which was first seen at ${part.first.toFixed(1)} s`);
   for (const part of flatList) console.log(`  PRESSED FLAT ${part.from.toFixed(1)} to ${part.to.toFixed(1)} s: the camera looks down on her at up to ${part.steep.toFixed(0)} degrees`);
+  for (const part of swappedList) console.log(`  CHANGE PLACES at ${part.at.toFixed(1)} s: the other one of two dancers is in front from here on, in the scene that began at ${part.from.toFixed(1)} s`);
   for (const part of hiddenList) console.log(`  BEHIND HER ${part.from.toFixed(1)} to ${part.to.toFixed(1)} s: ${part.clip}, in the shot from ${part.shot.from.toFixed(1)} to ${part.shot.to.toFixed(1)} s; ${part.freeX === null ? "no place at this distance is free" : `free at x ${part.freeX}`}`);
 }
 await browser.close();
@@ -98,7 +101,8 @@ if (faultCount) console.log(`${faultCount} parts to change: hide her feet, let h
 if (hiddenCount) console.log(`${hiddenCount} plants behind her: give each another place for that shot (\`moved\` in the scene's LIVING_LIST)`);
 if (flatCount) console.log(`${flatCount} parts seen too steeply from above: lower the camera there or take it further away, to 50 degrees at most`);
 if (repeatedCount) console.log(`${repeatedCount} dances that start again or run backwards in the same scene: give showDancer the \`scene\` [from, to] it plays in, or change the picture or the dance when it ends`);
+if (swappedCount) console.log(`${swappedCount} times the one in front changes: set one dancer clearly nearer to the camera for the whole scene`);
 if (seenTwiceCount) console.log(`${seenTwiceCount} dances that come again in a later scene: keep each one that has a reason, such as the same chorus, and change one that feels like the same picture`);
-if (!faultCount && !hiddenCount && !flatCount && !repeatedCount) console.log(missingSet.size ? "her places are right" : "RIGHT");
+if (!faultCount && !hiddenCount && !flatCount && !repeatedCount && !swappedCount) console.log(missingSet.size ? "her places are right" : "RIGHT");
 if (missingSet.size) console.log(`MISSING CLIPS, the video leaves them out: ${[...missingSet].join(" ")}. Film and pack them, or mend their names in the scene`);
-process.exitCode = faultCount || hiddenCount || flatCount || repeatedCount || missingSet.size ? 1 : 0;
+process.exitCode = faultCount || hiddenCount || flatCount || repeatedCount || swappedCount || missingSet.size ? 1 : 0;

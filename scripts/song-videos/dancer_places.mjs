@@ -59,7 +59,31 @@ export function findFlatParts(pictureList) {
   return partList.filter(({from, to}) => to - from >= SHORTEST_FLAT);
 }
 
-const SEEN_TURN = 0.15;      // seconds of a clip: less of the way back nobody sees
+const REACH = 0.9;           // of her height between two dancers: nearer ones can touch each other with their arms
+const MOST_IN_ORDER = 3;     // dancers in one picture: a ring of copies changes its order whenever the camera goes round it, and that is right
+
+// `pictureList`: as above, with `eye` {x, z} where the camera stands, each dancer with its `id` and `far`, how far from the camera it is. Gives [{at, from}]: the moments in a scene
+// at which the nearer one of two dancers who can touch each other becomes the farther one, so that an arm jumps from behind the other dancer to before them
+export function findSwappedDancers(pictureList) {
+  const faultList = [];
+  let frontMap = new Map(), from = 0;
+  for (const [number, {t, eye, isCovered, dancers}] of pictureList.entries()) {
+    const before = pictureList[number - 1];
+    if (!before || isCovered || Math.hypot(eye.x - before.eye.x, eye.z - before.eye.z) > CUT) { frontMap = new Map(); from = t; }
+    const seenList = isCovered ? [] : dancers.filter(({size, whole}) => whole > 0.25 && size > SMALLEST), stillFrontMap = new Map();
+    if (seenList.length <= MOST_IN_ORDER) for (const one of seenList) for (const two of seenList) {
+      if (!(one.id < two.id) || measureWay(one, two) > REACH * one.tall) continue;
+      const pair = `${one.id} ${two.id}`, front = one.far < two.far ? one.id : two.id;
+      if (frontMap.has(pair) && frontMap.get(pair) !== front) faultList.push({at: t, from});
+      stillFrontMap.set(pair, front);
+    }
+    frontMap = stillFrontMap;
+  }
+
+  return faultList;
+}
+
+const SEEN_TURN = 0.15;     // seconds of a clip: less of the way back nobody sees
 
 // `pictureList`: as above, each dancer with `second`, the second of its clip that is seen, when its dance may play only once in a scene. A scene ends where the camera
 // jumps to another place or a filmed close view covers the picture. Gives [{at, from, dancers}]: the dances that end and start again in the same scene, `at` the

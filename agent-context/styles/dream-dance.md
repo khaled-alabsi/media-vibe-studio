@@ -237,7 +237,7 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    them round the middle.
 8. Test it: `node scripts/song-videos/check_dancer_places.mjs ~/projects/mvs-sp <effect> <song>` draws the whole song small, wide and tall, and names
    each part in which a dancer is pushed over the ground with her feet in the picture, each part in which the camera looks down on her so steeply that
-   she looks pressed flat, each dance that starts again or runs backwards in the same scene, each living plant that stands behind her head, and each clip the scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
+   she looks pressed flat, each dance that starts again or runs backwards in the same scene, each living plant that stands behind her head, each moment at which the one in front of two dancers changes, and each clip the scene asks for that is not packed. Give such a plant another place for that shot (`moved` in the scene's `LIVING_LIST`).
    It also lists each dance that comes again in a later scene, for you to weigh: keep it when it has its reason, film another when it feels like the same picture.
 
 **Go on when** the check says `RIGHT`, every dance ends with its scene, and her feet stand on the ground in every view.
