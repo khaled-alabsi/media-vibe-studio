@@ -11,6 +11,7 @@ Thumbnail: .venv/Scripts/python scripts/youtube_upload.py thumbnail <video id> <
   A picture over YouTube's 2 MB goes up as a JPG copy of the same width and height; the file stays as it is.
 Playlist: .venv/Scripts/python scripts/youtube_upload.py playlist <video id> "<playlist name>" ["<its description>"]
   Puts the video into the channel's playlist of that name, and makes the playlist, public, when the channel has none.
+  Give a video id that begins with "-" as it is, with no "--" before it: each word after the command counts by its place.
 Edit:   .venv/Scripts/python scripts/youtube_upload.py update<video id> "<title>" <description text or a .txt file>
 Privacy: .venv/Scripts/python scripts/youtube_upload.py privacy <video id> public|unlisted|private [publish time, UTC]
   With a publish time the video stays private and YouTube makes it public then: it moves a scheduled video to another day.
