@@ -101,6 +101,13 @@ when it is relevant to your work. The constitution's opening says what this file
   The mend was then called done when a new step and the five styles had it, and the templates, which every new video is copied from, still asked for
   "what was found" in the first scene: the user had to ask whether all places were fixed. List the places first
   (`scripts/list_feedback_places.py`), and mend the template together with the rule.
+- A script whose every line is easy can still be a video nobody follows: a worm's DNA came with about ten new things to learn in 17 lines, a level
+  gate gave it 0 faults, and the user: "I don't understand a [shit]". The gate had asked line by line, and its listener, a model, knew what DNA is for.
+  The script never said it. An explanation a stranger had scored 3 of 10 for ease stayed in, since the style wanted two explanations. Ask the
+  listener what is normal, what is different and why it matters, and take side facts out before you make words simpler. He had asked
+  for words an average person follows several times before.
+- A wish for the most horrible name leads to the most disgusting one: ticks full of blood won a listener's vote for the name, and the user turned the
+  whole subject down. A listener who would tap a name does not say whether one wants to watch it. Ask for danger, death and loss, and what one would look away from.
 - A remark that something is missing turns into a rule that everything of its kind has to be there: a video told too little about an animal, and
   the first rule written for it wanted every question of a viewer answered and stopped the video until none was left. The user: "No black white
   thinking", which he had said before of a hint that became a rule. Write such a rule as a choice: when the thing helps the story, when it stays

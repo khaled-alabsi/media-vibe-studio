@@ -32,9 +32,12 @@ worker it concerns, as how to do it right, in the turn it is given.
 
 1. **The strange fact from its darkest side**, in one sentence that lets the viewer see it: the cave full of the dead, all of them female as it
    seems, before any word on teeth, tests or scientists.
-2. **The thing and its place**: what it is, where it was, and when and how people came upon it.
+2. **The thing and its place**: what it is, what is normal for its kind, where it was, and when and how people came upon it.
 3. **What was tested**, and when: one idea and one picture.
-4. **The explanations**, one after the other, each with the one thing that speaks for it and the one that speaks against it.
+4. **The explanations**, one after the other, each with the one thing that speaks for it and the one that speaks against it. An explanation that a
+   listener cannot tell a friend after one hearing stays out, and one plain explanation is enough. ❌ "The throwing away came first, and repeats then
+   piled up in the parts that get thrown away." (the user, of the video that said so: "I don't understand a [shit]") ✅ "A few men
+   today are born without this protein."
 5. **What is tested next.**
 6. **One question** to the viewer, in a scene of its own: which explanation they believe.
 

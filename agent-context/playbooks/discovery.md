@@ -47,6 +47,11 @@ made nothing of this video and gets only what its part names.
   3. Does it change how somebody lives, or will it soon? `important`.
   4. Would an average person tell a friend about it? `interesting`.
   5. None of these: `boring`.
+- Never take a discovery that is disgusting to see or to think of (parasites, animals full of blood, rot, what comes out of a body), nor one of a
+  kind your project rules out. Write into `chosen-discovery.md` what its pictures would show, and judge it by them. The user, of a worm lured with
+  ticks full of blood: "No [disgusting] discovery".
+- Before you take it, tell it in two everyday sentences: what is normal, and what is different here. When they need a lesson in the field first,
+  weigh another discovery, or the kind `hard`.
 - Judge as the average person, never by what the field or its press release says. Each kind has its style, `discovery-<kind>`. When the kind
   does not fit the style the video was started in, stop and start it in the right one.
 - Write `chosen-discovery.md`: the discovery in one plain sentence, its date, who made it, its first source, the kind and why.
@@ -112,6 +117,11 @@ Think like a curious reporter who hears of this discovery for the first time and
 ## Explain simply
 
 - Write the same explanation for the average person, at most 200 words, then in one sentence.
+- Begin it with what is normal and why that matters to anybody, and only then say what is different here. ❌ "This animal destroys most of its DNA."
+  (What is DNA good for, and what should happen to an animal without it?) ✅ "Nearly every cell of your body keeps the whole plan you were built
+  from. This animal tears up more than half of its plan, and lives."
+- List what a viewer has to learn before the story makes sense, one row each. One such thing is easy to carry, and each more loses viewers: drop the
+  parts that need another one, or weigh another discovery. The user, of a video that wanted ten new things learned: "I don't understand a [shit]".
 - Choose one comparison with a thing everybody has held or seen, and write where the comparison is wrong, so the script never uses
   that side of it.
 - Write the level: `open` (understood in one sentence), `one step` (one idea has to be explained first) or `closed` (the method is too
@@ -137,7 +147,9 @@ Think like a curious reporter who hears of this discovery for the first time and
 
 - Keep about 12 seconds for the opening and the closing question. Share the rest by interest: 9 or 10 gets three shares, 7 or 8 two, 5
   or 6 one, a `needed` part under 5 half a share, and every other part is left out.
-- A part with 7 or more for interest and under 4 for ease is not left out: give it the best picture of the video.
+- A part with under 6 for ease, yours or the subagent's, is told anew in everyday words and scored again by another subagent. With 7 or more for interest
+  it also gets the best picture of the video. When it still stays under 6, it is left out, also when it is `needed` or the style asks for it: the
+  viewer gets one plain sentence in its place.
 - Write the seconds beside each part and add them up. About 90 seconds is normal, and no Short passes 170.
 
 ## One video or several
@@ -174,6 +186,8 @@ Think like a curious reporter who hears of this discovery for the first time and
 - Write the outline from the chosen opening, the parts and their seconds, in the order the style gives. Move a part only when it is not
   understood in its place, and write why.
 - Write beside each scene the one new idea it brings, its seconds, and the facts it tells. No scene brings two new ideas.
+- Tell the story in one line: what is normal, what is different here, and why anybody cares. Hold each scene against that line, and take out a side
+  fact that it does not need (relatives of the thing, its history, a second odd side), however nice it is alone.
 - Write a working title here: the strange thing of the opening, as a plain statement, never the test that showed it. ❌ "No male found among 20
   ancient humans from one cave" ✅ "The cave where every skeleton seems to be female" The step "Name and opening" picks the name the video gets.
 - Fresh check: a subagent reads the title alone first and says what it sees and whether it would tap it. Then it reads the outline and
@@ -203,12 +217,14 @@ Do this when the whole script is written, before anybody checks it. The critics 
 - Write at least ten names from them, each at most 100 characters: the most provocative, dramatic and horrible ones, which make somebody stop.
   Put the worst word near the front, and leave out what calms it: the method, the journal, the name of the field. ❌ "No male marker found in
   the teeth of 20 ancient humans" ✅ "A cave full of the dead, and no trace of a single male"
+- Extreme means danger, death, loss or wonder, never disgust: drop a name or a first picture that makes one turn away. ❌ "They laid out ticks full of
+  blood as bait" ✅ "Told she had months to live, she took a pill that can kill"
 - A name is extreme through the fact you pick, never through a word you add. Each part of it stands in the notes, and the video tells it. A
   name that says more than its source, asks a question or only promises something is dropped (constitution rules 1 and 2).
 - Use only what anybody knows without the video, in the name and in the first two sentences: the thing of the discovery comes in once the viewer
   knows why it matters. ❌ "An AI broke a guess about dots on paper" (who guesses about dots, and why would anybody care?)
 - Fresh check: a subagent that knows nothing of the topic gets the names alone, in a mixed order, with the title of the outline among them. It
-  says what each one tells it, which words leave it asking "what is that?", which one it would tap first and what it expects to see then. Take the
+  says what each one tells it, which words leave it asking "what is that?", which ones disgust it (those are dropped), which one it would tap first and what it expects to see then. Take the
   first one that it understood and whose video gives it that. Then it hears the new introduction, and says in the same way what it did not follow.
 - Write the introduction anew from that name: the first sentence says its thing as something one sees happen, and the second says what was
   found. Judge it by "Choose the opening". Then mend the lines after it, so that each still follows and no fact is said twice.
@@ -246,11 +262,18 @@ A fresh subagent plays this step. Give it the name, the bare spoken words and th
 
 A fresh subagent plays this step. Give it the bare spoken words and this part, and nothing else.
 
-- You are an average person: you went to school, you read the news now and then, and you know nothing of this field. Hear the script one
-  sentence at a time.
+- You are an average person: you went to school, you read the news now and then, and you know nothing of this field. You lie on the sofa and swipe through
+  videos. You hear each line once, at the speed of speech, and cannot go back. Use no knowledge of your own that such a person lacks.
 - Write for each line `ok`, `too hard` with the word or the step you did not follow, or `talks down` with the words that explain what
-  you knew already.
-- Close the file with `Level faults: <count>`. The maker mends every fault, then another subagent hears the whole script. The voice waits
+  you knew already. Write beside it each new thing the line asks you to learn or to keep in mind (a thing of the field, a name, a second animal or
+  place, a cause with more than one step).
+- Mark a line `lost` when it builds on such a thing that came by only once and quickly, when it opens a new side before the last one was clear, or
+  when you cannot say what it has to do with the story. Easy words do not save such a line.
+- Then answer as that person, from memory: What is normal here? What is different, and why would I care? Write `lost` once more for each answer the
+  words never gave, and for an explanation you could not tell a friend.
+- Mark each line, and each thing it lets you see, `disgusting` when you would look away.
+- Count the new things you wrote down. When there are more than you could tell a friend tomorrow, name the lines to take out, and count them as `lost`.
+- Close the file with `Level faults: <count>`, all marks but `ok` added up. The maker mends every fault, then another subagent hears the whole script. The voice waits
   until the count is 0.
 
 ## Script facts
@@ -315,6 +338,7 @@ life.
   goes back to "Name and opening".
 - Read the name and the first two sentences as somebody who never heard of the topic, and write each word or thing that makes you ask "what is that,
   and why should I care?". One is a fault. So is a name when the story holds something more extreme, or when the first scene does not show its thing.
+- Write each picture one would look away from (blood, parasites, an open body, a mouth full of teeth, and what your project rules out). One is a fault.
 - List every date the voice says beside the date written on its picture: a missing or different one is a fault.
 - Ask of each scene whether the picture makes the sentence easier to understand than the words alone. When it does not, the picture goes back
   to the scene plan.
@@ -323,7 +347,8 @@ life.
 
 - Give a subagent the name alone first. It says whether it would tap it and what it expects to see. Then give it the finished video's stills, one
   each second, with the words spoken then, once. It is the average person of this playbook.
-- It says whether the video gave it what the name promised. It tells the discovery to a friend in three or four sentences, names the moment it would have swiped away, and what it would like to ask.
+- It says whether the video gave it what the name promised. It tells the discovery to a friend in three or four sentences, names the moment it would have swiped away, each moment it was lost or disgusted, and what it would like to ask. It judges as
+  "Level gate" says: one hearing, no knowledge of its own.
 - Compare what it tells with the simple explanation. A thing told wrongly goes back to the step that owns it, and a name it would
   not tap, or whose promise the video did not keep, goes back to "Name and opening". When it tells it rightly, the
   video is finished.

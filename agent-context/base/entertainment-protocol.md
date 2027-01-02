@@ -180,6 +180,8 @@ Save and share the row as `in progress` before you start, so that nobody else ma
   shows nothing: start with one person or thing behind it, and let the number follow.
 - People stop most for the worst thing in a story: a disaster, a loss, a death, somebody given up. Look for it before you settle the first sentence
   and the title. A discovery is always named so (`playbooks/discovery.md`, "Name and opening"); elsewhere weigh it against section 3, point 2.
+- The worst thing is a danger, a death or a loss, never something disgusting: people turn away from blood-filled ticks as fast as they stop for a
+  disaster.
 - It uses only things a stranger knows, and so does the title: a thing that means nothing yet comes after the reason to care about it.
 - It says a whole fact whose reason the story then tells. Somebody who was told nothing wonders about nothing, and a promise in the place
   of the fact is the teaser constitution rule 2 forbids. ❌ "What she did next changed everything." ❌ "Why did she do it?" as the first words.
