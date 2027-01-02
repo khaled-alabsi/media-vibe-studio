@@ -1,0 +1,959 @@
+{
+ "name": "Legless amphibian Maria, Atlas of Everything",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-boring",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "maria-light-steps",
+ "thread": "An animal without legs lives hidden underground and passes for another one, until one man counts its rings and it gets the name of a woman of whom only the first name is left.",
+ "pictures": [
+  {
+   "file": "2024-siphonops-annulatus-tingua-2-tall.jpg",
+   "prompt": "",
+   "credit": "Siphonops annulatus, a close relative, Tinguá, 2024, Diogo Luiz, CC BY 4.0 (iNaturalist); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2024-boana-faber-tree-frog.jpg",
+   "prompt": "",
+   "credit": "Tree frog Boana faber, Brazil, 2024, Igor Viana Gusmao, CC0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2023-funcusvermis-life-reconstruction-tall.jpg",
+   "prompt": "",
+   "credit": "Painting of Funcusvermis gilmorei by Andrey Atuchin, in Kligman et al., Nature 2023, CC BY 4.0; cut to a tall picture"
+  },
+  {
+   "file": "2026-siphonops-annulatus-wet-soil-tall.jpg",
+   "prompt": "",
+   "credit": "Siphonops annulatus on wet soil, Salvador, 2026, Gabriel Cardoso Fialho, CC0 (iNaturalist); cut to a tall picture"
+  },
+  {
+   "file": "2013-geotrypetes-seraphini-tall.jpg",
+   "prompt": "",
+   "credit": "Head of Geotrypetes seraphini, an African relative, 2013, Marius Burger, CC0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2026-earthworm-in-soil-brazil-tall.jpg",
+   "prompt": "",
+   "credit": "Earthworm in forest soil, Brazil, 2026, UNA Ecoturismo, CC BY-SA 4.0 (iNaturalist); cut to a tall picture"
+  },
+  {
+   "file": "2013-plos-microcaecilia-hatchlings-tall.jpg",
+   "prompt": "",
+   "credit": "Microcaecilia dermatophaga, a mother with her young, Wilkinson et al., PLoS ONE 2013, CC BY 4.0; cut to one of its two photos"
+  },
+  {
+   "file": "2009-caecilian-guarding-eggs-tall.jpg",
+   "prompt": "",
+   "credit": "A caecilian guarding its eggs, 2009, Davidvraju, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2013-plos-microcaecilia-fig5-tall.jpg",
+   "prompt": "",
+   "credit": "Microcaecilia dermatophaga, a relative, Wilkinson et al., PLoS ONE 2013, CC BY 4.0; cut to one of its two photos"
+  },
+  {
+   "file": "2024-dedo-de-deus-serra-dos-orgaos-tall.jpg",
+   "prompt": "",
+   "credit": "Dedo de Deus in the Organ Mountains, 2024, Rafael Deminicis, CC BY 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2019-siphonops-hardyi-santa-teresa-tall.jpg",
+   "prompt": "",
+   "credit": "Siphonops hardyi, Ferreira et al., ZooKeys 2019, CC BY 4.0; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2024-siphonops-annulatus-tingua-3-tall.jpg",
+   "prompt": "",
+   "credit": "The rings of Siphonops annulatus, Tinguá, 2024, Diogo Luiz, CC BY 4.0 (iNaturalist); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2026-siphonops-paulensis-in-hands-tall.jpg",
+   "prompt": "",
+   "credit": "Siphonops paulensis, a close relative, in two hands, Paulista, 2026, Marcello Mastroianni Albuquerque Araújo, CC BY 4.0 (iNaturalist); cut to a tall picture"
+  },
+  {
+   "file": "2011-nhm-darwin-centre-tankroom-b-tall.jpg",
+   "prompt": "",
+   "credit": "Jars in the Darwin Centre, Natural History Museum, London, 2011, Cargo Cult, CC BY 2.0 (Flickr); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2025-siphonops-annulatus-teresopolis-1.jpg",
+   "prompt": "",
+   "credit": "Siphonops annulatus, a close relative, Teresópolis, 2025, Victor Hugo B. Galvão, CC BY 4.0 (iNaturalist)"
+  },
+  {
+   "file": "2012-tijuca-forest-c-tall.jpg",
+   "prompt": "",
+   "credit": "Waterfall in the Tijuca Forest, 2012, mk30, CC BY 2.0 (Flickr); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2012-tijuca-forest-b-tall.jpg",
+   "prompt": "",
+   "credit": "View over the Tijuca Forest, 2012, mk30, CC BY 2.0 (Flickr); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2024-siphonops-paulensis-ceara-tall.jpg",
+   "prompt": "",
+   "credit": "Siphonops paulensis, a close relative, Ceará, Salomão Janderson Ferreira Bispo, CC BY 4.0 (Wikimedia Commons); its plain ground made larger"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-finding",
+   "title": "The finding",
+   "titleIsDefault": true,
+   "context": "The video opens: babies that eat their mother's skin, and a new relative of theirs that belongs with the frogs.",
+   "turn": "from a mother and her babies, to a new relative that is a cousin of frogs",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "mother",
+      "kind": "photo",
+      "src": "resource:2013-plos-microcaecilia-hatchlings-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "relative",
+      "kind": "photo",
+      "src": "resource:2024-siphonops-annulatus-tingua-2-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "frog",
+      "kind": "photo",
+      "src": "resource:2024-boana-faber-tree-frog.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "family",
+      "text": "A mother and her babies",
+      "place": "top_left"
+     },
+     {
+      "id": "close",
+      "text": "A close relative",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "This animal's babies feed on the skin of their own mother.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "family"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Die Jungen dieses Tieres fressen die Haut ihrer eigenen Mutter."
+    },
+    {
+     "words": "In Brazil, a new relative of it has now been found. The new one looks like a worm, yet it is a cousin of frogs.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "This animal"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "relative"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "close"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "frog"
+       ],
+       "at": 0.78,
+       "how": "slide"
+      }
+     ],
+     "subtitle": "In Brasilien wurde nun ein neuer Verwandter dieses Tieres gefunden. Der neue sieht aus wie ein Wurm, ist aber mit den Fröschen verwandt."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-the-animal",
+   "title": "The animal",
+   "titleIsDefault": true,
+   "context": "The viewer heard that frogs are its cousins; now what the two have to do with each other, and what this animal is like.",
+   "turn": "from legs, to a life under the ground",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2023-funcusvermis-life-reconstruction-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2026-siphonops-annulatus-wet-soil-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2013-geotrypetes-seraphini-tall.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "legs",
+      "x": 0.3,
+      "y": 0.5,
+      "w": 0.46,
+      "h": 0.3,
+      "note": "Painting: an early relative",
+      "named_by": "had legs"
+     },
+     {
+      "id": "today",
+      "x": 0.1,
+      "y": 0.12,
+      "w": 0.65,
+      "h": 0.8,
+      "note": "A caecilian"
+     },
+     {
+      "id": "head",
+      "x": 0.05,
+      "y": 0.45,
+      "w": 0.9,
+      "h": 0.42,
+      "note": "An African relative"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "About two hundred and twenty million years ago, its early relatives still had legs, as frogs do.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a cousin of frogs"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "legs"
+       ],
+       "at": 0.32
+      },
+      {
+       "action": "label",
+       "targets": [
+        "legs"
+       ],
+       "at": 0.45,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Vor etwa zweihundertzwanzig Millionen Jahren hatten seine frühen Verwandten noch Beine, so wie Frösche."
+    },
+    {
+     "words": "Those alive today have none. They are called caecilians, and the new one grows up to nineteen centimetres long.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "its early relatives still had legs"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "today"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Die heutigen haben keine Beine mehr. Sie heißen Blindwühlen, und die neue Art wird bis zu neunzehn Zentimeter lang."
+    },
+    {
+     "words": "Its home is under the ground, and skin covers its tiny eyes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the new one"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "head"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Das Tier lebt unter der Erde, und Haut bedeckt seine winzigen Augen."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-food",
+   "title": "The food",
+   "titleIsDefault": true,
+   "context": "The viewer knows that it digs in the dark; now what such an animal eats down there.",
+   "turn": "from worms for the old, to skin and milk for the young",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "worm",
+      "src": "resource:2026-earthworm-in-soil-brazil-tall.jpg",
+      "caption": "An earthworm in Brazil",
+      "focus": 50
+     },
+     {
+      "id": "young",
+      "src": "resource:2009-caecilian-guarding-eggs-tall.jpg",
+      "caption": "Another one with her eggs",
+      "focus": 50
+     },
+     {
+      "id": "rare",
+      "src": "resource:2013-plos-microcaecilia-fig5-tall.jpg",
+      "focus": 50
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What do such animals eat down there? The mother of those babies eats worms and insects.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "under the ground"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "worm"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "worm"
+       ],
+       "at": 0.35
+      }
+     ],
+     "subtitle": "Was findet ein Tier dort unten zu fressen? Die Mutter der Jungen vom Anfang frisst Würmer und Insekten."
+    },
+    {
+     "words": "Her babies peel off only the top layer of her skin, and it grows back. They also get a kind of milk.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The mother of those babies"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "young"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "young"
+       ],
+       "at": 0.06
+      }
+     ],
+     "subtitle": "Die Jungen fressen nur die oberste Hautschicht der Mutter, und die Haut wächst nach. Außerdem gibt die Mutter den Jungen eine Art Milch."
+    },
+    {
+     "words": "All this happens in the ground, so people rarely see such an animal.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "get a kind of milk",
+      "because": "the animals live and feed in the ground, where nobody looks"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "rare"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Das alles geschieht in der Erde, und deshalb sehen Menschen ein solches Tier nur selten."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-rings",
+   "title": "The rings",
+   "titleIsDefault": true,
+   "context": "The viewer knows how such animals live; now how the new one was found, taken for another, and how one man saw the mistake.",
+   "turn": "from another animal's name, to a species of its own",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "mountains",
+      "kind": "photo",
+      "src": "resource:2024-dedo-de-deus-serra-dos-orgaos-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "other",
+      "kind": "photo",
+      "src": "resource:2019-siphonops-hardyi-santa-teresa-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "rings",
+      "kind": "photo",
+      "src": "resource:2024-siphonops-annulatus-tingua-3-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "body",
+        "x": 0.2,
+        "y": 0.2,
+        "w": 0.45,
+        "h": 0.3,
+        "named_by": "its rings"
+       }
+      ]
+     },
+     {
+      "id": "hands",
+      "kind": "photo",
+      "src": "resource:2026-siphonops-paulensis-in-hands-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "jars",
+      "kind": "photo",
+      "src": "resource:2011-nhm-darwin-centre-tankroom-b-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "place",
+      "text": "Organ Mountains, Brazil",
+      "place": "top_left"
+     },
+     {
+      "id": "found",
+      "text": "2015",
+      "place": "bottom"
+     },
+     {
+      "id": "species",
+      "text": "The other species",
+      "place": "top_left"
+     },
+     {
+      "id": "whose",
+      "text": "Rings of a close relative",
+      "place": "top_left"
+     },
+     {
+      "id": "small",
+      "text": "A close relative",
+      "place": "top_left"
+     },
+     {
+      "id": "store",
+      "text": "A museum store in London",
+      "place": "top_left"
+     },
+     {
+      "id": "caught",
+      "text": "1902",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "One of the new kind did turn up in twenty fifteen, in the mountains near Rio de Janeiro. But it passed for a species named long ago.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "people rarely see such an animal"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mountains"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "place"
+       ],
+       "at": 0.04
+      },
+      {
+       "action": "text",
+       "targets": [
+        "found"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "show",
+       "targets": [
+        "other"
+       ],
+       "at": 0.6
+      },
+      {
+       "action": "text",
+       "targets": [
+        "species"
+       ],
+       "at": 0.64
+      }
+     ],
+     "subtitle": "2015 tauchte in den Bergen bei Rio de Janeiro doch ein Tier der neuen Art auf. Es wurde aber für eine Art gehalten, die längst einen Namen hatte."
+    },
+    {
+     "words": "Then the scientist Adriano Maciel counted its rings. Their number was wrong for that species, and so were its teeth.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a species named long ago"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rings"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "whose"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "body"
+       ],
+       "at": 0.38,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "Dann zählte der Wissenschaftler Adriano Maciel die Ringe an seinem Körper. Ihre Zahl passte nicht zu dieser Art, und die Zähne passten auch nicht."
+    },
+    {
+     "words": "And its genes showed that it was a separate species.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "wrong for that species"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hands"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "small"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Und die Gene zeigten, dass es eine eigene Art war."
+    },
+    {
+     "words": "He then found others in museums, filed under the wrong name. One was caught in nineteen hundred and two.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a separate species"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "jars"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "store"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "text",
+       "targets": [
+        "caught"
+       ],
+       "at": 0.72
+      }
+     ],
+     "subtitle": "Maciel fand danach weitere Tiere in Museen, abgelegt unter dem falschen Namen. Eines davon war schon 1902 gefangen worden."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-why-only-now",
+   "title": "Why only now",
+   "titleIsDefault": true,
+   "context": "One was caught in 1902 already; now why nobody noticed for so long.",
+   "turn": "from animals that look alike, to what tells them apart",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "alike",
+      "strokes": [
+       "M 4 50 C 14 30, 28 30, 38 48 C 46 62, 56 62, 64 48 C 72 34, 86 34, 95 44 C 99 50, 96 57, 90 56 C 82 52, 76 54, 72 62 C 62 78, 42 80, 30 62 C 24 52, 18 54, 12 60 C 6 64, 1 58, 4 50 Z",
+       "M 17 37 L 20 54",
+       "M 28 38 L 24 55",
+       "M 38 48 L 30 62",
+       "M 45 57 L 40 72",
+       "M 54 59 L 54 75",
+       "M 63 50 L 70 65",
+       "M 72 41 L 78 55",
+       "M 83 38 L 84 54"
+      ],
+      "x": 50,
+      "y": 38,
+      "size": 62,
+      "colour": "pink",
+      "copies": {
+       "count": 3,
+       "columns": 1,
+       "gap": 0.9
+      }
+     }
+    ],
+    "words": [
+     {
+      "id": "rings",
+      "text": "rings",
+      "x": 15,
+      "y": 97,
+      "size": 12,
+      "colour": "yellow"
+     },
+     {
+      "id": "teeth",
+      "text": "teeth",
+      "x": 50,
+      "y": 97,
+      "size": 12,
+      "colour": "yellow"
+     },
+     {
+      "id": "genes",
+      "text": "genes",
+      "x": 85,
+      "y": 97,
+      "size": 12,
+      "colour": "yellow"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "How did nobody notice? All these animals look nearly the same.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "filed under the wrong name"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "alike"
+       ],
+       "at": 0.1,
+       "seconds": 2.8
+      }
+     ],
+     "subtitle": "Warum hatte es so lange niemand bemerkt? Alle diese Tiere sehen fast gleich aus."
+    },
+    {
+     "words": "Their rings, teeth and genes tell them apart.",
+     "mood": "neutral",
+     "hold": 0.6,
+     "link": {
+      "kind": "question",
+      "picksUp": "look nearly the same"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "rings"
+       ],
+       "at": 0.15,
+       "seconds": 0.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "teeth"
+       ],
+       "at": 0.32,
+       "seconds": 0.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "genes"
+       ],
+       "at": 0.52,
+       "seconds": 0.6
+      }
+     ],
+     "subtitle": "An den Ringen, den Zähnen und den Genen kann man sie unterscheiden."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-the-name",
+   "title": "The name",
+   "titleIsDefault": true,
+   "context": "The viewer knows how it stayed hidden; now the name it got, and the woman it comes from.",
+   "turn": "from a wrong name, to a woman's name",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2025-siphonops-annulatus-teresopolis-1.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2012-tijuca-forest-c-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2012-tijuca-forest-b-tall.jpg",
+      "from_animation": 3
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "animal",
+      "x": 0.2,
+      "y": 0.34,
+      "w": 0.75,
+      "h": 0.34,
+      "note": "September 2026"
+     },
+     {
+      "id": "relative",
+      "x": 0.2,
+      "y": 0.34,
+      "w": 0.75,
+      "h": 0.34,
+      "note": "A close relative"
+     },
+     {
+      "id": "fall",
+      "x": 0.25,
+      "y": 0.1,
+      "w": 0.45,
+      "h": 0.55,
+      "note": "Replanted in the 1860s"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Maciel's team published it in September twenty twenty-six, and gave the animal the name Maria.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "tell them apart"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "animal"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      },
+      {
+       "action": "label",
+       "targets": [
+        "relative"
+       ],
+       "at": 0.6,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Im September 2026 veröffentlichte Maciels Team den Fund und gab dem Tier den Namen Maria."
+    },
+    {
+     "words": "The name honours an enslaved woman. She helped to replant a forest in Rio de Janeiro in the eighteen sixties.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the name Maria"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "fall"
+       ],
+       "at": 0.45,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Der Name ehrt eine versklavte Frau. In den 1860er-Jahren half diese Frau, in Rio de Janeiro einen Wald neu zu pflanzen."
+    },
+    {
+     "words": "Only her first name is in the records. A cousin of the frogs has it now.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "an enslaved woman"
+     },
+     "events": [],
+     "subtitle": "In den Akten steht nur ihr Vorname. Jetzt trägt ihn ein Verwandter der Frösche."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer knows why the animal is called Maria; now they choose a name themselves.",
+   "turn": "from his choice, to yours",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2024-siphonops-paulensis-ceara-tall.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.42,
+     "w": 0.5,
+     "h": 0.09
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "If you found a new animal, whose name would it get?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the name Maria"
+     },
+     "events": [],
+     "subtitle": "Wenn du ein neues Tier finden würdest, wessen Namen bekäme es?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}

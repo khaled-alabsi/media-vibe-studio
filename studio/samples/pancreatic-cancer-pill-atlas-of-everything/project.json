@@ -1,0 +1,1593 @@
+{
+ "name": "Pancreatic cancer pill, Atlas of Everything",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-important",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "pill-one-more-year",
+ "thread": "A switch no drug could hold is held at last, and the people who do it are afraid of what it may do to healthy cells.",
+ "pictures": [
+  {
+   "file": "2000s-dolomites-heiligkreuzkofel-traverse-tall.jpg",
+   "prompt": "",
+   "credit": "Hikers below the Heiligkreuzkofel in the Dolomites, Cactus26, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2013-ibuprofen-tablets-in-palm-tall.jpg",
+   "prompt": "",
+   "credit": "Tablets of a painkiller in a hand, in the place of the new drug, 2013, Derrick Coetzee, CC0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2008-nci-patient-receives-chemotherapy-tall.jpg",
+   "prompt": "",
+   "credit": "A patient receives chemotherapy, National Cancer Institute, public domain; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1986-nci-chemotherapy-vials-tall.jpg",
+   "prompt": "",
+   "credit": "Chemotherapy vials, 1986, Bill Branson, National Cancer Institute, public domain; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2017-gregory-verdine-tall.jpg",
+   "prompt": "",
+   "credit": "Gregory Verdine, Stapledpeptide, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2006-pancreas-cancer-vs-normal-cells-tall.jpg",
+   "prompt": "",
+   "credit": "Cells of the pancreas, 2006, Ed Uthman, CC BY 2.0; cut to its healthy part and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2008-nci-researchers-microscope-tall.jpg",
+   "prompt": "",
+   "credit": "Researchers at a microscope, National Cancer Institute, public domain; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2008-nci-doctor-explains-scan-tall.jpg",
+   "prompt": "",
+   "credit": "A talk with a doctor, National Cancer Institute, public domain; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2018-pancreas-tumor-illustration-tall.jpg",
+   "prompt": "",
+   "credit": "Drawing of a tumour of the pancreas, Scientific Animations, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2025-dana-farber-building-tall.jpg",
+   "prompt": "",
+   "credit": "Dana-Farber Cancer Institute, Boston, 2025, ajay_suresh, CC BY 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2016-ct-pancreatic-cancer-recurrence-tall.jpg",
+   "prompt": "",
+   "credit": "Scan of a pancreatic cancer that came back, James Heilman, MD, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2008-oncologist-hallway-tall.jpg",
+   "prompt": "",
+   "credit": "Hallway of a cancer clinic, 2008, Liz West, CC BY 2.0 (Flickr); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2014-dolomites-mont-dal-ega-tall.jpg",
+   "prompt": "",
+   "credit": "Mont dal Ega in the Dolomites, 2014, Wolfgang Moroder, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2019-dolomites-hikers-via-alpina-tall.jpg",
+   "prompt": "",
+   "credit": "Hikers in the Dolomites, 2019, Friedrich Haag, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2024-hiker-last-metres-to-summit-tall.jpg",
+   "prompt": "",
+   "credit": "The last metres to the summit, 2024, Jörg Braukmann, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2010-woman-hikes-lovrenc-lakes-tall.jpg",
+   "prompt": "",
+   "credit": "A woman hikes at the Lovrenc Lakes, Slovenia, 2010, Mojpe, CC0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "9ax6-drug.stl",
+   "prompt": "",
+   "credit": "The drug in the grip, surface made from the structure PDB 9AX6, RCSB Protein Data Bank, CC0"
+  },
+  {
+   "file": "9ax6-helper.stl",
+   "prompt": "",
+   "credit": "The protein cyclophilin A, surface made from the structure PDB 9AX6, RCSB Protein Data Bank, CC0"
+  },
+  {
+   "file": "9ax6-switch.stl",
+   "prompt": "",
+   "credit": "The switch KRAS, surface made from the structure PDB 9AX6, RCSB Protein Data Bank, CC0"
+  },
+  {
+   "file": "earth-blue-marble.glb",
+   "prompt": "",
+   "credit": "The Earth, made from the Blue Marble map, NASA, public domain"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-finding",
+   "title": "The finding",
+   "titleIsDefault": true,
+   "context": "The video opens on a woman with months to live who took a pill that can kill and went hiking, then says what the pill is for and how long people live with it and without it.",
+   "turn": "from a woman who is dying, to a hike in the mountains",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "hikers",
+      "kind": "photo",
+      "src": "resource:2019-dolomites-hikers-via-alpina-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "pills",
+      "kind": "photo",
+      "src": "resource:2013-ibuprofen-tablets-in-palm-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "valley",
+      "kind": "photo",
+      "src": "resource:2014-dolomites-mont-dal-ega-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "patient",
+      "kind": "photo",
+      "src": "resource:2008-nci-patient-receives-chemotherapy-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "vials",
+      "kind": "photo",
+      "src": "resource:1986-nci-chemotherapy-vials-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "other",
+      "text": "Other pills",
+      "place": "top_left"
+     },
+     {
+      "id": "italy",
+      "text": "The Dolomites",
+      "place": "top_left"
+     },
+     {
+      "id": "chemo",
+      "text": "Chemotherapy",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Given only months to live, a woman with cancer swallowed a pill that can kill, and then hiked through the mountains of Italy.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hikers"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "insert",
+       "targets": [
+        "pills"
+       ],
+       "at": 0.42,
+       "seconds": 2.6
+      },
+      {
+       "action": "text",
+       "targets": [
+        "other"
+       ],
+       "at": 0.43
+      },
+      {
+       "action": "text",
+       "targets": [
+        "italy"
+       ],
+       "at": 0.77
+      }
+     ],
+     "subtitle": "Eine Frau mit Krebs, der nur noch Monate gegeben wurden, schluckte eine Pille, die töten kann, und wanderte danach durch die Berge Italiens."
+    },
+    {
+     "words": "The pill is a new drug for people whose pancreatic cancer has spread, and has grown again after chemotherapy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a pill that can kill"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "patient"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "chemo"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Die Pille ist ein neues Medikament für Menschen, deren Bauchspeicheldrüsenkrebs gestreut hat und nach einer Chemotherapie wieder gewachsen ist."
+    },
+    {
+     "words": "With more chemotherapy, such patients typically lived about half a year, and on the new drug about a year.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "grown again after chemotherapy"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "vials"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "valley"
+       ],
+       "at": 0.54,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "Mit einer weiteren Chemotherapie lebten solche Patienten typischerweise etwa ein halbes Jahr, mit dem neuen Medikament etwa ein Jahr."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-the-switch",
+   "title": "The switch",
+   "titleIsDefault": true,
+   "context": "The viewer heard that people live longer with the new drug; now what the new drug goes after, and why nobody could do it before.",
+   "turn": "from a known fault, to no way to hold it",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "cell",
+      "strokes": [
+       "M 50 5 C 74 4, 94 22, 95 47 C 96 74, 77 95, 52 95 C 25 96, 5 77, 5 51 C 4 25, 25 5, 50 5 Z"
+      ],
+      "x": 50,
+      "y": 35,
+      "size": 98
+     },
+     {
+      "id": "plate",
+      "strokes": [
+       "M 26 6 L 74 6 C 79 6, 81 8, 81 13 L 81 87 C 81 92, 79 94, 74 94 L 26 94 C 21 94, 19 92, 19 87 L 19 13 C 19 8, 21 6, 26 6 Z",
+       "M 36 24 L 64 24 L 64 76 L 36 76 Z"
+      ],
+      "x": 38,
+      "y": 35,
+      "size": 58,
+      "colour": "yellow"
+     },
+     {
+      "id": "lever-off",
+      "strokes": [
+       "M 26 10 L 74 10 L 90 90 L 10 90 Z"
+      ],
+      "shaded": true,
+      "x": 38,
+      "y": 43,
+      "size": 21
+     },
+     {
+      "id": "lever-on",
+      "strokes": [
+       "M 10 10 L 90 10 L 74 90 L 26 90 Z"
+      ],
+      "shaded": true,
+      "x": 38,
+      "y": 27,
+      "size": 21,
+      "colour": "pink"
+     },
+     {
+      "id": "more",
+      "strokes": [
+       "M 50 5 C 74 4, 94 22, 95 47 C 96 74, 77 95, 52 95 C 25 96, 5 77, 5 51 C 4 25, 25 5, 50 5 Z",
+       "M 52 38 C 62 38, 66 46, 64 54 C 62 62, 50 64, 44 58 C 37 50, 41 39, 52 38 Z"
+      ],
+      "x": 50,
+      "y": 82,
+      "size": 15,
+      "colour": "pink",
+      "copies": {
+       "count": 12,
+       "columns": 6,
+       "gap": 1.1
+      }
+     },
+     {
+      "id": "ball",
+      "strokes": [
+       "M 50 5 C 74 4, 94 22, 95 47 C 96 74, 77 95, 52 95 C 25 96, 5 77, 5 51 C 4 25, 25 5, 50 5 Z",
+       "M 20 42 C 22 30, 30 21, 42 17",
+       "M 18 54 C 18 52, 18 51, 19 49",
+       "M 60 95 C 58 103, 63 105, 64 97",
+       "M 38 93 C 36 105, 42 107, 43 95"
+      ],
+      "x": 46,
+      "y": 42,
+      "size": 74,
+      "colour": "orange"
+     },
+     {
+      "id": "pill",
+      "strokes": [
+       "M 30 34 L 70 34 C 92 34, 92 66, 70 66 L 30 66 C 8 66, 8 34, 30 34 Z",
+       "M 50 34 L 50 66"
+      ],
+      "x": 46,
+      "y": 5,
+      "size": 30
+     }
+    ],
+    "words": [
+     {
+      "id": "on",
+      "text": "ON",
+      "x": 73,
+      "y": 35,
+      "size": 20,
+      "colour": "pink"
+     },
+     {
+      "id": "year",
+      "text": "1988",
+      "x": 50,
+      "y": 97.5,
+      "size": 13
+     },
+     {
+      "id": "greasy",
+      "text": "A greasy ball",
+      "x": 46,
+      "y": 84,
+      "size": 14,
+      "colour": "orange"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The pill goes after a switch for growth inside our cells. That switch is stuck on in almost every pancreatic tumour, as researchers found in nineteen eighty-eight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "on the new drug"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "cell"
+       ],
+       "at": 0.0,
+       "seconds": 1.4
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "plate",
+        "lever-off"
+       ],
+       "at": 0.14,
+       "seconds": 1.6
+      },
+      {
+       "action": "erase",
+       "targets": [
+        "lever-off"
+       ],
+       "at": 0.5,
+       "seconds": 0.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "lever-on",
+        "on"
+       ],
+       "at": 0.58,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "more"
+       ],
+       "at": 0.69,
+       "seconds": 1.6
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "year"
+       ],
+       "at": 0.88,
+       "seconds": 0.7
+      }
+     ],
+     "subtitle": "Die Pille zielt auf einen Schalter für das Wachstum in unseren Zellen. In fast jedem Tumor der Bauchspeicheldrüse klemmt dieser Schalter auf „an“, wie Forscher 1988 herausfanden."
+    },
+    {
+     "words": "For decades, though, no drug managed to hold on to it. Researchers called it a greasy ball.",
+     "mood": "neutral",
+     "hold": 0.5,
+     "link": {
+      "kind": "contrast",
+      "picksUp": "as researchers found in nineteen eighty-eight"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "cell",
+        "plate",
+        "lever-on",
+        "on",
+        "more",
+        "year"
+       ],
+       "at": 0.0,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "ball"
+       ],
+       "at": 0.17,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "pill"
+       ],
+       "at": 0.33,
+       "seconds": 0.7
+      },
+      {
+       "action": "move",
+       "targets": [
+        "pill"
+       ],
+       "x": 76,
+       "y": 16,
+       "at": 0.46,
+       "seconds": 0.7
+      },
+      {
+       "action": "move",
+       "targets": [
+        "pill"
+       ],
+       "x": 86,
+       "y": 68,
+       "at": 0.58,
+       "seconds": 0.9
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "greasy"
+       ],
+       "at": 0.72,
+       "seconds": 0.8
+      }
+     ],
+     "subtitle": "Jahrzehntelang bekam aber kein Medikament den Schalter zu fassen. Forscher nannten ihn eine fettige Kugel."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-glue",
+   "title": "The glue",
+   "titleIsDefault": true,
+   "context": "No drug could get a grip on the switch; now the man who looked at nature's glues to do it.",
+   "turn": "from no hold, to an idea",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2017-gregory-verdine-tall.jpg",
+    "light": "none",
+    "spots": [
+     {
+      "id": "verdine",
+      "x": 0.2,
+      "y": 0.1,
+      "w": 0.6,
+      "h": 0.48,
+      "note": "Greg Verdine, Harvard",
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "To hold on to it, Greg Verdine of Harvard borrowed an idea from nature: a glue that joins two proteins. That idea led to the new drug.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "no drug managed to hold on to it"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "verdine"
+       ],
+       "at": 0.14,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Um den Schalter zu fassen, übernahm Greg Verdine von der Universität Harvard eine Idee aus der Natur: einen Kleber, der zwei Eiweiße verbindet. Diese Idee führte zu dem neuen Medikament."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-grip",
+   "title": "The grip",
+   "titleIsDefault": true,
+   "context": "The idea is a glue that sticks two proteins together; now what the drug sticks to the switch.",
+   "turn": "from an idea, to a hold of two",
+   "template": "stage_3d",
+   "data": {
+    "objects": [
+     {
+      "id": "drug",
+      "src": "resource:9ax6-drug.stl",
+      "size": 20.94,
+      "x": -5.63,
+      "y": 11.24,
+      "z": 11.08,
+      "material": "plastic",
+      "colour": "#f2b134"
+     },
+     {
+      "id": "helper",
+      "src": "resource:9ax6-helper.stl",
+      "size": 43.83,
+      "x": 0.28,
+      "y": 17.55,
+      "z": -0.18,
+      "material": "plastic",
+      "colour": "#4f8fd0"
+     },
+     {
+      "id": "switch",
+      "src": "resource:9ax6-switch.stl",
+      "size": 47.68,
+      "x": 1.04,
+      "y": -15.66,
+      "z": 1.14,
+      "material": "plastic",
+      "colour": "#d9594c"
+     }
+    ],
+    "parts": [
+     {
+      "id": "the-drug",
+      "of": "drug",
+      "text": "The drug",
+      "at": [
+       0.3,
+       -0.35,
+       0.6
+      ]
+     },
+     {
+      "id": "the-helper",
+      "of": "helper",
+      "text": "A protein every cell has",
+      "at": [
+       0.5,
+       0.6,
+       0.6
+      ]
+     },
+     {
+      "id": "the-switch",
+      "of": "switch",
+      "text": "The switch",
+      "at": [
+       0.4,
+       -0.3,
+       0.8
+      ]
+     }
+    ],
+    "backdrop": "light",
+    "stands": false
+   },
+   "animations": [
+    {
+     "words": "The drug begins by sticking to a helper, a protein found in every cell.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the new drug"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "helper"
+       ],
+       "near": 1,
+       "at": 0.0,
+       "seconds": 0.3
+      },
+      {
+       "action": "show",
+       "targets": [
+        "drug"
+       ],
+       "at": 0.04,
+       "seconds": 0.9
+      },
+      {
+       "action": "name",
+       "targets": [
+        "the-drug"
+       ],
+       "at": 0.22
+      },
+      {
+       "action": "name",
+       "targets": [
+        "the-helper"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Das Medikament heftet sich zuerst an einen Helfer, ein Eiweiß, das es in jeder Zelle gibt."
+    },
+    {
+     "words": "Side by side, they grab hold of the switch, and its signal is blocked.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "sticking to a helper"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "whole"
+       ],
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "show",
+       "targets": [
+        "switch"
+       ],
+       "at": 0.1,
+       "seconds": 1.2
+      },
+      {
+       "action": "name",
+       "targets": [
+        "the-switch"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "Gemeinsam packen Medikament und Helfer den Schalter und blockieren sein Signal."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-first-dose",
+   "title": "The first dose",
+   "titleIsDefault": true,
+   "context": "The drug blocks the switch, and every cell has one; now what the makers were afraid of, and how the first patients fared.",
+   "turn": "from fear, to tumours that shrink",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "cells",
+      "kind": "photo",
+      "src": "resource:2006-pancreas-cancer-vs-normal-cells-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "lab",
+      "kind": "photo",
+      "src": "resource:2008-nci-researchers-microscope-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "first",
+      "kind": "photo",
+      "src": "resource:2008-nci-doctor-explains-scan-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "tumour",
+      "kind": "photo",
+      "src": "resource:2018-pancreas-tumor-illustration-tall.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "hospital",
+      "kind": "photo",
+      "src": "resource:2025-dana-farber-building-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "healthy",
+      "text": "Flat patch: healthy",
+      "place": "top_left"
+     },
+     {
+      "id": "drawing",
+      "text": "Drawing: a tumour",
+      "place": "top_left"
+     },
+     {
+      "id": "first-year",
+      "text": "2022",
+      "place": "top_left"
+     },
+     {
+      "id": "one",
+      "text": "One of the trial's hospitals",
+      "place": "top_left"
+     },
+     {
+      "id": "trial-month",
+      "text": "From October 2024",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But healthy cells have this switch too.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "its signal is blocked"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cells"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "healthy"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Gesunde Zellen haben aber denselben Schalter."
+    },
+    {
+     "words": "Mice had died when it was blocked in similar ways, and the drug's makers were nervous.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "have this switch too"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lab"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Mäuse waren gestorben, als der Schalter auf ähnliche Weise blockiert wurde, und die Hersteller des Medikaments waren nervös."
+    },
+    {
+     "words": "So in twenty twenty-two, the first patients got a very low dose, which then went up step by step.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the drug's makers were nervous",
+      "because": "the makers were afraid that blocking the switch could harm the patients' healthy cells too"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "first"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "first-year"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Deshalb bekamen die ersten Patienten im Jahr 2022 eine sehr niedrige Dosis, die dann Schritt für Schritt erhöht wurde."
+    },
+    {
+     "words": "Tumours got smaller, and people could bear the side effects.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "went up step by step"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tumour"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "drawing"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Tumore schrumpften, und die Nebenwirkungen blieben erträglich."
+    },
+    {
+     "words": "Five hundred patients, all still fairly fit, joined a trial from October twenty twenty-four on. The makers paid for it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Tumours got smaller"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hospital"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "trial-month"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "text",
+       "targets": [
+        "one"
+       ],
+       "at": 0.35
+      }
+     ],
+     "subtitle": "Ab Oktober 2024 kamen fünfhundert Patienten, die alle noch recht fit waren, in eine Studie, die der Hersteller bezahlte."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-the-count",
+   "title": "The count",
+   "titleIsDefault": true,
+   "context": "Five hundred patients joined the trial; now how many of them lived longer than a year, with the old treatment and with the new one.",
+   "turn": "from nineteen, to fifty-three",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "chemo-a",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 11.5,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "chemo-b",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 27.45,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "chemo-c",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 39.4,
+      "size": 5.2,
+      "copies": {
+       "count": 20,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "drug-a",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 62,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "drug-b",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 77.95,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "drug-c",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "x": 33,
+      "y": 89.9,
+      "size": 5.2,
+      "copies": {
+       "count": 20,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-chemo",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "orange",
+      "x": 33,
+      "y": 5.52,
+      "size": 5.2,
+      "copies": {
+       "count": 10,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-nine",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "orange",
+      "x": 30.01,
+      "y": 9.51,
+      "size": 5.2,
+      "copies": {
+       "count": 9,
+       "columns": 9,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-drug",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "green",
+      "x": 33,
+      "y": 62,
+      "size": 5.2,
+      "copies": {
+       "count": 40,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-ten",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "green",
+      "x": 33,
+      "y": 71.97,
+      "size": 5.2,
+      "copies": {
+       "count": 10,
+       "columns": 10,
+       "gap": 1.15
+      }
+     },
+     {
+      "id": "alive-three",
+      "strokes": [
+       "M 50 12 C 74 12, 88 28, 88 50 C 88 74, 72 88, 50 88 C 26 88, 12 72, 12 50 C 12 28, 28 12, 50 12 Z"
+      ],
+      "shaded": true,
+      "colour": "green",
+      "x": 12.07,
+      "y": 75.96,
+      "size": 5.2,
+      "copies": {
+       "count": 3,
+       "columns": 3,
+       "gap": 1.15
+      }
+     }
+    ],
+    "words": [
+     {
+      "id": "chemo",
+      "text": "Chemo",
+      "x": 82,
+      "y": 9,
+      "size": 9
+     },
+     {
+      "id": "drug",
+      "text": "New drug",
+      "x": 82,
+      "y": 59.5,
+      "size": 7.5
+     },
+     {
+      "id": "nineteen",
+      "text": "19",
+      "x": 83,
+      "y": 28.5,
+      "size": 26,
+      "colour": "orange"
+     },
+     {
+      "id": "fifty",
+      "text": "53",
+      "x": 83,
+      "y": 79.5,
+      "size": 26,
+      "colour": "green"
+     },
+     {
+      "id": "alive",
+      "text": "Alive after a year",
+      "x": 33,
+      "y": 48.5,
+      "size": 8,
+      "colour": "yellow"
+     },
+     {
+      "id": "estimate",
+      "text": "Estimates, May 2026",
+      "x": 33,
+      "y": 98.5,
+      "size": 6
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "One half had more chemotherapy, the other half the new drug. Almost all had the same kind of stuck switch.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Five hundred patients"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "chemo",
+        "chemo-a",
+        "chemo-b",
+        "chemo-c"
+       ],
+       "at": 0.02,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "drug",
+        "drug-a",
+        "drug-b",
+        "drug-c"
+       ],
+       "at": 0.32,
+       "seconds": 2
+      }
+     ],
+     "subtitle": "Die eine Hälfte bekam eine weitere Chemotherapie, die andere das neue Medikament. Bei fast allen klemmte der Schalter auf dieselbe Weise."
+    },
+    {
+     "words": "The results came in May twenty twenty-six. One year on, about nineteen in a hundred were still alive with chemotherapy, and about fifty-three with the new drug.",
+     "mood": "neutral",
+     "hold": 1.0,
+     "link": {
+      "kind": "question",
+      "picksUp": "One half had more chemotherapy, the other half the new drug"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "estimate"
+       ],
+       "at": 0.1,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "alive-chemo",
+        "alive-nine"
+       ],
+       "at": 0.33,
+       "seconds": 1.3
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "nineteen"
+       ],
+       "at": 0.46,
+       "seconds": 0.7
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "alive"
+       ],
+       "at": 0.58,
+       "seconds": 1
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "alive-drug",
+        "alive-ten",
+        "alive-three"
+       ],
+       "at": 0.76,
+       "seconds": 1.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "fifty"
+       ],
+       "at": 0.92,
+       "seconds": 0.7
+      }
+     ],
+     "subtitle": "Die Ergebnisse kamen im Mai 2026. Nach einem Jahr lebten mit Chemotherapie noch etwa 19 von hundert Patienten, mit dem neuen Medikament etwa 53."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-one-year",
+   "title": "One year",
+   "titleIsDefault": true,
+   "context": "More people are alive after a year with the drug; now what it cannot do, what it does to the body, and what a year with it was for one woman.",
+   "turn": "from what it cannot do, to one woman's year",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2016-ct-pancreatic-cancer-recurrence-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2008-oncologist-hallway-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2000s-dolomites-heiligkreuzkofel-traverse-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2024-hiker-last-metres-to-summit-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "back",
+      "x": 0.1,
+      "y": 0.1,
+      "w": 0.8,
+      "h": 0.5,
+      "note": "Scan: cancer that came back"
+     },
+     {
+      "id": "clinic",
+      "x": 0.3,
+      "y": 0.2,
+      "w": 0.5,
+      "h": 0.5,
+      "note": "A cancer clinic"
+     },
+     {
+      "id": "hikers",
+      "x": 0.05,
+      "y": 0.5,
+      "w": 0.9,
+      "h": 0.3,
+      "note": "Hikers in the Dolomites"
+     },
+     {
+      "id": "month",
+      "x": 0.1,
+      "y": 0.2,
+      "w": 0.8,
+      "h": 0.4,
+      "note": "March 2026"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But this is no cure. In half of those on the new drug, the cancer was growing again within about seven months.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "about fifty-three with the new drug"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "back"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Eine Heilung ist das aber nicht. Bei der Hälfte der Patienten mit dem neuen Medikament wuchs der Krebs innerhalb von etwa sieben Monaten wieder."
+    },
+    {
+     "words": "Nearly nine in ten on the drug get a rash, and a few people died of an inflamed lung or a hole in the gut.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the new drug"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "clinic"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Fast neun von zehn bekommen durch das Medikament einen Ausschlag, und in seltenen Fällen starben Menschen an einer entzündeten Lunge oder einem Loch im Darm."
+    },
+    {
+     "words": "The hiker had better luck than most. Her face broke out in spots, and she joked that she was back in her teens.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "people died"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "hikers"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "Die Wanderin hatte mehr Glück als die meisten. Sie bekam Pickel im Gesicht und scherzte, sie sei wieder ein Teenager."
+    },
+    {
+     "words": "But after thirteen months, in March twenty twenty-six, she had a new tumour and stopped the drug. She spoke of \"a full year of normalcy\".",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "had better luck than most"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "month"
+       ],
+       "at": 0.18,
+       "place": "top_left"
+      },
+      {
+       "action": "quote",
+       "targets": [],
+       "text": "a full year of normalcy",
+       "at": 0.72
+      }
+     ],
+     "subtitle": "Nach dreizehn Monaten, im März 2026, hatte die Frau aber einen neuen Tumor und setzte das Medikament ab. Sie sprach von einem „ganzen Jahr Normalität“."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-the-price",
+   "title": "The price",
+   "titleIsDefault": true,
+   "context": "One woman got a year of normal life; now who can get the drug today, and what it costs.",
+   "turn": "from a trial, to a price",
+   "template": "stage_3d",
+   "data": {
+    "objects": [
+     {
+      "id": "earth",
+      "src": "resource:earth-blue-marble.glb",
+      "size": 100
+     }
+    ],
+    "parts": [
+     {
+      "id": "america",
+      "of": "earth",
+      "text": "August 2026",
+      "at": [
+       -0.471,
+       0.643,
+       0.604
+      ]
+     },
+     {
+      "id": "europe",
+      "of": "earth",
+      "text": "November 2026",
+      "at": [
+       0.659,
+       0.731,
+       0.177
+      ]
+     },
+     {
+      "id": "price",
+      "of": "earth",
+      "text": "Almost $40,000 a month",
+      "at": [
+       -0.433,
+       0.5,
+       0.75
+      ]
+     }
+    ],
+    "backdrop": "dark",
+    "stands": false
+   },
+   "animations": [
+    {
+     "words": "In August twenty twenty-six, America approved the drug, and in November, Europe did, mostly for patients treated before.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "stopped the drug"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "whole"
+       ],
+       "near": 1.05,
+       "up": 30,
+       "at": 0.0,
+       "seconds": 0.6
+      },
+      {
+       "action": "name",
+       "targets": [
+        "america"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "name",
+       "targets": [
+        "europe"
+       ],
+       "at": 0.62
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "earth"
+       ],
+       "degrees": -35,
+       "at": 0.67,
+       "seconds": 2
+      }
+     ],
+     "subtitle": "Im August 2026 ließen die USA das Medikament zu, im November folgte Europa, meist für Patienten, die schon behandelt worden waren."
+    },
+    {
+     "words": "In America, its list price is almost forty thousand dollars a month.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "America approved the drug"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "earth"
+       ],
+       "degrees": 60,
+       "at": 0.0,
+       "seconds": 2
+      },
+      {
+       "action": "name",
+       "targets": [
+        "price"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Ein Monat damit hat in Amerika einen Listenpreis von fast 40.000 Dollar."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer knows what a month of the drug costs; now they say who should pay for it.",
+   "turn": "from the price, to you",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2010-woman-hikes-lovrenc-lakes-tall.jpg",
+    "face": {
+     "x": 0.44,
+     "y": 0.33,
+     "w": 0.12,
+     "h": 0.06
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "A year like the hiker's has a price. Who should pay it?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "almost forty thousand dollars"
+     },
+     "events": [],
+     "subtitle": "Ein Jahr wie das der Wanderin hat seinen Preis. Wer sollte ihn bezahlen?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
