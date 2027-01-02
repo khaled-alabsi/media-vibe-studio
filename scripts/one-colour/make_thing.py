@@ -4,7 +4,7 @@ shape and with its light and dark kept. `footage_mix` lays it over the photo in 
     .venv/bin/python scripts/one-colour/make_thing.py <photo> <thing.png> --outline "0.28,0.52 0.89,0.50 0.89,1 0.24,1"
     .venv/bin/python scripts/one-colour/make_thing.py <photo> <thing.png> --darker-than 0.3 --outline "..."
     .venv/bin/python scripts/one-colour/make_thing.py <photo> <thing.png> --cut-out <cut-out.png>
-    .venv/bin/python scripts/one-colour/make_thing.py <photo> <thing.png> --warmer-than 0.3 --outline "..." --own-colours   (a flame)
+    .venv/bin/python scripts/one-colour/make_thing.py <photo> <thing.png> --warmer-than 0.1 --glow 0.35 --outline "..." --own-colours   (a flame)
 
 Places are shares of the photo's width and height. The thing is what lies inside every `--outline` group, outside every `--without`, and
 fits `--darker-than`, `--lighter-than`, `--warmer-than` (how far red stands above blue, 0 to 1) and `--cut-out`, those that are given. A
@@ -76,8 +76,10 @@ def build_thing(photo: Image.Image,
                 warmer_than: float | None = None,
                 cut_out: Image.Image | None = None,
                 light: float = 1.0,
-                has_own_colours: bool = False) -> Image.Image:
-    """Give me the thing of `photo` in the one colour, or in its own, see-through everywhere else. `light` above 1 lights up a dark thing."""
+                has_own_colours: bool = False,
+                glow: float = BRIGHTNESS_RAMP) -> Image.Image:
+    """Give me the thing of `photo` in the one colour, or in its own, see-through everywhere else. `light` above 1 lights up a dark thing.
+    `glow` is how much warmer than `warmer_than` a spot must be until it has its whole colour: a large one lets a flame fade out softly."""
 
     brightness = np.asarray(photo.convert("L"), dtype=float) / 255
     share = _draw_outline_mask(size=photo.size, outline_list=outline_list) if outline_list else np.ones_like(brightness)
@@ -92,11 +94,18 @@ def build_thing(photo: Image.Image,
     if warmer_than is not None:
         smooth_colours = np.asarray(smooth_photo, dtype=float) / 255
         warmth = smooth_colours[..., 0] - smooth_colours[..., 2]
-        share = share * np.clip((warmth - warmer_than) / BRIGHTNESS_RAMP, 0, 1)
+        share = share * np.clip((warmth - warmer_than) / glow, 0, 1)
         is_core = _find_holes(share=share) & (smooth_brightness > CORE_BRIGHTNESS)
         reach = 2 * max(1, round(photo.width * CORE_GAP_SHARE)) + 3                                # back over the rim the gap's closing took
         core = Image.fromarray((is_core * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(reach)).filter(ImageFilter.GaussianBlur(1))
         share = np.maximum(share, np.asarray(core, dtype=float) / 255)
+        if glow > BRIGHTNESS_RAMP:                                                                 # a white-hot spot beside warm flame belongs to it
+            warm_picture = Image.fromarray((share * 255).astype(np.uint8))
+            beside_flame = np.asarray(warm_picture.filter(ImageFilter.MaxFilter(2 * reach + 1)).filter(ImageFilter.GaussianBlur(reach)), dtype=float) / 255
+            is_hot = np.clip((smooth_brightness - CORE_BRIGHTNESS) / BRIGHTNESS_RAMP, 0, 1)
+            share = np.maximum(share, beside_flame * is_hot)
+            if outline_list:
+                share = share * _draw_outline_mask(size=photo.size, outline_list=outline_list)
     if cut_out is not None:
         if cut_out.size != photo.size:
             raise ValueError(f"the cut-out is {cut_out.size}, the photo {photo.size}: give a cut-out of the whole photo's size")
@@ -136,6 +145,7 @@ def main() -> None:
     parser.add_argument("--darker-than", type=float)
     parser.add_argument("--lighter-than", type=float)
     parser.add_argument("--warmer-than", type=float)
+    parser.add_argument("--glow", type=float, default=BRIGHTNESS_RAMP, help="with --warmer-than: 0.3 or more lets a flame fade out softly")
     parser.add_argument("--cut-out", type=Path)
     parser.add_argument("--light", type=float, default=1.0)
     parser.add_argument("--own-colours", action="store_true")
@@ -153,7 +163,8 @@ def main() -> None:
                         warmer_than=arguments.warmer_than,
                         cut_out=cut_out,
                         light=arguments.light,
-                        has_own_colours=arguments.own_colours)
+                        has_own_colours=arguments.own_colours,
+                        glow=arguments.glow)
     thing.save(arguments.target)
     covered_share = (np.asarray(thing.getchannel("A")) > 127).mean()
     print(f"{arguments.target}: {thing.width} x {thing.height}, the thing covers {covered_share:.1%} of the photo")
