@@ -138,10 +138,10 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    cloth or flag, into her hands. Say that her hands are open and empty the whole time. Film such a dance only in matt clothes. In clothes of
    shining cloth give such a dance a guide clip too: without one, the video model lays glowing lines or smoke round her in take after take, and
    other words do not stop it.
-   Give a dance without a guide a last picture beside its first one when she is seen whole and lifts an arm or turns (`picture_end` in the list's
-   scene, size `832x1024`). Draw both from the same picture of her, small in a wide empty studio with open arms, and let the last one show her at the
-   top of the move. Look at both sleeves in it at full size. With only a first picture the model makes up the side of the sleeves it has not seen, and
-   paints it black or grows a second sleeve. End the words at the last picture.
+   Give a dance without a guide only its first picture, never a last one (`picture_end`): the model goes to the last pose in one gesture and then
+   stands still there. Draw that picture with her small in a wide empty studio, whole, with open arms and with both sleeves seen from outside and
+   inside. Write into the words one move after the other up to the end, most of them in her hips, knees and shoulders with her hands lower than her
+   shoulders, and close with "still swaying in the last moment. She dances the whole time without a stop, her face stays turned to the camera."
    Name the colour of both sleeves for each outfit in the list's `clothes`, by the file name of the standing picture (`"zuri-wide-high.png": "... the whole left
    sleeve and the whole right sleeve. Both sleeves are equally magenta ..."`): every picture drawn from it gets these words. Name no other colour there, not even
    to forbid it: the words "nothing black" gave one black sleeve in three pictures out of three.
@@ -155,6 +155,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
 
 5. Look at a sheet of four frames a second of each dance before it is packed. Film it again when a light, a spark or a thing is in it that the studio
    does not have: the check for flashes finds only light that jumps, never a glow that stays.
+   Measure too whether she dances to the end: `.venv/bin/python scripts/song-videos/measure_dance_motion.py <clip>`. When it prints `STANDS STILL`, play only
+   the part in which she moves, or film the dance again with other words.
 6. Look at each moment of a near dance in which a hand passes her face, on 4K stills three tenths of a second apart. The video model often draws a
    second, crooked face on the hand, or changes the fingers, and a small still hides it. End the move before that moment, or begin it after.
 7. Look at her head in every second picture of each filmed clip, also where she is seen whole. When she turns her head quickly, the video model
