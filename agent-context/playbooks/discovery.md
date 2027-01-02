@@ -198,7 +198,8 @@ Think like a curious reporter who hears of this discovery for the first time and
 
 ## Scriptwriter
 
-- Write from the outline and keep to its seconds, at about 2.2 words a second.
+- Write from the outline and keep to its seconds, at about 2.2 words a second counted over the whole video, its pauses
+  included (constitution rule 5).
 - Use at most one word of the field in the whole video, and say what it means when you first say it.
 - Keep to the one comparison of the simple explanation, and never use the side on which it is wrong.
 - Put a fact inside what somebody did, where the story holds it.
@@ -210,6 +211,9 @@ Think like a curious reporter who hears of this discovery for the first time and
 - Tell the chosen answers of `viewer-questions.md` inside the story, each where the line before makes one want it. ❌ "It was found in twenty
   fifteen. It eats worms. It is small." ✅ "It lives under the ground, where it hunts worms, and that is why hardly anybody ever saw one."
 - The last line is one question the viewer can answer with an opinion.
+- Plan the breaks as you write: every sentence ends where a pause begins, the next picture change falls inside a pause, and
+  no two lines stand so long together that the caption never leaves the screen. Write the pause beside each scene's seconds
+  (constitution rule 5).
 
 ## Name and opening
 
@@ -386,6 +390,8 @@ life.
   to the scene plan.
 - Write each word standing over a photo beside the sentence the voice says there and the photo itself: a word that names only what the photo shows,
   or what the subtitle has just said, is a fault (constitution rule 2). Say for each word you keep what it tells that the three do not.
+- Count the caption's breaks from the built video's subtitles: a break of 0 s, a picture change on top of a break shorter than half a second,
+  or captions standing over 70 per cent of the video is a fault (constitution rule 5). Write each, with its seconds.
 
 ## Fresh viewer
 

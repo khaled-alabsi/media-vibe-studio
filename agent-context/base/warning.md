@@ -673,6 +673,11 @@ when it is relevant to your work. The constitution's opening says what this file
   the viewer sees one glide left and one glide right on the same photo (the constitution's "on one picture the camera
   travels one way"). The camera check of the build lets it through. Plan a pull-back only after a focus that truly
   zooms in (a spot of a quarter of the photo or smaller), and otherwise let the photo hold on its focused part.
+- A caption wall: one line after another with no break passed the scriptwriter, the level gate, the scene reviewer and a
+  second-by-second look at three versions of one Short, until the owner sent a picture of a single caption line (2027-01-02:
+  "Crawded [crowded] information start short before this scenes, and keep happening"). When you write or review a Short, read
+  its `.srt`: two touching lines, a picture change on a break under half a second, or captions standing over 70 per cent of
+  the length are the fault, not the style (constitution rule 5).
 - A rule that forbids a title over a telling picture does not reach the words a worker writes as a label, a note or a
   text: a scene plan's small words over photos slipped through the maker, the design critic and the scene reviewer of
   fire until the owner called them "useless" and "cheap". When you plan any word over a picture, write beside it what
