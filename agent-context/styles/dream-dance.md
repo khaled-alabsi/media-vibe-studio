@@ -186,6 +186,8 @@ close view (`scenes`) with its words. Copy `slow-fire-garden.json` in the same f
    above her, the model brings it down onto her head like a hat. Let a light that lies on her hands stay there to the end of the clip: where it
    leaves, the model paints a dark patch on her skin. Write no sparks or points of light that drift past her face: the model sets them right before the
    camera, where they become large discs and bars that cover her. Say that the air between her and the camera stays clear.
+   Write a plant's glow as light from inside that keeps the thing's shape ("shines like a paper lantern, and stays a round ball"). The words wick and
+   sparks, and "no flame" too, set it on fire, and a round head under a burning thread reads as a bomb.
 4. Show at least two with her face and two with her hands, in the clothes she dances in.
 
    ```bash
