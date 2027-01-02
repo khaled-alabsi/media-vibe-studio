@@ -164,7 +164,11 @@ def main() -> int:
     there_dir = CONTAINER_ROOT / OUTPUT_FOLDER / args.project_name / "full" / f"video-{args.video_number}" / "05_scenes"
     listed = _run_there(container_command=["sh", "-c", f"ls -d {shlex.quote(str(there_dir))}/*/{scene_build_service.OPEN_TIMELINE_FILE}"], args=args)
     opened_list = [PurePosixPath(line).parent.name for line in listed.decode("utf-8").split()]
-    failed_list = [name for name in args.scenes or opened_list
+    for name in args.scenes:
+        if name not in opened_list:
+            print(f"{name}: not opened by the build, which has its drawing already or draws it without a page", flush=True)
+    wanted_list = [name for name in args.scenes or opened_list if name in opened_list]
+    failed_list = [name for name in wanted_list
                    if not _draw_scene(scene_name=name, there_dir=there_dir, args=args)]
     if failed_list:
         print(f"not drawn: {', '.join(failed_list)}")

@@ -102,6 +102,24 @@ def test_a_containers_closing_photo_brings_its_cut_out_person_defect():
     harness.check("the page reads the fetched one", placed["data"]["cutout"]["src"] == "/fetched/.cache/cutouts/4410-server.png", str(placed))
 
 
+def test_a_named_scene_the_container_has_drawn_is_passed_over_defect():
+    # Defect: asked for all scenes of a second version, the drawing stopped at the first one the build still had from its first version,
+    # and no other scene was drawn here. Fix: a named scene the build did not open is said and passed over.
+    drawn_list = []
+    real_run, real_draw, real_argv = draw_container_scenes_here._run_there, draw_container_scenes_here._draw_scene, sys.argv
+    scenes_dir = "/app/output/fire/full/video-2/05_scenes"
+    draw_container_scenes_here._run_there = lambda container_command, args: f"{scenes_dir}/s02-taken-fire/open-timeline.json\n".encode()
+    draw_container_scenes_here._draw_scene = lambda scene_name, there_dir, args: drawn_list.append(scene_name) is None
+    sys.argv = ["draw_container_scenes_here.py", "me@there", "/videos", "fire", "2", "s09-the-question", "s02-taken-fire"]
+    try:
+        exit_code = draw_container_scenes_here.main()
+    finally:
+        draw_container_scenes_here._run_there, draw_container_scenes_here._draw_scene, sys.argv = real_run, real_draw, real_argv
+
+    harness.check("only the scene the build opened is drawn", drawn_list == ["s02-taken-fire"], str(drawn_list))
+    harness.check("a scene the build has already is no failure", exit_code == 0, str(exit_code))
+
+
 def test_the_other_machine_gets_the_libraries_the_pages_load_defect():
     # Defect: every scene failed on a machine whose folder held Playwright alone ("gsap is not defined").
     # Fix: the first call sends each library a page names, beside the fonts and surfaces.
