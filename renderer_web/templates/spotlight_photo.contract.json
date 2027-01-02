@@ -39,6 +39,14 @@
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
               "description": "`resource:<file>`: one of the request's pictures; the boxes of the spots shown on it are read off this very picture"
             },
+            "thing": {
+              "title": "The one thing in colour",
+              "type": "string",
+              "minLength": 1,
+              "hint": "A see-through .png of the photo's own size that holds only the thing, in one colour",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "with it this photo is shown in grey, `colour_thing` brings in the one thing that does not belong there in its one colour, and `natural_colours` gives the whole photo its own colours back, as in `footage_mix`. Made by `scripts/one-colour/make_thing.py`. It goes with `light` `none`"
+            },
             "from_animation": {
               "title": "Animation it starts at",
               "type": "integer",
@@ -60,8 +68,8 @@
         "hint": "Left out: a dark plate at the top left",
         "description": "how the year, date and name tag looks and where its top left corner stands in a tall frame; the same in every place tool (footage_mix, spotlight_photo, place_dive, screen_recording)",
         "properties": {
-          "look": {"title": "Look", "enum": ["plate", "line", "sign"], "default": "plate",
-                   "enum_titles": {"plate": "Words on a dark plate", "line": "Bold words over an accent line", "sign": "A blue enamel station sign"}},
+          "look": {"title": "Look", "enum": ["plate", "line", "sign", "bare"], "default": "plate",
+                   "enum_titles": {"plate": "Words on a dark plate", "line": "Bold words over an accent line", "sign": "A blue enamel station sign", "bare": "Heavy white words with no plate"}},
           "left": {"title": "From the left, px", "type": "integer", "minimum": 0, "maximum": 400, "default": 120},
           "top": {"title": "From the top, px", "type": "integer", "minimum": 0, "maximum": 600, "default": 120}
         }
@@ -148,6 +156,22 @@
           "type": "string",
           "maxLength": 140
         }
+      }
+    },
+    "colour_thing": {
+      "hint": "The one thing of the grey photo takes its colour",
+      "targets": "none: it is the photo on screen, which has a `thing`",
+      "does": "in the photo that stands in grey, the one thing (`thing`) takes its colour and keeps its light and dark; everything else stays grey. Put it on the word that names the thing",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 4, "default": 0.8}
+      }
+    },
+    "natural_colours": {
+      "hint": "The grey photo gets its own colours back",
+      "targets": "none: it is the photo on screen, which has a `thing`",
+      "does": "the whole photo goes from grey to its natural colours, and the thing with it. Put it on the word at which one understands what was found",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 4, "default": 1.2}
       }
     },
     "wide": {

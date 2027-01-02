@@ -817,6 +817,41 @@ def test_a_quotation_or_actor_video_with_a_clapperboard_is_refused_defect():
                       str(refusal_list))
 
 
+def test_a_discovery_video_in_the_look_of_an_actor_video_is_refused_defect():
+    # Defect: every discovery video wore the actor videos' look, since nothing decided its own; the owner: "why you using same actor design
+    # for discovery videos (tags, pills, film tabs)". Fix: the playbook's workflow sets `tag_look`, `words_without_box` and `tools_left_out`,
+    # the build refuses a project that goes against them, and a version of a video accepted before keeps its look by `lookKeptWhy`.
+    project = {**_make_place_project("discovery-known"), "playbook": "discovery"}
+    photo_scene = {**project["scenes"][0], "template": "footage_mix", "data": {"footage": []}}
+    reel_scene = {**project["scenes"][1], "template": "film_reel", "data": {"frames": []}}
+    actor_look_project = {**project, "scenes": [photo_scene, reel_scene]}
+
+    refusal_list = studio_project_service.list_playbook_design_refusals(actor_look_project)
+    harness.check("a tag on the dark plate is refused, naming the scene and the look",
+                  any(photo_scene["id"] in refusal and "`bare`" in refusal for refusal in refusal_list), str(refusal_list))
+    harness.check("a film strip is refused", any("`film_reel`" in refusal for refusal in refusal_list), str(refusal_list))
+    harness.check("its words stand with no box", not studio_project_service.has_caption_box(actor_look_project), "")
+
+    bare_scene = {**photo_scene, "data": {"footage": [], "tag": {"look": "bare"}}}
+    bare_list = studio_project_service.list_playbook_design_refusals({**project, "scenes": [bare_scene]})
+    harness.check("the look of its own passes", not any("`bare`" in refusal or "film_reel" in refusal for refusal in bare_list), str(bare_list))
+
+    kept_project = {**actor_look_project, "lookKeptWhy": "the Turkish version of a video accepted in this look"}
+    kept_list = studio_project_service.list_playbook_design_refusals(kept_project)
+    harness.check("another version of an accepted video keeps its look", not any("`bare`" in refusal or "film_reel" in refusal for refusal in kept_list),
+                  str(kept_list))
+    harness.check("and its box", studio_project_service.has_caption_box(kept_project), "")
+    harness.check("a video of another playbook keeps the box", studio_project_service.has_caption_box(_make_place_project("who-is-actor")), "")
+
+
+def test_the_run_remembers_whether_its_words_stand_in_a_box():
+    output_root = Path(tempfile.mkdtemp())
+    (output_root / output_contract.INPUT_FILE).write_text(json.dumps({"topic": "x", "language": "en"}), encoding="utf-8")
+    for has_box in (False, True):
+        run_input = run_input_service.write_studio_build(output_root=output_root, avatar_look_dict={}, profile_name="", voice="", has_caption_box=has_box)
+        harness.check(f"the run's input says {has_box}", run_input[run_input_service.CAPTION_BOX_KEY] is has_box, str(run_input))
+
+
 def test_a_place_video_with_a_brush_scene_is_refused_defect():
     # Defect: a long place video closed on a brush scene whose circle ringed a far shore and whose notes stood on sand
     # and open water; the owner: "What is this circle around what? Fuck this brush, it makes no sense. Don't use it again."

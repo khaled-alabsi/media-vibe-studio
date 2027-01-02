@@ -53,6 +53,10 @@
                   "description": "a photo only: the point the camera keeps in the middle across, as a share of its width"},
             "y": {"title": "Part to keep down", "shown_for": {"kind": ["photo"]}, "only_while_shown": "optional", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5,
                   "description": "a photo only: the point the camera keeps in the middle down, as a share of its height"},
+            "thing": {"title": "The one thing in colour", "shown_for": {"kind": ["photo"]}, "only_while_shown": "optional", "type": "string", "minLength": 1, "takes_pictures": true,
+                      "prefix_choices": [{"value": "resource:", "title": "A picture you added"}, {"value": "sample:", "title": "A sample"}],
+                      "hint": "A see-through .png of the photo's own size that holds only the thing, in one colour",
+                      "description": "a photo only: with it the photo is shown in grey, `colour_thing` brings in the one thing that does not belong there in its one colour, and `natural_colours` gives the whole photo its own colours back. A transparent `.png` of the photo's size that holds the thing alone in its exact shape, made by `scripts/one-colour/make_thing.py`; never a circle round it, and never what holds or carries the thing"},
             "boxes": {"title": "Parts to go to", "shown_for": {"kind": ["photo"]}, "only_while_shown": "optional", "type": "array", "maxItems": 6, "shown_text": "id",
                       "hint": "The camera goes to a part when an animation has the action for it",
                       "description": "a photo only: the parts a `focus` glides to, each box read off the photo",
@@ -72,8 +76,8 @@
         "hint": "Left out: a dark plate at the top left",
         "description": "how the year, date and name tag looks and where its top left corner stands in a tall frame; the same in every place tool (footage_mix, spotlight_photo, place_dive, screen_recording)",
         "properties": {
-          "look": {"title": "Look", "enum": ["plate", "line", "sign"], "default": "plate",
-                   "enum_titles": {"plate": "Words on a dark plate", "line": "Bold words over an accent line", "sign": "A blue enamel station sign"}},
+          "look": {"title": "Look", "enum": ["plate", "line", "sign", "bare"], "default": "plate",
+                   "enum_titles": {"plate": "Words on a dark plate", "line": "Bold words over an accent line", "sign": "A blue enamel station sign", "bare": "Heavy white words with no plate"}},
           "left": {"title": "From the left, px", "type": "integer", "minimum": 0, "maximum": 400, "default": 120},
           "top": {"title": "From the top, px", "type": "integer", "minimum": 0, "maximum": 600, "default": 120}
         }
@@ -157,6 +161,24 @@
         "seconds": {"title": "How long the glide takes", "type": "number", "minimum": 0.6, "maximum": 6, "default": 2}
       }
     },
+    "colour_thing": {
+      "hint": "The one thing of the grey photo takes its colour",
+      "targets": "one item id: the photo on screen, which has a `thing`",
+      "target_ids": "item",
+      "does": "in the photo that stands in grey, the one thing (`thing`) takes its colour and keeps its light and dark; everything else stays grey. Put it on the word that names the thing",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 4, "default": 0.8}
+      }
+    },
+    "natural_colours": {
+      "hint": "The grey photo gets its own colours back",
+      "targets": "one item id: the photo on screen, which has a `thing`",
+      "target_ids": "item",
+      "does": "the whole photo goes from grey to its natural colours, and the thing with it. Put it on the word at which one understands what was found",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 4, "default": 1.2}
+      }
+    },
     "text": {
       "hint": "Words come in over the footage",
       "targets": "text ids",
@@ -168,6 +190,7 @@
     "Give every sentence something new on the screen: a `show`, an `insert` or a `cut` about every 2 to 4 seconds, on the words that name what it shows. A `focus` comes only at words that name a part of the photo on screen, copied into its `named_by`: a rock under a person's name is a needless move. With no such words the photo keeps its own very small push.",
     "Choose real clips of the place first; a photo goes where no clip shows the thing the words name, shown as if filmed with `move`.",
     "Cut each clip to the seconds that show the thing (`clip_start`, `clip_end`): a clip still on screen past its `clip_end`, or past its file's end, is refused; `stretch` slows a short clip to fill its time.",
+    "One thing in colour in a grey photo (`thing`) is for the two or three moments of a video that hang on that thing, such as the opening and the finding: it is the same thing each time, and every other picture keeps its natural colours.",
     "A clip plays without its own sound: the video's music plays under the voice.",
     "Words over the footage are short (a year, a name), never the words the voice says at that moment, and leave with their item unless they hold for the next pictures too (`until`)."
   ],

@@ -120,8 +120,9 @@ def test_the_contract_and_example_hold_together_and_every_tool_list_knows_it():
     web_template_contract_service.check_scene(template="footage_mix", scene_data=contract.example["data"], events=contract.example["events"], report=report)
     web_template_contract_service.check_footage_mix(scene_data=contract.example["data"], events=contract.example["events"], report=report)
     harness.check("the example passes the contract and the footage rules", report.ok, str([finding.as_dict() for finding in report.findings]))
-    harness.check("the actions are show, insert, cut, stretch, focus and text",
-                  sorted(contract.actions) == ["cut", "focus", "insert", "show", "stretch", "text"], str(sorted(contract.actions)))
+    harness.check("the actions are show, insert, cut, stretch, focus, the two of the colour and text",
+                  sorted(contract.actions) == ["colour_thing", "cut", "focus", "insert", "natural_colours", "show", "stretch", "text"],
+                  str(sorted(contract.actions)))
     page_text = PAGE.read_text(encoding="utf-8")
     harness.check("the page has a branch for each action", all(f'"{action}"' in page_text for action in contract.actions), str(contract.actions))
     harness.check("the page moves a photo with the shared camera of spotlight_photo",
@@ -231,7 +232,36 @@ def test_words_that_stay_until_an_item_that_never_comes_are_refused_before_the_v
         harness.check(f"words until {until} {'are refused' if is_refused else 'pass'}", code_list == (["FOOTAGE_TEXT"] if is_refused else []), str(code_list))
 
 
+def test_a_grey_photo_s_one_thing_takes_its_colour_or_the_scene_is_refused():
+    show_b = {"action": "show", "targets": ["photo-b"]}
+    colour_b = {"action": "colour_thing", "targets": ["photo-b"], "at": 0.3}
+    with_thing = _with_item(1, thing=TALL_PHOTO)
+    for name, footage, events, expected_list in (
+            ("a thing that takes its colour", with_thing, [show_b, colour_b], []),
+            ("a thing that never takes its colour", with_thing, [show_b], ["FOOTAGE_COLOUR"]),
+            ("a colour for a photo with no thing", BASE_FOOTAGE, [show_b, colour_b], ["FOOTAGE_COLOUR"]),
+            ("a thing on a clip", _with_item(0, thing=TALL_PHOTO), [{"action": "show", "targets": ["clip-a"]}, {**colour_b, "targets": ["clip-a"]}],
+             ["FOOTAGE_FIELD"])):
+        code_list = _find_codes(spec=_build_spec(footage=footage, animation_list=[events]), seconds_list=[4])
+        harness.check(f"{name}: {expected_list or 'passes'}", code_list == expected_list, str(code_list))
+
+
 # ---- the page (integration cases) --------------------------------------------------------------------------------------
+
+def test_the_page_brings_the_thing_s_colour_in_then_the_photo_s_own_colours_back():
+    footage = [{"id": "photo-b", "kind": "photo", "src": TALL_PHOTO, "thing": TALL_PHOTO}]
+    animation_list = [[{"action": "show", "targets": ["photo-b"]}], [{"action": "colour_thing", "targets": ["photo-b"]}],
+                      [{"action": "natural_colours", "targets": ["photo-b"]}]]
+    result = _read_page(spec=_build_spec(footage=footage, animation_list=animation_list), seconds_list=[2, 2, 2])
+    if "value" not in result:
+        harness.check("the page draws the scene", False, str(result.get("error"))[:600])
+        return
+    share_dict = {round(state["time"], 2): (state["layers"][0]["rect"]["thingShare"], state["layers"][0]["rect"]["naturalShare"])
+                  for state in result["value"]["states"]}
+    harness.check("the photo starts in grey with nothing in colour", share_dict[0.02] == (0, 0), str(share_dict[0.02]))
+    harness.check("the thing has its colour before the photo has its own", share_dict[3.52] == (1, 0), str(share_dict[3.52]))
+    harness.check("at the end the whole photo has its natural colours", share_dict[5.92] == (1, 1), str(share_dict[5.92]))
+
 
 MIX_SECONDS = [3, 4, 4]
 MIX_ANIMATIONS = [[{"action": "show", "targets": ["clip-a"]}],

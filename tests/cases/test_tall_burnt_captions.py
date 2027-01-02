@@ -70,6 +70,31 @@ def test_a_shorts_caption_keeps_every_letter_out_of_the_side_band_a_phone_cuts_d
                   f"letters from x {columns.min()} to {columns.max()}")
 
 
+def test_words_without_a_box_stand_on_the_picture_with_a_shadow_defect():
+    # Defect: discovery videos wore the dark box of the actor videos under their words; the owner: "why you using same actor design for
+    # discovery videos". Fix: with `has_box` off the words are white and larger, with a soft shadow and no box behind them.
+    video = config.settings.video
+    picture_dict = {}
+    for has_box in (True, False):
+        picture_path = Path(tempfile.mkdtemp()) / "cue.png"
+        subtitle_image_service._draw_cue("The ground gave way.", video.shorts_width, video.shorts_height, picture_path, text_px=video.shorts_caption_px,
+                                         line_chars=video.shorts_caption_chars, top_px=video.shorts_caption_top_px, side_px=video.shorts_safe_side_px,
+                                         has_box=has_box)
+        picture_dict[has_box] = np.asarray(Image.open(picture_path).convert("RGBA")).astype(int)
+    is_box_pixel_dict = {has_box: (pixels[:, :, :3] == subtitle_image_service.BAND_COLOR[:3]).all(axis=2) & (pixels[:, :, 3] == subtitle_image_service.BAND_COLOR[3])
+                         for has_box, pixels in picture_dict.items()}
+    harness.check("the boxed words have the dark box", is_box_pixel_dict[True].sum() > 5000, str(is_box_pixel_dict[True].sum()))
+    harness.check("the other words have no pixel of it", is_box_pixel_dict[False].sum() == 0, str(is_box_pixel_dict[False].sum()))
+    letters_dict = {has_box: (pixels[:, :, :3].min(axis=2) > 235) & (pixels[:, :, 3] > 240) for has_box, pixels in picture_dict.items()}
+    widths = {has_box: np.ptp(np.nonzero(letters.any(axis=0))[0]) for has_box, letters in letters_dict.items()}
+    harness.check("they are larger than the boxed ones", widths[False] > widths[True], str(widths))
+    row_list = np.nonzero(letters_dict[False].any(axis=1))[0]
+    row, left = int(row_list[len(row_list) // 2]), int(np.nonzero(letters_dict[False][row_list[len(row_list) // 2]])[0][0])
+    beside = picture_dict[False][row, left - 8]
+    harness.check("a dark shadow lies right beside the letters", beside[3] > 120 and beside[:3].max() < 60, str(beside))
+    harness.check("the shadow fades to nothing far from the words", picture_dict[False][row, 10, 3] == 0, str(picture_dict[False][row, 10]))
+
+
 def test_a_wide_video_is_unchanged():
     video = config.settings.video
     wide_narrated = finalize_run_node.should_burn_captions(run_input={"hasCaptions": True}, kind=output_kind.VIDEO,

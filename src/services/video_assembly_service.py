@@ -577,7 +577,8 @@ def assemble_video(scene_clips: list[dict],
                                        clip_path=Path(character_clip["clip"]), place=tuple(character_clip["place"]),
                                        start=scene["start"], end=end)
         if is_burning_captions:
-            overlay = subtitle_image_service.build_subtitle_overlay(burned_cue_list, offset, work_dir, video_format_name)
+            overlay = subtitle_image_service.build_subtitle_overlay(burned_cue_list, offset, work_dir, video_format_name,
+                                                                    has_box=settings.has_caption_box)
             steps.append(f"[{last}][{len(input_files)}:v]overlay=0:0:format=auto[picture]")
             last = "picture"
             input_files.append(overlay)

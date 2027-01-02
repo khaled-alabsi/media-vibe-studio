@@ -239,6 +239,7 @@
 - Give every sentence something new on the screen: a `show`, an `insert` or a `cut` about every 2 to 4 seconds, on the words that name what it shows. A `focus` comes only at words that name a part of the photo on screen, copied into its `named_by`: a rock under a person's name is a needless move. With no such words the photo keeps its own very small push.
 - Choose real clips of the place first; a photo goes where no clip shows the thing the words name, shown as if filmed with `move`.
 - Cut each clip to the seconds that show the thing (`clip_start`, `clip_end`): a clip still on screen past its `clip_end`, or past its file's end, is refused; `stretch` slows a short clip to fill its time.
+- One thing in colour in a grey photo (`thing`) is for the two or three moments of a video that hang on that thing, such as the opening and the finding: it is the same thing each time, and every other picture keeps its natural colours.
 - A clip plays without its own sound: the video's music plays under the voice.
 - Words over the footage are short (a year, a name), never the words the voice says at that moment, and leave with their item unless they hold for the next pictures too (`until`).
 

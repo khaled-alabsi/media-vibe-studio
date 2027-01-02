@@ -129,8 +129,8 @@ def test_the_spotlight_contract_and_example_hold_together_and_every_tool_list_kn
     report = ValidationReport(subject="spotlight_photo")
     web_template_contract_service.check_scene(template="spotlight_photo", scene_data=contract.example["data"], events=contract.example["events"], report=report)
     harness.check("the example passes the contract", report.ok, str([finding.as_dict() for finding in report.findings]))
-    harness.check("the contract's actions are light_up, focus, label, quote and wide",
-                  sorted(contract.actions) == ["focus", "label", "light_up", "quote", "wide"], str(sorted(contract.actions)))
+    harness.check("the contract's actions are light_up, focus, label, quote, wide and the two of the colour",
+                  sorted(contract.actions) == ["colour_thing", "focus", "label", "light_up", "natural_colours", "quote", "wide"], str(sorted(contract.actions)))
     page_text = PAGE.read_text(encoding="utf-8")
     harness.check("the page has a branch for each action of the contract", all(f'"{action}"' in page_text for action in contract.actions), str(contract.actions))
     use_case_list = tool_index_service.load_use_cases()
@@ -352,6 +352,50 @@ def _compile_photo_list(start_list: list[int]) -> tuple[dict | None, ValidationR
     return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
                                                      {"slug": "s01-portraits", "duration": 9.6, "animations": animation_list},
                                                      page_probe.TALL, 15, plan)
+
+
+def _compile_grey_photo(event_list: list[list[dict]]) -> tuple[dict | None, ValidationReport]:
+    """Compile a scene of a blue photo with an orange thing over all of it, then a red photo with none, one list of events for each
+    of its three animations of 3 seconds; the red photo starts at the third."""
+
+    folder = Path(tempfile.mkdtemp())
+    Image.new(mode="RGB", size=(1200, 2000), color=(30, 30, 220)).save(folder / "blue.png")
+    Image.new(mode="RGBA", size=(1200, 2000), color=(255, 96, 26, 255)).save(folder / "thing.png")
+    Image.new(mode="RGB", size=(1200, 2000), color=(220, 30, 30)).save(folder / "red.png")
+    spec = {"template": "spotlight_photo", "header": "Thing",
+            "web_data": {"photos": [{"src": "resource:blue.png", "thing": "resource:thing.png", "from_animation": 1}, {"src": "resource:red.png", "from_animation": 3}],
+                         "light": "none"},
+            "animations": [{"animation": number, "events": events} for number, events in enumerate(event_list, start=1)]}
+    animation_list = [{"index": number, "start": 3.0 * (number - 1), "end": 3.0 * number} for number in range(1, 4)]
+    plan = ScenePlanRequest(template="spotlight_photo", cast_dict={}, on_screen_dict={}, resource_dir=folder)
+
+    return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), {"slug": "s01-thing", "duration": 9.6, "animations": animation_list},
+                                                     page_probe.TALL, 15, plan)
+
+
+COLOUR_EVENT = {"action": "colour_thing", "targets": []}
+NATURAL_EVENT = {"action": "natural_colours", "targets": []}
+
+
+def test_a_grey_photo_s_thing_takes_its_colour_on_its_own_photo_or_the_scene_is_refused():
+    for name, event_list, is_refused in (("coloured on its photo", [[COLOUR_EVENT], [NATURAL_EVENT], []], False),
+                                         ("never coloured", [[], [], []], True),
+                                         ("a colour on the photo with no thing", [[COLOUR_EVENT], [], [NATURAL_EVENT]], True)):
+        _, report = _compile_grey_photo(event_list=event_list)
+        code_list = [finding.code for finding in report.findings]
+        harness.check(f"{name}: {'refused' if is_refused else 'passes'}", code_list == (["PHOTO_COLOUR"] if is_refused else []), str(code_list))
+
+
+def test_the_photo_is_grey_then_its_thing_is_orange_then_it_has_its_own_colours():
+    timeline, _ = _compile_grey_photo(event_list=[[{**COLOUR_EVENT, "at": 0.4}], [NATURAL_EVENT], []])
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = {**page_probe.theme.STYLES[page_probe.STYLE_NAME], "NAME": page_probe.STYLE_NAME, "HEADER": page_probe.theme.find_header_colour()}
+    grey, coloured, natural = page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
+                                                 "expression": f"async () => {{{READ_CENTRE_COLOUR}}}"} for time in (0.6, 2.8, 5.5)])
+    harness.check("at first the blue photo is grey", abs(grey["red"] - grey["blue"]) <= 2, f"{grey['red']} {grey['blue']}")
+    harness.check("then its thing is orange", coloured["red"] > 240 and coloured["blue"] < 60, f"{coloured['red']} {coloured['blue']}")
+    harness.check("then the photo is blue again", natural["blue"] > 200 and natural["red"] < 60, f"{natural['red']} {natural['blue']}")
 
 
 def test_several_photos_come_up_one_after_another_each_filling_the_frame_and_moving():

@@ -498,7 +498,8 @@ def _assemble_video(ctx: RunContext,
                                 avatar_looks={slug: look for slug, look in (run_input.get("studioAvatars") or {}).items()
                                               if slug in presenter_clips},
                                 word_writing_slugs=word_writing_slugs, written_animation_dict=written_animation_dict,
-                                quote_start_dict=quote_start_dict)
+                                quote_start_dict=quote_start_dict,
+                                has_caption_box=run_input.get(run_input_service.CAPTION_BOX_KEY, True))
     assembled = video_assembly_service.assemble_video(clips, timing, ctx.paths.output_root, output_file, settings)
 
     # which version of her this video holds: the next `--presenter-final` and the run's last line read it

@@ -72,6 +72,17 @@
       },
       "backdrop": {"title": "The studio", "type": "string", "enum": ["light", "dark", "blue"], "description": "a pale studio when left out; `dark` for a thing that is pale or glows, `blue` for what lies in water or the sky"},
       "stands": {"title": "It stands on a floor", "type": "boolean", "default": true, "description": "false lets the things float, such as a planet or a cell"},
+      "tag": {
+        "title": "The corner tag", "type": "object", "additionalProperties": false,
+        "hint": "Left out: a dark plate at the top left",
+        "description": "how the date tag looks and where its top left corner stands in a tall frame, as in the photo tools; with the look `bare` the names beside the parts stand without a plate too",
+        "properties": {
+          "look": {"title": "Look", "enum": ["plate", "line", "sign", "bare"], "default": "plate",
+                   "enum_titles": {"plate": "Words on a dark plate", "line": "Bold words over an accent line", "sign": "A blue enamel station sign", "bare": "Heavy white words with no plate"}},
+          "left": {"title": "From the left, px", "type": "integer", "minimum": 0, "maximum": 400, "default": 120},
+          "top": {"title": "From the top, px", "type": "integer", "minimum": 0, "maximum": 600, "default": 120}
+        }
+      },
       "when": {"title": "A date in the corner", "type": "string", "minLength": 1, "maxLength": 32, "description": "the month and the year, or the year, the voice says in this scene (`June 2026`): `when` shows it as the photo tools' tag in the top left corner. Never a part's name: a date belongs to no place on a thing"}
     }
   },

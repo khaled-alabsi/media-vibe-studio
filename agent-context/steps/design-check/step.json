@@ -1,0 +1,9 @@
+{
+  "short": "a fresh design critic judges the look on stills of every scene, before one is drawn",
+  "does": "Has a fresh design critic look at one still of each planned scene, without the plan, and say what kind of video it looks like, what looks borrowed or cheap, and what its colour means, until no fault is open; so a look that belongs to another kind of video never costs a build.",
+  "runner": "worker",
+  "tools": ["read-file", "write-file"],
+  "reads": ["direction", "main-scene"],
+  "writes": ["design-check"],
+  "parts": ["Design check"]
+}

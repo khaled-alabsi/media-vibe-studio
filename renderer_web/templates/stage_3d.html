@@ -11,6 +11,9 @@
   #lines { overflow: visible; }
   .name { position: absolute; left: 0; top: 0; width: max-content; max-width: 420px; font: 700 46px/1.12 "Inter", "Helvetica Neue", Arial, sans-serif; color: #fff; padding: 12px 22px 14px; border-radius: 12px;
           background: rgba(18, 22, 27, .86); opacity: 0; }
+  /* with the tag look `bare` the names stand without a plate too */
+  .bare-names .name { padding: 0 4px 6px; font-size: 58px; line-height: 1.05; letter-spacing: -.01em; background: none;
+                      text-shadow: 0 2px 4px rgba(0, 0, 0, .8), 0 0 20px rgba(0, 0, 0, .75), 0 4px 36px rgba(0, 0, 0, .6); }
 </style>
 <script type="importmap">
   {"imports": {"three": "../../node_modules/three/build/three.module.js",
@@ -40,6 +43,7 @@
     const eventList = timeline.events.map((event) => ({...event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
     const stageEventList = eventList.filter((event) => event.action !== "when");      // the date is no thing on the stage
     const stage = await openStage({canvas, width, height, objectList, partList, eventList: stageEventList, backdrop, stands, isQuick: isQuickView(timeline)});
+    document.getElementById("room").classList.toggle("bare-names", timeline.data.tag?.look === "bare");
     const names = layNames({room: document.getElementById("room"), lines: document.getElementById("lines"), partList, width, height, kit});
     kit.markField(canvas, "objects", "objects");
     const {when} = timeline.data, whenEvent = eventList.find((event) => event.action === "when");
@@ -47,7 +51,7 @@
       throw new Error("stage_3d: the event `when` has no date to show; write it into the scene's `when`");
     }
     const dateTag = whenEvent && PlaceTagKit.makeTag({parent: document.getElementById("room"), text: when, frameWidth: width, isTall: width < height,
-                                                      wideEdge: WIDE_TAG_EDGE, accent: kit.resolveColour("accent", "#f6c453"), toolName: "stage_3d"});
+                                                      wideEdge: WIDE_TAG_EDGE, accent: kit.resolveColour("accent", "#f6c453"), toolName: "stage_3d", setting: timeline.data.tag});
     if (dateTag) {
       kit.registerText("when", dateTag.element);
       kit.markField(dateTag.element, "when", "when");

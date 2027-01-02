@@ -64,6 +64,8 @@
   const QUOTE_OUT_SECONDS = 0.3;           // and fade out this long
   const QUOTE_RISE_PX = 20;                // how far the words rise as they come in
   const CROSSFADE_SECONDS = 0.7;           // the next photo comes up over the one before in this long
+  const COLOUR_SECONDS = {"colour_thing": 0.8, "natural_colours": 1.2};   // how long the one thing, and then the whole photo, takes its colour (as footage_mix)
+  const GREY_BRIGHTNESS = 0.78;            // the grey photo is a little darker than the real one (as footage_mix)
   const SECONDS = {light_up: 1.4, focus: 1.2, wide: 1.2, label: CARD_SECONDS};
   const MIN_SECONDS = {light_up: 0.4, focus: 0.4, wide: 0.4, label: CARD_SECONDS};
   const MAX_SECONDS = {light_up: 3, focus: 3, wide: 3, label: CARD_SECONDS};
@@ -107,9 +109,19 @@
       // the faces of the photo: the ones the program found, else (a drawing, a face turned away) the boxes the scene calls a face
       const foundEntry = (data.photo_faces || []).find((one) => one.src === photoSpec.src);
       const foundList = foundEntry ? foundEntry.faces : [];
+      let thing = null;                      // the one thing in colour, drawn over its grey photo
+      if (photoSpec.thing) {
+        thing = new Image();
+        thing.src = toPictureUrl(photoSpec.thing);
+        await thing.decode();
+        if (thing.naturalWidth !== image.naturalWidth || thing.naturalHeight !== image.naturalHeight) {
+          throw new Error(`spotlight_photo: the thing ${photoSpec.thing} is ${thing.naturalWidth} x ${thing.naturalHeight}, its photo `
+                          + `${image.naturalWidth} x ${image.naturalHeight}; make it at the photo's size (scripts/one-colour/make_thing.py)`);
+        }
+      }
       const faceList = foundList.length > 0 || photoSpecList.length > 1 ? foundList : (data.spots || []).filter((spot) => spot.person);
       const isClose = faceList.some((face) => face.h * image.naturalHeight * baseScale >= CLOSE_FACE_SHARE * FRAME_H);
-      segmentList.push({image, photoW: image.naturalWidth, photoH: image.naturalHeight, baseScale, src: photoSpec.src, faceList, foundFaceList: foundList, isClose,
+      segmentList.push({image, thing, colourMoves: {}, photoW: image.naturalWidth, photoH: image.naturalHeight, baseScale, src: photoSpec.src, faceList, foundFaceList: foundList, isClose,
                         maxZoom: MAX_PIXEL_SIZE / (baseScale * (1 + PUSH_IN_SHARE)), start: number === 0 ? 0 : animationStartOf(photoSpec.from_animation),
                         moveList: []});
     }
@@ -275,6 +287,15 @@
         cardList.push({spot: spotById.get(entry.event.targets[0]), start: entry.start, endAt: Infinity, segmentNumber: number,
                        place: entry.event.place ?? "beside"});
       }
+    }
+    // the one thing's colour, then the whole photo's own colours, each at its word
+    for (const event of timeline.events.filter((one) => COLOUR_SECONDS[one.action])) {
+      const start = kit.findEventStart(timeline, event);
+      const segment = segmentList[segmentAt(start)];
+      if (!segment.thing) {
+        throw new Error(`spotlight_photo: \`${event.action}\` at ${start.toFixed(2)} s, while the photo on the screen has no \`thing\``);
+      }
+      segment.colourMoves[event.action] = {start, seconds: kit.readEventSeconds(event, COLOUR_SECONDS[event.action])};
     }
     for (const one of cardList) {
       one.endAt = Math.min(one.endAt, segmentList[one.segmentNumber].end);
@@ -452,9 +473,23 @@
 
       return {left, top, width: cardW, height: cardH, shown};
     };
-    const drawPhoto = (segment, camera, alpha) => {
+    // how much of the thing's colour and of the photo's own colours is there at `time`, 0 to 1 each
+    const readColourShares = (segment, time) => Object.fromEntries(Object.keys(COLOUR_SECONDS).map((action) => {
+      const move = segment.colourMoves[action];
+      return [action, move ? smoothstep((time - move.start) / move.seconds) : 0];
+    }));
+    const drawPhoto = (segment, camera, alpha, time) => {
       context.globalAlpha = alpha;
+      const {colour_thing: thingShare, natural_colours: naturalShare} = readColourShares(segment, time);
+      if (segment.thing && naturalShare < 1) {
+        context.filter = `grayscale(${1 - naturalShare}) brightness(${GREY_BRIGHTNESS + (1 - GREY_BRIGHTNESS) * naturalShare})`;
+      }
       context.drawImage(segment.image, camera.left, camera.top, camera.width, camera.height);
+      context.filter = "none";
+      if (segment.thing && thingShare * (1 - naturalShare) > 0) {
+        context.globalAlpha = alpha * thingShare * (1 - naturalShare);
+        context.drawImage(segment.thing, camera.left, camera.top, camera.width, camera.height);
+      }
       context.globalAlpha = 1;
     };
     const drawMoment = (time) => {
@@ -466,9 +501,9 @@
       const crossShare = number > 0 ? smoothstep((time - segment.start) / CROSSFADE_SECONDS) : 1;
       if (crossShare < 1) {
         const before = segmentList[number - 1];
-        drawPhoto(before, cameraAt(before, time), 1);
+        drawPhoto(before, cameraAt(before, time), 1, time);
       }
-      drawPhoto(segment, camera, crossShare);
+      drawPhoto(segment, camera, crossShare, time);
       drawLight(camera);
       const lamp = lightUp ? smoothstep((time - lightUp.start) / lightUp.duration) : 1;
       if (lamp < 1) {
@@ -509,7 +544,7 @@
       window.spotlightState = {time, lamp, photoNumber: number + 1, photoCount: segmentList.length, crossShare,
                                photoRect: {left: camera.left, top: camera.top, width: camera.width, height: camera.height},
                                scaleNow: camera.scale, maxPixelSize: MAX_PIXEL_SIZE, litSpot: camera.now.spot ? camera.now.spot.id : null,
-                               dim: camera.now.dim,
+                               dim: camera.now.dim, colours: readColourShares(segment, time),
                                card: cardEntry ? {...cardBox, spot: cardEntry.spot.id, text: cardEntry.spot.note, place: "beside"} : tagBox,
                                spotBoxList, frame: {width: FRAME_W, height: FRAME_H}, cardWindow};
     };

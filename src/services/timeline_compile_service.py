@@ -410,7 +410,7 @@ def _compile_web_timeline(spec: VisualSpec,
                                                         report=report)
     if report.ok and spec.template == "spotlight_photo":
         web_template_contract_service.check_spotlight_photo(scene_data=spec.web_data, animation_index_list=sorted(animation["index"] for animation in scene["animations"]),
-                                                            report=report)
+                                                            events=events, report=report)
     if report.ok and spec.template == "footage_mix":
         web_template_contract_service.check_footage_mix(scene_data=spec.web_data, events=events, report=report)
     if report.ok and spec.template == "scene_3d":

@@ -17,6 +17,7 @@ MAX_DOCUMENT_WORDS = 8000                                     # above this the p
 PARAGRAPH_BREAK = re.compile(r"\n\s*\n")                      # a blank line separates two paragraphs
 SUPPORTED_LANGUAGES = ("en", "de", "tr", "ar")                # requirement 2.5: English first, others where a voice exists
 LEAD_IN_KEY = "leadInSeconds"                                 # the silence before the first word a studio project's style sets
+CAPTION_BOX_KEY = "hasCaptionBox"                             # whether the burnt words stand in a dark box; a run with none of it has the box
 
 
 def _split_paragraphs(text: str) -> list[dict]:
@@ -191,16 +192,19 @@ def write_studio_build(output_root: Path,
                        is_presenter_required: bool = False,
                        personality: str = "",
                        is_subtitle_burnt: bool = False,
-                       lead_in_s: float | None = None) -> dict:
+                       lead_in_s: float | None = None,
+                       has_caption_box: bool = True) -> dict:
     """Give a run folder made by `build` from a studio project what that project chose and no worker could: each
     scene's avatar look by the scene's id, that the folder has no worker (so no final critic judges its cuts), the
     settings profile it runs with, the narrator's Kokoro voice the project chose ("" for the face's or the language's),
     the voice personality whose settings speak every mood ("" for the default table), whether a face that cannot be
-    made stops the video, whether a wide video burns its subtitles into the picture, and the silence before its first
-    word that its style sets (None for the program's); give me its input with them."""
+    made stops the video, whether a wide video burns its subtitles into the picture, the silence before its first
+    word that its style sets (None for the program's), and whether the burnt words stand in a dark box; give me its input
+    with them."""
 
     run_input = read_run_input(output_root)
     run_input["burnSubtitles"] = is_subtitle_burnt
+    run_input[CAPTION_BOX_KEY] = has_caption_box
     run_input.pop(LEAD_IN_KEY, None)                          # a build again with no style's silence never keeps an earlier one
     if lead_in_s is not None:
         run_input[LEAD_IN_KEY] = lead_in_s

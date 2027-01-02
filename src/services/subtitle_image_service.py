@@ -13,7 +13,7 @@ from pathlib import Path
 
 import arabic_reshaper
 from bidi import algorithm as bidi_algorithm
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 import config
 from models import output_kind
@@ -32,6 +32,14 @@ CAPTION_LINES = 2                                             # a cue is two lin
 WORST_CASE_LINE = "ÅgjpqyÉ|"                                  # the font's highest and deepest letters: a line of them is the tallest a line gets
 BAND_COLOR = (15, 23, 42, 200)                                # the theme background, mostly opaque
 TEXT_COLOR = (241, 245, 249, 255)                             # near white
+BOXLESS_FONT_FILE = config.PLAYBOOK_ROOT / "assets" / "downloaded" / "fonts" / "Inter-Bold.ttf"  # words with no box need heavier letters
+BOXLESS_TEXT_COLOR = (255, 255, 255, 255)
+BOXLESS_SIZE_SHARE = 1.15                                     # and are this much larger than words in a box
+SHADOW_STROKE_PX = 4                                          # how far the shadow reaches past each letter before it is blurred
+SHADOW_WIDE_BLUR_PX = 20
+SHADOW_WIDE_MOST = 150                                        # the darkest the wide shadow gets, of 255
+SHADOW_TIGHT_BLUR_PX = 3
+SHADOW_TIGHT_MOST = 215
 FFMPEG_TIMEOUT_S = 600                                        # building the overlay of a two-minute video takes seconds
 
 
@@ -45,15 +53,19 @@ def find_font_file(text: str) -> Path:
 
 
 def load_font(text: str,
-              size: int) -> ImageFont.FreeTypeFont:
-    """Give me the font that draws `text` at `size`; an Arabic one draws the letters exactly as they are handed to it."""
+              size: int,
+              latin_font_file: Path = FONT_FILE) -> ImageFont.FreeTypeFont:
+    """Give me the font that draws `text` at `size`, `latin_font_file` unless the text is Arabic; an Arabic one draws the
+    letters exactly as they are handed to it."""
 
     # `build_drawable_line` already joins and orders an Arabic line; where Pillow has libraqm (the Windows wheel), its
     # own shaping would turn the line around a second time and part the letters
     is_arabic = ARABIC_LETTER_PATTERN.search(text) is not None
     layout_engine = ImageFont.Layout.BASIC if is_arabic else None
 
-    return ImageFont.truetype(str(find_font_file(text=text)), size=size, layout_engine=layout_engine)
+    font_file = ARABIC_FONT_FILE if is_arabic else latin_font_file
+
+    return ImageFont.truetype(str(font_file), size=size, layout_engine=layout_engine)
 
 
 def build_drawable_line(line: str) -> str:
@@ -89,12 +101,18 @@ def _draw_cue(text: str,
               text_px: int | None = None,
               line_chars: int = WIDE_LINE_CHARS,
               top_px: float | None = None,
-              side_px: int = 0) -> None:
+              side_px: int = 0,
+              has_box: bool = True) -> None:
     """Draw one cue on a transparent picture the size of the video. A wide video takes its text size and bottom margin
     from the height's shares; a tall one is given its text size in pixels, the row its band starts at, under the
-    scene, and the side band (`side_px`) no letter may enter: a line too wide for it wraps shorter."""
+    scene, and the side band (`side_px`) no letter may enter: a line too wide for it wraps shorter. Without `has_box` the
+    words stand straight on the picture, heavier and larger, with a dark shadow round them in place of the dark box."""
 
-    font = load_font(text=text, size=text_px or round(height * TEXT_HEIGHT_SHARE))
+    text_px = text_px or round(height * TEXT_HEIGHT_SHARE)
+    if has_box:
+        font = load_font(text=text, size=text_px)
+    else:
+        font = load_font(text=text, size=round(text_px * BOXLESS_SIZE_SHARE), latin_font_file=BOXLESS_FONT_FILE)
     picture = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(picture)
     lines = [build_drawable_line(line=line) for line in textwrap.wrap(text, width=line_chars)]
@@ -109,10 +127,21 @@ def _draw_cue(text: str,
     # into the scene and covered a chart's last rows
     top = height - height * BOTTOM_MARGIN_SHARE - band_height if top_px is None else top_px
     left = (width - band_width) / 2
-    draw.rounded_rectangle([left, top, left + band_width, top + band_height], radius=12, fill=BAND_COLOR)
-    for index, (line, box) in enumerate(zip(lines, boxes)):
-        x = (width - (box[2] - box[0])) / 2
-        draw.text((x, top + BAND_PADDING_PX + index * line_height), line, font=font, fill=TEXT_COLOR)
+    place_list = [((width - (box[2] - box[0])) / 2, top + BAND_PADDING_PX + index * line_height) for index, box in enumerate(boxes)]
+    if has_box:
+        draw.rounded_rectangle([left, top, left + band_width, top + band_height], radius=12, fill=BAND_COLOR)
+    else:
+        # a wide soft shadow darkens the picture behind the words, and a tight one parts the letters from a white sky
+        shadow = Image.new("L", (width, height), 0)
+        shadow_draw = ImageDraw.Draw(shadow)
+        for line, place in zip(lines, place_list):
+            shadow_draw.text(place, line, font=font, fill=255, stroke_width=SHADOW_STROKE_PX, stroke_fill=255)
+        wide_shadow = shadow.filter(ImageFilter.GaussianBlur(SHADOW_WIDE_BLUR_PX)).point(lambda value: min(SHADOW_WIDE_MOST, value * 2))
+        tight_shadow = shadow.filter(ImageFilter.GaussianBlur(SHADOW_TIGHT_BLUR_PX)).point(lambda value: min(SHADOW_TIGHT_MOST, value))
+        picture.putalpha(ImageChops.lighter(wide_shadow, tight_shadow))
+        draw = ImageDraw.Draw(picture)
+    for line, place in zip(lines, place_list):
+        draw.text(place, line, font=font, fill=TEXT_COLOR if has_box else BOXLESS_TEXT_COLOR)
     picture.save(target)
 
 
@@ -191,9 +220,11 @@ def find_scene_caption_strip(is_burning_captions: bool,
 def build_subtitle_overlay(cues: list[dict],
                            total_seconds: float,
                            work_dir: Path,
-                           video_format_name: str = video_format.LANDSCAPE) -> Path:
+                           video_format_name: str = video_format.LANDSCAPE,
+                           has_box: bool = True) -> Path:
     """Give me a transparent video as long as the picture, showing each cue between its start and its end; for a tall
-    video its size, its big text and its bottom margin are those of the shorts canvas."""
+    video its size, its big text and its bottom margin are those of the shorts canvas. Without `has_box` the words stand
+    straight on the picture."""
 
     video = config.settings.video
     width, height = video_format_service.read_canvas(video_format_name)
@@ -217,7 +248,7 @@ def build_subtitle_overlay(cues: list[dict],
         if cue["start"] > cursor:
             entries.append((blank, cue["start"] - cursor))
         picture = image_dir / f"cue-{number:03d}.png"
-        _draw_cue(cue["text"], width, height, picture, **layout)
+        _draw_cue(cue["text"], width, height, picture, has_box=has_box, **layout)
         entries.append((picture, cue["end"] - max(cue["start"], cursor)))
         cursor = max(cursor, cue["end"])
     entries.append((blank, max(0.04, total_seconds - cursor)))

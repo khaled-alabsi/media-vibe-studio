@@ -17,7 +17,9 @@ worker it concerns, as how to do it right, in the turn it is given.
 ## Every video
 
 - Is a tall Short (1080 x 1920) of about 90 to 150 seconds, never above 170.
-- Looks like the discovery's own time: its light, its materials, its objects, in old photos, paintings and things kept in museums.
+- Shows the discovery's own time in its pictures: its light, its materials, its objects, in old photos, paintings and things kept in museums, each full
+  screen. An old subject gets no old film strip and no sepia: the look is the playbook's ("Scene plan"). The user liked the words of a video on fire and
+  sent its look back: "It's okay, but it need a redesign".
 - Spends no time on what the discovery is when everybody knows it.
 
 ## Argue the what if

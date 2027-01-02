@@ -38,3 +38,4 @@ class AssemblySettings:
     # the lines in which the next line's quote comes in already: each scene's slug and, by the number of such a line, the second of the
     # scene its quote comes in, where the line's burned subtitle ends
     quote_start_dict: dict[str, dict[int, float]] = field(default_factory=dict)
+    has_caption_box: bool = True                              # false: the burned words stand on the picture with a shadow and no dark box

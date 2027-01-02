@@ -108,6 +108,10 @@ when it is relevant to your work. The constitution's opening says what this file
   for words an average person follows several times before.
 - A wish for the most horrible name leads to the most disgusting one: ticks full of blood won a listener's vote for the name, and the user turned the
   whole subject down. A listener who would tap a name does not say whether one wants to watch it. Ask for danger, death and loss, and what one would look away from.
+- A new kind of video takes its look from the tools at hand, when no step decides how it looks: the first discovery videos all wore the plates, boxes and film
+  strips of the videos about actors, since the photo tools bring them along by default. Every check of one scene passed, as each tool drew what it always
+  draws, and the user had to ask why. When you make a playbook or a style, write its look into its settings, and lay a sheet of its stills beside one of
+  another kind before the first build.
 - A remark that something is missing turns into a rule that everything of its kind has to be there: a video told too little about an animal, and
   the first rule written for it wanted every question of a viewer answered and stopped the video until none was left. The user: "No black white
   thinking", which he had said before of a hint that became a rule. Write such a rule as a choice: when the thing helps the story, when it stays

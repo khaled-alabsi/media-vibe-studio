@@ -73,7 +73,9 @@ search after it.
   `agent-context/base/drawing-looks.json` a video of the level draws one from at random with `mvs pick-drawing-look`; the project
   names it in `drawingLook`), `drawn_cast_named` (the project's `drawnCast` holds one written look for each person its drawings show, and
   each drawing names in `cast` who is seen, as `base/picture-protocol.md`, part 8, shows), `video_designs` (the types of the style that are a design of the whole video, of which the worker
-  of a new video chooses one as constitution rule 44 says; the project names it in `videoType`, the reason in `videoTypeReason` and what a fresh reader said of the opening's picture in `openingMeaning`), `tools_left_out` (the tools no scene is made with) and
+  of a new video chooses one as constitution rule 44 says; the project names it in `videoType`, the reason in `videoTypeReason` and what a fresh reader said of the opening's picture in `openingMeaning`), `tools_left_out` (the tools no scene is made with),
+  `tag_look` (every year, date and name tag has this one look; a version of a video accepted in an earlier look names that video in the project's `lookKeptWhy`,
+  which keeps its tags, its tools and its box), `words_without_box` (the spoken words stand on the picture with a shadow and no dark box) and
   `opening_film_strip` (the first scene is a `sketch_strip`).
 - **Reads:** `"reads": {"<step>": ["<run file>", ...]}` adds run files to what a step reads, for a level whose earlier
   steps write files the shared step does not know (who-is research reaches the planner and the scriptwriter this

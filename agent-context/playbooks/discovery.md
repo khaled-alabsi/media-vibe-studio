@@ -13,6 +13,8 @@ Every video of this playbook:
 - Gives the interesting parts most of the time and makes the others short, by score.
 - Says how sure the finding is.
 - Is told by one narrator, with no greeting, no goodbye and no host on screen.
+- Has the look of its own that "Scene plan" gives, never the look of a video about a person. The user: "why you using same actor design for
+  discovery videos (tags, pills, film tabs)".
 
 Styles:
 
@@ -47,9 +49,10 @@ made nothing of this video and gets only what its part names.
   3. Does it change how somebody lives, or will it soon? `important`.
   4. Would an average person tell a friend about it? `interesting`.
   5. None of these: `boring`.
-- Never take a discovery that is disgusting to see or to think of (parasites, animals full of blood, rot, what comes out of a body), nor one of a
-  kind your project rules out. Write into `chosen-discovery.md` what its pictures would show, and judge it by them. The user, of a worm lured with
-  ticks full of blood: "No [disgusting] discovery".
+- Weigh a discovery that is disgusting to see or to think of (parasites, animals full of blood, rot, what comes out of a body) against the next one
+  of the list, and leave it when disgust is all it has. Write into `chosen-discovery.md` what its pictures would show. When its story is worth it,
+  "Scene plan" says how such a thing is shown. The user, of a worm lured with ticks full of blood: "No [disgusting] discovery", and later: "when you
+  really need to show a bug or snake [or] anything [disgusting], it don't need to be full screen".
 - Before you take it, tell it in two everyday sentences: what is normal, and what is different here. When they need a lesson in the field first,
   weigh another discovery, or the kind `hard`.
 - Judge as the average person, never by what the field or its press release says. Each kind has its style, `discovery-<kind>`. When the kind
@@ -315,6 +318,24 @@ marriages, parents, children).
 
 ## Scene plan
 
+**The look: the one that does not fit.** A discovery is one thing that did not fit what everybody believed, and the picture shows it so.
+
+- Name the one thing of this video: the grain, the tooth, the flash, the animal. At the opening and at the finding, and at one more moment when the
+  story has one, its real photo stands in grey and the thing alone takes one colour, orange, in its own exact shape (`footage_mix`: `thing`,
+  `colour_thing`). Once the viewer understands what was found, the photo gets its natural colours back (`natural_colours`). Make the picture of the
+  thing with `scripts/one-colour/make_thing.py` and look at it. ❌ The capsule that carried the dust is orange too.
+- It is the same thing each time. A discovery with no single thing (a proof, half of the patients) has its colour on the board or in the dots, or has none.
+- Every other picture is a full screen photo or film in its natural colours. No film strip, no light that searches a dark photo for a face, no plate, pill
+  or box: these belong to the videos about people, and the build refuses them (`tag_look`, `words_without_box`, `tools_left_out`).
+- Names and dates are large white letters straight on the picture (`"tag": {"look": "bare"}`). One stands on a part of the picture that is calm.
+- Put the main thing of two pictures in a row at about the same place of the frame, so that the eye stays where it was.
+- Write "Drawing" on a picture an artist made of what nobody could photograph.
+- **Show a bug, a snake or something disgusting only where the story needs it, and then small or as a cartoon**: a colourful, abstract character, drawn by
+  the image model or in 3D, in a small world of its own, with no ugly detail. Never lay it on a real photo (constitution rule 4). The user: "it should look
+  like [an] animation character, some cartoon character, colorful, abstract, doesn't focus on the ugly detail".
+
+The pictures:
+
 - Choose for each sentence what shows it, in this order: a real photo or film of the thing; the chalkboard, for the one idea behind the
   discovery; 3D, for what no camera can see; a picture of the image model last.
 - Fill the frame with real pictures between the board and the 3D. Neither comes in two scenes in a row, and each in at most two scenes
@@ -332,6 +353,19 @@ marriages, parents, children).
 - Fresh check: a subagent sees the stills with no words and says what they show and what changes between them. When that is not what the
   scene has to say, design it anew.
 
+## Design check
+
+A fresh subagent that is a design critic plays this step. Draw one plain still of each planned scene, at the moment that carries it, and lay them in one
+sheet in order. Give it the sheet, this part, and nothing else: no plan, no title, no reason for anything.
+
+- Say what kind of video this is and what it is about, from the pictures alone. A life story, an old film, a news report or a slide show is a fault,
+  and so is each part that made you think so: a strip of film, words on a plate, a pill or a box, a light that searches for a face.
+- Say what the one colour stands for. It is a fault when you cannot, when it lies on more than one kind of thing, or when it is in more than three pictures.
+- Name what looks cheap, pasted on or flat, each name or date that is hard to read, and each picture one would look away from.
+- Say which still would stop you while you swipe, and which one you would swipe past.
+- Close the file with `Design faults: <count>`.
+- The maker mends the plan, and another subagent judges the new sheet. The scenes are drawn when the count is 0.
+
 ## Scene review
 
 Follow "Scene review" of the who-is playbook where it speaks of pictures, moves, sound and words, and leave out what it asks of a person's
@@ -342,7 +376,10 @@ life.
   goes back to "Name and opening".
 - Read the name and the first two sentences as somebody who never heard of the topic, and write each word or thing that makes you ask "what is that,
   and why should I care?". One is a fault. So is a name when the story holds something more extreme, or when the first scene does not show its thing.
-- Write each picture one would look away from (blood, parasites, an open body, a mouth full of teeth, and what your project rules out). One is a fault.
+- Write each picture one would look away from (blood, parasites, an open body, a mouth full of teeth, a real bug or snake that fills the screen). One is a
+  fault: show it small or as the cartoon of "Scene plan", or take it out.
+- Ask of each scene whether it could stand in a video about an actor. A film strip, a plate behind words or a box under them is a fault. So is colour on
+  anything but the one thing of the video.
 - List every date the voice says beside the date written on its picture: a missing or different one is a fault.
 - Ask of each scene whether the picture makes the sentence easier to understand than the words alone. When it does not, the picture goes back
   to the scene plan.

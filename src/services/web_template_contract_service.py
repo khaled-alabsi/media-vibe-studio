@@ -334,14 +334,32 @@ def _check_photo_list(scene_data: dict,
 
 def check_spotlight_photo(scene_data: dict,
                           animation_index_list: list[int],
+                          events: list[dict],
                           report: ValidationReport) -> None:
-    """Add to `report` a `spotlight_photo` scene that gives both `src` and `photos` or neither, and photos that do not start at rising animations of the scene."""
+    """Add to `report` a `spotlight_photo` scene that gives both `src` and `photos` or neither, photos that do not start at rising animations of the
+    scene, a colour event while the photo on screen has no `thing`, and a grey photo whose `thing` never takes its colour."""
 
     _check_photo_list(scene_data=scene_data, animation_index_list=animation_index_list, report=report, template="spotlight_photo")
+    photo_list = scene_data.get("photos")
+    coloured_number_set = set()
+    for event in events:
+        if event.get("action") not in COLOUR_ACTIONS:
+            continue
+        number = _find_photo_number(photo_list=photo_list, animation=event["animation"])
+        if not (photo_list and photo_list[number].get("thing")):
+            report.add("PHOTO_COLOUR", f"spotlight_photo: animation {event['animation']}, `{event['action']}` comes while the photo on the screen has no `thing`",
+                       fix="give that photo its `thing`, a see-through .png of the photo's size made by scripts/one-colour/make_thing.py, or take the event out")
+        elif event["action"] == "colour_thing":
+            coloured_number_set.add(number)
+    for number, photo in enumerate(photo_list or []):
+        if photo.get("thing") and number not in coloured_number_set:
+            report.add("PHOTO_COLOUR", f"spotlight_photo: photo {number + 1} stands in grey and its `thing` never takes its colour",
+                       fix="give a `colour_thing` at the word that names the thing, or leave `thing` out so that the photo keeps its natural colours")
 
 
+COLOUR_ACTIONS = ("colour_thing", "natural_colours")        # the events of a grey photo with one thing in colour
 FOOTAGE_CLIP_ONLY_FIELDS = ("clip_start", "clip_end", "speed", "crop", "as")
-FOOTAGE_PHOTO_ONLY_FIELDS = ("move", "x", "y", "boxes")
+FOOTAGE_PHOTO_ONLY_FIELDS = ("move", "x", "y", "boxes", "thing")
 FOOTAGE_CLIP_SUFFIX = ".mp4"
 FOOTAGE_SCREEN_ACTIONS = ("show", "insert", "cut", "stretch", "focus")
 FOOTAGE_TEXT_TO_THE_END = "end"                             # a text's `until` that keeps it to the scene's end
@@ -367,6 +385,28 @@ def _check_footage_items(item_list: list[dict],
             report.add("FOOTAGE_CLIP_END", f"footage_mix: the clip {item['id']} ends at its second {item['clip_end']}, not after its "
                                            f"start {item.get('clip_start', 0)}",
                        fix="give `clip_end` a later second than `clip_start`")
+
+
+def _check_footage_colours(item_list: list[dict],
+                           events: list[dict],
+                           report: ValidationReport) -> None:
+    """Add to `report` each colour event of a `footage_mix` scene on an item with no `thing`, and each grey photo whose `thing` never
+    takes its colour: a photo in grey with nothing in colour says nothing."""
+
+    thing_id_set = {item["id"] for item in item_list if item.get("thing")}
+    coloured_id_set = set()
+    for event in events:
+        if event.get("action") not in COLOUR_ACTIONS:
+            continue
+        for target in event.get("targets") or []:
+            if target not in thing_id_set:
+                report.add("FOOTAGE_COLOUR", f"footage_mix: animation {event.get('animation')}, `{event['action']}` names {target}, which has no `thing`",
+                           fix="give the photo its `thing`, a see-through .png of the photo's size made by scripts/one-colour/make_thing.py, or take the event out")
+            elif event["action"] == "colour_thing":
+                coloured_id_set.add(target)
+    for item_id in sorted(thing_id_set - coloured_id_set):
+        report.add("FOOTAGE_COLOUR", f"footage_mix: the photo {item_id} stands in grey and its `thing` never takes its colour",
+                   fix="give a `colour_thing` at the word that names the thing, or leave `thing` out so that the photo keeps its natural colours")
 
 
 def _check_footage_text_ends(text_list: list[dict],
@@ -398,6 +438,7 @@ def check_footage_mix(scene_data: dict,
     one item, or whose words stay until an item that never comes; the events are taken in the order of their animations."""
 
     _check_footage_items(item_list=scene_data["footage"], report=report)
+    _check_footage_colours(item_list=scene_data["footage"], events=events, report=report)
     ordered_event_list = sorted(events, key=lambda one: one.get("animation", 0))
     _check_footage_text_ends(text_list=scene_data.get("texts") or [], ordered_event_list=ordered_event_list, report=report)
     item_by_id = {item["id"]: item for item in scene_data["footage"]}

@@ -25,6 +25,7 @@
     {"add": "check-again", "after": "words-rule-check"},
     {"replace": "direct", "with": "scene-plan"},
     {"add": "main-scene", "after": "scene-plan"},
+    {"add": "design-check", "after": "main-scene"},
     {"add": "own-look", "before": "finalize"},
     {"add": "fresh-viewer", "after": "finalize"}
   ],
@@ -38,12 +39,13 @@
     "script-facts": ["people-note", "effect-note", "name-and-opening"],
     "words-rule-check": ["script-validation", "script-entertainment"],
     "narrate": ["script-recheck"],
-    "work": ["main-scene", "usable-media"],
+    "work": ["main-scene", "design-check", "usable-media"],
     "finalize": ["own-look"]
   },
   "settings": {
     "design": {"background_music_required": true, "narrator_without_moods": true, "no_sound_effects": true,
                "closing_question_scene": true, "video_style_named": true, "no_scene_titles": true,
-               "script_validated": true, "finding_told": true, "step_files_kept": true, "longest_video_seconds": 170}
+               "script_validated": true, "finding_told": true, "step_files_kept": true, "longest_video_seconds": 170,
+               "tag_look": "bare", "words_without_box": true, "tools_left_out": ["film_reel"]}
   }
 }

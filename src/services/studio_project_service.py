@@ -167,7 +167,10 @@ FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design
 FILM_STRIP_TOOL = "sketch_strip"                              # the tool that draws that strip
 ROLE_RUN_TOOLS = (FILM_STRIP_TOOL, "role_run", "comic_roles", "jewel_roles", "popup_roles", "highway_roles", "poker_roles", "train_roles")  # the tools that run a person's drawn roles past before their face: the strip, and the own ones of the film-set, comic, jewel case, pop-up book, highway, poker table and night train looks
 TOOLS_LEFT_OUT_SETTING = "tools_left_out"                     # a style's design setting: the tools no scene of its videos is made with
-WORKER_TOOL_ADVICE_DICT = {                                    # what an agent does instead of a tool only a person picks
+TAG_LOOK_SETTING = "tag_look"                                 # a playbook's design setting: the one look of every year, date and name tag of its videos
+WORDS_WITHOUT_BOX_SETTING = "words_without_box"               # a playbook's design setting: the spoken words stand on the picture with no dark box
+LOOK_KEPT_REASON = "lookKeptWhy"                              # a project's own field: the accepted video it is a version of, whose look it keeps
+WORKER_TOOL_ADVICE_DICT = {                                  # what an agent does instead of a tool only a person picks
     "title": "say the title over the first scene's picture and take the card out",
     "clipping_photo": "a clipping on a photo is a picture on a picture (constitution rule 4). Show the person's photo in a `year_ruler`, "
                       "`footage_mix` or `spotlight_photo` scene, its caption the paper and the year, and let the subtitles carry the words",
@@ -1054,6 +1057,44 @@ def _compile_project_workflow(project: dict) -> tuple[CompiledWorkflowSpec | Non
     return workflow, setting_source_dict, ""
 
 
+def _keeps_accepted_look(project: dict) -> bool:
+    """Tell me whether this project is another version of a video that was accepted in an earlier look, as its `lookKeptWhy` says."""
+
+    return bool(str(project.get(LOOK_KEPT_REASON) or "").strip())
+
+
+def _list_tag_look_refusals(scene_list: list[dict],
+                            tag_look: str,
+                            setting_source: str) -> list[str]:
+    """Give me one sentence that names every scene whose tool draws a year, date or name tag in another look than `tag_look`."""
+
+    contract_by_tool = web_template_contract_service.load_web_template_contracts()
+    wrong_id_list = []
+    for scene in scene_list:
+        contract = contract_by_tool.get(str(scene.get("template") or ""))
+        tag_schema = contract.data_schema.get("properties", {}).get("tag", {}) if contract else {}
+        is_look_chosen = "look" in tag_schema.get("properties", {})
+        if is_look_chosen and ((scene.get("data") or {}).get("tag") or {}).get("look") != tag_look:
+            wrong_id_list.append(str(scene.get("id")))
+    if not wrong_id_list:
+        return []
+
+    return [f"the scene(s) {', '.join(wrong_id_list)} draw their tags in another look, while {setting_source} gives every tag of its "
+            f"videos the look `{tag_look}`: write `\"tag\": {{\"look\": \"{tag_look}\"}}` into the data of each. Another version of a video "
+            f"that was accepted in an earlier look names that video in the project's `{LOOK_KEPT_REASON}` instead"]
+
+
+def has_caption_box(project: dict) -> bool:
+    """Tell me whether the spoken words stand in a dark box on the picture: yes, unless the project's playbook, style or type sets
+    `words_without_box`. Another version of a video accepted in an earlier look keeps the box."""
+
+    if not project.get("playbook") or _keeps_accepted_look(project):
+        return True
+    workflow, _, _ = _compile_project_workflow(project)
+
+    return workflow is None or not workflow.design.get(WORDS_WITHOUT_BOX_SETTING)
+
+
 def list_playbook_design_refusals(project: dict) -> list[str]:
     """Give me every setting of the project (its voice, its missing music) that goes against what its playbook's, style's
     and type's workflow sets for every video of it, one sentence each; a project with no playbook sets its own."""
@@ -1108,7 +1149,12 @@ def list_playbook_design_refusals(project: dict) -> list[str]:
                                 f"{all_seconds:.0f} s), while {setting_source_dict[MAIN_TOOL_SETTING]} asks for at least "
                                 f"{least_share:.0%}: show more of it, move by move and with wordless exchanges, and cut the "
                                 f"telling around it")
-    for tool in workflow.design.get(TOOLS_LEFT_OUT_SETTING) or []:
+    tag_look = workflow.design.get(TAG_LOOK_SETTING)
+    is_look_kept = bool(tag_look) and _keeps_accepted_look(project)
+    if tag_look and not is_look_kept:
+        refusal_list += _list_tag_look_refusals(scene_list=scene_list, tag_look=tag_look, setting_source=setting_source_dict[TAG_LOOK_SETTING])
+    left_out_tool_list = [] if is_look_kept else workflow.design.get(TOOLS_LEFT_OUT_SETTING) or []
+    for tool in left_out_tool_list:
         left_out_id_list = [str(scene.get("id")) for scene in scene_list if scene.get("template") == tool]
         if left_out_id_list:
             refusal_list.append(f"the scene(s) {', '.join(left_out_id_list)} are made with `{tool}`, while "
@@ -1923,7 +1969,8 @@ def write_run_folder(project: dict,
     run_input_service.write_studio_build(output_root, avatar_look_dict, profile_name, project.get("voice") or "",
                                          is_talking, project.get("personality") or "",
                                          is_subtitle_burnt=project.get("burnSubtitles") is True,
-                                         lead_in_s=find_lead_in_seconds(project))
+                                         lead_in_s=find_lead_in_seconds(project),
+                                         has_caption_box=has_caption_box(project))
     _write_plan_files(project=project, output_root=output_root, slug_list=slug_list, face_list=face_list,
                       is_followed=False)
 
@@ -2090,7 +2137,7 @@ def _list_animation_faults(scene: dict,
                                                         animation_index_list=animation_index_list, report=report)
     if report.ok and scene["template"] == "spotlight_photo":
         web_template_contract_service.check_spotlight_photo(scene_data=scene_data,
-                                                            animation_index_list=animation_index_list, report=report)
+                                                            animation_index_list=animation_index_list, events=event_list, report=report)
     if report.ok and scene["template"] == "footage_mix":
         web_template_contract_service.check_footage_mix(scene_data=scene_data, events=event_list, report=report)
     if report.ok and scene["template"] == "face_tour":

@@ -39,6 +39,7 @@
   // events: show [item] the item takes the screen (`how`: fade|slide|zoom_through); insert [item] (`seconds`, `how`) the item takes
   //         the screen for that long and the running one comes back where it would be by then; cut [clip] (`to`) the clip on
   //         screen jumps to its second `jump_to`; stretch [item] (`seconds`) a clip is slowed to fill them, a photo's move takes them;
+  //         colour_thing [item] in the grey photo its one `thing` takes its colour; natural_colours [item] the whole photo gets its own back;
   //         focus [box] the camera glides to a box of the photo on screen (`seconds`); text [text ids] words come in.
   // Every moment is drawn from the time alone (kit.onSeek), and each clip is seeked to its own second before the frame is taken.
   const CHANGE_SECONDS = {fade: 0.25, slide: 0.45, zoom_through: 0.4};
@@ -52,6 +53,8 @@
   const FOCUS_SECONDS = 2;
   const INSERT_SECONDS = 2;
   const STRETCH_SECONDS = 4;
+  const COLOUR_SECONDS = {"colour_thing": 0.8, "natural_colours": 1.2};   // how long the one thing, and then the whole photo, takes its colour
+  const GREY_BRIGHTNESS = 0.78;            // the grey photo is a little darker than the real one, so the one colour stands out
   const MIN_STRETCH_SPEED_SHARE = 0.4;     // a stretch never slows a clip under this share of its own speed
   const MAX_ENLARGE = 2;                   // page_kit MAX_FILL_SCALE: the most screen pixels one pixel of a photo is drawn over
   const MAX_CLIP_ENLARGE = 2.7;            // a clip's motion hides the softness a still shows: 720 lines of film fill a tall frame
@@ -159,6 +162,10 @@
           image.src = toAddress(item.src);
           layer.appendChild(image);
           entry.layers.push({layer, media: image});
+          if (item.thing) {                  // the one thing in colour lies over its grey photo
+            entry.thing = Object.assign(new Image(), {src: toAddress(item.thing)});
+            layer.appendChild(entry.thing);
+          }
         }
       }
       itemById.set(item.id, entry);
@@ -196,6 +203,13 @@
         await media.decode().catch(() => { throw new Error(`footage_mix: the photo ${entry.item.src} did not load`); });
         entry.width = media.naturalWidth;
         entry.height = media.naturalHeight;
+        if (entry.thing) {
+          await entry.thing.decode().catch(() => { throw new Error(`footage_mix: the thing ${entry.item.thing} did not load`); });
+          if (entry.thing.naturalWidth !== entry.width || entry.thing.naturalHeight !== entry.height) {
+            throw new Error(`footage_mix: the thing ${entry.item.thing} is ${entry.thing.naturalWidth} x ${entry.thing.naturalHeight}, its photo `
+                            + `${entry.width} x ${entry.height}; make it at the photo's size (scripts/one-colour/make_thing.py)`);
+          }
+        }
         entry.coverScale = kit.findCoverScale(entry.width, entry.height, placeW, placeH, entry.item.src);
         entry.maxZoom = MAX_ENLARGE / entry.coverScale;
         entry.moveShare = Math.min(PHOTO_MOVE_SHARE, entry.maxZoom - 1);
@@ -208,7 +222,7 @@
     }));
 
     // 3. The shots: each change of the screen in the order of the words, the clips' clocks and the photos' moves
-    const eventList = timeline.events.filter((event) => ["show", "insert", "cut", "stretch", "focus", "text"].includes(event.action))
+    const eventList = timeline.events.filter((event) => ["show", "insert", "cut", "stretch", "focus", "colour_thing", "natural_colours", "text"].includes(event.action))
       .map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
     const shotList = [];                     // {entry, start, how, layerNumber, focusList, moveSeconds}
     const clockChanges = new Map();          // item id -> [{at, second, speed}]
@@ -331,6 +345,13 @@
                           + `(${shot ? shot.entry.item.id : "nothing"} is on the screen then)`);
         }
         shot.focusList.push({start, seconds: kit.readEventSeconds(event, FOCUS_SECONDS), box});
+      } else if (COLOUR_SECONDS[action]) {
+        const entry = entryOf(event);
+        if (!running || running.entry !== entry || !entry.thing) {
+          throw new Error(`footage_mix: \`${action}\` ${entry.item.id} at ${start.toFixed(2)} s: it colours the photo on the screen that has a \`thing\`, and `
+                          + `${running ? running.entry.item.id : "nothing"} is on the screen then`);
+        }
+        entry.colourMoves = {...entry.colourMoves, [action]: {start, end: start + kit.readEventSeconds(event, COLOUR_SECONDS[action])}};
       } else if (action === "text") {
         for (const textId of event.targets || []) {
           const text = (data.texts || []).find((one) => one.id === textId);
@@ -532,7 +553,19 @@
         }
       } else {
         rect = photoCamera(shot, time);
-        Object.assign(media.style, {left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px`});
+        const {thing, colourMoves = {}} = shot.entry;
+        for (const picture of thing ? [media, thing] : [media]) {
+          Object.assign(picture.style, {left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px`});
+        }
+        if (thing) {
+          const [thingShare, naturalShare] = ["colour_thing", "natural_colours"].map((action) => {
+            const move = colourMoves[action];
+            return move ? smoothstep(progress(time, move.start, move.end)) : 0;
+          });
+          media.style.filter = `grayscale(${1 - naturalShare}) brightness(${GREY_BRIGHTNESS + (1 - GREY_BRIGHTNESS) * naturalShare})`;
+          thing.style.opacity = String(thingShare * (1 - naturalShare));
+          rect = {...rect, thingShare, naturalShare};
+        }
       }
       return {id: shot.entry.item.id, kind: shot.entry.item.kind, isStrip: Boolean(size), media, strip, second, opacity: style.opacity, offsetX: style.offsetX || 0,
               scale: style.scale || 1, rect, enlargement: shot.entry.isClip ? shot.entry.enlargement : rect.width / shot.entry.width};
