@@ -1094,12 +1094,13 @@ HEADED_BULLETS = {"template": "bullets", "header": "The Handshake in Three Steps
 
 def _render_full_size(spec: dict,
                       slug: str,
-                      canvas: tuple[int, int] = (1920, 1080)) -> Path:
-    """Render a one-animation scene at `canvas` and give me its folder; its closing fade starts at 2.0 s, after the animation."""
+                      canvas: tuple[int, int] = (1920, 1080),
+                      seconds: float = 1.3) -> Path:
+    """Render a scene of one animation of `seconds` at `canvas` and give me its folder; its closing fade starts 0.7 s after the animation."""
 
-    animations = [{"index": 1, "start": 0.0, "end": 1.3}]
+    animations = [{"index": 1, "start": 0.0, "end": seconds}]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": slug, "duration": 2.5, "animations": animations},
+                                                                 {"slug": slug, "duration": seconds + 1.2, "animations": animations},
                                                                  canvas, 15)
     harness.check(f"{slug} compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
@@ -1208,7 +1209,8 @@ def test_a_tall_myth_card_spans_the_screen_with_its_stamp_clear_of_the_claim_def
                          "fact": "It only keeps history off your own device."},
             "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "stamp", "at": 0.5}]}]}
     scene_dir = _render_full_size(spec=spec, slug="s01-tall-myth",
-                                  canvas=video_format_service.read_scene_canvas("shorts", "video"))
+                                  canvas=video_format_service.read_scene_canvas("shorts", "video"),
+                                  seconds=4.0)                # long enough to read the fact, which comes with the stamp
     claim = _find_last_text_box(scene_dir=scene_dir, text_id="claim")
     # the scene fills the 1080 x 1920 screen, its card the content area's 882 px width: the claim keeps two lines
     harness.check("the claim spans most of the card in at most two lines",
@@ -1947,7 +1949,7 @@ def test_a_shorts_video_is_a_tall_canvas_with_the_scene_in_the_middle_and_its_ca
                                                      "shorts_height": 640, "shorts_safe_top_px": 80,
                                                      "shorts_safe_bottom_px": 140, "shorts_caption_px": 22,
                                                      "shorts_scene_width": 360, "shorts_scene_height": 346,
-                                                     "shorts_route_band_px": 73, "shorts_caption_top_px": 500,
+                                                     "shorts_route_band_px": 73, "shorts_caption_top_px": 515,
                                                      "shorts_caption_chars": 16})
     try:
         video_assembly_service.assemble_video(clips, timing, root, root / "tall.mp4",
@@ -1969,8 +1971,8 @@ def test_a_shorts_video_is_a_tall_canvas_with_the_scene_in_the_middle_and_its_ca
     # Defect: the caption band grew up from the bottom margin into the scene and covered a chart's last rows. Fix: it
     # hangs from its own row (`shorts_caption_top_px`), the band every template keeps clear of words.
     harness.check("the caption is drawn from its own row down",
-                  int((pixels[500:570, :] > 200).sum()) > 20 and int((pixels[:490, :] > 200).sum()) < 400,
-                  f"{int((pixels[500:570, :] > 200).sum())} below, {int((pixels[:490, :] > 200).sum())} above")
+                  int((pixels[515:585, :] > 200).sum()) > 20 and int((pixels[:505, :] > 200).sum()) < 400,
+                  f"{int((pixels[515:585, :] > 200).sum())} below, {int((pixels[:505, :] > 200).sum())} above")
     harness.check("the wide size is the default", video_format_service.read_canvas(video_format.LANDSCAPE)
                   == (config.settings.video.width, config.settings.video.height))
     harness.check("a run begun before the choice is wide", video_format_service.read_format({}) == video_format.LANDSCAPE)
