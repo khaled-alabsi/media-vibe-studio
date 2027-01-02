@@ -83,6 +83,10 @@ One copy stands far behind the crowd, more than three times as tall as the other
 
 - **The face looks smeared from near:** film a clip that shows the dancer from the hair to the shins, and use only that
   one for near views. Ask for open eyes and a small smile.
+- **The eyes are milky or closed in turn in a 4K picture of the whole dancer:** the head is only about 90 pixels high in a clip filmed after a guide at 576 x 1024, and
+  the model smears small eyes. Cut the head out of 20 pictures of each such clip, enlarge it three times and look at the eyes. Film a bad one again without a guide, at 832 x 1024.
+- **Two pairs of eyes or double hands in a slow dance:** the pictures between two frames are mixed. Mark the dance with `"is_slow": true` in the film's list when its scene plays it
+  at less than about 0.45 of its speed: `cut_out_filmed_dances.sh` then gives it four times as many pictures.
 - **The whole clip flashes:** the guide holds a camera flash, and the dancer copies it. Take another part of the guide.
 - **The last move of the guide is missing:** the dancer runs about 0.75 seconds behind her guide. End the guide later.
 - **A pale line of one width runs round her in a large picture:** give her `isRimMild`. The light on her edges then falls off step by step towards
