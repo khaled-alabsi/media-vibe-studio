@@ -1,0 +1,1256 @@
+{
+ "name": "Naledi no male marker in Arabic",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "playbook": "discovery",
+ "videoStyle": "discovery-interesting",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "naledi-cave-riddle",
+ "thread": "كهف مليء بهياكل عظمية قديمة كان خلف شق ضيق لم يستطع العالم الذي رأى صوره أن يدخله، والآن فحصت الأسنان ولا أحد يجد بينها ذكرا واحدا.",
+ "pictures": [
+  {
+   "file": "2025-elife-burial-fig12-cave-floor-tall.jpg",
+   "prompt": "",
+   "credit": "Bones of Homo naledi in the floor of the Dinaledi Chamber, Berger et al., eLife 2025, CC BY 4.0; cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2015-elife-species-fig1.jpg",
+   "prompt": "",
+   "credit": "Homo naledi, the bones of the Dinaledi Chamber, Berger et al., eLife 2015, CC BY 4.0"
+  },
+  {
+   "file": "2016-moraes-facial-reconstruction-tall.jpg",
+   "prompt": "",
+   "credit": "Homo naledi, facial reconstruction, Cicero Moraes et al., 2016, CC BY 4.0 (Wikimedia Commons); its black ground made taller"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-rising-star-400km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-rising-star-170km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2006-lee-berger-tour-tall.jpg",
+   "prompt": "",
+   "credit": "Lee Berger, 2006, Profberger, CC BY-SA 3.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
+   "file": "2014-03-sfu-peixotto-elliott-first-day.jpg",
+   "prompt": "",
+   "credit": "Becca Peixotto and Marina Elliott, Rising Star Expedition, March 2014, SFU Communications, CC BY 2.0 (Flickr)"
+  },
+  {
+   "file": "2014-03-sfu-command-central-tall.jpg",
+   "prompt": "",
+   "credit": "The command centre of the Rising Star Expedition in the cave, March 2014, SFU Communications, CC BY 2.0 (Flickr); cut to a tall picture and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2015-animalparty-cave-cross-section-rock.jpg",
+   "prompt": "",
+   "credit": "Cross-section of the Rising Star cave system, after the drawing by Animalparty, 2015, CC BY-SA 4.0 (Wikimedia Commons), its rock filled with the earth of a photo by Berger et al., eLife 2025, CC BY 4.0; this picture: CC BY-SA 4.0"
+  },
+  {
+   "file": "2015-elife-species-fig6-one-hand.jpg",
+   "prompt": "",
+   "credit": "Homo naledi, right hand, Berger et al., eLife 2015, CC BY 4.0; cut to one of its two views"
+  },
+  {
+   "file": "homo-naledi-lower-jaw.stl",
+   "prompt": "",
+   "credit": "3D model of a Homo naledi lower jaw (DH1), darryl ricketts, 2015, CC BY 4.0 (Thingiverse, Internet Archive)"
+  },
+  {
+   "file": "2025-elife-burial-app6-fig6.jpg",
+   "prompt": "",
+   "credit": "A block of earth with bones in the Dinaledi Chamber, Berger et al., eLife 2025, CC BY 4.0"
+  },
+  {
+   "file": "2025-elife-burial-app6-fig4.jpg",
+   "prompt": "",
+   "credit": "The cave's floor before digging, Berger et al., eLife 2025, CC BY 4.0"
+  },
+  {
+   "file": "2015-martinvl-skull-cast-wide-ground.jpg",
+   "prompt": "",
+   "credit": "Homo naledi, skull built from casts of two specimens, 2015, Martinvl, CC BY-SA 4.0 (Wikimedia Commons); its plain ground made larger"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-the-strange-fact",
+   "title": "The strange fact",
+   "titleIsDefault": true,
+   "context": "The video opens in the cave: bones in its floor, the skeletons laid out, the fact that all of them seem to be female, then what kind of human they were.",
+   "turn": "من كهف مليء بالعظام إلى هياكل يبدو أنها كلها لإناث",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "floor",
+      "kind": "photo",
+      "src": "resource:2025-elife-burial-fig12-cave-floor-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.62
+     },
+     {
+      "id": "skeletons",
+      "kind": "photo",
+      "src": "resource:2015-elife-species-fig1.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.42
+     },
+     {
+      "id": "face",
+      "kind": "photo",
+      "src": "resource:2016-moraes-facial-reconstruction-tall.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     }
+    ],
+    "texts": [
+     {
+      "id": "artist",
+      "text": "إعادة تصور",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "هَذَا الْكَهْفُ مَلِيءٌ بِهَيَاكِلَ عَظْمِيَّةٍ قَدِيمَةْ، وَيَبْدُو أَنَّهَا كُلَّهَا لِإِنَاثْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "floor"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "skeletons"
+       ],
+       "at": 0.36,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "هذا الكهف مليء بهياكل عظمية قديمة، ويبدو أنها كلها لإناث."
+    },
+    {
+     "words": "إِنَّهَا لِهُومُو نَالِيدِي، نَوْعٍ مُنْقَرِضٍ مِنَ الْبَشَرِ، دِمَاغُهُ بِحَجْمِ دِمَاغِ الشِّمْبَانْزِي.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "بهياكل عظمية قديمة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "artist"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "إنها لهومو ناليدي، نوع منقرض من البشر، دماغه بحجم دماغ الشمبانزي."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-where-they-lived",
+   "title": "Where they lived",
+   "titleIsDefault": true,
+   "context": "The viewer knows who the skeletons were; now where and when they lived.",
+   "turn": "من نوع من البشر إلى التلال التي عاشوا فيها",
+   "template": "place_dive",
+   "data": {
+    "name": "كهف رايزينغ ستار",
+    "country": "جنوب أفريقيا",
+    "lat": -26.02,
+    "lon": 27.7145,
+    "pictures": [
+     {
+      "id": "land",
+      "src": "resource:2016-space-sentinel2-cloudless-rising-star-400km.jpg",
+      "width_km": 400
+     },
+     {
+      "id": "hills",
+      "src": "resource:2016-space-sentinel2-cloudless-rising-star-170km.jpg",
+      "width_km": 170
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "عَاشَ هَؤُلَاءِ فِي جَنُوبِ أَفْرِيقِيَا قَبْلَ نَحْوِ ثَلَاثِمِئَةِ أَلْفِ عَامْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "نوع منقرض من البشر"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "land"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.5
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.7
+      }
+     ],
+     "subtitle": "عاش هؤلاء في جنوب أفريقيا قبل نحو ثلاثمئة ألف عام."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-the-crack",
+   "title": "The crack",
+   "titleIsDefault": true,
+   "context": "The viewer saw where the cave lies; now how the bones in it were found.",
+   "turn": "من خطوة في شق إلى نصف جمجمة",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "passage",
+      "strokes": [
+       "M 9 24 C 18 22, 30 25, 41 23",
+       "M 59 23 C 70 25, 82 22, 91 24",
+       "M 9 3 C 24 7, 36 1, 50 5 C 64 8, 78 2, 91 6"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 122
+     },
+     {
+      "id": "crack",
+      "strokes": [
+       "M 41 23 C 44 32, 39 38, 42 46 C 44 54, 40 60, 42 68 C 42 75, 32 76, 17 80",
+       "M 59 23 C 56 33, 61 40, 58 48 C 56 56, 60 61, 58 68 C 58 75, 68 76, 83 80"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 122
+     },
+     {
+      "id": "floor",
+      "strokes": [
+       "M 17 80 C 9 86, 11 99, 22 100 C 42 102, 60 99, 76 101 C 91 100, 90 86, 83 80"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 122
+     },
+     {
+      "id": "arrows",
+      "strokes": [
+       "M 4 50 L 27 50",
+       "M 18 39 L 29 50 L 18 61",
+       "M 96 50 L 73 50",
+       "M 82 39 L 71 50 L 82 61"
+      ],
+      "x": 50,
+      "y": 46,
+      "size": 46,
+      "colour": "yellow"
+     },
+     {
+      "id": "boots",
+      "strokes": [
+       "M 20 6 L 22 54 C 22 66, 15 76, 15 87 L 90 87 C 92 72, 82 66, 68 62 C 58 58, 55 50, 56 6 Z",
+       "M 13 88 L 92 88 L 92 98 L 48 98 L 46 94 L 38 94 L 36 98 L 13 98 Z",
+       "M 40 24 L 57 20 M 40 36 L 57 32 M 41 48 L 58 44 M 48 60 L 62 52"
+      ],
+      "x": 36,
+      "y": 16.5,
+      "size": 17,
+      "colour": "blue"
+     },
+     {
+      "id": "other-boots",
+      "strokes": [
+       "M 20 6 L 22 54 C 22 66, 15 76, 15 87 L 90 87 C 92 72, 82 66, 68 62 C 58 58, 55 50, 56 6 Z",
+       "M 13 88 L 92 88 L 92 98 L 48 98 L 46 94 L 38 94 L 36 98 L 13 98 Z",
+       "M 40 24 L 57 20 M 40 36 L 57 32 M 41 48 L 58 44 M 48 60 L 62 52"
+      ],
+      "x": 17,
+      "y": 16.5,
+      "size": 17,
+      "colour": "pink"
+     },
+     {
+      "id": "skull",
+      "strokes": [
+       "M 7 96 C 0 62, 12 28, 50 28 C 88 28, 100 62, 93 96",
+       "M 18 96 C 14 70, 44 68, 43 96",
+       "M 82 96 C 86 70, 56 68, 57 96"
+      ],
+      "x": 72,
+      "y": 79,
+      "size": 24,
+      "colour": "yellow"
+     }
+    ],
+    "words": [
+     {
+      "id": "width",
+      "text": "18 سم",
+      "x": 82,
+      "y": 34,
+      "size": 9,
+      "colour": "yellow"
+     },
+     {
+      "id": "month",
+      "text": "سبتمبر",
+      "x": 20.5,
+      "y": 32.5,
+      "size": 6
+     },
+     {
+      "id": "year",
+      "text": "2013",
+      "x": 20.5,
+      "y": 43,
+      "size": 10
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "عُثِرَ عَلَى عِظَامِهِمْ صُدْفَةً فِي سِبْتَمْبِرَ عَامَ أَلْفَيْنِ وَثَلَاثَةَ عَشَرْ، حِينَ وَضَعَ الْمُسْتَكْشِفُ سْتِيفِنْ تَاكَرْ قَدَمَهُ فِي شَقّْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "عاش هؤلاء في جنوب أفريقيا"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "passage"
+       ],
+       "at": 0.0,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "month",
+        "year"
+       ],
+       "at": 0.24,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "boots"
+       ],
+       "at": 0.48,
+       "seconds": 0.9
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "other-boots"
+       ],
+       "at": 0.64,
+       "seconds": 0.8
+      },
+      {
+       "action": "move",
+       "targets": [
+        "boots"
+       ],
+       "x": 50,
+       "y": 16.5,
+       "at": 0.74,
+       "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "crack",
+        "floor"
+       ],
+       "at": 0.8,
+       "seconds": 1.8
+      }
+     ],
+     "subtitle": "عثر على عظامهم صدفة في سبتمبر عام ألفين وثلاثة عشر، حين وضع المستكشف ستيفن تاكر قدمه في شق."
+    },
+    {
+     "words": "كَانَ عَرْضُهُ نَحْوَ ثَمَانِيَةَ عَشَرَ سَنْتِيمِتْرًا فَقَطْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "قدمه في شق"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "arrows",
+        "width"
+       ],
+       "at": 0.3,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "كان عرضه نحو ثمانية عشر سنتيمترا فقط."
+    },
+    {
+     "words": "فَنَزَلَ فِيهِ بِقَدَمَيْهِ أَوَّلًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ثمانية عشر سنتيمترا"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "arrows",
+        "width"
+       ],
+       "at": 0.0,
+       "seconds": 0.5
+      },
+      {
+       "action": "move",
+       "targets": [
+        "boots"
+       ],
+       "x": 50,
+       "y": 62,
+       "at": 0.25,
+       "seconds": 2.6
+      }
+     ],
+     "subtitle": "فنزل فيه بقدميه أولا."
+    },
+    {
+     "words": "وَفِي الْقَاعِ، كَانَ نِصْفُ جُمْجُمَةٍ يَبْرُزُ مِنَ الْأَرْضْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "فنزل فيه"
+     },
+     "events": [
+      {
+       "action": "move",
+       "targets": [
+        "boots"
+       ],
+       "x": 42,
+       "y": 79.5,
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "skull"
+       ],
+       "at": 0.3,
+       "seconds": 1.6
+      }
+     ],
+     "subtitle": "وفي القاع، كان نصف جمجمة يبرز من الأرض."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-advert",
+   "title": "The advert",
+   "titleIsDefault": true,
+   "context": "The cavers found half a skull; now the scientist they showed it to, who could not get down there himself.",
+   "turn": "من عظام لا يصل إليها العالم إلى إعلان يطلب صغار الحجم",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2006-lee-berger-tour-tall.jpg",
+    "spots": [
+     {
+      "id": "berger",
+      "x": 0.25,
+      "y": 0.28,
+      "w": 0.45,
+      "h": 0.33,
+      "person": true,
+      "note": "أكتوبر 2013"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "وَفِي أُكْتُوبَرَ، رَأَى الْعَالِمُ لِي بِيرْغَرْ صُوَرَ الْمُسْتَكْشِفِينْ، لَكِنَّهُ كَانَ أَضْخَمَ مِنْ أَنْ يَدْخُلَ الشَّقّْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "نصف جمجمة"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 0.8
+      },
+      {
+       "action": "label",
+       "targets": [
+        "berger"
+       ],
+       "at": 0.08,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "berger"
+       ],
+       "at": 0.55
+      }
+     ],
+     "subtitle": "وفي أكتوبر، رأى العالم لي بيرغر صور المستكشفين، لكنه كان أضخم من أن يدخل الشق."
+    },
+    {
+     "words": "فَنَشَرَ إِعْلَانًا عَلَى فِيسْبُوكْ، يَطْلُبُ فِيهِ عُلَمَاءَ نُحَفَاءَ، وَيُفَضَّلُ أَنْ يَكُونُوا صِغَارَ الْحَجْمْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "أضخم من أن يدخل الشق",
+      "because": "لم يستطع الوصول إلى العظام بنفسه لأنه أضخم من الشق"
+     },
+     "events": [
+      {
+       "action": "quote",
+       "targets": [],
+       "text": "نحفاء، ويفضل أن يكونوا صغار الحجم",
+       "at": 0.45
+      }
+     ],
+     "subtitle": "فنشر إعلانا على فيسبوك، يطلب فيه علماء نحفاء، ويفضل أن يكونوا صغار الحجم."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-six",
+   "title": "The six",
+   "titleIsDefault": true,
+   "context": "The advert is out; now who came, and what they had to climb over to reach the bones.",
+   "turn": "من إعلان إلى عظام وأسنان في ضوء النهار",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "two-women",
+      "kind": "photo",
+      "src": "resource:2014-03-sfu-peixotto-elliott-first-day.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "inside",
+      "kind": "photo",
+      "src": "resource:2014-03-sfu-command-central-tall.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "cave",
+      "kind": "photo",
+      "src": "resource:2015-animalparty-cave-cross-section-rock.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "ridge",
+        "x": 0.38,
+        "y": 0.27,
+        "w": 0.54,
+        "h": 0.27,
+        "named_by": "حَافَّةً صَخْرِيَّةً حَادَّةً"
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "kind": "photo",
+      "src": "resource:2015-elife-species-fig6-one-hand.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "two",
+      "text": "اثنتان من الست",
+      "place": "top_left"
+     },
+     {
+      "id": "november",
+      "text": "نوفمبر 2013",
+      "place": "bottom",
+      "until": "hand"
+     },
+     {
+      "id": "ridge-name",
+      "text": "ظهر التنين",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "تَقَدَّمَ أَكْثَرُ مِنْ سِتِّينَ شَخْصًا، وَالسِّتَّةُ الَّذِينَ اخْتَارَهُمْ كَانُوا جَمِيعًا مِنَ النِّسَاءْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "فنشر إعلانا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "two-women"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "two"
+       ],
+       "at": 0.62
+      }
+     ],
+     "subtitle": "تقدم أكثر من ستين شخصا، والستة الذين اختارهم كانوا جميعا من النساء."
+    },
+    {
+     "words": "وَفِي نُوفَمْبِرْ، تَسَلَّقْنَ حَافَّةً صَخْرِيَّةً حَادَّةً فِي الْكَهْفْ. قَالَ بِيرْغَرْ: «إِنْ سَقَطْتَ مِنْ أَيِّ جَانِبٍ، تَمُوتْ.»",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "والستة الذين اختارهم"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "inside"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "november"
+       ],
+       "at": 0.13
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cave"
+       ],
+       "at": 0.33,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "ridge-name"
+       ],
+       "at": 0.47
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "ridge"
+       ],
+       "at": 0.49,
+       "seconds": 2.5
+      }
+     ],
+     "subtitle": "وفي نوفمبر، تسلقن حافة صخرية حادة في الكهف. قال بيرغر: «إن سقطت من أي جانب، تموت.»"
+    },
+    {
+     "words": "نَزَلَتِ النِّسَاءُ إِلَى هُنَاكْ، وَأَخْرَجْنَ عِظَامًا وَأَسْنَانًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "حافة صخرية حادة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hand"
+       ],
+       "at": 0.42,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "نزلت النساء إلى هناك، وأخرجن عظاما وأسنانا."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-the-teeth",
+   "title": "The teeth",
+   "titleIsDefault": true,
+   "context": "Bones and teeth are out of the cave; now what a test of the teeth showed.",
+   "turn": "من أسنان في ضوء النهار إلى فريق مصدوم",
+   "template": "stage_3d",
+   "data": {
+    "objects": [
+     {
+      "id": "jaw",
+      "src": "resource:homo-naledi-lower-jaw.stl",
+      "size": 100
+     }
+    ],
+    "when": "يونيو 2026",
+    "parts": [
+     {
+      "id": "molar",
+      "of": "jaw",
+      "text": "سن",
+      "at": [
+       0.6,
+       0.5,
+       0.2
+      ]
+     }
+    ],
+    "backdrop": "dark"
+   },
+   "animations": [
+    {
+     "words": "وَفِي يُونْيُو عَامَ أَلْفَيْنِ وَسِتَّةٍ وَعِشْرِينْ، نَشَرَ عُلَمَاءُ فَحْصًا لِأَسْنَانِ عِشْرِينَ مِنْ هَؤُلَاءِ الْبَشَرْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "عظاما وأسنانا"
+     },
+     "events": [
+      {
+       "action": "turn",
+       "targets": [
+        "jaw"
+       ],
+       "degrees": 90,
+       "at": 0.0,
+       "seconds": 6
+      },
+      {
+       "action": "when",
+       "targets": [],
+       "at": 0.06
+      }
+     ],
+     "subtitle": "وفي يونيو عام ألفين وستة وعشرين، نشر علماء فحصا لأسنان عشرين من هؤلاء البشر."
+    },
+    {
+     "words": "فَالْأَسْنَانُ الْقَدِيمَةُ قَدْ تَحْفَظُ بُرُوتِينًا لَا يُوجَدُ عَادَةً إِلَّا عِنْدَ الذُّكُورْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "فحصا لأسنان"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "molar"
+       ],
+       "near": 3,
+       "at": 0.0
+      },
+      {
+       "action": "name",
+       "targets": [
+        "molar"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "فالأسنان القديمة قد تحفظ بروتينا لا يوجد عادة إلا عند الذكور."
+    },
+    {
+     "words": "وَلَمْ يَظْهَرْ هَذَا الْبُرُوتِينُ بِوُضُوحٍ عِنْدَ أَيٍّ مِنَ الْعِشْرِينْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "إلا عند الذكور"
+     },
+     "events": [
+      {
+       "action": "look",
+       "targets": [
+        "jaw"
+       ],
+       "near": 1,
+       "up": 35,
+       "at": 0.0
+      },
+      {
+       "action": "turn",
+       "targets": [
+        "jaw"
+       ],
+       "degrees": 120,
+       "at": 0.4,
+       "seconds": 2.4
+      }
+     ],
+     "subtitle": "ولم يظهر هذا البروتين بوضوح عند أي من العشرين."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-the-chance",
+   "title": "The chance",
+   "titleIsDefault": true,
+   "context": "No male was found among the twenty, and the team is shocked; now whether that can be luck.",
+   "turn": "من صدفة ممكنة إلى واحد في المليون",
+   "template": "unit_chart",
+   "data": {
+    "total": 20,
+    "icon": "coin",
+    "columns": 4,
+    "caption": "**1 في المليون**",
+    "groups": [
+     {
+      "id": "heads",
+      "count": 20
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "هَلْ هِيَ صُدْفَةْ؟ كَأَنَّكَ تَرْمِي قِطْعَةَ نَقْدٍ عِشْرِينَ مَرَّةْ، فَتَظْهَرُ الصُّورَةُ كُلَّ مَرَّةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "عند أي من العشرين"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "fill",
+       "targets": [
+        "heads"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "هل هي صدفة؟ كأنك ترمي قطعة نقد عشرين مرة، فتظهر الصورة كل مرة."
+    },
+    {
+     "words": "لَوْ كَانَ الذُّكُورُ بِعَدَدِ الْإِنَاثْ، لَكَانَ احْتِمَالُ ذَلِكَ نَحْوَ وَاحِدٍ فِي الْمِلْيُونْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "الصورة كل مرة"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [],
+       "at": 0.7
+      }
+     ],
+     "subtitle": "لو كان الذكور بعدد الإناث، لكان احتمال ذلك نحو واحد في المليون."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-two-answers",
+   "title": "Two answers",
+   "titleIsDefault": true,
+   "context": "Luck is hardly an answer any more; now the two explanations, and which one the scientists lean towards.",
+   "turn": "من لغز واحد إلى جوابين",
+   "template": "chalk_drawing",
+   "data": {
+    "drawings": [
+     {
+      "id": "teeth",
+      "strokes": [
+       "M 18 30 C 12 10, 34 5, 50 13 C 66 5, 88 10, 82 30 C 84 46, 78 56, 76 66 C 73 82, 70 96, 63 96 C 55 96, 58 68, 50 68 C 42 68, 45 96, 37 96 C 30 96, 27 82, 24 66 C 22 56, 16 46, 18 30 Z"
+      ],
+      "x": 50,
+      "y": 27,
+      "size": 18.5,
+      "copies": {
+       "count": 20,
+       "columns": 5,
+       "gap": 1.08
+      }
+     },
+     {
+      "id": "female",
+      "strokes": [
+       "M 50 6 C 68 6, 78 18, 78 33 C 78 49, 66 60, 50 60 C 34 60, 22 49, 22 33 C 22 18, 32 6, 50 6 Z",
+       "M 50 60 L 50 96",
+       "M 32 79 L 68 79"
+      ],
+      "x": 50,
+      "y": 25.6,
+      "size": 8.5,
+      "colour": "pink",
+      "copies": {
+       "count": 20,
+       "columns": 5,
+       "gap": 2.351
+      }
+     },
+     {
+      "id": "male",
+      "strokes": [
+       "M 40 38 C 56 38, 66 50, 66 65 C 66 81, 54 92, 40 92 C 24 92, 12 81, 12 65 C 12 50, 24 38, 40 38 Z",
+       "M 59 46 L 90 14",
+       "M 66 12 L 92 12 L 92 38"
+      ],
+      "x": 50,
+      "y": 45.6,
+      "size": 8.5,
+      "colour": "blue",
+      "copies": {
+       "count": 5,
+       "columns": 5,
+       "gap": 2.351
+      }
+     }
+    ],
+    "words": [
+     {
+      "id": "open",
+      "text": "?",
+      "x": 50,
+      "y": 80,
+      "size": 30,
+      "colour": "yellow"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "إِذَنْ رُبَّمَا لَمْ تَصِلْ إِلَى ذَلِكَ الْكَهْفِ إِلَّا الْإِنَاثْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "واحد في المليون",
+      "because": "مع احتمال واحد في المليون لم تعد الصدفة جوابا مقنعا"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "teeth"
+       ],
+       "at": 0.0,
+       "seconds": 2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "female"
+       ],
+       "at": 0.3,
+       "seconds": 2.4
+      }
+     ],
+     "subtitle": "إذن ربما لم تصل إلى ذلك الكهف إلا الإناث."
+    },
+    {
+     "words": "أَوْ رُبَّمَا كَانَ هُنَاكَ ذُكُورْ، وَالْفَحْصُ لَا يَرَاهُمْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "إلا الإناث"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "female"
+       ],
+       "numbers": [
+        16,
+        17,
+        18,
+        19,
+        20
+       ],
+       "at": 0.1,
+       "seconds": 0.8
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "male"
+       ],
+       "at": 0.35,
+       "seconds": 1.2
+      },
+      {
+       "action": "draw",
+       "targets": [
+        "open"
+       ],
+       "at": 0.7,
+       "seconds": 0.7
+      }
+     ],
+     "subtitle": "أو ربما كان هناك ذكور، والفحص لا يراهم."
+    },
+    {
+     "words": "فَقِلَّةٌ مِنَ الرِّجَالِ الْيَوْمَ يُولَدُونَ بِلَا هَذَا الْبُرُوتِينْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "والفحص لا يراهم"
+     },
+     "events": [
+      {
+       "action": "erase",
+       "targets": [
+        "male"
+       ],
+       "at": 0.5,
+       "seconds": 1.6
+      }
+     ],
+     "subtitle": "فقلة من الرجال اليوم يولدون بلا هذا البروتين."
+    },
+    {
+     "words": "لَكِنَّ هَذَا نَادِرْ. لِذَلِكَ يَمِيلُ الْعُلَمَاءُ إِلَى أَنَّهُ كَهْفُ إِنَاثْ، وَلَمْ يَثْبُتْ ذَلِكَ بَعْدْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "فقلة من الرجال"
+     },
+     "events": [
+      {
+       "action": "draw",
+       "targets": [
+        "female"
+       ],
+       "numbers": [
+        16,
+        17,
+        18,
+        19,
+        20
+       ],
+       "at": 0.35,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "لكن هذا نادر. لذلك يميل العلماء إلى أنه كهف إناث، ولم يثبت ذلك بعد."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-what-comes-next",
+   "title": "What comes next",
+   "titleIsDefault": true,
+   "context": "Two answers stand there and neither is proven; now the find that can settle it, and where it may lie.",
+   "turn": "من جوابين إلى الهيكل الوحيد الذي يفيد",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2025-elife-burial-app6-fig6.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2025-elife-burial-app6-fig4.jpg",
+      "from_animation": 2
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "block",
+      "x": 0.3,
+      "y": 0.3,
+      "w": 0.4,
+      "h": 0.4,
+      "note": "عظام ما زالت في الأرض"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "وَحْدَهُ هَيْكَلٌ عَظْمِيٌّ لِذَكَرٍ مُؤَكَّدٍ يُمْكِنُ أَنْ يَحْسِمَ الْأَمْرْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ولم يثبت ذلك"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "block"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "وحده هيكل عظمي لذكر مؤكد يمكن أن يحسم الأمر."
+    },
+    {
+     "words": "وَيَعْتَقِدُ بِيرْغَرْ أَنَّ عَشَرَاتِ الْهَيَاكِلِ قَدْ تَكُونُ هُنَاكَ فِي الظَّلَامْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "هيكل عظمي لذكر"
+     },
+     "events": [],
+     "subtitle": "ويعتقد بيرغر أن عشرات الهياكل قد تكون هناك في الظلام."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-the-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The viewer knows both explanations and that more skeletons may lie in the cave; now they choose.",
+   "turn": "مما يراه العلماء إلى ما يراه المشاهد",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2015-martinvl-skull-cast-wide-ground.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.26,
+     "w": 0.42,
+     "h": 0.2
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "فِي رَأْيِكَ، هَلْ كَانَ الْعِشْرُونَ كُلُّهُمْ إِنَاثًا، أَمْ أَنَّ الْفَحْصَ لَمْ يَرَ الذُّكُورْ؟",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "عشرات الهياكل"
+     },
+     "events": [],
+     "subtitle": "في رأيك، هل كان العشرون كلهم إناثا، أم أن الفحص لم ير الذكور؟"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
