@@ -66,13 +66,12 @@
      {"id": "flame", "kind": "photo", "src": "resource:2014-flint-and-steel-flame-tall.jpg", "thing": "resource:2014-flint-and-steel-flame-tall-thing.png", "move": "push_in", "x": 0.5, "y": 0.7},
      {"id": "hunter", "kind": "photo", "src": "resource:2008-neanderthal-hunter-figure-tall.jpg", "move": "push_in", "x": 0.45, "y": 0.3}
     ],
-    "texts": [{"id": "museum", "text": "Museum figure", "place": "top_left"}],
+    "texts": [],
     "tag": {"look": "bare"}
    },
    "animations": [
     {"words": "Four hundred thousand years ago, somebody in England probably struck two stones together and made fire.", "mood": "neutral", "events": [
      {"action": "show", "targets": ["figure"], "at": 0.0},
-     {"action": "text", "targets": ["museum"], "at": 0.08},
      {"action": "show", "targets": ["flame"], "at": 0.6},
      {"action": "colour_thing", "targets": ["flame"], "at": 0.82}
     ]},
@@ -97,15 +96,15 @@
     "light": "none",
     "tag": {"look": "bare"},
     "spots": [
-     {"id": "cave", "x": 0.1, "y": 0.3, "w": 0.8, "h": 0.5, "note": "Another cave, South Africa"},
-     {"id": "remains", "x": 0.1, "y": 0.3, "w": 0.8, "h": 0.5, "note": "A burnt-out campfire"}
+     {"id": "cave", "x": 0.1, "y": 0.3, "w": 0.8, "h": 0.5},
+     {"id": "remains", "x": 0.1, "y": 0.3, "w": 0.8, "h": 0.5}
     ]
    },
    "animations": [
     {"words": "But people were using fire long before that.", "mood": "neutral", "link": {"kind": "contrast", "picksUp": "No older making of fire is known"}, "events": [{"action": "colour_thing", "targets": [], "at": 0.3}]},
-    {"words": "Over a million years ago, fire burnt deep inside an African cave.", "mood": "neutral", "link": {"kind": "question", "picksUp": "using fire long before that"}, "events": [{"action": "label", "targets": ["cave"], "at": 0.15, "place": "top_left"}, {"action": "colour_thing", "targets": [], "at": 0.38}]},
+    {"words": "Over a million years ago, fire burnt deep inside an African cave.", "mood": "neutral", "link": {"kind": "question", "picksUp": "using fire long before that"}, "events": [{"action": "colour_thing", "targets": [], "at": 0.38}]},
     {"words": "People had probably taken it from lightning or a wildfire, and carried it in.", "mood": "neutral", "link": {"kind": "question", "picksUp": "fire burnt deep inside an African cave"}, "events": [{"action": "colour_thing", "targets": [], "at": 0.42}]},
-    {"words": "If it died, they probably had to wait for the next wildfire.", "mood": "neutral", "link": {"kind": "cause", "picksUp": "taken it from lightning or a wildfire"}, "events": [{"action": "label", "targets": ["remains"], "at": 0.15, "place": "top_left"}]}
+    {"words": "If it died, they probably had to wait for the next wildfire.", "mood": "neutral", "link": {"kind": "cause", "picksUp": "taken it from lightning or a wildfire"}, "events": []}
    ],
    "avatar": {"shape": "none", "corner": "top-right", "size": "small"}
   },
@@ -203,8 +202,7 @@
     "light": "none",
     "tag": {"look": "bare"},
     "spots": [
-     {"id": "cube", "x": 0.05, "y": 0.1, "w": 0.88, "h": 0.52, "note": "Fool's gold, here from Italy"},
-     {"id": "heath", "x": 0.1, "y": 0.35, "w": 0.8, "h": 0.5, "note": "Land around Barnham"},
+     {"id": "cube", "x": 0.05, "y": 0.1, "w": 0.88, "h": 0.52, "note": "From Italy"},
      {"id": "peru", "x": 0.1, "y": 0.2, "w": 0.8, "h": 0.5, "note": "Fool's gold, here from Peru"},
      {"id": "published", "x": 0.03, "y": 0.08, "w": 0.85, "h": 0.85, "note": "Published in December 2025"},
      {"id": "tool", "x": 0.03, "y": 0.08, "w": 0.85, "h": 0.85, "note": "A flint tool from England"}
@@ -212,7 +210,7 @@
    },
    "animations": [
     {"words": "But perhaps the fool's gold had always been in the ground there. Then it would prove nothing.", "mood": "neutral", "link": {"kind": "contrast", "picksUp": "work like a lighter"}, "events": [{"action": "label", "targets": ["cube"], "at": 0.12, "place": "top_left"}]},
-    {"words": "So the researchers checked thirty-six years of finds from around Barnham.", "mood": "neutral", "link": {"kind": "cause", "picksUp": "always been in the ground there"}, "events": [{"action": "label", "targets": ["heath"], "at": 0.1, "place": "top_left"}]},
+    {"words": "So the researchers checked thirty-six years of finds from around Barnham.", "mood": "neutral", "link": {"kind": "cause", "picksUp": "always been in the ground there"}, "events": []},
     {"words": "No other fool's gold was among them. Somebody must have brought it, to make fire.", "mood": "neutral", "link": {"kind": "question", "picksUp": "thirty-six years of finds"}, "events": [{"action": "label", "targets": ["peru"], "at": 0.1, "place": "top_left"}]},
     {"words": "They published that in December twenty twenty-five. One expert is still not convinced, since no flint there shows the marks of striking.", "mood": "neutral", "link": {"kind": "question", "picksUp": "Somebody must have brought it"}, "events": [
      {"action": "label", "targets": ["published"], "at": 0.12, "place": "top_left"},
@@ -240,15 +238,13 @@
      {"id": "gas", "kind": "photo", "src": "resource:2019-gas-stove-flame-tall.jpg", "move": "push_in", "x": 0.5, "y": 0.75}
     ],
     "texts": [
-     {"id": "today", "text": "Lighting a fire today", "place": "bottom"},
      {"id": "when", "text": "1970s", "place": "top_left"},
-     {"id": "san", "text": "San people, southern Africa", "place": "bottom"},
-     {"id": "india", "text": "A kitchen in India", "place": "top_left"}
+     {"id": "san", "text": "San people, southern Africa", "place": "bottom"}
     ],
     "tag": {"look": "bare"}
    },
    "animations": [
-    {"words": "But if the researchers are right, people there could make fire at will.", "mood": "neutral", "link": {"kind": "contrast", "picksUp": "still not convinced"}, "events": [{"action": "show", "targets": ["tinder"], "at": 0.0}, {"action": "text", "targets": ["today"], "at": 0.1}]},
+    {"words": "But if the researchers are right, people there could make fire at will.", "mood": "neutral", "link": {"kind": "contrast", "picksUp": "still not convinced"}, "events": [{"action": "show", "targets": ["tinder"], "at": 0.0}]},
     {"words": "What does a fire give people? In the nineteen seventies, a researcher listened to hunters and gatherers in southern Africa.", "mood": "neutral", "link": {"kind": "question", "picksUp": "make fire at will"}, "events": [
      {"action": "show", "targets": ["listeners"], "at": 0.3},
      {"action": "text", "targets": ["when"], "at": 0.38},
@@ -263,7 +259,6 @@
      {"action": "show", "targets": ["bushfire"], "at": 0.0},
      {"action": "colour_thing", "targets": ["bushfire"], "at": 0.08},
      {"action": "show", "targets": ["kitchen"], "at": 0.42},
-     {"action": "text", "targets": ["india"], "at": 0.5},
      {"action": "colour_thing", "targets": ["kitchen"], "at": 0.74}
     ]},
     {"words": "The smoke causes almost three million early deaths a year.", "mood": "neutral", "link": {"kind": "cause", "picksUp": "cook over open fires or smoky stoves"}, "events": []},
