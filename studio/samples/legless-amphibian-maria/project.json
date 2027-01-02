@@ -52,6 +52,11 @@
    "credit": "Microcaecilia dermatophaga, a mother with her young, Wilkinson et al., PLoS ONE 2013, CC BY 4.0; cut to one of its two photos"
   },
   {
+   "file": "2009-caecilian-guarding-eggs-tall.jpg",
+   "prompt": "",
+   "credit": "A caecilian guarding its eggs, 2009, Davidvraju, CC BY-SA 4.0 (Wikimedia Commons); cut to a tall picture"
+  },
+  {
    "file": "2013-plos-microcaecilia-fig5-tall.jpg",
    "prompt": "",
    "credit": "Microcaecilia dermatophaga, a relative, Wilkinson et al., PLoS ONE 2013, CC BY 4.0; cut to one of its two photos"
@@ -107,11 +112,17 @@
    "id": "s01-the-finding",
    "title": "The finding",
    "titleIsDefault": true,
-   "context": "The video opens: a new animal that looks like a worm and belongs with the frogs.",
-   "turn": "from a worm, to a cousin of frogs",
+   "context": "The video opens: babies that eat their mother's skin, and a new relative of theirs that belongs with the frogs.",
+   "turn": "from a mother and her babies, to a new relative that is a cousin of frogs",
    "template": "footage_mix",
    "data": {
     "footage": [
+     {
+      "id": "mother",
+      "kind": "photo",
+      "src": "resource:2013-plos-microcaecilia-hatchlings-tall.jpg",
+      "move": "push_in"
+     },
      {
       "id": "relative",
       "kind": "photo",
@@ -129,6 +140,11 @@
     ],
     "texts": [
      {
+      "id": "family",
+      "text": "A mother and her babies",
+      "place": "top_left"
+     },
+     {
       "id": "close",
       "text": "A close relative",
       "place": "top_left"
@@ -137,8 +153,32 @@
    },
    "animations": [
     {
-     "words": "A new animal from Brazil looks like a worm, but frogs are its cousins.",
+     "words": "The babies of this animal eat the skin off their mother's body.",
      "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "family"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Now a new relative of it has been found in Brazil. The new one looks like a worm, but frogs are its cousins.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "this animal"
+     },
      "events": [
       {
        "action": "show",
@@ -152,14 +192,14 @@
        "targets": [
         "close"
        ],
-       "at": 0.12
+       "at": 0.08
       },
       {
        "action": "show",
        "targets": [
         "frog"
        ],
-       "at": 0.66,
+       "at": 0.78,
        "how": "slide"
       }
      ]
@@ -295,7 +335,7 @@
    "title": "The food",
    "titleIsDefault": true,
    "context": "The viewer knows that it digs in the dark; now what such an animal eats down there.",
-   "turn": "from worms for the old, to skin for the young",
+   "turn": "from worms for the old, to skin and milk for the young",
    "template": "film_reel",
    "data": {
     "frames": [
@@ -307,9 +347,9 @@
      },
      {
       "id": "young",
-      "src": "resource:2013-plos-microcaecilia-hatchlings-tall.jpg",
-      "caption": "A relative with her young",
-      "focus": 30
+      "src": "resource:2009-caecilian-guarding-eggs-tall.jpg",
+      "caption": "Another one with her eggs",
+      "focus": 50
      },
      {
       "id": "rare",
@@ -320,7 +360,7 @@
    },
    "animations": [
     {
-     "words": "What does such an animal eat down there? A close relative eats worms and insects.",
+     "words": "What does such an animal eat down there? The mother of those babies eats worms and insects.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -344,11 +384,11 @@
      ]
     },
     {
-     "words": "But its babies eat their mother's outer skin.",
+     "words": "The babies peel off only the top layer of her skin, and it grows again. She also feeds them a kind of milk.",
      "mood": "neutral",
      "link": {
-      "kind": "contrast",
-      "picksUp": "eats worms and insects"
+      "kind": "question",
+      "picksUp": "mother of those babies"
      },
      "events": [
       {
@@ -363,7 +403,7 @@
        "targets": [
         "young"
        ],
-       "at": 0.08
+       "at": 0.06
       }
      ]
     },
@@ -372,7 +412,7 @@
      "mood": "neutral",
      "link": {
       "kind": "cause",
-      "picksUp": "babies eat their mother's outer skin",
+      "picksUp": "feeds them a kind of milk",
       "because": "the animals live and feed in the ground, where nobody looks"
      },
      "events": [
