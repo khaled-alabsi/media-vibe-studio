@@ -2,6 +2,7 @@
 
 from support import harness
 
+from services import subtitle_image_service
 from utils import srt_utils
 
 AUDITION_LINE = "Another actor was trying out for Romeo and Juliet when Keanu interrupted the audition."
@@ -66,8 +67,17 @@ def test_a_quotation_starts_on_its_own_subtitle_defect():
                   len(late_pieces) == 2 and min(len(piece) for piece in late_pieces) >= 30, str(late_pieces))
 
 
+def test_a_subtitle_of_a_wide_video_stays_on_one_line_defect():
+    # Defect: a wide video's line of 81 to 84 letters put its last word on a second line, and the taller band covered the photo's caption.
+    # Fix: a subtitle holds no more letters than one line of a wide video, and a longer one is cut into two.
+    pieces = _split_line(text="Yedi martta bir çıkarma gemisi onları iki yüz kilometre doğuya, Rongerik'e götürdü.")
+
+    harness.check("the line is shown in two parts, each on one line of a wide video",
+                  len(pieces) == 2 and all(len(piece) <= subtitle_image_service.WIDE_LINE_CHARS for piece in pieces), str(pieces))
+
+
 def test_a_short_sentence_of_its_own_stays_alone():
-    pieces = _split_line(text="He read the scene again from the first page to the last while the class was waiting. He left.")
+    pieces = _split_line(text="He read the scene again from the first page to the last as the class waited. He left.")
 
     harness.check("a short whole sentence keeps its own subtitle", pieces[-1] == "He left.", str(pieces))
 

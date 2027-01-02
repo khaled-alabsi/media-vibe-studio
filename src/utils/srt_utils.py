@@ -7,7 +7,7 @@ import re
 import textwrap
 
 LINE_CHARS = 42                                               # the usual subtitle line limit for readable captions
-CUE_CHARS = 2 * LINE_CHARS                                    # two lines per cue at most
+CUE_CHARS = 80                                                # two lines per cue at most, and one line of a wide video (`subtitle_image_service.WIDE_LINE_CHARS`): a second line there covers the picture's own captions
 SHORT_PIECE_CHARS = 20                                        # a cue shorter than this passes before it is read
 JOINING_WORD_CHARS = 3                                        # "and", "the", "of", "der": a word this short belongs to the next one
 SENTENCE_ENDS =(".", "!", "?")

@@ -866,6 +866,29 @@ def test_a_line_a_quote_writes_on_its_photo_gets_no_burned_subtitle_and_the_line
     harness.check("its translation is burned", "Die Bank ist pleite." in burned_text_list, str(burned_text_list))
 
 
+def test_a_quote_that_came_in_one_line_earlier_and_still_stands_gets_no_burned_subtitle_defect():
+    # Defect: a quote came in while the voice still said "he answered with these words"; the next line spoke it, and its subtitle lay over it.
+    # Fix: a line counts as written too when the quote came in one line earlier and no other photo or quote took its place.
+    root = Path(tempfile.mkdtemp())
+    (root / "scene").mkdir()
+    clip = {"slug": "s01-a", "path": str(root / "scene" / "video.mp4")}
+    animation_list = [{"index": 1, "start": 0.0, "end": 0.6, "text": "He answered with these words."},
+                      {"index": 2, "start": 0.6, "end": 1.2, "text": "\"Then we stop.\""}]
+    timing = {"language": "en", "voice": "none", "scenes": [{"slug": "s01-a", "duration": 1.2, "animations": animation_list}]}
+    quote_event = {"animation": 1, "action": "quote", "targets": [], "text": "Then we stop."}
+    timeline_dict = {"standing quote": {"template": "spotlight_photo", "events": [quote_event]},
+                     "new photo": {"template": "spotlight_photo", "events": [quote_event],
+                                   "data": {"photos": [{"src": "a.jpg", "from_animation": 1}, {"src": "b.jpg", "from_animation": 2}]}},
+                     "new frame": {"template": "film_reel", "events": [quote_event, {"animation": 2, "action": "roll", "targets": ["b"]}]}}
+    written_dict = {}
+    for name, timeline in timeline_dict.items():
+        (root / "scene" / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+        written_dict[name] = finalize_run_node.find_written_animations(clip=clip, timing=timing)
+
+    harness.check("the line under the standing quote counts as written, and one under a new photo keeps its subtitle",
+                  written_dict == {"standing quote": [2], "new photo": [], "new frame": []}, str(written_dict))
+
+
 def test_an_arabic_quote_card_gets_no_burned_subtitle_of_its_own_words_without_vowel_marks_defect():
     # Defect: an Arabic quotation Short wrote its quote on the card and once more as a subtitle under it. The spoken line has
     # its vowel marks and its subtitle has none, so the subtitle was taken for a translation. Fix: only a subtitle with other words is one.

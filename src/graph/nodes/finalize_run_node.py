@@ -74,6 +74,7 @@ PHASE_ACTIONS = {output_kind.VIDEO: "assembling the video",   # what the phase's
 # of a quote left to the subtitles: "Ah you showing it as subtitles. That is too stupid"
 WORD_WRITING_TEMPLATES = frozenset({"transcript_quote", "thread_quote", "book_quote", "book_pages", "card_quote", "gramophone_quote", "boardgame_quote", "medal_quote", "hands_quote", "workshop_quote", "verse_quote", "wardrobe_quote", "musicbox_quote"})
 QUOTE_ACTION = "quote"                                        # the event that writes one spoken line on a picture (`film_reel`)
+ROLL_ACTION = "roll"                                          # the event that brings a film strip's next photo, which takes the quote away
 
 
 def _end_phase(ctx: RunContext,
@@ -227,12 +228,22 @@ def _strip_marks(text: str) -> str:
 
 def find_written_animations(clip: dict,
                             timing: dict) -> list[int]:
-    """Give me the numbers of a scene's spoken lines whose words a quote on its picture writes, word for word."""
+    """Give me the numbers of a scene's spoken lines whose words a quote on its picture writes, word for word, also when the
+    quote came in one line earlier and still stands."""
 
+    timeline = _read_timeline(clip=clip)
+    event_list = timeline.get("events", [])
+    photo_list = (timeline.get("data") or {}).get("photos") or []
+    # a quote goes when the next photo comes, or the next quote takes its place
+    changed_index_set = {event["animation"] for event in event_list if event.get("action") in (QUOTE_ACTION, ROLL_ACTION)}
+    changed_index_set |= {photo["from_animation"] for photo in photo_list if isinstance(photo, dict) and "from_animation" in photo}
     written_text_dict: dict[int, list[str]] = {}
-    for event in _read_timeline(clip=clip).get("events", []):
+    for event in event_list:
         if event.get("action") == QUOTE_ACTION and event.get("text"):
-            written_text_dict.setdefault(event["animation"], []).append(_strip_marks(text=event["text"]))
+            written_text = _strip_marks(text=event["text"])
+            written_text_dict.setdefault(event["animation"], []).append(written_text)
+            if event["animation"] + 1 not in changed_index_set:
+                written_text_dict.setdefault(event["animation"] + 1, []).append(written_text)
     animation_list = next((scene["animations"] for scene in timing["scenes"] if scene["slug"] == clip["slug"]), [])
 
     return [animation["index"] for animation in animation_list
