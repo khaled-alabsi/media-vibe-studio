@@ -65,6 +65,55 @@ Take none of these again for another world. The last two of each world are the l
 | Two suns | Blue umbrella | round bunches of turquoise flowers, one above the other |
 | Two suns | Marigold cushion | a round cushion of small golden flowers |
 | Two suns | Star rosette | flat pink stars with a blue middle, close over the ground |
+| Wheat and whales | Double sunflower | four hairy stems, each with one wide round flower in two rings of petals, golden yellow to deep red orange |
+| Wheat and whales | Blue mist star | wide flowers with fine veins and a crown of violet threads and green horns, sky blue and cobalt |
+| Wheat and whales | Belted teasel | egg shaped heads of fine spikes with a belt of open blossoms round the middle, violet, magenta and turquoise |
+| Wheat and whales | Sword row | three high stems, each with a row of ten waved funnels along one side, coral, magenta and apricot |
+| Wheat and whales | Ringed dome | domes of about forty flat blossoms, each with a white eye, a crimson ring and a pink ring |
+| Wheat and whales | Clover ball | about fourteen balls of narrow tubes, deep pink with a cream root, two of them golden |
+| Wheat and whales | Silk cup | about fifteen crumpled cups that shine like silk, orange, hot pink and lemon yellow |
+| Two lighthouses | Tower cone | two slim cones packed from foot to tip with small funnels, violet blue with long pink threads |
+| Two lighthouses | Artichoke crown | rings of stiff pointed petals round a dome of ivory threads, turquoise to pale gold |
+| Two lighthouses | Pin dome | round domes of bent threads with a pearl at each tip, golden yellow |
+| Two lighthouses | Flame arch | thin dark stems in wide arches with a double row of small funnels on top, golden orange |
+| Two lighthouses | Ball umbrella | five round umbrellas of small balls on thin rays, lime green and white with a violet edge |
+| Two lighthouses | Ice daisy mat | flowers of a hundred fine shining petals like rays, magenta with a white ring and a yellow middle |
+| Two lighthouses | Stonecrop cushion | hundreds of small five pointed stars over leaves like beads, lemon yellow and white |
+| Glass dial | Spiral ball | round heads of more than a hundred petals rolled like cones in exact spirals, orange, red and golden yellow |
+| Glass dial | Swaying disc | seven thin stems, each with one flat flower of eight pleated petals, magenta round a yellow middle |
+| Glass dial | Lipped tower | stems packed with puffed flowers of two lips, golden yellow at the foot to rose at the top |
+| Glass dial | Barred vine | a woody vine with flat flowers of eight petals, violet with a crimson bar down each petal |
+| Glass dial | Bristle ear | bent grass stems with nodding ears of long silky bristles, silver and rose gold |
+| Glass dial | Plate flower | open funnels over round leaves like plates, orange, scarlet and golden yellow |
+| Glass dial | Paper button | round flowers of stiff shining petals like dry paper, rose, white and lemon yellow |
+| Train across the water | Dotted water spike | dense spikes of small ruffled flowers with two yellow dots each, blue violet |
+| Train across the water | Cup umbrella | five bare stems, each with a loose umbrella of about twenty five cups, rose pink |
+| Train across the water | Bottle brush | cylinders of straight shining threads with a golden grain at each tip, crimson red |
+| Train across the water | Overlapping pinwheel | bunches of smooth flowers whose five petals overlap, white with a golden yellow middle |
+| Train across the water | Shell chain | hanging chains of round white buds with pink tips, the upper ones open with a yellow throat |
+| Train across the water | Ringed button | flat heads of tiny tubes in coloured rings, magenta, violet and golden yellow |
+| Train across the water | Lace star | five thin petals torn into long fringes over floating leaves, lemon yellow |
+| Giant's hand | Hood tower | towers of flowers shaped like tall rounded hoods, deep violet blue |
+| Giant's hand | Steel ball | round balls of hundreds of pointed stars, steel blue and turquoise |
+| Giant's hand | Paper ruff | a star of stiff papery leaves round a dome of tiny crimson flowers, rose with white and green tips |
+| Giant's hand | Red stemmed tower | long pointed towers of open flowers with four petals, bright magenta |
+| Giant's hand | Crowned bells | a ring of six large hanging bells under a tuft of green leaves, orange red |
+| Giant's hand | Lilac disc | flat flowers of about forty narrow petals round a golden orange middle, lilac blue |
+| Giant's hand | Web rosette | thick pointed leaves in spirals with white threads from tip to tip, ruby red and violet |
+| Caravan of stars | Torch fan | seven thorny canes that spread like a fan, each with a bunch of tubes at its end, flame orange |
+| Caravan of stars | Pad cactus | flat blue green pads with large silky cups on their edges, lemon yellow |
+| Caravan of stars | Paper vine | arching branches with groups of three leaves as thin as paper, golden orange and apricot |
+| Caravan of stars | Hairy paw | fans of narrow tubes with fine hair, emerald green with a red foot |
+| Caravan of stars | Silk spike | loose spikes of open cups round a yellow column, turquoise blue with a violet ring |
+| Caravan of stars | Ribbed mound | short ribbed cactus columns with large funnels on top, scarlet orange |
+| Caravan of stars | Thread burst | stars of ten satin petals with more than a hundred long threads, pale gold and white |
+| Old carousel | Feather cup | open cups with torn, twisted petal edges, golden yellow with crimson flames and green streaks |
+| Old carousel | Tiled disc | flat flowers of stiff petals laid like roof tiles, hot pink with lime tips and violet with white tips |
+| Old carousel | Hanging dancer | flowers on long thin stalks with four petals bent up over a full bell, magenta and violet blue |
+| Old carousel | Trumpet wheel | vines with wheels of long thin trumpets like spokes, rose outside, cream and golden yellow inside |
+| Old carousel | Tissue ball | round flowers of more than a hundred thin petals in a spiral, white with a violet rim and a lime green middle |
+| Old carousel | Tent funnel | wide funnels with white and crimson bands and a yellow throat |
+| Old carousel | Fringed coin | flat flowers of five fringed petals, turquoise and white with a violet ring |
 
 ## The code
 
@@ -176,3 +225,11 @@ Raise `foot` until the moss at the plant's root, which the clip cuts off at its 
 - [Dancer in the orchard of paper moons](../dancer-in-the-orchard-of-paper-moons.md), `scenes/papermoon.js`: globes, towers and water cups
   round the pond
 - [Dancer among the coloured windows](../dancer-among-the-coloured-windows.md), `scenes/windowmeadow.js`: flowers in the colours of the glass
+- [Dancer under the whales](../dancer-under-the-whales.md), `scenes/wheatwhales.js`: summer flowers at the edge of the wheat
+- [Dancers between two suns](../dancers-between-two-suns.md), `scenes/suncolours.js`: river flowers in full sun colours
+- [Dancers between two lighthouses](../dancers-between-two-lighthouses.md), `scenes/cloudlamps.js`: cones, domes and arches over the clouds
+- [Dancer on the glass dial](../dancer-on-the-glass-dial.md), `scenes/clockmeadow.js`: meadow flowers and nodding grass on the clock
+- [Dancers beside a train across the water](../dancers-beside-a-train-across-the-water.md), `scenes/seawagon.js`: water plants and shrubs of a warm coast
+- [Dancer in the giant's hand](../dancer-in-the-giants-hand.md), `scenes/stonesleeper.js`: mountain flowers
+- [Dancers and the caravan of stars](../dancers-and-the-caravan-of-stars.md), `scenes/starcaravan.js`: desert flowers and cacti
+- [Dancer on the old carousel](../dancer-on-the-old-carousel.md), `scenes/ivyhorses.js`: garden flowers in the colours of a fair
