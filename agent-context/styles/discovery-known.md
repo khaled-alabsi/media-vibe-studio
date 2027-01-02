@@ -8,7 +8,8 @@ Playbook: `discovery` (`agent-context/playbooks/discovery.md`). Types: none yet 
 A project of this style names it (`"videoStyle": "discovery-known"`). Follow the playbook first; this style adds only what is its own.
 
 Template: `agent-context/styles/examples/discovery-known/template/`. Start a new video of this style as a copy of it (constitution rule
-39). Example: the Studio sample "Oldest known fire makers" (`studio/samples/control-of-fire/`). `README.md` beside the template says
+39). Example: none kept since 2027-01-02 15:20, when the owner deleted "Oldest known fire makers" and its samples ("Keep only research, then do it again from the scratch"); its research stands in
+`~/projects/video-research-material/discovery/control-of-fire/2027-01-01-research-1`. The new video of this style becomes the example and the sample. `README.md` beside the template says
 what every video keeps.
 
 This file is a living blueprint: every piece of the owner's feedback on a video made in this style is written into the part of the
