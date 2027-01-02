@@ -42,6 +42,42 @@ def test_an_opening_about_the_people_who_tested_is_refused_defect():
         harness.check(f"{opening!r} {'is refused' if is_refused else 'passes'}", (fault_list != []) == is_refused, str(fault_list))
 
 
+def test_a_spoken_year_that_no_picture_shows_is_refused_defect():
+    # Defect: two videos were ready whose voice said five dates that stood on no picture, though the playbook asks for each of them: nobody
+    # laid the spoken dates beside the written ones. Fix: a scene whose voice says a year that none of its texts holds is refused.
+    for name, words, written, is_refused in (
+            ("a year shown nowhere", "In May twenty twenty-six, an AI did.", "OpenAI", True),
+            ("the year before it", "In May twenty twenty-six, an AI did.", "May 2025", True),
+            ("the year itself", "In May twenty twenty-six, an AI did.", "May 2026", False),
+            ("a year of the last century", "In nineteen ninety-six, he died.", "He died in 1996: his grave", False),
+            ("a decade shown nowhere", "In the nineteen seventies, a researcher listened.", "San people", True),
+            ("a decade", "In the nineteen seventies, a researcher listened.", "1970s", False),
+            ("a year after nineteen hundred", "An earlier one was from nineteen hundred and two.", "1902", False),
+            ("a year with an oh", "It opened in nineteen oh five.", "1905", False),
+            ("a year of two thousand", "It was found in two thousand seven.", "Found 2007", False),
+            ("a teen year", "It was found in twenty fifteen.", "2015", False),
+            ("a count is no year", "About nineteen in a hundred were alive, and twenty more.", "19", False)):
+        scene = {"id": "s01", "data": {"texts": [{"id": "when", "text": written}]}, "animations": [{"words": words, "events": []}]}
+        fault_list = finding_words_service.list_unwritten_years([scene])
+        harness.check(f"{name} {'is refused' if is_refused else 'passes'}", (fault_list != []) == is_refused, str(fault_list))
+
+
+def test_a_year_is_read_where_a_viewer_reads_it():
+    animation = {"words": "In October twenty thirteen, he wrote an advert."}
+    picture_scene = {"id": "s04", "data": {"photos": [{"src": "resource:2013-advert-tall.jpg"}]}, "animations": [animation]}
+    quote_scene = {"id": "s04", "data": {}, "animations": [{**animation, "events": [{"action": "quote", "text": "October 2013"}]}]}
+    harness.check("the year in a picture's file name is not on the screen", len(finding_words_service.list_unwritten_years([picture_scene])) == 1)
+    harness.check("the year of a text an action writes is", finding_words_service.list_unwritten_years([quote_scene]) == [])
+
+
+def test_the_build_asks_for_written_years_of_the_discovery_playbook_alone():
+    scene_list = [{"id": "s01", "data": {}, "animations": [{"words": "In May twenty twenty-six, an AI did."}]}]
+    project = {"playbook": "discovery", "videoStyle": "discovery-hard", "language": "en", "scenes": scene_list}
+    harness.check("a discovery is refused", len(studio_project_service.list_unwritten_year_refusals(project)) == 1)
+    for name, changed in (("another playbook", {"playbook": "who-is", "videoStyle": "who-is-actor"}), ("another language", {"language": "ar"})):
+        harness.check(f"{name} is free", studio_project_service.list_unwritten_year_refusals({**project, **changed}) == [])
+
+
 def test_the_build_asks_it_of_the_discovery_playbook_in_english_alone():
     scene_list = [{"id": "s01", "animations": [{"words": "Scientists tested teeth."}, {"words": ""}]}]
     project = {"playbook": "discovery", "videoStyle": "discovery-interesting", "language": "en", "scenes": scene_list}

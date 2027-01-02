@@ -1609,6 +1609,16 @@ def list_finding_words_refusals(project: dict) -> list[str]:
     return [f"{fault}. When this story is better as it stands, write why into the project's `{FINDING_TOLD_REASON}`" for fault in fault_list]
 
 
+def list_unwritten_year_refusals(project: dict) -> list[str]:
+    """Give me one sentence for each year the voice of a video about a finding says and no picture of its scene shows. It is asked where
+    `list_finding_words_refusals` is asked, once the pictures are planned."""
+
+    if str(project.get("language") or "en") != "en" or not _is_design_set(project=project, setting=FINDING_TOLD_SETTING):
+        return []
+
+    return finding_words_service.list_unwritten_years(project["scenes"])
+
+
 def list_unseen_people_refusals(project: dict) -> list[str]:
     """Give me every sentence that names a person while no picture of them is on screen, when the video's playbook, style or type
     asks for it (`named_people_shown` in its workflow's design settings), one sentence each."""
