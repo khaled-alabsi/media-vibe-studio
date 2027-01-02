@@ -199,22 +199,33 @@ def follow_hands(folder: Path, clip_id: str) -> list[list[float | None]]:
     return forget_short_ways(track_list=track_list)
 
 
+def read_kit_lines(kit_path: Path) -> dict[str, str]:
+    """Give me the line of each dance that a scene's file holds already, by the dance's name."""
+
+    line_list = kit_path.read_text(encoding="utf-8").splitlines()
+
+    return {line.split('"')[1]: line for line in line_list if line.startswith('  "')}
+
+
 def main() -> None:
-    """Print the hands of every named clip."""
+    """Print the hands of every named clip, or add them to the scene's file."""
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path)
     parser.add_argument("clip_id_list", nargs="+", metavar="clip_id")
-    parser.add_argument("--into", type=Path, help="the scene's kit file, kit/<effect>-hands.js: it is written new, with these clips and no other")
+    parser.add_argument("--into", type=Path, help="the scene's kit file, kit/<effect>-hands.js: these clips join the ones in it")
     options = parser.parse_args()
-    line_list = []
+    line_dict = {}
     for clip_id in options.clip_id_list:
         track_list = follow_hands(folder=options.folder.expanduser(), clip_id=clip_id)
-        line_list.append(f'  "{clip_id}": {json.dumps(track_list)},')
+        line_dict[clip_id] = f'  "{clip_id}": {json.dumps(track_list)},'
     if options.into is None:
-        print("\n".join(line_list))
+        print("\n".join(line_dict.values()))
         return
-    options.into.expanduser().write_text("\n".join([KIT_HEAD, *line_list, "};"]) + "\n", encoding="utf-8")
+    kit_path = options.into.expanduser()
+    kept_line_dict = read_kit_lines(kit_path=kit_path) if kit_path.exists() else {}
+    kit_line_list = [KIT_HEAD, *(kept_line_dict | line_dict).values(), "};"]
+    kit_path.write_text("\n".join(kit_line_list) + "\n", encoding="utf-8")
     print(f"WRITTEN {options.into}: {', '.join(options.clip_id_list)}")
 
 

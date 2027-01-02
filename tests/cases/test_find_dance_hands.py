@@ -173,3 +173,21 @@ def test_the_scene_file_holds_the_named_dances():
         kit_text = kit_path.read_text(encoding="utf-8")
     hand_dict = json.loads(kit_text.split("HAND_DICT = ")[1].replace(",\n};", "\n}"))
     harness.check("both dances with one point each", {name: len(track) for name, track in hand_dict.items()} == {"rise": 1, "solo": 1}, kit_text)
+
+
+def test_a_dance_found_later_joins_the_dances_in_the_scene_file_defect():
+    # Defect: each run wrote the scene's file new, so the clips and masks of all dances of a film had to stay on the disk until its last one, and it ran full.
+    # Fix: a run adds its dances to the ones in the file, and a dance found again replaces its first way. A file with no dance yet, `{}`, is filled.
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder, kit_path = Path(folder_name), Path(folder_name) / "garden-hands.js"
+        kit_path.write_text("// Empty until the first dance is packed\nexport const HAND_DICT = {};\n", encoding="utf-8")
+        for clip_id, left_hand, kept in (("rise", (50, 170), ["rise"]), ("solo", (60, 190), ["rise", "solo"]), ("rise", (80, 190), ["rise", "solo"])):
+            mask_folder = folder / f"{clip_id}-masks"
+            mask_folder.mkdir(exist_ok=True)
+            cv2.imwrite(str(mask_folder / "0000.png"), _draw_dancer(left_hand=left_hand, right_hand=(250, 170)))
+            with mock.patch.object(find_dance_hands, "read_fps", return_value=24.0), \
+                    mock.patch.object(sys, "argv", ["find_dance_hands.py", folder_name, clip_id, "--into", str(kit_path)]):
+                find_dance_hands.main()
+            hand_dict = json.loads(kit_path.read_text(encoding="utf-8").split("HAND_DICT = ")[1].replace(",\n};", "\n}"))
+            harness.check(f"the dances after {clip_id}", list(hand_dict) == kept, str(list(hand_dict)))
+            _check_place(label=f"the left hand of {clip_id}", found=hand_dict[clip_id][0][:2], pixel=left_hand)
