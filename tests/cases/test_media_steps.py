@@ -889,6 +889,48 @@ def test_a_quote_that_came_in_one_line_earlier_and_still_stands_gets_no_burned_s
                   written_dict == {"standing quote": [2], "new photo": [], "new frame": []}, str(written_dict))
 
 
+def test_the_subtitle_of_the_line_before_a_quote_ends_when_the_quote_comes_in_defect():
+    # Defect: "he answered with these words" stood as a subtitle over the quote for the half second in which the quote faded in under it.
+    # Fix: the burned subtitle of a line in which the next line's quote comes in ends at that second; the subtitle file keeps its time.
+    root = Path(tempfile.mkdtemp())
+    (root / "scene").mkdir()
+    clip = {"slug": "s01-a", "path": str(root / "scene" / "video.mp4")}
+    animation_list = [{"index": 1, "start": 0.0, "end": 1.0, "text": "He answered with these words."},
+                      {"index": 2, "start": 1.0, "end": 1.4, "text": "\"Then we stop.\""}]
+    timing = {"language": "en", "voice": "none", "scenes": [{"slug": "s01-a", "duration": 1.5, "animations": animation_list}]}
+    event_list = [{"animation": 1, "action": "quote", "targets": [], "text": "Then we stop.", "at": 0.7}]
+    (root / "scene" / "timeline.json").write_text(json.dumps({"template": "spotlight_photo", "events": event_list}), encoding="utf-8")
+    written_list = finalize_run_node.find_written_animations(clip=clip, timing=timing)
+    quote_start_dict = finalize_run_node.find_quote_starts(clip=clip, timing=timing, written_index_list=written_list)
+    harness.check("the quote comes in at 0.7 s of the first line", quote_start_dict == {1: 0.7}, str(quote_start_dict))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=320x180:r=30:d=1.5",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", clip["path"]], check=True)
+    burned_cue_list = []
+    real_overlay = subtitle_image_service.build_subtitle_overlay
+
+    def recording_overlay(cues, *args, **kwargs):
+        burned_cue_list.extend(cues)
+        return real_overlay(cues, *args, **kwargs)
+
+    subtitle_image_service.build_subtitle_overlay = recording_overlay
+    settings = AssemblySettings(is_burning_captions=True, written_animation_dict={"s01-a": written_list},
+                                quote_start_dict={"s01-a": quote_start_dict})
+    try:
+        video_assembly_service.assemble_video([clip], timing, root, root / "out.mp4", settings)
+    finally:
+        subtitle_image_service.build_subtitle_overlay = real_overlay
+    harness.check("the burned subtitle ends when the quote comes in",
+                  burned_cue_list == [{"start": 0.0, "end": 0.7, "text": "He answered with these words."}], str(burned_cue_list))
+    srt_text = (root / "out.srt").read_text(encoding="utf-8")
+    harness.check("the subtitle file keeps the line's whole time", "00:00:00,000 --> 00:00:01,000" in srt_text, srt_text)
+
+
+def test_a_subtitle_that_a_quote_leaves_no_time_to_read_is_left_out():
+    cue_list = [{"start": 2.0, "end": 4.0, "text": "He sat down."}, {"start": 4.0, "end": 6.0, "text": "Then he said:"}]
+    harness.check("a cue with 0.3 s left is gone, the one before it stays whole",
+                  srt_utils.end_cues_at(cues=cue_list, end=4.3) == cue_list[:1], str(srt_utils.end_cues_at(cues=cue_list, end=4.3)))
+
+
 def test_an_arabic_quote_card_gets_no_burned_subtitle_of_its_own_words_without_vowel_marks_defect():
     # Defect: an Arabic quotation Short wrote its quote on the card and once more as a subtitle under it. The spoken line has
     # its vowel marks and its subtitle has none, so the subtitle was taken for a translation. Fix: only a subtitle with other words is one.

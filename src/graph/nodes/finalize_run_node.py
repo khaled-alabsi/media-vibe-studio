@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 
 from langchain_core.runnables import RunnableConfig
@@ -53,6 +54,10 @@ from steps import validation_service
 from utils import display_path_utils
 from utils import folder_copy_utils
 from utils import spoken_word_match_utils
+
+if str(app_config.PLAYBOOK_ROOT / "renderer") not in sys.path:
+    sys.path.append(str(app_config.PLAYBOOK_ROOT / "renderer"))  # the renderer's own placing of each event's start second
+import event_timing  # noqa: E402
 
 PHASE = "finalize"
 PHASE_NUMBER = output_contract.PHASE_NUMBERS[PHASE]
@@ -248,6 +253,26 @@ def find_written_animations(clip: dict,
 
     return [animation["index"] for animation in animation_list
             if _strip_marks(text=animation.get("text", "")) in written_text_dict.get(animation["index"], [])]
+
+
+def find_quote_starts(clip: dict,
+                      timing: dict,
+                      written_index_list: list[int]) -> dict[int, float]:
+    """Give me, by the number of each spoken line in which the next line's quote comes in already, the second of the scene it
+    comes in; `written_index_list` holds the lines a quote writes."""
+
+    animation_list = next((scene["animations"] for scene in timing["scenes"] if scene["slug"] == clip["slug"]), [])
+    index_set = {animation["index"] for animation in animation_list}
+    event_list = [event for event in _read_timeline(clip=clip).get("events", []) if event.get("animation") in index_set]
+    early_index_set = {event["animation"] for event in event_list
+                       if event.get("action") == QUOTE_ACTION and event["animation"] not in written_index_list
+                       and event["animation"] + 1 in written_index_list}
+    if not early_index_set:
+        return {}
+    placed = event_timing.place_event_starts(timeline={"animations": animation_list, "events": event_list})
+
+    return {event["animation"]: event["start"] for event in placed["events"]
+            if event["action"] == QUOTE_ACTION and event["animation"] in early_index_set}
 
 
 def _read_presenter_stage(run_input: dict) -> str:
@@ -465,12 +490,15 @@ def _assemble_video(ctx: RunContext,
             presenter_clips[slug] = str(opening_clip)
     word_writing_slugs = [clip["slug"] for clip in clips if _read_template(clip) in WORD_WRITING_TEMPLATES]
     written_animation_dict = {clip["slug"]: find_written_animations(clip=clip, timing=timing) for clip in clips}
+    quote_start_dict = {clip["slug"]: find_quote_starts(clip=clip, timing=timing, written_index_list=written_animation_dict[clip["slug"]])
+                        for clip in clips}
     settings = AssemblySettings(is_burning_captions=is_burning_captions, video_format_name=video_format_name,
                                 presenter_clips=presenter_clips, presenter_opening_slugs=opening_slugs,
                                 presenter_listening_clip=presenter_listening_clip, character_clips=character_clips,
                                 avatar_looks={slug: look for slug, look in (run_input.get("studioAvatars") or {}).items()
                                               if slug in presenter_clips},
-                                word_writing_slugs=word_writing_slugs, written_animation_dict=written_animation_dict)
+                                word_writing_slugs=word_writing_slugs, written_animation_dict=written_animation_dict,
+                                quote_start_dict=quote_start_dict)
     assembled = video_assembly_service.assemble_video(clips, timing, ctx.paths.output_root, output_file, settings)
 
     # which version of her this video holds: the next `--presenter-final` and the run's last line read it

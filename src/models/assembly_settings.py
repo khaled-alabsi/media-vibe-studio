@@ -35,3 +35,6 @@ class AssemblySettings:
     word_writing_slugs: list[str] = field(default_factory=list)
     # the same for single spoken lines: each scene's slug and the numbers of its animations whose words a quote on the picture writes
     written_animation_dict: dict[str, list[int]] = field(default_factory=dict)
+    # the lines in which the next line's quote comes in already: each scene's slug and, by the number of such a line, the second of the
+    # scene its quote comes in, where the line's burned subtitle ends
+    quote_start_dict: dict[str, dict[int, float]] = field(default_factory=dict)

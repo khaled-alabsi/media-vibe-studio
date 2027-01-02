@@ -656,6 +656,26 @@ def test_a_wide_video_that_burns_captions_fits_the_film_above_them_and_one_that_
     assert without["captionStrip"] is None and abs(without["film"]["height"] - 1080) <= 2, f"with no captions the film stands at the full height: {without}"
 
 
+def test_low_words_of_a_wide_video_end_above_its_burned_captions_defect() -> None:
+    # The defect: "15 megaton" stood at the bottom right of a wide film, and the caption's dark band covered the tail of its "g".
+    # The fix ends words at the bottom above the row where the captions start; with no captions they stand where they stood.
+    example = _read_example()
+    data = {**example["data"], "texts": [{"id": "low", "text": "15 megaton", "place": "bottom_right", "effect": "pop"}]}
+    events = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "text", "targets": ["low"]}]
+    low_words_state = ("() => { const box = document.querySelector('.rec-text').getBoundingClientRect(); "
+                       "return {top: box.top, bottom: box.bottom}; }")
+    wide_caption_top = subtitle_image_service.find_caption_strip_top(video_format.LANDSCAPE)
+    burning = _build_job(data=data, events=events, seek=5.9, expression=low_words_state)
+    burning["timeline"]["captionStrip"] = {"top": wide_caption_top}
+    silent = _build_job(data=data, events=events, seek=5.9, expression=low_words_state)
+    silent["timeline"]["captionStrip"] = None
+
+    with_captions, without = _probe([burning, silent])
+
+    assert wide_caption_top - 40 <= with_captions["bottom"] <= wide_caption_top, f"the words end above the captions: {with_captions}"
+    assert abs(without["bottom"] - 965) <= 2, f"with no captions the words stand at the content's lower edge: {without}"
+
+
 CLIP_DIP_STATE =("() => { const clip = document.querySelector('.rec-clip'); const dip = document.querySelector('.rec-dip'); "
                   "const band = document.querySelector('.rec-frame').getBoundingClientRect(); const box = clip.getBoundingClientRect(); "
                   "return {clipOpacity: parseFloat(getComputedStyle(clip).opacity), dip: parseFloat(getComputedStyle(dip).opacity), "

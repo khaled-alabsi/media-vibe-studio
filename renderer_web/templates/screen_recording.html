@@ -318,7 +318,8 @@
   // a `text` event brings them in with their effect; `clear` with text ids takes those words away. In `full` the scene's
   // title is off until a `title` event brings it in; in a tall video it stands in its strip to the scene's end, and a scene with
   // no `title` event has no title strip.
-  const TEXT_AREA_SHARE = 0.9;              // the widest the words of a text are, as a share of the frame's width (corner places: half)
+  const LOW_WORDS_GAP_PX = 16;              // words at the bottom end this far above the row where the burnt captions start
+  const TEXT_AREA_SHARE = 0.9;             // the widest the words of a text are, as a share of the frame's width (corner places: half)
   const TEXT_SLIDE_PX = 160;                  // how far a text slides in from
   const TEXT_TYPE_SECONDS_PER_LETTER = 0.045;
   const FILM_TITLE_MIN_SECONDS = 1.4;         // the film title's line grows, splits and lets the words in over at least this long, and goes in this long
@@ -901,6 +902,10 @@
 
     // words over the recording, off until their `text` event
     const textArea = kit.contentArea();
+    // words at the bottom end above the burnt captions: in a wide video the captions' rows reach into the content area
+    const captionBand = kit.findFilmBand();
+    const lowWordsBottom = captionBand.hasCaptionStrip
+      ? Math.min(textArea.bottom, captionBand.top + captionBand.height - LOW_WORDS_GAP_PX) : textArea.bottom;
     const textById = new Map();
     await PlaceTagKit.loadLetters(data.tag);
     for (const textData of textList) {
@@ -942,7 +947,7 @@
       const elementWidth = element.offsetWidth;
       const elementHeight = element.offsetHeight;
       const leftPx = isLeft ? textArea.left : isRight ? textArea.right - elementWidth : (stageBox.width - elementWidth) / 2;
-      const topPx = isTop ? textArea.top : isBottom ? textArea.bottom - elementHeight : (stageBox.height - elementHeight) / 2;
+      const topPx = isTop ? textArea.top : isBottom ? lowWordsBottom - elementHeight : (stageBox.height - elementHeight) / 2;
       Object.assign(element.style, {left: `${Math.round(leftPx)}px`, top: `${Math.round(topPx)}px`});
       kit.registerText(`text:${textData.id}`, element);
       kit.markField(element, `texts.${textList.indexOf(textData)}`, `texts.${textList.indexOf(textData)}.text`);

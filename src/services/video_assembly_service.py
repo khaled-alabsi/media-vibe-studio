@@ -403,7 +403,13 @@ def assemble_video(scene_clips: list[dict],
         burned_animation_list = [animation for animation in scene_timing["animations"]
                                  if _is_translated(animation=animation, language=timing.get("language", "en"))
                                  or not (is_whole_scene_written or animation["index"] in written_index_list)]
-        burned_cue_list += srt_utils.build_cues(burned_animation_list, offset)
+        quote_start_dict = settings.quote_start_dict.get(clip["slug"], {})
+        for animation in burned_animation_list:
+            line_cue_list = srt_utils.build_cues([animation], offset)
+            if animation["index"] in quote_start_dict:        # the next line's quote comes in under this line's subtitle
+                line_cue_list = srt_utils.end_cues_at(cues=line_cue_list,
+                                                      end=offset + quote_start_dict[animation["index"]])
+            burned_cue_list += line_cue_list
         placed.append({"slug": clip["slug"], "start": round(offset, 3), "seconds": round(clip_seconds, 3),
                        "isFallback": clip.get("isFallback", False)})
         offset += clip_seconds

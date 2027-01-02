@@ -9,7 +9,8 @@ import textwrap
 LINE_CHARS = 42                                               # the usual subtitle line limit for readable captions
 CUE_CHARS = 80                                                # two lines per cue at most, and one line of a wide video (`subtitle_image_service.WIDE_LINE_CHARS`): a second line there covers the picture's own captions
 SHORT_PIECE_CHARS = 20                                        # a cue shorter than this passes before it is read
-JOINING_WORD_CHARS = 3                                        # "and", "the", "of", "der": a word this short belongs to the next one
+SHORTEST_ENDED_CUE_S = 0.6                                    # a cue ended early that stands shorter than this only flashes
+JOINING_WORD_CHARS = 3                                       # "and", "the", "of", "der": a word this short belongs to the next one
 SENTENCE_ENDS =(".", "!", "?")
 QUOTATION_MARKS =("“", "”", "„", "\"", "«", "»")
 GERMAN_MONTHS ="Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember"
@@ -88,6 +89,16 @@ def build_cues(animations: list[dict],
             start = end
 
     return cues
+
+
+def end_cues_at(cues: list[dict],
+                end: float) -> list[dict]:
+    """Give me the cues up to the second `end`: one that runs past it ends there, and one too short to read by then is left out."""
+
+    ended_cue_list = [{**cue, "end": round(min(cue["end"], end), 3)} for cue in cues]
+
+    return [ended for cue, ended in zip(cues, ended_cue_list)
+            if ended["end"] == cue["end"] or ended["end"] - ended["start"] >= SHORTEST_ENDED_CUE_S]
 
 
 def _format_time(seconds: float) -> str:
